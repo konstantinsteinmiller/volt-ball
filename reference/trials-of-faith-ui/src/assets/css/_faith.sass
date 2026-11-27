@@ -1,0 +1,15 @@
+// The faith marker: ONE coin with a bold ankh, painted when the art shipped (--ico-faith from useUiIcons) and this drawn coin otherwise.
+// The ankh is the thick-stroked one of the hieroglyph (loop, bar, stem) so it still reads at 18 px, where a thin one is a smudge.
+$faith-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23f6b92a' stroke='%236b3c06' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='37' fill='none' stroke='%23ffe28a' stroke-width='3' opacity='.8'/%3E%3Cg fill='none' stroke='%235a2306' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='50' cy='33' rx='11' ry='13'/%3E%3Cpath d='M50 46V82M33 57H67'/%3E%3C/g%3E%3C/svg%3E")
+
+@mixin faith-coin($size: 22px)
+  display: inline-block
+  width: $size
+  height: $size
+  margin-right: 5px
+  vertical-align: -0.28em
+  border-radius: 0
+  clip-path: none
+  box-shadow: none
+  background: var(--ico-faith, $faith-fallback) center / contain no-repeat
+  filter: drop-shadow(0 1px 0 rgba(60, 28, 4, .7))

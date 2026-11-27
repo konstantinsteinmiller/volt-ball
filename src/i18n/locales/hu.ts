@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Szikra",
+      '2': "Vezető",
+      '3': "Gunner",
+      '4': "Küszöb",
+      '5': "Lepecsételt páncélterem",
+      '6': "Storm Flicker",
+      '7': "Kondenzátorfutam",
+      '8': "Alállomás",
+      '9': "Bastion Flicker",
+      '10': "Kaszkád",
+      '11': "Az olvadás szélén",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Tüzérségi mag",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Viharbúvár",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Reléőr",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "A hálózat ura",
+        'name': "The Final Flicker"
+      },
+      'warning': "Figyelem"
+    },
+    'hud': {
+      'stages': "Pályák",
+      'debt': "Adósság {n}%",
+      'weapon': "Fegyverváltás",
+      'tank': "Energiatartály használata",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Mozgás",
+      'jump': "Ugrás",
+      'dash': "Roham",
+      'beam': "Töltött lövés",
+      'radial': "Kisülés",
+      'hold': "nyomva tartás"
+    },
+    'touch': {
+      'beam': "Sugár",
+      'burst': "Hullám",
+      'dash': "Roham",
+      'jump': "Ugrás"
+    },
+    'result': {
+      'extracted': "Kijutottál",
+      'bossDown': "Főellenség legyőzve",
+      'stageClear': "Pálya teljesítve",
+      'systemPurged': "Rendszer megtisztítva",
+      'time': "Idő",
+      'voltLeft': "Maradék Volt",
+      'hits': "Kapott találat",
+      'next': "Tovább",
+      'replay': "Újra",
+      'best': "Rekord",
+      'newBest': "Új rekord!",
+      'newWeapon': "Új fegyver",
+      'stages': "Pályák"
+    },
+    'select': {
+      'title': "Pályaválasztás",
+      'boss': "Főellenség"
+    },
+    'options': {
+      'reduceMotion': "Kevesebb mozgás",
+      'resetBody': "Minden feloldott pálya elvész. Kezded újra az 1. pályától?"
+    },
+    'fx': {
+      'overpowered': "TÚLTÖLTVE",
+      'retry': "ÚJRA",
+      'respawn': "ÚJRAÉLEDÉS",
+      'shielded': "PAJZS",
+      'tank': "ENERGIATARTÁLY",
+      'tankUsed': "TELJES ERŐ",
+      'lastStand': "UTOLSÓ ESÉLY"
+    },
+    'tut': {
+      'hold': "TARTSD",
+      'tap': "KOPPINTS",
+      'walljump': "FALUGRÁS",
+      'life': "Élet",
+      'ammo': "Lőszer",
+      'skip': "Oktatás kihagyása",
+      'replay': "Oktatás újrajátszása"
+    },
+    'hint': {
+      'boss': "Mássz fel magasra. Csak a teljes töltés töri át a páncélt.",
+      'relays': "Előbb a relécsomópontokat pusztítsd el: velük együtt hull a pajzs.",
+      'finale': "Tartsd a teljes töltést, és engedd el, amikor a magasságodba ér."
+    },
+    'down': {
+      'title': "Elfogyott az energia",
+      'continue': "Folytatás innen",
+      'restart': "Pálya újrakezdése"
+    },
+    'medal': {
+      'speed': "Sebesség",
+      'power': "Energia",
+      'untouched': "Sérülés nélkül",
+      'title': "Érmek"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Játék",
+    'pause': "Szünet",
+    'menu': "Menü",
+    'home': "Kezdőlap",
+    'back': "Vissza",
+    'forward': "Előre",
+    'info': "Infó",
+    'replay': "Újra",
+    'next': "Tovább"
+  },
+  'cancel': "Mégse",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Bezárás",
+  'ok': "OK",
+  'continue': "Tovább",
+  'tapToContinue': "Koppints a folytatáshoz",
+  'clickToContinue': "Kattints a folytatáshoz",
+  'rewards': "JUTALMAK",
+  'crazyGamesOnly': "Ez a játék csak itt érhető el:",
+  'options': {
+    'title': "Beállítások",
+    'general': "Általános",
+    'audio': "Hang",
+    'language': "Nyelv",
+    'difficulty': "Nehézség",
+    'soundEffects': "Hangeffektek",
+    'music': "Zene",
+    'musicTrack': "Zeneszám",
+    'musicTracks': {
+      'atmos': "Hangulatmix",
+      'cozy': "Meghitt harmónia",
+      'battle': "Csatadal"
+    },
+    'close': "Mentés és bezárás",
+    'difficulties': {
+      'easy': "Könnyű",
+      'medium': "Közepes",
+      'hard': "Nehéz"
+    },
+    'resetProgress': "Kampány előrehaladásának törlése",
+    'resetTitle': "Újrakezded?",
+    'resetBody': "Ez MINDEN előrehaladásodat törli: területek, csillagok, eredmények, Hadsereg-ösvény feloldások, eszközök, egységek és a kampány beállításai. Újra az 1. területen kezdesz, mint egy új játékos. Ez nem vonható vissza.",
+    'resetConfirm': "Igen, mindent törlök",
+    'resetCancel': "Megtartom a haladásom",
+    'difficultyHints': {
+      'easy': "Kevesebb akna, homok- és vízterület. Az ellenségek 25%-kal gyengébben ütnek.",
+      'medium': "A szokásos, kiegyensúlyozott tempó.",
+      'hard': "Több akna, nagyobb homok- és vízterületek."
+    }
+  },
+  'adsBlocked': {
+    'title': "Nem sikerült reklámot mutatni",
+    'body': "Megpróbáltunk lejátszani egy videót, hogy megkapd a jutalmadat, de valami a böngésződben blokkolja a reklámokat.",
+    'allowPrefix': "Engedélyezd a reklámokat itt:",
+    'allowSuffix': "(vagy szüneteltesd a reklámblokkolót ennél a játéknál), és próbáld újra.",
+    'gotIt': "Értem"
+  },
+  'saveStatus': {
+    'restoredTitle': "Felhőmentés visszaállítva",
+    'restoredBody': "+{n} bónuszérme a helyreállításért",
+    'tap': "koppints",
+    'pausedTitle': "Felhőszinkron szünetel",
+    'pausedBody': "Offline játszol. A haladásod itt mentődik.",
+    'retry': "Újra",
+    'dismiss': "bezárás"
+  },
+  'loading': {
+    'tooLong': "Túl sokáig tölt? Próbáld kikapcsolni a reklámblokkolót, és frissítsd az oldalt."
+  },
+  'license': {
+    'denied': "Hozzáférés megtagadva: vásárolj licencet."
+  },
+  'forcedDark': {
+    'title': "Kapcsold ki a sötét módot ennél a játéknál",
+    'body': "A böngésződ vagy egy bővítmény átszínezi ezt az oldalt. A játéknak saját színei vannak, és nem működik kényszerített sötét móddal.",
+    'waiting': "A játék automatikusan folytatódik, amint kikapcsoltad.",
+    'continueAnyway': "Folytatás saját felelősségre",
+    'hint': {
+      'darkReader': "Dark Reader: kattints az ikonjára, és kapcsold ki ezen az oldalon.",
+      'extension': "Nyisd meg a sötétmód-bővítményt, és kapcsold ki ezen az oldalon.",
+      'chromiumFlag': "Nyisd meg ezt: {flagUrl}, és állítsd az „Auto Dark Mode for Web Contents” opciót Default értékre, vagy kapcsold ki a webhelyek sötét témáját a böngésződ témabeállításaiban.",
+      'samsung': "Samsung Internet: nyisd meg a menüt, és kapcsold ki a Sötét módot, vagy a Labs alatt kapcsold be a „Webhely sötét témájának haszn.” opciót.",
+      'forcedColors': "Windows: kapcsold ki a kontrasztos témákat itt: Gépház → Kisegítő lehetőségek → Kontrasztos témák.",
+      'firefoxColors': "Firefox: Beállítások → Általános → Webhelykontraszt → „Színek felülbírálása”: Ki."
+    }
+  }
+}

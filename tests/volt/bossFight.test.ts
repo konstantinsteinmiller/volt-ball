@@ -1,0 +1,71 @@
+// @ts-nocheck
+// Roadmap 1.9 / plan D4: the L3 Gunner is beatable from the perches with only
+// the intended verbs (climb, charge to Max Power, release), on the real engine
+// step, across several seeds, and NOT by standing on the floor.
+import { describe, expect, it } from 'vitest'
+import { fight, floorCharger, makeGame, perchCharger, relayHunter } from './bossBot'
+
+describe('L3 Gunner: height plus charge wins, the floor does not', () => {
+  for (const seed of [1, 7, 42]) {
+    it(`a perch charger beats the boss (seed ${seed})`, () => {
+      const r = fight(makeGame(2, seed), perchCharger, 180)
+      expect(r.won, JSON.stringify(r)).toBe(true)
+    })
+  }
+  it('a player who never leaves the floor cannot crack the armor', () => {
+    const r = fight(makeGame(2, 3), floorCharger, 40)
+    expect(r.won).toBe(false)
+    expect(r.armor).toBe(4) // untouched: the Gunner has 4 plates (a first boss)
+  })
+  it('two deaths in the arena raise the coaching hint; a crack clears it', () => {
+    const g = makeGame(2, 5)
+    const shown = []
+    g.ui.showHint = (k) => shown.push(k)
+    const r = fight(g, floorCharger, 40)
+    expect(r.deaths.length).toBeGreaterThanOrEqual(2)
+    expect(shown[0]).toBe('volt.hint.boss')
+    // the first armor crack clears it
+    let hidden = 0
+    g.ui.hideHint = () => { hidden++ }
+    g.phase = 'playing'; g.introT = 0; g.hintT = 5; g.world.boss.armor -= 1
+    g._step(1 / 120)
+    expect(g.hintT).toBe(0)
+    expect(hidden).toBeGreaterThan(0)
+    // a fresh stage starts the count again
+    g.loadLevel(0); g.loadLevel(2)
+    expect(g.deathsHere).toBe(0)
+  })
+})
+
+describe('L6 Storm Flicker (Diver): the same verbs win, the floor does not', () => {
+  it('a perch charger who steps out of the dive lane wins most seeds', () => {
+    const wins = [2, 9, 17, 23].filter((seed) => fight(makeGame(5, seed), perchCharger, 180).won).length
+    expect(wins).toBeGreaterThanOrEqual(3)
+  })
+  it('4 armor plates, and floor play cannot crack them', () => {
+    const r = fight(makeGame(5, 4), floorCharger, 40)
+    expect(r.won).toBe(false)
+    expect(r.armor).toBe(4)
+  })
+})
+
+describe('L9 Bastion Flicker (Warden): relays first, then the perch fight', () => {
+  it('the shield holds while relays live — perch play alone never cracks it', () => {
+    const r = fight(makeGame(8, 17), perchCharger, 60)
+    expect(r.armor).toBe(5)
+  })
+  for (const seed of [17, 34]) {
+    it(`a relay hunter beats the Warden (seed ${seed})`, () => {
+      const r = fight(makeGame(8, seed), relayHunter, 200)
+      expect(r.won, JSON.stringify(r)).toBe(true)
+    })
+  }
+})
+
+describe('L12 The Final Flicker (Overlord): the hardest fight', () => {
+  it('6 armor plates', () => { expect(makeGame(11).world.boss.maxArmor).toBe(6) })
+  it('it clings at your height, so standing your ground and charging can win it', () => {
+    const wins = [31, 62, 93, 124, 155, 186].filter((seed) => fight(makeGame(11, seed), floorCharger, 240).won).length
+    expect(wins).toBeGreaterThanOrEqual(2)
+  })
+})

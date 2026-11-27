@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Ansehen', 'revive': 'Wiederbeleben', 'secondChance': 'Zweite Chance', 'doubleCoins': '2× Münzen', 'plusCoins': '+{n} Münzen'
-  },
-  'achievements': {
-    'title': 'Erfolge', 'subtitle': 'Erreiche Langzeit-Meilensteine für Münzen.', 'claim': 'Abholen', 'claimed': 'Abgeholt', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Weltenbummler', 'desc': 'Lege insgesamt 1.000 Felder zurück.' },
-      'tiles5k': { 'name': 'Marathonläufer', 'desc': 'Lege insgesamt 5.000 Felder zurück.' },
-      'tiles10k': { 'name': 'Langstreckenläufer', 'desc': 'Lege insgesamt 10.000 Felder zurück.' },
-      'tiles100k': { 'name': 'Weltreisender', 'desc': 'Lege insgesamt 100.000 Felder zurück.' },
-      'stage5': { 'name': 'Erste Schritte', 'desc': 'Erreiche Etappe 5.' },
-      'stage10': { 'name': 'Routiniert', 'desc': 'Erreiche Etappe 10.' },
-      'stage20': { 'name': 'Veteran', 'desc': 'Erreiche Etappe 20.' },
-      'clears25': { 'name': 'Aufräumer', 'desc': 'Schließe insgesamt 25 Etappen ab.' },
-      'clears100': { 'name': 'Zenturio', 'desc': 'Schließe insgesamt 100 Etappen ab.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Lege 100 Felder in einem Lauf zurück.' },
-      'bestRun250': { 'name': 'Distanzdämon', 'desc': 'Lege 250 Felder in einem Lauf zurück.' },
-      'coins5k': { 'name': 'Münzsammler', 'desc': 'Sammle insgesamt 5.000 Münzen.' },
-      'coins50k': { 'name': 'Schatzmeister', 'desc': 'Sammle insgesamt 50.000 Münzen.' },
-      'items50': { 'name': 'Auspacker', 'desc': 'Schnapp dir insgesamt 50 Item-Boxen.' },
-      'items250': { 'name': 'Hamsterer', 'desc': 'Schnapp dir insgesamt 250 Item-Boxen.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Abbrechen',
-  'close': 'Schließen',
-  'ok': 'Ok',
-  'continue': 'Weiter',
-  'tapToContinue': 'Zum Fortfahren tippen',
-  'clickToContinue': 'Zum Fortfahren klicken',
-  'stage': 'Etappe',
-  'rewards': 'BELOHNUNGEN',
-  'tip': 'Tipp',
-  'crazyGamesOnly': 'Dieses Spiel ist nur verfügbar auf',
-  'startTouch': 'Zum Starten tippen',
-  'startDesktop': 'Zum Starten klicken',
-  'startSubhint': 'Rolle nach oben — wechsle die Richtung, um Lücken und Hindernissen auszuweichen!',
-  'hints': {
-    'tapToTurn': 'Tippen, um die Richtung zu ändern',
-    'clickToTurn': 'Klick / Leertaste zum Richtungswechsel'
-  },
-  'powerups': {
-    'invuln': 'Unverwundbar',
-    'magnet': 'Münzmagnet',
-    'dodge': 'Ausweichmeister',
-    'slowmo': 'Zeitlupe',
-    'push': 'Schubkraft',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Weiterrollen?',
-    'body': 'Sieh dir eine kurze Werbung an, um wiederbelebt zu werden und weiterzuspielen.',
-    'watch': 'Ansehen & Weiter',
-    'skip': 'Überspringen'
-  },
-  'result': {
-    'win': 'ETAPPE GESCHAFFT!',
-    'lose': 'SPIEL VORBEI',
-    'fell': 'Du bist in eine Lücke gefallen!',
-    'crashed': 'Du bist in ein Hindernis gekracht!',
-    'tiles': 'Felder',
-    'winReward': 'inkl. +{n} Etappenbonus',
-    'double': 'Münzen verdoppeln',
-    'firstRunDouble': '2× — erster Lauf heute!',
-   'almost': 'Fast! Noch {n} Tiles bis zum Ziel.', 'retry': 'Erneut', },
-  'upgrades': {
-    'title': 'Verbesserungen',
-    'subtitle': 'Gib Münzen aus, um dich dauerhaft zu verstärken.',
-    'level': 'Stufe {n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Verkaufen +{n}',
-    'spotlight': 'Ausgeben!',
-    'unlocksAtStage': '🔒 Etappe {n}',
-    'names': {
-      'powerupDuration': 'Power-Boost',
-      'magnetRange': 'Magnetreichweite',
-      'coinValue': 'Münzwert',
-      'itemLuck': 'Glücksboxen',
-      'dodgeApprentice': 'Ausweich-Lehrling',
-      'deathMagnet': 'Todesmagnet',
-      'autoCollect': 'Auto-Einsammeln',
-      'rollingBoulder': 'Rollender Felsbrocken'
+  'volt': {
+    'level': {
+      '1': "Funke",
+      '2': "Leiter",
+      '3': "Gunner",
+      '4': "Schwelle",
+      '5': "Versiegelter Tresor",
+      '6': "Storm Flicker",
+      '7': "Kondensatorlauf",
+      '8': "Umspannwerk",
+      '9': "Bastion Flicker",
+      '10': "Kaskade",
+      '11': "Kernschmelze",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Alle Power-ups halten länger (+0,75s pro Stufe).',
-      'magnetRange': 'Der Münzmagnet reicht weiter.',
-      'coinValue': 'Jede Münze ist mehr wert.',
-      'itemLuck': 'Item-Boxen erscheinen häufiger.',
-      'dodgeApprentice': 'Weicht einem tödlichen Feld automatisch aus, dann Abklingzeit (10s; −0,5s pro Stufe).',
-      'deathMagnet': 'Schnapp dir beim Tod jede Münze im Umkreis von 4 Feldern — sichere dir, was du verloren hättest.',
-      'autoCollect': 'Sammelt immer Münzen von benachbarten Feldern ein — ein dauerhafter 1-Feld-Münzmagnet.',
-      'rollingBoulder': 'Rolle unbeschadet direkt durch Kisten-Hindernisse.'
+    'boss': {
+      '3': {
+        'title': "Artilleriekern",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Sturmtaucher",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Relaiswächter",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Netzherrscher",
+        'name': "The Final Flicker"
+      },
+      'warning': "Warnung"
     },
-    'secondChance': {
-      'name': 'Zweite Chance',
-      'description': 'Starte jeden Lauf mit Engelsflügeln — überlebe einen Crash oder Sturz. Aktiv bis verbraucht.',
-      'active': 'AKTIV',
-      'watch': 'Gratis'
-    }
-  },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': 'noch {n}T',
-    'maxed': 'BATTLE PASS ABGESCHLOSSEN',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'So verdienst du XP',
-    'perAttempt': 'pro Lauf',
-    'perStageFinish': 'pro Etappe',
-    'unlockHint': 'Erreiche {n} XP, um die nächste Belohnung freizuschalten — nicht abgeholte Belohnungen bleiben erhalten.'
-  },
-  'dailyRewards': {
-    'title': 'Tägliche Belohnungen',
-    'subtitle': 'Melde dich täglich an, um deine Serie zu halten.',
-    'day': 'Tag {n}',
-    'dayShort': 'T{n}'
-  },
-  'skins': {
-    'title': 'Ball-Skins',
-    'subtitle': 'Gib Münzen aus, um neue Looks freizuschalten und auszurüsten.',
-    'equip': 'Ausrüsten',
-    'equipped': 'Ausgerüstet',
-   'locked': 'Stage {n}', 'new': 'Neu!', 'rarity': { 'common': 'Gewöhnlich', 'rare': 'Selten', 'epic': 'Episch' }, },
-  'missions': {
-    'title': 'Tägliche Missionen',
-    'subtitle': 'Erfülle täglich Ziele für Münzen.',
-    'claim': 'Abholen',
-    'done': 'Abgeholt',
-    'types': {
-      'coins': 'Sammle heute {n} Münzen',
-      'tiles': 'Lege {n} Felder in einem Lauf zurück',
-      'items': 'Schnapp dir heute {n} Item-Boxen',
-      'clears': 'Schließe heute {n} Etappen ab'
-    }
-  },
-  'endless': {
-    'badge': 'Endlos',
-    'toEndless': 'Endlos-Modus',
-    'toCampaign': 'Kampagne',
-    'best': 'Beste: {n}'
-  },
-  'boon': {
-    'title': 'Wähle einen Segen',
-    'names': {
-      'secondChance': 'Zweite Chance',
-      'startPowerup': 'Vorsprung',
-      'coinBoost': 'Münzrausch'
+    'hud': {
+      'stages': "Level",
+      'debt': "Schuld {n}%",
+      'weapon': "Waffe wechseln",
+      'tank': "Energietank nutzen",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Beginne die nächste Etappe mit einem Zweite-Chance-Schild.',
-      'startPowerup': 'Beginne die nächste Etappe mit einem zufälligen Power-up.',
-      'coinBoost': '1,2× Münzen für die gesamte nächste Etappe.'
+    'legend': {
+      'move': "Laufen",
+      'jump': "Springen",
+      'dash': "Sprinten",
+      'beam': "Ladeschuss",
+      'radial': "Entladung",
+      'hold': "halten"
+    },
+    'touch': {
+      'beam': "Strahl",
+      'burst': "Stoß",
+      'dash': "Sprinten",
+      'jump': "Springen"
+    },
+    'result': {
+      'extracted': "Entkommen",
+      'bossDown': "Boss besiegt",
+      'stageClear': "Level geschafft",
+      'systemPurged': "System gesäubert",
+      'time': "Zeit",
+      'voltLeft': "Volt übrig",
+      'hits': "Treffer erlitten",
+      'next': "Weiter",
+      'replay': "Nochmal",
+      'best': "Bestwert",
+      'newBest': "Neuer Rekord!",
+      'newWeapon': "Neue Waffe",
+      'stages': "Level"
+    },
+    'select': {
+      'title': "Level wählen",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Bewegung reduzieren",
+      'resetBody': "Alle freigeschalteten Level gehen verloren. Ab Level 1 neu starten?"
+    },
+    'fx': {
+      'overpowered': "ÜBERLADEN",
+      'retry': "NOCHMAL",
+      'respawn': "RESPAWN",
+      'shielded': "GESCHÜTZT",
+      'tank': "ENERGIETANK",
+      'tankUsed': "VOLLE ENERGIE",
+      'lastStand': "LETZTE RETTUNG"
+    },
+    'tut': {
+      'hold': "HALTEN",
+      'tap': "TIPPEN",
+      'walljump': "WANDSPRUNG",
+      'life': "Leben",
+      'ammo': "Munition",
+      'skip': "Tutorial überspringen",
+      'replay': "Tutorial wiederholen"
+    },
+    'hint': {
+      'boss': "Klettere nach oben. Nur ein voller Ladeschuss knackt die Panzerung.",
+      'relays': "Zerstöre zuerst die Relaisknoten: Mit ihnen fällt der Schild.",
+      'finale': "Halte einen vollen Ladeschuss und lass los, wenn er auf deine Höhe kommt."
+    },
+    'down': {
+      'title': "Energie verloren",
+      'continue': "Hier weitermachen",
+      'restart': "Level neu starten"
+    },
+    'medal': {
+      'speed': "Tempo",
+      'power': "Energie",
+      'untouched': "Ohne Treffer",
+      'title': "Medaillen"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Spielen",
+    'pause': "Pause",
+    'menu': "Menü",
+    'home': "Start",
+    'back': "Zurück",
+    'forward': "Vor",
+    'info': "Info",
+    'replay': "Nochmal",
+    'next': "Weiter"
+  },
+  'cancel': "Abbrechen",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Schließen",
+  'ok': "Ok",
+  'continue': "Weiter",
+  'tapToContinue': "Zum Fortfahren tippen",
+  'clickToContinue': "Zum Fortfahren klicken",
+  'rewards': "BELOHNUNGEN",
+  'crazyGamesOnly': "Dieses Spiel ist nur verfügbar auf",
   'options': {
-    'title': 'Optionen',
-    'general': 'Allgemein',
-    'audio': 'Audio',
-    'language': 'Sprache',
-    'difficulty': 'Schwierigkeit',
-    'soundEffects': 'Soundeffekte',
-    'music': 'Musik',
-    'musicTrack': 'Musiktitel',
+    'title': "Optionen",
+    'general': "Allgemein",
+    'audio': "Audio",
+    'language': "Sprache",
+    'difficulty': "Schwierigkeit",
+    'soundEffects': "Soundeffekte",
+    'music': "Musik",
+    'musicTrack': "Musiktitel",
     'musicTracks': {
-      'cozy': 'Gemütliche Harmonie',
-      'trance': 'Trance-Tunnel'
+      'atmos': "Stimmungsmix",
+      'cozy': "Gemütliche Harmonie",
+      'battle': "Kampfthema"
     },
-    'close': 'Speichern & Schließen',
-    'difficulties': { 'easy': 'Einfach', 'medium': 'Mittel', 'hard': 'Schwer' },
+    'close': "Speichern & Schließen",
+    'difficulties': {
+      'easy': "Einfach",
+      'medium': "Mittel",
+      'hard': "Schwer"
+    },
+    'resetProgress': "Kampagnenfortschritt löschen",
+    'resetTitle': "Neu anfangen?",
+    'resetBody': "Das löscht deinen GESAMTEN Fortschritt: Gebiete, Sterne, Erfolge, Armeepfad-Freischaltungen, Werkzeuge, Einheiten und Kampagneneinstellungen. Du beginnst wie ein neuer Spieler wieder in Gebiet 1. Das kann nicht rückgängig gemacht werden.",
+    'resetConfirm': "Ja, alles löschen",
+    'resetCancel': "Fortschritt behalten",
     'difficultyHints': {
-      'easy': 'Langsameres Tempo — mehr Zeit zum Reagieren.',
-      'medium': 'Das ausgewogene Standardtempo.',
-      'hard': 'Schnelleres Tempo — präziseres Timing nötig.'
+      'easy': "Weniger Minen, Sand- und Wasserfelder. Gegner schlagen 25% schwächer zu.",
+      'medium': "Das ausgewogene Standardtempo.",
+      'hard': "Mehr Minen, größere Sand- und Wasserfelder."
     }
   },
   'adsBlocked': {
-    'title': 'Werbung konnte nicht angezeigt werden',
-    'body': 'Wir wollten dir ein Video zeigen, damit du deine Belohnung verdienst, aber etwas in deinem Browser blockiert Werbung.',
-    'allowPrefix': 'Bitte erlaube Werbung auf',
-    'allowSuffix': '(oder pausiere deinen Adblocker für dieses Spiel) und versuche es erneut.',
-    'gotIt': 'Verstanden'
+    'title': "Werbung konnte nicht angezeigt werden",
+    'body': "Wir wollten dir ein Video zeigen, damit du deine Belohnung verdienst, aber etwas in deinem Browser blockiert Werbung.",
+    'allowPrefix': "Bitte erlaube Werbung auf",
+    'allowSuffix': "(oder pausiere deinen Adblocker für dieses Spiel) und versuche es erneut.",
+    'gotIt': "Verstanden"
   },
   'saveStatus': {
-    'restoredTitle': 'Cloud-Speicher wiederhergestellt',
-    'restoredBody': '+{n} Bonusmünzen für die Wiederherstellung',
-    'tap': 'tippen',
-    'pausedTitle': 'Cloud-Synchronisierung pausiert',
-    'pausedBody': 'Offline-Modus. Dein Fortschritt wird hier gespeichert.',
-    'retry': 'Erneut',
-    'dismiss': 'schließen'
+    'restoredTitle': "Cloud-Speicher wiederhergestellt",
+    'restoredBody': "+{n} Bonusmünzen für die Wiederherstellung",
+    'tap': "tippen",
+    'pausedTitle': "Cloud-Synchronisierung pausiert",
+    'pausedBody': "Offline-Modus. Dein Fortschritt wird hier gespeichert.",
+    'retry': "Erneut",
+    'dismiss': "schließen"
   },
   'loading': {
-    'tooLong': 'Dauert das Laden zu lange? Deaktiviere deinen Adblocker und lade neu.'
+    'tooLong': "Dauert das Laden zu lange? Deaktiviere deinen Adblocker und lade neu."
   },
   'license': {
-    'denied': 'Zugriff verweigert: Bitte erwirb eine Lizenz.'
+    'denied': "Zugriff verweigert: Bitte erwirb eine Lizenz."
+  },
+  'forcedDark': {
+    'title': "Bitte schalte den Dunkelmodus für dieses Spiel aus",
+    'body': "Dein Browser oder eine Erweiterung färbt diese Seite um. Das Spiel hat eigene Farben und funktioniert nicht mit erzwungenem Dunkelmodus.",
+    'waiting': "Sobald er aus ist, geht das Spiel automatisch weiter.",
+    'continueAnyway': "Auf eigene Gefahr fortfahren",
+    'hint': {
+      'darkReader': "Dark Reader: Klicke auf das Symbol und schalte es für diese Seite aus.",
+      'extension': "Öffne deine Dunkelmodus-Erweiterung und schalte sie für diese Seite aus.",
+      'chromiumFlag': "Öffne {flagUrl} und stelle „Auto Dark Mode for Web Contents“ auf „Default“ – oder schalte in den Design-Einstellungen deines Browsers das dunkle Design für Websites aus.",
+      'samsung': "Samsung Internet: Öffne das Menü und schalte den Dunkelmodus aus – oder aktiviere unter Labs „Dunkles Design der Website verwenden“.",
+      'forcedColors': "Windows: Schalte die Kontrastdesigns aus unter Einstellungen → Barrierefreiheit → Kontrastdesigns.",
+      'firefoxColors': "Firefox: Einstellungen → Allgemein → Kontraststeuerung → „Farben überschreiben“: Aus."
+    }
   }
 }

@@ -1,0 +1,95 @@
+17:54:59 queue (24): A-enemies B-enemies C-enemies A-bosses-a B-bosses-a C-bosses-a A-tiles B-tiles C-tiles A-cover B-cover C-cover A-fx B-fx C-fx A-ui B-ui C-ui A-bg B-bg C-bg A-bosses-b B-bosses-b C-bosses-b; used today 4/40
+17:54:59 >>> A-enemies (text only) attempt 1
+17:54:59     opening a new chat
+17:55:02     attaching the reference
+17:55:02     pasting the prompt
+17:55:02     sending
+17:56:26     downloading the image
+17:56:29 got 1376x768 jpg, 596 kB
+17:56:29 done A-enemies: 1376x768 jpg
+17:56:29 throttle: waiting 95 s
+17:58:04 >>> B-enemies (text only) attempt 1
+17:58:04     opening a new chat
+17:58:07     attaching the reference
+17:58:07     pasting the prompt
+17:58:07     sending
+17:58:35     downloading the image
+17:58:41 got 1376x768 jpg, 711 kB
+17:58:41 done B-enemies: 1376x768 jpg
+17:58:41 throttle: waiting 149 s
+18:01:10 >>> C-enemies (text only) attempt 1
+18:01:10     opening a new chat
+18:01:15     attaching the reference
+18:01:15     pasting the prompt
+18:01:16     sending
+18:02:35     downloading the image
+18:02:37 got 1376x768 jpg, 630 kB
+18:02:37 done C-enemies: 1376x768 jpg
+18:02:37 throttle: waiting 117 s
+18:04:34 >>> A-bosses-a (text only) attempt 1
+18:04:34     opening a new chat
+18:04:38     attaching the reference
+18:04:38     pasting the prompt
+18:04:38     sending
+18:04:59     downloading the image
+18:05:03 got 1376x768 jpg, 765 kB
+18:05:03 done A-bosses-a: 1376x768 jpg
+18:05:03 throttle: waiting 147 s
+18:07:30 >>> B-bosses-a (text only) attempt 1
+18:07:30     opening a new chat
+18:07:33     attaching the reference
+18:07:33     pasting the prompt
+18:07:34     sending
+18:07:53     downloading the image
+18:07:56 got 1376x768 jpg, 881 kB
+18:07:56 done B-bosses-a: 1376x768 jpg
+18:07:56 throttle: waiting 120 s
+18:09:56 >>> C-bosses-a (text only) attempt 1
+18:09:56     opening a new chat
+18:09:59     attaching the reference
+18:09:59     pasting the prompt
+18:09:59     sending
+18:10:20     downloading the image
+18:10:23 got 1376x768 jpg, 841 kB
+18:10:23 done C-bosses-a: 1376x768 jpg
+18:10:23 throttle: waiting 142 s
+18:12:45 >>> A-tiles (text only) attempt 1
+18:12:45     opening a new chat
+18:12:48     attaching the reference
+18:12:48     pasting the prompt
+18:12:49     sending
+18:13:40     downloading the image
+18:13:43 got 1376x768 jpg, 610 kB
+18:13:43 done A-tiles: 1376x768 jpg
+18:13:43 throttle: waiting 104 s
+18:15:27 >>> B-tiles (text only) attempt 1
+18:15:27     opening a new chat
+18:15:30     attaching the reference
+18:15:30     pasting the prompt
+18:15:31     sending
+18:15:58     downloading the image
+18:16:02 got 1376x768 jpg, 692 kB
+18:16:02 done B-tiles: 1376x768 jpg
+18:16:02 throttle: waiting 143 s
+18:18:25 >>> C-tiles (text only) attempt 1
+18:18:25     opening a new chat
+18:18:28     attaching the reference
+18:18:28     pasting the prompt
+18:18:29     sending
+18:18:49     downloading the image
+18:18:52 got 1376x768 jpg, 613 kB
+18:18:52 done C-tiles: 1376x768 jpg
+18:18:52 throttle: waiting 140 s
+18:21:12 >>> A-cover (text only) attempt 1
+18:21:12     opening a new chat
+18:21:15     attaching the reference
+18:21:15     pasting the prompt
+18:21:16     sending
+18:21:27 ! Gemini replied in words: "Gemini hat gesagt
+
+Ich kann dabei nicht helfen, da ich nur ein Sprachmodell bin und nicht über die erforderlichen Informationen oder Fähigkeiten verfüge." — asking for the image
+18:21:27     asking again for the image
+18:21:43 ! FAILED A-cover: [QUOTA] Gemini says: Gemini hat gesagt
+
+I can create more images as soon as your limit resets. Check your usage in Settings.
+18:21:43 ! stopping the queue (problem the next job would hit too)

@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Gnist",
+      '2': "Leder",
+      '3': "Gunner",
+      '4': "Terskel",
+      '5': "Forseglet hvelv",
+      '6': "Storm Flicker",
+      '7': "Kondensatorløp",
+      '8': "Transformatorstasjon",
+      '9': "Bastion Flicker",
+      '10': "Kaskade",
+      '11': "Mot nedsmelting",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artillerikjerne",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Stormdykker",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Reléverge",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Nettets hersker",
+        'name': "The Final Flicker"
+      },
+      'warning': "Advarsel"
+    },
+    'hud': {
+      'stages': "Brett",
+      'debt': "Gjeld {n} %",
+      'weapon': "Bytt våpen",
+      'tank': "Bruk energitank",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Gå",
+      'jump': "Hopp",
+      'dash': "Rush",
+      'beam': "Ladet skudd",
+      'radial': "Utladning",
+      'hold': "hold"
+    },
+    'touch': {
+      'beam': "Stråle",
+      'burst': "Støt",
+      'dash': "Rush",
+      'jump': "Hopp"
+    },
+    'result': {
+      'extracted': "Unnsluppet",
+      'bossDown': "Boss beseiret",
+      'stageClear': "Brett klart",
+      'systemPurged': "System renset",
+      'time': "Tid",
+      'voltLeft': "Volt igjen",
+      'hits': "Treff tatt",
+      'next': "Neste",
+      'replay': "Spill igjen",
+      'best': "Rekord",
+      'newBest': "Ny rekord!",
+      'newWeapon': "Nytt våpen",
+      'stages': "Brett"
+    },
+    'select': {
+      'title': "Velg brett",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Reduser bevegelse",
+      'resetBody': "Alle åpnede brett går tapt. Starte på nytt fra brett 1?"
+    },
+    'fx': {
+      'overpowered': "OVERLADET",
+      'retry': "PRØV IGJEN",
+      'respawn': "GJENOPPSTÅR",
+      'shielded': "SKJOLD",
+      'tank': "ENERGITANK",
+      'tankUsed': "FULL KRAFT",
+      'lastStand': "SISTE SJANSE"
+    },
+    'tut': {
+      'hold': "HOLD",
+      'tap': "TRYKK",
+      'walljump': "VEGGHOPP",
+      'life': "Liv",
+      'ammo': "Ammunisjon",
+      'skip': "Hopp over opplæringen",
+      'replay': "Spill opplæringen på nytt"
+    },
+    'hint': {
+      'boss': "Klatre høyt. Bare full lading knekker panseret.",
+      'relays': "Ødelegg reléene først: skjoldet faller med dem.",
+      'finale': "Hold en full lading og slipp når den kommer i din høyde."
+    },
+    'down': {
+      'title': "Strømmen er borte",
+      'continue': "Fortsett her",
+      'restart': "Start brettet på nytt"
+    },
+    'medal': {
+      'speed': "Fart",
+      'power': "Energi",
+      'untouched': "Uskadd",
+      'title': "Medaljer"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Spill",
+    'pause': "Pause",
+    'menu': "Meny",
+    'home': "Hjem",
+    'back': "Tilbake",
+    'forward': "Fram",
+    'info': "Info",
+    'replay': "Spill igjen",
+    'next': "Neste"
+  },
+  'cancel': "Avbryt",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Lukk",
+  'ok': "OK",
+  'continue': "Fortsett",
+  'tapToContinue': "Trykk for å fortsette",
+  'clickToContinue': "Klikk for å fortsette",
+  'rewards': "BELØNNINGER",
+  'crazyGamesOnly': "Dette spillet er bare tilgjengelig på",
+  'options': {
+    'title': "Innstillinger",
+    'general': "Generelt",
+    'audio': "Lyd",
+    'language': "Språk",
+    'difficulty': "Vanskelighetsgrad",
+    'soundEffects': "Lydeffekter",
+    'music': "Musikk",
+    'musicTrack': "Musikkspor",
+    'musicTracks': {
+      'atmos': "Stemningsmiks",
+      'cozy': "Koselig harmoni",
+      'battle': "Kamptema"
+    },
+    'close': "Lagre & lukk",
+    'difficulties': {
+      'easy': "Lett",
+      'medium': "Middels",
+      'hard': "Vanskelig"
+    },
+    'resetProgress': "Tøm kampanjeframgang",
+    'resetTitle': "Starte på nytt?",
+    'resetBody': "Dette sletter ALL framgangen din: områder, stjerner, prestasjoner, opplåsinger i Hærsporet, verktøy, enheter og kampanjeinnstillinger. Du begynner på nytt i område 1 som en ny spiller. Dette kan ikke angres.",
+    'resetConfirm': "Ja, slett alt",
+    'resetCancel': "Behold framgangen min",
+    'difficultyHints': {
+      'easy': "Færre miner, sand- og vannfelt. Fiender slår 25% svakere.",
+      'medium': "Standardtempoet, godt balansert.",
+      'hard': "Flere miner, større sand- og vannfelt."
+    }
+  },
+  'adsBlocked': {
+    'title': "Kunne ikke vise reklame",
+    'body': "Vi prøvde å vise deg en video så du kunne få belønningen din, men noe i nettleseren din blokkerer reklame.",
+    'allowPrefix': "Tillat reklame på",
+    'allowSuffix': "(eller sett annonseblokkeringen på pause for dette spillet) og prøv igjen.",
+    'gotIt': "Skjønner"
+  },
+  'saveStatus': {
+    'restoredTitle': "Skylagring gjenopprettet",
+    'restoredBody': "+{n} bonusmynter for gjenopprettingen",
+    'tap': "trykk",
+    'pausedTitle': "Skysynk satt på pause",
+    'pausedBody': "Spiller offline. Fremgangen din lagres her.",
+    'retry': "Prøv igjen",
+    'dismiss': "lukk"
+  },
+  'loading': {
+    'tooLong': "Tar innlastingen for lang tid? Slå av annonseblokkeringen og last inn siden på nytt."
+  },
+  'license': {
+    'denied': "Ingen tilgang: kjøp en lisens."
+  },
+  'forcedDark': {
+    'title': "Slå av mørk modus for dette spillet",
+    'body': "Nettleseren din eller en utvidelse fargelegger denne siden på nytt. Spillet har egne farger og fungerer ikke med tvunget mørk modus.",
+    'waiting': "Spillet fortsetter automatisk så snart det er slått av.",
+    'continueAnyway': "Fortsett på egen risiko",
+    'hint': {
+      'darkReader': "Dark Reader: klikk på ikonet og slå den av for dette nettstedet.",
+      'extension': "Åpne utvidelsen for mørk modus og slå den av for dette nettstedet.",
+      'chromiumFlag': "Åpne {flagUrl} og sett «Auto Dark Mode for Web Contents» til Default, eller slå av mørkt tema for nettsteder i temainnstillingene i nettleseren.",
+      'samsung': "Samsung Internet: åpne menyen og slå av Mørk modus, eller slå på «Bruk mørkt nettstedstema» under Labs.",
+      'forcedColors': "Windows: slå av Kontrasttemaer under Innstillinger → Tilgjengelighet → Kontrasttemaer.",
+      'firefoxColors': "Firefox: Innstillinger → Generelt → Nettstedskontrast → «Overstyr farger»: Av."
+    }
+  }
+}

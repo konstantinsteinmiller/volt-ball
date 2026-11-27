@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trials of Faith – Hook Playtest 2026-11-22</title>
+<style>
+:root{--bg:#0d1226;--card:#161d3a;--card2:#1c2548;--line:#2c3764;--ink:#eef1ff;--mute:#9aa6d4;--gold:#e8c26a;--ok:#5fd39a;--acc:#6db4ff;--warn:#ffb25f;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header.hero{padding:36px 20px 24px;background:linear-gradient(160deg,#1a2350,#0d1226 70%);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:28px;color:var(--gold)}
+h2{margin:0 0 14px;font-size:21px;color:var(--gold);scroll-margin-top:64px}
+h3{margin:0 0 6px;font-size:16px}
+.sub{color:var(--mute);margin:0}
+nav{position:sticky;top:0;z-index:20;background:#0d1226ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mute);padding:5px 11px;border-radius:99px;font-size:13px}
+nav a:hover,nav a.on{background:var(--card2);color:var(--ink)}
+section{padding:30px 0 6px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.callout{border-left:4px solid var(--bad);background:#2a1a2a}
+.callout.ok{border-color:var(--ok);background:#14281f}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:4px;vertical-align:middle;border:1px solid var(--line)}
+.t-SEEN{color:var(--ok);border-color:var(--ok)}.t-SOURCE{color:var(--acc);border-color:var(--acc)}.t-GUESS{color:var(--warn);border-color:var(--warn)}
+.hi{background:#ff6b6b22;color:var(--bad);border-color:var(--bad)}.med{background:#ffb25f22;color:var(--warn);border-color:var(--warn)}.lo{background:#9aa6d422;color:var(--mute)}
+.ef{color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);position:sticky;top:44px;background:var(--bg)}
+.row-hot td{background:#ff6b6b12}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.meter{height:9px;border-radius:5px;background:#0d1226;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;border-radius:5px}
+.score{display:grid;grid-template-columns:150px 42px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.score b{font-size:18px;text-align:right}
+.score span{color:var(--mute);font-size:13px;grid-column:1/-1;margin-top:-4px}
+.fix{display:grid;grid-template-columns:40px 1fr;gap:12px}
+.fix .n{font-size:24px;font-weight:700;color:var(--gold);text-align:center}
+.fix p{margin:5px 0}
+.fix .why{color:var(--mute);font-size:13.5px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs img{height:84px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shots figure{margin:0;cursor:zoom-in}
+.shots img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;background:#000}
+.shots figcaption{font-size:11px;color:var(--mute);margin-top:3px;word-break:break-all}
+dialog{border:0;background:transparent;max-width:96vw;max-height:96vh;padding:0}
+dialog::backdrop{background:#000d}
+dialog img{max-width:96vw;max-height:94vh;border-radius:8px;display:block}
+ul{margin:6px 0;padding-left:20px}
+li{margin:3px 0}
+.bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--bad),var(--warn));min-width:6px}
+.dr{display:grid;grid-template-columns:30px 1fr 150px;gap:10px;align-items:center}
+footer{padding:30px 0 60px;color:var(--mute);font-size:13px}
+@media(max-width:640px){.score{grid-template-columns:110px 36px 1fr}.dr{grid-template-columns:24px 1fr}.dr .bar{grid-column:1/-1}.fix{grid-template-columns:28px 1fr}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>Trials of Faith – first-minute hook playtest</h1>
+<p class="sub">Non-blind Sonnet tester · 2026-11-22 · phone portrait 390×844 (4 duels), desktop 1280×720, landscape phone 844×390 · software GPU, ~50 fps measured</p>
+<p class="sub" style="margin-top:8px">Evidence tags: <span class="tag t-SEEN">SEEN</span> observed in the running game · <span class="tag t-SOURCE">SOURCE</span> read in code · <span class="tag t-GUESS">GUESS</span> estimate / inference</p>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main class="wrap">
+
+<section id="summary"><h2>Summary</h2>
+<div class="grid g4">
+<div class="card"><div class="lbl">First interaction</div><div class="big">10–14 s</div><div class="sub">story cards come first</div></div>
+<div class="card"><div class="lbl">First throw</div><div class="big">~15 s</div><div class="sub">estimate</div></div>
+<div class="card"><div class="lbl" style="color:var(--bad)">First clash (payoff)</div><div class="big" style="color:var(--bad)">45–55 s</div><div class="sub">right on Poki's 60 s cliff</div></div>
+<div class="card"><div class="lbl">First win + reward</div><div class="big">65–150 s</div><div class="sub">2–6 rounds, luck dependent</div></div>
+</div>
+<div class="card callout" style="margin-top:12px"><h3>Single most likely drop-out: 15–55 s</h3>
+<p style="margin:0">Three throw/keep/lock cycles (the third auto-locked), then a cast sheet with unexplained +1/−1/−5 chips, then a clash that is a distant camera pull-back with “BLOCKED x1” over tiny dice. About <b>20–25 %</b> of arrivals leave here <span class="tag t-GUESS">GUESS</span>. Cumulative: ~45–55 % gone by 60 s, ~70–75 % by 5 min.</p></div>
+<div class="card callout ok" style="margin-top:12px"><h3>What already works</h3>
+<p style="margin:0">Premium painted art and gold-lapis UI (perceived value 8.5), zero friction (no menu, no ad, Skip present), a good “So close!” loss screen with a tip, and real collection scaffolding (stars, deeds, urn counter, 17 gods). It is only visible too late.</p></div>
+</section>
+
+<section id="timeline"><h2>Timeline (phone portrait)</h2>
+<p class="sub">M = measured in this session · E = estimate for a normal-speed human on a real GPU (driver adds ~0.7 s per command).</p>
+<div class="tw"><table><thead><tr><th style="width:90px">t (s)</th><th>What happens</th><th style="width:150px">Feeling</th><th style="width:150px">Shots</th></tr></thead><tbody id="tl"></tbody></table></div>
+<div class="card" style="margin-top:12px"><h3>Desktop and landscape</h3>
+<ul><li><b>Desktop 1280×720:</b> ready in ~2 s, same story cards, then a 470 px wide phone column in the middle of a 1280 px canvas. <span class="tag t-SEEN">SEEN</span> The first throw is identical to phone (deterministic).</li>
+<li><b>Landscape 844×390:</b> table is a thin vertical strip, tray becomes a 3×2 block, coach pill overlaps the hint text; loader logo ghosts through the story-card crossfade. <span class="tag t-SEEN">SEEN</span></li></ul></div>
+</section>
+
+<section id="dropouts"><h2>Drop-out ranking (first 5 minutes)</h2>
+<div class="grid" id="dr"></div></section>
+
+<section id="scores"><h2>Scores</h2>
+<div class="card" id="sc"></div></section>
+
+<section id="compare"><h2>Versus what wins on Poki</h2>
+<div class="grid g2">
+<div class="card"><h3>What they do in the first 60 s that we don't</h3><ul>
+<li><b>Yahtzee / Farkle:</b> dice rolling within 1 s, no lore, a bank-or-roll decision on the first roll, score changes every 5–10 s. Ours: first score-like change at ~50 s.</li>
+<li><b>Dice Wars:</b> first tap is an attack, result in ~3 s, odds hint per decision.</li>
+<li><b>Card-duel lite:</b> hand already dealt, first card does damage with a number within 10 s, a 1-of-3 reward after the first fight (60–90 s).</li>
+<li>All three move a number every few seconds; ours moves once per ~25 s round.</li></ul></div>
+<div class="card"><h3>What we do better</h3><ul>
+<li><b>Art and identity:</b> painted gods and lapis-and-gold UI far above the category norm.</li>
+<li><b>Zero friction:</b> no menu, sign-up or ad before play.</li>
+<li><b>Retention scaffolding:</b> named opponents, stars, deeds, urn, god collection, loadout, a tip on loss.</li>
+<li><b>Real build variety</b> (gods, dice sets) that clones lack, just not visible in the first minute.</li></ul></div>
+</div></section>
+
+<section id="fixes"><h2>Prioritised fixes</h2>
+<div class="grid" id="fx"></div>
+<div class="card" style="margin-top:12px"><h3>Bold ideas</h3><ul>
+<li><b>Guaranteed-win first throw + a scripted 5-second wow</b> – the first throw is already seeded and deterministic, so make it the best 5 seconds of the game.</li>
+<li><b>Pre-loaded reward:</b> start with 1 star and the urn at 1/3 so the first win visibly completes something; label the first duel “1 star guaranteed”.</li>
+<li><b>God-cast tease in the first 20 s:</b> pulse the three god stones and play a 1 s Serqet strike on the loader instead of text.</li>
+<li><b>Push-your-luck hook:</b> after throw 1 offer “lock in now for a safe hit or throw again for more”, with an early lock rewarded by extra faith.</li>
+<li><b>20–30 s “Warm-up” mini-duel</b> first; the 5-stone Wandering Shade becomes duel 2. Win in ≤ 45 s.</li></ul></div>
+<div class="card" style="margin-top:12px"><h3>Categories (given what the first minute is today)</h3>
+<p style="margin:0">A slow turn-based dice roll-and-keep duel with a light god-spell layer. Lead with <b>Board Games</b> and <b>Strategy Games</b>. Not Action, Skill, Idle, Clicker or Cozy. <code>description.md</code> lists “Dice” and “Board &amp; Tabletop”, which are not Poki labels. Make the thumbnail a dice-and-axe strike instead of a god portrait, and A/B the lead category (one change at a time).</p></div>
+</section>
+
+<section id="findings"><h2>Verified findings</h2>
+<div class="tw"><table><thead><tr><th style="width:90px">Evidence</th><th>Finding</th></tr></thead><tbody id="fd"></tbody></table></div>
+<p class="sub" style="margin-top:8px">Not tested: Poki SDK behaviour, real-GPU frame rate, ads, sound by ear. Blur probe on three sampled screenshots: all SHARP.</p>
+</section>
+
+<section id="shots"><h2>Screenshots</h2><div class="shots" id="sh"></div></section>
+<footer>Source report: <code>playtest-2026-11-22.md</code> in this folder.</footer>
+</main>
+<dialog id="lb"><img alt=""></dialog>
+<script>
+const T = [
+['0–3 M','Loader: logo + “100%” on dark tiling. Ready after ~2–4 s locally (101 requests, ~1.5 MB). Add CDN time on a portal.','neutral','p01-boot-a,l01-boot'],
+['3–4 M','Prologue card 1 fades in over the loader; two logos visible at once. “You wake on the marsh bank…” Skip top right.','“game or a book?”','l01-boot'],
+['4–14','3 story cards, 3.2 s each (~9.6 s) or one tap each. Nothing to do except tap.','waiting','p02-intro1'],
+['~6–14 E','First thing you can do: tap through the cards; the table with a pulsing THROW button appears under them. 10–14 s (4–5 s if you spot Skip).','neutral','p03-after-intro'],
+['~15 E','First throw. Dice tumble into the bowl. Coach: “Tap the dice you keep, then lock them in”.','fun, slightly lost','p04-throw1'],
+['~18–20 E','First keep: hand points at the axe chip, die glows green, button becomes LOCK IN 1. Coach pill sits over bowl dice.','ok','p05-keep1'],
+['~22 E','First lock-in. Kept dice slide to the lane, opponent dice appear.','ok','p07-lock1,p08-after-lock'],
+['~25–33 E','Throw 2 and 3: same loop, third throw auto-locks (no choice).','repeating','p09-throw2,p10-throw3'],
+['~38 E','Cast phase: full-width sheet, a god, 3 tiers, price pills with chips +1/−1/−5. First time faith matters.','“what is faith?”','p11-cast-t1'],
+['~45–55 E','<b>First clash / payoff.</b> Camera pulls far back, small table, “BLOCKED x1” over the dice, small summary card. Careful play trades 1 stone for 1.','flat, not a wow','p12-seal,p13-clash,p14-clash2','hot'],
+['~60 E','Round 2. One full cycle seen, no win, no reward, nothing new.','<b>decision point to leave</b>','p16','hot'],
+['65 M (macro)','Trial 0 won in 2 rounds. TRIAL WON, stars, deeds “First Blood” + “Perfect Trial”. First win + first reward.','satisfied','p19-end'],
+['156 M (macro)','Trial 0 lost after 6 rounds: “So close! They had 1 left. Try this…” RETRY / MAP. A good loss screen.','motivated','p17-end'],
+['~70–120 E','NEXT TRIAL goes straight to Trial 1 (Khenti, 7 stones). No map, loadout or preview. First throw is 5 defensive dice + 1 axe.','meh','p20-next,p25-t1-throw'],
+['300 M (macro)','Trial 1 lost after 7 rounds, opponent on 1 stone. A real duel here is 3–5 min.','mixed','p22-state,p23-end'],
+['on demand','Journey map (4 trial cards + shrine, star counter, urn “2 victories to hatch”, CODEX) and loadout (1 god owned, 2 empty slots, locked silhouettes).','good collection pull','p33-map,p34-loadout']];
+const D = [
+['t 15–55 s: throws 1–3 before the first clash','3 identical cycles, forced auto-lock on throw 3, cast sheet with unexplained chips, small late payoff',23],
+['t 0–14 s: loader, then 3 story cards of text before play','Thumbnail promised a dice clash; loader ghost over the card',14],
+['t 60–150 s: rounds 2–6 of the training duel','No new element; can run 6 rounds and be lost, or end in 2. Coach pills cover dice',10],
+['t 120–300 s: Trial 1 (Khenti, 7 stones)','5 defensive dice on throw 1, 7 rounds, no reward between trials 0 and 1',9],
+['Any time on desktop / landscape','470 px column on 1280, thin strip in landscape; reads as a phone port',5]];
+const S = [
+['Fun',6,'Clean loop, but no push-your-luck moment and the first duel needs no thinking to win.'],
+['Clarity',6,'Coach pill, big button, rules sheet are good; faith, tiers and +N/−N chips are never explained on the table.'],
+['Hook (first 15 s)',5,'Beautiful, but nothing to do for 10 s and no dice, hit or god in the first 15 s.'],
+['First-minute retention',4.5,'First payoff at ~50 s and flat; Poki’s 60 s cliff lands on it.'],
+['Retention to minute 3',5,'Stars, deeds and a good loss screen, but same cycle, and Trial 1 is a defensive wall.'],
+['Replay pull',6.5,'Map, stars, urn, 17 locked gods, loadout, deeds, but shown late and behind Back.'],
+['Juice / feel',6.5,'Great ornate UI, dice tumble, star card; clash is distant and text-covered (judged by stills).'],
+['Perceived value',8.5,'Painted gods and premium UI: looks like a real game.'],
+['Choice vs luck',5,'Throw 3 forced, cast pre-selected, shade never casts; “keep everything” wins in 2 rounds.'],
+['Thumbnail / category fit',5,'Thumbnail promises a fight; first minute is a story card and a slow roll-and-keep.']];
+const F = [
+['Script a “round 0”: first clash within 15 s','In Trial 0 throw 1 is a single scripted throw (3 axes + 1 arrow + a gold die vs. an empty lane), one Lock In, an instant clash that breaks 2–3 stones. Skip throws 2–3 and the cast in round 0.','Payoff is at ~50 s today; the first throw is already seeded, so the script is cheap.','S/M','hi','time_to_first_clash event; target median ≤ 15 s; Poki % past 60 s','p13-clash'],
+['Cut 3 story cards to a 1-line overlay over the live table','Keep the painted art as loading background. Also fixes the loader/card ghost.','First interaction is at 10–14 s today because of the cards.','S','hi','prologue_skip vs first_throw time; bounce before first throw','p02-intro1,l01-boot'],
+['Make the first duel unlosable and short','3 stones, par 2, harmless first round from the shade, faith guaranteed for tier 1 in round 1.','Attempt 1 lost in 6 rounds after 2.5 min; attempt 2 won in 2. The shade never casts, so it can be a pure punching bag.','S','hi','Duel-1 length and loss rate (target 0 %), % starting trial 1','p17-end,p19-end'],
+['Turn the first cast into the wow before text','Auto-select Seal at tier 1 in round 1 with a full-screen strike (hit stop, number pop, stones flying), one line of copy, point at the ankh counter to explain faith.','The cast sheet is the first moment gods matter but shows a bare sheet with unreadable chips.','M','hi','first_cast time, % sealing on first sheet','p11-cast-t1'],
+['Rework the clash: every hit a number, table stays big','Closer camera, floating “−1 stone” numbers, shake on a broken stone, stone racks in frame. Verify on a real GPU first.','The clash is the payoff every round and is the weakest-looking part of the best-looking game.','M','hi','round-1 abandon rate','p13-clash,p14-clash2'],
+['Show reward and carrot in-duel','Pop “First Blood” when the first stone breaks, a “Star 0/3” chip, and the urn counter plus next god silhouette on the result card.','First reward at 65–150 s; the best “one more” content is behind Back.','S','med','% tapping NEXT TRIAL, trial-1 start rate','p19-end,p33-map'],
+['First-timer relief on Trials 1–3','Trial 1 gets 5 stones, a gentler first round, first throw seeded with 2+ attack dice. Stage-keyed, returns to normal after.','A second loss within 5 minutes is the second cliff.','S/M','med','Trial-1 first-timer win rate (target 85–90 %), duel length ≤ 2 min','p25-t1-throw'],
+['Say which die to keep; move coach pills off the dice','Pulse the best die in round 1, put the pill in the empty strip above the tray, drop “Break their life stones” once play starts.','“Which dice?” is the clarity hole, and keeping everything wins anyway so the lesson is never learned.','S','med','Round-1 keep-error rate, time throw → lock','p05-keep1,p07-lock1'],
+['Auto-keep in rounds 1–2, full 3-throw decision from round 3','One tap per round at first, with a veto.','The same verb three times is the boredom; choices arrive when the player knows why.','M','med','Rounds completed per first session','p09-throw2'],
+['Desktop and landscape layout','Scale the 3D table to fill the height; at least a 640 px middle column and a bigger tray on desktop.','470 px of 1280 reads as a phone port on a desktop portal.','L','med','Bounce by device','d02-table,l03-throw'],
+['Listing and categories','Lead with Board Games + Strategy Games; thumbnail = dice-and-axe strike; A/B the lead category.','“Dice” and “Board & Tabletop” are not Poki labels.','S','med','% past 90 s per variant',''],
+['Audio check','A 1 s looped buffer plays ~5×/s (7639 plays in 1510 s, rms 0.58, unnamed). Verify it is intended and its loudness.','Carried over from the 2026-11-19 report.','S','lo','by ear + audio probe','']];
+const V = [
+['SEEN','Loader “100%” ghost and logo overlap the prologue card in the crossfade (cosmetic).'],
+['SEEN','Coach pill “Tap the dice you keep” covers dice; “Break their life stones” covers the opponent lane; in landscape the pill overlaps the hint text.'],
+['SEEN','Third throw is auto-locked; round goes straight to the cast sheet.'],
+['SEEN + SOURCE','Cast chips “+N” and “−N” have no on-screen explanation (DuelHud.vue tierShort/tierGap).'],
+['SEEN + SOURCE','After NEXT TRIAL the player lands in Trial 1 with no VS preview or loadout; map and loadout exist only via Back.'],
+['SEEN','Tutorial duel is lossable (6 rounds, “So close!”) and winnable in 2 rounds with 3 stars.'],
+['SEEN','Faith has no on-table explanation; first mention is the rules sheet behind “?” and the cast sheet copy.'],
+['GUESS','“Sudden Ma’at” countdown from the 2026-11-19 report did not show in captured frames; source says sudden death starts at round 6.'],
+['SEEN','Console clean (no errors or warnings) over ~25 minutes of play.']];
+const SHOTS = 'd01-t0 d02-table d03-throw l01-boot l02-table l03-throw p01-boot-a p02-intro1 p03-after-intro p04-throw1 p05-keep1 p06-help p07-lock1 p08-after-lock p09-throw2 p10-throw3 p11-cast-t1 p12-seal p13-clash p14-clash2 p16 p17-end p19-end p20-next p22-state p23-end p24-map p25-t1-throw p26-t1-r1t2 p27-t1-r1t2 p28-t1-r1t3 p29-seal p30-clash p31-clash p32-round2 p33-map p34-loadout'.split(' ');
+const col = v => v>=8?'var(--ok)':v>=6?'var(--acc)':v>=4?'var(--warn)':'var(--bad)';
+const th = (ids) => ids ? '<div class="thumbs">'+ids.split(',').map(i=>`<img loading="lazy" src="${i}.png" alt="${i}" data-full="${i}.png">`).join('')+'</div>' : '';
+const $ = id => document.getElementById(id);
+$('tl').innerHTML = T.map(r=>`<tr class="${r[4]==='hot'?'row-hot':''}"><td><b>${r[0]}</b></td><td>${r[1]}${th(r[3])}</td><td>${r[2]}</td><td class="sub">${r[3].split(',').join(', ')}</td></tr>`).join('');
+$('dr').innerHTML = D.map((d,i)=>`<div class="card"><div class="dr"><div class="big" style="font-size:22px;color:var(--gold)">${i+1}</div><div><h3>${d[0]}</h3><div class="sub">${d[1]}</div></div><div><div class="bar" style="width:${d[2]*4}%"></div><div class="sub" style="margin-top:3px"><b>${d[2]}%</b> of arrivals <span class="tag t-GUESS">GUESS</span></div></div></div></div>`).join('');
+$('sc').innerHTML = S.map(s=>`<div class="score"><div>${s[0]}</div><b style="color:${col(s[1])}">${s[1]}</b><div class="meter"><i style="width:${s[1]*10}%;background:${col(s[1])}"></i></div><span>${s[2]}</span></div>`).join('');
+$('fx').innerHTML = F.map((f,i)=>`<div class="card fix"><div class="n">${i+1}</div><div><h3>${f[0]}</h3><div><span class="tag ${f[4]}">impact ${f[4]==='hi'?'HIGH':f[4]==='med'?'MED':'LOW'}</span><span class="tag ef">effort ${f[3]}</span></div><p>${f[1]}</p><p class="why"><b>Why:</b> ${f[2]}</p><p class="why"><b>Measure:</b> ${f[5]}</p>${th(f[6])}</div></div>`).join('');
+$('fd').innerHTML = V.map(v=>`<tr><td>${v[0].split(' + ').map(t=>`<span class="tag t-${t}">${t}</span>`).join('')}</td><td>${v[1]}</td></tr>`).join('');
+$('sh').innerHTML = SHOTS.map(s=>`<figure data-full="${s}.png"><img loading="lazy" src="${s}.png" alt="${s}"><figcaption>${s}</figcaption></figure>`).join('');
+const secs = [['summary','Summary'],['timeline','Timeline'],['dropouts','Drop-outs'],['scores','Scores'],['compare','Compare'],['fixes','Fixes'],['findings','Findings'],['shots','Screenshots']];
+$('nav').innerHTML = secs.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join('');
+const lb = $('lb');
+document.addEventListener('click', e => { const t = e.target.closest('[data-full]'); if (t) { lb.querySelector('img').src = t.dataset.full; lb.showModal(); } else if (e.target === lb || lb.contains(e.target)) lb.close(); });
+const links = [...document.querySelectorAll('nav a')];
+document.querySelectorAll('section').forEach(s => new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + s.id)); }), { rootMargin: '-40% 0px -55% 0px' }).observe(s));
+</script>
+</body>
+</html>

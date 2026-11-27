@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Qığılcım",
+      '2': "Keçirici",
+      '3': "Gunner",
+      '4': "Hədd",
+      '5': "Möhürlü seyf",
+      '6': "Storm Flicker",
+      '7': "Kondensator qaçışı",
+      '8': "Yarımstansiya",
+      '9': "Bastion Flicker",
+      '10': "Kaskad",
+      '11': "Ərimə həddində",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artilleriya nüvəsi",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Fırtına dalğıcı",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Rele keşikçisi",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Şəbəkə hökmdarı",
+        'name': "The Final Flicker"
+      },
+      'warning': "Xəbərdarlıq"
+    },
+    'hud': {
+      'stages': "Mərhələlər",
+      'debt': "Borc {n}%",
+      'weapon': "Silahı dəyiş",
+      'tank': "Enerji çənindən istifadə et",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Hərəkət",
+      'jump': "Tullan",
+      'dash': "Atılış",
+      'beam': "Yüklü atəş",
+      'radial': "Boşalma",
+      'hold': "basılı saxla"
+    },
+    'touch': {
+      'beam': "Şüa",
+      'burst': "Dalğa",
+      'dash': "Atılış",
+      'jump': "Tullan"
+    },
+    'result': {
+      'extracted': "Çıxış edildi",
+      'bossDown': "Boss məğlub oldu",
+      'stageClear': "Mərhələ keçildi",
+      'systemPurged': "Sistem təmizləndi",
+      'time': "Vaxt",
+      'voltLeft': "Qalan Volt",
+      'hits': "Alınan zərbələr",
+      'next': "Növbəti",
+      'replay': "Yenidən",
+      'best': "Rekord",
+      'newBest': "Yeni rekord!",
+      'newWeapon': "Yeni silah",
+      'stages': "Mərhələlər"
+    },
+    'select': {
+      'title': "Mərhələ seç",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Hərəkəti azalt",
+      'resetBody': "Açılmış bütün mərhələlər silinəcək. 1-ci mərhələdən yenidən başlansın?"
+    },
+    'fx': {
+      'overpowered': "İFRAT GÜC",
+      'retry': "YENİDƏN",
+      'respawn': "QAYIDIŞ",
+      'shielded': "QALXANLI",
+      'tank': "ENERJİ ÇƏNİ",
+      'tankUsed': "TAM GÜC",
+      'lastStand': "SON ŞANS"
+    },
+    'tut': {
+      'hold': "SAXLA",
+      'tap': "TOXUN",
+      'walljump': "DİVARDAN TULLANMA",
+      'life': "Can",
+      'ammo': "Sursat",
+      'skip': "Təlimi ötür",
+      'replay': "Təlimi yenidən oyna"
+    },
+    'hint': {
+      'boss': "Yuxarı dırman. Zirehi yalnız tam yük qırır.",
+      'relays': "Əvvəlcə rele düyünlərini məhv et: qalxan onlarla birgə düşür.",
+      'finale': "Tam yükü saxla və sənin hündürlüyünə gələndə burax."
+    },
+    'down': {
+      'title': "Enerji bitdi",
+      'continue': "Buradan davam et",
+      'restart': "Mərhələni yenidən başlat"
+    },
+    'medal': {
+      'speed': "Sürət",
+      'power': "Enerji",
+      'untouched': "Zərbəsiz",
+      'title': "Medallar"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Oyna",
+    'pause': "Fasilə",
+    'menu': "Menyu",
+    'home': "Ana səhifə",
+    'back': "Geri",
+    'forward': "İrəli",
+    'info': "Məlumat",
+    'replay': "Yenidən",
+    'next': "Növbəti"
+  },
+  'cancel': "Ləğv et",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Bağla",
+  'ok': "Oldu",
+  'continue': "Davam et",
+  'tapToContinue': "Davam etmək üçün toxun",
+  'clickToContinue': "Davam etmək üçün klik et",
+  'rewards': "MÜKAFATLAR",
+  'crazyGamesOnly': "Bu oyun yalnız bu saytda mövcuddur:",
+  'options': {
+    'title': "Parametrlər",
+    'general': "Ümumi",
+    'audio': "Səs",
+    'language': "Dil",
+    'difficulty': "Çətinlik",
+    'soundEffects': "Səs Effektləri",
+    'music': "Musiqi",
+    'musicTrack': "Musiqi Treki",
+    'musicTracks': {
+      'atmos': "Atmosfer Qarışığı",
+      'cozy': "Rahat Harmoniya",
+      'battle': "Döyüş Mövzusu"
+    },
+    'close': "Yadda saxla və bağla",
+    'difficulties': {
+      'easy': "Asan",
+      'medium': "Orta",
+      'hard': "Çətin"
+    },
+    'resetProgress': "Kampaniya irəliləyişini sil",
+    'resetTitle': "Yenidən başlansın?",
+    'resetBody': "Bu, BÜTÜN irəliləyişinizi silir: zonalar, ulduzlar, nailiyyətlər, Ordu Yolu açılışları, alətlər, vahidlər və kampaniya ayarları. Yeni oyunçu kimi 1-ci zonadan başlayacaqsınız. Bunu geri qaytarmaq olmaz.",
+    'resetConfirm': "Bəli, hamısını sil",
+    'resetCancel': "İrəliləyişimi saxla",
+    'difficultyHints': {
+      'easy': "Daha az mina, qum və su sahəsi. Düşmənlər 25% zəif vurur.",
+      'medium': "Standart, balanslı temp.",
+      'hard': "Daha çox mina, daha böyük qum və su sahələri."
+    }
+  },
+  'adsBlocked': {
+    'title': "Reklamı göstərmək alınmadı",
+    'body': "Mükafat qazanmağın üçün sənə video göstərməyə çalışdıq, amma brauzerində nəsə reklamları bloklayır.",
+    'allowPrefix': "Zəhmət olmasa, bu saytda reklamlara icazə ver:",
+    'allowSuffix': "(və ya bu oyun üçün reklam blokerini dayandır) və yenidən cəhd et.",
+    'gotIt': "Aydındır"
+  },
+  'saveStatus': {
+    'restoredTitle': "Bulud yaddaşı bərpa olundu",
+    'restoredBody': "Bərpa üçün bonus sikkə: +{n}",
+    'tap': "toxun",
+    'pausedTitle': "Bulud sinxronizasiyası dayandırıldı",
+    'pausedBody': "Oflayn oynayırsan. İrəliləyişin burada saxlanılır.",
+    'retry': "Yenidən cəhd et",
+    'dismiss': "bağla"
+  },
+  'loading': {
+    'tooLong': "Yükləmə çox uzun çəkir? Reklam blokerini söndürüb səhifəni yenilə."
+  },
+  'license': {
+    'denied': "Giriş qadağandır: zəhmət olmasa, lisenziya al."
+  },
+  'forcedDark': {
+    'title': "Zəhmət olmasa, bu oyun üçün qaranlıq rejimi söndür",
+    'body': "Brauzerin və ya genişlənmə bu səhifəni yenidən rəngləyir. Oyunun öz rəngləri var və qaranlıq rejim müdaxilələri ilə işləmir.",
+    'waiting': "Söndürülən kimi oyun avtomatik davam edəcək.",
+    'continueAnyway': "Öz riskinlə davam et",
+    'hint': {
+      'darkReader': "Dark Reader: onun ikonasına klik et və bu sayt üçün söndür.",
+      'extension': "Qaranlıq rejim genişlənməni aç və bu sayt üçün söndür.",
+      'chromiumFlag': "Bu ünvanı aç: {flagUrl} — və \"Auto Dark Mode for Web Contents\" parametrini Default et, ya da brauzerin mövzu ayarlarında \"dark theme for sites\" seçimini söndür.",
+      'samsung': "Samsung Internet: menyunu aç və \"Tünd rejim\" seçimini söndür, ya da Labs → \"Veb-saytın tünd mövzu\" seçimini aktiv et.",
+      'forcedColors': "Windows: Parametrlər → Xüsusi imkanlar → Kontrast mövzuları bölməsində kontrast mövzularını söndür.",
+      'firefoxColors': "Firefox: Settings → Ümumi → Website contrast → \"Override colors\": Off."
+    }
+  }
+}

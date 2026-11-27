@@ -1,0 +1,32 @@
+17:47:49 queue (26): B-player C-player A-enemies B-enemies C-enemies A-bosses-a B-bosses-a C-bosses-a A-tiles B-tiles C-tiles A-cover B-cover C-cover A-fx B-fx C-fx A-ui B-ui C-ui A-bg B-bg C-bg A-bosses-b B-bosses-b C-bosses-b; used today 1/40
+17:47:49 >>> B-player (text only) attempt 1
+17:47:50     opening a new chat
+17:47:54     attaching the reference
+17:47:54     pasting the prompt
+17:47:56     sending
+17:49:11     downloading the image
+17:49:13 got 1376x768 jpg, 707 kB
+17:49:13 done B-player: 1376x768 jpg
+17:49:13 throttle: waiting 125 s
+17:51:18 >>> C-player (text only) attempt 1
+17:51:18     opening a new chat
+17:51:21     attaching the reference
+17:51:21     pasting the prompt
+17:51:21     sending
+17:52:35     downloading the image
+17:52:37 got 1376x768 jpg, 591 kB
+17:52:37 done C-player: 1376x768 jpg
+17:52:37 throttle: waiting 94 s
+17:54:13 >>> A-enemies (with style ref) attempt 1
+17:54:13     opening a new chat
+17:54:16     attaching the reference
+17:54:19     pasting the prompt
+17:54:19     sending
+17:54:32 ! Gemini replied in words: "Gemini hat gesagt
+
+Sorry, I can't edit images for you yet. Can I generate an image instead, or help with something else?" — asking for the image
+17:54:32     asking again for the image
+17:54:46 ! FAILED A-enemies: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+Sorry, I can't edit images for you yet. Can I generate an image instead, or help with something else?
+17:54:46 re-roll A-enemies after 120 s

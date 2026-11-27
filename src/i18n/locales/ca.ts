@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Espurna",
+      '2': "Conductor",
+      '3': "Gunner",
+      '4': "Llindar",
+      '5': "Cambra segellada",
+      '6': "Storm Flicker",
+      '7': "Cursa del condensador",
+      '8': "Subestació",
+      '9': "Bastion Flicker",
+      '10': "Cascada",
+      '11': "Cap a la fusió",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Nucli d’artilleria",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Cabussador de tempestes",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Guardià de relés",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Senyor de la xarxa",
+        'name': "The Final Flicker"
+      },
+      'warning': "Alerta"
+    },
+    'hud': {
+      'stages': "Nivells",
+      'debt': "Deute {n} %",
+      'weapon': "Canvia d’arma",
+      'tank': "Fes servir el dipòsit d’energia",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Moure’s",
+      'jump': "Saltar",
+      'dash': "Esprint",
+      'beam': "Tret carregat",
+      'radial': "Descàrrega",
+      'hold': "mantén"
+    },
+    'touch': {
+      'beam': "Raig",
+      'burst': "Ona",
+      'dash': "Esprint",
+      'jump': "Saltar"
+    },
+    'result': {
+      'extracted': "Extret",
+      'bossDown': "Cap derrotat",
+      'stageClear': "Nivell superat",
+      'systemPurged': "Sistema purgat",
+      'time': "Temps",
+      'voltLeft': "Volt restant",
+      'hits': "Cops rebuts",
+      'next': "Següent",
+      'replay': "Torna-hi",
+      'best': "Rècord",
+      'newBest': "Nou rècord!",
+      'newWeapon': "Arma nova",
+      'stages': "Nivells"
+    },
+    'select': {
+      'title': "Tria un nivell",
+      'boss': "Cap"
+    },
+    'options': {
+      'reduceMotion': "Redueix el moviment",
+      'resetBody': "Es perdran tots els nivells desbloquejats. Vols tornar a començar pel nivell 1?"
+    },
+    'fx': {
+      'overpowered': "SOBRECARREGAT",
+      'retry': "TORNA-HI",
+      'respawn': "RETORN",
+      'shielded': "PROTEGIT",
+      'tank': "DIPÒSIT D’ENERGIA",
+      'tankUsed': "ENERGIA AL MÀXIM",
+      'lastStand': "ÚLTIMA OPORTUNITAT"
+    },
+    'tut': {
+      'hold': "MANTÉN",
+      'tap': "TOCA",
+      'walljump': "SALT DE PARET",
+      'life': "Vida",
+      'ammo': "Munició",
+      'skip': "Omet el tutorial",
+      'replay': "Torna a jugar el tutorial"
+    },
+    'hint': {
+      'boss': "Puja ben amunt. Només una càrrega completa trenca el blindatge.",
+      'relays': "Destrueix primer els relés: l’escut cau amb ells.",
+      'finale': "Mantén una càrrega completa i deixa-la anar quan arribi a la teva alçada."
+    },
+    'down': {
+      'title': "Energia esgotada",
+      'continue': "Continua aquí",
+      'restart': "Reinicia el nivell"
+    },
+    'medal': {
+      'speed': "Velocitat",
+      'power': "Energia",
+      'untouched': "Sense cops",
+      'title': "Medalles"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Juga",
+    'pause': "Pausa",
+    'menu': "Menú",
+    'home': "Inici",
+    'back': "Enrere",
+    'forward': "Endavant",
+    'info': "Info",
+    'replay': "Torna-hi",
+    'next': "Següent"
+  },
+  'cancel': "Cancel·la",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Tanca",
+  'ok': "D'acord",
+  'continue': "Continua",
+  'tapToContinue': "Toca per continuar",
+  'clickToContinue': "Fes clic per continuar",
+  'rewards': "RECOMPENSES",
+  'crazyGamesOnly': "Aquest joc només està disponible a",
+  'options': {
+    'title': "Opcions",
+    'general': "General",
+    'audio': "Àudio",
+    'language': "Idioma",
+    'difficulty': "Dificultat",
+    'soundEffects': "Efectes de So",
+    'music': "Música",
+    'musicTrack': "Pista de Música",
+    'musicTracks': {
+      'atmos': "Mescla atmosfèrica",
+      'cozy': "Harmonia Acollidora",
+      'battle': "Tema de Batalla"
+    },
+    'close': "Desa i Tanca",
+    'difficulties': {
+      'easy': "Fàcil",
+      'medium': "Mitjana",
+      'hard': "Difícil"
+    },
+    'resetProgress': "Esborra el progrés de la campanya",
+    'resetTitle': "Començar de nou?",
+    'resetBody': "Això esborra TOT el teu progrés: zones, estrelles, assoliments, desbloquejos de la Ruta de l'Exèrcit, eines, unitats i ajustos de la campanya. Tornaràs a començar a la zona 1 com un jugador nou. No es pot desfer.",
+    'resetConfirm': "Sí, esborra-ho tot",
+    'resetCancel': "Mantén el meu progrés",
+    'difficultyHints': {
+      'easy': "Menys mines, camps de sorra i d'aigua. Els enemics peguen un 25% més fluix.",
+      'medium': "El ritme estàndard i equilibrat.",
+      'hard': "Més mines, camps de sorra i d'aigua més grans."
+    }
+  },
+  'adsBlocked': {
+    'title': "No s'ha pogut mostrar l'anunci",
+    'body': "Hem intentat mostrar-te un vídeo perquè guanyessis la recompensa, però alguna cosa del teu navegador està bloquejant els anuncis.",
+    'allowPrefix': "Permet els anuncis a",
+    'allowSuffix': "(o posa en pausa el bloquejador d'anuncis per a aquest joc) i torna-ho a provar.",
+    'gotIt': "Entesos"
+  },
+  'saveStatus': {
+    'restoredTitle': "Partida al núvol restaurada",
+    'restoredBody': "+{n} monedes extra per la recuperació",
+    'tap': "toca",
+    'pausedTitle': "Sincronització al núvol en pausa",
+    'pausedBody': "Jugant sense connexió. El teu progrés es desa aquí.",
+    'retry': "Torna-hi",
+    'dismiss': "tanca"
+  },
+  'loading': {
+    'tooLong': "La càrrega triga massa? Prova de desactivar el bloquejador d'anuncis i actualitza."
+  },
+  'license': {
+    'denied': "Accés denegat: compra una llicència."
+  },
+  'forcedDark': {
+    'title': "Desactiva el mode fosc per a aquest joc",
+    'body': "El teu navegador o una extensió està canviant els colors d'aquesta pàgina. El joc té els seus propis colors i no funciona amb el mode fosc forçat.",
+    'waiting': "El joc continuarà automàticament tan bon punt el desactivis.",
+    'continueAnyway': "Continua sota la teva responsabilitat",
+    'hint': {
+      'darkReader': "Dark Reader: fes clic a la seva icona i desactiva'l per a aquest lloc.",
+      'extension': "Obre la teva extensió de mode fosc i desactiva-la per a aquest lloc.",
+      'chromiumFlag': "Obre {flagUrl} i posa \"Auto Dark Mode for Web Contents\" a Default, o desactiva el \"tema fosc per als llocs\" a la configuració de tema del navegador.",
+      'samsung': "Samsung Internet: obre el menú i desactiva el Mode Fosc, o activa a Laboratoris → \"Utilitzar tema fosc del lloc web\".",
+      'forcedColors': "Windows: desactiva els temes de contrast a Configuració → Accessibilitat → Temes de contrast.",
+      'firefoxColors': "Firefox: Paràmetres → General → Contrast dels llocs web → \"Substitueix els colors\": Desactivat."
+    }
+  }
+}

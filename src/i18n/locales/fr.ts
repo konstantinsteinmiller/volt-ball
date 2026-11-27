@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Regarder', 'revive': 'Revivre', 'secondChance': 'Seconde chance', 'doubleCoins': '2× pièces', 'plusCoins': '+{n} pièces'
-  },
-  'achievements': {
-    'title': 'Succès', 'subtitle': 'Atteignez des jalons pour gagner des pièces.', 'claim': 'Réclamer', 'claimed': 'Réclamé', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Globe-trotteur', 'desc': 'Parcourez 1 000 cases au total.' },
-      'tiles5k': { 'name': 'Marathonien', 'desc': 'Parcourez 5 000 cases au total.' },
-      'tiles10k': { 'name': 'Coureur de fond', 'desc': 'Parcourez 10 000 cases au total.' },
-      'tiles100k': { 'name': 'Voyageur', 'desc': 'Parcourez 100 000 cases au total.' },
-      'stage5': { 'name': 'Premiers pas', 'desc': 'Atteignez le niveau 5.' },
-      'stage10': { 'name': 'Aguerri', 'desc': 'Atteignez le niveau 10.' },
-      'stage20': { 'name': 'Vétéran', 'desc': 'Atteignez le niveau 20.' },
-      'clears25': { 'name': 'Nettoyeur', 'desc': 'Terminez 25 niveaux au total.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Terminez 100 niveaux au total.' },
-      'bestRun100': { 'name': 'Sprinteur', 'desc': 'Parcourez 100 cases en une seule partie.' },
-      'bestRun250': { 'name': 'Démon de la distance', 'desc': 'Parcourez 250 cases en une seule partie.' },
-      'coins5k': { 'name': 'Collectionneur de pièces', 'desc': 'Collectez 5 000 pièces au total.' },
-      'coins50k': { 'name': 'Trésorier', 'desc': 'Collectez 50 000 pièces au total.' },
-      'items50': { 'name': 'Déballeur', 'desc': 'Attrapez 50 boîtes d\'objets au total.' },
-      'items250': { 'name': 'Accumulateur', 'desc': 'Attrapez 250 boîtes d\'objets au total.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Annuler',
-  'close': 'Fermer',
-  'ok': 'Ok',
-  'continue': 'Continuer',
-  'tapToContinue': 'Touchez pour continuer',
-  'clickToContinue': 'Cliquez pour continuer',
-  'stage': 'Niveau',
-  'rewards': 'RÉCOMPENSES',
-  'tip': 'Astuce',
-  'crazyGamesOnly': 'Ce jeu est uniquement disponible sur',
-  'startTouch': 'Touchez pour commencer',
-  'startDesktop': 'Cliquez pour commencer',
-  'startSubhint': 'Monte en roulant — change de direction pour éviter les trous et les obstacles !',
-  'hints': {
-    'tapToTurn': 'Touchez pour changer de direction',
-    'clickToTurn': 'Clic / Espace pour changer de direction'
-  },
-  'powerups': {
-    'invuln': 'Invincible',
-    'magnet': 'Aimant à pièces',
-    'dodge': "Maître de l'esquive",
-    'slowmo': 'Ralenti',
-    'push': 'Force de poussée',
-   'racer': 'Racer !' },
-  'secondChance': {
-    'title': 'Continuer à rouler ?',
-    'body': 'Regardez une courte pub pour ressusciter et continuer votre partie.',
-    'watch': 'Regarder et continuer',
-    'skip': 'Passer'
-  },
-  'result': {
-    'win': 'NIVEAU TERMINÉ !',
-    'lose': 'PARTIE TERMINÉE',
-    'fell': 'Vous êtes tombé dans un trou !',
-    'crashed': 'Vous avez percuté un obstacle !',
-    'tiles': 'Cases',
-    'winReward': 'dont +{n} bonus de niveau',
-    'double': 'Doubler les pièces',
-    'firstRunDouble': '2× — première partie du jour !',
-   'almost': 'Presque ! Encore {n} cases.', 'retry': 'Réessayer', },
-  'upgrades': {
-    'title': 'Améliorations',
-    'subtitle': 'Dépensez des pièces pour vous renforcer définitivement.',
-    'level': 'Niv.{n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Vendre +{n}',
-    'spotlight': 'Dépenser !',
-    'unlocksAtStage': '🔒 Niveau {n}',
-    'names': {
-      'powerupDuration': 'Boost de pouvoir',
-      'magnetRange': "Portée de l'aimant",
-      'coinValue': 'Valeur des pièces',
-      'itemLuck': 'Boîtes chanceuses',
-      'dodgeApprentice': 'Apprenti Esquive',
-      'deathMagnet': 'Aimant Mortel',
-      'autoCollect': 'Collecte Auto',
-      'rollingBoulder': 'Rocher Roulant'
+  'volt': {
+    'level': {
+      '1': "Étincelle",
+      '2': "Conducteur",
+      '3': "Gunner",
+      '4': "Seuil",
+      '5': "Coffre scellé",
+      '6': "Storm Flicker",
+      '7': "Course du condensateur",
+      '8': "Sous-station",
+      '9': "Bastion Flicker",
+      '10': "Cascade",
+      '11': "Fusion imminente",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Tous les bonus durent plus longtemps (+0,75s par niveau).',
-      'magnetRange': "L'aimant à pièces a une portée accrue.",
-      'coinValue': 'Chaque pièce vaut plus.',
-      'itemLuck': 'Les boîtes apparaissent plus souvent.',
-      'dodgeApprentice': "Esquive auto une case mortelle, puis recharge (10s ; −0,5s par niveau).",
-      'deathMagnet': "À la mort, récupère toutes les pièces dans un rayon de 4 cases — encaisse ce que tu aurais perdu.",
-      'autoCollect': "Collecte toujours les pièces des cases adjacentes — un aimant à pièces permanent d'une case.",
-      'rollingBoulder': 'Traversez les caisses sans dommage.'
+    'boss': {
+      '3': {
+        'title': "Noyau d’artillerie",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Plongeur des orages",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Gardien relais",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Seigneur du réseau",
+        'name': "The Final Flicker"
+      },
+      'warning': "Alerte"
     },
-    'secondChance': {
-      'name': 'Seconde Chance',
-      'description': "Commencez chaque partie avec des ailes d'ange — survivez à un choc ou une chute. Actif jusqu'à utilisation.",
-      'active': 'ACTIF',
-      'watch': 'Gratuit'
-    }
-  },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': '{n}j restants',
-    'maxed': 'BATTLE PASS TERMINÉ',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': "Comment gagner de l'XP",
-    'perAttempt': 'par partie',
-    'perStageFinish': 'par niveau',
-    'unlockHint': 'Atteignez {n} XP pour débloquer la récompense suivante — les récompenses non réclamées restent disponibles.'
-  },
-  'dailyRewards': {
-    'title': 'Récompenses quotidiennes',
-    'subtitle': 'Connectez-vous chaque jour pour garder votre série.',
-    'day': 'Jour {n}',
-    'dayShort': 'J{n}'
-  },
-  'skins': {
-    'title': 'Skins de Balle',
-    'subtitle': 'Dépensez des pièces pour débloquer et équiper de nouveaux looks.',
-    'equip': 'Équiper',
-    'equipped': 'Équipé',
-   'locked': 'Niveau {n}', 'new': 'Nouveau !', 'rarity': { 'common': 'Commun', 'rare': 'Rare', 'epic': 'Épique' }, },
-  'missions': {
-    'title': 'Missions quotidiennes',
-    'subtitle': 'Accomplissez des objectifs chaque jour pour des pièces.',
-    'claim': 'Réclamer',
-    'done': 'Réclamé',
-    'types': {
-      'coins': 'Collectez {n} pièces aujourd\'hui',
-      'tiles': 'Parcourez {n} cases en une partie',
-      'items': 'Attrapez {n} boîtes d\'objets aujourd\'hui',
-      'clears': 'Terminez {n} niveaux aujourd\'hui'
-    }
-  },
-  'endless': {
-    'badge': 'Infini',
-    'toEndless': 'Mode Infini',
-    'toCampaign': 'Campagne',
-    'best': 'Record : {n}'
-  },
-  'boon': {
-    'title': 'Choisissez un bonus',
-    'names': {
-      'secondChance': 'Seconde Chance',
-      'startPowerup': 'Avance',
-      'coinBoost': 'Ruée vers les pièces'
+    'hud': {
+      'stages': "Niveaux",
+      'debt': "Dette {n} %",
+      'weapon': "Changer d’arme",
+      'tank': "Utiliser un réservoir",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Commencez le niveau suivant avec un bouclier Seconde Chance.',
-      'startPowerup': 'Commencez le niveau suivant avec un bonus aléatoire.',
-      'coinBoost': '1,2× pièces pour tout le niveau suivant.'
+    'legend': {
+      'move': "Bouger",
+      'jump': "Sauter",
+      'dash': "Ruée",
+      'beam': "Tir chargé",
+      'radial': "Décharge",
+      'hold': "maintenir"
+    },
+    'touch': {
+      'beam': "Rayon",
+      'burst': "Onde",
+      'dash': "Ruée",
+      'jump': "Sauter"
+    },
+    'result': {
+      'extracted': "Extrait",
+      'bossDown': "Boss vaincu",
+      'stageClear': "Niveau réussi",
+      'systemPurged': "Système purgé",
+      'time': "Temps",
+      'voltLeft': "Volt restant",
+      'hits': "Coups reçus",
+      'next': "Suivant",
+      'replay': "Rejouer",
+      'best': "Record",
+      'newBest': "Nouveau record !",
+      'newWeapon': "Nouvelle arme",
+      'stages': "Niveaux"
+    },
+    'select': {
+      'title': "Choisir un niveau",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Réduire les animations",
+      'resetBody': "Tous les niveaux débloqués seront perdus. Recommencer au niveau 1 ?"
+    },
+    'fx': {
+      'overpowered': "SURPUISSANT",
+      'retry': "RÉESSAYER",
+      'respawn': "RÉAPPARITION",
+      'shielded': "PROTÉGÉ",
+      'tank': "RÉSERVOIR D’ÉNERGIE",
+      'tankUsed': "PLEINE PUISSANCE",
+      'lastStand': "DERNIER SURSAUT"
+    },
+    'tut': {
+      'hold': "MAINTENIR",
+      'tap': "TOUCHER",
+      'walljump': "SAUT MURAL",
+      'life': "Vie",
+      'ammo': "Munitions",
+      'skip': "Passer le tutoriel",
+      'replay': "Rejouer le tutoriel"
+    },
+    'hint': {
+      'boss': "Grimpe en hauteur. Seule une charge complète brise son blindage.",
+      'relays': "Détruis d’abord les relais : le bouclier tombe avec eux.",
+      'finale': "Garde une charge complète et relâche quand il arrive à ta hauteur."
+    },
+    'down': {
+      'title': "Énergie perdue",
+      'continue': "Continuer ici",
+      'restart': "Recommencer le niveau"
+    },
+    'medal': {
+      'speed': "Vitesse",
+      'power': "Énergie",
+      'untouched': "Intouchable",
+      'title': "Médailles"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Jouer",
+    'pause': "Pause",
+    'menu': "Menu",
+    'home': "Accueil",
+    'back': "Retour",
+    'forward': "Avancer",
+    'info': "Infos",
+    'replay': "Rejouer",
+    'next': "Suivant"
+  },
+  'cancel': "Annuler",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Fermer",
+  'ok': "Ok",
+  'continue': "Continuer",
+  'tapToContinue': "Touchez pour continuer",
+  'clickToContinue': "Cliquez pour continuer",
+  'rewards': "RÉCOMPENSES",
+  'crazyGamesOnly': "Ce jeu est uniquement disponible sur",
   'options': {
-    'title': 'Options',
-    'general': 'Général',
-    'audio': 'Audio',
-    'language': 'Langue',
-    'difficulty': 'Difficulté',
-    'soundEffects': 'Effets Sonores',
-    'music': 'Musique',
-    'musicTrack': 'Piste musicale',
+    'title': "Options",
+    'general': "Général",
+    'audio': "Audio",
+    'language': "Langue",
+    'difficulty': "Difficulté",
+    'soundEffects': "Effets Sonores",
+    'music': "Musique",
+    'musicTrack': "Piste musicale",
     'musicTracks': {
-      'cozy': 'Harmonie Cosy',
-      'trance': 'Tunnel Trance'
+      'atmos': "Mix atmosphérique",
+      'cozy': "Harmonie Cosy",
+      'battle': "Thème de Bataille"
     },
-    'close': 'Sauvegarder et Fermer',
-    'difficulties': { 'easy': 'Facile', 'medium': 'Moyen', 'hard': 'Difficile' },
+    'close': "Sauvegarder et Fermer",
+    'difficulties': {
+      'easy': "Facile",
+      'medium': "Moyen",
+      'hard': "Difficile"
+    },
+    'resetProgress': "Effacer la progression de la campagne",
+    'resetTitle': "Tout recommencer ?",
+    'resetBody': "Cela supprime TOUTE ta progression : zones, étoiles, succès, déblocages de la Voie de l'Armée, outils, unités et réglages de la campagne. Tu repartiras de la zone 1 comme un nouveau joueur. Impossible d'annuler.",
+    'resetConfirm': "Oui, tout supprimer",
+    'resetCancel': "Garder ma progression",
     'difficultyHints': {
-      'easy': 'Vitesse réduite — plus de temps pour réagir.',
-      'medium': 'Le rythme équilibré par défaut.',
-      'hard': 'Vitesse accrue — timing plus précis requis.'
+      'easy': "Moins de mines, de zones de sable et d'eau. Les ennemis frappent 25% moins fort.",
+      'medium': "Le rythme équilibré par défaut.",
+      'hard': "Plus de mines, zones de sable et d'eau plus grandes."
     }
   },
   'adsBlocked': {
-    'title': 'Impossible d\'afficher la pub',
-    'body': 'Nous avons essayé de vous montrer une vidéo pour gagner votre récompense, mais quelque chose dans votre navigateur bloque les pubs.',
-    'allowPrefix': 'Veuillez autoriser les pubs sur',
-    'allowSuffix': '(ou suspendez votre bloqueur de pub pour ce jeu) et réessayez.',
-    'gotIt': 'Compris'
+    'title': "Impossible d'afficher la pub",
+    'body': "Nous avons essayé de vous montrer une vidéo pour gagner votre récompense, mais quelque chose dans votre navigateur bloque les pubs.",
+    'allowPrefix': "Veuillez autoriser les pubs sur",
+    'allowSuffix': "(ou suspendez votre bloqueur de pub pour ce jeu) et réessayez.",
+    'gotIt': "Compris"
   },
   'saveStatus': {
-    'restoredTitle': 'Sauvegarde cloud restaurée',
-    'restoredBody': '+{n} pièces bonus pour la récupération',
-    'tap': 'toucher',
-    'pausedTitle': 'Synchronisation cloud en pause',
-    'pausedBody': 'Jeu hors ligne. Votre progression est sauvegardée ici.',
-    'retry': 'Réessayer',
-    'dismiss': 'fermer'
+    'restoredTitle': "Sauvegarde cloud restaurée",
+    'restoredBody': "+{n} pièces bonus pour la récupération",
+    'tap': "toucher",
+    'pausedTitle': "Synchronisation cloud en pause",
+    'pausedBody': "Jeu hors ligne. Votre progression est sauvegardée ici.",
+    'retry': "Réessayer",
+    'dismiss': "fermer"
   },
   'loading': {
-    'tooLong': 'Le chargement est trop long ? Désactivez votre bloqueur de pub et actualisez.'
+    'tooLong': "Le chargement est trop long ? Désactivez votre bloqueur de pub et actualisez."
   },
   'license': {
-    'denied': 'Accès refusé : veuillez acheter une licence.'
+    'denied': "Accès refusé : veuillez acheter une licence."
+  },
+  'forcedDark': {
+    'title': "Veuillez désactiver le mode sombre pour ce jeu",
+    'body': "Votre navigateur ou une extension recolore cette page. Le jeu a ses propres couleurs et ne fonctionne pas avec un mode sombre forcé.",
+    'waiting': "Le jeu reprend automatiquement dès qu'il est désactivé.",
+    'continueAnyway': "Continuer à vos risques",
+    'hint': {
+      'darkReader': "Dark Reader : cliquez sur son icône et désactivez-le pour ce site.",
+      'extension': "Ouvrez votre extension de mode sombre et désactivez-la pour ce site.",
+      'chromiumFlag': "Ouvrez {flagUrl} et réglez « Auto Dark Mode for Web Contents » sur Default, ou désactivez le thème sombre pour les sites dans les réglages de thème de votre navigateur.",
+      'samsung': "Samsung Internet : ouvrez le menu et désactivez le mode sombre, ou activez dans Labs « Utiliser le thème sombre du site ».",
+      'forcedColors': "Windows : désactivez les thèmes de contraste dans Paramètres → Accessibilité → Thèmes de contraste.",
+      'firefoxColors': "Firefox : Paramètres → Général → Contraste des sites web → « Remplacer les couleurs » : Désactivé."
+    }
   }
 }

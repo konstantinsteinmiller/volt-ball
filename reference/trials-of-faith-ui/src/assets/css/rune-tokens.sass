@@ -1,0 +1,133 @@
+// ─── Rune & Gold design tokens (roadmap #11) ────────────────────────────────
+//
+// One palette for every surface, lifted from the game's own art (the cover,
+// the floors, the logo): a DUNGEON-TEAL base (carved rune stone at night),
+// POLISHED GOLD for everything that can be pressed or won, RUNE CYAN for
+// magic / info / progress, MOSS for success, EMBER for retry / danger, and a
+// THREAT red that only enemies, bosses and the broken line may use.
+//
+// Every piece is inked with the art's dark-navy outline and stands on a HARD
+// offset plate (never a blurred drop: blurred drops measured SOFT in the
+// blur-probe, and hard offsets are the cartoon-ink look of the units).
+// Components read these; a state changes a variable, never a literal.
+
+:root
+  // Stone surfaces, darkest first. --rk-night-0 is the page colour.
+  --rk-night-0: #071317
+  --rk-night-1: #0c1f25
+  --rk-night-2: #12333a
+  --rk-night-3: #1b4850
+  --rk-night-4: #266068
+  // The outline every piece is inked with (the units' dark navy, never black).
+  --rk-ink: #0b1622
+  --rk-ink-deep: #050b12
+  // Parchment (light cards, the reveal plate).
+  --rk-parch-0: #fff8e6
+  --rk-parch-1: #f6e7c1
+  --rk-parch-ink: #4a2e10
+
+  // Accents
+  --rk-gold-hi: #fff3b0
+  --rk-gold: #ffd23f
+  --rk-gold-mid: #f5b524
+  --rk-gold-deep: #c97a0e
+  --rk-gold-lip: #7a4306
+  --rk-cream: #fff7e0
+  --rk-rune: #5ff2e6
+  --rk-rune-deep: #12b3a8
+  --rk-sky: #7fd8ff
+  --rk-azure: #2f8fff
+  --rk-moss: #8fdc4a
+  --rk-moss-deep: #3f9a26
+  --rk-ember: #ff8a2a
+  --rk-ember-deep: #c64a08
+  --rk-violet: #b98cff
+  // Red is RESERVED for threats: enemies, bosses, the broken line, HP.
+  --rk-threat: #ff3b2e
+  --rk-threat-deep: #9e1010
+
+  // Gradients in the GLOSSY material (the approved close button): a flat saturated body, a touch
+  // lighter at the top, a touch deeper at the bottom. No white highlight stop: the light is drawn as
+  // separate light points, never as a sheen band (it read as a glow).
+  --rk-grad-gold: linear-gradient(180deg, #ffdc63 0%, #f8b92a 62%, #ec9f17 100%)
+  --rk-grad-rune: linear-gradient(180deg, #74f2e6 0%, #25c6b8 62%, #1cb2a5 100%)
+  --rk-grad-sky: linear-gradient(180deg, #7fcbff 0%, #3e9cf2 62%, #2f86e0 100%)
+  --rk-grad-moss: linear-gradient(180deg, #a2e35f 0%, #5fc030 62%, #4fad25 100%)
+  --rk-grad-ember: linear-gradient(180deg, #ff9e55 0%, #f2712b 62%, #e3611d 100%)
+  --rk-grad-threat: linear-gradient(180deg, #dc6550 0%, #c4523f 62%, #b54836 100%)
+  --rk-grad-violet: linear-gradient(180deg, #c7a2ff 0%, #9b65f0 62%, #8a52e3 100%)
+  --rk-grad-stone: linear-gradient(180deg, #3f7f86 0%, #286068 62%, #20525a 100%)
+  --rk-grad-panel: linear-gradient(180deg, #1d4e55 0%, #123840 48%, #0b252c 100%)
+  --rk-grad-parch: linear-gradient(180deg, #fffaf0 0%, #f9ecc8 60%, #eed9a4 100%)
+  // A rainbow foil band for the rarest moments (3 stars, a new tier).
+  --rk-grad-foil: linear-gradient(115deg, transparent 20%, rgba(255, 240, 160, 0.6) 34%, rgba(160, 255, 240, 0.55) 44%, rgba(190, 170, 255, 0.5) 54%, transparent 68%)
+  // Scrims: never a backdrop-filter over the live canvas (re-sampled every frame).
+  --rk-scrim: radial-gradient(circle at 50% 42%, rgba(18, 70, 76, 0.55), rgba(3, 9, 12, 0.88) 72%)
+  --rk-scrim-threat: radial-gradient(ellipse at 50% 50%, rgba(40, 0, 6, 0.55) 40%, rgba(12, 0, 4, 0.86) 100%)
+
+  // Glows (outer halos; clip-free elements only)
+  --rk-glow-gold: 0 0 0.8em rgba(255, 200, 60, 0.6)
+  --rk-glow-rune: 0 0 0.75em rgba(95, 242, 230, 0.55)
+  --rk-glow-threat: 0 0 0.8em rgba(255, 59, 46, 0.65)
+  --rk-glow-inner: inset 0 0 1.4em rgba(95, 242, 230, 0.16)
+
+  // Depth: the ink lip under a piece, then a second hard offset in translucent ink.
+  --rk-depth-1: 0 0.14em 0 var(--rk-ink), 0 0.26em 0 rgba(3, 9, 14, 0.32)
+  --rk-depth-2: 0 0.22em 0 var(--rk-ink), 0 0.4em 0 rgba(3, 9, 14, 0.34)
+  --rk-depth-3: 0 0.32em 0 var(--rk-ink-deep), 0 0.58em 0 rgba(2, 6, 10, 0.38)
+
+  // Radii
+  --rk-r-xs: 0.35rem
+  --rk-r-sm: 0.6rem
+  --rk-r-md: 0.95rem
+  --rk-r-lg: 1.4rem
+  --rk-r-xl: 2rem
+  --rk-r-pill: 999px
+
+  // Line widths
+  --rk-line: 0.14em
+  --rk-line-thick: 0.2em
+
+  // Spacing (fluid)
+  --rk-s-1: clamp(0.2rem, 0.8vw, 0.35rem)
+  --rk-s-2: clamp(0.35rem, 1.4vw, 0.6rem)
+  --rk-s-3: clamp(0.55rem, 2.2vw, 0.95rem)
+  --rk-s-4: clamp(0.8rem, 3.2vw, 1.4rem)
+  --rk-s-5: clamp(1.1rem, 4.6vw, 2.1rem)
+
+  // Type scale (fluid). Body copy never below 13 px on a phone.
+  --rk-t-xs: clamp(0.7rem, 2.6vw, 0.8rem)
+  --rk-t-sm: clamp(0.8rem, 3vw, 0.92rem)
+  --rk-t-md: clamp(0.92rem, 3.6vw, 1.1rem)
+  --rk-t-lg: clamp(1.1rem, 4.8vw, 1.55rem)
+  --rk-t-xl: clamp(1.5rem, 7vw, 2.4rem)
+  --rk-t-hero: clamp(2.2rem, 12vw, 4.8rem)
+
+  // The display face (the chunky title face) and the body face. Both follow
+  // the locale's script stack set by applyLocaleDirection().
+  --rk-font-display: var(--app-font-stack, 'Angry', 'Segoe UI', Roboto, system-ui, sans-serif)
+  --rk-font-ui: var(--app-font-stack, 'Angry', 'Segoe UI', Roboto, system-ui, sans-serif)
+
+  // Touch floor (WCAG / Poki)
+  --rk-touch: 2.75rem
+
+  // Motion: springs overshoot, outs settle, jelly squashes.
+  --rk-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)
+  --rk-ease-jelly: cubic-bezier(0.5, -0.5, 0.3, 1.6)
+  --rk-ease-out: cubic-bezier(0.22, 1, 0.36, 1)
+  --rk-ease-in: cubic-bezier(0.55, 0, 0.75, 0.2)
+  --rk-ease-back-in: cubic-bezier(0.6, -0.28, 0.735, 0.045)
+  --rk-dur-1: 110ms
+  --rk-dur-2: 220ms
+  --rk-dur-3: 420ms
+  --rk-dur-4: 900ms
+  // Idle loops (shimmer, foil, twinkle, rune pulse). Paused for reduced motion.
+  --rk-idle: running
+
+@media (prefers-reduced-motion: reduce)
+  :root
+    --rk-ease-spring: var(--rk-ease-out)
+    --rk-ease-jelly: var(--rk-ease-out)
+    --rk-dur-3: 160ms
+    --rk-dur-4: 200ms
+    --rk-idle: paused

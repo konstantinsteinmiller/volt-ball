@@ -1,0 +1,634 @@
+// levels.js — pure data. Camera follows the player. Top-left origin, y down.
+//
+// Schema:
+//  platforms:[{x,y,w,h, wall?, bound?, move?:{x2,y2,period,phase}}]
+//  blockers / breakables / doors / switches / traps / capsules / enemies / exit / tutorial
+//  enemies type: patrol|float|tank|shooter|charger|shielded|relay
+//  boss:{x,y,w,h, tier?, archetype?, armor?, relays?:[{x,y}]}   tier 1..4 sets armor
+//
+// Campaign shape (roadmap #21): a BOSS every 3 levels — 3,6,9,12. Each runs a
+// DISTINCT MMX-style brain (enemies.js), not just a harder tier:
+//   gunner  (L3) — stationary artillery: aimed spread + radial once cracked
+//   diver   (L6) — Storm Eagle: hovers, locks your height, charge-dives the lane
+//   warden  (L9) — Boomer Kuwanger: teleport-blinks + boomerangs, relay shield
+//   overlord(L12)— Spark Mandrill finale: wall-dashes + sparks + swarm + enrage
+
+// Bump when the built-in level data changes shape so stale editor overrides in
+// localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
+// built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
+export const LEVELS_REV = 9;
+
+const mk = (l) => {
+  l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
+  l.doors = (l.doors || []).map((d) => ({ open: false, ...d }));
+  l.switches = (l.switches || []).map((s) => ({ on: false, ...s }));
+  l.traps = (l.traps || []).map((t) => ({ period: 0, phase: 0, ...t }));
+  l.capsules = (l.capsules || []).map((c) => ({ big: false, ...c }));
+  l.enemies = (l.enemies || []).map((e) => ({ type: 'patrol', ...e }));
+  l.tutorial = l.tutorial || [];
+  return l;
+};
+
+const bounds = (w, h, floorH = 660) => [
+  { x: 0, y: 0, w: 24, h: floorH, wall: true, bound: true },
+  { x: w - 24, y: 0, w: 24, h: h, wall: true, bound: true }
+];
+
+// A reusable boss arena (platforms for dodging). relays optional (warden).
+const bossArena = (id, name, tier, archetype, relays) => mk({
+  id, name, w: 1400, h: 760, spawn: { x: 200, y: 600 }, facing: 1, tier,
+  platforms: [
+    { x: 0, y: 680, w: 1400, h: 80 },
+    { x: 0, y: 0, w: 24, h: 680, wall: true, bound: true },
+    { x: 1376, y: 0, w: 24, h: 760, wall: true, bound: true },
+    { x: 120, y: 500, w: 200, h: 20 },
+    { x: 1080, y: 500, w: 200, h: 20 },
+    { x: 600, y: 380, w: 200, h: 20 },
+    { x: 340, y: 280, w: 160, h: 20 },
+    { x: 900, y: 280, w: 160, h: 20 }
+  ],
+  capsules: [
+    { x: 90, y: 620, big: true }, { x: 1300, y: 620, big: true },
+    { x: 200, y: 460 }, { x: 1180, y: 460 }, { x: 680, y: 340 },
+    { x: 420, y: 240 }, { x: 960, y: 240 }, { x: 700, y: 620 }
+  ],
+  boss: { x: 540, y: 70, w: 240, h: 160, tier, archetype, relays }
+});
+
+export const LEVELS = [
+  // ══ SMASH-HIT VERTICAL SLICE (plan D) — levels 1–3 rebuilt in four beats:
+  //    TEACH (safe) → DEVELOP (with enemies) → TWIST (new use) → TEST (mastery).
+  //    Rules: no damage near spawn · enemies stand on terrain features · capsules
+  //    are rewards, not a carpet · each stage ends at an extraction gate / boss.
+
+  // ── 1 ── SPARK — run, jump, wall-jump, then the charged shot FROM HEIGHT ──
+  //  TEACH   hop a step, clear a gap (its pit is shallow + rewarded, not lethal),
+  //          climb a two-wall CHIMNEY by wall-jumping → big capsule on top.
+  //  DEVELOP a walker patrols a raised ledge: get level with it to hit it.
+  //  TWIST   an armored turret on a pillar can't be hit from the floor. Climb
+  //          the stairs to the PERCH and land a FULL charge across the gap
+  //          (jump its shots while you charge). It drops the Volt you spent.
+  //  TEST    a crystal plug seals the only corridor (a wall to the ceiling):
+  //          only a Max Power shot breaks it, with a charger rushing you first.
+  mk({
+    id: 1, name: 'Spark', w: 4300, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
+    noOvercharge: true, // OVERPOWERED is taught on stage 4: here a full player's capsules stop at 100 %
+    legend: ['move', 'jump', 'beam'],
+    platforms: [
+      { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
+      { x: 4276, y: 0, w: 24, h: 900, wall: true, bound: true },
+      { x: 0, y: 720, w: 700, h: 180 },                  // A  (T720)
+      { x: 420, y: 668, w: 120, h: 52 },                 // hop step
+      { x: 700, y: 820, w: 160, h: 80 },                 // shallow pit floor (safe)
+      { x: 860, y: 720, w: 640, h: 180 },                // B  → chimney floor
+      { x: 1380, y: 300, w: 24, h: 340, wall: true },    // CHIMNEY left wall (walk under at 640..720)
+      { x: 1500, y: 380, w: 420, h: 340, wall: true },   // CHIMNEY right face = block (top T380)
+      { x: 1240, y: 230, w: 110, h: 16 },                // SECRET ledge above the chimney (double jump up-left off the block): energy tank
+      { x: 1920, y: 720, w: 2380, h: 180 },              // C  long floor to the exit
+      { x: 2160, y: 600, w: 300, h: 120 },               // walker ledge (T600)
+      { x: 2560, y: 600, w: 120, h: 22 },                // stair 1
+      { x: 2700, y: 480, w: 110, h: 22 },                // stair 2
+      { x: 2830, y: 380, w: 190, h: 22 },                // PERCH (T380)
+      { x: 3160, y: 420, w: 90, h: 300 },                // turret pillar (T420)
+      { x: 3700, y: 0, w: 300, h: 640, wall: true },     // TEST: ceiling-high wall over the corridor
+      // the HIGH ROUTE (SMB3's optional sky path): from the perch, girders hop over the
+      // turret's pillar to the wall — under fire, but paid in Volt for the plug
+      { x: 3060, y: 280, w: 80, h: 16 },
+      { x: 3290, y: 250, w: 120, h: 16 },
+      { x: 3500, y: 300, w: 130, h: 16 }
+    ],
+    breakables: [{ x: 3720, y: 640, w: 30, h: 80, hp: 600 }], // crystal plug — Max Power only
+    tanks: [{ id: 's1', x: 1295, y: 196 }],
+    capsules: [
+      { x: 330, y: 690 }, { x: 780, y: 790 },            // run-in · pit reward
+      { x: 1600, y: 340, big: true },                    // chimney summit
+      { x: 2310, y: 560 },                               // walker ledge
+      { x: 2925, y: 340 },                               // perch
+      { x: 3560, y: 690 },                               // before the plug
+      { x: 3100, y: 245 }, { x: 3350, y: 215 },          // high route
+      { x: 3565, y: 262, big: true },                    // high route payoff: fuel for the plug
+      { x: 4000, y: 690, big: true }                     // through the plug
+    ],
+    enemies: [
+      { x: 1000, y: 680, type: 'patrol', x1: 960, x2: 1300 },      // TEACH: the first foe, alone on open ground
+      { x: 2200, y: 560, type: 'patrol', x1: 2170, x2: 2410 },     // DEVELOP: on the ledge (get level with it)
+      { x: 2250, y: 470, type: 'float', x1: 2180, x2: 2440 },      // ...and a drone over it: the two combine
+      { x: 3185, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
+      { x: 3500, y: 680, type: 'charger', x1: 3330, x2: 3680 }     // TEST: rusher at the plug
+    ],
+    exit: { x: 4150, y: 600, w: 56, h: 120 },
+    tutorial: [{ x: 2780, y: 330, skill: 'beam' }, { x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
+  }),
+
+  // ── 2 ── CONDUCTOR — dash, the radial THROUGH walls, conductors ───────────
+  //  TEACH   a low ceiling kills every jump over a pit: only a DASH crosses
+  //          (the far side sits 40 lower so the dash lands). The pit is safe.
+  //  DEVELOP a wall too tall to climb; its CONDUCTOR node sits behind it. A
+  //          radial passes through the wall, powers the node → the LIFT runs.
+  //  TWIST   a shielded drifter guards a second conductor: one radial pops the
+  //          shield AND powers the bridge over a lethal pit.
+  //  TEST    wall-jump a chimney under turret fire to the turret's block, land a
+  //          full charge from up there, then extract.
+  mk({
+    id: 2, name: 'Conductor', w: 6000, h: 1100, spawn: { x: 110, y: 910 }, facing: 1,
+    noOvercharge: true,
+    legend: ['dash', 'radial'],
+    platforms: [
+      { x: 0, y: 0, w: 24, h: 960, wall: true, bound: true },
+      { x: 5976, y: 0, w: 24, h: 1100, wall: true, bound: true },
+      { x: 0, y: 960, w: 900, h: 140 },                  // A (T960)
+      { x: 760, y: 0, w: 560, h: 900 },                  // LOW CEILING over the dash pit (60 clearance)
+      { x: 900, y: 1060, w: 210, h: 40 },                // dash-pit floor (safe)
+      { x: 1110, y: 1000, w: 630, h: 100 },              // B (T1000) — 40 lower so a dash lands
+      { x: 1700, y: 380, w: 40, h: 620, wall: true },    // the tall wall (conductor behind it)
+      { x: 1540, y: 980, w: 150, h: 20, move: { x2: 1540, y2: 400, period: 4.4 }, power: 'lift' }, // LIFT
+      { x: 1740, y: 1000, w: 900, h: 100 },              // C (T1000)
+      { x: 2660, y: 990, w: 150, h: 20, move: { x2: 2930, y2: 990, period: 3.2 }, power: 'bridge' }, // BRIDGE
+      { x: 3100, y: 1000, w: 600, h: 100 },              // D (T1000)
+      { x: 3220, y: 560, w: 24, h: 360, wall: true },    // TEST chimney left wall (enter under at 920..1000)
+      { x: 3340, y: 620, w: 336, h: 380, wall: true },   // turret block (T620) = chimney right face
+      { x: 1800, y: 250, w: 100, h: 16 },                // SECRET: off the tall wall's top, a double jump up-right
+      // ── ACT III "the substation roofs": springs and crumbling slabs ──
+      //  TEACH  a spring on solid ground launches you to a reward ledge (nothing to lose)
+      //         then crumbling slabs over a SAFE shallow pit: keep moving or drop 80 (and climb out)
+      //  DEVELOP the same two over a LETHAL pit: spring → crumble → crumble → floating spring → ledge
+      //  TEST   the drone over the landing ledge, a walker on the gate floor, then extract
+      { x: 3676, y: 1000, w: 204, h: 100 },              // E floor below the turret block (T1000)
+      { x: 3880, y: 1000, w: 80, h: 100, spring: 1400 }, // TEACH spring (safe), flush: run onto it
+      { x: 3960, y: 1000, w: 180, h: 100 },
+      { x: 4040, y: 660, w: 150, h: 20 },                //   its reward ledge (beside the arc's top: you come DOWN onto it)
+      { x: 4140, y: 1080, w: 470, h: 20 },               // safe shallow pit (80 deep)
+      { x: 4160, y: 1000, w: 130, h: 20, crumble: true },// TEACH crumbling slabs over it (20 gaps: a run carries you)
+      { x: 4310, y: 1000, w: 130, h: 20, crumble: true },
+      { x: 4460, y: 1000, w: 130, h: 20, crumble: true },
+      { x: 4610, y: 1000, w: 70, h: 100 },               // F ledge before the lethal pit (4760–5530)
+      { x: 4680, y: 1000, w: 80, h: 100, spring: 1320 }, // DEVELOP spring (flush, at the brink)
+      { x: 4870, y: 760, w: 140, h: 20, crumble: true },
+      { x: 5090, y: 720, w: 130, h: 20, crumble: true },
+      { x: 5290, y: 800, w: 90, h: 20, spring: 1380 },   // the floating spring
+      { x: 5520, y: 500, w: 200, h: 20 },                // landing ledge (drone)
+      { x: 5530, y: 1000, w: 446, h: 100 }               // gate floor (T1000)
+    ],
+    tanks: [{ id: 's2', x: 1838, y: 216 }],
+    switches: [
+      { x: 1765, y: 950, power: 'lift' },                // tight behind the wall → RADIAL only (in tap range from x≥1600)
+      { x: 2470, y: 950, power: 'bridge' }
+    ],
+    capsules: [
+      { x: 420, y: 930 }, { x: 1005, y: 975 },           // run-in · dash-gap pickup
+      { x: 1720, y: 350 },                               // wall top (lift reward)
+      { x: 2250, y: 960 }, { x: 2735, y: 950 },          // drifter zone · on the bridge
+      { x: 3290, y: 960, big: true },                    // chimney foot — fuel for the climb + shot
+      { x: 4110, y: 620 },                               // spring reward ledge
+      { x: 4385, y: 960 },                               // on the middle crumbling slab
+      { x: 5620, y: 460, big: true }                     // the landing ledge: refuel after the pit
+    ],
+    enemies: [
+      { x: 1300, y: 960, type: 'patrol', x1: 1180, x2: 1480 },     // B walker (on the lower deck)
+      { x: 2150, y: 920, type: 'shielded', x1: 2000, x2: 2400 },   // TWIST drifter (needs a radial)
+      { x: 2880, y: 860, type: 'float', x1: 2760, x2: 3000 },      // floater over the lethal pit
+      { x: 3470, y: 556, type: 'shooter', hp: 900, w: 50, h: 64 }, // TEST: turret on the block
+      { x: 5600, y: 400, type: 'float', x1: 5530, x2: 5710 },      // ACT III: drone over the landing ledge
+      { x: 5700, y: 960, type: 'patrol', x1: 5600, x2: 5880 }      //   and a walker on the gate floor
+    ],
+    exit: { x: 5900, y: 880, w: 56, h: 120 },
+    tutorial: [{ x: 1640, y: 820, skill: 'radial' }, { x: 3282, y: 940, skill: 'walljump', w: 70, h: 300 }]
+  }),
+
+  // ── 3 ── BOSS I: GUNNER — height is safety, height is damage ──────────────
+  // The gunner sways across the ceiling; a Max Power band only reaches it from
+  // the high perches. Two wall-top perches (wall-jump the arena walls) join the
+  // mid ones, so the fight is: climb, charge, jump the volley, release.
+  (() => {
+    const l = bossArena(3, 'Gunner', 1, 'gunner');
+    l.noOvercharge = true; // the crack drops refuel, never tip you OVERPOWERED (boss-contact immunity)
+    l.platforms.push({ x: 24, y: 200, w: 110, h: 20 }, { x: 1266, y: 200, w: 110, h: 20 });
+    l.bossName = 'GUNNER'; l.bossTitle = 'artillery core · unit 01';
+    // 4 plates (user, 2026-11-27: 6 was too much for a FIRST boss). Each crack still
+    // tightens its volley, so the fight escalates in two halves of two plates.
+    l.boss.armor = 4;
+    return l;
+  })(),
+
+  // ── 4 ── THRESHOLD — platforms that exist only at or above 50 % Volt ───────
+  //  The gimmick turns Volt into the floor itself: every shot you take can take
+  //  the ground away. The HUD meter marks the 50 % line on this stage.
+  //  TEACH   a Threshold bridge holds you at full Volt. Then two crystal plugs
+  //          seal a low corridor: each needs a Max Power shot (35 %), so you come
+  //          out near 30 % — and the next bridge is GONE. You drop into a SAFE
+  //          pit stocked with capsules; refuel past 50 % and the bridge returns.
+  //  DEVELOP a walker and a floater on solid ground; an optional climb up two
+  //          Threshold steps to a big capsule (the detour rewards staying high).
+  //  TWIST   a SURGE WALL: solid while you are at or above 50 %. The rule is the
+  //          same, the want is reversed — you spend on purpose to get through.
+  //  TEST    Threshold stepping stones over a lethal pit, under turret fire;
+  //          a refuel cache waits right after the wall. Then an OVERCHARGE
+  //          cache tips you past 110 % into OVERPOWERED for the rush through
+  //          the gate turret to the extraction gate (stage 5 builds on it).
+  mk({
+    id: 4, name: 'Threshold', w: 7600, h: 1000, spawn: { x: 120, y: 700 }, facing: 1,
+    platforms: [
+      { x: 0, y: 0, w: 24, h: 1000, wall: true, bound: true },
+      { x: 7576, y: 0, w: 24, h: 1000, wall: true, bound: true },
+      { x: 0, y: 760, w: 560, h: 240 },                                  // A spawn (T760)
+      { x: 560, y: 880, w: 400, h: 120 },                                // pit 1 floor (safe)
+      { x: 560, y: 760, w: 400, h: 16, minVolt: 50 },                    // TEACH bridge 1
+      { x: 960, y: 760, w: 500, h: 240 },                                // B (T760)
+      { x: 1080, y: 0, w: 360, h: 600 },                                 // low ceiling over the plug corridor
+      { x: 1460, y: 880, w: 440, h: 120 },                               // pit 2 floor (safe, capsules)
+      { x: 1460, y: 760, w: 350, h: 16, minVolt: 50 },                   // TEACH bridge 2 (gap 1810–1900 to climb out)
+      { x: 1900, y: 760, w: 1100, h: 240 },                              // C (T760) develop + twist
+      { x: 2150, y: 630, w: 130, h: 16, minVolt: 50 },                   // detour step 1
+      { x: 2330, y: 500, w: 130, h: 16, minVolt: 50 },                   // detour step 2 (big capsule)
+      { x: 2760, y: 440, w: 28, h: 320, minVolt: 50 },                   // TWIST surge wall (T440 — above a double jump)
+      { x: 3055, y: 760, w: 140, h: 16, minVolt: 50 },                   // TEST stone 1 (lethal pit 3000–3640, 55 gaps:
+      { x: 3250, y: 760, w: 140, h: 16, minVolt: 50 },                   //   a natural run-jump lands on the next stone,
+      { x: 3445, y: 760, w: 140, h: 16, minVolt: 50 },                   //   the tension is the Volt line and the turret)
+      { x: 3640, y: 760, w: 960, h: 240 },                               // D (T760): the OVERPOWERED rush floor
+      // ── ACT II "the spring tower" (new concepts: UPDRAFT, SKY STRIKE; springs + crumbles develop) ──
+      //  The OP window ends on the rush floor; then a lethal pit with ONE way up:
+      //  spring → crumbling ledge → an updraft column (falling into it is forgiven: it lifts you)
+      //  → a ledge under a sky strike (cross between bolts) → crumble → floating spring → the top.
+      { x: 4600, y: 760, w: 100, h: 240, spring: 1300 },                 // S1 (flush, at the brink)
+      { x: 4760, y: 540, w: 140, h: 20, crumble: true },                 // A (beside the spring's arc top)
+      { x: 5060, y: 260, w: 170, h: 20 },                                // B (sky strike)
+      { x: 5290, y: 330, w: 130, h: 20, crumble: true },                 // C
+      { x: 5480, y: 560, w: 100, h: 20, spring: 1360 },                  // D floating spring
+      { x: 5680, y: 240, w: 300, h: 20 },                                // E the top (reward)
+      // ── ACT III "blackout" (new concept: the CHASE): the storm wall wakes at 6000 ──
+      { x: 5700, y: 760, w: 650, h: 240 },                               // F1
+      { x: 6380, y: 760, w: 120, h: 20, crumble: true },                 // crumble bridge over a lethal gap
+      { x: 6550, y: 760, w: 120, h: 20, crumble: true },
+      { x: 6700, y: 760, w: 370, h: 240 },                               // F2
+      { x: 6860, y: 600, w: 180, h: 20 },                                // shelter girder: duck under it as the strike falls
+      { x: 7070, y: 760, w: 80, h: 240, spring: 1150 },                  // spring onto the last block (flush)
+      { x: 7150, y: 760, w: 426, h: 240 },                               // F3
+      { x: 7150, y: 560, w: 200, h: 200 }                                // the last block (T560)
+    ],
+    tanks: [{ id: 's4', x: 2395, y: 466 }],                              // top of the detour
+    breakables: [
+      { x: 1180, y: 600, w: 30, h: 160, hp: 600 },                       // plug 1 — Max Power only
+      { x: 1330, y: 600, w: 30, h: 160, hp: 600 }                        // plug 2
+    ],
+    capsules: [
+      { x: 1540, y: 850 }, { x: 1620, y: 850 }, { x: 1700, y: 850 },     // pit 2: the refuel
+      { x: 1780, y: 850, big: true },
+      // (the detour's reward is the energy tank below — a big capsule would tip you OVERPOWERED, whose dash phases the surge wall)
+      { x: 2860, y: 720, big: true }, { x: 2930, y: 720, big: true },    // after the wall: fuel for the stones
+      { x: 3700, y: 720, big: true }, { x: 3750, y: 690, big: true },    // OVERCHARGE cache → OVERPOWERED
+      { x: 3800, y: 720, big: true },                                    //   (+90: past 110 % from anywhere above 20 %)
+      { x: 5830, y: 200, big: true },                                    // the tower top
+      { x: 6100, y: 720 }, { x: 6780, y: 720 }                           // the chase: fuel on the run
+    ],
+    enemies: [
+      { x: 2100, y: 720, type: 'patrol', x1: 2000, x2: 2300 },          // develop walker
+      { x: 2520, y: 600, type: 'float', x1: 2470, x2: 2650 },           // develop floater
+      { x: 3880, y: 696, type: 'shooter', hp: 900, w: 50, h: 64 },       // gate turret (fires across the stones)
+      { x: 4150, y: 720, type: 'patrol', x1: 4000, x2: 4350 },           // the OP rush: break them on contact
+      { x: 4500, y: 720, type: 'charger', x1: 4380, x2: 4690 },
+      { x: 4300, y: 600, type: 'float', x1: 4200, x2: 4500 },
+      { x: 5820, y: 150, type: 'float', x1: 5720, x2: 5940 }             // the tower top's drone
+    ],
+    updrafts: [{ x: 4900, y: 120, w: 110, h: 880 }],                     // the tower's wind column (it also saves a fall)
+    strikes: [
+      { x: 5060, w: 170, period: 2.4 },                                  // over ledge B
+      { x: 6860, w: 180, period: 1.9 }                                   // over the chase: shelter under the girder
+    ],
+    chase: { x0: 5300, trigger: 6000, speed: 230, end: 7470 },
+    exit: { x: 7480, y: 640, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 5 ── SEALED VAULT — the OVERPOWERED dash phases the vault seals ─────────
+  //  Overcharge past 110 % → OVERPOWERED: triple speed, enemies break on contact,
+  //  and the dash phases INTERIOR walls. It drains 5 %/s, so it is a window.
+  //  TEACH   at spawn, two big capsules tip you OVERPOWERED and the first seal
+  //          stands right there with nothing around it: dash, and you are through.
+  //  DEVELOP a mover over a pit, then a shielded drifter and a charger on the
+  //          mid floor (moved off the spawn floor: no damage in the first beats).
+  //  TWIST   the wall-climb set piece: a turret on the zig-zag that a Max Power
+  //          shot from the ledge ABOVE it kills (from the floor it passes under);
+  //          a big capsule waits on the top landing.
+  //  TEST    the overcharge cache sits on the high road, ~900 units and a drop
+  //          from the final seal: load up, then run the descent and the chargers
+  //          on the gate floor before the OVERPOWERED window (~10 s) closes.
+  mk({
+    id: 5, name: 'Sealed Vault', w: 6200, h: 1100, spawn: { x: 120, y: 940 }, facing: 1,
+    legend: ['dash'],
+    platforms: [
+      ...bounds(6200, 1100, 1040),
+      { x: 0, y: 1040, w: 760, h: 60 },                 // start floor (T1040)
+      { x: 640, y: 0, w: 60, h: 960, bound: true },     // TEACH seal: wall from the top to body height
+      { x: 780, y: 980, w: 160, h: 24, move: { x2: 1020, y2: 980, period: 2.8 } }, // mover over the pit
+      { x: 1040, y: 1040, w: 520, h: 60 },              // mid floor (T1040)
+      { x: 1560, y: 360, w: 26, h: 680, wall: true },   // tall climb wall
+      { x: 1380, y: 900, w: 150, h: 22 },               // climb zig-zag
+      { x: 1180, y: 780, w: 150, h: 22 },
+      { x: 1380, y: 660, w: 150, h: 22 },
+      { x: 1180, y: 540, w: 150, h: 22 },
+      { x: 1300, y: 420, w: 320, h: 22 },               // top landing (reward)
+      { x: 1700, y: 520, w: 200, h: 22 },               // high road back down
+      { x: 1980, y: 640, w: 200, h: 22 },
+      { x: 2200, y: 1040, w: 1400, h: 60 },             // gate floor (T1040), now the vault's inner hall
+      // ── ACT II "the shaft": an updraft lifts you to the broken roof ──
+      { x: 3780, y: 300, w: 30, h: 800, wall: true },   // the shaft's far wall
+      // ── ACT III "the storm roof": a girder walk under sky strikes, one crumbling span ──
+      { x: 3810, y: 300, w: 340, h: 22 },               // C1
+      { x: 4150, y: 300, w: 120, h: 22, crumble: true },// crumbling span
+      { x: 4270, y: 300, w: 330, h: 22 },               // C2
+      { x: 4040, y: 170, w: 90, h: 16 },                // shelter over the first strike
+      // ── ACT IV "the alarm": an OVERPOWERED cache, then the storm wall chases you out ──
+      { x: 4600, y: 1040, w: 600, h: 60 },              // H1
+      { x: 5220, y: 1040, w: 120, h: 22, crumble: true },
+      { x: 5370, y: 1040, w: 120, h: 22, crumble: true },
+      { x: 5500, y: 1040, w: 120, h: 60 },              // H2
+      { x: 5620, y: 1040, w: 60, h: 60, spring: 1250 }, // spring over the last block (flush)
+      { x: 5680, y: 1040, w: 496, h: 60 },
+      { x: 5700, y: 780, w: 160, h: 260 },              // the last block (T780)
+      { x: 2600, y: 0, w: 120, h: 960, bound: true }    // TEST seal (top → just above floor)
+    ],
+    tanks: [{ id: 's5', x: 1585, y: 386 }],            // the top landing's far end
+    // the seals: non-breakable, non-boundary plugs at body height. bound:false →
+    // only the OVERPOWERED dash phases them; nothing gets over or under.
+    blockers: [
+      { x: 640, y: 960, w: 60, h: 80, bound: false },   // TEACH seal
+      { x: 2600, y: 960, w: 120, h: 80, bound: false }  // TEST seal
+    ],
+    capsules: [
+      { x: 420, y: 1000, big: true }, { x: 520, y: 1000, big: true },   // TEACH: tip past 110 %
+      { x: 900, y: 930 },                                                // on the mover's run
+      { x: 1400, y: 380, big: true },                                    // top-landing reward
+      { x: 1730, y: 480, big: true }, { x: 1800, y: 480, big: true },    // TEST cache on the high road:
+      { x: 1870, y: 480, big: true },                                    //   the window opens here, the seal is ~900 away
+      { x: 2820, y: 1000, big: true },                                   // reward past the seal
+      { x: 4450, y: 260 },                                               // on the storm roof
+      { x: 4700, y: 1000, big: true }, { x: 4760, y: 1000, big: true },  // the alarm cache: tip OVERPOWERED,
+      { x: 4820, y: 1000, big: true },                                   //   then run (the wall wakes at 4900)
+      { x: 5950, y: 1000 }                                               // the last stretch
+    ],
+    enemies: [
+      { x: 1250, y: 960, type: 'shielded', x1: 1120, x2: 1360 },  // DEVELOP drifter (Radial, or OP contact)
+      { x: 1450, y: 1000, type: 'charger', x1: 1200, x2: 1540 },
+      { x: 1400, y: 596, type: 'shooter', hp: 900, w: 50, h: 64 },// TWIST turret on the zig-zag
+      { x: 2350, y: 960, type: 'shielded', x1: 2260, x2: 2540 },  // TEST gauntlet
+      { x: 2450, y: 1000, type: 'charger', x1: 2260, x2: 2560 },
+      { x: 3200, y: 960, type: 'shielded', x1: 3050, x2: 3400 },  // the inner hall
+      { x: 3450, y: 1000, type: 'patrol', x1: 3300, x2: 3580 },
+      { x: 5100, y: 1000, type: 'charger', x1: 4950, x2: 5190 },  // the alarm run
+      { x: 5600, y: 1000, type: 'patrol', x1: 5510, x2: 5690 }
+    ],
+    updrafts: [{ x: 3620, y: 260, w: 150, h: 840 }],             // the shaft
+    strikes: [
+      { x: 4000, w: 150, period: 2.2 },                            // the first one has a shelter girder above
+      { x: 4330, w: 150, period: 2.2, phase: 1.1 }                 // the second: time it
+    ],
+    chase: { x0: 4300, trigger: 4900, speed: 260, end: 6080 },
+    exit: { x: 6100, y: 920, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 6 ── BOSS II: Storm Flicker (diver — charge-dives your height) ────
+  // Tier-default 4 plates. Its dive costs 16 % (bossDiveDrain): the height lock is
+  // telegraphed, so the fight is "read the lane, get out of it, punish the
+  // recovery climb". Sim (tests/volt/bossFight, a bot that holds its charge and
+  // steps out of the lane): 9 of 10 wins, median 55 s, 0.6 deaths per run.
+  (() => {
+    // The diver locks your HEIGHT and dives that lane. Two storm updrafts at the walls
+    // are the escape hatches: ride one to change lanes fast (and climb to the high
+    // perches without a double jump), then punish its recovery climb from up there.
+    const l = bossArena(6, 'Storm Flicker', 2, 'diver');
+    l.updrafts = [{ x: 30, y: 150, w: 80, h: 530 }, { x: 1290, y: 150, w: 80, h: 530 }];
+    return l;
+  })(),
+
+  // ── 7 ── Capacitor Run (island-hop over death-pits; movers + perched turrets) ─
+  // MMX "ride the platforms" stage: chain jumps and three moving platforms across
+  // bottomless pits, dodging floaters in the gaps and turrets on high perches.
+  mk({
+    id: 7, name: 'Capacitor Run', w: 3600, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
+    platforms: [
+      ...bounds(3600, 900, 760),
+      { x: 0, y: 760, w: 560, h: 140 },                 // start island (T760)
+      { x: 760, y: 700, w: 260, h: 200 },               // island 2 (T700)
+      { x: 1060, y: 660, w: 150, h: 24, move: { x2: 1200, y2: 660, period: 2.6 } }, // mover 1
+      { x: 1260, y: 760, w: 300, h: 140 },              // island 3 (T760)
+      { x: 1620, y: 700, w: 150, h: 24, move: { x2: 1760, y2: 700, period: 2.8 } }, // mover 2
+      { x: 1900, y: 700, w: 360, h: 200 },              // island 4 (T700)
+      { x: 2060, y: 560, w: 160, h: 22 },               // turret perch (T560)
+      { x: 2300, y: 640, w: 150, h: 24, move: { x2: 2460, y2: 640, period: 2.4 } }, // mover 3
+      { x: 2520, y: 760, w: 360, h: 140 },              // island 5 (T760)
+      { x: 3120, y: 760, w: 480, h: 140 },              // final floor (T760)
+      { x: 1300, y: 580, w: 160, h: 22 },               // high-ledge cap
+      { x: 2600, y: 580, w: 160, h: 22 }
+    ],
+    capsules: [
+      { x: 880, y: 660 }, { x: 1130, y: 620 },
+      { x: 1380, y: 540 },
+      { x: 2000, y: 660 }, { x: 2080, y: 520 },
+      { x: 2680, y: 540 }, { x: 2700, y: 720 },
+      { x: 2600, y: 520, big: true }, { x: 3400, y: 720, big: true }
+    ],
+    enemies: [
+      // (the start island and pit 1 are enemy-free: the first hop is the lesson)
+      { x: 880, y: 660, type: 'patrol', x1: 800, x2: 980 },       // island 2 walker (T700)
+      { x: 1380, y: 696, type: 'shooter', hp: 900, w: 50, h: 64 },// island-3 turret
+      { x: 2080, y: 500, type: 'shooter', hp: 1800, w: 54, h: 60 },// perch turret
+      { x: 2000, y: 620, type: 'shielded', x1: 1920, x2: 2200 },  // island-4 drifter
+      { x: 2700, y: 720, type: 'charger', x1: 2540, x2: 2860 },   // island 5
+      { x: 3000, y: 640, type: 'float', x1: 2900, x2: 3100 },     // floater over final pit
+      { x: 3350, y: 720, type: 'charger', x1: 3180, x2: 3520 }    // final floor
+    ],
+    exit: { x: 3500, y: 640, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 8 ── Substation (two-switch AND-gate + breakable vault + mover-lift) ─
+  // MMX hunt: the exit gate stays sealed until BOTH switches are thrown — one up
+  // a left wall-climb (with a breakable-wall big-cap VAULT off the top), one up a
+  // vertical mover-lift. Then cross the pit to the exit. Turrets + a drifter +
+  // a timed spike strip keep the route honest.
+  mk({
+    id: 8, name: 'Substation', w: 3600, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
+    platforms: [
+      ...bounds(3600, 900, 760),
+      { x: 0, y: 760, w: 2080, h: 140 },                // floor 1 (up to the gate)
+      { x: 2108, y: 760, w: 800, h: 140 },              // floor 2 (past the gate)
+      { x: 3200, y: 760, w: 400, h: 140 },              // end floor (pit 2908..3200)
+      { x: 2080, y: 0, w: 28, h: 640, wall: true, bound: true }, // gate pillar (door fills 640..760)
+      { x: 480, y: 400, w: 216, h: 22 },                // VAULT cap-nook ledge (behind breakable)
+      { x: 720, y: 400, w: 220, h: 22 },                // switch-1 platform
+      { x: 700, y: 640, w: 160, h: 22 },                // climb step
+      { x: 900, y: 520, w: 160, h: 22 },                // climb step
+      { x: 1500, y: 640, w: 160, h: 24, move: { x2: 1500, y2: 380, period: 3.2 } }, // mover-lift to switch 2
+      { x: 1680, y: 360, w: 220, h: 22 },               // switch-2 platform
+      { x: 2960, y: 700, w: 150, h: 24, move: { x2: 3120, y2: 700, period: 2.6 } }, // mover over end pit
+      { x: 2950, y: 560, w: 180, h: 22 }                // high perch (big-cap reward)
+    ],
+    breakables: [{ x: 696, y: 280, w: 20, h: 120 }],    // shoot it to open the vault nook
+    doors: [{ id: 'g1', x: 2080, y: 640, w: 28, h: 120 }],
+    switches: [{ x: 800, y: 380, door: 'g1' }, { x: 1780, y: 340, door: 'g1' }],
+    traps: [{ x: 1450, y: 740, w: 180, h: 20, period: 2.0, phase: 0.3 }],
+    capsules: [
+      { x: 780, y: 600 }, { x: 900, y: 480 },
+      { x: 540, y: 360, big: true }, { x: 620, y: 360, big: true }, // vault reward
+      { x: 1780, y: 320 }, { x: 1500, y: 560 },
+      { x: 2300, y: 720 }, { x: 2700, y: 720 },
+      { x: 2950, y: 520, big: true }, { x: 3450, y: 720, big: true }
+    ],
+    enemies: [
+      { x: 1200, y: 720, type: 'charger', x1: 1120, x2: 1420 },  // floor 1 (T760), past the climb — not at spawn
+      { x: 1100, y: 660, type: 'shielded', x1: 1000, x2: 1300 }, // floor-1 drifter
+      { x: 760, y: 336, type: 'shooter', hp: 900, w: 50, h: 64 },// guards switch 1
+      { x: 2400, y: 720, type: 'charger', x1: 2200, x2: 2620 },  // floor 2
+      { x: 2700, y: 700, type: 'shooter', hp: 1800, w: 54, h: 60 },
+      { x: 3050, y: 640, type: 'float', x1: 2960, x2: 3140 },    // floater over end pit
+      { x: 3350, y: 720, type: 'charger', x1: 3220, x2: 3520 }   // end floor
+    ],
+    exit: { x: 3500, y: 640, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 9 ── BOSS III: Bastion Flicker (warden — blinks + boomerangs, relay shield) ─
+  bossArena(9, 'Bastion Flicker', 3, 'warden', [{ x: 200, y: 470 }, { x: 1160, y: 470 }, { x: 670, y: 250 }]),
+
+  // ── 10 ── Cascade (3-layer serpentine — climb each layer by WALL-JUMP) ─────
+  // A complex stack: traverse the BOTTOM right, WALL-JUMP up Shaft A to the MID
+  // layer, traverse it left (RADIAL through the gate wall to throw the hidden
+  // switch and open the door), WALL-JUMP up Shaft B to the TOP, traverse right
+  // over a mover + a DASH-gap to the exit. Beam-breakable secret vault on the
+  // bottom; dense chargers/turrets/shielded/tank/float throughout.
+  mk({
+    id: 10, name: 'Cascade', w: 3000, h: 1700, spawn: { x: 120, y: 1560 }, facing: 1,
+    platforms: [
+      ...bounds(3000, 1700, 1640),
+      // ===== BOTTOM layer (go right) T1640 =====
+      { x: 0, y: 1640, w: 820, h: 60 },                 // B1
+      { x: 1060, y: 1640, w: 760, h: 60 },              // B2 (pit 820..1060 → mover m1)
+      { x: 2040, y: 1640, w: 936, h: 60 },              // B3 (pit 1820..2040 jump → Shaft A)
+      { x: 840, y: 1580, w: 150, h: 24, move: { x2: 980, y2: 1580, period: 2.6 } }, // m1
+      { x: 1300, y: 1500, w: 160, h: 22 }, { x: 1560, y: 1400, w: 160, h: 22 }, // detours/caps
+      { x: 300, y: 1500, w: 180, h: 22 }, { x: 500, y: 1500, w: 200, h: 22 },   // beam vault A | nook B
+      { x: 2820, y: 1040, w: 24, h: 480, wall: true },  // SHAFT A left wall (bottom gap 1520..1640)
+      // ===== MID layer (go left) T1040, continuous floor 24..2820 =====
+      { x: 24, y: 1040, w: 180, h: 60 },                // Shaft B channel base
+      { x: 200, y: 1040, w: 2620, h: 60 },
+      { x: 1240, y: 560, w: 28, h: 380, wall: true, bound: true }, // MID GATE wall (stops at door top; door fills 940..1040)
+      { x: 1700, y: 560, w: 150, h: 24, move: { x2: 1700, y2: 800, period: 3 } }, // vertical cap-lift
+      { x: 180, y: 440, w: 24, h: 500, wall: true },    // SHAFT B right wall (bottom gap 940..1040)
+      // ===== TOP layer (go right) T440 =====
+      { x: 210, y: 440, w: 550, h: 60 },                // T1 (Shaft B tops out beside it, open top)
+      { x: 1020, y: 440, w: 680, h: 60 },               // T2 (pit 760..1020 → mover tm1)
+      { x: 1960, y: 440, w: 1016, h: 60 },              // T3 (DASH-gap 1700..1960 → exit)
+      { x: 800, y: 380, w: 150, h: 24, move: { x2: 940, y2: 380, period: 2.6 } }, // tm1
+      { x: 1300, y: 300, w: 160, h: 22 }                // top cap perch
+    ],
+    breakables: [{ x: 480, y: 1380, w: 20, h: 120 }],   // beam through it to open the bottom vault
+    doors: [{ id: 'gd1', x: 1240, y: 940, w: 28, h: 100 }],
+    switches: [{ x: 1215, y: 1000, door: 'gd1' }],      // tucked behind the gate wall → RADIAL only
+    traps: [
+      { x: 1340, y: 1620, w: 160, h: 20, period: 1.8, phase: 0 },   // bottom
+      { x: 1200, y: 420, w: 160, h: 20, period: 1.8, phase: 0.5 }   // top
+    ],
+    capsules: [
+      { x: 1380, y: 1460 }, { x: 1620, y: 1360 },
+      { x: 580, y: 1460, big: true }, { x: 650, y: 1460, big: true }, // vault reward
+      { x: 2500, y: 1000 }, { x: 1900, y: 960 }, { x: 1700, y: 520 },
+      { x: 1380, y: 260 }, { x: 1800, y: 300 },
+      { x: 2880, y: 400, big: true }
+    ],
+    enemies: [
+      // BOTTOM (B1 is enemy-free: no damage near spawn)
+      { x: 1300, y: 1600, type: 'patrol', x1: 1100, x2: 1760 },
+      { x: 1400, y: 1576, type: 'shooter', hp: 900, w: 50, h: 64 },
+      { x: 1500, y: 1560, type: 'shielded', x1: 1400, x2: 1700 },
+      { x: 2300, y: 1600, type: 'charger', x1: 2100, x2: 2600 },
+      { x: 2700, y: 1544, type: 'tank', hp: 600, w: 96, h: 96 },
+      { x: 2400, y: 1000, type: 'charger', x1: 2320, x2: 2740 },       // MID
+      { x: 1900, y: 976, type: 'shooter', hp: 900, w: 50, h: 64 },
+      { x: 1500, y: 960, type: 'shielded', x1: 1320, x2: 1700 },
+      { x: 600, y: 1000, type: 'charger', x1: 300, x2: 1000 },
+      { x: 300, y: 400, type: 'charger', x1: 220, x2: 700 },           // TOP
+      { x: 1300, y: 376, type: 'shooter', hp: 900, w: 50, h: 64 },
+      { x: 1400, y: 360, type: 'shielded', x1: 1320, x2: 1600 },
+      { x: 2300, y: 400, type: 'charger', x1: 2000, x2: 2700 },
+      { x: 1800, y: 300, type: 'float', x1: 1700, x2: 1960 }
+    ],
+    exit: { x: 2880, y: 320, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 11 ── Meltdown Approach (a vertical TOWER — climb it with everything) ──
+  // Ascend bottom→top: WALL-JUMP up Shaft 1 to the MID tier, fight left, BEAM
+  // through a breakable, RADIAL the switch behind the gate wall to open the door,
+  // WALL-JUMP up Shaft 2 to the TOP tier, then clear a DASH-gap to the summit
+  // exit. Every tier is packed (chargers/turrets/shielded/tank/float) over a long
+  // fall — the climb itself is the gate, so there's no "jump up and leave".
+  mk({
+    id: 11, name: 'Meltdown Approach', w: 2000, h: 2200, spawn: { x: 150, y: 2040 }, facing: 1,
+    platforms: [
+      ...bounds(2000, 2200, 2140),
+      // ===== BASE tier (T2140) =====
+      { x: 0, y: 2140, w: 2000, h: 60 },
+      { x: 600, y: 2020, w: 180, h: 22 }, { x: 900, y: 1920, w: 180, h: 22 }, // detours/caps
+      { x: 1760, y: 1640, w: 24, h: 440, wall: true },  // SHAFT 1 left wall (bottom gap 2080..2140)
+      // ===== MID tier (T1640, go left) =====
+      { x: 24, y: 1640, w: 180, h: 60 },                // Shaft 2 channel base
+      { x: 200, y: 1640, w: 1576, h: 60 },              // MID floor
+      { x: 1240, y: 1160, w: 28, h: 380, wall: true, bound: true }, // MID GATE (stops at door top; door fills 1540..1640)
+      { x: 760, y: 1480, w: 160, h: 22 },               // mid ledge/cap
+      { x: 200, y: 1140, w: 24, h: 440, wall: true },   // SHAFT 2 right wall (bottom gap 1580..1640)
+      // ===== TOP tier (T1140, go right) =====
+      { x: 230, y: 1140, w: 710, h: 60 },               // T-left (Shaft 2 tops out beside it, open top)
+      { x: 1160, y: 1140, w: 816, h: 60 },              // T-right (DASH-gap 940..1160 → exit)
+      { x: 500, y: 1020, w: 160, h: 22 }, { x: 1500, y: 1020, w: 160, h: 22 } // top caps
+    ],
+    breakables: [{ x: 900, y: 1520, w: 24, h: 120 }],   // MID: beam through it to keep going left
+    doors: [{ id: 'g1', x: 1240, y: 1540, w: 28, h: 100 }],
+    switches: [{ x: 1215, y: 1600, door: 'g1' }],       // tucked behind the gate wall → RADIAL only
+    traps: [
+      { x: 1000, y: 2120, w: 160, h: 20, period: 1.8, phase: 0 },   // base
+      { x: 600, y: 1620, w: 160, h: 20, period: 2.0, phase: 0.5 }   // mid
+    ],
+    capsules: [
+      { x: 660, y: 1980 }, { x: 1840, y: 1980 }, { x: 1500, y: 1600 },
+      { x: 300, y: 1100 }, { x: 560, y: 980 }, { x: 1560, y: 980 }, { x: 1700, y: 1100 },
+      { x: 960, y: 1880, big: true }, { x: 820, y: 1440, big: true }, { x: 1840, y: 1020, big: true }
+    ],
+    enemies: [
+      { x: 900, y: 2100, type: 'charger', x1: 800, x2: 1200 },          // BASE (the spawn end is enemy-free)
+      { x: 1200, y: 2044, type: 'tank', hp: 600, w: 96, h: 96 },
+      { x: 1500, y: 2076, type: 'shooter', hp: 900, w: 50, h: 64 },
+      { x: 1500, y: 1600, type: 'charger', x1: 1300, x2: 1700 },       // MID (right of gate)
+      { x: 1500, y: 1560, type: 'shielded', x1: 1320, x2: 1700 },
+      { x: 1000, y: 1576, type: 'shooter', hp: 900, w: 50, h: 64 },    // MID (left of gate)
+      { x: 600, y: 1600, type: 'charger', x1: 300, x2: 1000 },
+      { x: 300, y: 1100, type: 'charger', x1: 240, x2: 880 },          // TOP
+      { x: 600, y: 1060, type: 'shielded', x1: 520, x2: 880 },
+      { x: 1500, y: 1076, type: 'shooter', hp: 1800, w: 54, h: 60 },
+      { x: 1060, y: 1000, type: 'float', x1: 960, x2: 1180 },          // floater over the dash-gap
+      { x: 1700, y: 1100, type: 'charger', x1: 1500, x2: 1900 }
+    ],
+    exit: { x: 1820, y: 1020, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 12 ── BOSS IV: The Final Flicker (overlord — wall-dash + sparks + swarm + enrage) ─
+  // The finale at its tier-default 6 plates, enrage over the last third. It clings
+  // at YOUR height, so every verb works here. Sim: a floor charger that never
+  // dodges wins half its runs in ~60 s with ~6 deaths — the hardest fight.
+  bossArena(12, 'The Final Flicker', 4, 'overlord')
+];
+
+// The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
+// a plate that is not painted yet falls back to the storm city.
+const BACKDROPS = { 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
+for (const l of LEVELS) l.backdrop = BACKDROPS[l.id] || 'storm';
+
+export const levelCount = () => LEVELS.length;
+
+/**
+ * Par seconds per stage id for the SPEED medal (roadmap Phase 5). Set from the
+ * route bots' clear times plus room for a human first-try learning curve
+ * (boss pars from the 10-seed sims, tests/volt/bossFight).
+ */
+export const PAR = { 1: 75, 2: 90, 3: 60, 4: 100, 5: 75, 6: 60, 7: 90, 8: 120, 9: 70, 10: 150, 11: 150, 12: 120 };

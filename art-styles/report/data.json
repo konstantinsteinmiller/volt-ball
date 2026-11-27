@@ -1,0 +1,191 @@
+{
+  "lede": "Three complete art directions for Volt Flicker, each painted with Art Desk across every element in roadmap section 4: the hero's states, seven enemies, all nine bosses, tiles, pickups and VFX, the UI kit, a parallax backdrop and a store cover. 27 sheets; every cover and backdrop measured SHARP. The recommendation is Storm Ink, with one cover fix.",
+  "styles": {
+    "A": {
+      "pitch": "Clean neon vector: glossy dark bodies, cyan rims and soft glow halos on a night city. The closest match to the procedural lightning the game already draws.",
+      "traits": [
+        [
+          "Strength",
+          "Highest thumbnail contrast of the three; the beam reads instantly."
+        ],
+        [
+          "Risk",
+          "The soft glow halos leave pink fringes when the magenta key is cut, so every sprite needs a hand-checked edge."
+        ],
+        [
+          "Feel",
+          "Polished, but the neon-vector look is common on CrazyGames' front page."
+        ]
+      ],
+      "coverNote": "Hero, beam and boss all read at thumbnail size."
+    },
+    "B": {
+      "pitch": "Hand-inked comic: heavy black outlines, halftone shading, electric yellow lightning on stormy teal. The hero has the most personality of the three.",
+      "traits": [
+        [
+          "Strength",
+          "Ink outlines key out cleanly, and the look is distinctive on a portal full of glossy vector games."
+        ],
+        [
+          "Risk",
+          "The cover's pale sky in the top-left weakens thumbnail contrast; recompose it on a dark storm sky."
+        ],
+        [
+          "Fit",
+          "The jagged comic frames suit the painted UI kit (corners, plates, ribbons) the UI pass will build."
+        ]
+      ],
+      "coverNote": "Strong boss and bolt; move the pale sky out of the top-left before it ships."
+    },
+    "C": {
+      "pitch": "16-bit pixel art in the Mega Man 2 tradition: chunky outlines, banded shading and a purple night city.",
+      "traits": [
+        [
+          "Strength",
+          "Instant genre recognition for players who know the classics."
+        ],
+        [
+          "Risk",
+          "The hero's pale pink-purple core sits close to the magenta key colour, and the cover's beam comes from off-screen instead of from the hero."
+        ],
+        [
+          "Feel",
+          "Nostalgic and honest, but a narrower audience than A or B."
+        ]
+      ],
+      "coverNote": "Composition flaw: the beam should leave the hero, not enter from the corner."
+    }
+  },
+  "verdicts": [
+    {
+      "file": "A-cover",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.227"
+    },
+    {
+      "file": "B-cover",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.226"
+    },
+    {
+      "file": "C-cover",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.217"
+    },
+    {
+      "file": "A-bg",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.242"
+    },
+    {
+      "file": "B-bg",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.234"
+    },
+    {
+      "file": "C-bg",
+      "verdict": "SHARP",
+      "detail": "mean acutance drop 0.222"
+    }
+  ],
+  "sharpNote": "Every sheet is 1376×768. The covers and backdrops were measured with the render-sharpness-guard blur probe (sharp is a drop of at least 0.18).",
+  "recommendation": {
+    "rows": [
+      {
+        "criterion": "Thumbnail pull (CTR)",
+        "scores": {
+          "A": 5,
+          "B": 4,
+          "C": 4
+        },
+        "notes": {
+          "A": "highest contrast",
+          "B": "pale sky top-left",
+          "C": "beam from off-screen"
+        },
+        "winner": "A"
+      },
+      {
+        "criterion": "Hero readability in play",
+        "scores": {
+          "A": 5,
+          "B": 5,
+          "C": 4
+        },
+        "notes": {
+          "A": "clear states",
+          "B": "clear, most expressive",
+          "C": "small eyes at game scale"
+        },
+        "winner": "A, B"
+      },
+      {
+        "criterion": "Clean cut-out from the magenta key",
+        "scores": {
+          "A": 3,
+          "B": 5,
+          "C": 3
+        },
+        "notes": {
+          "A": "glow halos fringe",
+          "B": "ink edges",
+          "C": "pink core near the key"
+        },
+        "winner": "B"
+      },
+      {
+        "criterion": "Stands out on CrazyGames",
+        "scores": {
+          "A": 3,
+          "B": 5,
+          "C": 4
+        },
+        "notes": {
+          "A": "common look",
+          "B": "rare on the portal",
+          "C": "retro niche"
+        },
+        "winner": "B"
+      },
+      {
+        "criterion": "Fits the painted UI kit",
+        "scores": {
+          "A": 4,
+          "B": 5,
+          "C": 3
+        },
+        "notes": {
+          "A": "close to today's tech plates",
+          "B": "comic frames, plates, ribbons",
+          "C": "pixel UI is a separate kit"
+        },
+        "winner": "B"
+      },
+      {
+        "criterion": "Matches the in-game lightning",
+        "scores": {
+          "A": 5,
+          "B": 3,
+          "C": 3
+        },
+        "notes": {
+          "A": "same neon bolts",
+          "B": "needs inked bolt strokes",
+          "C": "needs stepped bolts"
+        },
+        "winner": "A"
+      }
+    ],
+    "verdict": "<b>Pick B, Storm Ink.</b> It wins the criteria that decide whether art survives production (clean cut-outs, a look that stands out on the portal, and a fit with the painted UI kit) and draws the most likeable hero. A wins thumbnail contrast, so recompose the B cover on a dark storm sky before the CTR test, and A-test it against the A cover. If the game should keep its current neon feel instead, A is the safe second; C is for a deliberately retro release."
+  },
+  "method": [
+    "One prompt per sheet per style, built from the roadmap's asset list (art-styles/tools/styles.mjs), painted text-only by Art Desk's Gemini driver on a magenta key with a 90–150 s throttle and a daily cap.",
+    "The style C backdrop failed twice (Gemini answered without an image) and was repainted on 2026-11-27.",
+    "Sheets were compressed to WebP for this page (style C near-lossless to keep pixel edges) and cut into side-by-side comparison crops."
+  ],
+  "gaps": [
+    "The labels on each sheet are reference captions from the prompt; slicing removes them.",
+    "Nothing is in the game yet: the chosen style goes through the art-generation pipeline (slice, key, register against the procedural drawing) behind an art-override flag.",
+    "The five new bosses on the bosses-b sheet (Blackout, Tide, Rail, Threshold, Magnet) are roadmap proposals; their stages are not built."
+  ]
+}

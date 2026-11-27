@@ -1,202 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Xem', 'revive': 'Hồi sinh', 'secondChance': 'Cơ hội thứ hai', 'doubleCoins': '2× xu', 'plusCoins': '+{n} xu'
-  },
-  'achievements': {
-    'title': 'Thành tựu', 'subtitle': 'Đạt cột mốc trọn đời để kiếm xu.', 'claim': 'Nhận', 'claimed': 'Đã nhận', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Người du hành thế giới', 'desc': 'Đi tổng cộng 1.000 ô.' },
-      'tiles5k': { 'name': 'Vận động viên marathon', 'desc': 'Đi tổng cộng 5.000 ô.' },
-      'tiles10k': { 'name': 'Người chạy đường dài', 'desc': 'Đi tổng cộng 10.000 ô.' },
-      'tiles100k': { 'name': 'Lữ khách', 'desc': 'Đi tổng cộng 100.000 ô.' },
-      'stage5': { 'name': 'Khởi đầu', 'desc': 'Đạt màn 5.' },
-      'stage10': { 'name': 'Lão luyện', 'desc': 'Đạt màn 10.' },
-      'stage20': { 'name': 'Kỳ cựu', 'desc': 'Đạt màn 20.' },
-      'clears25': { 'name': 'Người dọn dẹp', 'desc': 'Hoàn thành tổng cộng 25 màn.' },
-      'clears100': { 'name': 'Bách phu trưởng', 'desc': 'Hoàn thành tổng cộng 100 màn.' },
-      'bestRun100': { 'name': 'Vận động viên nước rút', 'desc': 'Đi 100 ô trong một lượt chơi.' },
-      'bestRun250': { 'name': 'Quỷ khoảng cách', 'desc': 'Đi 250 ô trong một lượt chơi.' },
-      'coins5k': { 'name': 'Nhà sưu tầm xu', 'desc': 'Thu thập tổng cộng 5.000 xu.' },
-      'coins50k': { 'name': 'Thủ quỹ', 'desc': 'Thu thập tổng cộng 50.000 xu.' },
-      'items50': { 'name': 'Người mở hộp', 'desc': 'Lấy tổng cộng 50 hộp vật phẩm.' },
-      'items250': { 'name': 'Kẻ tích trữ', 'desc': 'Lấy tổng cộng 250 hộp vật phẩm.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Hủy',
-  'close': 'Đóng',
-  'ok': 'Đồng ý',
-  'continue': 'Tiếp tục',
-  'tapToContinue': 'Chạm để tiếp tục',
-  'clickToContinue': 'Nhấp để tiếp tục',
-  'stage': 'Màn',
-  'rewards': 'PHẦN THƯỞNG',
-  'tip': 'Mẹo',
-  'crazyGamesOnly': 'Trò chơi này chỉ có trên',
-  'startTouch': 'Chạm để bắt đầu',
-  'startDesktop': 'Nhấp để bắt đầu',
-  'startSubhint': 'Lăn lên trên — đổi hướng để né các khoảng trống và chướng ngại vật!',
-  'hints': {
-    'tapToTurn': 'Chạm để đổi hướng',
-    'clickToTurn': 'Nhấp / Phím cách để đổi hướng'
-  },
-  'powerups': {
-    'invuln': 'Bất tử',
-    'magnet': 'Nam châm hút xu',
-    'dodge': 'Bậc thầy né tránh',
-    'slowmo': 'Chuyển động chậm',
-    'push': 'Lực đẩy',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Lăn tiếp chứ?',
-    'body': 'Xem một quảng cáo ngắn để hồi sinh và tiếp tục lượt chơi.',
-    'watch': 'Xem & Tiếp tục',
-    'skip': 'Bỏ qua'
-  },
-  'result': {
-    'win': 'HOÀN THÀNH MÀN!',
-    'lose': 'KẾT THÚC',
-    'fell': 'Bạn đã rơi vào khoảng trống!',
-    'crashed': 'Bạn đã đâm vào chướng ngại vật!',
-    'tiles': 'Ô',
-    'winReward': 'gồm +{n} thưởng màn',
-    'double': 'Nhân đôi xu',
-    'firstRunDouble': '2× — lượt chơi đầu tiên hôm nay!',
-   'almost': 'Sắp rồi! Còn {n} ô nữa.', 'retry': 'Thử lại', },
-  'upgrades': {
-    'title': 'Nâng cấp',
-    'subtitle': 'Dùng xu để tăng sức mạnh vĩnh viễn.',
-    'level': 'Cấp {n}',
-    'maxedOut': 'TỐI ĐA',
-    'sellBack': 'Bán +{n}',
-    'spotlight': 'Tiêu ngay!',
-    'unlocksAtStage': '🔒 Màn {n}',
-    'names': {
-      'powerupDuration': 'Tăng sức mạnh',
-      'magnetRange': 'Phạm vi nam châm',
-      'coinValue': 'Giá trị xu',
-      'itemLuck': 'Hộp may mắn',
-      'dodgeApprentice': 'Học việc né tránh',
-      'deathMagnet': 'Nam châm tử thần',
-      'autoCollect': 'Tự động thu thập',
-      'rollingBoulder': 'Tảng đá lăn'
+  'volt': {
+    'level': {
+      '1': "Tia lửa",
+      '2': "Dây dẫn",
+      '3': "Gunner",
+      '4': "Ngưỡng",
+      '5': "Kho niêm phong",
+      '6': "Storm Flicker",
+      '7': "Chạy tụ điện",
+      '8': "Trạm biến áp",
+      '9': "Bastion Flicker",
+      '10': "Thác đổ",
+      '11': "Cận nóng chảy",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Tất cả vật phẩm tăng sức mạnh kéo dài hơn (+0.75s mỗi cấp).',
-      'magnetRange': 'Nam châm hút xu vươn xa hơn.',
-      'coinValue': 'Mỗi đồng xu bạn nhặt có giá trị cao hơn.',
-      'itemLuck': 'Hộp vật phẩm xuất hiện thường xuyên hơn.',
-      'dodgeApprentice': 'Tự động né một ô chết người, sau đó nạp lại (10s; −0.5s mỗi cấp).',
-      'deathMagnet': 'Khi chết, hút mọi đồng xu trong phạm vi 4 ô — giữ lại số xu lẽ ra đã mất.',
-      'autoCollect': 'Luôn thu thập xu từ các ô lân cận — nam châm 1 ô vĩnh viễn.',
-      'rollingBoulder': 'Lăn xuyên qua các chướng ngại vật hộp mà không hề hấn gì.'
+    'boss': {
+      '3': {
+        'title': "Lõi pháo binh",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Thợ lặn bão",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Hộ vệ rơ-le",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Bá chủ lưới điện",
+        'name': "The Final Flicker"
+      },
+      'warning': "Cảnh báo"
     },
-    'secondChance': {
-      'name': 'Cơ hội thứ hai',
-      'description': 'Bắt đầu mỗi lượt với đôi cánh thiên thần — sống sót qua một lần đâm hoặc rơi. Hiệu lực cho đến khi được dùng.',
-      'active': 'ĐANG BẬT',
-      'watch': 'Miễn phí'
-    }
-  },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': 'Còn {n} ngày',
-    'maxed': 'ĐÃ HOÀN THÀNH BATTLE PASS',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'Cách kiếm XP',
-    'perAttempt': 'mỗi lượt chơi',
-    'perStageFinish': 'mỗi màn hoàn thành',
-    'unlockHint': 'Đạt {n} XP để mở khóa phần thưởng tiếp theo — phần thưởng chưa nhận sẽ được giữ lại cho đến khi bạn chạm vào.'
-  },
-  'dailyRewards': {
-    'title': 'Phần thưởng hằng ngày',
-    'subtitle': 'Đăng nhập mỗi ngày để duy trì chuỗi.',
-    'day': 'Ngày {n}',
-    'dayShort': 'N{n}'
-  },
-  'skins': {
-    'title': 'Giao Diện Bóng',
-    'subtitle': 'Tiêu xu để mở khóa và trang bị giao diện mới.',
-    'equip': 'Trang bị',
-    'equipped': 'Đã trang bị',
-   'locked': 'Màn {n}', 'new': 'Mới!', 'rarity': { 'common': 'Thường', 'rare': 'Hiếm', 'epic': 'Sử thi' }, },
-  'missions': {
-    'title': 'Nhiệm vụ hằng ngày',
-    'subtitle': 'Hoàn thành mục tiêu mỗi ngày để nhận xu.',
-    'claim': 'Nhận',
-    'done': 'Đã nhận',
-    'types': {
-      'coins': 'Thu thập {n} xu hôm nay',
-      'tiles': 'Đi qua {n} ô trong một lượt chơi',
-      'items': 'Lấy {n} hộp vật phẩm hôm nay',
-      'clears': 'Hoàn thành {n} màn hôm nay'
-    }
-  },
-  'endless': {
-    'badge': 'Vô tận',
-    'toEndless': 'Chế độ Vô tận',
-    'toCampaign': 'Chiến dịch',
-    'best': 'Tốt nhất: {n}'
-  },
-  'boon': {
-    'title': 'Chọn một ân huệ',
-    'names': {
-      'secondChance': 'Cơ hội thứ hai',
-      'startPowerup': 'Khởi đầu thuận lợi',
-      'coinBoost': 'Cơn lốc xu'
+    'hud': {
+      'stages': "Màn",
+      'debt': "Nợ {n}%",
+      'weapon': "Đổi vũ khí",
+      'tank': "Dùng bình năng lượng",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Bắt đầu màn tiếp theo với khiên Cơ hội thứ hai.',
-      'startPowerup': 'Bắt đầu màn tiếp theo với một vật phẩm tăng sức mạnh ngẫu nhiên.',
-      'coinBoost': 'Nhân 1,2× xu cho toàn bộ màn tiếp theo.'
+    'legend': {
+      'move': "Di chuyển",
+      'jump': "Nhảy",
+      'dash': "Lướt",
+      'beam': "Bắn tích lực",
+      'radial': "Phóng điện",
+      'hold': "giữ"
+    },
+    'touch': {
+      'beam': "Tia",
+      'burst': "Nổ",
+      'dash': "Lướt",
+      'jump': "Nhảy"
+    },
+    'result': {
+      'extracted': "Đã thoát",
+      'bossDown': "Hạ trùm",
+      'stageClear': "Qua màn",
+      'systemPurged': "Hệ thống đã sạch",
+      'time': "Thời gian",
+      'voltLeft': "Volt còn lại",
+      'hits': "Lần trúng đòn",
+      'next': "Tiếp",
+      'replay': "Chơi lại",
+      'best': "Tốt nhất",
+      'newBest': "Kỷ lục mới!",
+      'newWeapon': "Vũ khí mới",
+      'stages': "Màn"
+    },
+    'select': {
+      'title': "Chọn màn",
+      'boss': "Trùm"
+    },
+    'options': {
+      'reduceMotion': "Giảm chuyển động",
+      'resetBody': "Mọi màn đã mở khóa sẽ mất. Bắt đầu lại từ màn 1?"
+    },
+    'fx': {
+      'overpowered': "QUÁ TẢI",
+      'retry': "THỬ LẠI",
+      'respawn': "HỒI SINH",
+      'shielded': "CÓ KHIÊN",
+      'tank': "BÌNH NĂNG LƯỢNG",
+      'tankUsed': "ĐẦY NĂNG LƯỢNG",
+      'lastStand': "CƠ HỘI CUỐI"
+    },
+    'tut': {
+      'hold': "GIỮ",
+      'tap': "CHẠM",
+      'walljump': "NHẢY TƯỜNG",
+      'life': "Mạng",
+      'ammo': "Đạn",
+      'skip': "Bỏ qua hướng dẫn",
+      'replay': "Chơi lại hướng dẫn"
+    },
+    'hint': {
+      'boss': "Leo lên cao. Chỉ phát nạp đầy mới phá được giáp.",
+      'relays': "Phá các nút rơ-le trước: khiên sẽ sập theo.",
+      'finale': "Giữ phát nạp đầy và thả khi nó ngang tầm bạn."
+    },
+    'down': {
+      'title': "Mất năng lượng",
+      'continue': "Chơi tiếp tại đây",
+      'restart': "Chơi lại màn"
+    },
+    'medal': {
+      'speed': "Tốc độ",
+      'power': "Năng lượng",
+      'untouched': "Không trúng đòn",
+      'title': "Huy chương"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Chơi",
+    'pause': "Tạm dừng",
+    'menu': "Menu",
+    'home': "Trang chủ",
+    'back': "Quay lại",
+    'forward': "Tiến",
+    'info': "Thông tin",
+    'replay': "Chơi lại",
+    'next': "Tiếp"
+  },
+  'cancel': "Hủy",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Đóng",
+  'ok': "Đồng ý",
+  'continue': "Tiếp tục",
+  'tapToContinue': "Chạm để tiếp tục",
+  'clickToContinue': "Nhấp để tiếp tục",
+  'rewards': "PHẦN THƯỞNG",
+  'crazyGamesOnly': "Trò chơi này chỉ có trên",
   'options': {
-    'title': 'Tùy chọn',
-    'general': 'Chung',
-    'audio': 'Âm thanh',
-    'language': 'Ngôn ngữ',
-    'difficulty': 'Độ khó',
-    'soundEffects': 'Hiệu ứng âm thanh',
-    'music': 'Nhạc',
-    'musicTrack': 'Bản nhạc nền',
+    'title': "Tùy chọn",
+    'general': "Chung",
+    'audio': "Âm thanh",
+    'language': "Ngôn ngữ",
+    'difficulty': "Độ khó",
+    'soundEffects': "Hiệu ứng âm thanh",
+    'music': "Nhạc",
+    'musicTrack': "Bản nhạc nền",
     'musicTracks': {
-      'cozy': 'Giai Điệu Ấm Cúng',
-      'trance': 'Đường Hầm Trance'
+      'atmos': "Hòa âm không gian",
+      'cozy': "Giai Điệu Ấm Cúng",
+      'battle': "Nhạc Chiến Đấu"
     },
-    'close': 'Lưu & Đóng',
+    'close': "Lưu & Đóng",
     'difficulties': {
-      'easy': 'Dễ',
-      'medium': 'Trung bình',
-      'hard': 'Khó'
+      'easy': "Dễ",
+      'medium': "Trung bình",
+      'hard': "Khó"
     },
+    'resetProgress': "Xóa tiến trình chiến dịch",
+    'resetTitle': "Chơi lại từ đầu?",
+    'resetBody': "Thao tác này xóa TOÀN BỘ tiến trình của bạn: khu vực, sao, thành tích, mở khóa Đường Quân Đội, công cụ, đơn vị và cài đặt chiến dịch. Bạn sẽ bắt đầu lại từ khu vực 1 như người chơi mới. Không thể hoàn tác.",
+    'resetConfirm': "Có, xóa tất cả",
+    'resetCancel': "Giữ tiến trình của tôi",
     'difficultyHints': {
-      'easy': 'Tốc độ di chuyển chậm hơn — nhiều thời gian để phản ứng.',
-      'medium': 'Nhịp độ tiêu chuẩn, cân bằng.',
-      'hard': 'Tốc độ di chuyển nhanh hơn — căng thẳng, đòi hỏi căn thời gian chính xác hơn.'
+      'easy': "Ít mìn, bãi cát và hồ nước hơn. Kẻ địch đánh nhẹ hơn 25%.",
+      'medium': "Nhịp độ tiêu chuẩn, cân bằng.",
+      'hard': "Nhiều mìn hơn, bãi cát và hồ nước lớn hơn."
     }
   },
   'adsBlocked': {
-    'title': 'Không thể hiển thị quảng cáo',
-    'body': 'Chúng tôi đã cố hiển thị video để bạn nhận phần thưởng, nhưng có thứ gì đó trên trình duyệt của bạn đang chặn quảng cáo.',
-    'allowPrefix': 'Vui lòng cho phép quảng cáo trên',
-    'allowSuffix': '(hoặc tạm dừng trình chặn quảng cáo cho trò chơi này) và thử lại.',
-    'gotIt': 'Đã hiểu'
+    'title': "Không thể hiển thị quảng cáo",
+    'body': "Chúng tôi đã cố hiển thị video để bạn nhận phần thưởng, nhưng có thứ gì đó trên trình duyệt của bạn đang chặn quảng cáo.",
+    'allowPrefix': "Vui lòng cho phép quảng cáo trên",
+    'allowSuffix': "(hoặc tạm dừng trình chặn quảng cáo cho trò chơi này) và thử lại.",
+    'gotIt': "Đã hiểu"
   },
   'saveStatus': {
-    'restoredTitle': 'Đã khôi phục lưu trên đám mây',
-    'restoredBody': '+{n} xu thưởng cho việc khôi phục',
-    'tap': 'chạm',
-    'pausedTitle': 'Đã tạm dừng đồng bộ đám mây',
-    'pausedBody': 'Đang chơi ngoại tuyến. Tiến trình của bạn được lưu tại đây.',
-    'retry': 'Thử lại',
-    'dismiss': 'đóng'
+    'restoredTitle': "Đã khôi phục lưu trên đám mây",
+    'restoredBody': "+{n} xu thưởng cho việc khôi phục",
+    'tap': "chạm",
+    'pausedTitle': "Đã tạm dừng đồng bộ đám mây",
+    'pausedBody': "Đang chơi ngoại tuyến. Tiến trình của bạn được lưu tại đây.",
+    'retry': "Thử lại",
+    'dismiss': "đóng"
   },
   'loading': {
-    'tooLong': 'Tải quá lâu? Hãy tắt trình chặn quảng cáo và làm mới.'
+    'tooLong': "Tải quá lâu? Hãy tắt trình chặn quảng cáo và làm mới."
   },
   'license': {
-    'denied': 'Truy cập bị từ chối: vui lòng mua giấy phép.'
+    'denied': "Truy cập bị từ chối: vui lòng mua giấy phép."
+  },
+  'forcedDark': {
+    'title': "Vui lòng tắt chế độ tối cho trò chơi này",
+    'body': "Trình duyệt hoặc một tiện ích đang đổi màu trang này. Trò chơi có màu sắc riêng và không hoạt động đúng khi bị ép chế độ tối.",
+    'waiting': "Trò chơi sẽ tự tiếp tục ngay khi bạn tắt nó.",
+    'continueAnyway': "Tiếp tục và tự chịu rủi ro",
+    'hint': {
+      'darkReader': "Dark Reader: nhấp vào biểu tượng của nó và tắt cho trang này.",
+      'extension': "Mở tiện ích chế độ tối của bạn và tắt nó cho trang này.",
+      'chromiumFlag': "Mở {flagUrl} và đặt \"Auto Dark Mode for Web Contents\" thành Default, hoặc tắt giao diện tối cho trang web trong cài đặt giao diện của trình duyệt.",
+      'samsung': "Samsung Internet: mở menu và tắt chế độ tối, hoặc bật Labs → \"Dùng giao diện tối của trang web\".",
+      'forcedColors': "Windows: tắt chủ đề tương phản trong Cài đặt → Trợ năng → Chủ đề tương phản.",
+      'firefoxColors': "Firefox: Cài đặt → Tổng quát → Độ tương phản trang web → \"Ghi đè màu sắc\": Tắt."
+    }
   }
 }

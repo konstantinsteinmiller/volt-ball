@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Jiskra",
+      '2': "Vodič",
+      '3': "Gunner",
+      '4': "Práh",
+      '5': "Zapečetěný trezor",
+      '6': "Storm Flicker",
+      '7': "Běh kondenzátoru",
+      '8': "Rozvodna",
+      '9': "Bastion Flicker",
+      '10': "Kaskáda",
+      '11': "Těsně před tavením",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Dělostřelecké jádro",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Bouřný potápěč",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Strážce relé",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Vládce sítě",
+        'name': "The Final Flicker"
+      },
+      'warning': "Varování"
+    },
+    'hud': {
+      'stages': "Úrovně",
+      'debt': "Dluh {n} %",
+      'weapon': "Změnit zbraň",
+      'tank': "Použít energetickou nádrž",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Pohyb",
+      'jump': "Skok",
+      'dash': "Výpad",
+      'beam': "Nabitá střela",
+      'radial': "Výboj",
+      'hold': "podržet"
+    },
+    'touch': {
+      'beam': "Paprsek",
+      'burst': "Vlna",
+      'dash': "Výpad",
+      'jump': "Skok"
+    },
+    'result': {
+      'extracted': "Unikl jsi",
+      'bossDown': "Boss poražen",
+      'stageClear': "Úroveň splněna",
+      'systemPurged': "Systém vyčištěn",
+      'time': "Čas",
+      'voltLeft': "Zbývá Volt",
+      'hits': "Zásahy",
+      'next': "Další",
+      'replay': "Znovu",
+      'best': "Rekord",
+      'newBest': "Nový rekord!",
+      'newWeapon': "Nová zbraň",
+      'stages': "Úrovně"
+    },
+    'select': {
+      'title': "Vyber úroveň",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Omezit pohyb",
+      'resetBody': "Všechny odemčené úrovně budou ztraceny. Začít znovu od úrovně 1?"
+    },
+    'fx': {
+      'overpowered': "PŘETÍŽENÍ",
+      'retry': "ZNOVU",
+      'respawn': "NÁVRAT",
+      'shielded': "ŠTÍT",
+      'tank': "ENERGETICKÁ NÁDRŽ",
+      'tankUsed': "PLNÁ SÍLA",
+      'lastStand': "POSLEDNÍ ŠANCE"
+    },
+    'tut': {
+      'hold': "DRŽ",
+      'tap': "KLEPNI",
+      'walljump': "SKOK ODE ZDI",
+      'life': "Život",
+      'ammo': "Munice",
+      'skip': "Přeskočit výuku",
+      'replay': "Zahrát výuku znovu"
+    },
+    'hint': {
+      'boss': "Vyšplhej vysoko. Pancíř prorazí jen plné nabití.",
+      'relays': "Nejdřív znič reléové uzly: štít padne s nimi.",
+      'finale': "Drž plné nabití a pusť, až bude v tvé výšce."
+    },
+    'down': {
+      'title': "Došla energie",
+      'continue': "Pokračovat tady",
+      'restart': "Restartovat úroveň"
+    },
+    'medal': {
+      'speed': "Rychlost",
+      'power': "Energie",
+      'untouched': "Bez zásahu",
+      'title': "Medaile"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Hrát",
+    'pause': "Pauza",
+    'menu': "Menu",
+    'home': "Domů",
+    'back': "Zpět",
+    'forward': "Vpřed",
+    'info': "Info",
+    'replay': "Znovu",
+    'next': "Další"
+  },
+  'cancel': "Zrušit",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Zavřít",
+  'ok': "OK",
+  'continue': "Pokračovat",
+  'tapToContinue': "Klepni a pokračuj",
+  'clickToContinue': "Klikni a pokračuj",
+  'rewards': "ODMĚNY",
+  'crazyGamesOnly': "Tato hra je dostupná pouze na",
+  'options': {
+    'title': "Nastavení",
+    'general': "Obecné",
+    'audio': "Zvuk",
+    'language': "Jazyk",
+    'difficulty': "Obtížnost",
+    'soundEffects': "Zvukové efekty",
+    'music': "Hudba",
+    'musicTrack': "Hudební skladba",
+    'musicTracks': {
+      'atmos': "Atmosférický mix",
+      'cozy': "Útulná harmonie",
+      'battle': "Bitevní motiv"
+    },
+    'close': "Uložit a zavřít",
+    'difficulties': {
+      'easy': "Lehká",
+      'medium': "Střední",
+      'hard': "Těžká"
+    },
+    'resetProgress': "Smazat postup v kampani",
+    'resetTitle': "Začít znovu?",
+    'resetBody': "Tímto smažeš VEŠKERÝ svůj postup: oblasti, hvězdy, úspěchy, odemčení Armádní cesty, nástroje, jednotky a nastavení kampaně. Začneš znovu v oblasti 1 jako nový hráč. Nelze vrátit zpět.",
+    'resetConfirm': "Ano, smazat vše",
+    'resetCancel': "Ponechat můj postup",
+    'difficultyHints': {
+      'easy': "Méně min, pískových a vodních polí. Nepřátelé biji o 25 % slaběji.",
+      'medium': "Standardní, vyvážené tempo.",
+      'hard': "Více min, větší pískové a vodní plochy."
+    }
+  },
+  'adsBlocked': {
+    'title': "Reklamu nelze zobrazit",
+    'body': "Chtěli jsme ti pustit video s odměnou, ale něco ve tvém prohlížeči blokuje reklamy.",
+    'allowPrefix': "Povol prosím reklamy na",
+    'allowSuffix': "(nebo pro tuto hru pozastav blokátor reklam) a zkus to znovu.",
+    'gotIt': "Rozumím"
+  },
+  'saveStatus': {
+    'restoredTitle': "Uložení z cloudu obnoveno",
+    'restoredBody': "Mince navíc za obnovu: +{n}",
+    'tap': "klepni",
+    'pausedTitle': "Synchronizace pozastavena",
+    'pausedBody': "Hraješ offline. Postup se ukládá tady.",
+    'retry': "Znovu",
+    'dismiss': "zavřít"
+  },
+  'loading': {
+    'tooLong': "Načítání trvá moc dlouho? Zkus vypnout blokátor reklam a obnovit stránku."
+  },
+  'license': {
+    'denied': "Přístup odepřen: kup si prosím licenci."
+  },
+  'forcedDark': {
+    'title': "Vypni prosím pro tuto hru tmavý režim",
+    'body': "Tvůj prohlížeč nebo rozšíření přebarvuje tuto stránku. Hra má vlastní barvy a s vynuceným tmavým režimem nefunguje.",
+    'waiting': "Hra bude automaticky pokračovat, jakmile ho vypneš.",
+    'continueAnyway': "Pokračovat na vlastní riziko",
+    'hint': {
+      'darkReader': "Dark Reader: klikni na jeho ikonu a vypni ho pro tento web.",
+      'extension': "Otevři rozšíření pro tmavý režim a vypni ho pro tento web.",
+      'chromiumFlag': "Otevři {flagUrl} a nastav \"Auto Dark Mode for Web Contents\" na Default, nebo vypni tmavý motiv webů v nastavení motivu prohlížeče.",
+      'samsung': "Samsung Internet: otevři nabídku a vypni Tmavý režim, nebo zapni Labs → „Použít tmavý motiv webu“.",
+      'forcedColors': "Windows: vypni kontrastní motivy v Nastavení → Přístupnost → Kontrastní motivy.",
+      'firefoxColors': "Firefox: Nastavení → Obecné → Kontrast webových stránek → „Přepsání barev“: Vypnuto."
+    }
+  }
+}

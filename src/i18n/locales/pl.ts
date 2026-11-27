@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Obejrzyj', 'revive': 'Wskrześ', 'secondChance': 'Druga szansa', 'doubleCoins': '2× monety', 'plusCoins': '+{n} monet'
-  },
-  'achievements': {
-    'title': 'Osiągnięcia', 'subtitle': 'Zdobywaj kamienie milowe, by zarobić monety.', 'claim': 'Odbierz', 'claimed': 'Odebrano', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Globtroter', 'desc': 'Pokonaj łącznie 1 000 pól.' },
-      'tiles5k': { 'name': 'Maratończyk', 'desc': 'Pokonaj łącznie 5 000 pól.' },
-      'tiles10k': { 'name': 'Długodystansowiec', 'desc': 'Pokonaj łącznie 10 000 pól.' },
-      'tiles100k': { 'name': 'Podróżnik', 'desc': 'Pokonaj łącznie 100 000 pól.' },
-      'stage5': { 'name': 'Pierwsze kroki', 'desc': 'Osiągnij etap 5.' },
-      'stage10': { 'name': 'Doświadczony', 'desc': 'Osiągnij etap 10.' },
-      'stage20': { 'name': 'Weteran', 'desc': 'Osiągnij etap 20.' },
-      'clears25': { 'name': 'Porządkowy', 'desc': 'Ukończ łącznie 25 etapów.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Ukończ łącznie 100 etapów.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Pokonaj 100 pól w jednym biegu.' },
-      'bestRun250': { 'name': 'Demon dystansu', 'desc': 'Pokonaj 250 pól w jednym biegu.' },
-      'coins5k': { 'name': 'Kolekcjoner monet', 'desc': 'Zbierz łącznie 5 000 monet.' },
-      'coins50k': { 'name': 'Skarbnik', 'desc': 'Zbierz łącznie 50 000 monet.' },
-      'items50': { 'name': 'Rozpakowywacz', 'desc': 'Złap łącznie 50 skrzyń z przedmiotami.' },
-      'items250': { 'name': 'Zbieracz', 'desc': 'Złap łącznie 250 skrzyń z przedmiotami.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Anuluj',
-  'close': 'Zamknij',
-  'ok': 'Ok',
-  'continue': 'Kontynuuj',
-  'tapToContinue': 'Dotknij, aby kontynuować',
-  'clickToContinue': 'Kliknij, aby kontynuować',
-  'stage': 'Etap',
-  'rewards': 'NAGRODY',
-  'tip': 'Wskazówka',
-  'crazyGamesOnly': 'Ta gra jest dostępna tylko na',
-  'startTouch': 'Dotknij, aby rozpocząć',
-  'startDesktop': 'Kliknij, aby rozpocząć',
-  'startSubhint': 'Tocz się w górę — zmieniaj kierunek, aby omijać luki i przeszkody!',
-  'hints': {
-    'tapToTurn': 'Dotknij, aby zmienić kierunek',
-    'clickToTurn': 'Kliknij / Spacja, aby zmienić kierunek'
-  },
-  'powerups': {
-    'invuln': 'Niezniszczalny',
-    'magnet': 'Magnes na Monety',
-    'dodge': 'Mistrz Uniku',
-    'slowmo': 'Zwolnione Tempo',
-    'push': 'Siła Pchnięcia',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Toczyć dalej?',
-    'body': 'Obejrzyj krótką reklamę, aby ożyć i kontynuować bieg.',
-    'watch': 'Obejrzyj i kontynuuj',
-    'skip': 'Pomiń'
-  },
-  'result': {
-    'win': 'ETAP UKOŃCZONY!',
-    'lose': 'KONIEC GRY',
-    'fell': 'Wpadłeś w szczelinę!',
-    'crashed': 'Uderzyłeś w przeszkodę!',
-    'tiles': 'Pola',
-    'winReward': 'w tym +{n} bonus za etap',
-    'double': 'Podwój monety',
-    'firstRunDouble': '2× — pierwszy bieg dzisiaj!',
-   'almost': 'Prawie! Jeszcze {n} pól.', 'retry': 'Ponów', },
-  'upgrades': {
-    'title': 'Ulepszenia',
-    'subtitle': 'Wydawaj monety, aby trwale się wzmocnić.',
-    'level': 'Poz.{n}',
-    'maxedOut': 'MAKS',
-    'sellBack': 'Sprzedaj +{n}',
-    'spotlight': 'Wydaj!',
-    'unlocksAtStage': '🔒 Etap {n}',
-    'names': {
-      'powerupDuration': 'Wzmocnienie Mocy',
-      'magnetRange': 'Zasięg Magnesu',
-      'coinValue': 'Wartość Monety',
-      'itemLuck': 'Szczęśliwe Skrzynie',
-      'dodgeApprentice': 'Uczeń Uniku',
-      'deathMagnet': 'Magnes Śmierci',
-      'autoCollect': 'Auto-Zbieranie',
-      'rollingBoulder': 'Toczący się Głaz'
+  'volt': {
+    'level': {
+      '1': "Iskra",
+      '2': "Przewodnik",
+      '3': "Gunner",
+      '4': "Próg",
+      '5': "Zapieczętowany skarbiec",
+      '6': "Storm Flicker",
+      '7': "Bieg kondensatora",
+      '8': "Podstacja",
+      '9': "Bastion Flicker",
+      '10': "Kaskada",
+      '11': "Ku stopieniu",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Wszystkie ulepszenia trwają dłużej (+0,75s na poziom).',
-      'magnetRange': 'Magnes na Monety sięga dalej.',
-      'coinValue': 'Każda moneta jest warta więcej.',
-      'itemLuck': 'Skrzynie z przedmiotami pojawiają się częściej.',
-      'dodgeApprentice': 'Automatyczny unik przed jednym śmiertelnym polem, potem ładowanie (10s; −0,5s na poziom).',
-      'deathMagnet': 'Po śmierci zgarniasz każdą monetę w promieniu 4 pól — zachowaj to, co inaczej byś stracił.',
-      'autoCollect': 'Zawsze zbieraj monety z pobliskich pól — stały magnes o zasięgu 1 pola.',
-      'rollingBoulder': 'Tocz się prosto przez skrzynie bez szwanku.'
+    'boss': {
+      '3': {
+        'title': "Rdzeń artylerii",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Burzowy nurek",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Strażnik przekaźników",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Władca sieci",
+        'name': "The Final Flicker"
+      },
+      'warning': "Uwaga"
     },
-    'secondChance': {
-      'name': 'Druga Szansa',
-      'description': 'Zaczynaj każdy bieg ze skrzydłami anioła — przetrwaj jeden upadek lub zderzenie. Aktywne do użycia.',
-      'active': 'AKTYWNE',
-      'watch': 'Za darmo'
-    }
-  },
-  'battlePass': {
-    'title': 'Karnet Bojowy',
-    'progress': '{current} / {total}',
-    'daysLeft': 'pozostało {n}d',
-    'maxed': 'KARNET BOJOWY UKOŃCZONY',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'Jak zdobywać XP',
-    'perAttempt': 'za bieg',
-    'perStageFinish': 'za ukończony etap',
-    'unlockHint': 'Zdobądź {n} XP, aby odblokować następną nagrodę — nieodebrane nagrody czekają, aż je dotkniesz.'
-  },
-  'dailyRewards': {
-    'title': 'Nagrody Dzienne',
-    'subtitle': 'Loguj się codziennie, aby utrzymać passę.',
-    'day': 'Dzień {n}',
-    'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Skórki Kuli',
-    'subtitle': 'Wydawaj monety, aby odblokować i założyć nowe wyglądy.',
-    'equip': 'Załóż',
-    'equipped': 'Założono',
-   'locked': 'Etap {n}', 'new': 'Nowość!', 'rarity': { 'common': 'Zwykły', 'rare': 'Rzadki', 'epic': 'Epicki' }, },
-  'missions': {
-    'title': 'Misje Dzienne',
-    'subtitle': 'Wykonuj codzienne cele, aby zdobyć monety.',
-    'claim': 'Odbierz',
-    'done': 'Odebrano',
-    'types': {
-      'coins': 'Zbierz dziś {n} monet',
-      'tiles': 'Przebądź {n} pól w jednym biegu',
-      'items': 'Złap dziś {n} skrzyń z przedmiotami',
-      'clears': 'Ukończ dziś {n} etapów'
-    }
-  },
-  'endless': {
-    'badge': 'Niekończący',
-    'toEndless': 'Tryb Niekończący',
-    'toCampaign': 'Kampania',
-    'best': 'Najlepszy: {n}'
-  },
-  'boon': {
-    'title': 'Wybierz dar',
-    'names': {
-      'secondChance': 'Druga Szansa',
-      'startPowerup': 'Przewaga na Starcie',
-      'coinBoost': 'Szał Monet'
+    'hud': {
+      'stages': "Etapy",
+      'debt': "Dług {n}%",
+      'weapon': "Zmień broń",
+      'tank': "Użyj zbiornika energii",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Rozpocznij następny etap z tarczą Drugiej Szansy.',
-      'startPowerup': 'Rozpocznij następny etap z losowym ulepszeniem.',
-      'coinBoost': '1,2× monet przez cały następny etap.'
+    'legend': {
+      'move': "Ruch",
+      'jump': "Skok",
+      'dash': "Zryw",
+      'beam': "Strzał ładowany",
+      'radial': "Wyładowanie",
+      'hold': "przytrzymaj"
+    },
+    'touch': {
+      'beam': "Promień",
+      'burst': "Fala",
+      'dash': "Zryw",
+      'jump': "Skok"
+    },
+    'result': {
+      'extracted': "Ewakuacja",
+      'bossDown': "Boss pokonany",
+      'stageClear': "Etap ukończony",
+      'systemPurged': "System oczyszczony",
+      'time': "Czas",
+      'voltLeft': "Pozostały Volt",
+      'hits': "Otrzymane trafienia",
+      'next': "Dalej",
+      'replay': "Jeszcze raz",
+      'best': "Rekord",
+      'newBest': "Nowy rekord!",
+      'newWeapon': "Nowa broń",
+      'stages': "Etapy"
+    },
+    'select': {
+      'title': "Wybierz etap",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Ogranicz ruch",
+      'resetBody': "Wszystkie odblokowane etapy przepadną. Zacząć od etapu 1?"
+    },
+    'fx': {
+      'overpowered': "PRZECIĄŻENIE",
+      'retry': "PONÓW",
+      'respawn': "ODRODZENIE",
+      'shielded': "OSŁONA",
+      'tank': "ZBIORNIK ENERGII",
+      'tankUsed': "PEŁNA MOC",
+      'lastStand': "OSTATNIA SZANSA"
+    },
+    'tut': {
+      'hold': "PRZYTRZYMAJ",
+      'tap': "STUKNIJ",
+      'walljump': "SKOK OD ŚCIANY",
+      'life': "Życie",
+      'ammo': "Amunicja",
+      'skip': "Pomiń samouczek",
+      'replay': "Powtórz samouczek"
+    },
+    'hint': {
+      'boss': "Wespnij się wysoko. Tylko pełny ładunek kruszy pancerz.",
+      'relays': "Najpierw zniszcz przekaźniki: tarcza padnie razem z nimi.",
+      'finale': "Trzymaj pełny ładunek i puść, gdy zejdzie na twoją wysokość."
+    },
+    'down': {
+      'title': "Brak energii",
+      'continue': "Kontynuuj tutaj",
+      'restart': "Zacznij etap od nowa"
+    },
+    'medal': {
+      'speed': "Szybkość",
+      'power': "Energia",
+      'untouched': "Bez trafień",
+      'title': "Medale"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Graj",
+    'pause': "Pauza",
+    'menu': "Menu",
+    'home': "Start",
+    'back': "Wstecz",
+    'forward': "Dalej",
+    'info': "Info",
+    'replay': "Jeszcze raz",
+    'next': "Dalej"
+  },
+  'cancel': "Anuluj",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Zamknij",
+  'ok': "Ok",
+  'continue': "Kontynuuj",
+  'tapToContinue': "Dotknij, aby kontynuować",
+  'clickToContinue': "Kliknij, aby kontynuować",
+  'rewards': "NAGRODY",
+  'crazyGamesOnly': "Ta gra jest dostępna tylko na",
   'options': {
-    'title': 'Opcje',
-    'general': 'Ogólne',
-    'audio': 'Dźwięk',
-    'language': 'Język',
-    'difficulty': 'Trudność',
-    'soundEffects': 'Efekty dźwiękowe',
-    'music': 'Muzyka',
-    'musicTrack': 'Ścieżka muzyczna',
+    'title': "Opcje",
+    'general': "Ogólne",
+    'audio': "Dźwięk",
+    'language': "Język",
+    'difficulty': "Trudność",
+    'soundEffects': "Efekty dźwiękowe",
+    'music': "Muzyka",
+    'musicTrack': "Ścieżka muzyczna",
     'musicTracks': {
-      'cozy': 'Przytulna Harmonia',
-      'trance': 'Tunel Trance'
+      'atmos': "Miks nastrojowy",
+      'cozy': "Przytulna Harmonia",
+      'battle': "Motyw Bitewny"
     },
-    'close': 'Zapisz i Zamknij',
-    'difficulties': { 'easy': 'Łatwy', 'medium': 'Średni', 'hard': 'Trudny' },
+    'close': "Zapisz i Zamknij",
+    'difficulties': {
+      'easy': "Łatwy",
+      'medium': "Średni",
+      'hard': "Trudny"
+    },
+    'resetProgress': "Wyczyść postęp kampanii",
+    'resetTitle': "Zacząć od nowa?",
+    'resetBody': "To usunie CAŁY twój postęp: obszary, gwiazdki, osiągnięcia, odblokowania Ścieżki Armii, narzędzia, jednostki i ustawienia kampanii. Zaczniesz od obszaru 1 jak nowy gracz. Tego nie można cofnąć.",
+    'resetConfirm': "Tak, usuń wszystko",
+    'resetCancel': "Zachowaj mój postęp",
     'difficultyHints': {
-      'easy': 'Wolniejsze tempo — więcej czasu na reakcję.',
-      'medium': 'Standardowe, zrównoważone tempo.',
-      'hard': 'Szybsze tempo — wymaga precyzyjniejszego czasu.'
+      'easy': "Mniej min, pól piasku i wody. Wrogowie biją o 25% słabiej.",
+      'medium': "Standardowe, zrównoważone tempo.",
+      'hard': "Więcej min, większe pola piasku i wody."
     }
   },
   'adsBlocked': {
-    'title': 'Nie można wyświetlić reklamy',
-    'body': 'Próbowaliśmy pokazać Ci film, abyś mógł zdobyć nagrodę, ale coś w Twojej przeglądarce blokuje reklamy.',
-    'allowPrefix': 'Zezwól na reklamy w',
-    'allowSuffix': '(lub wstrzymaj blokowanie reklam dla tej gry) i spróbuj ponownie.',
-    'gotIt': 'Rozumiem'
+    'title': "Nie można wyświetlić reklamy",
+    'body': "Próbowaliśmy pokazać Ci film, abyś mógł zdobyć nagrodę, ale coś w Twojej przeglądarce blokuje reklamy.",
+    'allowPrefix': "Zezwól na reklamy w",
+    'allowSuffix': "(lub wstrzymaj blokowanie reklam dla tej gry) i spróbuj ponownie.",
+    'gotIt': "Rozumiem"
   },
   'saveStatus': {
-    'restoredTitle': 'Przywrócono zapis w chmurze',
-    'restoredBody': '+{n} monet bonusowych za odzyskanie',
-    'tap': 'dotknij',
-    'pausedTitle': 'Synchronizacja w chmurze wstrzymana',
-    'pausedBody': 'Grasz offline. Twój postęp jest zapisywany tutaj.',
-    'retry': 'Ponów',
-    'dismiss': 'zamknij'
+    'restoredTitle': "Przywrócono zapis w chmurze",
+    'restoredBody': "+{n} monet bonusowych za odzyskanie",
+    'tap': "dotknij",
+    'pausedTitle': "Synchronizacja w chmurze wstrzymana",
+    'pausedBody': "Grasz offline. Twój postęp jest zapisywany tutaj.",
+    'retry': "Ponów",
+    'dismiss': "zamknij"
   },
   'loading': {
-    'tooLong': 'Ładowanie trwa zbyt długo? Wyłącz blokadę reklam i odśwież.'
+    'tooLong': "Ładowanie trwa zbyt długo? Wyłącz blokadę reklam i odśwież."
   },
   'license': {
-    'denied': 'Odmowa dostępu: kup licencję.'
+    'denied': "Odmowa dostępu: kup licencję."
+  },
+  'forcedDark': {
+    'title': "Wyłącz tryb ciemny dla tej gry",
+    'body': "Twoja przeglądarka lub rozszerzenie zmienia kolory tej strony. Gra ma własne kolory i nie działa z wymuszonym trybem ciemnym.",
+    'waiting': "Gra wznowi się automatycznie, gdy tylko go wyłączysz.",
+    'continueAnyway': "Kontynuuj na własne ryzyko",
+    'hint': {
+      'darkReader': "Dark Reader: kliknij jego ikonę i wyłącz go dla tej strony.",
+      'extension': "Otwórz rozszerzenie trybu ciemnego i wyłącz je dla tej strony.",
+      'chromiumFlag': "Otwórz {flagUrl} i ustaw \"Auto Dark Mode for Web Contents\" na Default albo wyłącz ciemny motyw stron w ustawieniach motywu przeglądarki.",
+      'samsung': "Samsung Internet: otwórz menu i wyłącz tryb ciemny albo włącz w Labs „Użyj ciemnego motywu witryny”.",
+      'forcedColors': "Windows: wyłącz motywy kontrastu w Ustawienia → Ułatwienia dostępu → Motywy kontrastu.",
+      'firefoxColors': "Firefox: Ustawienia → Ogólne → Kontrast witryn → „Zastępowanie kolorów”: Wyłączone."
+    }
   }
 }

@@ -1,0 +1,632 @@
+{
+ "enemy/patrol": {
+  "w": 219,
+  "h": 184,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/float": {
+  "w": 239,
+  "h": 256,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/charger": {
+  "w": 315,
+  "h": 216,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/shielded": {
+  "w": 274,
+  "h": 252,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/shooter": {
+  "w": 308,
+  "h": 171,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/tank": {
+  "w": 386,
+  "h": 254,
+  "faces": "right",
+  "from": "enemies"
+ },
+ "enemy/relay": {
+  "w": 217,
+  "h": 256,
+  "faces": "front",
+  "from": "enemies"
+ },
+ "enemy/bubble": {
+  "w": 255,
+  "h": 256,
+  "faces": "front",
+  "from": "enemies"
+ },
+ "boss/gunner": {
+  "w": 282,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "boss/gunner-cracked": {
+  "w": 265,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "boss/diver": {
+  "w": 248,
+  "h": 256,
+  "faces": "left",
+  "from": "bosses"
+ },
+ "boss/diver-cracked": {
+  "w": 250,
+  "h": 256,
+  "faces": "left",
+  "from": "bosses"
+ },
+ "boss/warden": {
+  "w": 210,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "boss/warden-cracked": {
+  "w": 220,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "boss/overlord": {
+  "w": 248,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "boss/overlord-cracked": {
+  "w": 249,
+  "h": 256,
+  "faces": "front",
+  "from": "bosses"
+ },
+ "prop/door": {
+  "w": 195,
+  "h": 200,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/door-open": {
+  "w": 205,
+  "h": 201,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/crystal": {
+  "w": 174,
+  "h": 181,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/crystal-cracked": {
+  "w": 204,
+  "h": 190,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/trap": {
+  "w": 236,
+  "h": 48,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/trap-armed": {
+  "w": 237,
+  "h": 128,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/switch": {
+  "w": 150,
+  "h": 177,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/switch-on": {
+  "w": 151,
+  "h": 177,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/node": {
+  "w": 152,
+  "h": 184,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/node-on": {
+  "w": 276,
+  "h": 212,
+  "faces": "front",
+  "from": "props"
+ },
+ "prop/blocker": {
+  "w": 239,
+  "h": 191,
+  "faces": "front",
+  "from": "props"
+ },
+ "pickup/capsule": {
+  "w": 72,
+  "h": 96,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/capsule-big": {
+  "w": 116,
+  "h": 157,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/tank": {
+  "w": 133,
+  "h": 169,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/gate": {
+  "w": 179,
+  "h": 197,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/bullet": {
+  "w": 149,
+  "h": 68,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/boss-bullet": {
+  "w": 166,
+  "h": 137,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/boomerang": {
+  "w": 164,
+  "h": 164,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/feather": {
+  "w": 180,
+  "h": 163,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "pickup/death-burst": {
+  "w": 234,
+  "h": 190,
+  "faces": "front",
+  "from": "pickups"
+ },
+ "bg/storm": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-storm"
+ },
+ "bg/conductor": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-conductor"
+ },
+ "bg/threshold": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-threshold"
+ },
+ "bg/vault": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-vault"
+ },
+ "bg/sky": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-sky"
+ },
+ "bg/bastion": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-bastion"
+ },
+ "bg/reactor": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-reactor"
+ },
+ "bg/throne": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "bg-throne"
+ },
+ "fx/hit-1": {
+  "w": 107,
+  "h": 111,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/hit-2": {
+  "w": 229,
+  "h": 225,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/hit-3": {
+  "w": 203,
+  "h": 202,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/hit-4": {
+  "w": 180,
+  "h": 169,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/death-1": {
+  "w": 273,
+  "h": 220,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/death-2": {
+  "w": 300,
+  "h": 239,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/death-3": {
+  "w": 282,
+  "h": 225,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/death-4": {
+  "w": 215,
+  "h": 222,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/crack-1": {
+  "w": 191,
+  "h": 194,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/crack-2": {
+  "w": 284,
+  "h": 227,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/crack-3": {
+  "w": 299,
+  "h": 222,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "fx/crack-4": {
+  "w": 211,
+  "h": 200,
+  "faces": "front",
+  "from": "fx-bursts"
+ },
+ "ui/corner": {
+  "w": 239,
+  "h": 244,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/plaque": {
+  "w": 409,
+  "h": 196,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/btn-primary": {
+  "w": 302,
+  "h": 152,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/btn-secondary": {
+  "w": 301,
+  "h": 152,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/btn-danger": {
+  "w": 302,
+  "h": 151,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/socket": {
+  "w": 217,
+  "h": 192,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/close": {
+  "w": 149,
+  "h": 145,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/ribbon": {
+  "w": 474,
+  "h": 154,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/divider": {
+  "w": 926,
+  "h": 61,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/bar": {
+  "w": 916,
+  "h": 152,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/stud": {
+  "w": 107,
+  "h": 107,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "ui/gem": {
+  "w": 152,
+  "h": 176,
+  "faces": "front",
+  "from": "ui-kit"
+ },
+ "hero/ball": {
+  "w": 253,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-ball"
+ },
+ "hero/ball-drained": {
+  "w": 254,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-ball"
+ },
+ "hero/ball-over": {
+  "w": 289,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-ball"
+ },
+ "hero/ball-hit": {
+  "w": 263,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-ball"
+ },
+ "rig/walker-body": {
+  "w": 222,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/walker-leg": {
+  "w": 140,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/turret-base": {
+  "w": 263,
+  "h": 210,
+  "faces": "front",
+  "from": "rig-a"
+ },
+ "rig/turret-gun": {
+  "w": 283,
+  "h": 165,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/drone-body": {
+  "w": 244,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/drone-rotor": {
+  "w": 321,
+  "h": 61,
+  "faces": "front",
+  "from": "rig-a"
+ },
+ "rig/tank-hull": {
+  "w": 326,
+  "h": 232,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/tank-turret": {
+  "w": 279,
+  "h": 172,
+  "faces": "right",
+  "from": "rig-a"
+ },
+ "rig/charger-body": {
+  "w": 296,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/charger-leg": {
+  "w": 153,
+  "h": 249,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/charger-drill": {
+  "w": 239,
+  "h": 176,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/guard-body": {
+  "w": 225,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/guard-arm": {
+  "w": 172,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/guard-leg": {
+  "w": 132,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/shell": {
+  "w": 234,
+  "h": 115,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/tank-shell": {
+  "w": 287,
+  "h": 173,
+  "faces": "right",
+  "from": "rig-b"
+ },
+ "rig/gunner-body": {
+  "w": 287,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/gunner-cannon": {
+  "w": 243,
+  "h": 152,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/diver-body": {
+  "w": 253,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/diver-wing": {
+  "w": 241,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/warden-body": {
+  "w": 311,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/warden-pincer": {
+  "w": 238,
+  "h": 240,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/overlord-body": {
+  "w": 241,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/overlord-arm": {
+  "w": 204,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-bosses"
+ },
+ "rig/gunner-ufo": {
+  "w": 382,
+  "h": 256,
+  "faces": "front",
+  "from": "fx-charge-rig"
+ },
+ "rig/ufo-flame": {
+  "w": 119,
+  "h": 252,
+  "faces": "front",
+  "from": "fx-charge-rig"
+ },
+ "fx/charge-ring": {
+  "w": 255,
+  "h": 256,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "fx/charge-cell": {
+  "w": 247,
+  "h": 113,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "fx/charge-cell-hot": {
+  "w": 288,
+  "h": 130,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "fx/spark": {
+  "w": 158,
+  "h": 165,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "fx/charge-orb": {
+  "w": 126,
+  "h": 124,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "fx/charge-crown": {
+  "w": 270,
+  "h": 256,
+  "faces": "front",
+  "from": "fx-charge"
+ },
+ "brand/logo": {
+  "w": 868,
+  "h": 420,
+  "faces": "front",
+  "from": "logo-a"
+ }
+}

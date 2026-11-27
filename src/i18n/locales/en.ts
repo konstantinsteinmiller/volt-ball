@@ -3,222 +3,213 @@
 // this folder mirror the shape. Vite ships each non-English locale as its own
 // lazy chunk (see `src/i18n/index.ts`).
 export default {
-  'gameName': 'volt-flicker',
-  'cancel': 'Cancel',
-  'close': 'Close',
-  'ok': 'Ok',
-  'continue': 'Continue',
-  'tapToContinue': 'Tap to continue',
-  'clickToContinue': 'Click to continue',
-  'stage': 'Stage',
-  'rewards': 'REWARDS',
-  'tip': 'Tip',
-  'crazyGamesOnly': 'This game is only available on',
-  'startTouch': 'Tap to Start',
-  'startDesktop': 'Click to Start',
-  'startSubhint': 'Roll upward — change direction to dodge the gaps and obstacles!',
-  'hints': {
-    'tapToTurn': 'Tap to change direction',
-    'clickToTurn': 'Click / Space to change direction'
-  },
-  'powerups': {
-    'invuln': 'Invincible',
-    'magnet': 'Coin Magnet',
-    'dodge': 'Dodge Master',
-    'slowmo': 'Slow Motion',
-    'push': 'Push Force',
-    'racer': 'Racer!'
-  },
-  'secondChance': {
-    'title': 'Keep rolling?',
-    'body': 'Watch a short ad to revive and continue your run.',
-    'watch': 'Watch & Continue',
-    'skip': 'Skip'
-  },
-  'result': {
-    'win': 'STAGE CLEAR!',
-    'lose': 'GAME OVER',
-    'fell': 'You fell into a gap!',
-    'crashed': 'You crashed into an obstacle!',
-    'tiles': 'Tiles',
-    'winReward': 'incl. +{n} stage bonus',
-    'double': 'Double coins',
-    'firstRunDouble': '2× — first run today!',
-    'almost': 'Almost! {n} more tiles to clear.',
-    'retry': 'Retry'
-  },
-  'ads': {
-    'watch': 'Watch',
-    'revive': 'Revive',
-    'secondChance': 'Second Chance',
-    'doubleCoins': '2× Coins',
-    'plusCoins': '+{n} coins'
-  },
-  'achievements': {
-    'title': 'Achievements',
-    'subtitle': 'Hit lifetime milestones to earn coins.',
-    'claim': 'Claim',
-    'claimed': 'Claimed',
-    'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Globetrotter', 'desc': 'Travel 1,000 tiles in total.' },
-      'tiles5k': { 'name': 'Marathoner', 'desc': 'Travel 5,000 tiles in total.' },
-      'tiles10k': { 'name': 'Long Hauler', 'desc': 'Travel 10,000 tiles in total.' },
-      'tiles100k': { 'name': 'Voyager', 'desc': 'Travel 100,000 tiles in total.' },
-      'stage5': { 'name': 'Getting Started', 'desc': 'Reach stage 5.' },
-      'stage10': { 'name': 'Seasoned', 'desc': 'Reach stage 10.' },
-      'stage20': { 'name': 'Veteran', 'desc': 'Reach stage 20.' },
-      'clears25': { 'name': 'Clearing House', 'desc': 'Clear 25 stages in total.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Clear 100 stages in total.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Travel 100 tiles in a single run.' },
-      'bestRun250': { 'name': 'Distance Demon', 'desc': 'Travel 250 tiles in a single run.' },
-      'coins5k': { 'name': 'Coin Collector', 'desc': 'Collect 5,000 coins in total.' },
-      'coins50k': { 'name': 'Treasurer', 'desc': 'Collect 50,000 coins in total.' },
-      'items50': { 'name': 'Unboxer', 'desc': 'Grab 50 item boxes in total.' },
-      'items250': { 'name': 'Hoarder', 'desc': 'Grab 250 item boxes in total.' }
-    }
-  },
-  'missions': {
-    'title': 'Daily Missions',
-    'subtitle': 'Complete goals each day for coins.',
-    'claim': 'Claim',
-    'done': 'Claimed',
-    'types': {
-      'coins': 'Collect {n} coins today',
-      'tiles': 'Travel {n} tiles in one run',
-      'items': 'Grab {n} item boxes today',
-      'clears': 'Clear {n} stages today'
-    }
-  },
-  'endless': {
-    'badge': 'Endless',
-    'toEndless': 'Endless Mode',
-    'toCampaign': 'Campaign',
-    'best': 'Best: {n}'
-  },
-  'boon': {
-    'title': 'Choose a boon',
-    'names': {
-      'secondChance': 'Second Chance',
-      'startPowerup': 'Head Start',
-      'coinBoost': 'Coin Rush'
+  'volt': {
+    'level': {
+      '1': "Spark",
+      '2': "Conductor",
+      '3': "Gunner",
+      '4': "Threshold",
+      '5': "Sealed Vault",
+      '6': "Storm Flicker",
+      '7': "Capacitor Run",
+      '8': "Substation",
+      '9': "Bastion Flicker",
+      '10': "Cascade",
+      '11': "Meltdown Approach",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'secondChance': 'Begin the next stage with a Second Chance shield.',
-      'startPowerup': 'Begin the next stage with a random power-up.',
-      'coinBoost': '1.2× coins for the whole next stage.'
-    }
-  },
-  'upgrades': {
-    'title': 'Upgrades',
-    'subtitle': 'Spend coins to power up permanently.',
-    'level': 'Lv.{n}',
-    'maxedOut': 'MAXED',
-    'sellBack': 'Sell +{n}',
-    'spotlight': 'Spend!',
-    'unlocksAtStage': '🔒 Stage {n}',
-    'names': {
-      'powerupDuration': 'Power Boost',
-      'magnetRange': 'Magnet Range',
-      'coinValue': 'Coin Value',
-      'itemLuck': 'Lucky Boxes',
-      'dodgeApprentice': 'Dodge Apprentice',
-      'deathMagnet': 'Death Magnet',
-      'autoCollect': 'Auto-Collect',
-      'rollingBoulder': 'Rolling Boulder'
+    'boss': {
+      '3': {
+        'title': "Artillery core",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Storm diver",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Relay warden",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Grid overlord",
+        'name': "The Final Flicker"
+      },
+      'warning': "Warning"
     },
-    'descriptions': {
-      'powerupDuration': 'All power-ups last longer (+0.75s per level).',
-      'magnetRange': 'The Coin Magnet reaches further.',
-      'coinValue': 'Each coin you grab is worth more.',
-      'itemLuck': 'Item boxes appear more often.',
-      'dodgeApprentice': 'Auto-dodge one deadly tile, then recharge (10s; −0.5s per level).',
-      'deathMagnet': 'On death, grab every coin within 4 tiles — bank what you would have lost.',
-      'autoCollect': 'Always collect coins from nearby tiles — a permanent 1-tile magnet.',
-      'rollingBoulder': 'Roll straight through box obstacles, unharmed.'
+    'hud': {
+      'stages': "Stages",
+      'debt': "Debt {n}%",
+      'weapon': "Switch weapon",
+      'tank': "Use energy tank",
+      'volt': "Volt"
     },
-    'secondChance': {
-      'name': 'Second Chance',
-      'description': 'Start each run with angel wings — survive one crash or fall. Active until used.',
-      'active': 'ACTIVE',
-      'watch': 'Free'
+    'legend': {
+      'move': "Move",
+      'jump': "Jump",
+      'dash': "Dash",
+      'beam': "Charge shot",
+      'radial': "Discharge",
+      'hold': "hold"
+    },
+    'touch': {
+      'beam': "Beam",
+      'burst': "Burst",
+      'dash': "Dash",
+      'jump': "Jump"
+    },
+    'result': {
+      'extracted': "Extracted",
+      'bossDown': "Boss down",
+      'stageClear': "Stage clear",
+      'systemPurged': "System purged",
+      'time': "Time",
+      'voltLeft': "Volt left",
+      'hits': "Hits taken",
+      'next': "Next",
+      'replay': "Replay",
+      'best': "Best",
+      'newBest': "New best!",
+      'newWeapon': "New weapon",
+      'stages': "Stages"
+    },
+    'select': {
+      'title': "Select stage",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Reduce motion",
+      'resetBody': "All unlocked stages will be lost. Start again from stage 1?"
+    },
+    'fx': {
+      'overpowered': "OVERPOWERED",
+      'retry': "RETRY",
+      'respawn': "RESPAWN",
+      'shielded': "SHIELDED",
+      'tank': "ENERGY TANK",
+      'tankUsed': "FULL POWER",
+      'lastStand': "LAST STAND"
+    },
+    'tut': {
+      'hold': "HOLD",
+      'tap': "TAP",
+      'walljump': "WALL JUMP",
+      'life': "Life",
+      'ammo': "Ammo",
+      'skip': "Skip tutorial",
+      'replay': "Replay tutorial"
+    },
+    'hint': {
+      'boss': "Climb high. Only a full charge cracks its armor.",
+      'relays': "Destroy the relay nodes first: the shield falls with them.",
+      'finale': "Hold a full charge and release when it comes to your height."
+    },
+    'down': {
+      'title': "Power lost",
+      'continue': "Continue here",
+      'restart': "Restart stage"
+    },
+    'medal': {
+      'speed': "Speed",
+      'power': "Power",
+      'untouched': "No hits",
+      'title': "Medals"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': '{n}d left',
-    'maxed': 'BATTLE PASS COMPLETE',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'How to earn XP',
-    'perAttempt': 'per run',
-    'perStageFinish': 'per stage clear',
-    'unlockHint': 'Reach {n} XP to unlock the next reward — unclaimed rewards stay until you tap them.'
+  'ui': {
+    'play': "Play",
+    'pause': "Pause",
+    'menu': "Menu",
+    'home': "Home",
+    'back': "Back",
+    'forward': "Forward",
+    'info': "Info",
+    'replay': "Replay",
+    'next': "Next"
   },
-  'dailyRewards': {
-    'title': 'Daily Rewards',
-    'subtitle': 'Sign in every day to keep your streak.',
-    'day': 'Day {n}',
-    'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Ball Skins',
-    'subtitle': 'Spend coins to unlock and equip new looks.',
-    'equip': 'Equip',
-    'equipped': 'Equipped',
-    'locked': 'Stage {n}',
-    'new': 'New!',
-    'rarity': {
-      'common': 'Common',
-      'rare': 'Rare',
-      'epic': 'Epic'
-    }
-  },
+  'cancel': "Cancel",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Close",
+  'ok': "Ok",
+  'continue': "Continue",
+  'tapToContinue': "Tap to continue",
+  'clickToContinue': "Click to continue",
+  'rewards': "REWARDS",
+  'crazyGamesOnly': "This game is only available on",
   'options': {
-    'title': 'Options',
-    'general': 'General',
-    'audio': 'Audio',
-    'language': 'Language',
-    'difficulty': 'Difficulty',
-    'soundEffects': 'Sound Effects',
-    'music': 'Music',
-    'musicTrack': 'Music Track',
+    'title': "Options",
+    'general': "General",
+    'audio': "Audio",
+    'language': "Language",
+    'difficulty': "Difficulty",
+    'soundEffects': "Sound Effects",
+    'music': "Music",
+    'musicTrack': "Music Track",
     'musicTracks': {
-      'cozy': 'Cozy Harmony',
-      'trance': 'Trance Tunnel'
+      'atmos': "Atmospheric Mix",
+      'cozy': "Cozy Harmony",
+      'battle': "Battle Theme"
     },
-    'close': 'Save & Close',
+    'close': "Save & Close",
     'difficulties': {
-      'easy': 'Easy',
-      'medium': 'Medium',
-      'hard': 'Hard'
+      'easy': "Easy",
+      'medium': "Medium",
+      'hard': "Hard"
     },
+    'resetProgress': "Clear campaign progress",
+    'resetTitle': "Start over?",
+    'resetBody': "This deletes ALL your progress: areas, stars, achievements, Army Track unlocks, tools, units and settings of the campaign. You will begin again at area 1 like a new player. This cannot be undone.",
+    'resetConfirm': "Yes, delete everything",
+    'resetCancel': "Keep my progress",
     'difficultyHints': {
-      'easy': 'Slower travel speed — more time to react.',
-      'medium': 'The standard, balanced pace.',
-      'hard': 'Faster travel speed — tighter, more precise timing.'
+      'easy': "Fewer mines, sand and water fields. Enemies hit 25% softer.",
+      'medium': "The standard, balanced pace.",
+      'hard': "More mines, bigger sand and water fields."
     }
   },
   'adsBlocked': {
     'title': "Couldn't show ad",
-    'body': 'We tried to show you a video so you could earn your reward, but something on your browser is blocking ads.',
-    'allowPrefix': 'Please allow ads on',
-    'allowSuffix': '(or pause your ad-blocker for this game) and try again.',
-    'gotIt': 'Got it'
+    'body': "We tried to show you a video so you could earn your reward, but something on your browser is blocking ads.",
+    'allowPrefix': "Please allow ads on",
+    'allowSuffix': "(or pause your ad-blocker for this game) and try again.",
+    'gotIt': "Got it"
   },
   'saveStatus': {
-    'restoredTitle': 'Cloud save restored',
-    'restoredBody': '+{n} bonus coins for the recovery',
-    'tap': 'tap',
-    'pausedTitle': 'Cloud sync paused',
-    'pausedBody': 'Playing offline. Your progress is saved here.',
-    'retry': 'Retry',
-    'dismiss': 'dismiss'
+    'restoredTitle': "Cloud save restored",
+    'restoredBody': "+{n} bonus coins for the recovery",
+    'tap': "tap",
+    'pausedTitle': "Cloud sync paused",
+    'pausedBody': "Playing offline. Your progress is saved here.",
+    'retry': "Retry",
+    'dismiss': "dismiss"
   },
   'loading': {
-    'tooLong': 'Loading taking too long? Try disabling your ad blocker and refresh.'
+    'tooLong': "Loading taking too long? Try disabling your ad blocker and refresh."
   },
   'license': {
-    'denied': 'Access Denied: Please purchase a license.'
+    'denied': "Access Denied: Please purchase a license."
+  },
+  'forcedDark': {
+    'title': "Please turn off dark mode for this game",
+    'body': "Your browser or an extension is recolouring this page. The game has its own colours and doesn't work with dark-mode overrides.",
+    'waiting': "The game continues automatically as soon as it's off.",
+    'continueAnyway': "Continue at own risk",
+    'hint': {
+      'darkReader': "Dark Reader: click its icon and switch it off for this site.",
+      'extension': "Open your dark-mode extension and turn it off for this site.",
+      'chromiumFlag': "Open {flagUrl} and set \"Auto Dark Mode for Web Contents\" to Default, or turn off \"dark theme for sites\" in your browser's theme settings.",
+      'samsung': "Samsung Internet: open the menu and turn off Dark mode, or turn on Labs → \"Use website dark theme\".",
+      'forcedColors': "Windows: turn off Contrast themes in Settings → Accessibility → Contrast themes.",
+      'firefoxColors': "Firefox: Settings → General → Website contrast → \"Override colors\": Off."
+    }
   }
 }

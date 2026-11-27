@@ -35,7 +35,7 @@ import { isGamepix } from '@/use/useUser'
 import { isDebug } from '@/use/useMatch'
 import { isPlatformPaused, isVisibilityHidden, pauseGame, resumeGame } from '@/use/useGamePause'
 import { setPlatformAudioMuted } from '@/use/useGamePauseAudio'
-import { gamesPlayedTotal, maxStageReached } from '@/use/useEpicProgress'
+import { gamesPlayedTotal, maxStageReached } from '@/use/useProgressSignals'
 
 declare global {
   interface Window {
@@ -78,8 +78,8 @@ export const isGamePixAdsBlocked = isGamepixAdsBlocked
  *  either the testing toolkit OR the live portal. */
 export const isGamePixPlayerReady = ref(false)
 
-/** Two-letter locale derived from `GamePix.lang()` / `getLocale()` /
- *  `getLanguage()`. `null` until probed. */
+/** The raw language tag from `GamePix.lang()` / `getLocale()` /
+ *  `getLanguage()` (mapped by `toShippedLocale`). `null` until probed. */
 export const gamePixLocale = ref<string | null>(null)
 
 // ─── Internal handles ──────────────────────────────────────────────────────
@@ -102,6 +102,47 @@ let scoreWatchersInstalled = false
 // the resume actually fires, bounded by a hard cap so a missing resume can
 // never strand the game muted.
 const INTERSTITIAL_MAX_HOLD_MS = 30_000
+
+// ─── Ad-await ceilings + rewarded cooldown ──────────────────────────────────
+//
+// `useAds` holds the pause gate for as long as the SDK's ad promise is
+// pending, so a promise that never settles (tracking prevention / an ad
+// blocker eating the request mid-flight, a dead CDN) would freeze the game
+// for good — and `try/catch` cannot help, there is nothing to catch. No honest
+// ad runs past these ceilings. There is no shorter "never opened" cap: the
+// rewarded overlay never fires the platform pause callback, so there is no
+// open edge to tell a slow ad from a dead one.
+export const INTERSTITIAL_AWAIT_CAP_MS = 45_000
+export const REWARDED_AWAIT_CAP_MS = 60_000
+// The v3 SDK has no per-format readiness query, so space rewarded offers the
+// way the GameMonetize build does: after any ad plays, hide rewarded buttons
+// for this long so "requested too soon" / back-to-back no-fills can't surface.
+export const REWARDED_MIN_GAP_MS = 120_000
+/** True for `REWARDED_MIN_GAP_MS` after an ad played. */
+export const isGamepixAdCoolingDown = ref(false)
+let cooldownTimer: ReturnType<typeof setTimeout> | null = null
+const startAdCooldown = (): void => {
+  isGamepixAdCoolingDown.value = true
+  if (cooldownTimer) clearTimeout(cooldownTimer)
+  cooldownTimer = setTimeout(() => {
+    cooldownTimer = null
+    isGamepixAdCoolingDown.value = false
+  }, REWARDED_MIN_GAP_MS)
+}
+
+/** Settle `p`, or resolve `{ success: false, timedOut: true }` after `capMs`.
+ *  A genuine SDK rejection still propagates to the caller's catch. */
+export const capAdAwait = <T>(p: Promise<T>, capMs: number): Promise<T | { success: false; timedOut: true }> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      console.warn(`[gamepix] ad promise unanswered after ${capMs} ms — handing the game back`)
+      resolve({ success: false, timedOut: true })
+    }, capMs)
+    p.then(
+      (v) => { clearTimeout(timer); resolve(v) },
+      (e) => { clearTimeout(timer); reject(e) }
+    )
+  })
 /** Set true by `onPlatformPause` while an interstitial is in flight; reset at
  *  the start of each interstitial. Lets the wrapper distinguish "the SDK is
  *  bracketing this ad with pause/resume" from "no callbacks at all". */
@@ -533,7 +574,9 @@ const callAd = async (kind: 'reward' | 'interstitial'): Promise<boolean> => {
     // must NOT await undefined or we'd misread it as `{success:false}`.
     const isPromise = raw && typeof (raw as any).then === 'function'
     console.info(`[gamepix] ${resolved.path} returned ${isPromise ? 'Promise' : typeof raw}`, raw)
-    const result = isPromise ? await raw : raw
+    const result: any = isPromise
+      ? await capAdAwait(raw, kind === 'reward' ? REWARDED_AWAIT_CAP_MS : INTERSTITIAL_AWAIT_CAP_MS)
+      : raw
     // Print the result inline so we don't have to expand a collapsed
     // `Object` in the QA console. JSON.stringify guards against
     // circular structure (rare for SDK return shapes, but defensive).
@@ -548,7 +591,9 @@ const callAd = async (kind: 'reward' | 'interstitial'): Promise<boolean> => {
       `[gamepix] ${kind} ad call resolved: success=${successFlag} keys=[${Object.keys(result || {}).join(',')}] json=${resultJson}`
     )
     if (looksLikeBlockerResult(result)) isGamepixAdsBlocked.value = true
-    return Boolean(result && result.success === true)
+    const played = Boolean(result && result.success === true)
+    if (played) startAdCooldown()
+    return played
   } catch (e) {
     console.warn(`[gamepix] ${resolved.path} threw`, e)
     return false
@@ -590,7 +635,8 @@ const captureLocale = (): void => {
   if (!sdk) return
   const raw = callFirstAvailable<string>(sdk, ['lang', 'getLocale', 'getLanguage'])
   if (typeof raw !== 'string' || raw.length < 2) return
-  const code = raw.split(/[-_]/)[0]!.toLowerCase()
+  // The whole tag (`pt-PT`, `zh-TW`) — mapped by `toShippedLocale`.
+  const code = raw.trim()
   gamePixLocale.value = code
   if (isDebug.value) console.info(`[gamepix] locale captured: ${code}`)
 }
@@ -633,7 +679,7 @@ const probePortalStorage = (): void => {
 /** Drain `GamePixStrategy`'s queued writes the moment
  *  `sdk.localStorage` becomes reachable, instead of waiting for the
  *  250 ms flush poll inside the strategy. The SaveManager handle is
- *  installed by `main.ts` immediately after volt-flickerion. */
+ *  installed by `main.ts` immediately after construction. */
 const flushSaveManager = (): void => {
   const sm = (window as unknown as { __saveManager?: { flush?: () => Promise<void> } }).__saveManager
   if (!sm || typeof sm.flush !== 'function') return

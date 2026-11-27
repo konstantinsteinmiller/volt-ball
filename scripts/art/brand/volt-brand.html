@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Volt Ball brand source: the logo (orb + wordmark) and the app icon (orb
+     on the night ground). Rendered to PNG/WebP by render-brand.mjs; ?mode=logo
+     or ?mode=icon picks the composition. The orb is the player character —
+     a Volt core with lightning arcs — in the game's palette. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Russo One'; src: url('../../../node_modules/@fontsource/russo-one/files/russo-one-latin-400-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: transparent; }
+  .logo { width: 768px; height: 400px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .icon { width: 512px; height: 512px; position: relative; }
+  svg { position: absolute; inset: 0; }
+  .word { font-family: 'Russo One', sans-serif; line-height: 0.9; letter-spacing: 0.02em; color: #fff; -webkit-text-stroke: 6px #070d1c; paint-order: stroke fill; text-align: center; }
+  .row { display: flex; align-items: center; justify-content: center; }
+  .row svg { position: static; flex: 0 0 auto; margin: 0 -6px; }
+  .word .v { display: inline-block; font-size: 168px; background: linear-gradient(180deg, #ffffff 0%, #fff3a6 38%, #ffcd00 62%, #ff9a1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 #070d1c) drop-shadow(0 0 22px rgba(255, 205, 0, 0.55)); }
+  .word .f { display: block; margin-top: 6px; font-size: 82px; letter-spacing: 0.16em; padding-left: 0.16em; background: linear-gradient(180deg, #ffffff 0%, #a8f5ff 45%, #4de8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 #070d1c) drop-shadow(0 0 18px rgba(77, 232, 255, 0.6)); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  // deterministic jagged bolt between two points (same idea as the engine's strokeBolt)
+  let s = 7
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
+  const bolt = (x0, y0, x1, y1, amp, n) => {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len
+    let d = `M${x0} ${y0}`, off = 0
+    for (let i = 1; i <= n; i++) {
+      const t = i / n
+      off = i === n ? 0 : Math.max(-amp, Math.min(amp, off + (r() - 0.5) * amp * 1.4))
+      const env = Math.sqrt(Math.sin(Math.PI * t))
+      d += ` L${(x0 + dx * t + nx * off * env).toFixed(1)} ${(y0 + dy * t + ny * off * env).toFixed(1)}`
+    }
+    return d
+  }
+  const orb = (cx, cy, R) => {
+    let arcs = ''
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + 0.3, L = R * (1.55 + r() * 0.9)
+      const p = bolt(cx + Math.cos(a) * R * 0.35, cy + Math.sin(a) * R * 0.35, cx + Math.cos(a) * L, cy + Math.sin(a) * L, R * 0.16, 6)
+      arcs += `<path d="${p}" stroke="#bfe9ff" stroke-width="${R * 0.12}" opacity="0.35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      arcs += `<path d="${p}" stroke="#ffffff" stroke-width="${R * 0.045}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    }
+    return `
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff6c0" stop-opacity="0.9"/><stop offset="0.45" stop-color="#ffe23a" stop-opacity="0.45"/><stop offset="1" stop-color="#4de8ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="core" cx="0.38" cy="0.35"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#fff3a6"/><stop offset="0.8" stop-color="#ffd23c"/><stop offset="1" stop-color="#f5a300"/></radialGradient>
+      </defs>
+      <circle cx="${cx}" cy="${cy}" r="${R * 2.4}" fill="url(#glow)"/>
+      ${arcs}
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#core)" stroke="#070d1c" stroke-width="${R * 0.09}"/>
+      <circle cx="${cx - R * 0.3}" cy="${cy - R * 0.32}" r="${R * 0.28}" fill="#ffffff" opacity="0.85"/>`
+  }
+  const mode = new URLSearchParams(location.search).get('mode') || 'logo'
+  const root = document.getElementById('root')
+  if (mode === 'icon') {
+    root.className = 'icon'
+    root.innerHTML = `<svg width="512" height="512" viewBox="0 0 512 512">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2b60"/><stop offset="1" stop-color="#070b16"/></linearGradient></defs>
+      <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+      <rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="#4de8ff" stroke-width="8" opacity="0.7"/>
+      ${orb(256, 256, 92)}</svg>`
+  } else {
+    root.className = 'logo'
+    // the orb IS the O of VOLT: the player character sits inside the name
+    root.innerHTML = `<div class="word"><div class="row"><span class="v">V</span><svg width="190" height="190" viewBox="-95 -95 190 190" style="overflow: visible">${orb(0, 4, 56)}</svg><span class="v">LT</span></div><span class="f">FLICKER</span></div>`
+  }
+  document.fonts.ready.then(() => { document.body.dataset.ready = '1' })
+</script>
+</body>
+</html>

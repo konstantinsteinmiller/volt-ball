@@ -1,0 +1,252 @@
+[
+ {
+  "id": "F2",
+  "title": "Sudden Ma'at in 2 appears at round 4 of the first trial",
+  "category": "guidance",
+  "severity": "major",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "The top bar shows Sudden Ma'at in 2, then in 1, during a 5-stone training duel, with no explanation; the win came at round 5 with 1 stone left.",
+  "why": "An unexplained death clock this early surprises a new player and makes the tutorial feel unfair.",
+  "suggestion": "Introduce it with a one-line toast, or delay it for trials 0 and 1.",
+  "evidence": "p1-10-r4.png",
+  "check": "Confirmed in code: suddenFromRound is 6 and the countdown chip shows from 3 rounds before, so a 5-stone training duel reaches it at round 3-4.",
+  "pid": "P-1"
+ },
+ {
+  "id": "F1",
+  "title": "Cast-skip banner not reliably readable",
+  "category": "guidance",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "In duel 2 round 1 the player could not afford Ra's Blessing (cost 4 vs 2 faith); the phase moved on and I saw round 2 before any banner could be read.",
+  "why": "The banner exists to explain why there is no cast, which is the round-1 confusion the change targets.",
+  "suggestion": "Hold the banner 1.5-2 s regardless of speed, with cheapest cost and current faith (Need 4, you have 2).",
+  "evidence": "p1-13-skip.png",
+  "check": "Checked in a real round 1 (phone, 8x speed): the banner fires with the right text (\"Not enough faith to cast / Your cheapest wonder costs 3 faith. You have 2.\"). The defect is real but narrower: banner time scales with game speed, so at 2x or fast-forward it is on screen for a fraction of a second. Fixed in this pass: the banner now holds about 1.5 s of real time at any speed.",
+  "pid": "P-2"
+ },
+ {
+  "id": "F3",
+  "title": "One unnamed 2 s audio buffer fires about 5 times a second",
+  "category": "audio",
+  "severity": "minor",
+  "platforms": [
+   "youtubePlayables",
+   "poki"
+  ],
+  "what": "audio probe: file '?' (buffer, 2 s, rms 0.58) had 1215 plays after 248 s and 23203 plays after about 20 minutes; ui-tap.ogg only 5, then 27 plays. Likely a synthesised ambience or music tick that is re-created constantly.",
+  "why": "Possible CPU and battery waste; if audible it is a loud constant layer (rms 0.58 is high).",
+  "suggestion": "Check the procedural audio scheduler for retriggering, pool the buffers, name them, and verify level against UI sounds.",
+  "evidence": "pt.mjs p1 audio",
+  "check": "Checked in code: the unnamed 2 s buffer is the shared noise buffer (music.ts noise()), created once and replayed for the music's percussion at the tempo, so ~5 plays/s is expected and not a leak. Still worth confirming the music scheduler is idle when the tab is hidden and does not over-trigger at 8x speed. Downgraded to minor.",
+  "pid": "P-3"
+ },
+ {
+  "id": "F4",
+  "title": "Coaching pill covers the top of the dice tray",
+  "category": "visual",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "The Tap the dice you keep pill overlaps the upper row of dice; the top-left helm and axe are half hidden.",
+  "why": "It hides exactly the dice a new player is told to tap.",
+  "suggestion": "Move the pill above the bowl or fade it after the first keep.",
+  "evidence": "p1-02-throw1.png, p1-03-keep.png",
+  "pid": "P-4"
+ },
+ {
+  "id": "F5",
+  "title": "Grammar: 1 stones left",
+  "category": "content",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "Result card reads 5 rounds, 1 stones left.",
+  "why": "Looks unpolished on the most-seen screen.",
+  "suggestion": "Use a plural-aware i18n key in all locales.",
+  "evidence": "p1-11-end.png",
+  "check": "Confirmed: tof.stonesLeft is \"{n} stones left\" with no plural form, in every locale.",
+  "pid": "P-5"
+ },
+ {
+  "id": "F6",
+  "title": "Wonders card lists one stone while three stones sit in the strip",
+  "category": "guidance",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "what": "The card lists Serqet's Sting only; the stone strip in the top panel shows Serqet, Ra, Geb (the opponent's).",
+  "why": "A new player cannot tell whose stones are shown.",
+  "suggestion": "Label the strip Their stones and the card Your stones.",
+  "evidence": "p1-07-help.png",
+  "check": "Confirmed by design: the card shows YOUR loadout, the strip at the top is the OPPONENT's stones (their label is missing).",
+  "pid": "P-6"
+ },
+ {
+  "id": "F7",
+  "title": "Wonders card is behind a scroll in the phone ? sheet",
+  "category": "guidance",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "The card sits below six legend rows; the ? button does not pulse in round 1.",
+  "why": "Most players never open it, so the card does not help round 1.",
+  "suggestion": "Pulse the ? once at the first cast, or put the card first.",
+  "evidence": "p1-07-help.png",
+  "pid": "P-7"
+ },
+ {
+  "id": "F8",
+  "title": "Faith is introduced only as a number",
+  "category": "guidance",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "The coin pills (2 and 3) are unlabelled on the first screen; the player has 3 and the opponent 2 with no reason shown.",
+  "why": "Round-1 faith is the point of the change yet it is felt only inside the cast sheet.",
+  "suggestion": "One coach line on first view: Faith pays for your god stone.",
+  "evidence": "p1-01-boot.png",
+  "pid": "P-8"
+ },
+ {
+  "id": "F9",
+  "title": "First duel is long",
+  "category": "fun",
+  "severity": "minor",
+  "platforms": [
+   "youtubePlayables",
+   "poki"
+  ],
+  "what": "Five rounds with three throws plus cast plus clash each took about 9 minutes here (software GPU, so the real figure is shorter); 15-20 taps per round.",
+  "why": "Short-session portals prefer the first win in under 2 minutes.",
+  "suggestion": "Trial 0 with 3 stones or fewer rounds, auto-lock on the last throw.",
+  "evidence": "timeline",
+  "pid": "P-9"
+ },
+ {
+  "id": "F10",
+  "title": "Desktop table column shows a lighter panel with a hard edge",
+  "category": "visual",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "what": "At 1400x850 the 3D scene shows a lighter vertical band near x=890 and the table is cut off at the right.",
+  "why": "Looks like a layout seam on first desktop impression (could be a resize artifact of the harness).",
+  "suggestion": "Fill the canvas to the column and recheck the resize path.",
+  "evidence": "p2-01-desktop.png",
+  "check": "Not reproduced by me at 1366x768 and 1500x860 (clean margins both sides); possibly a harness resize artefact. Keep as a low-priority recheck.",
+  "pid": "P-10"
+ },
+ {
+  "id": "F11",
+  "title": "Desktop is a phone column with two panels",
+  "category": "visual",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "what": "The play area is about 540 px wide in a 1400 px window; big margins show a tiled pattern and dice are small.",
+  "why": "CrazyGames traffic is mostly desktop.",
+  "suggestion": "Scale the column to the window height or widen the table.",
+  "evidence": "p2-01-desktop.png",
+  "pid": "P-11"
+ },
+ {
+  "id": "F12",
+  "title": "Lock In button replaces Throw in the same position",
+  "category": "controls",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "Tray chips toggle on tap and the main button changes label (Throw / Lock In N / Re-roll all) in place.",
+  "why": "Fast double taps can toggle a keep unseen or act as the wrong command.",
+  "suggestion": "Debounce label changes and show the selected count on the chips.",
+  "evidence": "p1-03-keep.png",
+  "pid": "P-12"
+ },
+ {
+  "id": "F13",
+  "title": "Little sound on taps",
+  "category": "audio",
+  "severity": "polish",
+  "platforms": [
+   "crazygames"
+  ],
+  "what": "ui-tap.ogg fired 5 times in 250 s of about 40 taps; tray chip taps seem silent.",
+  "why": "Silent taps feel dead and a refused tap should answer.",
+  "suggestion": "Play a soft tick on every chip and a refusal sound on blocked taps.",
+  "evidence": "pt.mjs p1 audio",
+  "pid": "P-13"
+ },
+ {
+  "id": "F14",
+  "title": "Names are truncated in the opponent bar",
+  "category": "visual",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "The Wandering Sh..., Serqet..., Ra's B..., Geb's P... on phone.",
+  "why": "Truncated god names reduce charm and teach nothing.",
+  "suggestion": "Smaller font or two-line labels.",
+  "evidence": "p1-01-boot.png",
+  "pid": "P-14"
+ },
+ {
+  "id": "F15",
+  "title": "One-star win with no hint how to earn more",
+  "category": "fun",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "The result card gives 1 of 3 stars after a win and does not say what earns the others.",
+  "why": "The replay hook is unexplained.",
+  "suggestion": "Show the star conditions under the stars.",
+  "evidence": "p1-11-end.png",
+  "pid": "P-15"
+ },
+ {
+  "id": "F16",
+  "title": "Map, loadout and wheel not reached",
+  "category": "retention",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "Next Trial went straight to another duel with no loadout screen; the game launches without a title or menu.",
+  "why": "Great for the first minute; retention hooks (map, deeds, collection) are unverified.",
+  "suggestion": "Verify the first map visit and that a loadout screen appears when a second stone unlocks.",
+  "evidence": "p1-12-next.png",
+  "pid": "P-16"
+ }
+]

@@ -1,0 +1,4 @@
+{
+  "at": "2026-11-27T21:30:00.000Z",
+  "picks": { "jump": 4, "land": 1, "roll": 2, "dash": 1, "wallslide": 5, "walljump": 2, "arrive": 1, "charge": 5, "charge-full": 5, "shot": 1, "shot-max": 4, "burst": 5, "fizz": 2, "weapon-switch": 2, "capsule": 2, "capsule-big": 1, "tank": 1, "hurt": 2, "death": 5, "enemy-hit": 5, "enemy-die": 5, "turret-fire": 1, "tank-fire": 5, "shell-impact": 5, "charger-rev": 1, "shatter": 5, "switch": 1, "gate": 4, "boss-warning": 1, "boss-crack": 2, "boss-death": 3 }
+}

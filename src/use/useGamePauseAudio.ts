@@ -1,10 +1,10 @@
 // ─── Central pause → audio + console-log orchestrator ──────────────────────
 //
-// ONE place, for EVERY build, that turns "the game is paused" into "all
-// audio is silenced and we said so in the console". Every reason the game
-// halts (rewarded / interstitial ad on screen, tab hidden, platform SDK
-// pause callback, an app-side modal) already OR's into `isGamePaused`
-// (see `useGamePause.ts`); this module subscribes to that single gate and:
+// ONE place, for EVERY build, that turns "the game must be silent" into "all
+// audio is silenced and we said so in the console". The reasons that require
+// silence (rewarded / interstitial ad on screen, tab hidden, platform SDK
+// pause callback) OR into `isAudioPaused` (see `useGamePause.ts`); this
+// module subscribes to that single gate and:
 //
 //   • suspends ALL engine audio on the false→true edge (bg music + the
 //     Web Audio context + every registered HTMLAudio element), and
@@ -15,8 +15,14 @@
 // rewarded ads. The fix is structural: route the audio mute through the
 // universal pause gate so it can NEVER be skipped on any provider —
 // CrazyGames, GameDistribution, Playgama, GamePix, or the Noop/web build.
-// The render loop already early-returns on `isGamePaused` (MawScene.vue),
-// so this module is the audio half of the same gate.
+// The sim loops early-return on the sibling `isGamePaused` gate, so this
+// module is the audio half of the same mechanism.
+//
+// **`isAudioPaused`, not `isGamePaused`.** An in-game modal freezes the sim
+// but must NOT mute — menus keep their music (and the modal-open cue plays to
+// completion instead of being frozen mid-buffer and replaying clipped on
+// close). The modal source is therefore absent from the gate this module
+// watches; ads / tab-hide / platform pause still mute unconditionally.
 //
 // **Single suspend slot.** `suspendAllAudio` / `resumeAllAudio` are
 // ref-counted in `useAssets.ts`. This orchestrator owns exactly ONE slot
@@ -26,15 +32,16 @@
 // `useAssets.armVisibilitySuspend`) were removed in favour of this — there
 // is now one suspend driver, not four overlapping ones.
 //
-// **`onPauseChange` fires with `flush: 'sync'`.** `useAds.showRewardedAd`
+// **`onAudioPauseChange` fires with `flush: 'sync'`.** `useAds.showRewardedAd`
 // flips `isAdShowing = true` and then immediately `await`s the SDK call,
 // which opens the ad overlay synchronously before the await yields. The
 // sync fanout guarantees this orchestrator's `suspendAllAudio()` runs
 // inside that same call stack — there is no microtask window where music
 // plays under the ad.
 
-import { isGamePaused, getActivePauseReasons, onPauseChange } from '@/use/useGamePause'
-import { suspendAllAudio, resumeAllAudio } from '@/use/useAssets'
+import { ref } from 'vue'
+import { isAudioPaused, getActiveAudioPauseReasons, onAudioPauseChange } from '@/use/useGamePause'
+import { suspendAllAudio, resumeAllAudio, killOneShotSfx } from '@/use/useAssets'
 import { isDebug } from '@/use/useMatch'
 
 const TAG = '[pause]'
@@ -58,7 +65,7 @@ const sync = (paused: boolean): void => {
   if (paused && !slotHeld) {
     slotHeld = true
     suspendAllAudio()
-    const reasons = getActivePauseReasons()
+    const reasons = getActiveAudioPauseReasons()
     dlog(
       `${TAG} ⏸ PAUSE  reasons=[${reasons.join(', ') || 'unknown'}]`
       + ' → music + SFX suspended, render loop halted'
@@ -85,8 +92,8 @@ export const installGamePauseAudio = (): (() => void) => {
   installed = true
   // Seed from the live gate so we don't miss a pause that is already
   // asserting at install time (e.g. booted in a backgrounded tab).
-  sync(isGamePaused.value)
-  unsubscribe = onPauseChange(sync)
+  sync(isAudioPaused.value)
+  unsubscribe = onAudioPauseChange(sync)
   return uninstallGamePauseAudio
 }
 
@@ -105,16 +112,31 @@ export const uninstallGamePauseAudio = (): void => {
 
 // ─── Platform sound-toggle (audio-only, NOT a gameplay pause) ───────────────
 //
-// Portals like GamePix expose `soundOff` / `soundOn` callbacks that ask the
-// game to mute / unmute WITHOUT pausing gameplay — the portal's own mute
-// button, or an ad layer that wants silence while the game stays visible.
-// This is distinct from the pause gate (which freezes the render loop too),
-// so it does NOT go through `isGamePaused`. It still drives the SAME
-// ref-counted suspend stack in `useAssets`, so this module remains the only
-// audio authority — no second driver, no counter drift. Edge-triggered so a
-// duplicated `soundOff` from the SDK can't double-suspend and strand the game
-// muted.
+// Portals expose mute callbacks that ask the game to go silent WITHOUT pausing
+// gameplay — GamePix's `soundOff` / `soundOn`, and the CrazyGames toolbar's
+// mute toggle (bridged in `useCrazyMuteSync`). This is distinct from the pause
+// gate (which freezes the render loop too), so it does NOT go through
+// `isGamePaused`. It still drives the SAME ref-counted suspend stack in
+// `useAssets`, so this module remains the only audio authority — no second
+// driver, no counter drift. Edge-triggered so a duplicated `soundOff` from the
+// SDK can't double-suspend and strand the game muted.
+//
+// **This is a HARD mute, and it outranks the in-game sound settings.** The
+// CrazyGames bridge also zeroes the stored volumes so the in-game mute button
+// reflects the platform state, but a player who then drags the volume slider
+// back up must still hear nothing while the portal says muted — CG QA tests
+// exactly that. Zeroed volumes alone can't deliver it, so the guarantee lives
+// here instead: the AudioContext is suspended, every tracked HTMLAudio is
+// paused, `playSound`/`playLoop` refuse to start (they check
+// `isAudioSuspended()`), and `playWithFade` refuses to start the music (it
+// watches the ref below).
 let platformAudioMuted = false
+
+/** Reactive mirror of the hard platform mute. `useSound.playWithFade` reads it
+ *  to refuse a NEW music start — suspending only pauses elements that were
+ *  already playing, so without this a `startBattleMusic()` issued while muted
+ *  would sound straight through the suspend. */
+export const isPlatformAudioMuted = ref(false)
 
 /** Mute / unmute engine audio in response to a portal sound-toggle callback.
  *  Holds its own ref-counted suspend slot, independent of the pause-gate
@@ -123,12 +145,16 @@ let platformAudioMuted = false
 export const setPlatformAudioMuted = (muted: boolean): void => {
   if (muted === platformAudioMuted) return
   platformAudioMuted = muted
+  isPlatformAudioMuted.value = muted
   if (muted) {
     suspendAllAudio()
-    dlog(`${TAG} 🔇 platform soundOff → audio suspended`)
+    // Suspending only FREEZES in-flight Web Audio one-shots — they'd thaw and
+    // tail on unmute. Kill them so "muted" really means nothing is pending.
+    killOneShotSfx()
+    dlog(`${TAG} 🔇 platform mute → audio suspended (overrides in-game volume)`)
   } else {
     resumeAllAudio()
-    dlog(`${TAG} 🔊 platform soundOn → audio resumed`)
+    dlog(`${TAG} 🔊 platform unmute → audio resumed`)
   }
 }
 

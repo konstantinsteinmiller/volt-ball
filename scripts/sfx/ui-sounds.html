@@ -1,0 +1,294 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ui-sounds — synth source</title>
+<!--
+  ─── The Rune & Gold UI interaction sounds (roadmap #12) ──────────────────────
+
+  The source of public/audio/sfx/ui-*.ogg. Rendered by render-ui-sounds.mjs in a
+  private headless Chrome through an OfflineAudioContext, then loudness-matched
+  and encoded by ffmpeg. Open this file in a browser and call
+  `renderSfx({ name: 'ui-tap' })` in the console to poke at one.
+
+  No 8-bit: every voice is a model of a real instrument, computed sample by
+  sample in JS and played through a small wooden room —
+    struck bars   marimba, kalimba, glockenspiel, celesta: inharmonic partials at
+                  each instrument's own ratios, each decaying at its own rate, a
+                  felt/rubber mallet transient on top
+    plucked       harp and cello pizzicato: Karplus-Strong strings (a noise burst
+                  in a tuned, damped delay loop) with a body resonance
+    percussion    a temple/wood block and a hand drum (membrane modes with the
+                  little pitch drop of a slapped skin)
+    paper         a card flick: band-passed noise swept upward
+  Everything sits in D major (the music's home), so a tap over the score never
+  clashes.
+
+  THE SET
+    ui-tap      any button: one warm marimba note with a soft wood knock · 0.4 s
+    ui-confirm  a positive pick (level, equip, collect): kalimba up a fifth over a marimba root · 0.7 s
+    ui-back     a window closes: marimba down a fourth, muted · 0.5 s
+    ui-open     a window opens: a quick harp run up the D-major pentatonic, a glock spark on top · 0.9 s
+    ui-tab      a tab, toggle or option: wood block tick with a kalimba glint · 0.25 s
+    ui-tick     slider step: a tiny glockenspiel tick · 0.12 s
+    ui-refuse   a refused tap (disabled, locked): two muted cello pizzicati falling a semitone + a dead drum slap · 0.5 s
+    ui-reward   a reward lands: celesta arpeggio over a harp chord, a glock shimmer on top · 1.5 s
+    ui-notify   a toast (achievement, Army Track level, egg): two glockenspiel bells, a fifth apart · 1.1 s
+    ui-star     one rating star pops: a celesta + glock "ding" (the game raises its pitch per star) · 0.9 s
+    ui-card     a War Spoils card is dealt: a card flick ending in a soft tap · 0.3 s
+    ui-select   a choice is made (a spoil card, a segmented option): harp + kalimba dyad · 0.6 s
+
+  Deterministic: every random choice comes from one seeded PRNG per sound.
+-->
+<script>
+(() => {
+  const SR = 44100
+  const T60 = 6.9078
+
+  const prng = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = seed
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12)
+
+  // ── Voices: each returns a Float32Array (mono, SR) ─────────────────────────
+
+  /** A struck bar / tine: modal partials { r: ratio, a: amp, t60 } plus a mallet transient. */
+  const struck = (rand, f, partials, { dur = 1.5, attack = 0.0015, mallet = 0.12, malletLp = 3500, vel = 1 } = {}) => {
+    const n = Math.ceil(dur * SR)
+    const out = new Float32Array(n)
+    for (const p of partials) {
+      const fr = f * p.r
+      if (fr > SR * 0.45) continue
+      const k = T60 / p.t60
+      const w = 2 * Math.PI * fr / SR
+      const ph = rand() * 0.4
+      for (let i = 0; i < n; i++) {
+        const t = i / SR
+        const env = Math.exp(-k * t) * Math.min(1, t / attack)
+        if (env < 1e-5 && t > attack) break
+        out[i] += p.a * vel * env * Math.sin(w * i + ph)
+      }
+    }
+    // mallet: a short low-passed noise thump, brighter for a harder hit
+    let lp = 0
+    const a = Math.exp(-2 * Math.PI * malletLp / SR)
+    const mn = Math.ceil(0.012 * SR)
+    for (let i = 0; i < mn; i++) {
+      lp = (1 - a) * (rand() * 2 - 1) + a * lp
+      out[i] += mallet * vel * lp * Math.exp(-i / (0.0025 * SR))
+    }
+    return out
+  }
+
+  // Partial sets (ratios from the instruments' bar / tine physics, decays by ear)
+  const MARIMBA = (f) => { const s = Math.pow(440 / f, 0.35); return [{ r: 1, a: 1, t60: 0.95 * s }, { r: 3.93, a: 0.28, t60: 0.32 * s }, { r: 9.2, a: 0.06, t60: 0.1 * s }] }
+  const KALIMBA = () => [{ r: 1, a: 1, t60: 1.6 }, { r: 2.02, a: 0.08, t60: 0.5 }, { r: 6.27, a: 0.22, t60: 0.22 }, { r: 17.5, a: 0.04, t60: 0.05 }]
+  const GLOCK = () => [{ r: 1, a: 1, t60: 2.2 }, { r: 2.76, a: 0.32, t60: 0.9 }, { r: 5.4, a: 0.12, t60: 0.4 }, { r: 8.93, a: 0.05, t60: 0.18 }]
+  const CELESTA = () => [{ r: 1, a: 1, t60: 1.5 }, { r: 2, a: 0.22, t60: 0.6 }, { r: 3.01, a: 0.07, t60: 0.25 }, { r: 4.2, a: 0.03, t60: 0.12 }]
+  const WOOD = () => [{ r: 1, a: 1, t60: 0.09 }, { r: 2.57, a: 0.35, t60: 0.05 }, { r: 4.1, a: 0.15, t60: 0.03 }]
+
+  /** Karplus-Strong string: `damp` (0..1, the loop's feedback), `bright` (0..1, the loop's low-pass mix). */
+  const pluck = (rand, f, { dur = 1.2, damp = 0.996, bright = 0.5, vel = 1, pick = 0.5 } = {}) => {
+    const n = Math.ceil(dur * SR)
+    const out = new Float32Array(n)
+    const L = Math.max(2, Math.round(SR / f))
+    const buf = new Float32Array(L)
+    // the excitation: noise shaped by where it is plucked (a comb), low-passed
+    let lp = 0
+    for (let i = 0; i < L; i++) { lp += 0.5 * ((rand() * 2 - 1) - lp); buf[i] = lp }
+    const pk = Math.max(1, Math.round(L * pick * 0.5))
+    for (let i = L - 1; i >= pk; i--) buf[i] -= buf[i - pk] * 0.6
+    let idx = 0
+    let prev = 0
+    for (let i = 0; i < n; i++) {
+      const cur = buf[idx]
+      const filtered = bright * cur + (1 - bright) * 0.5 * (cur + prev)
+      prev = cur
+      buf[idx] = filtered * damp
+      out[i] = cur * vel
+      idx = (idx + 1) % L
+    }
+    return out
+  }
+
+  /** A slapped hand drum: membrane modes with a quick pitch drop. */
+  const drum = (rand, f, { dur = 0.4, vel = 1, dead = false } = {}) => {
+    const n = Math.ceil(dur * SR)
+    const out = new Float32Array(n)
+    const modes = [[1, 1, 0.28], [1.59, 0.45, 0.16], [2.14, 0.3, 0.1], [2.65, 0.18, 0.07]]
+    for (const [r, a, t60raw] of modes) {
+      const t60 = dead ? t60raw * 0.35 : t60raw
+      const k = T60 / t60
+      let ph = 0
+      for (let i = 0; i < n; i++) {
+        const t = i / SR
+        const fr = f * r * (1 + 0.08 * Math.exp(-t / 0.018))
+        ph += 2 * Math.PI * fr / SR
+        out[i] += a * vel * Math.exp(-k * t) * Math.min(1, t / 0.0008) * Math.sin(ph)
+      }
+    }
+    let hp = 0, prevN = 0
+    for (let i = 0; i < Math.ceil(0.01 * SR); i++) { const w = rand() * 2 - 1; hp = 0.85 * (hp + w - prevN); prevN = w; out[i] += 0.25 * vel * hp * Math.exp(-i / (0.002 * SR)) }
+    return out
+  }
+
+  /** A card flick: noise through a resonant band-pass swept from lo to hi. */
+  const flick = (rand, { dur = 0.16, lo = 1800, hi = 6500, vel = 1 } = {}) => {
+    const n = Math.ceil(dur * SR)
+    const out = new Float32Array(n)
+    let y1 = 0, y2 = 0, x1 = 0, x2 = 0
+    for (let i = 0; i < n; i++) {
+      const t = i / n
+      const fc = lo * Math.pow(hi / lo, t)
+      const q = 1.6
+      const w0 = 2 * Math.PI * fc / SR
+      const alpha = Math.sin(w0) / (2 * q)
+      const b0 = alpha, b2 = -alpha, a0 = 1 + alpha, a1 = -2 * Math.cos(w0), a2 = 1 - alpha
+      const x = rand() * 2 - 1
+      const y = (b0 * x + b2 * x2 - a1 * y1 - a2 * y2) / a0
+      x2 = x1; x1 = x; y2 = y1; y1 = y
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 2
+      out[i] = y * env * vel
+    }
+    return out
+  }
+
+  // ── Mixing ──────────────────────────────────────────────────────────────────
+
+  /** A generated small wooden room. */
+  const room = (ctx, rand, seconds, damp) => {
+    const n = Math.ceil(seconds * SR)
+    const b = ctx.createBuffer(1, n, SR)
+    const d = b.getChannelData(0)
+    const k = T60 / seconds
+    let lp = 0
+    for (let i = Math.round(0.008 * SR); i < n; i++) {
+      const t = i / SR
+      lp += damp * ((rand() * 2 - 1) - lp)
+      d[i] = lp * Math.exp(-k * t)
+    }
+    for (const [t, a] of [[0.007, 0.5], [0.013, -0.35], [0.021, 0.25]]) d[Math.round(t * SR)] += a
+    return b
+  }
+
+  /** One sound's mixer: place(voice, at, gain, dry, wet) and render. */
+  const mixer = (ctx, seed, { roomS = 0.9, wet = 0.22, damp = 0.35 } = {}) => {
+    const rand = prng(seed)
+    const out = ctx.createGain()
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 70
+    const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 9000; shelf.gain.value = -3
+    out.connect(hp).connect(shelf).connect(ctx.destination)
+    const verb = ctx.createConvolver()
+    verb.normalize = true
+    verb.buffer = room(ctx, prng(seed + 7), roomS, damp)
+    const wetG = ctx.createGain(); wetG.gain.value = wet
+    verb.connect(wetG).connect(out)
+    const place = (data, at = 0, gain = 1, { send = 1, filter = null } = {}) => {
+      const b = ctx.createBuffer(1, data.length, SR)
+      b.getChannelData(0).set(data)
+      const s = ctx.createBufferSource()
+      s.buffer = b
+      const g = ctx.createGain(); g.gain.value = gain
+      let tail = s
+      if (filter) { const f = ctx.createBiquadFilter(); f.type = filter.type; f.frequency.value = filter.f; f.Q.value = filter.q ?? 0.707; if (filter.gain) f.gain.value = filter.gain; tail = s.connect(f) }
+      tail.connect(g)
+      g.connect(out)
+      const sg = ctx.createGain(); sg.gain.value = send
+      g.connect(sg).connect(verb)
+      s.start(at)
+    }
+    return { rand, place }
+  }
+
+  const D = 62 // D4
+  const SOUNDS = {
+    'ui-tap': { length: 0.45, build: (ctx) => {
+      const m = mixer(ctx, 11, { wet: 0.16 })
+      m.place(struck(m.rand, hz(D + 19), MARIMBA(hz(D + 19)), { dur: 0.45, mallet: 0.18, malletLp: 2600 }), 0, 0.9) // A5
+      m.place(struck(m.rand, 1150, WOOD(), { dur: 0.12, mallet: 0.3, malletLp: 5000, vel: 0.5 }), 0, 0.35, { send: 0.3 })
+    } },
+    'ui-confirm': { length: 0.8, build: (ctx) => {
+      const m = mixer(ctx, 12, { wet: 0.22 })
+      m.place(struck(m.rand, hz(D + 12), MARIMBA(hz(D + 12)), { dur: 0.7, mallet: 0.15 }), 0, 0.7) // D5
+      m.place(struck(m.rand, hz(D + 24), KALIMBA(), { dur: 0.8, mallet: 0.08, malletLp: 6000 }), 0.0, 0.55) // D6
+      m.place(struck(m.rand, hz(D + 31), KALIMBA(), { dur: 0.8, mallet: 0.08, malletLp: 6000 }), 0.06, 0.6) // A6
+    } },
+    'ui-back': { length: 0.55, build: (ctx) => {
+      const m = mixer(ctx, 13, { wet: 0.16 })
+      const mute = (f) => MARIMBA(f).map((p) => ({ ...p, t60: p.t60 * 0.55 }))
+      m.place(struck(m.rand, hz(D + 19), mute(hz(D + 19)), { dur: 0.45, mallet: 0.12, vel: 0.85 }), 0, 0.8) // A5
+      m.place(struck(m.rand, hz(D + 14), mute(hz(D + 14)), { dur: 0.45, mallet: 0.12, vel: 0.75 }), 0.065, 0.8) // E5
+    } },
+    'ui-open': { length: 1.0, build: (ctx) => {
+      const m = mixer(ctx, 14, { wet: 0.3, roomS: 1.2 })
+      const run = [D + 12, D + 16, D + 19, D + 24, D + 26] // D5 F#5 A5 D6 E6
+      run.forEach((note, i) => m.place(pluck(m.rand, hz(note), { dur: 0.9, damp: 0.9975, bright: 0.45, vel: 0.55 + i * 0.1 }), i * 0.03, 0.7))
+      m.place(struck(m.rand, hz(D + 36), GLOCK(), { dur: 0.8, mallet: 0.04, vel: 0.5 }), 0.14, 0.32) // D7 spark
+      m.place(flick(m.rand, { dur: 0.16, lo: 900, hi: 4000, vel: 0.35 }), 0, 0.5, { send: 0.6 }) // a breath of air
+    } },
+    'ui-tab': { length: 0.28, build: (ctx) => {
+      const m = mixer(ctx, 15, { wet: 0.12 })
+      m.place(struck(m.rand, 1320, WOOD(), { dur: 0.14, mallet: 0.35, malletLp: 6000 }), 0, 0.75, { send: 0.3 })
+      m.place(struck(m.rand, hz(D + 31), KALIMBA(), { dur: 0.28, mallet: 0.05, vel: 0.35 }), 0.004, 0.4) // A6
+    } },
+    'ui-tick': { length: 0.14, build: (ctx) => {
+      const m = mixer(ctx, 16, { wet: 0.06 })
+      m.place(struck(m.rand, hz(D + 38), GLOCK().map((p) => ({ ...p, t60: p.t60 * 0.08 })), { dur: 0.12, mallet: 0.2, malletLp: 7000, vel: 0.6 }), 0, 0.7) // E7
+    } },
+    'ui-refuse': { length: 0.55, build: (ctx) => {
+      const m = mixer(ctx, 17, { wet: 0.14 })
+      m.place(pluck(m.rand, hz(D - 12), { dur: 0.35, damp: 0.985, bright: 0.25, vel: 1 }), 0, 0.9, { filter: { type: 'lowpass', f: 1800 } }) // D3 pizz
+      m.place(pluck(m.rand, hz(D - 13), { dur: 0.35, damp: 0.985, bright: 0.25, vel: 0.9 }), 0.11, 0.9, { filter: { type: 'lowpass', f: 1600 } }) // C#3
+      m.place(drum(m.rand, 150, { dur: 0.2, dead: true, vel: 0.7 }), 0, 0.5, { send: 0.2 })
+      m.place(drum(m.rand, 138, { dur: 0.2, dead: true, vel: 0.6 }), 0.11, 0.45, { send: 0.2 })
+    } },
+    'ui-reward': { length: 1.6, build: (ctx) => {
+      const m = mixer(ctx, 18, { wet: 0.34, roomS: 1.5 })
+      for (const [note, v] of [[D, 0.7], [D + 7, 0.6], [D + 12, 0.55]]) m.place(pluck(m.rand, hz(note), { dur: 1.5, damp: 0.998, bright: 0.4, vel: v }), 0, 0.55) // harp D4 A4 D5
+      ;[D + 24, D + 28, D + 31, D + 36].forEach((note, i) => m.place(struck(m.rand, hz(note), CELESTA(), { dur: 1.2, mallet: 0.05, vel: 0.7 + i * 0.08 }), 0.05 + i * 0.075, 0.55)) // D6 F#6 A6 D7
+      for (const [note, at] of [[D + 36, 0.36], [D + 43, 0.42], [D + 48, 0.5]]) m.place(struck(m.rand, hz(note), GLOCK(), { dur: 1.0, mallet: 0.03, vel: 0.4 }), at, 0.28) // shimmer D7 A7 D8
+    } },
+    'ui-notify': { length: 1.2, build: (ctx) => {
+      const m = mixer(ctx, 19, { wet: 0.3, roomS: 1.3 })
+      m.place(struck(m.rand, hz(D + 26), GLOCK(), { dur: 1.1, mallet: 0.05 }), 0, 0.6) // E6
+      m.place(struck(m.rand, hz(D + 33), GLOCK(), { dur: 1.1, mallet: 0.05 }), 0.1, 0.6) // B6
+      m.place(struck(m.rand, hz(D + 21), CELESTA(), { dur: 1.0, mallet: 0.03, vel: 0.5 }), 0.1, 0.35) // B5 under
+    } },
+    'ui-star': { length: 0.95, build: (ctx) => {
+      const m = mixer(ctx, 20, { wet: 0.28, roomS: 1.2 })
+      m.place(struck(m.rand, hz(D + 31), CELESTA(), { dur: 0.9, mallet: 0.06 }), 0, 0.6) // A6
+      m.place(struck(m.rand, hz(D + 31), GLOCK(), { dur: 0.9, mallet: 0.05, vel: 0.6 }), 0, 0.4)
+      m.place(struck(m.rand, hz(D + 19), KALIMBA(), { dur: 0.8, mallet: 0.05, vel: 0.6 }), 0, 0.35) // A5 body
+    } },
+    'ui-card': { length: 0.3, build: (ctx) => {
+      const m = mixer(ctx, 21, { wet: 0.1 })
+      m.place(flick(m.rand, { dur: 0.15, lo: 1500, hi: 7000, vel: 1 }), 0, 0.8, { send: 0.3 })
+      m.place(struck(m.rand, 900, WOOD(), { dur: 0.1, mallet: 0.25, malletLp: 4000, vel: 0.5 }), 0.13, 0.35, { send: 0.2 })
+    } },
+    'ui-select': { length: 0.7, build: (ctx) => {
+      const m = mixer(ctx, 22, { wet: 0.24 })
+      m.place(pluck(m.rand, hz(D + 12), { dur: 0.7, damp: 0.997, bright: 0.45, vel: 0.8 }), 0, 0.6) // harp D5
+      m.place(struck(m.rand, hz(D + 28), KALIMBA(), { dur: 0.7, mallet: 0.06 }), 0.012, 0.5) // F#6
+    } }
+  }
+
+  window.renderSfx = async ({ name } = {}) => {
+    const def = SOUNDS[name]
+    if (!def) throw new Error(`unknown sound ${name}; have ${Object.keys(SOUNDS).join(', ')}`)
+    const ctx = new OfflineAudioContext(1, Math.ceil(SR * def.length), SR)
+    def.build(ctx)
+    const rendered = await ctx.startRendering()
+    const pcm = rendered.getChannelData(0)
+    // fade the last 30 ms so a cut tail never clicks
+    const f = Math.round(0.03 * SR)
+    for (let i = 0; i < f; i++) pcm[pcm.length - 1 - i] *= i / f
+    const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength)
+    let s = ''
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+    return { sampleRate: SR, length: pcm.length, pcm: btoa(s) }
+  }
+  window.SFX_NAMES = Object.keys(SOUNDS)
+})()
+</script>

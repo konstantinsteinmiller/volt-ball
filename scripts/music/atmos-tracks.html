@@ -1,0 +1,380 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>atmospheric tracks synth</title>
+<script>
+/*
+ * ─── Four atmospheric background tracks, written as synth scores ────────────
+ *
+ * Rendered by `render-atmos-tracks.mjs` into src/assets/music/atmos-<id>.ogg (about one minute each).
+ * Every track has THREE sub-tracks that run into each other without a break (A → B → C), and C resolves back into A, so the
+ * file loops with no seam: the score is rendered TWICE back to back and only the second pass is kept, which puts every reverb
+ * tail and release that crosses the loop point into the first bars. All randomness is seeded: a re-render is the same piece.
+ *
+ * Instruments (all synthesised): violin ensemble, cello, piano, harp, acoustic guitar (Karplus-Strong), church organ ("Orgel"),
+ * soft timpani / shaker / woodblock, and occasional bongos.
+ *
+ *   cloister  Moonlit Cloister   D minor, 72 BPM, 4/4   harp + piano + cello, then violins, then guitar and light percussion
+ *                                (the Final Fantasy VIII / IX school: wistful arpeggios, a singing violin line)
+ *   harbor    Crystal Harbor     G major, 100 BPM, 3/4   a waltz: guitar and harp, violin tune, piano, light bongos
+ *   crossing  Starlit Crossing   E minor, 66 BPM, 4/4   organ and cello drones, sparse piano stars, violin swells (ambient)
+ *   hearth    Northern Hearth    D dorian, 7/8 (2+2+3)   NOT Final-Fantasy: a modal folk dance, guitar strums, bongos, cello drone
+ */
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12)
+let seed = 1
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
+const pick = (a) => a[Math.floor(rnd() * a.length)]
+
+// ─── Harmony helpers ───────────────────────────────────────────────────────
+const PC = { C: 0, 'C#': 1, Db: 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 }
+const QUAL = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], sus: [0, 5, 7], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9] }
+/** 'Dm' → {root: bass midi, notes: chord tones around the 3rd-4th octave, tones: pitch classes} */
+const chord = (name) => {
+  const m = /^([A-G][b#]?)(m7|M7|m6|m|7|6|sus)?$/.exec(name)
+  const pc = PC[m[1]]
+  const q = QUAL[m[2] || '']
+  const root = 36 + pc // C2..B2
+  const notes = q.map((i) => 48 + ((pc + i) % 12) + (pc + i >= 12 ? 0 : 0))
+  // keep the voicing compact between G2.. and ~D4
+  const tones = q.map((i) => (pc + i) % 12)
+  const v = tones.map((t) => { let n = 48 + t; if (n > 59) n -= 12; return n }).sort((a, b) => a - b)
+  return { name, root, notes: v, tones }
+}
+const SCALES = {
+  minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10]
+}
+/** a seeded singing line: stepwise, chord tones on strong beats, a 2-bar motif that comes back */
+const makeMelody = ({ chords, bpb, scale, keyPc, lo, hi, rhythms, start = 0 }) => {
+  const pcs = SCALES[scale].map((i) => (keyPc + i) % 12)
+  const degs = []
+  for (let m = lo; m <= hi; m++) if (pcs.includes(m % 12)) degs.push(m)
+  const nearest = (target, set) => set.reduce((b, x) => (Math.abs(x - target) < Math.abs(b - target) ? x : b), set[0])
+  const notes = []
+  let prev = nearest((lo + hi) / 2, degs)
+  let motif = null
+  for (let bar = start; bar < chords.length; bar++) {
+    const ch = chords[bar]
+    let tonePool = degs.filter((d) => ch.tones.includes(d % 12))
+    if (!tonePool.length) tonePool = degs // a chord tone outside the scale (A7 in D minor): any scale note
+    const second = (bar - start) % 2 === 1
+    let steps
+    if (motif && ((bar - start) % 4 >= 2) && rnd() < 0.7) steps = motif[bar % 2]
+    else steps = null
+    const rh = pick(rhythms)
+    let t = 0
+    const bs = []
+    rh.forEach((len, i) => {
+      let pitch
+      if (i === 0) pitch = nearest(prev + (steps && steps[0] !== undefined ? steps[0] : (rnd() < 0.5 ? 2 : -2)), tonePool)
+      else {
+        const idx = degs.indexOf(prev)
+        const mv = steps && steps[i] !== undefined ? steps[i] : pick([-2, -1, -1, 1, 1, 2, 0, 3, -3])
+        pitch = degs[Math.max(0, Math.min(degs.length - 1, idx + mv))]
+        if (i === rh.length - 1 && second) pitch = nearest(pitch, tonePool)
+      }
+      notes.push([bar, t, pitch, len])
+      bs.push(degs.indexOf(pitch) - degs.indexOf(prev))
+      prev = pitch
+      t += len
+    })
+    if (!second) motif = motif || {}
+    if (!second) motif[0] = bs.slice()
+    else motif[1] = bs.slice()
+  }
+  return notes
+}
+
+// ─── Tracks ────────────────────────────────────────────────────────────────
+const SW = (name, bars) => bars.split(' ').map(chord)
+const TRACKS = {
+  cloister: {
+    name: 'Moonlit Cloister', bpm: 72, bpb: 4, scale: 'minor', keyPc: 2,
+    rhythms: [[2, 1, 1], [1.5, 0.5, 1, 1], [1, 1, 2], [3, 1], [1, 1, 1, 1], [2, 2]],
+    sections: [
+      { bars: 'Dm Bb F C Dm A', harp: { rate: 0.5, vel: 0.55 }, bass: 'whole', piano: { vel: 0.55, lo: 62, hi: 79, from: 1 }, pad: { inst: 'organ', vel: 0.22 } },
+      { bars: 'Gm Dm Bb F Gm A7', violin: { vel: 0.62, lo: 66, hi: 86 }, strings: { vel: 0.3 }, bass: 'half', harp: { rate: 1, vel: 0.5 }, timp: [[3, 0]], pad: { inst: 'organ', vel: 0.2 } },
+      { bars: 'Bb F Gm Dm Bb A', guitar: { rate: 0.5, vel: 0.5 }, piano: { vel: 0.5, lo: 55, hi: 72, from: 0 }, strings: { vel: 0.34 }, violin: { vel: 0.45, lo: 69, hi: 88, from: 2 }, bass: 'whole', shaker: { rate: 1, vel: 0.35 }, bongo: [[1, 3.5], [3, 3], [5, 3.5]], timp: [[0, 0], [2, 0], [4, 0]] }
+    ]
+  },
+  harbor: {
+    name: 'Crystal Harbor', bpm: 100, bpb: 3, scale: 'major', keyPc: 7,
+    rhythms: [[1.5, 0.5, 1], [1, 1, 1], [2, 1], [0.5, 0.5, 1, 1], [1, 0.5, 0.5, 1]],
+    sections: [
+      { bars: 'G D Em C G D C D G C', guitar: { waltz: true, vel: 0.55 }, harp: { rate: 1 / 3, vel: 0.4 }, bass: 'waltz', piano: { vel: 0.5, lo: 67, hi: 83, from: 2 }, bongo: [[1, 2], [3, 2], [5, 2], [7, 2]] },
+      { bars: 'Em C G D Em C D G Am D D', violin: { vel: 0.62, lo: 71, hi: 90 }, strings: { vel: 0.26 }, guitar: { waltz: true, vel: 0.4 }, bass: 'waltz', pad: { inst: 'organ', vel: 0.16 }, shaker: { rate: 1, vel: 0.25 } },
+      { bars: 'G Em C D G Em Am D G D D', piano: { vel: 0.55, lo: 64, hi: 84, from: 0 }, harp: { rate: 0.5, vel: 0.5 }, violin: { vel: 0.5, lo: 74, hi: 91, from: 4 }, bass: 'waltz', guitar: { waltz: true, vel: 0.35 }, bongo: [[0, 2], [2, 2], [4, 1], [4, 2], [6, 2], [8, 2], [9, 2]] }
+    ]
+  },
+  crossing: {
+    name: 'Starlit Crossing', bpm: 66, bpb: 4, scale: 'minor', keyPc: 4,
+    rhythms: [[4], [2, 2], [3, 1], [2, 1, 1], [1, 3]],
+    sections: [
+      { bars: 'Em CM7 G D Em', pad: { inst: 'organ', vel: 0.34 }, bass: 'whole', piano: { vel: 0.45, lo: 71, hi: 91, from: 1, sparse: true } },
+      { bars: 'Am7 Em CM7 G D B7', pad: { inst: 'organ', vel: 0.28 }, strings: { vel: 0.4 }, violin: { vel: 0.5, lo: 71, hi: 88, from: 1 }, bass: 'whole', harp: { rate: 2, vel: 0.45 }, timp: [[0, 0], [3, 0]] },
+      { bars: 'C G Am Em B', pad: { inst: 'organ', vel: 0.3 }, strings: { vel: 0.34 }, harp: { rate: 0.5, vel: 0.42, gliss: true }, piano: { vel: 0.4, lo: 67, hi: 88, from: 0, sparse: true }, bass: 'whole', bongo: [[2, 3], [4, 2.5]], shaker: { rate: 2, vel: 0.2 } }
+    ]
+  },
+  hearth: {
+    name: 'Northern Hearth', bpm: 252, bpb: 7, scale: 'dorian', keyPc: 2, groups: [2, 2, 3],
+    rhythms: [[2, 1, 1, 1, 2], [3, 2, 2], [1, 1, 2, 3], [2, 2, 1, 1, 1], [1, 1, 1, 1, 3]],
+    sections: [
+      { bars: 'Dm Dm G G Dm Dm C C Dm G Dm Dm', guitar: { strum: true, vel: 0.6 }, bongo: [[0, 0], [0, 2], [0, 4], [0, 5], [4, 0], [4, 2], [4, 4], [4, 5]], bass: 'drone', shaker: { rate: 1, vel: 0.3 } },
+      { bars: 'Am Am C C G G Dm Dm Am C G Dm', guitar: { strum: true, vel: 0.5 }, violin: { vel: 0.58, lo: 62, hi: 84, from: 0 }, bass: 'drone', piano: { vel: 0.35, lo: 57, hi: 76, from: 4, sparse: true }, bongo: 'all', shaker: { rate: 1, vel: 0.3 } },
+      { bars: 'G G Dm Dm C C Am Am G C A A', guitar: { strum: true, vel: 0.52 }, violin: { vel: 0.5, lo: 66, hi: 86, from: 2 }, strings: { vel: 0.26 }, pad: { inst: 'organ', vel: 0.16 }, bass: 'drone', harp: { rate: 1, vel: 0.4 }, bongo: 'all', timp: [[0, 0], [4, 0], [8, 0]] }
+    ]
+  }
+}
+
+// ─── Render ────────────────────────────────────────────────────────────────
+window.renderTrack = async ({ id, sampleRate = 44100 }) => {
+  const T = TRACKS[id]
+  const BEAT = 60 / T.bpm
+  const BPB = T.bpb
+  const BAR = BEAT * BPB
+  const secs = T.sections.map((s) => ({ ...s, chords: s.bars.split(' ').map(chord) }))
+  const totalBars = secs.reduce((n, s) => n + s.chords.length, 0)
+  const LOOP = BAR * totalBars
+  // THREE passes, the MIDDLE one (shifted 50 ms past the downbeat) is kept: the loop point then lands inside ringing notes, never on a
+  // drum attack, and both its edges have the music of the neighbouring passes around them, so the file wraps without a click.
+  const passes = 3
+  const SHIFT = 0.05
+  const ctx = new OfflineAudioContext(2, Math.ceil((LOOP * passes + 4) * sampleRate), sampleRate)
+
+  const comp = ctx.createDynamicsCompressor()
+  comp.threshold.value = -22; comp.ratio.value = 2.4; comp.attack.value = 0.03; comp.release.value = 0.3; comp.knee.value = 14
+  comp.connect(ctx.destination)
+  const dry = ctx.createGain(); dry.gain.value = 1; dry.connect(comp)
+
+  // a generated stereo hall
+  const irLen = Math.floor(sampleRate * 3.6)
+  const ir = ctx.createBuffer(2, irLen, sampleRate)
+  seed = 7
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c)
+    let lp = 0
+    for (let i = 0; i < irLen; i++) {
+      const t = i / sampleRate
+      lp += ((rnd() * 2 - 1) - lp) * 0.55
+      d[i] = lp * Math.exp(-t / 1.05) * (t < 0.015 ? t / 0.015 : 1)
+    }
+  }
+  const verb = ctx.createConvolver(); verb.buffer = ir
+  const verbIn = ctx.createGain(); verbIn.gain.value = 0.5
+  const verbLp = ctx.createBiquadFilter(); verbLp.type = 'lowpass'; verbLp.frequency.value = 5600
+  verbIn.connect(verbLp); verbLp.connect(verb); verb.connect(comp)
+
+  const bus = (gain, pan = 0, send = 0.3) => {
+    const g = ctx.createGain(); g.gain.value = gain
+    const p = ctx.createStereoPanner(); p.pan.value = pan
+    g.connect(p); p.connect(dry)
+    if (send) { const s = ctx.createGain(); s.gain.value = send; p.connect(s); s.connect(verbIn) }
+    return g
+  }
+  const B = {
+    violin: bus(0.8, 0.18, 0.5), strings: bus(0.7, -0.15, 0.55), cello: bus(0.85, -0.1, 0.3), piano: bus(0.8, 0.05, 0.38),
+    harp: bus(0.75, -0.3, 0.5), guitar: bus(0.8, 0.28, 0.3), organ: bus(0.7, 0, 0.55), perc: bus(0.8, 0, 0.22), bongo: bus(0.75, 0.35, 0.15)
+  }
+  const noise = ctx.createBuffer(1, Math.floor(sampleRate * 0.5), sampleRate)
+  { const nd = noise.getChannelData(0); seed = 99; for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1 }
+
+  // shared envelope helper
+  const adsr = (g, t, a, hold, r, peak) => {
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(peak, t + a)
+    g.gain.setValueAtTime(peak, t + a + Math.max(0, hold))
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + Math.max(0, hold) + r)
+  }
+
+  // ── bowed instruments: detuned saws, vibrato, slow attack ──
+  const bow = (t, midi, dur, vel, dest, { cello = false, det = 7 } = {}) => {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.7
+    f.frequency.value = cello ? Math.min(2400, mtof(midi) * 6 + 400) : Math.min(5200, mtof(midi) * 5 + 1200)
+    const env = ctx.createGain()
+    const a = cello ? 0.28 : 0.2, r = cello ? 0.5 : 0.4
+    adsr(env, t, a, dur - a, r, 0.16 * vel)
+    f.connect(env); env.connect(dest)
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.1 + rnd() * 0.8
+    const lg = ctx.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(cello ? 5 : 8, t + 0.7)
+    lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + r + 0.1)
+    for (const d of cello ? [-det, 0, det] : [-det, -det / 3, det / 3, det]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(midi); o.detune.value = d + (rnd() - 0.5) * 3
+      lg.connect(o.detune)
+      const g = ctx.createGain(); g.gain.value = 0.33
+      o.connect(g); g.connect(f); o.start(t); o.stop(t + dur + r + 0.1)
+    }
+    if (cello) { const s = ctx.createOscillator(); s.type = 'sine'; s.frequency.value = mtof(midi); const sg = ctx.createGain(); sg.gain.value = 0.5; s.connect(sg); sg.connect(f); s.start(t); s.stop(t + dur + r + 0.1) }
+  }
+  // ── piano: harmonic partials with their own decays and a hammer tick ──
+  const piano = (t, midi, dur, vel) => {
+    const f0 = mtof(midi)
+    const tau = (1.6 + (60 - midi) / 28) / (0.8 + vel * 0.4)
+    const master = ctx.createGain(); master.gain.value = 0.2 * vel; master.connect(B.piano)
+    ;[1, 2, 3, 4, 5, 6, 8].forEach((k, i) => {
+      if (f0 * k > 8000) return
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f0 * k * (1 + 0.0004 * k * k)
+      const g = ctx.createGain(); const peak = [1, 0.55, 0.32, 0.2, 0.12, 0.08, 0.04][i]
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.004)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.5, tau / (1 + i * 0.7)) + dur * 0.4)
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + tau + dur + 0.3)
+    })
+    const n = ctx.createBufferSource(); n.buffer = noise
+    const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = Math.min(4000, f0 * 4); hp.Q.value = 1.2
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.1 * vel, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.03)
+    n.connect(hp); hp.connect(ng); ng.connect(B.piano); n.start(t); n.stop(t + 0.05)
+  }
+  // ── harp: bright plucked triangle partials ──
+  const harp = (t, midi, vel) => {
+    const f0 = mtof(midi)
+    const master = ctx.createGain(); master.gain.value = 0.2 * vel; master.connect(B.harp)
+    ;[1, 2, 3, 4].forEach((k, i) => {
+      const o = ctx.createOscillator(); o.type = i === 0 ? 'triangle' : 'sine'; o.frequency.value = f0 * k
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime([1, 0.45, 0.22, 0.1][i], t + 0.003)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5 / (1 + i * 0.6))
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.7)
+    })
+  }
+  // ── acoustic guitar: Karplus-Strong string, cached per pitch ──
+  const ksCache = {}
+  const guitar = (t, midi, vel, dest = B.guitar) => {
+    const key = midi
+    if (!ksCache[key]) {
+      const f = mtof(midi), N = Math.max(2, Math.round(sampleRate / f)), len = Math.floor(sampleRate * 1.8)
+      const b = ctx.createBuffer(1, len, sampleRate), d = b.getChannelData(0)
+      const line = new Float32Array(N)
+      // a LOCAL generator: the string's noise burst must not touch the score's shared random sequence (it is only drawn on a pitch's
+      // first use, so every later pass would otherwise draw different vibrato / detune values and the passes would not match)
+      let ls = (500 + midi) >>> 0
+      for (let i = 0; i < N; i++) { ls = (ls * 1664525 + 1013904223) >>> 0; line[i] = (ls / 4294967296) * 2 - 1 }
+      let p = 0
+      for (let i = 0; i < len; i++) {
+        const x = line[p], y = line[(p + 1) % N]
+        d[i] = x
+        line[p] = (x + y) * 0.5 * 0.9965
+        p = (p + 1) % N
+      }
+      ksCache[key] = b
+    }
+    const s = ctx.createBufferSource(); s.buffer = ksCache[key]
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.5 * vel, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7)
+    s.connect(lp); lp.connect(g); g.connect(dest); s.start(t); s.stop(t + 1.8)
+  }
+  // ── church organ: additive drawbars with a slow tremolo ──
+  const organ = (t, midi, dur, vel) => {
+    const f0 = mtof(midi)
+    const env = ctx.createGain(); adsr(env, t, 0.35, dur - 0.35, 0.7, 0.1 * vel)
+    const trem = ctx.createGain(); trem.gain.value = 0.9
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.6
+    const lg = ctx.createGain(); lg.gain.value = 0.1
+    lfo.connect(lg); lg.connect(trem.gain); lfo.start(t); lfo.stop(t + dur + 1)
+    trem.connect(env); env.connect(B.organ)
+    ;[[1, 0.6], [2, 0.5], [3, 0.28], [4, 0.22], [6, 0.1], [8, 0.06]].forEach(([k, a]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f0 * k
+      const g = ctx.createGain(); g.gain.value = a
+      o.connect(g); g.connect(trem); o.start(t); o.stop(t + dur + 1)
+    })
+  }
+  // ── percussion ──
+  const timp = (t, vel) => {
+    const o = ctx.createOscillator(); o.type = 'sine'
+    o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(58, t + 0.45)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * vel, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6)
+    o.connect(g); g.connect(B.perc); o.start(t); o.stop(t + 1.7)
+    const n = ctx.createBufferSource(); n.buffer = noise
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.25 * vel, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12)
+    n.connect(lp); lp.connect(ng); ng.connect(B.perc); n.start(t); n.stop(t + 0.15)
+  }
+  const shaker = (t, vel, pan = 0.3) => {
+    const n = ctx.createBufferSource(); n.buffer = noise
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 7200; bp.Q.value = 1.2
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16 * vel, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09)
+    const p = ctx.createStereoPanner(); p.pan.value = pan
+    n.connect(bp); bp.connect(g); g.connect(p); p.connect(B.perc); n.start(t); n.stop(t + 0.12)
+  }
+  const bongo = (t, hi, vel) => {
+    const f = hi ? 330 : 235
+    const o = ctx.createOscillator(); o.type = 'sine'
+    o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * vel, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + (hi ? 0.2 : 0.28))
+    o.connect(g); g.connect(B.bongo); o.start(t); o.stop(t + 0.32)
+    const n = ctx.createBufferSource(); n.buffer = noise
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.25 * vel, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.025)
+    n.connect(bp); bp.connect(ng); ng.connect(B.bongo); n.start(t); n.stop(t + 0.05)
+  }
+
+  // ── play the score ──
+  const allChords = secs.flatMap((s) => s.chords)
+  let melodies = null
+  for (let pass = 0; pass < passes; pass++) {
+    seed = 2024 + id.length * 31 // both passes draw the same notes, so the tails that wrap into bar 1 match the notes bar N rings into
+    let barBase = 0
+    secs.forEach((s, si) => {
+      const nb = s.chords.length
+      const t0 = pass * LOOP + barBase * BAR
+      const lines = {}
+      for (const key of ['violin', 'piano']) {
+        const cfg = s[key]
+        if (cfg && cfg.lo !== undefined) {
+          lines[key] = makeMelody({ chords: s.chords, bpb: BPB, scale: T.scale, keyPc: T.keyPc, lo: cfg.lo, hi: cfg.hi, rhythms: T.rhythms, start: cfg.from || 0 })
+          if (cfg.sparse) lines[key] = lines[key].filter(() => rnd() < 0.55)
+        }
+      }
+      s.chords.forEach((ch, bi) => {
+        const bt = t0 + bi * BAR
+        // bass
+        if (s.bass === 'whole') bow(bt, ch.root + 12, BAR + 0.15, 0.8, B.cello, { cello: true })
+        else if (s.bass === 'half') { bow(bt, ch.root + 12, BAR / 2 + 0.1, 0.8, B.cello, { cello: true }); bow(bt + BAR / 2, ch.root + 19, BAR / 2 + 0.1, 0.7, B.cello, { cello: true }) }
+        else if (s.bass === 'waltz') { bow(bt, ch.root + 12, BEAT * 1.2, 0.8, B.cello, { cello: true }); }
+        else if (s.bass === 'drone') { bow(bt, ch.root + 12, BAR + 0.1, 0.55, B.cello, { cello: true }); bow(bt, ch.root + 19, BAR + 0.1, 0.35, B.cello, { cello: true }) }
+        // pads
+        if (s.pad) for (const n of ch.notes) organ(bt, n, BAR + 0.25, s.pad.vel)
+        if (s.strings) for (const n of ch.notes) bow(bt, n + 12, BAR + 0.2, s.strings.vel * 0.7, B.strings, { det: 9 })
+        // harp / guitar arpeggios
+        const arpPat = [0, 1, 2, 1]
+        if (s.harp) {
+          const rate = s.harp.rate
+          if (s.harp.gliss) { ch.notes.concat(ch.notes.map((n) => n + 12), ch.notes.map((n) => n + 24)).forEach((n, k) => harp(bt + k * 0.11, n, s.harp.vel * 0.8)) }
+          else for (let st = 0; st * rate < BPB - 1e-6; st++) harp(bt + st * rate * BEAT, ch.notes[arpPat[st % 4] % ch.notes.length] + 12, s.harp.vel * (st === 0 ? 1 : 0.75))
+        }
+        if (s.guitar) {
+          const g = s.guitar
+          if (g.waltz) { guitar(bt, ch.root + 12, g.vel); for (const k of [1, 2]) ch.notes.forEach((n, i) => guitar(bt + k * BEAT + i * 0.012, n, g.vel * 0.6)) }
+          else if (g.strum) {
+            let pos = 0
+            for (const grp of T.groups) { ch.notes.forEach((n, i) => guitar(bt + pos * BEAT + i * 0.014, n, g.vel * (pos === 0 ? 1 : 0.7))); if (pos === 0) guitar(bt, ch.root + 12, g.vel); pos += grp }
+          } else for (let st = 0; st * g.rate < BPB - 1e-6; st++) guitar(bt + st * g.rate * BEAT, ch.notes[(st * 2 + (st >> 2)) % ch.notes.length] + (st % 4 === 3 ? 12 : 0), g.vel * (st % 2 ? 0.75 : 1))
+        }
+        // percussion
+        if (s.shaker) for (let st = 0; st * s.shaker.rate < BPB - 1e-6; st++) shaker(bt + st * s.shaker.rate * BEAT, s.shaker.vel * (st % 2 ? 0.7 : 1), st % 2 ? -0.3 : 0.3)
+        if (s.timp) for (const [b, beat] of s.timp) if (b === bi) timp(bt + beat * BEAT, 0.7)
+        if (s.bongo === 'all') { let pos = 0; for (const grp of T.groups) { bongo(bt + pos * BEAT, true, 0.5); if (grp === 3) bongo(bt + (pos + 2) * BEAT, false, 0.4); pos += grp } }
+        else if (s.bongo) for (const [b, beat] of s.bongo) if (b === bi) { bongo(bt + beat * BEAT, rnd() < 0.5, 0.55); if (T.bpb === 4 && beat >= 2.5) bongo(bt + (beat + 0.5) * BEAT, true, 0.4) }
+      })
+      // melody lines
+      for (const [key, line] of Object.entries(lines)) {
+        const cfg = s[key]
+        for (const [bar, beat, midi, len] of line) {
+          const tt = t0 + bar * BAR + beat * BEAT
+          if (key === 'violin') bow(tt, midi, len * BEAT + 0.12, cfg.vel, B.violin)
+          else piano(tt, midi, len * BEAT, cfg.vel)
+        }
+      }
+      barBase += nb
+    })
+  }
+
+  const buf = await ctx.startRendering()
+  const from = Math.round((LOOP + SHIFT) * sampleRate), n = Math.round(LOOP * sampleRate)
+  const L = buf.getChannelData(0).subarray(from, from + n), R = buf.getChannelData(1).subarray(from, from + n)
+  let peak = 0
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]))
+  const k = 0.98 / (peak || 1)
+  const pcm = new Int16Array(n * 2)
+  for (let i = 0; i < n; i++) { pcm[2 * i] = Math.round(L[i] * k * 32767); pcm[2 * i + 1] = Math.round(R[i] * k * 32767) }
+  let bin = ''
+  const bytes = new Uint8Array(pcm.buffer)
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+  return { sampleRate, channels: 2, frames: n, peak, name: T.name, pcm: btoa(bin) }
+}
+</script>

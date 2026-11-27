@@ -2,14 +2,14 @@
 // notice queue for the on-screen banner. Module-level singleton so any
 // component can read/write without prop-drilling.
 //
-// Wired from main.ts after the SaveManager has been volt-flickered. The
+// Wired from main.ts after the SaveManager has been constructed. The
 // banner component (`SaveStatusBanner.vue`) reads from here.
 
 import { ref, computed } from 'vue'
 import type { Ref } from 'vue'
 import type { SaveManager } from '@/utils/save/SaveManager'
 import type { HydrateNotice, HydrateState } from '@/utils/save/types'
-import { reloadEpicState, flushPersist } from '@/use/useEpicState'
+import { reloadGameState, flushPersist } from '@/use/useGameState'
 
 const hydrateState: Ref<HydrateState> = ref('pending')
 const lastNotice: Ref<HydrateNotice | null> = ref(null)
@@ -41,7 +41,7 @@ let manager: SaveManager | null = null
  * makes that workaround unnecessary by fixing the root cause for every key.)
  */
 const bumpSaveDataVersion = (): void => {
-  reloadEpicState()
+  reloadGameState()
   saveDataVersion.value++
 }
 
@@ -59,11 +59,18 @@ const bumpSaveDataVersion = (): void => {
  * stage and reloads a moment later lands back on the old stage. Starting the
  * push the instant the stage advances gives the cloud write the time it needs.
  * Fire-and-forget (`void`) so callers never block the UI on the network.
+ *
+ * `immediate: false` keeps step 2 inside the strategy's remote rate limit
+ * (CrazyGames: one push per 5s). Checkpoints fire in bursts during a wave —
+ * mission ticks, achievement unlocks, merges, spawns — and letting each one
+ * bypass the limit would defeat it. The push still happens within the
+ * interval, and the `pagehide` / tab-hide handlers in `main.ts` use the
+ * unthrottled `flush()`, so an actual reload or close still drains first.
  */
 export const flushSaveNow = async (): Promise<void> => {
   flushPersist()
   try {
-    await manager?.flush()
+    await manager?.flush({ immediate: false })
   } catch (e) {
     console.warn('[save] flushSaveNow failed', e)
   }

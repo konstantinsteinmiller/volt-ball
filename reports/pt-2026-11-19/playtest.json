@@ -1,0 +1,400 @@
+{
+ "tester": {
+  "model": "sonnet",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": 28,
+  "duelsPlayed": 2,
+  "reached": "Trial 0 won (1 star, 1 stone left); Trial 1 (Khenti the Ferryman) started and played into round 2; journey map, loadout screen and wheel not reached",
+  "devices": [
+   "phone 390x844",
+   "desktop 1400x850"
+  ]
+ },
+ "scores": {
+  "funFactor": {
+   "score": 6,
+   "why": "Keep-and-lock dice plus a sealed cast is a readable, satisfying loop with great art, but I only saw 2 duels, and trial 0 had a sudden-death clock at round 4 that made the 5-stone duel feel rushed; no decision was truly tense."
+  },
+  "guidance": {
+   "score": 7,
+   "why": "Contextual coach line (Tap Throw / Tap the dice you keep / Pick a god stone and a tier, then Seal), a pointing hand and a Lock In N counter make duel 1 clear. Weak spots: faith is never explained on the table, the Sudden Ma'at countdown is unexplained, the coach pill covers the top dice."
+  },
+  "controls": {
+   "score": 7,
+   "why": "Big thumb-zone button, large tray chips, one tap to keep, thumb-friendly cast sheet. Taps on tray chips and dice both work. Refused taps gave no audible reply in the probe."
+  },
+  "visualsAndJuice": {
+   "score": 8,
+   "why": "Hand-painted portraits, gold/lapis UI, axe-slam clash, golden dice glow, stars and deeds on the result card. Looks premium. Motion quality not judgeable on the software GPU."
+  },
+  "firstMinute": {
+   "score": 8,
+   "why": "Opens straight into the training duel with no menu; first throw is one tap away, a hand cursor shows what to tap. Poki-style instant start."
+  },
+  "overallSmashHitReadiness": {
+   "score": 6,
+   "why": "Polished, working, distinctive. The loop is rule-heavy and slow for a portal: five rounds of three throw-keep-lock cycles in trial 0 repeat the same actions."
+  }
+ },
+ "platforms": {
+  "poki": {
+   "readiness": 6,
+   "verdict": "Excellent instant start and presentation; session length depends on whether duel 2+ holds the player. Natural ad breaks exist (result card, Next trial / Retry).",
+   "blockers": [
+    "SDK, gameplayStart on first gesture and load size not verified",
+    "Trial 0 length may exceed the patience of a tutorial"
+   ]
+  },
+  "crazygames": {
+   "readiness": 6,
+   "verdict": "Good polish and replay hooks (stars, deeds, next trial). Needs proof of retention beyond two duels; desktop layout is a phone column.",
+   "blockers": [
+    "Desktop uses only about 540 px of a 1400 px window",
+    "Retention beyond duel 2 unverified"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 6,
+   "verdict": "Zero-friction start and one-thumb input fit well. A duel is long for a short session. Pause/resume on visibility and audio respect were not tested.",
+   "blockers": [
+    "Duel length for a short session",
+    "Audio engine fires an unnamed 2 s buffer about 5 times a second (F3)"
+   ]
+  }
+ },
+ "newFeatures": {
+  "round1Faith": "Works and is felt: in trial 0 the player started with 3 faith and the shade with 2, so Serqet tier 1 (cost 3) was affordable and the first cast was a real decision, clearly laid out by the cast sheet. In duel 2 both sides had 2 and the player could not cast. It is understandable, but the faith coin is a bare number with no first-time explanation, so the player learns why only via the cast sheet or the ? sheet.",
+  "castSkipBanner": "Could not verify the banner text: in duel 2 round 1 the cast phase was skipped and I saw round 2 one wait later, so the banner was not captured (p1-13-skip.png is already round 2). Mechanically the skip happened. Recommend holding the banner at least 1.5 s regardless of speed.",
+  "wondersCard": "Phone: card is at the bottom of the ? sheet and is clear: god name, timing and school, effect, three tier costs, a keep hint (Keep axes and arrows for it) and a green Ready or an amber Needs 1 more badge that follows current faith (p1-07-help.png). It sits below six legend rows and the ? button is not highlighted in round 1, so most new players will not find it. Desktop: the card sits under the dice legend in the right panel, always visible, good (p2-01-desktop.png). Only one wonder is listed in trial 0 (the player owns one) while the strip shows three stones, which reads oddly."
+ },
+ "timeline": [
+  {
+   "t": "00:00",
+   "what": "Page opens directly in the Wandering Shade duel, empty table, hint Break their life stones, THROW button",
+   "feeling": "neutral",
+   "shot": "p1-01-boot.png"
+  },
+  {
+   "t": "00:20",
+   "what": "First throw: dice tumble into the bowl, tray fills, coach says tap the dice you keep, hand points at a chip",
+   "feeling": "fun",
+   "shot": "p1-02-throw1.png"
+  },
+  {
+   "t": "00:40",
+   "what": "Keep two dice, Lock In 2 button glows with a hand",
+   "feeling": "fun",
+   "shot": "p1-03-keep.png"
+  },
+  {
+   "t": "01:10",
+   "what": "Kept dice slide to the lane, opponent kept dice appear above, THROW again",
+   "feeling": "neutral",
+   "shot": "p1-04-after-lock.png"
+  },
+  {
+   "t": "02:30",
+   "what": "Cast phase: Serqet's Sting with three tiers, tier 1 affordable, Seal/Pass",
+   "feeling": "fun",
+   "shot": "p1-06-throw3.png"
+  },
+  {
+   "t": "02:45",
+   "what": "? sheet: symbol legend and Your wonders card",
+   "feeling": "fun",
+   "shot": "p1-07-help.png"
+  },
+  {
+   "t": "03:15",
+   "what": "Clash: pulled-back camera, big axe slam, stones removed",
+   "feeling": "fun",
+   "shot": "p1-08-clash.png"
+  },
+  {
+   "t": "06:00",
+   "what": "Round 4, a Sudden Ma'at in 2 countdown appears in the top bar",
+   "feeling": "confused",
+   "shot": "p1-10-r4.png"
+  },
+  {
+   "t": "09:00",
+   "what": "Trial won, 1 star, 5 rounds, deed list, Next Trial / Retry / Map",
+   "feeling": "fun",
+   "shot": "p1-11-end.png"
+  },
+  {
+   "t": "10:00",
+   "what": "Next trial: Khenti the Ferryman, 7 stones, lily-pond table",
+   "feeling": "fun",
+   "shot": "p1-12-next.png"
+  },
+  {
+   "t": "12:00",
+   "what": "Round 1 cast skipped, round 2 roll underway",
+   "feeling": "neutral",
+   "shot": "p1-13-skip.png"
+  },
+  {
+   "t": "20:00",
+   "what": "Desktop 1400x850: opponent card left, legend plus Your wonders right, game column in the middle",
+   "feeling": "fun",
+   "shot": "p2-01-desktop.png"
+  }
+ ],
+ "wouldQuitAt": "Around rounds 3-5 of duel 1: the same throw-keep-lock cycle three times per round with no new element, then a Sudden Ma'at countdown nobody explained. A portal player may also leave if the cast phase is skipped silently and faith stays a mystery.",
+ "estimatedRealMinutes": 4.5,
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Cast-skip banner not reliably readable",
+   "category": "guidance",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "In duel 2 round 1 the player could not afford Ra's Blessing (cost 4 vs 2 faith); the phase moved on and I saw round 2 before any banner could be read.",
+   "why": "The banner exists to explain why there is no cast, which is the round-1 confusion the change targets.",
+   "suggestion": "Hold the banner 1.5-2 s regardless of speed, with cheapest cost and current faith (Need 4, you have 2).",
+   "evidence": "p1-13-skip.png",
+   "check": "Checked in a real round 1 (phone, 8x speed): the banner fires with the right text (\"Not enough faith to cast / Your cheapest wonder costs 3 faith. You have 2.\"). The defect is real but narrower: banner time scales with game speed, so at 2x or fast-forward it is on screen for a fraction of a second. Fixed in this pass: the banner now holds about 1.5 s of real time at any speed."
+  },
+  {
+   "id": "F2",
+   "title": "Sudden Ma'at in 2 appears at round 4 of the first trial",
+   "category": "guidance",
+   "severity": "major",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The top bar shows Sudden Ma'at in 2, then in 1, during a 5-stone training duel, with no explanation; the win came at round 5 with 1 stone left.",
+   "why": "An unexplained death clock this early surprises a new player and makes the tutorial feel unfair.",
+   "suggestion": "Introduce it with a one-line toast, or delay it for trials 0 and 1.",
+   "evidence": "p1-10-r4.png",
+   "check": "Confirmed in code: suddenFromRound is 6 and the countdown chip shows from 3 rounds before, so a 5-stone training duel reaches it at round 3-4."
+  },
+  {
+   "id": "F3",
+   "title": "One unnamed 2 s audio buffer fires about 5 times a second",
+   "category": "audio",
+   "severity": "minor",
+   "platforms": [
+    "youtubePlayables",
+    "poki"
+   ],
+   "what": "audio probe: file '?' (buffer, 2 s, rms 0.58) had 1215 plays after 248 s and 23203 plays after about 20 minutes; ui-tap.ogg only 5, then 27 plays. Likely a synthesised ambience or music tick that is re-created constantly.",
+   "why": "Possible CPU and battery waste; if audible it is a loud constant layer (rms 0.58 is high).",
+   "suggestion": "Check the procedural audio scheduler for retriggering, pool the buffers, name them, and verify level against UI sounds.",
+   "evidence": "pt.mjs p1 audio",
+   "check": "Checked in code: the unnamed 2 s buffer is the shared noise buffer (music.ts noise()), created once and replayed for the music's percussion at the tempo, so ~5 plays/s is expected and not a leak. Still worth confirming the music scheduler is idle when the tab is hidden and does not over-trigger at 8x speed. Downgraded to minor."
+  },
+  {
+   "id": "F4",
+   "title": "Coaching pill covers the top of the dice tray",
+   "category": "visual",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The Tap the dice you keep pill overlaps the upper row of dice; the top-left helm and axe are half hidden.",
+   "why": "It hides exactly the dice a new player is told to tap.",
+   "suggestion": "Move the pill above the bowl or fade it after the first keep.",
+   "evidence": "p1-02-throw1.png, p1-03-keep.png"
+  },
+  {
+   "id": "F5",
+   "title": "Grammar: 1 stones left",
+   "category": "content",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Result card reads 5 rounds, 1 stones left.",
+   "why": "Looks unpolished on the most-seen screen.",
+   "suggestion": "Use a plural-aware i18n key in all locales.",
+   "evidence": "p1-11-end.png",
+   "check": "Confirmed: tof.stonesLeft is \"{n} stones left\" with no plural form, in every locale."
+  },
+  {
+   "id": "F6",
+   "title": "Wonders card lists one stone while three stones sit in the strip",
+   "category": "guidance",
+   "severity": "minor",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "The card lists Serqet's Sting only; the stone strip in the top panel shows Serqet, Ra, Geb (the opponent's).",
+   "why": "A new player cannot tell whose stones are shown.",
+   "suggestion": "Label the strip Their stones and the card Your stones.",
+   "evidence": "p1-07-help.png",
+   "check": "Confirmed by design: the card shows YOUR loadout, the strip at the top is the OPPONENT's stones (their label is missing)."
+  },
+  {
+   "id": "F7",
+   "title": "Wonders card is behind a scroll in the phone ? sheet",
+   "category": "guidance",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The card sits below six legend rows; the ? button does not pulse in round 1.",
+   "why": "Most players never open it, so the card does not help round 1.",
+   "suggestion": "Pulse the ? once at the first cast, or put the card first.",
+   "evidence": "p1-07-help.png"
+  },
+  {
+   "id": "F8",
+   "title": "Faith is introduced only as a number",
+   "category": "guidance",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The coin pills (2 and 3) are unlabelled on the first screen; the player has 3 and the opponent 2 with no reason shown.",
+   "why": "Round-1 faith is the point of the change yet it is felt only inside the cast sheet.",
+   "suggestion": "One coach line on first view: Faith pays for your god stone.",
+   "evidence": "p1-01-boot.png"
+  },
+  {
+   "id": "F9",
+   "title": "First duel is long",
+   "category": "fun",
+   "severity": "minor",
+   "platforms": [
+    "youtubePlayables",
+    "poki"
+   ],
+   "what": "Five rounds with three throws plus cast plus clash each took about 9 minutes here (software GPU, so the real figure is shorter); 15-20 taps per round.",
+   "why": "Short-session portals prefer the first win in under 2 minutes.",
+   "suggestion": "Trial 0 with 3 stones or fewer rounds, auto-lock on the last throw.",
+   "evidence": "timeline"
+  },
+  {
+   "id": "F10",
+   "title": "Desktop table column shows a lighter panel with a hard edge",
+   "category": "visual",
+   "severity": "minor",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 1400x850 the 3D scene shows a lighter vertical band near x=890 and the table is cut off at the right.",
+   "why": "Looks like a layout seam on first desktop impression (could be a resize artifact of the harness).",
+   "suggestion": "Fill the canvas to the column and recheck the resize path.",
+   "evidence": "p2-01-desktop.png",
+   "check": "Not reproduced by me at 1366x768 and 1500x860 (clean margins both sides); possibly a harness resize artefact. Keep as a low-priority recheck."
+  },
+  {
+   "id": "F11",
+   "title": "Desktop is a phone column with two panels",
+   "category": "visual",
+   "severity": "minor",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "The play area is about 540 px wide in a 1400 px window; big margins show a tiled pattern and dice are small.",
+   "why": "CrazyGames traffic is mostly desktop.",
+   "suggestion": "Scale the column to the window height or widen the table.",
+   "evidence": "p2-01-desktop.png"
+  },
+  {
+   "id": "F12",
+   "title": "Lock In button replaces Throw in the same position",
+   "category": "controls",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "Tray chips toggle on tap and the main button changes label (Throw / Lock In N / Re-roll all) in place.",
+   "why": "Fast double taps can toggle a keep unseen or act as the wrong command.",
+   "suggestion": "Debounce label changes and show the selected count on the chips.",
+   "evidence": "p1-03-keep.png"
+  },
+  {
+   "id": "F13",
+   "title": "Little sound on taps",
+   "category": "audio",
+   "severity": "polish",
+   "platforms": [
+    "crazygames"
+   ],
+   "what": "ui-tap.ogg fired 5 times in 250 s of about 40 taps; tray chip taps seem silent.",
+   "why": "Silent taps feel dead and a refused tap should answer.",
+   "suggestion": "Play a soft tick on every chip and a refusal sound on blocked taps.",
+   "evidence": "pt.mjs p1 audio"
+  },
+  {
+   "id": "F14",
+   "title": "Names are truncated in the opponent bar",
+   "category": "visual",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The Wandering Sh..., Serqet..., Ra's B..., Geb's P... on phone.",
+   "why": "Truncated god names reduce charm and teach nothing.",
+   "suggestion": "Smaller font or two-line labels.",
+   "evidence": "p1-01-boot.png"
+  },
+  {
+   "id": "F15",
+   "title": "One-star win with no hint how to earn more",
+   "category": "fun",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The result card gives 1 of 3 stars after a win and does not say what earns the others.",
+   "why": "The replay hook is unexplained.",
+   "suggestion": "Show the star conditions under the stars.",
+   "evidence": "p1-11-end.png"
+  },
+  {
+   "id": "F16",
+   "title": "Map, loadout and wheel not reached",
+   "category": "retention",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "Next Trial went straight to another duel with no loadout screen; the game launches without a title or menu.",
+   "why": "Great for the first minute; retention hooks (map, deeds, collection) are unverified.",
+   "suggestion": "Verify the first map visit and that a loadout screen appears when a second stone unlocks.",
+   "evidence": "p1-12-next.png"
+  }
+ ],
+ "praise": [
+  "Instant start: first throw about 5 seconds after load, no menu",
+  "Hand cursor and Lock In N counter make the keep mechanic self-explanatory",
+  "Cast sheet shows costs and effect with the affordable tier preselected",
+  "Hand-painted portraits, gold UI and the axe-slam clash look premium",
+  "Result card with stars, deeds and Next/Retry/Map is well structured",
+  "No console errors or warnings in either browser",
+  "Desktop side panels with the Your wonders card and its Ready / Needs N more badge are useful"
+ ],
+ "harnessLimits": [
+  "Software GPU 1-4 fps: no judgment on animation pacing or dice physics",
+  "Cannot hear audio; only the probe cadence is known",
+  "Did not capture the cast-skip banner text",
+  "Did not reach map, loadout, wheel or ads",
+  "Speed-button state was uncertain after blind taps",
+  "Blind tap loops meant duel 1 was won by chance, not skill"
+ ]
+}

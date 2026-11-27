@@ -1,32 +1,47 @@
 <template lang="pug">
-  Transition(name="splash-fade")
-    div.splash-backdrop.no-os-ui(v-if="!backdropHidden")
+  //- ⚠️ NO `<Transition>` IN THIS COMPONENT — the fades are plain CSS classes
+  //- and `setTimeout` owns every unmount. Vue's transition system schedules the
+  //- `-leave-to` class inside a `requestAnimationFrame` and only unmounts on the
+  //- resulting `transitionend`. A page that receives no animation frames during
+  //- the ~0.5 s splash fade never gets that frame, so the element stays in
+  //- `-leave-from -leave-active` at opacity 1 — and this backdrop is opaque,
+  //- fixed, inset-0, z-150. The result is a featureless dark rectangle covering
+  //- a perfectly healthy, running game, forever: the "black screen" reported
+  //- from screenshot tools and playtest recordings. Frames stop exactly there
+  //- for a background/occluded tab, a hidden or offscreen iframe, and any
+  //- headless capture or session-recording harness that doesn't drive the
+  //- compositor — and the logo (z-200) usually unmounts a frame earlier, which
+  //- is why the stuck frame has no logo on it either.
+  //-
+  //- Timers fire in all of those cases (throttled to ~1 Hz when hidden, but they
+  //- fire), so the splash now always clears — worst case it pops instead of
+  //- fading. Anything added here that hides the game MUST stay timer-driven.
+  div.splash-backdrop.no-os-ui(
+    v-if="!backdropGone"
+    :class="{ 'splash-backdrop--out': backdropHidden }"
+    :style="backdropStyle"
+  )
+    //- the backdrop art is painted on a canvas (recorders and replays that drop CSS/img files still show it)
 
   //- Logo only renders during the loading sequence. Once `done` flips
   //- true (progress = 100% OR the 4s fallback fires), the logo fades out
   //- and unmounts — it deliberately does NOT shrink to the top-left
   //- corner like the previous splash flow.
-  Transition(name="logo-fade")
-    div.no-os-ui(
-      v-if="!done"
-      ref="logoRef"
-      class="fixed z-[200] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    )
-      div(class="relative flex flex-col items-center")
-        div(:style="sizeStyle")
-          img(
-            :src="logoSrc"
-            alt="volt-flicker"
-            class="w-full h-full object-contain"
-            draggable="false"
-          )
+  div.no-os-ui.splash-logo(
+    v-if="!logoGone"
+    ref="logoRef"
+    class="fixed z-[200] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+    :class="{ 'splash-logo--out': done }"
+  )
+    div(class="relative flex flex-col items-center")
+      div(:style="sizeStyle")
+        BakedImg(:src="logoSrc" class="w-full h-full" aria-hidden="true")
 
-        //- Loading Text
-        div.absolute.-bottom-8(class="mt-0 flex flex-col items-center gap-1")
-          span(class="percentage-text text-shadow font-mono text-amber-500") {{ Math.round(progress) }}%
+      //- Loading Text
+      div.absolute.-bottom-8(class="mt-0 flex flex-col items-center gap-1")
+        canvas.pct-canvas(ref="pctEl" width="160" height="44" :aria-label="Math.round(progress) + '%'")
 
-        Transition(name="hint-fade")
-          div.stuck-hint.mt-4(v-if="showStuckHint") {{ t('loading.tooLong') }}
+      div.stuck-hint.mt-4(v-if="showStuckHint") {{ t('loading.tooLong') }}
 </template>
 
 <script setup lang="ts">
@@ -34,35 +49,101 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useAssets from '@/use/useAssets'
 import { prependBaseUrl } from '@/utils/function'
-import { stopLoading } from '@/use/useCrazyGames'
-import { armFirstLoadInterstitial, notifySplashGone } from '@/use/useFirstLoadInterstitial'
+import { stopLoading, startGameplay } from '@/use/useCrazyGames'
+import { armFirstLoadInterstitial, notifySplashGone, playPrerollBeforeIntro } from '@/use/useFirstLoadInterstitial'
+import { notifyIntroSplashGone, whenIntroDone, whenIntroGameplay } from '@/use/useIntro'
+import { onForcedDarkGuardClear } from '@/use/useForcedDarkModeGuard'
 
 const { t } = useI18n()
 
-const logoSrc = prependBaseUrl('images/logo/logo_256x256.webp')
+import BakedImg from '@/components/atoms/BakedImg.vue'
+import { loadBaked } from '@/utils/bakedImages'
+const logoSrc = prependBaseUrl('images/brand/volt-logo.webp')
+// the percentage is drawn on a canvas too (DOM text is invisible to canvas-only recorders)
+const pctEl = ref<HTMLCanvasElement | null>(null)
+const drawPct = () => {
+  const c = pctEl.value
+  const g = c?.getContext('2d')
+  if (!c || !g) return
+  g.clearRect(0, 0, c.width, c.height)
+  g.font = '900 30px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(`${Math.round(progress.value)}%`, c.width / 2, c.height / 2)
+  g.fillStyle = '#ffe98f'; g.fillText(`${Math.round(progress.value)}%`, c.width / 2, c.height / 2)
+}
+
+// Full-screen arena backdrop behind the loading logo. Bound inline (not a CSS
+// url) so it goes through `prependBaseUrl` and resolves on base-path builds
+// (e.g. GitHub Pages `/volt-ball/`). The `.splash-backdrop` colour stays
+// as the fallback and shows through until the bitmap decodes.
+// The same night sky + circuit grid as the static splash (index.html), all CSS — nothing to download.
+const backdropStyle = {
+  backgroundImage: 'repeating-linear-gradient(90deg, rgba(77, 232, 255, .05) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, rgba(77, 232, 255, .05) 0 1px, transparent 1px 48px), radial-gradient(ellipse at 50% 40%, #1a2b60 0%, #0d1530 45%, #070b16 100%)'
+}
 
 const { loadingProgress, preloadAssets } = useAssets()
 const progress = computed(() => loadingProgress.value)
+watch(progress, () => drawPct(), { flush: 'post' })
+
+// The static splash (index.html) is the first thing a player sees and, on a slow machine, the only thing for seconds: it carries
+// its own bar and percentage, fed from here. Its bar slides (class `indet`) until the first real number arrives. Plain DOM and a
+// CSS variable: no component, no animation frame.
+const feedStaticSplash = (pct: number) => {
+  const el = document.getElementById('static-splash')
+  if (!el) return
+  const p = Math.max(0, Math.min(100, Math.round(pct)))
+  if (p > 0) el.classList.remove('indet')
+  el.style.setProperty('--p', String(p))
+  const label = el.querySelector('.splash-pct')
+  if (label) label.textContent = p > 0 ? `${p}%` : ''
+}
+// Not `immediate`: until `preloadAssets()` runs, the loader still holds its resting value of 100, which is not progress.
+watch(progress, (v) => feedStaticSplash(v))
+let pctTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => { drawPct(); pctTimer = setInterval(drawPct, 800) })
+onUnmounted(() => { if (pctTimer) clearInterval(pctTimer) })
 
 void preloadAssets()
 
-// First-load interstitial — kept ON for GamePix only. GameDistribution and
-// GameMonetize were intentionally removed: the post-splash ad placement on
-// those networks was producing borderline-incidental-click impressions (the
-// player taps "play" expecting the game and lands on an ad), so we keep the
-// midgame between-rounds interstitial as the sole placement on those builds.
-// GamePix portal QA still requires the post-load ad, so its arm stays.
+// First-load interstitial — GameMonetize and GamePix. Both portals' moderation
+// requires an ad right after the game loads (GM's rejection text: "Ads should
+// be shown the first time after the game loads"). This game has no Play
+// button — it boots straight into the battle — so a first-PLAY placement
+// would never fire; the post-splash readiness watcher is the only path, and
+// it is the only first-ad path armed on either build.
 // Every env read is a static literal so Rollup DCEs the entire branch (helper
 // module included) on other platform builds — same pattern as the Playgama /
 // GamePix loading signals further down.
-if (import.meta.env.VITE_APP_GAMEPIX === 'true') {
+if (import.meta.env.VITE_APP_GAMEPIX === 'true' || import.meta.env.VITE_APP_GAME_MONETIZE === 'true') {
   armFirstLoadInterstitial()
 }
 
 const done = ref(false)
 const backdropHidden = ref(false)
+// `*Gone` = removed from the DOM. `done` / `backdropHidden` only START the
+// respective fade (a CSS class); a timer one fade-length later does the
+// unmount. See the template header for why this is not a `<Transition>`.
+const logoGone = ref(false)
+const backdropGone = ref(false)
+// Keep in sync with the two `transition-duration`s in the <style> block.
+const LOGO_FADE_MS = 350
+const BACKDROP_FADE_MS = 400
 const showStuckHint = ref(false)
 let stuckHintId: number | null = null
+let logoGoneId: number | null = null
+let backdropGoneId: number | null = null
+
+// Start the fade → unmount one fade-length later. `+ 80 ms` of slack so a
+// frame-starved page still gets the element out even if the CSS transition
+// never visibly ran (it pops instead of fading — always better than a splash
+// that outlives the game).
+watch(done, (isDone) => {
+  if (!isDone || logoGoneId !== null) return
+  logoGoneId = window.setTimeout(() => { logoGone.value = true }, LOGO_FADE_MS + 80)
+})
+watch(backdropHidden, (hidden) => {
+  if (!hidden || backdropGoneId !== null) return
+  backdropGoneId = window.setTimeout(() => { backdropGone.value = true }, BACKDROP_FADE_MS + 80)
+})
 
 const viewportSize = ref(Math.min(window.innerWidth, window.innerHeight))
 const logoRef = ref<HTMLElement | null>(null)
@@ -76,31 +157,36 @@ let settleFallbackId: number | null = null
 onMounted(() => {
   window.addEventListener('resize', onResize)
 
+  // the static splash (inline logo, no file to wait for) stays up until the painted logo here is drawn, so a slow connection never shows an empty dark screen
   const staticSplash = document.getElementById('static-splash')
   if (staticSplash) {
-    staticSplash.classList.add('hidden')
-    setTimeout(() => staticSplash.remove(), 500)
+    const dropStatic = () => { staticSplash.classList.add('hidden'); setTimeout(() => staticSplash.remove(), 500) }
+    void loadBaked(logoSrc).then(() => setTimeout(dropStatic, 150))
+    setTimeout(dropStatic, 6000)
   }
 
-  // Hard fallback so the splash always clears, even if the asset loader
-  // never reports 100% (offline / blocked images / dropped requests).
+  // Hard fallback so the splash always clears, even if the asset loader never reports 100% (offline / blocked images / dropped
+  // requests). The level's art is now part of the load, so this waits long enough for a slow connection to finish it.
   settleFallbackId = window.setTimeout(() => {
     if (!done.value) done.value = true
-  }, 4000)
+  }, 7000)
   stuckHintId = window.setTimeout(() => {
     if (!done.value) showStuckHint.value = true
-  }, 10000)
+  }, 5000)
 })
 onUnmounted(() => {
   window.removeEventListener('resize', onResize)
   if (settleFallbackId !== null) clearTimeout(settleFallbackId)
   if (stuckHintId !== null) clearTimeout(stuckHintId)
+  if (logoGoneId !== null) clearTimeout(logoGoneId)
+  if (backdropGoneId !== null) clearTimeout(backdropGoneId)
 })
 
-const centeredSize = computed(() => Math.floor(viewportSize.value * 0.4))
+// the logo is 768×400 (≈1.92:1); it matches the static splash's min(70vmin, 384px) so the hand-over does not jump
+const centeredSize = computed(() => Math.min(384, Math.floor(viewportSize.value * 0.7)))
 const sizeStyle = computed(() => ({
   width: `${centeredSize.value}px`,
-  height: `${centeredSize.value}px`
+  height: `${Math.round(centeredSize.value / 1.92)}px`
 }))
 
 // `immediate: true` fires the handler with the current value the moment
@@ -117,7 +203,20 @@ let cgLoadSignaled = false
 const signalGameReadyToCG = () => {
   if (cgLoadSignaled) return
   cgLoadSignaled = true
-  try { stopLoading() } catch (e) { console.warn('[FLogoProgress] CG ready-to-play failed', e) }
+  try {
+    // Hot-loading is done and we boot straight into the arena → close the CG
+    // loading phase AND flag gameplay as started. We deliberately do NOT pair a
+    // gameplayStop() with the basic launch; only the CG full release stops it
+    // on menus (see useModalGameplayGate). Both wrappers no-op off CrazyGames.
+    stopLoading()
+    // A first-timer's story intro is not gameplay: the launch gameplayStart()
+    // waits for the player's first touch in the Last Stand prologue (or the
+    // intro's end if they never touch it); immediate for everyone else.
+    // Both wait behind the forced-dark notice ("please turn off dark mode"):
+    // loadingStop above is NOT held — loading did finish — but play has not
+    // started while that notice covers the game.
+    onForcedDarkGuardClear(() => whenIntroGameplay(startGameplay))
+  } catch (e) { console.warn('[FLogoProgress] CG ready-to-play failed', e) }
 }
 
 // Playgama's `game_ready` is certification-mandatory — fire it on the same
@@ -140,6 +239,31 @@ const signalGameReadyToPlaygama = () => {
     try { playgamaGameLoadingStop() }
     catch (e) { console.warn('[FLogoProgress] Playgama game_ready failed', e) }
   })
+}
+
+// Feed the Bridge's own loading logo. v2 moved this off the deleted
+// `bridge.game` module onto `bridge.setGameLoadingProgress(percent)`, and the
+// Bridge renders that overlay BY DEFAULT on every platform except Yandex/Y8
+// (`disableLoadingLogo` in the config would suppress it). We deliberately keep
+// it — it is Playgama's own branding on their own portal, and suppressing a
+// portal's loading UI is the kind of deviation a reviewer notices — but an
+// overlay stuck at 0% while our splash loads underneath is worse than no
+// overlay, so it gets the real number.
+//
+// Rounded + deduped: `progress` ticks on every asset, and each report walks
+// the Bridge's DOM overlay.
+let playgamaProgressPromise: Promise<typeof import('@/utils/playgamaPlugin')> | null = null
+let lastReportedProgress = -1
+if (import.meta.env.VITE_APP_PLAYGAMA === 'true') {
+  watch(progress, (val) => {
+    const pct = Math.max(0, Math.min(100, Math.round(val)))
+    if (pct === lastReportedProgress) return
+    lastReportedProgress = pct
+    if (!playgamaProgressPromise) playgamaProgressPromise = import('@/utils/playgamaPlugin')
+    void playgamaProgressPromise
+      .then(({ playgamaSetLoadingProgress }) => playgamaSetLoadingProgress(pct))
+      .catch(() => undefined)
+  }, { immediate: true })
 }
 
 // GamePix's `gameLoaded` is the analogous certification-critical edge —
@@ -178,21 +302,69 @@ const signalGameReadyToYandex = () => {
   })
 }
 
+// Poki's `gameLoadingFinished()` is the ONE strictly-required SDK call — every
+// byte transferred before it counts toward the load-size metric P4D reports.
+// Same splash-resolved edge as CG's `loadingStop` / Playgama's `game_ready` /
+// GamePix's `gameLoaded` / Yandex's `LoadingAPI.ready()`; the plugin guards it
+// internally so a re-trigger is harmless.
+//
+// `notifyPortalGameLive()` rides along on the same edge: this game boots straight
+// into a live arena, so "the splash is gone" IS "the simulation is running".
+// That opens the gameplay bracket — which the plugin then HOLDS until the
+// player's first trusted gesture, so nothing is reported for a player who has
+// not touched anything yet. See `usePortalGameplay.ts`.
+//
+// Same `import.meta.env` literal pattern as the branches above so non-Poki
+// builds DCE the dynamic import entirely (this component is in the obfuscator's
+// exclude list, which is what keeps the `'@/…'` specifier resolvable).
+let pokiLoadSignaled = false
+const signalGameReadyToPoki = (clearedAtMs: number) => {
+  if (pokiLoadSignaled) return
+  if (import.meta.env.VITE_APP_POKI !== 'true') return
+  pokiLoadSignaled = true
+  void import('@/utils/pokiPlugin').then(({ pokiGameLoadingFinished, pokiReportLoad }) => {
+    try { pokiGameLoadingFinished() }
+    catch (e) { console.warn('[FLogoProgress] Poki gameLoadingFinished failed', e) }
+    // how long the loading screen held the player, and whether they were looking at the tab meanwhile (Poki's recordings show
+    // "Game tab in background" without saying whether the game made them wait)
+    try { pokiReportLoad(clearedAtMs) }
+    catch (e) { console.warn('[FLogoProgress] Poki load report failed', e) }
+  })
+  void import('@/use/usePortalGameplay').then(({ notifyPortalGameLive }) => {
+    try { notifyPortalGameLive() }
+    catch (e) { console.warn('[FLogoProgress] Poki game-live signal failed', e) }
+  })
+}
+
 watch(done, (isDone) => {
   if (isDone) {
+    const clearedAtMs = performance.now() // since navigation start: HTML, bundle and level art all count
     setTimeout(() => {
       backdropHidden.value = true
       signalGameReadyToCG()
       signalGameReadyToPlaygama()
       signalGameReadyToGamepix()
       signalGameReadyToYandex()
-      // Triggers the GamePix first-load interstitial (no-op on other builds
-      // — the orchestrator was never armed). GD / GameMonetize used to share
-      // this fire but were removed above; their first-load ad is gone, the
-      // midgame placement is the only ad on those builds now. Runs alongside
-      // the platform `game_ready` / `gameLoaded` signals so the ad lands
-      // immediately once the splash is gone and the SDK is fillable.
-      notifySplashGone()
+      signalGameReadyToPoki(clearedAtMs)
+      // Starts the first-time story intro's beat clock (no-op for returning
+      // players — nothing is showing). Held while the forced-dark notice is
+      // up, so a first-timer's story never plays behind it. On GameMonetize
+      // the story also waits for the pre-roll: GM's moderation wants the ad
+      // right after load, and the story must not run underneath it.
+      onForcedDarkGuardClear(() => {
+        if (import.meta.env.VITE_APP_GAME_MONETIZE === 'true') {
+          void playPrerollBeforeIntro().finally(notifyIntroSplashGone)
+        } else {
+          notifyIntroSplashGone()
+        }
+      })
+      // Triggers the GameMonetize / GamePix first-load interstitial (no-op on
+      // other builds — the orchestrator was never armed). Runs alongside the platform
+      // `game_ready` / `gameLoaded` signals so the ad lands immediately once
+      // the splash is gone and the SDK is fillable — or, for a first-timer,
+      // once the story intro ends: no ad before or on top of the story.
+      // Also behind the forced-dark notice: no ad before or over it.
+      onForcedDarkGuardClear(() => whenIntroDone(notifySplashGone))
     }, 150)
   }
 })
@@ -212,30 +384,41 @@ watch(done, (isDone) => {
 .percentage-text
   font-size: 1.2rem
   font-weight: bold
+.splash-bg-canvas
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  pointer-events: none
+.pct-canvas
+  width: 80px
+  height: 22px
 
+// The two fades below are the former `splash-fade` / `logo-fade` <Transition>
+// leaves, re-expressed as state classes. Same durations, same easing, same
+// end state — but the element's removal is a `setTimeout`, not a
+// `transitionend` that a frame-starved page never delivers.
 .splash-backdrop
   position: fixed
   inset: 0
   z-index: 150
-  background-color: #0d2a18
-  background-image: url('/images/bg/bg-tile_400x400.webp')
+  background-color: #070b16
   background-repeat: repeat
+  background-position: center
   background-size: 400px 400px
-
-.splash-fade-leave-active
   transition: opacity 0.4s ease-out
-  pointer-events: none
 
-.splash-fade-leave-to
+.splash-backdrop--out
   opacity: 0
-
-.logo-fade-leave-active
-  transition: opacity 0.35s ease-out, transform 0.35s ease-out
   pointer-events: none
 
-.logo-fade-leave-to
+.splash-logo
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out
+
+.splash-logo--out
   opacity: 0
   transform: translate(-50%, -50%) scale(0.85)
+  pointer-events: none
 
 .stuck-hint
   color: rgba(255, 200, 0, 0.85)

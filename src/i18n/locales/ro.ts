@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Scânteie",
+      '2': "Conductor",
+      '3': "Gunner",
+      '4': "Prag",
+      '5': "Seif sigilat",
+      '6': "Storm Flicker",
+      '7': "Cursa condensatorului",
+      '8': "Substație",
+      '9': "Bastion Flicker",
+      '10': "Cascadă",
+      '11': "Spre topire",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Nucleu de artilerie",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Scufundător de furtună",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Paznicul releelor",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Stăpânul rețelei",
+        'name': "The Final Flicker"
+      },
+      'warning': "Avertisment"
+    },
+    'hud': {
+      'stages': "Niveluri",
+      'debt': "Datorie {n}%",
+      'weapon': "Schimbă arma",
+      'tank': "Folosește rezervorul de energie",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Mișcare",
+      'jump': "Săritură",
+      'dash': "Avânt",
+      'beam': "Lovitură încărcată",
+      'radial': "Descărcare",
+      'hold': "ține apăsat"
+    },
+    'touch': {
+      'beam': "Rază",
+      'burst': "Undă",
+      'dash': "Avânt",
+      'jump': "Săritură"
+    },
+    'result': {
+      'extracted': "Evadat",
+      'bossDown': "Boss învins",
+      'stageClear': "Nivel terminat",
+      'systemPurged': "Sistem curățat",
+      'time': "Timp",
+      'voltLeft': "Volt rămas",
+      'hits': "Lovituri primite",
+      'next': "Următorul",
+      'replay': "Din nou",
+      'best': "Record",
+      'newBest': "Record nou!",
+      'newWeapon': "Armă nouă",
+      'stages': "Niveluri"
+    },
+    'select': {
+      'title': "Alege nivelul",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Reduce mișcarea",
+      'resetBody': "Toate nivelurile deblocate se vor pierde. Începi din nou de la nivelul 1?"
+    },
+    'fx': {
+      'overpowered': "SUPRAÎNCĂRCAT",
+      'retry': "DIN NOU",
+      'respawn': "RENAȘTERE",
+      'shielded': "SCUT",
+      'tank': "REZERVOR DE ENERGIE",
+      'tankUsed': "PUTERE MAXIMĂ",
+      'lastStand': "ULTIMA ȘANSĂ"
+    },
+    'tut': {
+      'hold': "ȚINE",
+      'tap': "ATINGE",
+      'walljump': "SALT DE PE PERETE",
+      'life': "Viață",
+      'ammo': "Muniție",
+      'skip': "Sari peste tutorial",
+      'replay': "Rejoacă tutorialul"
+    },
+    'hint': {
+      'boss': "Urcă sus. Doar o încărcare completă îi sparge armura.",
+      'relays': "Distruge mai întâi releele: scutul cade odată cu ele.",
+      'finale': "Ține o încărcare completă și elibereaz-o când ajunge la înălțimea ta."
+    },
+    'down': {
+      'title': "Energie pierdută",
+      'continue': "Continuă de aici",
+      'restart': "Reia nivelul"
+    },
+    'medal': {
+      'speed': "Viteză",
+      'power': "Energie",
+      'untouched': "Fără lovituri",
+      'title': "Medalii"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Joacă",
+    'pause': "Pauză",
+    'menu': "Meniu",
+    'home': "Acasă",
+    'back': "Înapoi",
+    'forward': "Înainte",
+    'info': "Info",
+    'replay': "Din nou",
+    'next': "Următorul"
+  },
+  'cancel': "Anulează",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Închide",
+  'ok': "OK",
+  'continue': "Continuă",
+  'tapToContinue': "Atinge pentru a continua",
+  'clickToContinue': "Clic pentru a continua",
+  'rewards': "RECOMPENSE",
+  'crazyGamesOnly': "Acest joc este disponibil doar pe",
+  'options': {
+    'title': "Opțiuni",
+    'general': "Generale",
+    'audio': "Sunet",
+    'language': "Limbă",
+    'difficulty': "Dificultate",
+    'soundEffects': "Efecte sonore",
+    'music': "Muzică",
+    'musicTrack': "Piesă muzicală",
+    'musicTracks': {
+      'atmos': "Mix atmosferic",
+      'cozy': "Armonie liniștită",
+      'battle': "Tema de luptă"
+    },
+    'close': "Salvează și închide",
+    'difficulties': {
+      'easy': "Ușor",
+      'medium': "Mediu",
+      'hard': "Greu"
+    },
+    'resetProgress': "Șterge progresul campaniei",
+    'resetTitle': "Începi din nou?",
+    'resetBody': "Aceasta șterge TOT progresul tău: zone, stele, realizări, deblocările Traseului Armatei, unelte, unități și setările campaniei. Vei începe din nou de la zona 1, ca un jucător nou. Nu se poate anula.",
+    'resetConfirm': "Da, șterge tot",
+    'resetCancel': "Păstrează progresul meu",
+    'difficultyHints': {
+      'easy': "Mai puține mine, câmpuri de nisip și apă. Inamicii lovesc cu 25% mai slab.",
+      'medium': "Ritmul standard, echilibrat.",
+      'hard': "Mai multe mine, câmpuri de nisip și apă mai mari."
+    }
+  },
+  'adsBlocked': {
+    'title': "Reclama nu a putut fi afișată",
+    'body': "Am încercat să-ți arătăm un video ca să-ți câștigi recompensa, dar ceva din browserul tău blochează reclamele.",
+    'allowPrefix': "Te rugăm să permiți reclamele pe",
+    'allowSuffix': "(sau pune pe pauză blocarea reclamelor pentru acest joc) și încearcă din nou.",
+    'gotIt': "Am înțeles"
+  },
+  'saveStatus': {
+    'restoredTitle': "Salvarea din cloud a fost restaurată",
+    'restoredBody': "Monede bonus pentru recuperare: +{n}",
+    'tap': "atinge",
+    'pausedTitle': "Sincronizare în cloud pe pauză",
+    'pausedBody': "Joci offline. Progresul se salvează aici.",
+    'retry': "Reîncearcă",
+    'dismiss': "închide"
+  },
+  'loading': {
+    'tooLong': "Se încarcă prea greu? Dezactivează blocarea reclamelor și reîmprospătează pagina."
+  },
+  'license': {
+    'denied': "Acces refuzat: cumpără o licență."
+  },
+  'forcedDark': {
+    'title': "Dezactivează modul întunecat pentru acest joc",
+    'body': "Browserul tău sau o extensie recolorează pagina. Jocul are culorile lui și nu merge cu modul întunecat forțat.",
+    'waiting': "Jocul continuă automat imediat ce îl dezactivezi.",
+    'continueAnyway': "Continuă pe propriul risc",
+    'hint': {
+      'darkReader': "Dark Reader: dă clic pe pictograma lui și dezactivează-l pentru acest site.",
+      'extension': "Deschide extensia de mod întunecat și dezactiveaz-o pentru acest site.",
+      'chromiumFlag': "Deschide {flagUrl} și setează \"Auto Dark Mode for Web Contents\" la Default sau dezactivează tema întunecată pentru site-uri în setările de temă ale browserului.",
+      'samsung': "Samsung Internet: deschide meniul și dezactivează Mod Întunecat sau activează Laboratoare → „Utilizare temă întunecată site”.",
+      'forcedColors': "Windows: dezactivează temele de contrast din Setări → Accesibilitate → Teme contrast.",
+      'firefoxColors': "Firefox: Setări → General → Contrast site → „Suprascrie culorile”: Dezactivat."
+    }
+  }
+}

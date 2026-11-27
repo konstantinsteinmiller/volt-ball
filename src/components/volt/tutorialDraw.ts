@@ -1,0 +1,308 @@
+// The first-play coach's overlay, drawn on its own canvas ABOVE the HUD (so the
+// lightbox can dim the HUD too and cut the Volt bar or a touch button out of it).
+// Storm Ink look: an ink-slate dim with halftone, hand-inked rings round each
+// spotlight, a cream ghost of the ball with an ink contour, keycaps and button
+// copies in cream/sulfur with thick ink outlines. Everything is screen space (css px).
+
+export const INK = '#120e1a'
+const CREAM = '#fffdf2'
+const SULFUR = '#ffd23a'
+const TEAL = '#1fb3a6'
+const RUST = '#e8562a'
+const SLATE = '18,14,26'
+
+export type InputMode = 'keys' | 'touch' | 'pad'
+export interface Hole { kind: 'circle'; x: number; y: number; r: number }
+export interface RectHole { kind: 'rect'; x: number; y: number; w: number; h: number }
+
+const TAU = Math.PI * 2
+const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v))
+export const easeOutBack = (t: number): number => { const c = 1.7; const u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u }
+
+const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void => {
+  r = Math.max(0, Math.min(r, w / 2, h / 2)); w = Math.max(0, w); h = Math.max(0, h)
+  ctx.beginPath()
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath()
+}
+
+let _dots: CanvasPattern | null = null
+const halftone = (ctx: CanvasRenderingContext2D): CanvasPattern | null => {
+  if (_dots) return _dots
+  const c = document.createElement('canvas'); c.width = c.height = 8
+  const x = c.getContext('2d'); if (!x) return null
+  x.fillStyle = 'rgba(0,0,0,0.5)'; x.beginPath(); x.arc(4, 4, 1.6, 0, TAU); x.fill()
+  _dots = ctx.createPattern(c, 'repeat')
+  return _dots
+}
+
+/** The lightbox: everything dims to ink-slate except the holes, each ringed in ink. */
+export const drawDim = (ctx: CanvasRenderingContext2D, W: number, H: number, k: number, holes: (Hole | RectHole)[], time: number): void => {
+  if (k <= 0.01) return
+  ctx.save()
+  ctx.fillStyle = `rgba(${SLATE},${0.72 * k})`
+  ctx.fillRect(0, 0, W, H)
+  const ht = halftone(ctx)
+  if (ht) { ctx.globalAlpha = k; ctx.fillStyle = ht; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
+  // cut the holes, feathered
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.shadowColor = 'rgba(0,0,0,1)'; ctx.shadowBlur = 22
+  ctx.fillStyle = '#000'
+  for (const h of holes) {
+    if (h.kind === 'circle') { ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill() }
+    else { roundRect(ctx, h.x, h.y, h.w, h.h, 10); ctx.fill() }
+  }
+  ctx.restore()
+  // the inked rings (a thick ink stroke, a thin cream dash that crawls round)
+  ctx.save()
+  ctx.globalAlpha = clamp(k * 1.6, 0, 1)
+  for (const h of holes) {
+    ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.setLineDash([])
+    if (h.kind === 'circle') { ctx.beginPath(); ctx.arc(h.x, h.y, h.r + 2, 0, TAU); ctx.stroke() }
+    else { roundRect(ctx, h.x - 2, h.y - 2, h.w + 4, h.h + 4, 12); ctx.stroke() }
+    ctx.lineWidth = 1.8; ctx.strokeStyle = CREAM; ctx.setLineDash([10, 7]); ctx.lineDashOffset = -time * 30
+    if (h.kind === 'circle') { ctx.beginPath(); ctx.arc(h.x, h.y, h.r + 2, 0, TAU); ctx.stroke() }
+    else { roundRect(ctx, h.x - 2, h.y - 2, h.w + 4, h.h + 4, 12); ctx.stroke() }
+  }
+  ctx.restore()
+}
+
+/** A small hand-inked lightning stroke between two points (deterministic per seed). */
+export const inkBolt = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, seed: number, col: string, w = 2): void => {
+  let s = (seed * 9301 + 49297) % 233280
+  const rnd = (): number => { s = (s * 9301 + 49297) % 233280; return s / 233280 }
+  const n = 5, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len
+  ctx.beginPath(); ctx.moveTo(x0, y0)
+  for (let i = 1; i < n; i++) { const t = i / n, o = (rnd() - 0.5) * len * 0.25; ctx.lineTo(x0 + dx * t + nx * o, y0 + dy * t + ny * o) }
+  ctx.lineTo(x1, y1)
+  ctx.lineJoin = 'miter'; ctx.lineCap = 'round'
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 2.5; ctx.stroke()
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke()
+  ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(0.8, w * 0.4); ctx.stroke()
+}
+
+export interface GhostFrame { x: number; y: number; s: number; d: number; f: number; press: string | null }
+
+/** The ghost of the ball: its whole path as inked dots, then the ball itself with a trail. */
+export const drawGhost = (ctx: CanvasRenderingContext2D, frames: GhostFrame[], idx: number, toScreen: (x: number, y: number) => { x: number; y: number }, R: number, alpha: number, time: number): void => {
+  if (!frames.length) return
+  ctx.save()
+  // the path, so the arc reads at a glance
+  ctx.globalAlpha = 0.75 * alpha
+  for (let i = 0; i < frames.length; i += 3) {
+    const fi = frames[i]!
+    const p = toScreen(fi.x, fi.y - R)
+    const big = fi.press ? 1 : 0
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(p.x, p.y, 3.6 + big * 2, 0, TAU); ctx.fill()
+    ctx.fillStyle = big ? SULFUR : CREAM; ctx.beginPath(); ctx.arc(p.x, p.y, 2 + big * 2, 0, TAU); ctx.fill()
+  }
+  if (idx < 0 || idx >= frames.length) { ctx.restore(); return }
+  // afterimages, then the ghost
+  for (const back of [9, 6, 3, 0]) {
+    const f = frames[Math.max(0, idx - back)]!
+    const p = toScreen(f.x, f.y - R)
+    const a = back === 0 ? 1 : 0.18 + (9 - back) * 0.03
+    ctx.globalAlpha = a * alpha
+    ctx.fillStyle = 'rgba(255,253,242,0.38)'; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill()
+    if (back === 0) {
+      ctx.lineWidth = Math.max(2.5, R * 0.12); ctx.strokeStyle = INK; ctx.stroke()
+      ctx.lineWidth = Math.max(1.2, R * 0.05); ctx.strokeStyle = SULFUR; ctx.setLineDash([R * 0.35, R * 0.22]); ctx.lineDashOffset = -time * 40
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.82, 0, TAU); ctx.stroke(); ctx.setLineDash([])
+      // the face, looking where it goes
+      for (const s of [-1, 1]) {
+        const ex = p.x + s * R * 0.3 + f.f * R * 0.1, ey = p.y - R * 0.12
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.19, R * 0.28, 0, 0, TAU); ctx.fill()
+        ctx.fillStyle = TEAL; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.14, R * 0.22, 0, 0, TAU); ctx.fill()
+      }
+      if (f.s) { // sliding: the grip sparks on the wall side
+        inkBolt(ctx, p.x - f.f * R, p.y - R * 0.3, p.x - f.f * R * 1.35, p.y + R * 0.4, (time * 20) | 0, SULFUR, 1.4)
+      }
+      if (f.d) { // dashing: speed lines
+        ctx.strokeStyle = INK; ctx.lineWidth = 3
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(p.x - f.f * R * 1.3, p.y + k * R * 0.45); ctx.lineTo(p.x - f.f * R * 3, p.y + k * R * 0.45); ctx.stroke() }
+      }
+    }
+  }
+  ctx.restore()
+}
+
+// ── input glyphs ──────────────────────────────────────────────────────────
+export interface GlyphText { keys: Record<string, string>; touch: Record<string, string>; hold: string }
+
+const cap = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, lit: boolean): void => {
+  roundRect(ctx, x - w / 2, y - h / 2 + 3, w, h, 7); ctx.fillStyle = INK; ctx.fill()
+  roundRect(ctx, x - w / 2, y - h / 2, w, h, 7); ctx.fillStyle = lit ? SULFUR : CREAM; ctx.fill()
+  ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+}
+const label = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, font: string, col = INK): void => {
+  ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillStyle = col; ctx.fillText(text, x, y + 1)
+}
+const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, col = INK): void => {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x - s * 0.6, y - s * 0.8); ctx.lineTo(x - s * 0.6, y + s * 0.8); ctx.closePath(); ctx.fill()
+}
+const mouse = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, lit: boolean): void => {
+  const w = s * 0.8, h = s * 1.15
+  roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.fillStyle = CREAM; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+  ctx.save(); roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.clip()
+  ctx.fillStyle = lit ? SULFUR : '#e8dcc0'; ctx.fillRect(x - w / 2, y - h / 2, w / 2, h * 0.42); ctx.restore()
+  ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x, y - h / 2 + h * 0.42); ctx.moveTo(x - w / 2, y - h / 2 + h * 0.42); ctx.lineTo(x + w / 2, y - h / 2 + h * 0.42); ctx.lineWidth = 2.5; ctx.stroke()
+}
+const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void => {
+  ctx.beginPath()
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.866; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py) }
+  ctx.closePath()
+}
+const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'] }
+const PAD: Record<string, [string, string]> = { jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], right: ['▶', '#6a6f80'] }
+
+/**
+ * The input for `coach` as the player's own device shows it: a keycap (and the mouse
+ * for the shot) on a keyboard, the pad's face button, or a small COPY of the touch
+ * button (shape + colour + label, touch-button-language). Centred at x, y.
+ */
+export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach: string, x: number, y: number, s: number, lit: boolean, txt: GlyphText, font: string): void => {
+  if (!(s > 2)) return // a pop still easing in from nothing
+  ctx.save()
+  if (mode === 'touch') {
+    if (coach === 'right') {
+      roundRect(ctx, x - s * 0.75, y - s * 0.75 + 3, s * 1.5, s * 1.5, 8); ctx.fillStyle = INK; ctx.fill()
+      roundRect(ctx, x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, 8); ctx.fillStyle = lit ? '#9ff3ff' : '#4a7fb8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+      arrow(ctx, x + s * 0.05, y, s * 0.38, lit ? INK : CREAM)
+    } else {
+      const [hi, lo] = TOUCH_TONE[coach] ?? TOUCH_TONE.jump!
+      hexPath(ctx, x, y + 3, s * 0.95); ctx.fillStyle = INK; ctx.fill()
+      hexPath(ctx, x, y, s * 0.95)
+      const g = ctx.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s)
+      g.addColorStop(0, lit ? CREAM : hi); g.addColorStop(1, lo)
+      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+      const t = (txt.touch[coach] || '').toUpperCase()
+      label(ctx, t, x, y, Math.max(9, Math.min(s * 0.36, (s * 1.5) / Math.max(1, t.length) * 1.6)), font)
+    }
+  } else if (mode === 'pad') {
+    const [t, col] = PAD[coach] ?? PAD.jump!
+    ctx.beginPath(); ctx.arc(x, y + 3, s * 0.72, 0, TAU); ctx.fillStyle = INK; ctx.fill()
+    ctx.beginPath(); ctx.arc(x, y, s * 0.72, 0, TAU); ctx.fillStyle = lit ? SULFUR : col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+    label(ctx, t, x, y, s * (t.length > 1 ? 0.5 : 0.72), font, lit ? INK : CREAM)
+  } else if (coach === 'jump') { // the space bar: a wide cap with the ⎵ mark drawn (no word)
+    cap(ctx, x, y, s * 2.6, s * 1.15, lit)
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.moveTo(x - s * 0.6, y - s * 0.12); ctx.lineTo(x - s * 0.6, y + s * 0.16); ctx.lineTo(x + s * 0.6, y + s * 0.16); ctx.lineTo(x + s * 0.6, y - s * 0.12); ctx.stroke()
+  } else if (coach === 'right') {
+    cap(ctx, x - s * 0.7, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.right || 'D', x - s * 0.7, y, s * 0.6, font)
+    cap(ctx, x + s * 0.7, y, s * 1.15, s * 1.15, lit); arrow(ctx, x + s * 0.72, y, s * 0.3)
+  } else if (coach === 'beam') {
+    cap(ctx, x - s * 0.62, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.beam || 'J', x - s * 0.62, y, s * 0.6, font)
+    mouse(ctx, x + s * 0.68, y, s * 1.15, lit)
+  } else {
+    cap(ctx, x, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || coach.toUpperCase(), x, y, s * 0.6, font)
+  }
+  ctx.restore()
+}
+
+/** The hold ring around a glyph: fills while the input is held (the charge), cream → sulfur. */
+export const drawHoldRing = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, prog: number, time: number): void => {
+  ctx.save()
+  ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke()
+  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(232,220,192,0.45)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke()
+  if (prog > 0) {
+    ctx.strokeStyle = prog >= 1 ? (Math.sin(time * 30) > 0 ? CREAM : SULFUR) : SULFUR
+    ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + prog * TAU); ctx.stroke()
+  }
+  ctx.restore()
+}
+
+/** An inked finger over a real touch button: taps (or presses and stays, for a hold). */
+export const drawFinger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number, hold: boolean, prog: number): void => {
+  // the hand comes in from the side with room (a button at the right edge gets it from the left)
+  const side = rect.left + rect.width / 2 > window.innerWidth * 0.6 ? -1 : 1
+  const cx = rect.left + rect.width * (side > 0 ? 0.62 : 0.38), cy = rect.top + rect.height * 0.62
+  const cyc = hold ? 0 : (time * 1.4) % 1
+  const lift = hold ? (prog > 0 ? 0 : 6 + 6 * Math.sin(time * 5)) : cyc < 0.35 ? 18 * (1 - cyc / 0.35) : cyc < 0.55 ? 0 : 18 * ((cyc - 0.55) / 0.45)
+  ctx.save()
+  // the press ring on the button
+  const pr = (time * 1.4) % 1
+  ctx.globalAlpha = 1 - pr; ctx.strokeStyle = SULFUR; ctx.lineWidth = 4
+  ctx.beginPath(); ctx.arc(rect.left + rect.width / 2, rect.top + rect.height / 2, Math.max(rect.width, rect.height) * (0.55 + pr * 0.35), 0, TAU); ctx.stroke()
+  ctx.globalAlpha = 1
+  // the finger: a rounded cream stroke with an ink contour, coming in from the lower right
+  const fx = cx + side * lift * 0.6, fy = cy + lift
+  const L = Math.max(rect.width, rect.height) * 0.75, W = Math.max(14, rect.width * 0.2)
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = INK; ctx.lineWidth = W + 6; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + side * L * 0.55, fy + L); ctx.stroke()
+  ctx.strokeStyle = CREAM; ctx.lineWidth = W; ctx.stroke()
+  ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.ellipse(fx + side * W * 0.05, fy + W * 0.15, W * 0.28, W * 0.36, -0.5 * side, 0, TAU); ctx.fill() // the nail
+  ctx.restore()
+}
+
+/** A number tag in ink (the cost of the shot being charged, a refill): language-free. */
+export const drawTag = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, col: string, font: string, size = 16): void => {
+  ctx.save()
+  ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(text, x, y)
+  ctx.fillStyle = col; ctx.fillText(text, x, y)
+  ctx.restore()
+}
+
+/** A check stamp: a lesson learned. */
+export const drawCheck = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, a: number): void => {
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  const path = (): void => { ctx.beginPath(); ctx.moveTo(x - s * 0.5, y); ctx.lineTo(x - s * 0.12, y + s * 0.38); ctx.lineTo(x + s * 0.55, y - s * 0.42) }
+  path(); ctx.strokeStyle = INK; ctx.lineWidth = s * 0.34; ctx.stroke()
+  path(); ctx.strokeStyle = SULFUR; ctx.lineWidth = s * 0.18; ctx.stroke()
+  ctx.restore()
+}
+
+/** A dashed ink arrow from the ball to what it should go and get. */
+export const drawArrow = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, time: number): void => {
+  const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy)
+  if (d < 60) return
+  const ux = dx / d, uy = dy / d
+  const sx = x0 + ux * 40, sy = y0 + uy * 40, ex = x1 - ux * 34, ey = y1 - uy * 34
+  ctx.save(); ctx.lineCap = 'round'
+  ctx.setLineDash([14, 10]); ctx.lineDashOffset = -time * 60
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke()
+  ctx.strokeStyle = SULFUR; ctx.lineWidth = 4; ctx.stroke()
+  ctx.setLineDash([])
+  const a = Math.atan2(uy, ux), hs = 18
+  ctx.beginPath(); ctx.moveTo(ex + ux * 8, ey + uy * 8); ctx.lineTo(ex - Math.cos(a - 0.55) * hs, ey - Math.sin(a - 0.55) * hs); ctx.lineTo(ex - Math.cos(a + 0.55) * hs, ey - Math.sin(a + 0.55) * hs); ctx.closePath()
+  ctx.fillStyle = SULFUR; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+  ctx.restore()
+}
+
+export const COL = { INK, CREAM, SULFUR, TEAL, RUST }
+
+/** A red inked ✗: the boss shrugs off a shot that is not a full charge. */
+export const drawCross = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, a: number): void => {
+  if (!(s > 1)) return
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'
+  const path = (): void => { ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s) }
+  path(); ctx.strokeStyle = INK; ctx.lineWidth = s * 0.62; ctx.stroke()
+  path(); ctx.strokeStyle = RUST; ctx.lineWidth = s * 0.34; ctx.stroke()
+  ctx.restore()
+}
+
+/**
+ * One armor plate (the boss gauge's pip, inked): `k` 0 = whole, 0..1 = cracking apart.
+ * Drawn with the "−1" beside it: a full charge takes exactly one.
+ */
+export const drawPlateCrack = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, k: number, font: string): void => {
+  if (!(s > 1)) return
+  ctx.save()
+  const half = (side: number): void => {
+    ctx.save()
+    ctx.translate(x + side * k * s * 0.9, y + k * k * s * 1.4); ctx.rotate(side * k * 0.7)
+    ctx.beginPath()
+    // a hexagonal plate, split down a zigzag
+    ctx.moveTo(0, -s); ctx.lineTo(side * s * 0.87, -s * 0.5); ctx.lineTo(side * s * 0.87, s * 0.5); ctx.lineTo(0, s)
+    ctx.lineTo(side * s * 0.12, s * 0.35); ctx.lineTo(-side * s * 0.1, 0); ctx.lineTo(side * s * 0.12, -s * 0.4); ctx.closePath()
+    ctx.fillStyle = '#3f5aa8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+    ctx.restore()
+  }
+  ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3
+  half(-1); half(1)
+  ctx.restore()
+  // the −1 goes on the side with room (a boss at the screen edge would push it off)
+  const tx = x + s * 2.1 > window.innerWidth - s * 2 ? x - s * 2.1 : x + s * 2.1
+  if (k > 0.05) drawTag(ctx, '−1', Math.max(s * 2, tx), Math.max(s * 2, y - s * 0.4 - k * 10), SULFUR, font, Math.round(s * 1.3))
+}

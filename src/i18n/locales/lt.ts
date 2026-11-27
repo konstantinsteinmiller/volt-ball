@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Kibirkštis",
+      '2': "Laidininkas",
+      '3': "Gunner",
+      '4': "Slenkstis",
+      '5': "Užantspauduota saugykla",
+      '6': "Storm Flicker",
+      '7': "Kondensatoriaus bėgimas",
+      '8': "Pastotė",
+      '9': "Bastion Flicker",
+      '10': "Kaskada",
+      '11': "Prie lydymosi ribos",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artilerijos branduolys",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Audros naras",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Relių sargas",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Tinklo valdovas",
+        'name': "The Final Flicker"
+      },
+      'warning': "Įspėjimas"
+    },
+    'hud': {
+      'stages': "Lygiai",
+      'debt': "Skola {n} %",
+      'weapon': "Keisti ginklą",
+      'tank': "Naudoti energijos baką",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Judėti",
+      'jump': "Šuolis",
+      'dash': "Proveržis",
+      'beam': "Įkrautas šūvis",
+      'radial': "Iškrova",
+      'hold': "laikyk"
+    },
+    'touch': {
+      'beam': "Spindulys",
+      'burst': "Banga",
+      'dash': "Proveržis",
+      'jump': "Šuolis"
+    },
+    'result': {
+      'extracted': "Ištrūkai",
+      'bossDown': "Bosas nugalėtas",
+      'stageClear': "Lygis įveiktas",
+      'systemPurged': "Sistema išvalyta",
+      'time': "Laikas",
+      'voltLeft': "Liko Volt",
+      'hits': "Gauti smūgiai",
+      'next': "Toliau",
+      'replay': "Iš naujo",
+      'best': "Rekordas",
+      'newBest': "Naujas rekordas!",
+      'newWeapon': "Naujas ginklas",
+      'stages': "Lygiai"
+    },
+    'select': {
+      'title': "Pasirink lygį",
+      'boss': "Bosas"
+    },
+    'options': {
+      'reduceMotion': "Mažiau judesio",
+      'resetBody': "Visi atrakinti lygiai bus prarasti. Pradėti iš naujo nuo 1 lygio?"
+    },
+    'fx': {
+      'overpowered': "PERKROVA",
+      'retry': "IŠ NAUJO",
+      'respawn': "SUGRĮŽIMAS",
+      'shielded': "SKYDAS",
+      'tank': "ENERGIJOS BAKAS",
+      'tankUsed': "PILNA GALIA",
+      'lastStand': "PASKUTINIS ŠANSAS"
+    },
+    'tut': {
+      'hold': "LAIKYK",
+      'tap': "BAKSTELK",
+      'walljump': "ŠUOLIS NUO SIENOS",
+      'life': "Gyvybė",
+      'ammo': "Šoviniai",
+      'skip': "Praleisti mokymą",
+      'replay': "Kartoti mokymą"
+    },
+    'hint': {
+      'boss': "Užlipk aukštai. Šarvą pramuša tik pilnas užtaisas.",
+      'relays': "Pirma sunaikink relės mazgus: skydas krenta kartu su jais.",
+      'finale': "Laikyk pilną užtaisą ir paleisk, kai jis atsidurs tavo aukštyje."
+    },
+    'down': {
+      'title': "Energija baigėsi",
+      'continue': "Tęsti čia",
+      'restart': "Pradėti lygį iš naujo"
+    },
+    'medal': {
+      'speed': "Greitis",
+      'power': "Energija",
+      'untouched': "Be smūgių",
+      'title': "Medaliai"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Žaisti",
+    'pause': "Pauzė",
+    'menu': "Meniu",
+    'home': "Pradžia",
+    'back': "Atgal",
+    'forward': "Pirmyn",
+    'info': "Informacija",
+    'replay': "Iš naujo",
+    'next': "Toliau"
+  },
+  'cancel': "Atšaukti",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Uždaryti",
+  'ok': "Gerai",
+  'continue': "Tęsti",
+  'tapToContinue': "Bakstelk, kad tęstum",
+  'clickToContinue': "Spustelk, kad tęstum",
+  'rewards': "PRIZAI",
+  'crazyGamesOnly': "Šis žaidimas prieinamas tik svetainėje",
+  'options': {
+    'title': "Nustatymai",
+    'general': "Bendra",
+    'audio': "Garsas",
+    'language': "Kalba",
+    'difficulty': "Sunkumas",
+    'soundEffects': "Garso efektai",
+    'music': "Muzika",
+    'musicTrack': "Muzikos takelis",
+    'musicTracks': {
+      'atmos': "Nuotaikos mišinys",
+      'cozy': "Jauki harmonija",
+      'battle': "Mūšio tema"
+    },
+    'close': "Išsaugoti ir uždaryti",
+    'difficulties': {
+      'easy': "Lengvas",
+      'medium': "Vidutinis",
+      'hard': "Sunkus"
+    },
+    'resetProgress': "Išvalyti kampanijos progresą",
+    'resetTitle': "Pradėti iš naujo?",
+    'resetBody': "Tai ištrins VISĄ tavo progresą: zonas, žvaigždes, pasiekimus, Armijos tako atrakinimus, įrankius, vienetus ir kampanijos nustatymus. Vėl pradėsi nuo 1 zonos kaip naujas žaidėjas. Šio veiksmo atšaukti negalima.",
+    'resetConfirm': "Taip, ištrinti viską",
+    'resetCancel': "Palikti mano progresą",
+    'difficultyHints': {
+      'easy': "Mažiau minų, smėlio ir vandens laukų. Priešai smogia 25% silpniau.",
+      'medium': "Standartinis, subalansuotas tempas.",
+      'hard': "Daugiau minų, didesni smėlio ir vandens laukai."
+    }
+  },
+  'adsBlocked': {
+    'title': "Nepavyko parodyti reklamos",
+    'body': "Bandėme parodyti vaizdo įrašą, kad gautum prizą, bet kažkas tavo naršyklėje blokuoja reklamas.",
+    'allowPrefix': "Leisk reklamas svetainėje",
+    'allowSuffix': "(arba sustabdyk reklamų blokatorių šiam žaidimui) ir bandyk dar kartą.",
+    'gotIt': "Supratau"
+  },
+  'saveStatus': {
+    'restoredTitle': "Debesies išsaugojimas atkurtas",
+    'restoredBody': "Premijos monetos už atkūrimą: +{n}",
+    'tap': "bakstelk",
+    'pausedTitle': "Debesies sinchronizacija sustabdyta",
+    'pausedBody': "Žaidi neprisijungęs. Tavo progresas išsaugomas čia.",
+    'retry': "Bandyti dar kartą",
+    'dismiss': "uždaryti"
+  },
+  'loading': {
+    'tooLong': "Įkėlimas užtrunka per ilgai? Pabandyk išjungti reklamų blokatorių ir atnaujinti puslapį."
+  },
+  'license': {
+    'denied': "Prieiga uždrausta: įsigyk licenciją."
+  },
+  'forcedDark': {
+    'title': "Išjunk tamsųjį režimą šiam žaidimui",
+    'body': "Tavo naršyklė arba plėtinys perdažo šį puslapį. Žaidimas turi savo spalvas ir neveikia su tamsiojo režimo perrašymais.",
+    'waiting': "Žaidimas tęsis automatiškai, kai tik jis bus išjungtas.",
+    'continueAnyway': "Tęsti savo rizika",
+    'hint': {
+      'darkReader': "Dark Reader: spustelk jo piktogramą ir išjunk jį šiai svetainei.",
+      'extension': "Atidaryk savo tamsiojo režimo plėtinį ir išjunk jį šiai svetainei.",
+      'chromiumFlag': "Atidaryk {flagUrl} ir nustatyk \"Auto Dark Mode for Web Contents\" į Default arba išjunk \"dark theme for sites\" naršyklės temos nustatymuose.",
+      'samsung': "Samsung Internet: atidaryk meniu ir išjunk „Tamsos režimas“ arba įjunk Labs → „Naudoti svetainės tamsiąją temą“.",
+      'forcedColors': "Windows: išjunk kontrastingas temas skiltyje Parametrai → Pritaikymas neįgaliesiems → Kontrastingos temos.",
+      'firefoxColors': "Firefox: Nuostatos → Bendrosios → Website contrast → „Override colors“: Off."
+    }
+  }
+}

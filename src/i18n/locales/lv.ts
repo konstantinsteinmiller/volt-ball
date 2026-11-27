@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Dzirkstele",
+      '2': "Vadītājs",
+      '3': "Gunner",
+      '4': "Slieksnis",
+      '5': "Aizzīmogotā glabātava",
+      '6': "Storm Flicker",
+      '7': "Kondensatora skrējiens",
+      '8': "Apakšstacija",
+      '9': "Bastion Flicker",
+      '10': "Kaskāde",
+      '11': "Pie kušanas robežas",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artilērijas kodols",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Vētras nirējs",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Releju sargs",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Tīkla valdnieks",
+        'name': "The Final Flicker"
+      },
+      'warning': "Brīdinājums"
+    },
+    'hud': {
+      'stages': "Līmeņi",
+      'debt': "Parāds {n}%",
+      'weapon': "Mainīt ieroci",
+      'tank': "Izmantot enerģijas tvertni",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Kustība",
+      'jump': "Lēciens",
+      'dash': "Izrāviens",
+      'beam': "Uzlādēts šāviens",
+      'radial': "Izlāde",
+      'hold': "turēt"
+    },
+    'touch': {
+      'beam': "Stars",
+      'burst': "Vilnis",
+      'dash': "Izrāviens",
+      'jump': "Lēciens"
+    },
+    'result': {
+      'extracted': "Izbēgi",
+      'bossDown': "Boss uzvarēts",
+      'stageClear': "Līmenis pabeigts",
+      'systemPurged': "Sistēma attīrīta",
+      'time': "Laiks",
+      'voltLeft': "Atlikušais Volt",
+      'hits': "Saņemtie trāpījumi",
+      'next': "Tālāk",
+      'replay': "Vēlreiz",
+      'best': "Rekords",
+      'newBest': "Jauns rekords!",
+      'newWeapon': "Jauns ierocis",
+      'stages': "Līmeņi"
+    },
+    'select': {
+      'title': "Izvēlies līmeni",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Mazāk kustību",
+      'resetBody': "Visi atbloķētie līmeņi tiks zaudēti. Sākt no jauna ar 1. līmeni?"
+    },
+    'fx': {
+      'overpowered': "PĀRSLODZE",
+      'retry': "VĒLREIZ",
+      'respawn': "ATGRIEŠANĀS",
+      'shielded': "VAIROGS",
+      'tank': "ENERĢIJAS TVERTNE",
+      'tankUsed': "PILNA JAUDA",
+      'lastStand': "PĒDĒJĀ IESPĒJA"
+    },
+    'tut': {
+      'hold': "TURI",
+      'tap': "PIESKARIES",
+      'walljump': "LĒCIENS NO SIENAS",
+      'life': "Dzīvība",
+      'ammo': "Munīcija",
+      'skip': "Izlaist apmācību",
+      'replay': "Atkārtot apmācību"
+    },
+    'hint': {
+      'boss': "Uzkāp augstu. Bruņas salauž tikai pilns lādiņš.",
+      'relays': "Vispirms iznīcini releju mezglus: vairogs krīt līdz ar tiem.",
+      'finale': "Turi pilnu lādiņu un atlaid, kad tas ir tavā augstumā."
+    },
+    'down': {
+      'title': "Enerģija beigusies",
+      'continue': "Turpināt šeit",
+      'restart': "Sākt līmeni no jauna"
+    },
+    'medal': {
+      'speed': "Ātrums",
+      'power': "Enerģija",
+      'untouched': "Bez trāpījumiem",
+      'title': "Medaļas"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Spēlēt",
+    'pause': "Pauze",
+    'menu': "Izvēlne",
+    'home': "Sākums",
+    'back': "Atpakaļ",
+    'forward': "Uz priekšu",
+    'info': "Info",
+    'replay': "Vēlreiz",
+    'next': "Tālāk"
+  },
+  'cancel': "Atcelt",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Aizvērt",
+  'ok': "Labi",
+  'continue': "Turpināt",
+  'tapToContinue': "Pieskaries, lai turpinātu",
+  'clickToContinue': "Noklikšķini, lai turpinātu",
+  'rewards': "BALVAS",
+  'crazyGamesOnly': "Šī spēle pieejama tikai vietnē",
+  'options': {
+    'title': "Iestatījumi",
+    'general': "Vispārīgi",
+    'audio': "Skaņa",
+    'language': "Valoda",
+    'difficulty': "Grūtība",
+    'soundEffects': "Skaņas efekti",
+    'music': "Mūzika",
+    'musicTrack': "Mūzikas celiņš",
+    'musicTracks': {
+      'atmos': "Atmosfēras miksējums",
+      'cozy': "Mājīga harmonija",
+      'battle': "Kaujas tēma"
+    },
+    'close': "Saglabāt un aizvērt",
+    'difficulties': {
+      'easy': "Viegls",
+      'medium': "Vidējs",
+      'hard': "Grūts"
+    },
+    'resetProgress': "Notīrīt kampaņas progresu",
+    'resetTitle': "Sākt no jauna?",
+    'resetBody': "Tas izdzēsīs VISU tavu progresu: zonas, zvaigznes, sasniegumus, Armijas takas atslēgas, rīkus, vienības un kampaņas iestatījumus. Tu sāksi no 1. zonas kā jauns spēlētājs. Šo nevar atcelt.",
+    'resetConfirm': "Jā, dzēst visu",
+    'resetCancel': "Saglabāt manu progresu",
+    'difficultyHints': {
+      'easy': "Mazāk mīnu, smilšu un ūdens lauku. Ienaidnieki sit par 25% vājāk.",
+      'medium': "Standarta, līdzsvarots temps.",
+      'hard': "Vairāk mīnu, lielāki smilšu un ūdens lauki."
+    }
+  },
+  'adsBlocked': {
+    'title': "Neizdevās parādīt reklāmu",
+    'body': "Mēs mēģinājām parādīt video, lai tu varētu nopelnīt balvu, bet kaut kas tavā pārlūkā bloķē reklāmas.",
+    'allowPrefix': "Lūdzu, atļauj reklāmas vietnē",
+    'allowSuffix': "(vai apturi reklāmu bloķētāju šai spēlei) un mēģini vēlreiz.",
+    'gotIt': "Skaidrs"
+  },
+  'saveStatus': {
+    'restoredTitle': "Mākoņa saglabājums atjaunots",
+    'restoredBody': "Bonusa monētas par atjaunošanu: +{n}",
+    'tap': "pieskaries",
+    'pausedTitle': "Mākoņa sinhronizācija apturēta",
+    'pausedBody': "Spēlē bezsaistē. Tavs progress tiek saglabāts šeit.",
+    'retry': "Mēģināt vēlreiz",
+    'dismiss': "aizvērt"
+  },
+  'loading': {
+    'tooLong': "Ielāde ilgst pārāk ilgi? Mēģini atslēgt reklāmu bloķētāju un atsvaidzini lapu."
+  },
+  'license': {
+    'denied': "Piekļuve liegta: lūdzu, iegādājies licenci."
+  },
+  'forcedDark': {
+    'title': "Lūdzu, izslēdz tumšo režīmu šai spēlei",
+    'body': "Tavs pārlūks vai paplašinājums pārkrāso šo lapu. Spēlei ir savas krāsas, un tā nedarbojas ar tumšā režīma pārrakstīšanu.",
+    'waiting': "Spēle turpināsies automātiski, tiklīdz tas būs izslēgts.",
+    'continueAnyway': "Turpināt uz savu risku",
+    'hint': {
+      'darkReader': "Dark Reader: noklikšķini uz tā ikonas un izslēdz to šai vietnei.",
+      'extension': "Atver savu tumšā režīma paplašinājumu un izslēdz to šai vietnei.",
+      'chromiumFlag': "Atver {flagUrl} un iestati \"Auto Dark Mode for Web Contents\" uz Default vai izslēdz \"dark theme for sites\" pārlūka motīva iestatījumos.",
+      'samsung': "Samsung Internet: atver izvēlni un izslēdz \"Tumšais režīms\" vai ieslēdz Labs → \"Lietojiet vietnes tumšo motīvu\".",
+      'forcedColors': "Windows: izslēdz kontrasta dizainus sadaļā Iestatījumi → Pieejamība → Kontrasta dizaini.",
+      'firefoxColors': "Firefox: Iestatījumi → Vispārīgi → Website contrast → \"Override colors\": Izslēgts."
+    }
+  }
+}

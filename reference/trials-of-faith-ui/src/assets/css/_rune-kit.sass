@@ -1,0 +1,185 @@
+// ─── Rune & Gold mixins (for scoped component styles) ───────────────────────
+//
+//   @use '@/assets/css/rune-kit' as *     (or a relative path)
+//
+// Everything reads the tokens in rune-tokens.sass. Mixins paint with
+// backgrounds and box-shadows only (no clip-path, so outer glows survive) and
+// recolour through CSS variables, so a state sets a variable.
+
+// An outline drawn as a ring of hard text-shadows, $w thick outside the glyph edge. It replaces -webkit-text-stroke + paint-order: Poki's
+// playtest recorder snapshots the page through an SVG foreignObject, which ignores paint-order, so the stroke painted OVER the fill and
+// every title came out as a dark ink blob (a gold FEVER! as navy letters, white badge numbers black on red). Shadows render the same everywhere.
+@function rk-outline($w, $ink)
+  $d: $w * 0.7071
+  $h: $w * 0.5
+  @return $w 0 0 $ink, (-$w) 0 0 $ink, 0 $w 0 $ink, 0 (-$w) 0 $ink, $d $d 0 $ink, (-$d) $d 0 $ink, $d (-$d) 0 $ink, (-$d) (-$d) 0 $ink, $w $h 0 $ink, $w (-$h) 0 $ink, (-$w) $h 0 $ink, (-$w) (-$h) 0 $ink, $h $w 0 $ink, (-$h) $w 0 $ink, $h (-$w) 0 $ink, (-$h) (-$w) 0 $ink
+
+// Display type: the chunky title face, cream fill, the ink outline drawn
+// UNDER the fill (paint-order) so letters stay fat at 11 px, a hard drop.
+=rk-display($size: null, $ink: var(--rk-ink))
+  font-family: var(--rk-font-display)
+  font-weight: 700
+  @if $size
+    font-size: $size
+  color: var(--rk-cream)
+  text-shadow: rk-outline(0.08em, $ink), 0 0.1em 0 $ink
+  letter-spacing: 0.02em
+  line-height: 1.12
+  & *
+    font-family: inherit
+
+// Gold title type, like the logo: a gold fill clipped to the glyphs is not
+// possible together with the stroke in every engine, so the gold is the
+// colour and the logo's warmth comes from a second hard drop in gold-lip.
+=rk-display-gold($size: null)
+  +rk-display($size)
+  color: var(--rk-gold)
+  text-shadow: 0 0.1em 0 var(--rk-ink), 0 0.16em 0 rgba(122, 67, 6, 0.55)
+
+// Readable body copy on a stone panel.
+=rk-body
+  font-family: var(--rk-font-ui)
+  color: #e6fbf8
+  line-height: 1.3
+  text-shadow: 0 0.08em 0 rgba(3, 9, 14, 0.85)
+
+// The candy material = the glossy material driven by a gradient token: the --rk-fill body inside a
+// darker rim band (--rk-lip) and a thin ink outline, a thicker lip below and a hard depth plate. No
+// hairline, no white top sheen (the glossy look draws its light as separate points, +rk-light-points).
+// Set --rk-fill (a gradient) and --rk-lip (a colour) per tone.
+=rk-candy($radius: var(--rk-r-md))
+  border: 0.11em solid var(--rk-candy-ink, var(--rk-ink))
+  border-radius: $radius
+  background: var(--rk-fill, var(--rk-grad-gold))
+  box-shadow: inset 0 0 0 0.13em var(--rk-lip, #d4850f), inset 0 -0.2em 0 var(--rk-lip, #d4850f), 0 0.16em 0 var(--rk-candy-ink, var(--rk-ink)), 0 0.3em 0 rgba(3, 9, 14, 0.3)
+
+// The GLOSSY material, matched to the approved reference button (roadmap #11 feedback, the green "BUY NOW!"): one smooth
+// light-to-deep body gradient, a darker LIP along the bottom inside the outline (the button's thickness), a THIN dark outline
+// in the tone's own family, a hard plate under it, and two soft light points near the top-left corner (+rk-light-points).
+// No inner rim band, no sheen band, no glow. Colours come from a tone class (.rk-tone-*, rune.sass) or the --g-* knobs.
+=rk-glossy($radius: 0.42em)
+  border: max(1.5px, 0.06em) solid var(--g-ink, #6e3a05)
+  border-radius: $radius
+  background: linear-gradient(180deg, var(--g-hi, #ffdc63) 0%, var(--g-mid, #f8b92a) 55%, var(--g-lo, #ec9f17) 100%)
+  box-shadow: inset 0 -0.19em 0 var(--g-rim, #d4850f), 0 0.1em 0 var(--g-ink, #6e3a05), 0 0.24em 0 rgba(3, 9, 14, 0.28)
+
+// The two light points of the reference: a small tilted oval near the top-left corner and a dot below-left of it, soft white,
+// drawn by ::before / ::after of the element itself (needs position: relative). Sized off the element's font size.
+=rk-light-points($size: 1em)
+  &::before, &::after
+    content: ''
+    position: absolute
+    pointer-events: none
+    border-radius: 50%
+    // a crisp edge (a wide fade measured SOFT on blur-probe)
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.62) 0 62%, rgba(255, 255, 255, 0) 72%)
+  &::before
+    top: calc(#{$size} * 0.16)
+    left: calc(#{$size} * 0.3)
+    width: calc(#{$size} * 0.46)
+    height: calc(#{$size} * 0.27)
+    transform: rotate(-26deg)
+  &::after
+    top: calc(#{$size} * 0.5)
+    left: calc(#{$size} * 0.17)
+    width: calc(#{$size} * 0.16)
+    height: calc(#{$size} * 0.16)
+
+// A progress bar in the approved bar look (roadmap #11 feedback): a pill fill split into a lighter TOP BAND and a deeper
+// bottom band, a thin highlight along its top, a darker lip below and a darker right end, sitting INSET in the dark depth
+// well (+rk-bar-well: the well, not a frame). Green by default; a meter of another meaning sets the --g-* knobs.
+=rk-bar-well($inset: 2px)
+  +rk-well
+  padding: $inset
+  overflow: hidden
+
+=rk-bar-fill
+  position: relative
+  max-width: 100%
+  border-radius: 999px
+  background: linear-gradient(180deg, var(--g-hi, #7fd957) 0%, var(--g-hi, #7fd957) 46%, var(--g-mid, #4cb83a) 54%, var(--g-mid, #4cb83a) 100%)
+  box-shadow: inset 0 0.09em 0 rgba(255, 255, 255, 0.4), inset 0 -0.13em 0 var(--g-rim, #2f8a24), inset -0.14em 0 0 var(--g-rim, #2f8a24)
+
+// A carved stone panel: dark teal slate (the painted stone texture when it is
+// loaded, the gradient otherwise) inside a gold inner frame and the ink rim.
+// `--rk-stone` is set once on :root by the kit when the texture exists.
+=rk-panel($radius: var(--rk-r-lg))
+  border: var(--rk-line-thick) solid var(--rk-ink)
+  border-radius: $radius
+  background: radial-gradient(120% 60% at 50% 0%, rgba(95, 242, 230, 0.16), transparent 60%), var(--rk-stone, none) center / 16em repeat, var(--rk-grad-panel)
+  background-blend-mode: normal, soft-light, normal
+  box-shadow: inset 0 0 0 0.13em rgba(255, 210, 63, 0.9), inset 0 0 0 0.24em rgba(122, 67, 6, 0.75), inset 0 0 0 0.34em rgba(5, 11, 18, 0.55), var(--rk-glow-inner), var(--rk-depth-3)
+
+// A small stone plate (HUD pills, toasts, chips): no inner double frame.
+=rk-plate($radius: var(--rk-r-pill))
+  border: var(--rk-line) solid var(--rk-ink)
+  border-radius: $radius
+  background: linear-gradient(180deg, rgba(38, 96, 104, 0.96), rgba(12, 35, 42, 0.96))
+  box-shadow: inset 0 0 0 0.09em rgba(255, 210, 63, 0.75), inset 0 0.16em 0 rgba(255, 255, 255, 0.16), var(--rk-depth-1)
+
+// A light parchment card (list rows that must read as "paper").
+=rk-parch($radius: var(--rk-r-md))
+  border: var(--rk-line) solid var(--rk-ink)
+  border-radius: $radius
+  background: var(--rk-grad-parch)
+  color: var(--rk-parch-ink)
+  box-shadow: inset 0 0 0 0.09em rgba(201, 122, 14, 0.7), inset 0 0.16em 0 rgba(255, 255, 255, 0.8), var(--rk-depth-1)
+
+// A carved tile inside a panel (level tiles, track cells, list rows).
+=rk-tile($radius: var(--rk-r-sm))
+  border: var(--rk-line) solid var(--rk-ink)
+  border-radius: $radius
+  background: linear-gradient(180deg, #1f555c 0%, #143c43 60%, #0f2f35 100%)
+  box-shadow: inset 0 0.12em 0 rgba(255, 255, 255, 0.14), inset 0 -0.14em 0 rgba(0, 0, 0, 0.3), 0 0.14em 0 var(--rk-ink)
+
+// A sunken well (bar tracks, slider tracks, input wells).
+=rk-well($radius: var(--rk-r-pill))
+  border: var(--rk-line) solid var(--rk-ink)
+  border-radius: $radius
+  background: linear-gradient(180deg, #04090c 0%, #0f262b 100%)
+  box-shadow: inset 0 0.14em 0.3em rgba(0, 0, 0, 0.6), 0 0.1em 0 rgba(255, 255, 255, 0.14)
+
+// Gloss: a soft ellipse on the upper half (on a ::before or a span).
+=rk-gloss
+  position: absolute
+  inset: 0.12em 0.5em auto
+  height: 44%
+  border-radius: var(--rk-r-pill)
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.04))
+  pointer-events: none
+
+// Keyboard focus: a gold halo, never the browser's blue box.
+=rk-focus
+  &:focus-visible
+    outline: 0.18em solid var(--rk-gold-hi)
+    outline-offset: 0.18em
+    box-shadow: 0 0 0 0.4em rgba(255, 210, 63, 0.35)
+
+// The jelly press for anything tappable: squash on press, spring back.
+=rk-press($scale-x: 1.06, $scale-y: 0.88)
+  transition: transform var(--rk-dur-3) var(--rk-ease-jelly), filter var(--rk-dur-1)
+  @media (hover: hover)
+    &:hover
+      filter: brightness(1.08) saturate(1.05)
+  &:active
+    transform: scale($scale-x, $scale-y)
+    transition-duration: 70ms
+    transition-timing-function: ease-out
+
+// The 44 px floor on a control however small it is drawn (needs position).
+=rk-hit-floor
+  &::after
+    content: ''
+    position: absolute
+    left: 50%
+    top: 50%
+    width: max(100%, var(--rk-touch))
+    height: max(100%, var(--rk-touch))
+    transform: translate(-50%, -50%)
+
+// Thin themed scrollbar for panes.
+=rk-scroll
+  overflow-y: auto
+  overscroll-behavior: contain
+  scrollbar-width: thin
+  scrollbar-color: var(--rk-gold) rgba(3, 9, 14, 0.5)

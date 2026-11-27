@@ -26,6 +26,7 @@
 import { computed } from 'vue'
 import {
   gamepixPlugin,
+  isGamepixAdCoolingDown,
   isGamepixAdsBlocked,
   isGamepixSdkActive,
   showMidgameAdGP,
@@ -40,7 +41,8 @@ export const createGamepixProvider = (): AdProvider => {
     isReady,
     // GamePix v3 SDK has no per-format readiness query — mirror the coarse
     // gate. No-fill bubbles up as `{ success: false }` from the show call.
-    isRewardedReady: isReady,
+    // Rewarded buttons also hide for REWARDED_MIN_GAP_MS after any ad played.
+    isRewardedReady: computed(() => isReady.value && !isGamepixAdCoolingDown.value),
     isInterstitialReady: isReady,
     isAdsBlocked: computed(() => isGamepixAdsBlocked.value),
     init: async () => {

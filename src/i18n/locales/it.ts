@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Guarda', 'revive': 'Rinasci', 'secondChance': 'Seconda chance', 'doubleCoins': '2× monete', 'plusCoins': '+{n} monete'
-  },
-  'achievements': {
-    'title': 'Obiettivi', 'subtitle': 'Raggiungi traguardi per ottenere monete.', 'claim': 'Riscuoti', 'claimed': 'Riscosso', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Giramondo', 'desc': 'Percorri 1.000 caselle in totale.' },
-      'tiles5k': { 'name': 'Maratoneta', 'desc': 'Percorri 5.000 caselle in totale.' },
-      'tiles10k': { 'name': 'Fondista', 'desc': 'Percorri 10.000 caselle in totale.' },
-      'tiles100k': { 'name': 'Viaggiatore', 'desc': 'Percorri 100.000 caselle in totale.' },
-      'stage5': { 'name': 'Primi passi', 'desc': 'Raggiungi il livello 5.' },
-      'stage10': { 'name': 'Esperto', 'desc': 'Raggiungi il livello 10.' },
-      'stage20': { 'name': 'Veterano', 'desc': 'Raggiungi il livello 20.' },
-      'clears25': { 'name': 'Spazzino', 'desc': 'Completa 25 livelli in totale.' },
-      'clears100': { 'name': 'Centurione', 'desc': 'Completa 100 livelli in totale.' },
-      'bestRun100': { 'name': 'Velocista', 'desc': 'Percorri 100 caselle in una sola corsa.' },
-      'bestRun250': { 'name': 'Demone della distanza', 'desc': 'Percorri 250 caselle in una sola corsa.' },
-      'coins5k': { 'name': 'Collezionista di monete', 'desc': 'Raccogli 5.000 monete in totale.' },
-      'coins50k': { 'name': 'Tesoriere', 'desc': 'Raccogli 50.000 monete in totale.' },
-      'items50': { 'name': 'Apriscatole', 'desc': 'Afferra 50 casse oggetto in totale.' },
-      'items250': { 'name': 'Accumulatore', 'desc': 'Afferra 250 casse oggetto in totale.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Annulla',
-  'close': 'Chiudi',
-  'ok': 'Ok',
-  'continue': 'Continua',
-  'tapToContinue': 'Tocca per continuare',
-  'clickToContinue': 'Clicca per continuare',
-  'stage': 'Livello',
-  'rewards': 'RICOMPENSE',
-  'tip': 'Consiglio',
-  'crazyGamesOnly': 'Questo gioco è disponibile solo su',
-  'startTouch': 'Tocca per iniziare',
-  'startDesktop': 'Clicca per iniziare',
-  'startSubhint': "Rotola verso l'alto — cambia direzione per schivare vuoti e ostacoli!",
-  'hints': {
-    'tapToTurn': 'Tocca per cambiare direzione',
-    'clickToTurn': 'Clicca / Spazio per cambiare direzione'
-  },
-  'powerups': {
-    'invuln': 'Invincibile',
-    'magnet': 'Calamita Monete',
-    'dodge': 'Maestro di Schivata',
-    'slowmo': 'Rallentatore',
-    'push': "Forza d'Urto",
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Continuare?',
-    'body': 'Guarda un breve annuncio per rivivere e continuare la corsa.',
-    'watch': 'Guarda e continua',
-    'skip': 'Salta'
-  },
-  'result': {
-    'win': 'LIVELLO COMPLETATO!',
-    'lose': 'GAME OVER',
-    'fell': 'Sei caduto in un vuoto!',
-    'crashed': 'Hai colpito un ostacolo!',
-    'tiles': 'Caselle',
-    'winReward': 'incl. +{n} bonus livello',
-    'double': 'Raddoppia monete',
-    'firstRunDouble': '2× — prima corsa di oggi!',
-   'almost': 'Quasi! Ancora {n} caselle.', 'retry': 'Riprova', },
-  'upgrades': {
-    'title': 'Potenziamenti',
-    'subtitle': 'Spendi monete per potenziarti in modo permanente.',
-    'level': 'Lv.{n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Vendi +{n}',
-    'spotlight': 'Spendi!',
-    'unlocksAtStage': '🔒 Livello {n}',
-    'names': {
-      'powerupDuration': 'Boost Potere',
-      'magnetRange': 'Raggio Calamita',
-      'coinValue': 'Valore Moneta',
-      'itemLuck': 'Casse Fortunate',
-      'dodgeApprentice': 'Apprendista Schivata',
-      'deathMagnet': 'Calamita Mortale',
-      'autoCollect': 'Raccolta Automatica',
-      'rollingBoulder': 'Masso Rotolante'
+  'volt': {
+    'level': {
+      '1': "Scintilla",
+      '2': "Conduttore",
+      '3': "Gunner",
+      '4': "Soglia",
+      '5': "Caveau sigillato",
+      '6': "Storm Flicker",
+      '7': "Corsa del condensatore",
+      '8': "Sottostazione",
+      '9': "Bastion Flicker",
+      '10': "Cascata",
+      '11': "Verso la fusione",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Tutti i potenziamenti durano di più (+0,75s per livello).',
-      'magnetRange': 'La Calamita Monete arriva più lontano.',
-      'coinValue': 'Ogni moneta vale di più.',
-      'itemLuck': 'Le casse oggetto appaiono più spesso.',
-      'dodgeApprentice': 'Schiva auto una casella mortale, poi ricarica (10s; −0,5s per livello).',
-      'deathMagnet': 'Alla morte, raccogli tutte le monete entro 4 caselle — incassa ciò che avresti perso.',
-      'autoCollect': 'Raccoglie sempre le monete dalle caselle vicine — una calamita monete permanente da 1 casella.',
-      'rollingBoulder': 'Rotola dritto attraverso le casse, senza danni.'
+    'boss': {
+      '3': {
+        'title': "Nucleo d’artiglieria",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Tuffatore della tempesta",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Guardiano dei relè",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Signore della rete",
+        'name': "The Final Flicker"
+      },
+      'warning': "Allarme"
     },
-    'secondChance': {
-      'name': 'Seconda Chance',
-      'description': "Inizia ogni corsa con ali d'angelo — sopravvivi a uno schianto o una caduta. Attivo fino all'uso.",
-      'active': 'ATTIVO',
-      'watch': 'Gratis'
-    }
-  },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': '{n}g rimasti',
-    'maxed': 'BATTLE PASS COMPLETATO',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'Come guadagnare XP',
-    'perAttempt': 'per corsa',
-    'perStageFinish': 'per livello completato',
-    'unlockHint': 'Raggiungi {n} XP per sbloccare la prossima ricompensa — le ricompense non riscosse restano finché non le tocchi.'
-  },
-  'dailyRewards': {
-    'title': 'Ricompense Giornaliere',
-    'subtitle': 'Accedi ogni giorno per mantenere la serie.',
-    'day': 'Giorno {n}',
-    'dayShort': 'G{n}'
-  },
-  'skins': {
-    'title': 'Skin Palla',
-    'subtitle': 'Spendi monete per sbloccare ed equipaggiare nuovi look.',
-    'equip': 'Equipaggia',
-    'equipped': 'Equipaggiato',
-   'locked': 'Livello {n}', 'new': 'Nuovo!', 'rarity': { 'common': 'Comune', 'rare': 'Raro', 'epic': 'Epico' }, },
-  'missions': {
-    'title': 'Missioni Giornaliere',
-    'subtitle': 'Completa obiettivi ogni giorno per ottenere monete.',
-    'claim': 'Riscuoti',
-    'done': 'Riscosso',
-    'types': {
-      'coins': 'Raccogli {n} monete oggi',
-      'tiles': 'Percorri {n} caselle in una corsa',
-      'items': 'Afferra {n} casse oggetto oggi',
-      'clears': 'Completa {n} livelli oggi'
-    }
-  },
-  'endless': {
-    'badge': 'Infinito',
-    'toEndless': 'Modalità Infinita',
-    'toCampaign': 'Campagna',
-    'best': 'Record: {n}'
-  },
-  'boon': {
-    'title': 'Scegli un bonus',
-    'names': {
-      'secondChance': 'Seconda Chance',
-      'startPowerup': 'Vantaggio',
-      'coinBoost': 'Pioggia di Monete'
+    'hud': {
+      'stages': "Livelli",
+      'debt': "Debito {n}%",
+      'weapon': "Cambia arma",
+      'tank': "Usa serbatoio di energia",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Inizia il prossimo livello con uno scudo Seconda Chance.',
-      'startPowerup': 'Inizia il prossimo livello con un potenziamento casuale.',
-      'coinBoost': '1,2× monete per tutto il prossimo livello.'
+    'legend': {
+      'move': "Muoviti",
+      'jump': "Salta",
+      'dash': "Scatto",
+      'beam': "Colpo carico",
+      'radial': "Scarica",
+      'hold': "tieni premuto"
+    },
+    'touch': {
+      'beam': "Raggio",
+      'burst': "Onda",
+      'dash': "Scatto",
+      'jump': "Salta"
+    },
+    'result': {
+      'extracted': "Estratto",
+      'bossDown': "Boss sconfitto",
+      'stageClear': "Livello superato",
+      'systemPurged': "Sistema ripulito",
+      'time': "Tempo",
+      'voltLeft': "Volt rimasti",
+      'hits': "Colpi subiti",
+      'next': "Avanti",
+      'replay': "Rigioca",
+      'best': "Record",
+      'newBest': "Nuovo record!",
+      'newWeapon': "Nuova arma",
+      'stages': "Livelli"
+    },
+    'select': {
+      'title': "Scegli livello",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Riduci movimento",
+      'resetBody': "Tutti i livelli sbloccati andranno persi. Ricominciare dal livello 1?"
+    },
+    'fx': {
+      'overpowered': "SOVRACCARICO",
+      'retry': "RIPROVA",
+      'respawn': "RIENTRO",
+      'shielded': "SCHERMATO",
+      'tank': "SERBATOIO DI ENERGIA",
+      'tankUsed': "ENERGIA PIENA",
+      'lastStand': "ULTIMA RISORSA"
+    },
+    'tut': {
+      'hold': "TIENI",
+      'tap': "TOCCA",
+      'walljump': "SALTO A MURO",
+      'life': "Vita",
+      'ammo': "Munizioni",
+      'skip': "Salta il tutorial",
+      'replay': "Rigioca il tutorial"
+    },
+    'hint': {
+      'boss': "Sali in alto. Solo una carica piena spezza la corazza.",
+      'relays': "Distruggi prima i nodi relè: lo scudo cade con loro.",
+      'finale': "Tieni una carica piena e rilascia quando arriva alla tua altezza."
+    },
+    'down': {
+      'title': "Energia esaurita",
+      'continue': "Continua da qui",
+      'restart': "Ricomincia il livello"
+    },
+    'medal': {
+      'speed': "Velocità",
+      'power': "Energia",
+      'untouched': "Illeso",
+      'title': "Medaglie"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Gioca",
+    'pause': "Pausa",
+    'menu': "Menu",
+    'home': "Home",
+    'back': "Indietro",
+    'forward': "Avanti",
+    'info': "Info",
+    'replay': "Rigioca",
+    'next': "Avanti"
+  },
+  'cancel': "Annulla",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Chiudi",
+  'ok': "Ok",
+  'continue': "Continua",
+  'tapToContinue': "Tocca per continuare",
+  'clickToContinue': "Clicca per continuare",
+  'rewards': "RICOMPENSE",
+  'crazyGamesOnly': "Questo gioco è disponibile solo su",
   'options': {
-    'title': 'Opzioni',
-    'general': 'Generale',
-    'audio': 'Audio',
-    'language': 'Lingua',
-    'difficulty': 'Difficoltà',
-    'soundEffects': 'Effetti Sonori',
-    'music': 'Musica',
-    'musicTrack': 'Traccia musicale',
+    'title': "Opzioni",
+    'general': "Generale",
+    'audio': "Audio",
+    'language': "Lingua",
+    'difficulty': "Difficoltà",
+    'soundEffects': "Effetti Sonori",
+    'music': "Musica",
+    'musicTrack': "Traccia musicale",
     'musicTracks': {
-      'cozy': 'Armonia Accogliente',
-      'trance': 'Tunnel Trance'
+      'atmos': "Mix atmosferico",
+      'cozy': "Armonia Accogliente",
+      'battle': "Tema di Battaglia"
     },
-    'close': 'Salva e Chiudi',
-    'difficulties': { 'easy': 'Facile', 'medium': 'Media', 'hard': 'Difficile' },
+    'close': "Salva e Chiudi",
+    'difficulties': {
+      'easy': "Facile",
+      'medium': "Media",
+      'hard': "Difficile"
+    },
+    'resetProgress': "Cancella i progressi della campagna",
+    'resetTitle': "Ricominciare?",
+    'resetBody': "Questo cancella TUTTI i tuoi progressi: aree, stelle, obiettivi, sblocchi del Percorso dell'Esercito, strumenti, unità e impostazioni della campagna. Ricomincerai dall'area 1 come un nuovo giocatore. Non si può annullare.",
+    'resetConfirm': "Sì, cancella tutto",
+    'resetCancel': "Tieni i miei progressi",
     'difficultyHints': {
-      'easy': 'Velocità ridotta — più tempo per reagire.',
-      'medium': 'Il ritmo standard ed equilibrato.',
-      'hard': 'Velocità maggiore — tempismo più preciso.'
+      'easy': "Meno mine, campi di sabbia e acqua. I nemici colpiscono il 25% più piano.",
+      'medium': "Il ritmo standard ed equilibrato.",
+      'hard': "Più mine, campi di sabbia e acqua più grandi."
     }
   },
   'adsBlocked': {
-    'title': 'Impossibile mostrare l\'annuncio',
-    'body': 'Abbiamo provato a mostrarti un video per farti guadagnare la ricompensa, ma qualcosa nel tuo browser sta bloccando gli annunci.',
-    'allowPrefix': 'Consenti gli annunci su',
-    'allowSuffix': '(o metti in pausa il tuo ad-blocker per questo gioco) e riprova.',
-    'gotIt': 'Ho capito'
+    'title': "Impossibile mostrare l'annuncio",
+    'body': "Abbiamo provato a mostrarti un video per farti guadagnare la ricompensa, ma qualcosa nel tuo browser sta bloccando gli annunci.",
+    'allowPrefix': "Consenti gli annunci su",
+    'allowSuffix': "(o metti in pausa il tuo ad-blocker per questo gioco) e riprova.",
+    'gotIt': "Ho capito"
   },
   'saveStatus': {
-    'restoredTitle': 'Salvataggio cloud ripristinato',
-    'restoredBody': '+{n} monete bonus per il recupero',
-    'tap': 'tocca',
-    'pausedTitle': 'Sincronizzazione cloud in pausa',
-    'pausedBody': 'Stai giocando offline. I tuoi progressi sono salvati qui.',
-    'retry': 'Riprova',
-    'dismiss': 'chiudi'
+    'restoredTitle': "Salvataggio cloud ripristinato",
+    'restoredBody': "+{n} monete bonus per il recupero",
+    'tap': "tocca",
+    'pausedTitle': "Sincronizzazione cloud in pausa",
+    'pausedBody': "Stai giocando offline. I tuoi progressi sono salvati qui.",
+    'retry': "Riprova",
+    'dismiss': "chiudi"
   },
   'loading': {
-    'tooLong': 'Il caricamento è troppo lento? Disattiva il tuo ad-blocker e ricarica.'
+    'tooLong': "Il caricamento è troppo lento? Disattiva il tuo ad-blocker e ricarica."
   },
   'license': {
-    'denied': 'Accesso negato: acquista una licenza.'
+    'denied': "Accesso negato: acquista una licenza."
+  },
+  'forcedDark': {
+    'title': "Disattiva la modalità scura per questo gioco",
+    'body': "Il tuo browser o un'estensione sta ricolorando questa pagina. Il gioco ha i suoi colori e non funziona con la modalità scura forzata.",
+    'waiting': "Il gioco riprende da solo appena la disattivi.",
+    'continueAnyway': "Continua a tuo rischio",
+    'hint': {
+      'darkReader': "Dark Reader: clicca sulla sua icona e disattivalo per questo sito.",
+      'extension': "Apri la tua estensione per la modalità scura e disattivala per questo sito.",
+      'chromiumFlag': "Apri {flagUrl} e imposta \"Auto Dark Mode for Web Contents\" su Default, oppure disattiva il tema scuro per i siti nelle impostazioni del tema del browser.",
+      'samsung': "Samsung Internet: apri il menu e disattiva la modalità scura, oppure attiva in Labs \"Usa il tema scuro del sito\".",
+      'forcedColors': "Windows: disattiva i temi a contrasto in Impostazioni → Accessibilità → Temi a contrasto.",
+      'firefoxColors': "Firefox: Impostazioni → Generale → Contrasto nei siti web → \"Sostituisci colori\": Disattivato."
+    }
   }
 }

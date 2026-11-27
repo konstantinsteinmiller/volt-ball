@@ -1,0 +1,211 @@
+// ─── The painted Storm Ink UI kit over the F-components ─────────────────────
+//
+// Active only while <html> carries `art-ui` (art.js applyArtUi: the art layer is
+// on AND the painted kit shipped). Without it every component keeps its tech
+// plate, so this file is a skin, never a dependency. The painted pieces arrive
+// as custom properties (--art-<piece>: url(...)), so no path is hard-coded here.
+//
+// The structure follows the trials-of-faith painted kit: a plate per button
+// tone, a title plaque, ornamental corners on the window frame, a painted close.
+// Selectors start at `html.art-ui` and add the component's own classes, so they
+// outrank the components' scoped rules without !important.
+
+html.art-ui
+  // ── buttons: a painted plate per tone ──
+  .f-button
+    filter: drop-shadow(0 0.16em 0 rgba(10, 8, 18, 0.55))
+    &:hover:not(.is-disabled)
+      filter: brightness(1.1) drop-shadow(0 0.16em 0 rgba(10, 8, 18, 0.55))
+    .f-button__body
+      clip-path: none
+      border: 0
+      box-shadow: none
+      background: var(--art-btn-primary) center / 100% 100% no-repeat
+      padding-inline: calc(max(var(--fbtn-px), var(--fbtn-cut)) * 1.25)
+    &.is-primary, &.is-warning
+      .f-button__body .f-button__text
+        color: #241805
+        text-shadow: 0 0.06em 0 rgba(255, 246, 200, 0.6)
+      .f-button__body .f-button__glyph
+        color: #241805
+        filter: none
+    &.is-secondary, &.is-success
+      .f-button__body
+        background-image: var(--art-btn-secondary)
+    &.is-danger
+      .f-button__body
+        background-image: var(--art-btn-danger)
+
+  // ── window: an inked slate panel with painted corners, a painted plaque ──
+  .f-modal__frame-wrap
+    filter: drop-shadow(0 0.5em 1em rgba(0, 0, 0, 0.55))
+    &::before, &::after
+      content: ''
+      position: absolute
+      z-index: 3
+      width: clamp(2.4rem, 7vmin, 3.6rem)
+      aspect-ratio: 1
+      background: var(--art-corner) center / contain no-repeat
+      pointer-events: none
+    &::before
+      left: -0.55rem
+      top: -0.55rem
+    &::after
+      right: -0.55rem
+      bottom: -0.55rem
+      transform: rotate(180deg)
+  .f-modal__frame
+    clip-path: none
+    border: 0.22rem solid #120e1a
+    border-radius: 0.35rem
+    box-shadow: inset 0 0 0 0.16rem rgba(232, 220, 192, 0.55), inset 0 0 2.5rem rgba(0, 0, 0, 0.45)
+    background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 7px 7px, linear-gradient(180deg, #273049, #171d2e)
+  .f-modal__ribbon
+    filter: drop-shadow(0 0.18em 0 rgba(10, 8, 18, 0.6))
+  .f-modal__ribbon-body
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-plaque) center / 100% 100% no-repeat
+    padding-inline: clamp(1.6rem, 8vw, 3.4rem)
+    padding-block: clamp(0.5rem, 1.8vw, 0.85rem)
+  .f-modal__close-body
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-close) center / contain no-repeat
+  .f-modal__close-icon
+    opacity: 0 // the X is painted on the plate
+
+  // ── result card: inked slate stat boxes, the record on the painted ribbon,
+  // the new weapon on the painted plaque ──
+  .result .stat
+    clip-path: none
+    border: 0.16rem solid #120e1a
+    border-radius: 0.3rem
+    box-shadow: inset 0 0 0 0.12rem rgba(232, 220, 192, 0.35)
+    background: linear-gradient(180deg, #2d3752, #1d2438)
+    &.is-best
+      box-shadow: inset 0 0 0 0.14rem #ffd23a
+  .result .new-best
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-ribbon) center / 100% 100% no-repeat
+    padding: 0.45em 2.2em 0.6em
+    color: #241805
+    text-shadow: none
+  .result .new-weapon
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-plaque) center / 100% 100% no-repeat
+    // the plaque's jagged rim eats ~20 % on each side: the text keeps to the flat inner plate
+    padding: 1.7em 3.8em 1.8em
+    min-width: 20em
+    gap: 0.15em
+    .nw-title
+      color: #e8dcc0
+      text-shadow: 0 0.08em 0 #120e1a
+    .nw-how
+      color: #e8dcc0
+      text-shadow: 0 0.08em 0 #120e1a
+
+  // ── HUD: painted hex sockets for the round buttons, an inked slate stage plate
+  // with a painted gem for the stage number, the painted ruler bar for the Volt ──
+  .f-hud-button
+    filter: drop-shadow(0 0.12em 0 rgba(10, 8, 18, 0.6))
+    &:hover:not(.is-disabled)
+      filter: brightness(1.12) drop-shadow(0 0.12em 0 rgba(10, 8, 18, 0.6))
+  .f-hud-button__body
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-socket) center / 100% 100% no-repeat
+    color: #ffd23a
+  .stage-plate
+    clip-path: none
+    border: 0.16rem solid #120e1a
+    border-radius: 0.3rem
+    box-shadow: inset 0 0 0 0.12rem rgba(232, 220, 192, 0.45), 0 0.12em 0 rgba(10, 8, 18, 0.6)
+    background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, #2d3752, #1d2438)
+    color: #f4ecd6
+  .stage-num
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-gem) center / contain no-repeat
+    aspect-ratio: 0.9
+    color: #241805
+    text-shadow: 0 1px 0 rgba(255, 246, 200, 0.7)
+  .volt-track
+    clip-path: none
+    border: 0
+    box-shadow: none
+    background: var(--art-bar) center / 100% 100% no-repeat
+    height: clamp(1.4rem, 4.2vmin, 2.1rem)
+    &::after
+      display: none // the painted bar carries its own ruler
+  .volt-well
+    clip-path: none
+    inset: 26% 2.6% 24% 2.8%
+    border-radius: 1px
+  .volt-fill
+    background: linear-gradient(90deg, #1fb3a6, #8fe0c8 45%, #ffd23a)
+    &::after
+      background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.28) 0.9px, transparent 1.3px) 0 0 / 5px 5px, linear-gradient(180deg, rgba(255, 253, 242, 0.5), transparent)
+  .is-mid .volt-fill
+    background: linear-gradient(90deg, #1fb3a6, #ffd23a)
+  .is-low .volt-fill
+    background: linear-gradient(90deg, #b8331a, #e8562a)
+  .is-over .volt-fill
+    background: linear-gradient(90deg, #ffd23a, #fffdf2, #ffd23a)
+
+  // ── touch pad: painted plates and sockets, the label carries the colour ──
+  .touch-controls
+    .pad-key
+      clip-path: none
+      border: 0
+      box-shadow: none
+      background: var(--art-btn-secondary) center / 100% 100% no-repeat
+      opacity: 0.88
+      &.is-on
+        filter: brightness(1.25)
+    .act
+      clip-path: none
+      border: 0
+      box-shadow: none
+      background: var(--art-socket) center / 100% 100% no-repeat
+      filter: drop-shadow(0 0.12em 0 rgba(10, 8, 18, 0.6))
+      text-shadow: 0 0.08em 0 #120e1a, 0 0 0.12em #120e1a
+      &.is-on, &:active
+        filter: brightness(1.3) drop-shadow(0 0 0.35em currentColor)
+    .is-beam
+      color: #ffd23a
+    .is-burst
+      color: #5ff0e0
+    .is-dash
+      color: #f4ecd6
+    .is-jump
+      color: #9fe8ff
+
+  // ── the key legend: an inked slate card, cream keycaps with an ink rim ──
+  .key-legend
+    clip-path: none
+    border: 0.16rem solid #120e1a
+    border-radius: 0.35rem
+    box-shadow: inset 0 0 0 0.12rem rgba(232, 220, 192, 0.4), 0 0.14em 0 rgba(10, 8, 18, 0.6)
+    background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, rgba(45, 55, 82, 0.92), rgba(29, 36, 56, 0.92))
+    .cap
+      clip-path: none
+      border: 0.12rem solid #120e1a
+      border-radius: 0.25rem
+      box-shadow: inset 0 -0.14em 0 rgba(10, 8, 18, 0.35)
+      background: linear-gradient(180deg, #f4ecd6, #d9cba6)
+      color: #241805
+      &.is-on
+        background: linear-gradient(180deg, #ffe680, #ffd23a)
+    .entry:not(.is-used) .label
+      color: #f4ecd6
+    .entry.is-used .label
+      color: #ffd23a

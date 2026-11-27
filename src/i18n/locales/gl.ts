@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Faísca",
+      '2': "Condutor",
+      '3': "Gunner",
+      '4': "Limiar",
+      '5': "Cofre selado",
+      '6': "Storm Flicker",
+      '7': "Carreira do condensador",
+      '8': "Subestación",
+      '9': "Bastion Flicker",
+      '10': "Fervenza",
+      '11': "Cara á fusión",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Núcleo de artillaría",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Mergullador da tormenta",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Gardián de relés",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Señor da rede",
+        'name': "The Final Flicker"
+      },
+      'warning': "Alerta"
+    },
+    'hud': {
+      'stages': "Niveis",
+      'debt': "Débeda {n} %",
+      'weapon': "Cambiar de arma",
+      'tank': "Usar tanque de enerxía",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Moverse",
+      'jump': "Saltar",
+      'dash': "Arrancada",
+      'beam': "Disparo cargado",
+      'radial': "Descarga",
+      'hold': "manter"
+    },
+    'touch': {
+      'beam': "Raio",
+      'burst': "Onda",
+      'dash': "Arrancada",
+      'jump': "Saltar"
+    },
+    'result': {
+      'extracted': "Extraído",
+      'bossDown': "Xefe derrotado",
+      'stageClear': "Nivel superado",
+      'systemPurged': "Sistema purgado",
+      'time': "Tempo",
+      'voltLeft': "Volt restante",
+      'hits': "Golpes recibidos",
+      'next': "Seguinte",
+      'replay': "Repetir",
+      'best': "Récord",
+      'newBest': "Novo récord!",
+      'newWeapon': "Arma nova",
+      'stages': "Niveis"
+    },
+    'select': {
+      'title': "Escoller nivel",
+      'boss': "Xefe"
+    },
+    'options': {
+      'reduceMotion': "Reducir o movemento",
+      'resetBody': "Perderanse todos os niveis desbloqueados. Comezar de novo dende o nivel 1?"
+    },
+    'fx': {
+      'overpowered': "SOBRECARGADO",
+      'retry': "REPETIR",
+      'respawn': "REAPARICIÓN",
+      'shielded': "PROTEXIDO",
+      'tank': "TANQUE DE ENERXÍA",
+      'tankUsed': "ENERXÍA AO MÁXIMO",
+      'lastStand': "ÚLTIMA OPORTUNIDADE"
+    },
+    'tut': {
+      'hold': "MANTÉN",
+      'tap': "TOCA",
+      'walljump': "SALTO NA PAREDE",
+      'life': "Vida",
+      'ammo': "Munición",
+      'skip': "Saltar o titorial",
+      'replay': "Repetir o titorial"
+    },
+    'hint': {
+      'boss': "Sube ben alto. Só unha carga completa rompe a blindaxe.",
+      'relays': "Destrúe primeiro os relés: o escudo cae con eles.",
+      'finale': "Mantén unha carga completa e sóltaa cando chegue á túa altura."
+    },
+    'down': {
+      'title': "Enerxía esgotada",
+      'continue': "Continuar aquí",
+      'restart': "Reiniciar a fase"
+    },
+    'medal': {
+      'speed': "Velocidade",
+      'power': "Enerxía",
+      'untouched': "Sen golpes",
+      'title': "Medallas"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Xogar",
+    'pause': "Pausa",
+    'menu': "Menú",
+    'home': "Inicio",
+    'back': "Atrás",
+    'forward': "Adiante",
+    'info': "Info",
+    'replay': "Repetir",
+    'next': "Seguinte"
+  },
+  'cancel': "Cancelar",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Pechar",
+  'ok': "Aceptar",
+  'continue': "Continuar",
+  'tapToContinue': "Toca para continuar",
+  'clickToContinue': "Fai clic para continuar",
+  'rewards': "RECOMPENSAS",
+  'crazyGamesOnly': "Este xogo só está dispoñible en",
+  'options': {
+    'title': "Opcións",
+    'general': "Xeral",
+    'audio': "Son",
+    'language': "Idioma",
+    'difficulty': "Dificultade",
+    'soundEffects': "Efectos de Son",
+    'music': "Música",
+    'musicTrack': "Pista de Música",
+    'musicTracks': {
+      'atmos': "Mestura ambiental",
+      'cozy': "Harmonía Acolledora",
+      'battle': "Tema de Batalla"
+    },
+    'close': "Gardar e Pechar",
+    'difficulties': {
+      'easy': "Doado",
+      'medium': "Medio",
+      'hard': "Difícil"
+    },
+    'resetProgress': "Borrar o progreso da campaña",
+    'resetTitle': "Comezar de novo?",
+    'resetBody': "Isto borra TODO o teu progreso: zonas, estrelas, logros, desbloqueos do Camiño do Exército, ferramentas, unidades e axustes da campaña. Comezarás outra vez na zona 1 coma un xogador novo. Non se pode desfacer.",
+    'resetConfirm': "Si, borrar todo",
+    'resetCancel': "Manter o meu progreso",
+    'difficultyHints': {
+      'easy': "Menos minas, campos de area e auga. Os inimigos golpean un 25% máis suave.",
+      'medium': "O ritmo estándar e equilibrado.",
+      'hard': "Máis minas, campos de area e auga máis grandes."
+    }
+  },
+  'adsBlocked': {
+    'title': "Non se puido amosar o anuncio",
+    'body': "Tentamos amosarche un vídeo para que gañases a túa recompensa, pero algo no teu navegador está a bloquear os anuncios.",
+    'allowPrefix': "Permite os anuncios en",
+    'allowSuffix': "(ou pon en pausa o teu bloqueador de anuncios para este xogo) e téntao de novo.",
+    'gotIt': "Entendido"
+  },
+  'saveStatus': {
+    'restoredTitle': "Partida na nube restaurada",
+    'restoredBody': "+{n} moedas extra pola recuperación",
+    'tap': "toca",
+    'pausedTitle': "Sincronización na nube en pausa",
+    'pausedBody': "Xogando sen conexión. O teu progreso gárdase aquí.",
+    'retry': "Reintentar",
+    'dismiss': "pechar"
+  },
+  'loading': {
+    'tooLong': "A carga tarda demasiado? Proba a desactivar o bloqueador de anuncios e actualiza."
+  },
+  'license': {
+    'denied': "Acceso denegado: compra unha licenza."
+  },
+  'forcedDark': {
+    'title': "Desactiva o modo escuro para este xogo",
+    'body': "O teu navegador ou unha extensión está a cambiar as cores desta páxina. O xogo ten as súas propias cores e non funciona co modo escuro forzado.",
+    'waiting': "O xogo continuará automaticamente en canto o desactives.",
+    'continueAnyway': "Continuar baixo a túa responsabilidade",
+    'hint': {
+      'darkReader': "Dark Reader: fai clic na súa icona e desactívao para este sitio.",
+      'extension': "Abre a túa extensión de modo escuro e desactívaa para este sitio.",
+      'chromiumFlag': "Abre {flagUrl} e pon \"Auto Dark Mode for Web Contents\" en Default, ou desactiva o \"tema escuro para sitios\" na configuración de tema do navegador.",
+      'samsung': "Samsung Internet: abre o menú e desactiva o Modo Escuro, ou activa en Labs → \"Usar tema escuro do sitio web\".",
+      'forcedColors': "Windows: desactiva os temas de contraste en Configuración → Accesibilidade → Temas de contraste.",
+      'firefoxColors': "Firefox: Configuración → Xeral → Website contrast → \"Override colors\": Desactivado."
+    }
+  }
+}

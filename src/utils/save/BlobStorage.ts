@@ -1,7 +1,7 @@
 // ─── BlobStorage ───────────────────────────────────────────────────────────
 //
 // In-memory mirror of the gameplay-state subset of localStorage. Holds
-// allowlisted gameplay keys (`spinner_*`, `ca_*`) plus the META blob
+// allowlisted gameplay keys (`tof_*`, `tof_*`) plus the META blob
 // (`__save_meta__`) and gives the strategy a single source of truth to
 // flush to its remote backend.
 //
@@ -19,8 +19,8 @@
 //     bookkeeping keys (the strategy's manifest, META) live in a
 //     separate in-memory shadow. Used by the CrazyGames strategy where
 //     `sdk.data` is the sole persistence backend and CG QA explicitly
-//     requires that no `spinner_*` / `ca_*` / `__save_*` keys appear
-//     in raw localStorage. volt-flickerion additionally scrubs any
+//     requires that no `tof_*` / `tof_*` / `__save_*` keys appear
+//     in raw localStorage. Construction additionally scrubs any
 //     leftovers from prior runs that DID mirror to raw, so QA's
 //     localStorage panel ends up clean after the next reload.
 //
@@ -88,7 +88,7 @@ export class BlobStorage {
 
   /** Pre-populate the in-memory state (and shadow, in cloud-only mode)
    *  from any allowlisted keys already present in raw localStorage at
-   *  volt-flickerion time. Lets the strategy's hydrate read pre-existing
+   *  construction time. Lets the strategy's hydrate read pre-existing
    *  values via `local.get(...)` before the cloud round-trip completes
    *  AND preserves the player's progress across the migration to
    *  cloud-only mode. */
@@ -139,7 +139,7 @@ export class BlobStorage {
       const v = this.state.get(key)
       if (v !== undefined) return v
       // Fallback for keys not yet in the map (legacy raw entries).
-      // In cloud-only mode raw was scrubbed at volt-flickerion, so this
+      // In cloud-only mode raw was scrubbed at construction, so this
       // falls through to null.
       const raw = this.rawGet(key)
       if (raw != null) this.state.set(key, raw)

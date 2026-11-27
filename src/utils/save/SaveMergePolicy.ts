@@ -23,7 +23,7 @@
 //     gets bonus coins = winner.maxStage × 50 to soften the loss
 
 import { STAGE_KEY, COINS_KEY, UPGRADES_KEY } from '@/keys'
-import { STATE_KEY } from '@/use/useEpicState'
+import { STATE_KEY } from '@/use/useGameState'
 
 /** Where the meta blob is stored in localStorage / on the remote backend.
  *  NOT prefixed with `__save_internal__` — this key needs to round-trip
@@ -115,7 +115,7 @@ const safeJson = <T>(v: string | null, fallback: T): T => {
 /** Pull a sub-field out of the consolidated `maw_state` blob if present.
  *  Falls through to a top-level read for back-compat with any pre-migration
  *  snapshot that still has individual keys (e.g. the score formula was just
- *  invoked between BlobStorage volt-flickerion and the first migration write). */
+ *  invoked between BlobStorage construction and the first migration write). */
 const readField = (read: SnapshotReader, field: string): string | null => {
   const blob = read.get(STATE_KEY)
   if (blob != null) {
@@ -252,22 +252,22 @@ export const readCoinTotal = (read: SnapshotReader): number => {
  * misleading picture of what the game stores.
  *
  * Composables ALL store under one of two prefixes (`src/keys.ts` plus
- * the one-off `ca_battles_since_ad` in `SpinnerArena.vue`), and the
+ * the one-off `tof_battles_since_ad` in `SpinnerArena.vue`), and the
  * save-meta blob has its own well-known literal. That's the entire
  * surface the cloud should ever see — anything else is by definition
  * not our state.
  */
 /**
  * Single-blob model: every persisted gameplay value lives inside the
- * `volt-flicker_state` localStorage entry (see `useEpicState.ts`). The cloud
+ * `volt_ball_state` localStorage entry (see `useEpicState.ts`). The cloud
  * mirrors exactly two keys — the state blob and the meta blob.
  *
- * Individual `epic_*` game keys plus the reused-platform `spinner_*` / `ca_*`
+ * Individual `tof_*` game keys plus the reused-platform `tof_*` / `tof_*`
  * keys are also accepted as payload so any stray per-key write (defensive, or
  * a mid-migration snapshot from an older client) round-trips safely instead of
  * being silently dropped.
  */
-const PAYLOAD_PREFIXES = ['epic_', 'spinner_', 'ca_'] as const
+const PAYLOAD_PREFIXES = ['tof_'] as const
 
 export const isPayloadKey = (key: string): boolean => {
   if (key === META_KEY) return true

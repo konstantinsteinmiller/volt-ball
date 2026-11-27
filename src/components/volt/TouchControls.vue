@@ -1,0 +1,145 @@
+<script setup lang="ts">
+/**
+ * Touch pad for phones and tablets: a left/right pad under the left thumb and
+ * four hexagon action buttons under the right (beam and burst are HOLD to
+ * charge, dash and jump are taps). Pointer events with capture, so a thumb
+ * that slides off a button still releases it. Hidden on fine-pointer devices.
+ */
+import { useI18n } from 'vue-i18n'
+import { tutor, voltGame } from '@/game/volt/host'
+
+const { t } = useI18n()
+const held = { left: false, right: false }
+const pressed = new Set<string>()
+
+const sendMove = (): void => { voltGame.value?.setTouchMove((held.right ? 1 : 0) - (held.left ? 1 : 0)) }
+const pad = (dir: 'left' | 'right', on: boolean, e: PointerEvent): void => {
+  e.preventDefault()
+  held[dir] = on
+  const el = e.currentTarget as HTMLElement
+  el.classList.toggle('is-on', on)
+  if (on) el.setPointerCapture?.(e.pointerId)
+  sendMove()
+}
+const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
+  e.preventDefault()
+  if (on === pressed.has(which)) return
+  if (on) pressed.add(which); else pressed.delete(which)
+  const el = e.currentTarget as HTMLElement
+  el.classList.toggle('is-on', on)
+  if (on) el.setPointerCapture?.(e.pointerId)
+  voltGame.value?.setTouchHold(which, on)
+}
+const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
+  e.preventDefault()
+  if (which === 'jump') voltGame.value?.touchJump(); else voltGame.value?.touchDash()
+}
+</script>
+
+<template lang="pug">
+  .touch-controls
+    .pad
+      button.pad-key(
+        :aria-label="t('ui.back')"
+        @pointerdown="pad('left', true, $event)" @pointerup="pad('left', false, $event)" @pointercancel="pad('left', false, $event)"
+      ) ◀
+      button.pad-key(
+        data-coach="right"
+        :data-coaching="tutor.coach === 'right' ? 'on' : undefined"
+        :aria-label="t('ui.forward')"
+        @pointerdown="pad('right', true, $event)" @pointerup="pad('right', false, $event)" @pointercancel="pad('right', false, $event)"
+      ) ▶
+    .actions
+      button.act.is-beam(data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ t('volt.touch.beam') }}
+      button.act.is-burst(@pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ t('volt.touch.burst') }}
+      button.act.is-dash(data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
+      button.act.is-jump(data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="tap('jump', $event)") {{ t('volt.touch.jump') }}
+</template>
+
+<style scoped lang="sass">
+@use '@/assets/css/tech' as *
+
+.touch-controls
+  position: absolute
+  inset: auto 0 0 0
+  z-index: 12
+  display: none
+  justify-content: space-between
+  align-items: flex-end
+  padding: 2vmin calc(2vmin + env(safe-area-inset-right)) calc(2.2vmin + env(safe-area-inset-bottom)) calc(2vmin + env(safe-area-inset-left))
+  pointer-events: none
+  touch-action: none
+  user-select: none
+  -webkit-user-select: none
+  button
+    pointer-events: auto
+    font-family: inherit // not the `font` shorthand: it would reset each button's own font-size
+    touch-action: none
+
+@media (pointer: coarse)
+  .touch-controls
+    display: flex
+
+.pad
+  display: flex
+  gap: 1.4vmin
+
+.pad-key
+  +tech-plate(color-mix(in srgb, var(--ui-cyan) 70%, transparent), linear-gradient(180deg, rgba(29, 58, 106, 0.6), rgba(10, 18, 36, 0.6)), 0.6rem, var(--ui-rim-w), false)
+  width: clamp(3.5rem, 12vmin, 5.2rem)
+  height: clamp(3.5rem, 12vmin, 5.2rem)
+  display: flex
+  align-items: center
+  justify-content: center
+  font-size: clamp(1.1rem, 4vmin, 1.8rem)
+  color: var(--ui-cyan-hi)
+  &.is-on
+    --plate-edge: var(--ui-cyan-hi)
+    --plate-fill: linear-gradient(180deg, rgba(77, 232, 255, 0.45), rgba(20, 60, 110, 0.6))
+    transform: scale(0.94)
+
+// the first-play coach points at this button: it breathes (the ring and the finger are
+// drawn by TutorialLayer over it, so a class churn here can never clobber them)
+[data-coaching]
+  animation: coach-breathe 0.9s ease-in-out infinite
+@keyframes coach-breathe
+  0%, 100%
+    transform: scale(1)
+    filter: brightness(1)
+  50%
+    transform: scale(1.1)
+    filter: brightness(1.35)
+@media (prefers-reduced-motion: reduce)
+  [data-coaching]
+    animation: none
+    filter: brightness(1.3)
+
+.actions
+  display: grid
+  grid-template-columns: repeat(2, auto)
+  gap: 1.2vmin
+
+.act
+  width: clamp(3.8rem, 13vmin, 5.8rem)
+  aspect-ratio: 1.1547
+  display: flex
+  align-items: center
+  justify-content: center
+  // the hexagon narrows toward its points: the label keeps to the middle 60 %
+  font-size: clamp(0.55rem, 1.6vmin, 0.78rem)
+  letter-spacing: 0
+  padding: 0 18%
+  text-transform: uppercase
+  color: var(--ui-ink)
+  &.is-on, &:active
+    transform: scale(0.92)
+    filter: brightness(1.3)
+.is-jump
+  +tech-hex(#e8fbff, radial-gradient(circle at 50% 35%, var(--ui-cyan-hi), #2a9fd0), var(--ui-rim-w))
+.is-dash
+  +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #c9b4ff, #6a3fd0), var(--ui-rim-w))
+.is-beam
+  +tech-hex(#fff6c8, radial-gradient(circle at 50% 35%, var(--ui-gold-hi), #d9a400), var(--ui-rim-w))
+.is-burst
+  +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #b08bff, #7a3fd0), var(--ui-rim-w))
+</style>

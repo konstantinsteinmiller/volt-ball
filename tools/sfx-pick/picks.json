@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-23T19:48:54.350Z",
+  "picks": {
+    "charge": 5,
+    "crack": 1,
+    "block-helm": 1,
+    "block-shield": 5,
+    "hand-steal": 5,
+    "god-damage": 2,
+    "god-heal": 5,
+    "god-power": 4,
+    "die-removed": 5,
+    "die-stolen": 5,
+    "cast-cancel": 2,
+    "god-faith": 4
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "tof.hint.castFirst": "Golden dice pay faith. More faith, stronger wonder",
+ "tof.hint.castTier": "Tap a tier: more faith, stronger wonder",
+ "tof.banner.fizzle": "Not enough faith",
+ "tof.cast.need": "Needs {n} more faith"
+}

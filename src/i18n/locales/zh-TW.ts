@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "火花",
+      '2': "導體",
+      '3': "Gunner",
+      '4': "閾值",
+      '5': "封印金庫",
+      '6': "Storm Flicker",
+      '7': "電容疾馳",
+      '8': "變電所",
+      '9': "Bastion Flicker",
+      '10': "級聯",
+      '11': "熔毀邊緣",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "砲擊核心",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "風暴俯衝者",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "繼電守衛",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "電網霸主",
+        'name': "The Final Flicker"
+      },
+      'warning': "警告"
+    },
+    'hud': {
+      'stages': "關卡",
+      'debt': "透支 {n}%",
+      'weapon': "切換武器",
+      'tank': "使用能量罐",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "移動",
+      'jump': "跳躍",
+      'dash': "衝刺",
+      'beam': "蓄力射擊",
+      'radial': "放電",
+      'hold': "按住"
+    },
+    'touch': {
+      'beam': "光束",
+      'burst': "爆發",
+      'dash': "衝刺",
+      'jump': "跳躍"
+    },
+    'result': {
+      'extracted': "成功撤離",
+      'bossDown': "擊敗首領",
+      'stageClear': "關卡完成",
+      'systemPurged': "系統已淨化",
+      'time': "時間",
+      'voltLeft': "剩餘 Volt",
+      'hits': "受擊次數",
+      'next': "下一關",
+      'replay': "重玩",
+      'best': "最佳",
+      'newBest': "新紀錄！",
+      'newWeapon': "新武器",
+      'stages': "關卡"
+    },
+    'select': {
+      'title': "選擇關卡",
+      'boss': "首領"
+    },
+    'options': {
+      'reduceMotion': "減少動態效果",
+      'resetBody': "所有已解鎖的關卡都將遺失。要從第 1 關重新開始嗎？"
+    },
+    'fx': {
+      'overpowered': "超載",
+      'retry': "重試",
+      'respawn': "復活",
+      'shielded': "護盾",
+      'tank': "能量罐",
+      'tankUsed': "能量全滿",
+      'lastStand': "絕境求生"
+    },
+    'tut': {
+      'hold': "按住",
+      'tap': "點擊",
+      'walljump': "蹬牆跳",
+      'life': "生命",
+      'ammo': "彈藥",
+      'skip': "跳過教學",
+      'replay': "重玩教學"
+    },
+    'hint': {
+      'boss': "爬到高處。只有滿蓄力才能擊碎它的裝甲。",
+      'relays': "先摧毀中繼節點：護盾隨之消失。",
+      'finale': "保持滿蓄力，等它來到你的高度再釋放。"
+    },
+    'down': {
+      'title': "能量耗盡",
+      'continue': "在此繼續",
+      'restart': "重新開始本關"
+    },
+    'medal': {
+      'speed': "速度",
+      'power': "能量",
+      'untouched': "無傷",
+      'title': "獎章"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "開始",
+    'pause': "暫停",
+    'menu': "選單",
+    'home': "首頁",
+    'back': "返回",
+    'forward': "前進",
+    'info': "資訊",
+    'replay': "重玩",
+    'next': "下一關"
+  },
+  'cancel': "取消",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "關閉",
+  'ok': "確定",
+  'continue': "繼續",
+  'tapToContinue': "點擊繼續",
+  'clickToContinue': "按一下繼續",
+  'rewards': "獎勵",
+  'crazyGamesOnly': "本遊戲僅在以下平台提供",
+  'options': {
+    'title': "選項",
+    'general': "一般",
+    'audio': "音訊",
+    'language': "語言",
+    'difficulty': "難度",
+    'soundEffects': "音效",
+    'music': "音樂",
+    'musicTrack': "背景音樂",
+    'musicTracks': {
+      'atmos': "氛圍混音",
+      'cozy': "溫馨旋律",
+      'battle': "戰鬥主題"
+    },
+    'close': "儲存並關閉",
+    'difficulties': {
+      'easy': "簡單",
+      'medium': "中等",
+      'hard': "困難"
+    },
+    'resetProgress': "清除戰役進度",
+    'resetTitle': "要重新開始嗎?",
+    'resetBody': "這會刪除你的所有進度:區域、星星、成就、軍隊軌道解鎖、工具、單位和戰役設定。你將像新玩家一樣從第 1 區重新開始。此操作無法復原。",
+    'resetConfirm': "是,全部刪除",
+    'resetCancel': "保留我的進度",
+    'difficultyHints': {
+      'easy': "地雷、沙地和水域較少。敵人的攻擊減弱 25%。",
+      'medium': "標準、平衡的節奏。",
+      'hard': "地雷更多,沙地和水域更大。"
+    }
+  },
+  'adsBlocked': {
+    'title': "無法顯示廣告",
+    'body': "我們想播放一段影片讓你獲得獎勵，但你瀏覽器中的某些設定正在封鎖廣告。",
+    'allowPrefix': "請在以下網站允許廣告：",
+    'allowSuffix': "（或為本遊戲暫停廣告封鎖程式），然後再試一次。",
+    'gotIt': "知道了"
+  },
+  'saveStatus': {
+    'restoredTitle': "雲端存檔已還原",
+    'restoredBody': "還原獎勵+{n}金幣",
+    'tap': "點擊",
+    'pausedTitle': "雲端同步已暫停",
+    'pausedBody': "正在離線遊玩。你的進度會儲存在這裡。",
+    'retry': "重試",
+    'dismiss': "關閉"
+  },
+  'loading': {
+    'tooLong': "載入太久了嗎？請試著停用廣告封鎖程式，然後重新整理。"
+  },
+  'license': {
+    'denied': "拒絕存取：請購買授權。"
+  },
+  'forcedDark': {
+    'title': "請為這款遊戲關閉深色模式",
+    'body': "你的瀏覽器或某個擴充功能正在改變這個頁面的顏色。遊戲有自己的配色，無法在強制深色模式下正常運作。",
+    'waiting': "關閉後，遊戲會自動繼續。",
+    'continueAnyway': "自行承擔風險繼續",
+    'hint': {
+      'darkReader': "Dark Reader：按一下它的圖示，並為這個網站關閉它。",
+      'extension': "開啟你的深色模式擴充功能，並為這個網站關閉它。",
+      'chromiumFlag': "開啟 {flagUrl}，將「Auto Dark Mode for Web Contents」設為 Default，或在瀏覽器的主題設定中關閉網站深色主題。",
+      'samsung': "Samsung Internet：開啟選單並關閉「深色模式」，或在「實驗室」中開啟「使用網站深色主題」。",
+      'forcedColors': "Windows：在「設定」→「協助工具」→「對比佈景主題」中關閉對比佈景主題。",
+      'firefoxColors': "Firefox：設定 → 一般 → 網站對比 → 「覆蓋色彩」：「關閉」"
+    }
+  }
+}

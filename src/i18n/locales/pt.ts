@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Assistir', 'revive': 'Reviver', 'secondChance': 'Segunda chance', 'doubleCoins': '2× moedas', 'plusCoins': '+{n} moedas'
-  },
-  'achievements': {
-    'title': 'Conquistas', 'subtitle': 'Alcance marcos para ganhar moedas.', 'claim': 'Resgatar', 'claimed': 'Resgatado', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Viajante do Mundo', 'desc': 'Percorra 1.000 casas no total.' },
-      'tiles5k': { 'name': 'Maratonista', 'desc': 'Percorra 5.000 casas no total.' },
-      'tiles10k': { 'name': 'Corredor de Longa Distância', 'desc': 'Percorra 10.000 casas no total.' },
-      'tiles100k': { 'name': 'Viajante', 'desc': 'Percorra 100.000 casas no total.' },
-      'stage5': { 'name': 'Primeiros Passos', 'desc': 'Alcance a fase 5.' },
-      'stage10': { 'name': 'Experiente', 'desc': 'Alcance a fase 10.' },
-      'stage20': { 'name': 'Veterano', 'desc': 'Alcance a fase 20.' },
-      'clears25': { 'name': 'Faxineiro', 'desc': 'Complete 25 fases no total.' },
-      'clears100': { 'name': 'Centurião', 'desc': 'Complete 100 fases no total.' },
-      'bestRun100': { 'name': 'Velocista', 'desc': 'Percorra 100 casas em uma única corrida.' },
-      'bestRun250': { 'name': 'Demônio da Distância', 'desc': 'Percorra 250 casas em uma única corrida.' },
-      'coins5k': { 'name': 'Colecionador de Moedas', 'desc': 'Junte 5.000 moedas no total.' },
-      'coins50k': { 'name': 'Tesoureiro', 'desc': 'Junte 50.000 moedas no total.' },
-      'items50': { 'name': 'Desempacotador', 'desc': 'Pegue 50 caixas de itens no total.' },
-      'items250': { 'name': 'Acumulador', 'desc': 'Pegue 250 caixas de itens no total.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Cancelar',
-  'close': 'Fechar',
-  'ok': 'Ok',
-  'continue': 'Continuar',
-  'tapToContinue': 'Toque para continuar',
-  'clickToContinue': 'Clique para continuar',
-  'stage': 'Fase',
-  'rewards': 'RECOMPENSAS',
-  'tip': 'Dica',
-  'crazyGamesOnly': 'Este jogo só está disponível em',
-  'startTouch': 'Toque para começar',
-  'startDesktop': 'Clique para começar',
-  'startSubhint': 'Role para cima — mude de direção para desviar das lacunas e obstáculos!',
-  'hints': {
-    'tapToTurn': 'Toque para mudar de direção',
-    'clickToTurn': 'Clique / Espaço para mudar de direção'
-  },
-  'powerups': {
-    'invuln': 'Invencível',
-    'magnet': 'Ímã de Moedas',
-    'dodge': 'Mestre da Esquiva',
-    'slowmo': 'Câmara Lenta',
-    'push': 'Força de Impulso',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Continuar rolando?',
-    'body': 'Assista a um anúncio curto para reviver e continuar sua corrida.',
-    'watch': 'Assistir e continuar',
-    'skip': 'Pular'
-  },
-  'result': {
-    'win': 'FASE CONCLUÍDA!',
-    'lose': 'FIM DE JOGO',
-    'fell': 'Você caiu em uma lacuna!',
-    'crashed': 'Você bateu em um obstáculo!',
-    'tiles': 'Casas',
-    'winReward': 'incl. +{n} bônus de fase',
-    'double': 'Dobrar moedas',
-    'firstRunDouble': '2× — primeira corrida de hoje!',
-   'almost': 'Quase! Faltam {n} casas.', 'retry': 'Repetir', },
-  'upgrades': {
-    'title': 'Melhorias',
-    'subtitle': 'Gaste moedas para se fortalecer permanentemente.',
-    'level': 'Nv.{n}',
-    'maxedOut': 'MÁX',
-    'sellBack': 'Vender +{n}',
-    'spotlight': 'Gastar!',
-    'unlocksAtStage': '🔒 Fase {n}',
-    'names': {
-      'powerupDuration': 'Reforço de Poder',
-      'magnetRange': 'Alcance do Ímã',
-      'coinValue': 'Valor da Moeda',
-      'itemLuck': 'Caixas da Sorte',
-      'dodgeApprentice': 'Aprendiz de Esquiva',
-      'deathMagnet': 'Ímã da Morte',
-      'autoCollect': 'Coleta Automática',
-      'rollingBoulder': 'Pedra Rolante'
+  'volt': {
+    'level': {
+      '1': "Faísca",
+      '2': "Condutor",
+      '3': "Gunner",
+      '4': "Limiar",
+      '5': "Cofre selado",
+      '6': "Storm Flicker",
+      '7': "Corrida do capacitor",
+      '8': "Subestação",
+      '9': "Bastion Flicker",
+      '10': "Cascata",
+      '11': "Rumo ao colapso",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Todos os poderes duram mais (+0,75s por nível).',
-      'magnetRange': 'O Ímã de Moedas alcança mais longe.',
-      'coinValue': 'Cada moeda vale mais.',
-      'itemLuck': 'Caixas de itens aparecem com mais frequência.',
-      'dodgeApprentice': 'Esquiva auto de uma casa mortal, depois recarrega (10s; −0,5s por nível).',
-      'deathMagnet': 'Ao morrer, recolha todas as moedas num raio de 4 casas — garanta o que teria perdido.',
-      'autoCollect': 'Coleta sempre as moedas das casas próximas — um ímã de moedas permanente de 1 casa.',
-      'rollingBoulder': 'Role direto pelas caixas, sem sofrer dano.'
+    'boss': {
+      '3': {
+        'title': "Núcleo de artilharia",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Mergulhador da tempestade",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Guardião de relés",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Senhor da rede",
+        'name': "The Final Flicker"
+      },
+      'warning': "Alerta"
     },
-    'secondChance': {
-      'name': 'Segunda Chance',
-      'description': 'Comece cada corrida com asas de anjo — sobreviva a uma batida ou queda. Ativo até ser usado.',
-      'active': 'ATIVO',
-      'watch': 'Grátis'
-    }
-  },
-  'battlePass': {
-    'title': 'Passe de Batalha',
-    'progress': '{current} / {total}',
-    'daysLeft': '{n}d restantes',
-    'maxed': 'PASSE DE BATALHA COMPLETO',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'Como ganhar XP',
-    'perAttempt': 'por corrida',
-    'perStageFinish': 'por fase concluída',
-    'unlockHint': 'Alcance {n} XP para desbloquear a próxima recompensa — recompensas não resgatadas ficam até você tocá-las.'
-  },
-  'dailyRewards': {
-    'title': 'Recompensas Diárias',
-    'subtitle': 'Entre todos os dias para manter sua sequência.',
-    'day': 'Dia {n}',
-    'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Skins da Bola',
-    'subtitle': 'Gaste moedas para desbloquear e equipar novos visuais.',
-    'equip': 'Equipar',
-    'equipped': 'Equipado',
-   'locked': 'Fase {n}', 'new': 'Novo!', 'rarity': { 'common': 'Comum', 'rare': 'Raro', 'epic': 'Épico' }, },
-  'missions': {
-    'title': 'Missões Diárias',
-    'subtitle': 'Complete objetivos todos os dias para ganhar moedas.',
-    'claim': 'Resgatar',
-    'done': 'Resgatado',
-    'types': {
-      'coins': 'Colete {n} moedas hoje',
-      'tiles': 'Percorra {n} casas em uma corrida',
-      'items': 'Pegue {n} caixas de itens hoje',
-      'clears': 'Complete {n} fases hoje'
-    }
-  },
-  'endless': {
-    'badge': 'Infinito',
-    'toEndless': 'Modo Infinito',
-    'toCampaign': 'Campanha',
-    'best': 'Recorde: {n}'
-  },
-  'boon': {
-    'title': 'Escolha uma bênção',
-    'names': {
-      'secondChance': 'Segunda Chance',
-      'startPowerup': 'Vantagem',
-      'coinBoost': 'Chuva de Moedas'
+    'hud': {
+      'stages': "Fases",
+      'debt': "Dívida {n}%",
+      'weapon': "Trocar arma",
+      'tank': "Usar tanque de energia",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Comece a próxima fase com um escudo de Segunda Chance.',
-      'startPowerup': 'Comece a próxima fase com um poder aleatório.',
-      'coinBoost': '1,2× moedas durante toda a próxima fase.'
+    'legend': {
+      'move': "Mover",
+      'jump': "Pular",
+      'dash': "Avanço",
+      'beam': "Tiro carregado",
+      'radial': "Descarga",
+      'hold': "segure"
+    },
+    'touch': {
+      'beam': "Raio",
+      'burst': "Onda",
+      'dash': "Avanço",
+      'jump': "Pular"
+    },
+    'result': {
+      'extracted': "Extraído",
+      'bossDown': "Chefe derrotado",
+      'stageClear': "Fase concluída",
+      'systemPurged': "Sistema purgado",
+      'time': "Tempo",
+      'voltLeft': "Volt restante",
+      'hits': "Golpes sofridos",
+      'next': "Próxima",
+      'replay': "Jogar de novo",
+      'best': "Recorde",
+      'newBest': "Novo recorde!",
+      'newWeapon': "Nova arma",
+      'stages': "Fases"
+    },
+    'select': {
+      'title': "Escolher fase",
+      'boss': "Chefe"
+    },
+    'options': {
+      'reduceMotion': "Reduzir movimento",
+      'resetBody': "Todas as fases desbloqueadas serão perdidas. Recomeçar da fase 1?"
+    },
+    'fx': {
+      'overpowered': "SOBRECARREGADO",
+      'retry': "TENTAR DE NOVO",
+      'respawn': "RENASCER",
+      'shielded': "BLINDADO",
+      'tank': "TANQUE DE ENERGIA",
+      'tankUsed': "ENERGIA TOTAL",
+      'lastStand': "ÚLTIMO FÔLEGO"
+    },
+    'tut': {
+      'hold': "SEGURE",
+      'tap': "TOQUE",
+      'walljump': "SALTO NA PAREDE",
+      'life': "Vida",
+      'ammo': "Munição",
+      'skip': "Pular tutorial",
+      'replay': "Jogar tutorial de novo"
+    },
+    'hint': {
+      'boss': "Suba alto. Só uma carga completa quebra a blindagem.",
+      'relays': "Destrua os relés primeiro: o escudo cai com eles.",
+      'finale': "Segure uma carga completa e solte quando ele chegar à sua altura."
+    },
+    'down': {
+      'title': "Energia perdida",
+      'continue': "Continuar aqui",
+      'restart': "Reiniciar fase"
+    },
+    'medal': {
+      'speed': "Velocidade",
+      'power': "Energia",
+      'untouched': "Sem dano",
+      'title': "Medalhas"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Jogar",
+    'pause': "Pausar",
+    'menu': "Menu",
+    'home': "Início",
+    'back': "Voltar",
+    'forward': "Avançar",
+    'info': "Info",
+    'replay': "Jogar de novo",
+    'next': "Próxima"
+  },
+  'cancel': "Cancelar",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Fechar",
+  'ok': "Ok",
+  'continue': "Continuar",
+  'tapToContinue': "Toque para continuar",
+  'clickToContinue': "Clique para continuar",
+  'rewards': "RECOMPENSAS",
+  'crazyGamesOnly': "Este jogo só está disponível em",
   'options': {
-    'title': 'Opções',
-    'general': 'Geral',
-    'audio': 'Áudio',
-    'language': 'Idioma',
-    'difficulty': 'Dificuldade',
-    'soundEffects': 'Efeitos Sonoros',
-    'music': 'Música',
-    'musicTrack': 'Faixa de música',
+    'title': "Opções",
+    'general': "Geral",
+    'audio': "Áudio",
+    'language': "Idioma",
+    'difficulty': "Dificuldade",
+    'soundEffects': "Efeitos Sonoros",
+    'music': "Música",
+    'musicTrack': "Faixa de música",
     'musicTracks': {
-      'cozy': 'Harmonia Aconchegante',
-      'trance': 'Túnel Trance'
+      'atmos': "Mix atmosférico",
+      'cozy': "Harmonia Aconchegante",
+      'battle': "Tema de Batalha"
     },
-    'close': 'Salvar e Fechar',
-    'difficulties': { 'easy': 'Fácil', 'medium': 'Médio', 'hard': 'Difícil' },
+    'close': "Salvar e Fechar",
+    'difficulties': {
+      'easy': "Fácil",
+      'medium': "Médio",
+      'hard': "Difícil"
+    },
+    'resetProgress': "Apagar progresso da campanha",
+    'resetTitle': "Começar de novo?",
+    'resetBody': "Isso apaga TODO o seu progresso: áreas, estrelas, conquistas, desbloqueios da Trilha do Exército, ferramentas, unidades e configurações da campanha. Você vai recomeçar na área 1 como um jogador novo. Não dá para desfazer.",
+    'resetConfirm': "Sim, apagar tudo",
+    'resetCancel': "Manter meu progresso",
     'difficultyHints': {
-      'easy': 'Velocidade mais lenta — mais tempo para reagir.',
-      'medium': 'O ritmo padrão e equilibrado.',
-      'hard': 'Velocidade maior — tempo mais preciso.'
+      'easy': "Menos minas, campos de areia e água. Os inimigos batem 25% mais fraco.",
+      'medium': "O ritmo padrão e equilibrado.",
+      'hard': "Mais minas, campos de areia e água maiores."
     }
   },
   'adsBlocked': {
-    'title': 'Não foi possível exibir o anúncio',
-    'body': 'Tentamos mostrar um vídeo para você ganhar sua recompensa, mas algo no seu navegador está bloqueando anúncios.',
-    'allowPrefix': 'Permita anúncios em',
-    'allowSuffix': '(ou pause seu bloqueador de anúncios para este jogo) e tente novamente.',
-    'gotIt': 'Entendi'
+    'title': "Não foi possível exibir o anúncio",
+    'body': "Tentamos mostrar um vídeo para você ganhar sua recompensa, mas algo no seu navegador está bloqueando anúncios.",
+    'allowPrefix': "Permita anúncios em",
+    'allowSuffix': "(ou pause seu bloqueador de anúncios para este jogo) e tente novamente.",
+    'gotIt': "Entendi"
   },
   'saveStatus': {
-    'restoredTitle': 'Save na nuvem restaurado',
-    'restoredBody': '+{n} moedas bônus pela recuperação',
-    'tap': 'tocar',
-    'pausedTitle': 'Sincronização na nuvem pausada',
-    'pausedBody': 'Jogando offline. Seu progresso está salvo aqui.',
-    'retry': 'Repetir',
-    'dismiss': 'fechar'
+    'restoredTitle': "Save na nuvem restaurado",
+    'restoredBody': "+{n} moedas bônus pela recuperação",
+    'tap': "tocar",
+    'pausedTitle': "Sincronização na nuvem pausada",
+    'pausedBody': "Jogando offline. Seu progresso está salvo aqui.",
+    'retry': "Repetir",
+    'dismiss': "fechar"
   },
   'loading': {
-    'tooLong': 'O carregamento está demorando? Desative seu bloqueador de anúncios e atualize.'
+    'tooLong': "O carregamento está demorando? Desative seu bloqueador de anúncios e atualize."
   },
   'license': {
-    'denied': 'Acesso negado: adquira uma licença.'
+    'denied': "Acesso negado: adquira uma licença."
+  },
+  'forcedDark': {
+    'title': "Desative o modo escuro para este jogo",
+    'body': "Seu navegador ou uma extensão está mudando as cores desta página. O jogo tem cores próprias e não funciona com o modo escuro forçado.",
+    'waiting': "O jogo continua automaticamente assim que ele for desativado.",
+    'continueAnyway': "Continuar por sua conta e risco",
+    'hint': {
+      'darkReader': "Dark Reader: clique no ícone dele e desative-o para este site.",
+      'extension': "Abra sua extensão de modo escuro e desative-a para este site.",
+      'chromiumFlag': "Abra {flagUrl} e defina \"Auto Dark Mode for Web Contents\" como Default, ou desative o tema escuro para sites nas configurações de tema do navegador.",
+      'samsung': "Samsung Internet: abra o menu e desative o modo escuro, ou ative em Labs \"Usar tema escuro do site\".",
+      'forcedColors': "Windows: desative os temas de contraste em Configurações → Acessibilidade → Temas de contraste.",
+      'firefoxColors': "Firefox: Configurações → Geral → Contraste de sites → \"Substituir cores\": Desativado."
+    }
   }
 }

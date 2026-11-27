@@ -1,0 +1,750 @@
+// game.js — the engine. Fixed-step loop, raw DOM input (keyboard + mouse-hold +
+// gamepad; touch arrives through the host), camera-follow, collisions, Volt
+// decay, progress, and the `window.__prism` verification API.
+//
+// The engine owns NO DOM besides its canvas. Everything the player reads or
+// taps is Vue (src/components/volt/*), reached through the `host` bridge:
+//
+//   host.ui        HUD sink — update · hurt · showBossIntro · hideBossIntro · showResult ·
+//                  hideBoss · showKeymap · setActive · showMessage ·
+//                  hideMessage · openModal · closeModal · isModalOpen
+//   host.t         vue-i18n translate, for the labels the canvas paints
+//   host.isPaused  the shell's universal pause gate (ads, tab hidden, menus)
+//   host.load/save the progress record inside the one `volt_ball_state` blob
+//   host.onPhase   'playing' | 'won' — drives the portal gameplay bracket
+//   host.onPlayTime  seconds of active play each frame (the interstitial clock)
+//   host.canContinue  is a rewarded continue on offer right now (ad ready)?
+//   host.onHappy   a boss went down — the portals' "happy moment" signal
+
+import { updateHazards, resetChase } from './hazards.js';
+import { TUNING } from './tuning.js';
+import { clamp, aabbOverlap } from './core.js';
+import { World } from './world.js';
+import { Player } from './player.js';
+import { Skills, updateRadial, updateBeamBlast } from './skills.js';
+import { updateEnemies, updateBoss } from './enemies.js';
+import { Juice, HIT_FX } from './juice.js';
+import { Audio2 } from './audio.js';
+import { LEVELS } from './levels.js';
+import { drawScene } from './render.js';
+import { Editor, loadLevelOverride } from './editor.js';
+import { Arsenal, unlockedWeapons } from './weapons.js';
+import { Tutorial } from './tutorial.js';
+
+const FIXED = 1 / 120;
+
+/** What actually works against this boss: the coaching hint after repeated deaths. */
+const bossHintKey = (b) =>
+  b.archetype === 'warden' && b.shielded ? 'volt.hint.relays'   // the shield only falls with its relays
+    : b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
+      : 'volt.hint.boss';                                         // gunner, diver: height plus a full charge
+const GT = TUNING;
+
+export class Game {
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
+   *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
+   *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void } }} host
+   */
+  constructor(canvas, host) {
+    this.host = host; this.ui = host.ui;
+    this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.dpr = 1;
+    this._ac = new AbortController(); // every listener the engine adds dies with dispose()
+    this.world = new World(); this.player = new Player(); this.skills = new Skills();
+    this.juice = new Juice(); this.juice.tr = (k) => host.t(k); this.audio = new Audio2();
+    this.editor = new Editor(this);
+    this.acc = 0; this.last = 0; this.running = false;
+    this.keys = { left: false, right: false, beam: false, radial: false }; this.uiMove = 0;
+    // Every hold source is tracked apart and OR-ed each step, so releasing one
+    // (mouse) never cancels another still held (gamepad) and vice versa.
+    this.mouse = { beam: false, radial: false };
+    this.uiHold = { beam: false, radial: false };
+    this.dbgHold = { beam: false, radial: false };
+    this.pad = { move: 0, beam: false, radial: false, prevJump: false, prevDash: false, prevStart: false, active: false };
+    this.input = { beamHeld: false, radialHeld: false, moveDir: 0 };
+    this.stats = { hits: 0 };  // per-run stats for the result card
+    this.introT = 0;           // boss intro control-lock (plan D3)
+    this.bossDeathT = 0;       // boss defeat spectacle timer (plan D3)
+    this.legendUsed = {};
+    this.lastJumpAt = -1; this.time = 0; this.phase = 'playing';
+    this.cp = null;          // checkpoint: last ground touched (roadmap #3)
+    this.cpUsed = false;     // one checkpoint respawn per run; 2nd death = full reset
+    this.prism_state = this._load();
+    this.arsenal = new Arsenal();   // boss weapons (roadmap Phase 4)
+    this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
+  }
+
+  /** Q / LB / the HUD chip: next unlocked weapon. A charging buster shot is dropped, never fired. */
+  cycleWeapon() {
+    if (this.phase !== 'playing') return;
+    const before = this.arsenal.current;
+    if (this.arsenal.cycle(this.prism_state.unlockedCount) === before) return;
+    this.skills.reset(); this.input.beamHeld = false;
+    this.audio.resume(); this.audio.weaponSwitch?.();
+    this._hud();
+  }
+
+  _default() { return { version: 1, currentLevel: 0, unlockedCount: 1, tanks: 0, found: [] }; }
+  _load() { const s = this.host.load(); return Object.assign(this._default(), s && typeof s === 'object' ? s : {}); }
+  _save() {
+    const s = this.prism_state;
+    this.host.save({ version: 1, currentLevel: s.currentLevel, unlockedCount: s.unlockedCount, tanks: s.tanks | 0, found: [...(s.found || [])] });
+  }
+
+  /** T / gamepad Y / the HUD tank chip: spend a carried energy tank — Volt back to 100 % (never lowers an overcharge). */
+  useTank() {
+    const p = this.player, s = this.prism_state;
+    if (this.phase !== 'playing' || !p.alive || (s.tanks | 0) <= 0) return false;
+    if (p.volt >= GT.voltMax) { this.audio.fizz(); return false; } // a refused input answers
+    s.tanks = (s.tanks | 0) - 1;
+    p.volt = GT.voltMax; p.debtTimer = GT.debtGrace;
+    this.juice.capsule(p.cx, p.cy, true); this.juice.flashScreen('#aef2ff', 0.25);
+    this.juice.spawnLabel('volt.fx.tankUsed', p.cx, p.cy - 40, '#7fe9ff', 30);
+    this.audio.capsule(true, 4);
+    this._save(); this._hud();
+    return true;
+  }
+
+  // Host-facing controls (touch pad, HUD buttons) — the Vue side calls these.
+  setTouchMove(d) { this.uiMove = d; }
+  setTouchHold(which, v) { if (which === 'beam') this.uiHold.beam = v; else this.uiHold.radial = v; this.audio.resume(); }
+  touchJump() { this._jumpInput(); }
+  touchDash() { this._dashInput(); }
+  toggleEditor() { if (this.host.editor) this.editor.toggle(); }
+
+  boot(root) {
+    if (this.host.editor) this.editor.mount(root); // F2 level editor: dev builds only
+    this._bindInput(); this.resize();
+    window.addEventListener('resize', () => this.resize(), { signal: this._ac.signal });
+    this.loadLevel(clamp(this.prism_state.currentLevel | 0, 0, LEVELS.length - 1));
+    this.start();
+  }
+
+  /** Stop the loop, drop every listener, close audio. Safe to call twice. */
+  dispose() {
+    this.stop(); this._ac.abort(); this.audio.dispose?.();
+    if (this.editor.el) this.editor.el.remove();
+    if (window.__prism && window.__prism.engine === this) delete window.__prism;
+  }
+
+  resize() {
+    // Never draw below the display's own pixel ratio (a 2-cap blurred 3× phones);
+    // 3 bounds the fill cost, and bloom renders at its own fixed fraction anyway.
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = window.innerWidth, h = window.innerHeight;
+    this.dpr = dpr; this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
+    this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
+    this.cssW = w; this.cssH = h;
+  }
+
+  _bindInput() {
+    const opt = { signal: this._ac.signal };
+    window.addEventListener('keydown', (e) => {
+      const k = e.code;
+      if (k === 'F2' && this.host.editor) { this.editor.toggle(); e.preventDefault(); return; } // level editor (#19)
+      if (this.editor.enabled) return; // editor open → ignore gameplay keys
+      // Keymap (smash-hit plan A2). NO Ctrl binding any more: holding Ctrl for the
+      // radial while pressing W to jump fired the browser's Ctrl+W and closed the
+      // tab — a page cannot block that. Shift is now a dash alias (Shift+W/A/D
+      // has no browser meaning).
+      if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = true;
+      else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = true;
+      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) { if (!e.repeat) this._jumpInput(); }
+      else if (['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'].includes(k)) { if (!e.repeat) this._dashInput(); }
+      else if (k === 'KeyJ') { this.keys.beam = true; this.audio.resume(); }
+      else if (k === 'KeyK') { this.keys.radial = true; this.audio.resume(); }
+      else if (['Escape', 'KeyP'].includes(k)) { if (!e.repeat) this.openLevels(); }
+      else if (k === 'KeyQ') { if (!e.repeat) this.cycleWeapon(); }
+      else if (k === 'KeyT') { if (!e.repeat) this.useTank(); }
+      else return;
+      e.preventDefault();
+    }, opt);
+    window.addEventListener('keyup', (e) => {
+      const k = e.code;
+      if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = false;
+      else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = false;
+      else if (k === 'KeyJ') this.keys.beam = false;
+      else if (k === 'KeyK') this.keys.radial = false;
+    }, opt);
+    // A focus loss while a key/button is held would leave a skill charging
+    // forever (keyup never arrives) — drop every held input instead.
+    const releaseAll = () => {
+      this.keys.left = this.keys.right = this.keys.beam = this.keys.radial = false;
+      this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false;
+    };
+    // (tab-hide is NOT read here: the shell's pause gate owns the Page Visibility
+    // API — the Playgama/Playables build may not touch it — and the host calls
+    // releaseAll() whenever that gate closes.)
+    window.addEventListener('blur', releaseAll, opt);
+    this.releaseAll = releaseAll;
+    // mouse hold = skills (bound to canvas so HUD clicks don't fire skills)
+    this.canvas.addEventListener('mousedown', (e) => {
+      if (this.editor.enabled) return; // editor handles canvas clicks
+      this.audio.resume();
+      if (e.button === 0) this.mouse.beam = true;
+      else if (e.button === 2) this.mouse.radial = true;
+      e.preventDefault();
+    }, opt);
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) this.mouse.beam = false;
+      else if (e.button === 2) this.mouse.radial = false;
+    }, opt);
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), opt);
+  }
+
+  _jumpInput() {
+    this.audio.resume();
+    if (this.phase !== 'playing') return;
+    this.player.tryJump();
+    this.tut.press('jump');
+    this.jumpFlash = this.time;
+  }
+
+  _dashInput() {
+    this.audio.resume();
+    if (this.phase !== 'playing') return;
+    this.player.tryDash();
+    this.tut.press('dash');
+    this.dashFlash = this.time;
+  }
+
+  _moveDir() { const kd = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0); const d = kd + this.uiMove + this.pad.move; return d > 0 ? 1 : d < 0 ? -1 : 0; }
+
+  // Standard-mapping gamepad (plan A2): stick/D-pad move, A jump, X beam (hold),
+  // B radial (hold), RB/RT dash, Start pause. Polled once per frame, edge-
+  // detected for taps; allocation-free apart from the browser's own array.
+  _pollPad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : null;
+    let gp = null;
+    if (pads) for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
+    const P = this.pad;
+    if (!gp) { if (P.active) { P.move = 0; P.beam = P.radial = false; P.active = false; } return; }
+    P.active = true;
+    const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const ax = gp.axes[0] || 0;
+    P.move = (b(15) || ax > 0.4) ? 1 : (b(14) || ax < -0.4) ? -1 : 0;
+    P.beam = b(2); P.radial = b(1);
+    const jump = b(0), dash = b(5) || b(7), start = b(9), swap = b(4) || b(6), tank = b(3);
+    if (tank && !P.prevTank) this.useTank();
+    P.prevTank = tank;
+    if (swap && !P.prevSwap) this.cycleWeapon();
+    P.prevSwap = swap;
+    if (jump && !P.prevJump) this._jumpInput();
+    if (dash && !P.prevDash) this._dashInput();
+    if (start && !P.prevStart) { if (this.ui.isModalOpen()) this.ui.closeModal(); else this.openLevels(); }
+    P.prevJump = jump; P.prevDash = dash; P.prevStart = start;
+  }
+
+  loadLevel(i) {
+    i = clamp(i | 0, 0, LEVELS.length - 1);
+    this.prism_state.currentLevel = i;
+    this.world.load((this.host.editor && loadLevelOverride(i)) || LEVELS[i]); // editor overrides: dev only // editor override if present (#19)
+    this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
+    this.skills.reset(); this.juice.reset();
+    this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
+    const found = this.prism_state.found || [];
+    for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
+    this.input.beamHeld = this.input.radialHeld = false;
+    this.dbgHold.beam = this.dbgHold.radial = false;
+    this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
+    this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
+    this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
+    this.stats = { hits: 0 }; this.lookX = null;
+    this.bossDeathT = 0;
+    this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false;
+    this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
+    this.audio.quietLoops();
+    const lv = LEVELS[i];
+    // Boss arena: name-plate intro + a short control lock (plan D3).
+    this.introT = this.world.boss ? GT.bossIntroTime : 0;
+    this.ui.hideMessage(); this.ui.closeModal(); this.ui.hideHint?.(); this.hintT = 0;
+    if (i !== this.deathLevel) { this.deathLevel = i; this.deathsHere = 0; } // a fresh stage starts the count again
+    this.ui.showKeymap(lv.legend || null);
+    if (this.world.boss) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
+    else this.ui.hideBoss();
+    if (!this.world.boss) this._arrive();
+    this.tut.onLevel(i);
+    this._save(); this._hud();
+  }
+
+  /** The hero's entrance: a lightning strike to the spot, a squash, a crack of thunder. */
+  _arrive() {
+    const p = this.player;
+    p.squash = 1;
+    this.juice.arrive(p.cx, p.y + p.h);
+    this.audio.arrive?.();
+  }
+
+  openLevels() { this.releaseHolds(); this.ui.openModal(LEVELS, this.prism_state.unlockedCount, this.prism_state.currentLevel); }
+  releaseHolds() { this.keys.beam = this.keys.radial = false; this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false; }
+
+  _hud() {
+    const lv = LEVELS[this.prism_state.currentLevel];
+    const b = this.world.boss;
+    this.ui.update({
+      levelNum: this.prism_state.currentLevel + 1, levelId: lv.id, volt: this.player.volt, over: this.player.over,
+      threshold: this.world.thresholdLine ?? null,
+      cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
+      tanks: this.prism_state.tanks | 0,
+      weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
+      boss: b ? { armor: b.armor, maxArmor: b.maxArmor, shielded: b.shielded, alive: b.alive } : null
+    });
+  }
+
+  start() { if (this.running) return; this.running = true; this.last = performance.now(); requestAnimationFrame((t) => this._frame(t)); }
+  stop() { this.running = false; }
+
+  _frame(t) {
+    if (!this.running) return;
+    let dt = (t - this.last) / 1000; this.last = t; dt = Math.min(dt, 0.05);
+    this._pollPad();
+    const active = !this.host.isPaused() && !this.editor.enabled; // shell pause gate (ads · tab · menus) + editor
+    // Hitstop (roadmap #5): brief full-freeze. Slow-mo (roadmap #10): time scale.
+    const j = this.juice;
+    if (j.freezeT > 0) j.freezeT -= dt;
+    // the coach runs on REAL time (a lesson freeze keeps it animating) and may slow or still the sim
+    if (active && this.phase === 'playing') this.tut.frame(dt);
+    else if (this.phase !== 'playing') this.tut.timeScale = 1;
+    let gdt = dt * (active && this.phase === 'playing' ? this.tut.timeScale : 1);
+    if (j.freezeT > 0) gdt = 0;
+    else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
+    this.acc += gdt;
+    while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
+    if (active && this.phase === 'playing') this.host.onPlayTime?.(gdt); // the ad cadence counts ACTIVE play only
+    if (!(active && this.phase === 'playing') && j.freezeT <= 0) this.juice.particles.update(dt);
+    // sustained audio layers only live while a stage is being played: a menu,
+    // an ad, the editor or the result card silences the charge / slide / drone
+    if (!(active && this.phase === 'playing')) this.audio.quietLoops();
+    // keymap green-highlight for currently-active inputs (Level 1 legend)
+    const tt = this.time;
+    const md = this._moveDir();
+    this.ui.setActive({
+      left: md < 0,
+      right: md > 0,
+      jump: (tt - (this.jumpFlash ?? -1)) < 0.18,
+      dash: this.player.dashing || (tt - (this.dashFlash ?? -1)) < 0.18,
+      beam: this.input.beamHeld,
+      radial: this.input.radialHeld
+    });
+    drawScene(this.ctx, this.cssW, this.cssH, this._rs());
+    if (this.editor.enabled) {
+      const v = this.computeView();
+      this.ctx.save();
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.ctx.scale(v.scale, v.scale); this.ctx.translate(-v.camX, -v.camY);
+      this.editor.draw(this.ctx, v);
+      this.ctx.restore();
+    }
+    requestAnimationFrame((t2) => this._frame(t2));
+  }
+
+  computeView() {
+    // a portrait phone sees at least 720 world units across (playtest: at 560 the turret
+    // ahead was off-screen), and the camera leads the hero in the way it faces
+    const portrait = this.cssH > this.cssW * 1.1;
+    const scale = Math.min(this.cssH / GT.viewH, this.cssW / (portrait ? 720 : 560));
+    const visW = this.cssW / scale, visH = this.cssH / scale;
+    const p = this.player;
+    const lead = (p.facing || 1) * visW * (portrait ? 0.16 : 0.1);
+    this.lookX = this.lookX == null ? lead : this.lookX + (lead - this.lookX) * 0.04;
+    let camX = clamp(p.cx + this.lookX - visW / 2, 0, Math.max(0, this.world.w - visW));
+    let camY = clamp(p.cy - visH / 2, 0, Math.max(0, this.world.h - visH));
+    if (this.world.w < visW) camX = (this.world.w - visW) / 2;
+    if (this.world.h < visH) camY = (this.world.h - visH) / 2;
+    return { scale, camX, camY, w: visW, h: visH };
+  }
+
+  _rs() {
+    const view = this.computeView(), p = this.player;
+    this._view = view; // the frame's camera, for overlays (computeView eases the lead: never call it twice a frame)
+    // the key legend sits bottom-centre: it fades while the hero is under it (playtest)
+    const sx = (p.cx - view.camX) / view.w, sy = (p.cy - view.camY) / view.h;
+    const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
+    if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
+    return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr };
+  }
+
+  _step(dt) {
+    this.time += dt;
+    this.world._lastDt = dt;
+    const view = this.computeView();
+    const K = this.keys, M = this.mouse, U = this.uiHold, P = this.pad, D = this.dbgHold;
+    this.input.beamHeld = K.beam || M.beam || U.beam || P.beam || D.beam;
+    this.input.radialHeld = K.radial || M.radial || U.radial || P.radial || D.radial;
+    this.input.moveDir = this._moveDir();
+    // Boss intro: the arena is shown, the name plate slides in, and control is
+    // locked for a beat so the first volley never lands before the player reads it.
+    if (this.introT > 0) {
+      this.introT -= dt;
+      this.input.moveDir = 0; this.input.beamHeld = this.input.radialHeld = false; this.player.jumpBuffer = 0;
+      if (this.introT <= 0) this.ui.hideBossIntro();
+    }
+    // Boss defeat spectacle: chain explosions over the corpse, then the result.
+    // the boss hint fades after a while, or as soon as the first armor plate cracks
+    if (this.hintT > 0 && this.introT <= 0) {
+      this.hintT -= dt;
+      const b = this.world.boss;
+      if (this.hintT <= 0 || (b && b.armor < b.maxArmor)) { this.hintT = 0; this.ui.hideHint?.(); }
+    }
+    if (this.bossDeathT > 0) {
+      this.bossDeathT -= dt;
+      this.audio.quietLoops();
+      const b = this.world.boss;
+      if (b && Math.random() < dt * 14) this.juice.explode(b.x + Math.random() * b.w, b.y + Math.random() * b.h);
+      // the screen washes white over the last third, and the result card rises out of it
+      const k = 1 - this.bossDeathT / GT.bossDeathTime;
+      if (k > 0.66) this.juice.flashScreen('#f4fdff', Math.min(1, (k - 0.66) / 0.3));
+      this.juice.update(dt); this.world.update(dt);
+      updateBeamBlast(this.world, dt); updateRadial(this.world, this.juice); // let the killing shot decay
+      if (this.bossDeathT <= 0) this._win(true);
+      return;
+    }
+
+    const wasGround = this.player.onGround, fallV = this.player.vy;
+    this.world.syncThreshold(this.player);
+    this.player.update(dt, this.input, this.world);
+    updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
+    const pl = this.player;
+    if (pl.justJumped) { this.audio.jump(); this.juice.jumpPuff(pl.cx, pl.y + pl.h); }
+    if (pl.justWallJumped) { this.audio.wallJump(); this.juice.wallSpark(pl.wallJumpX ?? pl.cx, pl.cy, 10); }
+    if (pl.justDashed) { this.audio.dash(); this.juice.dash(pl.cx, pl.cy); }
+    // landing: spark dust scaled by impact speed + squash (plan B2)
+    if (!wasGround && pl.onGround && fallV > 300) { this.juice.land(pl.cx, pl.y + pl.h, fallV); pl.squash = Math.min(1, fallV / 1400); this.audio.land(fallV); }
+    // wall slide: a spark stream at the contact point (plan B2)
+    if (pl.sliding) { this.slideT = (this.slideT || 0) - dt; if (this.slideT <= 0) { this.slideT = 0.035; this.juice.wallSpark(pl.wallDir > 0 ? pl.x + pl.w : pl.x, pl.cy + 6, 2); } }
+    this.audio.setSlide(pl.sliding && pl.alive);
+    // footsteps: a tick + a mote of dust per stride, the cadence follows speed (plan B7)
+    const spd = Math.abs(pl.vx);
+    if (pl.onGround && !pl.dashing && spd > 80) {
+      this.stepT -= dt * spd / 300;
+      if (this.stepT <= 0) { this.stepT = 0.3; this.audio.footstep(Math.min(1, spd / 600)); this.juice.footDust(pl.cx, pl.y + pl.h); }
+    } else this.stepT = 0.06;
+    // run dust on a sharp turn (plan B2)
+    const md = this.input.moveDir;
+    if (md !== 0) {
+      if (pl.onGround && md === -this.prevMove && spd > 120) this.juice.turnDust(pl.cx, pl.y + pl.h, md);
+      this.prevMove = md;
+    }
+
+    // the shot button drives the buster's charge beam, or the selected boss weapon
+    const sctx = { player: this.player, world: this.world, juice: this.juice, audio: this.audio, view };
+    if (this.arsenal.isBuster) this.skills.update(dt, this.input, sctx);
+    else {
+      const held = this.input.beamHeld; this.input.beamHeld = false;
+      this.skills.update(dt, this.input, sctx); // the radial stays on its own button
+      this.input.beamHeld = held;
+      this.arsenal.update(dt, held, sctx);
+    }
+    // the charge tone rises with the beam and locks onto a pitch at Max Power (plan B7)
+    const sk = this.skills;
+    if (sk.beamActive && sk.beamCharge >= GT.beamDeadzone) {
+      const locked = sk.beamCharge >= GT.beamMaxHold - 0.01; // the full charge locks onto its pitch
+      if (locked && !this.chargeLocked) this.audio.chargeLock();
+      this.chargeLocked = locked;
+      this.audio.setCharge((sk.beamCharge - GT.beamDeadzone) / (GT.beamMaxHold - GT.beamDeadzone), locked);
+    } else { this.chargeLocked = false; this.audio.setCharge(-1); }
+    // charged beam band → trigger switches it reaches (LOS, blocked by walls)
+    if (this.world.beamBlast) this._beamSwitches();
+
+    // a lesson may hold the WORLD while the hero stays free (the first charge, the first steps):
+    // foes, shots, movers and the drain wait; nothing can touch the ball meanwhile
+    const heldWorld = this.tut.holdWorld;
+    if (!heldWorld) {
+      this.world.update(dt);
+      updateEnemies(this.world, dt, this.player);
+      // enemy attacks are heard: a gun's first shot of a volley, a tank's lob, a charger's wind-up
+      for (const e of this.world.enemies) {
+        if (!e.alive) continue;
+        if ((e.recoil || 0) > (e._rec || 0) + 0.5 && (e.type !== 'shooter' || e.child || e.burst === GT.turretBurst - 1)) { if (e.type === 'tank') this.audio.tankFire?.(); else this.audio.turretFire?.(); }
+        e._rec = e.recoil || 0;
+        if ((e.windup || 0) > 0 && !((e._wind || 0) > 0)) this.audio.chargerRev?.();
+        e._wind = e.windup || 0;
+      }
+      if (this.introT <= 0) updateBoss(this.world, dt, this.player);
+    }
+    updateRadial(this.world, this.juice);
+    updateBeamBlast(this.world, dt);
+    // mortar bursts → effects
+    if (this.world.impacts.length) { // an enemy shell bursting on a wall: a puff, sparks and a thud
+      for (const b of this.world.impacts) { this.juice.puff(HIT_FX, b.x, b.y, b.big ? 90 : 46, 0.3); this.audio.shellImpact?.(b.big); if (b.big) this.juice.kick(3); }
+      this.world.impacts.length = 0;
+    }
+    if (this.world.blasts.length) {
+      for (const b of this.world.blasts) { this.juice.blast?.(b.x, b.y, b.r); this.audio.blast?.(); }
+      this.world.blasts.length = 0;
+    }
+
+    // passive Volt decay (may push into debt; not clamped at 0)
+    if (this.player.alive && !heldWorld) this.player.volt = Math.max(-GT.voltMax, this.player.volt - GT.voltDecayPerSec * dt);
+
+    // while a lesson holds the world nothing can touch the ball (shielded for the contact pass only:
+    // a standing invuln would make the renderer blink the ball through the whole lesson)
+    const inv = this.player.invuln;
+    if (heldWorld) this.player.invuln = 99;
+    this._collide();
+    if (heldWorld) this.player.invuln = inv;
+    this.tut.postStep();
+
+    // VOLT DEBT (feature #4): below 0 you run on borrowed power; a grace timer
+    // counts down to flatline. Climb back to ≥0 (capsules) to reset it.
+    const p = this.player;
+    if (p.alive) {
+      if (p.volt < 0) { p.debtTimer -= dt; if (p.volt <= -GT.voltMax || p.debtTimer <= 0) p.alive = false; }
+      else p.debtTimer = GT.debtGrace;
+    }
+    // Debt is legible (plan A1): a heartbeat that quickens toward flatline (the red
+    // vignette pulses with it in render.js), and under 25 % a low drone fades in.
+    if (p.alive && p.volt < 0) {
+      this.heartT -= dt;
+      if (this.heartT <= 0) { const k = 1 - clamp(p.debtTimer / GT.debtGrace, 0, 1); this.heartT = 0.6 - k * 0.3; this.audio.heartbeat(k); }
+    } else this.heartT = 0;
+    const vf = p.volt / GT.voltMax;
+    this.audio.setTension(p.alive && vf < 0.25 ? clamp((0.25 - vf) / 0.25, 0, 1) : 0);
+
+    // OVERPOWERED (roadmap #20): overcharge >110% → 3× speed, one-shot contact,
+    // dash through walls; burns overDrain%/s until it drops below 100%.
+    if (p.alive) {
+      if (!p.over && p.volt > GT.overEnter) {
+        p.over = true;
+        this.juice.spawnLabel('volt.fx.overpowered', p.cx, p.cy - 46, '#ffe23a', 42);
+        this.juice.flashScreen('#fff2a0', 0.5); this.juice.kick(GT.shakeBeamMax);
+        this.audio.beamFire(true);
+      }
+      if (p.over) { p.volt = Math.max(p.volt - GT.overDrain * dt, -GT.voltMax); if (p.volt < GT.overExit) p.over = false; }
+    }
+
+    // checkpoint: remember the last ground touched (roadmap #3)
+    // (never a Threshold slab or a mover: a respawn at 40 % would stand on nothing)
+    if (p.alive && p.onGround && !(p._ground && (p._ground.minVolt || p._ground.move || p._ground.crumble || p._ground.spring))) this.cp = { x: p.x, y: p.y };
+
+    this.juice.update(dt);
+
+    if (!this.player.alive) { this._die(); return; }
+    if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
+    if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) { this._win(false); return; }
+    this._hud();
+  }
+
+  _beamSwitches() {
+    const b = this.world.beamBlast;
+    for (const sw of this.world.switches) if (!sw.on && aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, b)) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
+  }
+
+  _collide() {
+    const p = this.player, w = this.world;
+    // enemy + boss projectiles vs player
+    for (let i = w.projectiles.length - 1; i >= 0; i--) {
+      const pr = w.projectiles[i];
+      if (pr.from === 'player') continue;
+      if (aabbOverlap({ x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 }, p.box)) {
+        if (p.hit(pr.dmg)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+        w.projectiles.splice(i, 1);
+      }
+    }
+    // player projectiles vs switches (LOS taps)
+    for (const pr of w.projectiles) {
+      if (pr.from !== 'player') continue;
+      for (const sw of w.switches) if (!sw.on && aabbOverlap({ x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 }, { x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 })) { w.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); pr.life = 0; }
+    }
+    // capsule magnetism (plan B5): nearby capsules accelerate into the player
+    const mR = GT.capsuleMagnetR, dt = 1 / 120;
+    for (const c of w.capsules) {
+      if (c.taken) continue;
+      const dx = p.cx - c.x, dy = p.cy - c.y, d = Math.hypot(dx, dy);
+      let homing = false;
+      if (c.homeT != null) { c.homeT -= dt; homing = c.homeT <= 0; }
+      if ((d < mR || homing) && d > 1) { c.mv = (c.mv || 0) + GT.capsuleMagnetAcc * dt; c.x += (dx / d) * c.mv * dt; c.y += (dy / d) * c.mv * dt; c.pulled = true; }
+      else c.mv = 0;
+    }
+    // capsules
+    for (const c of w.capsules) {
+      if (!c.taken && aabbOverlap(p.box, { x: c.x - c.w / 2, y: c.y - c.h / 2, w: c.w, h: c.h })) {
+        c.taken = true;
+        const gain = c.big ? GT.capsuleBig : GT.capsuleSmall;
+        // stages before OVERPOWERED is taught refuel to 100 % and no further (an overcharge already held is kept)
+        if (w.level && w.level.noOvercharge) p.volt = Math.min(p.volt + gain, Math.max(p.volt, GT.voltMax));
+        else p.addVolt(gain);
+        this.juice.capsule(c.x, c.y, c.big);
+        this.capCombo = this.time - this.lastCapAt < GT.comboWindow ? this.capCombo + 1 : 0; this.lastCapAt = this.time;
+        this.audio.capsule(c.big, this.capCombo); // the arpeggio climbs within the combo window (plan B7)
+      }
+    }
+    // energy tanks: found once, carried (up to tankMax), saved at once
+    for (const t of w.tanks) {
+      if (t.taken || !aabbOverlap(p.box, { x: t.x - t.w / 2, y: t.y - t.h / 2, w: t.w, h: t.h })) continue;
+      t.taken = true;
+      const s = this.prism_state;
+      s.found = [...new Set([...(s.found || []), t.id])];
+      s.tanks = Math.min(GT.tankMax, (s.tanks | 0) + 1);
+      this.juice.capsule(t.x, t.y, true); this.juice.flashScreen('#aef2ff', 0.3); this.juice.kick(2);
+      this.juice.spawnLabel('volt.fx.tank', t.x, t.y - 36, '#7fe9ff', 32); this.audio.tankFound?.();
+      this.audio.capsule(true, 2); this.audio.capsule(true, 4);
+      this._save();
+    }
+    // traps
+    for (const t of w.traps) if (t.armed && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
+    // enemies (contact)
+    for (const e of w.enemies) {
+      if (!e.alive) continue;
+      if (aabbOverlap(p.box, e)) {
+        if (p.over) {
+          // OVERPOWERED: one-shot enemies on contact, take no damage (roadmap #20)
+          if (!e.shield || true) { e.alive = false; this.juice.kick(2); this.juice.enemyDie(e.x + e.w / 2, e.y + e.h / 2); }
+        } else if (p.hit(GT.enemyContactDrain)) {
+          this.stats.hits++; this.ui.hurt();
+          this.juice.hit(p.cx, p.cy); this.audio.hit(); const kn = Math.sign(p.cx - (e.x + e.w / 2)) || 1; p.vx = kn * GT.enemyContactKnock; p.vy = -260;
+        }
+      }
+    }
+    // boss body contact (immune while OVERPOWERED)
+    // a diving / dashing boss body hits harder than a bump: its lane was telegraphed, so standing in it is the mistake
+    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash') ? GT.bossDiveDrain : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    // dead enemies → chain-lightning from the player to the corpse + burst (once)
+    // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
+    for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {
+      e._seenHit = e.hitTick; e._hpShownAt = this.time; // its health bar shows for a moment
+      e.nudge = (Math.sign(e.x + e.w / 2 - p.cx) || 1) * Math.min(14, 4 + (e.lastDmg || 0) * 0.2);
+      if (e.alive) { this.audio.enemyHit?.(); this.juice.puff(HIT_FX, e.x + e.w / 2, e.y + e.h / 2, 38, 0.22); } // every hit that does not kill clanks and sparks
+      if ((e.lastDmg || 0) >= GT.dmgNumberMin) {
+        this.juice.spawnNumber(Math.round(Math.min(e.lastDmg, e.maxHp)), e.x + e.w / 2, e.y - 6);
+        if (e.alive) { this.juice.puff(HIT_FX, e.x + e.w / 2, e.y + e.h / 2, 60, 0.3); this.juice.hitstop(0.04); } // a big hit on a survivor
+      }
+    }
+    for (const e of w.enemies) if (!e.alive && !e._fx) {
+      e._fx = true; const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+      this.juice.chainBolt(p.cx, p.cy, ex, ey);
+      this.killCombo = this.time - this.lastKillAt < GT.comboWindow ? this.killCombo + 1 : 0; this.lastKillAt = this.time;
+      this.juice.enemyDie(ex, ey, e.type, e.h); this.audio.enemyDie(this.killCombo); this._dropCapsules(e);
+      this.juice.hitstop(GT.hitstopKill); // every kill lands with a beat (plan B5)
+    }
+    // shattered breakables → crystal shards (once)
+    for (const b of w.breakables) if (!b.alive && !b._fx) { b._fx = true; this.juice.crystalShatter(b); this.audio.shatter(); }
+  }
+
+  // Dead enemies drop energy capsules — at least a small one; stronger enemies
+  // (tanks/turrets) give big ones so killing them refuels the Volt they cost.
+  _dropCapsules(e) {
+    const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    const bigs = e.maxHp >= 1500 ? 2 : e.maxHp >= 100 ? 1 : 0;
+    const smalls = e.maxHp >= 100 ? 1 : 1; // everyone drops at least one small
+    // dropCapsule lifts drops clear of any solid so they can't end up buried.
+    const push = (big) => this.world.dropCapsule(cx + (Math.random() * 2 - 1) * 22, cy + (Math.random() * 2 - 1) * 14, big);
+    for (let i = 0; i < bigs; i++) push(true);
+    for (let i = 0; i < smalls; i++) push(false);
+  }
+
+  // CHECKPOINT RESPAWN (roadmap #3): instead of a full restart, flicker back to
+  // the last ground touched at 40% Volt — level progress (dead enemies, opened
+  // gates) is kept, so death costs momentum, not the whole run.
+  _die() {
+    if (this.phase !== 'playing') return;
+    const p = this.player;
+    const dx = p.cx, dy = p.cy;
+    this.audio.death(); this.audio.silenceHum && this.audio.silenceHum();
+    // Boss arenas NEVER checkpoint (roadmap #3 is for platforming stages): a
+    // mid-fight respawn would let you chip the boss down across deaths, since its
+    // armor/relays/children/projectiles persist. And on a normal level you get
+    // exactly ONE checkpoint respawn — a second death restarts the level fresh
+    // at full Volt. Both cases reload the arena so nothing persists.
+    // Second death on a normal stage, a rewarded ad ready, no continue used yet
+    // this run: freeze on the spot and let the player choose (roadmap Phase 3) —
+    // a video to continue right here at full Volt, or restart the stage.
+    if (!this.world.boss && this.cpUsed && !this.continued && this.host.canContinue?.()) {
+      this.juice.death(dx, dy);
+      this.phase = 'down'; this.host.onPhase?.('down');
+      this.ui.showDown?.();
+      return;
+    }
+    if (this.world.boss || this.cpUsed) {
+      this.deathsHere = (this.deathsHere | 0) + 1;
+      this.loadLevel(this.prism_state.currentLevel);
+      // coaching after the second death in the same boss arena: what actually works
+      if (this.world.boss && this.deathsHere >= GT.bossHintDeaths) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
+      this.juice.death(dx, dy);
+      this.player.invuln = 1.0; // brief mercy invuln on the fresh start
+      this.juice.spawnLabel('volt.fx.retry', this.world.spawn.x + p.w / 2, this.world.spawn.y - 10, '#ff5c7a', 26);
+      return;
+    }
+    // first death on a normal level → seamless checkpoint respawn
+    this.juice.death(dx, dy);
+    this.cpUsed = true;
+    const cp = this.cp || this.world.spawn;
+    this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x);
+    p.volt = GT.checkpointVolt;
+    p.invuln = 1.0; // brief mercy invuln on respawn
+    this._arrive();
+    this.juice.spawnLabel('volt.fx.respawn', cp.x + p.w / 2, cp.y - 10, '#7fd8ff', 26);
+  }
+
+  /** The rewarded video was watched: back at the last ground touched, full Volt, once per run. */
+  continueRun() {
+    if (this.phase !== 'down') return;
+    const p = this.player, cp = this.cp || this.world.spawn;
+    this.continued = true;
+    this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x);
+    p.volt = GT.voltMax; p.invuln = 1.5;
+    this.phase = 'playing'; this.host.onPhase?.('playing');
+    this._arrive();
+    this.ui.hideDown?.();
+    this.juice.spawnLabel('volt.fx.respawn', cp.x + p.w / 2, cp.y - 10, '#7fd8ff', 26);
+  }
+  /** Declined (or the ad failed): the normal second-death outcome, a fresh stage. */
+  restartRun() {
+    if (this.phase !== 'down') return;
+    this.ui.hideDown?.();
+    this.loadLevel(this.prism_state.currentLevel);
+    this.player.invuln = 1.0;
+  }
+
+  _win(boss) {
+    if (this.phase !== 'playing') return;
+    this.phase = 'won'; this.host.onPhase?.('won'); this.deathsHere = 0;
+    this.tut.onWin(this.prism_state.currentLevel);
+    if (boss) this.host.onHappy?.(); // a boss kill is the game's happy moment (CrazyGames happytime, GamePix happyMoment)
+    this.juice.win(this.player.cx, this.player.cy); this.audio.win();
+    const i = this.prism_state.currentLevel;
+    const had = unlockedWeapons(this.prism_state.unlockedCount).length;
+    if (i + 1 >= this.prism_state.unlockedCount) this.prism_state.unlockedCount = Math.min(LEVELS.length, i + 2);
+    const nowW = unlockedWeapons(this.prism_state.unlockedCount);
+    const newWeapon = nowW.length > had ? nowW[nowW.length - 1].id : null; // a boss's weapon joins the arsenal
+    this._save();
+    const hasNext = i + 1 < LEVELS.length;
+    // the Vue result card owns its copy + buttons; the engine reports facts only
+    this.ui.showResult({ boss, level: i, hasNext, time: this.time | 0, volt: Math.max(0, Math.round(this.player.volt)), hits: this.stats.hits, newWeapon });
+  }
+
+  // ── verification API ──
+  installDebugApi() {
+    const self = this;
+    window.__prism = {
+      get engine() { return self; }, get world() { return self.world; }, get player() { return self.player; }, get tut() { return self.tut; },
+      snapshot() {
+        const p = self.player, b = self.world.boss;
+        return {
+          level: self.prism_state.currentLevel, levelNum: self.prism_state.currentLevel + 1, name: LEVELS[self.prism_state.currentLevel].name,
+          phase: self.phase, time: +self.time.toFixed(2),
+          player: { x: +p.x.toFixed(1), y: +p.y.toFixed(1), vx: +p.vx.toFixed(0), vy: +p.vy.toFixed(0), onGround: p.onGround, wallDir: p.wallDir, dashing: p.dashing, alive: p.alive },
+          volt: +p.volt.toFixed(1), enemiesAlive: self.world.enemiesAlive(),
+          boss: b ? { armor: b.armor, alive: b.alive, dead: b.dead } : null,
+          projectiles: self.world.projectiles.length, beamBlast: !!self.world.beamBlast, radial: !!self.world.radial,
+          dead: self.phase === 'dead', down: self.phase === 'down', won: self.phase === 'won', unlocked: self.prism_state.unlockedCount
+        };
+      },
+      loadLevel: (i) => self.loadLevel(i),
+      tick: (dt = 1 / 120, n = 1) => { const a = !self.host.isPaused(); for (let k = 0; k < n; k++) if (a && self.phase === 'playing') self._step(dt); },
+      pin: (x, y) => { const p = self.player; p.x = x; p.y = y; p.vx = 0; p.vy = 0; },
+      setMove: (d) => { self.uiMove = d; },
+      jump: () => self._jumpInput(), dash: () => self.player.tryDash(),
+      hold: (which, v) => { if (which === 'beam') self.dbgHold.beam = v; else self.dbgHold.radial = v; },
+      weapon: () => self.arsenal.current, cycleWeapon: () => self.cycleWeapon(),
+      tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(),
+      skipIntro: () => { self.introT = 0; self.ui.hideBossIntro(); },
+      addVolt: (d) => self.player.addVolt(d), setVolt: (v) => { self.player.volt = v; },
+      win: () => self._win(!!self.world.boss), die: () => { self.player.volt = 0; self.player.alive = false; }
+    };
+    return window.__prism;
+  }
+}

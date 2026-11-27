@@ -1,0 +1,60 @@
+// @ts-nocheck
+// The roadmap's level rules (section 2) as a lint over every stage:
+//   • no damage source within ~3 s of spawn (no enemy / armed trap close by),
+//   • capsules are rewards, not a carpet (a budget per stage),
+//   • every stage ends at an extraction gate or a boss.
+// Stages not yet rebuilt are listed in PENDING with what they break, so the
+// rebuild queue is measured rather than remembered; a rebuilt stage must pass.
+import { describe, expect, it } from 'vitest'
+import { LEVELS } from '@/game/volt/levels.js'
+
+const SAFE_RADIUS = 3 * 360 * 0.5 // ~half the distance a 3 s run covers: nothing hostile inside it
+const CAPSULE_BUDGET = 10          // placed capsules per non-boss stage (caches of a twist/test count)
+
+export const lint = (lv) => {
+  const out = []
+  const sx = lv.spawn.x, sy = lv.spawn.y
+  for (const e of lv.enemies || []) {
+    const ex = e.x1 != null ? Math.min(Math.abs(e.x1 - sx), Math.abs(e.x2 - sx), Math.abs(e.x - sx)) : Math.abs(e.x - sx)
+    if (ex < SAFE_RADIUS && Math.abs(e.y - sy) < 300) out.push(`enemy ${e.type} ${Math.round(ex)} from spawn`)
+  }
+  for (const t of lv.traps || []) if (Math.abs(t.x - sx) < SAFE_RADIUS && Math.abs(t.y - sy) < 300) out.push(`trap ${Math.round(Math.abs(t.x - sx))} from spawn`)
+  const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / 400)) // a longer stage earns more (one per ~400 units)
+  if (!lv.boss && (lv.capsules || []).length > budget) out.push(`${lv.capsules.length} capsules (budget ${budget})`)
+  if (!lv.boss && !lv.exit) out.push('no extraction gate')
+  return out
+}
+
+/** Stages still in the old prototype form, with their known breaks (the rebuild queue). */
+export const PENDING = new Set<number>([])
+
+describe('level rules', () => {
+  for (const lv of LEVELS) {
+    const issues = lint(lv)
+    if (PENDING.has(lv.id)) {
+      it.skip(`stage ${lv.id} ${lv.name} (rebuild pending): ${issues.join('; ') || 'clean'}`, () => {})
+    } else {
+      it(`stage ${lv.id} ${lv.name} follows the level rules`, () => { expect(issues).toEqual([]) })
+    }
+  }
+})
+
+describe('OVERPOWERED is taught on stage 4, not before', () => {
+  it('stages 1–3 refuel to 100 % and no further', async () => {
+    const { makeGame } = await import('./bossBot')
+    for (const lvl of [0, 1, 2]) {
+      const g = makeGame(lvl); g.introT = 0; g.world.enemies = []
+      g.player.volt = 95
+      const c = g.world.capsules.find((q) => q.big) || g.world.capsules[0]
+      g.player.x = c.x - g.player.w / 2; g.player.y = c.y - g.player.h / 2; g.player.vx = g.player.vy = 0
+      g._step(1 / 120)
+      expect(g.player.volt, `stage ${lvl + 1}`).toBeLessThanOrEqual(100)
+      expect(g.player.over).toBe(false)
+    }
+  })
+  it('stage 4 still lets the overcharge cache tip you OVERPOWERED', async () => {
+    const { makeGame } = await import('./bossBot')
+    const g = makeGame(3)
+    expect(g.world.level.noOvercharge).toBeFalsy()
+  })
+})

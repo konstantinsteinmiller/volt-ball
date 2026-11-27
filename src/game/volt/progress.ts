@@ -1,0 +1,97 @@
+// ─── Volt Ball progress inside the one save blob ─────────────────────────
+//
+// The engine's progress record (current stage, stages unlocked) is one key of
+// the shell's single `volt_ball_state` blob — the record SaveManager mirrors
+// to every portal's cloud save. The engine never touches localStorage itself.
+
+import { getState, removeState, setState, flushPersist } from '@/use/useGameState'
+import { gamesPlayedTotal, maxStageReached } from '@/use/useProgressSignals'
+
+export const PROGRESS_KEY = 'volt_progress'
+
+export interface VoltProgress { version: 1; currentLevel: number; unlockedCount: number; tanks?: number; found?: string[] }
+
+const isProgress = (v: unknown): v is Partial<VoltProgress> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+export const loadVoltProgress = (): Partial<VoltProgress> | null => {
+  const v = getState<unknown>(PROGRESS_KEY, null)
+  if (!isProgress(v)) return null
+  const out: Partial<VoltProgress> = {}
+  if (Number.isInteger(v.currentLevel) && (v.currentLevel as number) >= 0) out.currentLevel = v.currentLevel
+  if (Number.isInteger(v.unlockedCount) && (v.unlockedCount as number) >= 1) out.unlockedCount = v.unlockedCount
+  if (Number.isInteger(v.tanks) && (v.tanks as number) >= 0) out.tanks = Math.min(4, v.tanks as number)
+  if (Array.isArray(v.found)) out.found = (v.found as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 64)
+  return out
+}
+
+export const saveVoltProgress = (p: VoltProgress): void => {
+  const prev = loadVoltProgress()
+  // Unlocks only ever grow — a stale write (two tabs, a late cloud echo) must
+  // never take a stage away from the player.
+  const unlockedCount = Math.max(p.unlockedCount, prev?.unlockedCount ?? 1)
+  // found tanks only ever grow too (a found tank is gone from its stage for good);
+  // the carried count follows the engine (spending one lowers it)
+  const found = [...new Set([...(prev?.found ?? []), ...(p.found ?? [])])]
+  setState(PROGRESS_KEY, { version: 1, currentLevel: p.currentLevel, unlockedCount, tanks: p.tanks ?? prev?.tanks ?? 0, found })
+  // portal-facing signals (GamePix level updates, leaderboards) read these, never the game
+  maxStageReached.value = Math.max(1, unlockedCount - 1)
+  gamesPlayedTotal.value = unlockedCount - 1
+}
+
+// ─── Personal bests per stage ────────────────────────────────────────────────
+// Its own key of the same blob. Each stat keeps its own best (fastest time, most
+// Volt left, fewest hits), so a careful run and a speed run both count.
+
+export const BEST_KEY = 'volt_best'
+
+export interface StageRun { time: number; volt: number; hits: number }
+export interface BestResult { best: StageRun; improved: { time: boolean; volt: boolean; hits: boolean }; first: boolean }
+
+const isStat = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
+const isRun = (v: unknown): v is StageRun => {
+  if (!v || typeof v !== 'object') return false
+  const r = v as Record<string, unknown>
+  return isStat(r.time) && isStat(r.volt) && isStat(r.hits)
+}
+
+export const loadVoltBests = (): Record<string, StageRun> => {
+  const v = getState<unknown>(BEST_KEY, null)
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+  const out: Record<string, StageRun> = {}
+  for (const [k, r] of Object.entries(v as Record<string, unknown>)) if (isRun(r)) out[k] = { time: r.time, volt: r.volt, hits: r.hits }
+  return out
+}
+
+/** Record a cleared run; returns the stage's best after it and which stats improved. */
+export const recordVoltBest = (levelId: number, run: StageRun): BestResult => {
+  const all = loadVoltBests()
+  const prev = all[String(levelId)]
+  const best: StageRun = prev
+    ? { time: Math.min(prev.time, run.time), volt: Math.max(prev.volt, run.volt), hits: Math.min(prev.hits, run.hits) }
+    : { ...run }
+  const improved = prev
+    ? { time: run.time < prev.time, volt: run.volt > prev.volt, hits: run.hits < prev.hits }
+    : { time: false, volt: false, hits: false }
+  all[String(levelId)] = best
+  setState(BEST_KEY, all)
+  return { best, improved, first: !prev }
+}
+
+// ─── Medals (roadmap Phase 5) ────────────────────────────────────────────────
+// Derived from the bests, so they need no save field of their own and can never
+// be lost: SPEED (best time at or under par), POWER (60 %+ Volt left at the gate),
+// UNTOUCHED (a run without a hit).
+export const MEDAL_POWER_VOLT = 60
+export interface Medals { speed: boolean; power: boolean; untouched: boolean }
+export const medalsFor = (run: StageRun | undefined | null, par: number): Medals => ({
+  speed: !!run && run.time <= par,
+  power: !!run && run.volt >= MEDAL_POWER_VOLT,
+  untouched: !!run && run.hits === 0
+})
+
+export const resetVoltProgress = (): void => {
+  removeState(PROGRESS_KEY)
+  removeState(BEST_KEY)
+  removeState('volt_tutorial') // tutorialSave.TUTORIAL_KEY: a fresh start is coached again
+  flushPersist()
+}

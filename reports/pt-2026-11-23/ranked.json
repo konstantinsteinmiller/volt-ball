@@ -1,0 +1,218 @@
+[
+ {
+  "id": "F1",
+  "title": "A Keep all tap right after an auto-throw is swallowed with no feedback",
+  "category": "bug",
+  "severity": "major",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "Phone, Trial 1 round 2: after Lock in the next throw fired by itself; I tapped Keep all (10-104, 786-830) about 3.5 s later, and again nothing happened: the dice stayed unresolved and the third throw was on the table (r3-p17b.png). Landscape training duel: Keep all (700,321) was ignored the same way after the auto-throw (r3-l06-cast.png), a second tap worked. No sound, no button flash, no toast. This is the same area as run #2 F1 (stale Tap Throw pill): the pill is fixed, but the tap that follows an auto-throw still gets lost in some window.",
+  "why": "A casual that taps a button and gets no reaction thinks the game is frozen and taps harder or leaves. It hits exactly at the moment the new auto-throw changes where the player's finger is.",
+  "suggestion": "Never swallow a tap silently: either queue it until the dice settle (execute Keep all when the throw lands) or flash/shake the button. Keep the 0.65 s ignore window for Re-roll all only, not Keep all or chips, and log when a tap is dropped.",
+  "evidence": "r3-p17b.png, r3-l06-cast.png",
+  "check": "SEEN twice (phone and landscape); exact window is a GUESS (probably the 0.65 s ignore plus dice-settle time, possibly my harness latency). Run #2 F1 itself (stale Tap Throw pill, stray Re-roll tap): FIXED for the pill (SEEN, no pill during the auto-throw in training and Trial 1), and no stray Re-roll all happened; the new problem above remains.",
+  "pid": "P-1"
+ },
+ {
+  "id": "F2",
+  "title": "Keep all spam turns Trial 1 into a 9-round slog and a mutual wipe",
+  "category": "retention",
+  "severity": "major",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "I kept attackers in round 1 (Blocked x1, nothing lost, 5/5 vs 5/5, r3-p14-t1-cast3.png) and then used Keep all and tier-1 casts every round. Duel ran 9 rounds (opponent 4/5 vs me 2/5 in round 9, r3-p21-t1-r9.png) and ended 0/5 vs 0/5 with 'Not yet / They had 0 left / Keep dice that match'. Keep all +1 is still offered at every first throw.",
+  "why": "A casual finds Keep all in the training duel and the chip says +1 faith every time; nothing teaches that keeping a mix of axes, helms and shields wins faster. A 9-round duel is 3-4 minutes, past the point where most Poki players leave.",
+  "suggestion": "Hide the +1 chip after the second duel, or make Keep all keep only the dice that are useful (greyed junk dice) and show 'Their helms blocked your axes' after a Blocked round with the matching keep tip. Consider ending the duel earlier with Sudden Ma'at in 2.",
+  "evidence": "r3-p14-t1-cast3.png, r3-p21-t1-r9.png",
+  "check": "SEEN once with a lazy bot (not a human). Run #2 F2 (Keep all +1 every round) UNCHANGED; run #2 F4 (Trial 1 too easy) not repeated, my line was the opposite of run #2's defensive one. The loss card text 'They had 0 left' was read from page text, I did not view the card (GUESS on how it lands).",
+  "pid": "P-2"
+ },
+ {
+  "id": "F3",
+  "title": "Cold start: a multi-second freeze on the first load",
+  "category": "performance",
+  "severity": "major",
+  "platforms": [
+   "poki",
+   "youtubePlayables",
+   "crazygames"
+  ],
+  "what": "Software GPU (LOW tier), fresh browser per device: phone portrait 20 s window right after boot: 40.9 fps average, worst frame 2833 ms (one long freeze). Desktop 1280x720 20 s window: 58.9 fps, worst frame 167 ms. Landscape 844x390: 17.5 fps over the first 3 s, worst frame 700 ms. After boot: phone result card 59.8 fps (worst 33 ms), phone codex 60.3 fps, landscape clash screen 60 fps, nothing below 56 fps. The 20 s window starts when my start command returns, so part of the freeze may be the page load itself.",
+  "why": "A real Poki playtest had 1-3 fps for 20+ s on a weak device; a software GPU already shows a 2.8 s freeze at boot, so a weak real phone will show a longer one in the very first seconds.",
+  "suggestion": "Prewarm shaders / textures behind the loader and only show THROW after the first 10 stable frames; keep the 25 fps watchdog and make it start in the LOW tier when the first 20 frames are over 80 ms.",
+  "evidence": "r3-p01-boot.png, r3-l01-boot.png",
+  "check": "SEEN on every device; real weak-device behaviour is a GUESS. Run #2 F9 (rough first 3 s on landscape and desktop): UNCHANGED on landscape (17.5 vs 25.6 fps, worse in this sample), desktop 20 s sample at 58.9 fps is better than the 52 fps 3 s sample.",
+  "pid": "P-3"
+ },
+ {
+  "id": "F4",
+  "title": "Cast sheet chips (+1, -3, -7) are still unexplained",
+  "category": "clarity",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "The three tier cards show 3 +1, 6 -3, 10 -7 (Trial 1, r3-p14-t1-cast3.png) or 3, 6 +1, 10 +5 (training, r3-p05-s3.png) with no legend. The chip changes meaning with faith: it looks like faith left after paying, shown as a plus when positive and as a red minus when you cannot afford it, but the first card shows +1 although 3 of 3 faith were spent in one frame.",
+  "why": "First-timers read +5 as a bonus and -7 as a penalty; the card the game pushes the player into at every round is hard to read.",
+  "suggestion": "Label once 'faith left after casting' (or grey out unaffordable tiers instead of showing negatives), and show a lock icon on tiers that cost more than you hold.",
+  "evidence": "r3-p14-t1-cast3.png, r3-p05-s3.png",
+  "check": "UNCHANGED in meaning (run #2 F6), values now plus/minus SEEN; my reading of the maths is a GUESS.",
+  "pid": "P-4"
+ },
+ {
+  "id": "F5",
+  "title": "Landscape coach pills still overprint the goal bubble; hand covers labels",
+  "category": "layout",
+  "severity": "minor",
+  "platforms": [
+   "youtubePlayables",
+   "poki"
+  ],
+  "what": "At 844x390 the pill 'Keep your best dice and throw the rest again...' and later 'One more throw...' is drawn over the 'Break their life stones / 1 star guaranteed' bubble so both texts overprint (r3-l03-throw.png, r3-l06-cast.png). The hand cursor covers the THROW and SEAL labels (r3-p01-boot.png, r3-l08-cast.png). On phone portrait the goal bubble now leaves the table after the first throw (r3-p14-t1-cast3.png shows no bubble), which is FIXED there.",
+  "why": "Overlapping copy reads as a glitch and covers the dice the player has to read.",
+  "suggestion": "In landscape queue the coach pills or drop the goal bubble after the first throw as on portrait; park the hand at the button edge.",
+  "evidence": "r3-l03-throw.png",
+  "check": "PARTLY FIXED (run #2 F5): portrait goal bubble fixed (SEEN), landscape overprint and hand over the label UNCHANGED (SEEN).",
+  "pid": "P-5"
+ },
+ {
+  "id": "F6",
+  "title": "Keys card with F and F2 is hidden at 1280x720 and below",
+  "category": "clarity",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "what": "At 1280x720 the right column shows How it works and Your wonders only; the Keys card (Space, 1-6, Q W E, F speed, F2 Sound) appears at 1280x900 (r3-d03-1280x900.png) and is dropped on shorter windows (SOURCE: SidePanels.vue fitKeys hides it when the column does not fit). F2 itself works: the sound icon turns into a crossed speaker (SEEN, r3-d02-f2.png). The sound button is only a small icon top right in the game column.",
+  "why": "Desktop portals expect a visible mute / keyboard hint; the common laptop window is exactly the size where it is hidden.",
+  "suggestion": "Squeeze the keys into one line under the shade card or show it as a tooltip on the sound icon at heights under 800 px.",
+  "evidence": "r3-d03-1280x900.png, r3-d02-f2.png",
+  "check": "SEEN at 1280x720 and 1280x900; the 'F2 toggles sound' claim is confirmed in the UI at 1280x900 only. Run #2 limit 'keys card not located': now located.",
+  "pid": "P-6"
+ },
+ {
+  "id": "F7",
+  "title": "Result card on very small windows: buttons are inside but cover other rows",
+  "category": "layout",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki",
+   "youtubePlayables"
+  ],
+  "what": "Run #2 F3 is fixed: at 1100x560, 960x540 and 960x521 the NEXT TRIAL, RETRY and MAP buttons are inside the window (bottoms at 539, 519, 500 px). At 960x521 the NEXT TRIAL button is drawn over the urn / teaser row and its top edge (r3-d12-960x521.png), and at 740x360 landscape the three buttons are drawn over the urn and teaser row and the deed box (r3-l11-740x360.png). The stars are also still grey there (animation not finished when I shot).",
+  "why": "Players can press the main button now, but covered rows look like an overlap glitch and hide the urn / next-god hook.",
+  "suggestion": "Drop the urn and teaser row (as the deed box is dropped at 1100x560) or let the card scroll inside its own frame under 540 px height.",
+  "evidence": "r3-d12-960x521.png, r3-l11-740x360.png",
+  "check": "FIXED for reachability (run #2 F3, SEEN at three sizes); overlap is NEW (SEEN).",
+  "pid": "P-7"
+ },
+ {
+  "id": "F8",
+  "title": "Result card copy: Won from Khenti the Ferryman and an urn that hatches",
+  "category": "clarity",
+  "severity": "minor",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "what": "The teaser still reads 'Won from Khenti the Ferryman' next to a silhouette and the urn row 'Victories until it hatches: 1' (r3-p07-result.png). The mix of urn and egg language and the teaser that reads like a win already earned is unchanged.",
+  "why": "The hook for the next trial is worded as if it was already won.",
+  "suggestion": "Use 'Beat Khenti to win Ra's Blessing' and 'Offering urn opens in 1 win'.",
+  "evidence": "r3-p07-result.png",
+  "check": "UNCHANGED (run #2 F8): SEEN.",
+  "pid": "P-8"
+ },
+ {
+  "id": "F9",
+  "title": "Desktop: board is a narrow phone column, side-panel text is small",
+  "category": "layout",
+  "severity": "minor",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "what": "At 1280x720 the game column is about 570 px wide and the 3D board uses its top half (r3-d02-f2.png); side panel text is about 9-11 px. At 1280x900 the board canvas also showed a stale or mis-sized area right after the resize (darker band to the right of the board, THROW button wider than its column, r3-d03-1280x900.png), which had settled by the next screenshot (SEEN once after a resize, may be a harness artefact).",
+  "why": "Desktop portals judge the first-impression thumbnail; the board looks like a phone port with panels beside it.",
+  "suggestion": "Scale the 3D board with window height, raise panel text to 12-14 px and re-fit the canvas on resize.",
+  "evidence": "r3-d02-f2.png, r3-d03-1280x900.png",
+  "check": "UNCHANGED (run #2 F7): SEEN; resize artefact SEEN once, GUESS on cause.",
+  "pid": "P-9"
+ },
+ {
+  "id": "F10",
+  "title": "Names are truncated on every screen",
+  "category": "layout",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "The Wandering Sh..., Khenti the Ferry..., Serqet's ..., Babi's Bl..., Tawar... on the HUD, cast sheet, loadout, codex and landscape panel (r3-p10-t1-boot.png, r3-p08-after-next.png).",
+  "why": "Ellipsis names lose charm in a collection game.",
+  "suggestion": "Two-line names on cards or a condensed font.",
+  "evidence": "r3-p08-after-next.png",
+  "check": "UNCHANGED (run #2 F10): SEEN.",
+  "pid": "P-10"
+ },
+ {
+  "id": "F11",
+  "title": "Map polish: a gold vertical line through the Sobek card",
+  "category": "layout",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "A thin gold vertical line still runs through the middle of the Sobek boss card on portrait (r3-p25-map.png, SEEN). The landscape map was not re-checked this pass.",
+  "why": "It looks like a leftover artefact on the screen that sells progress.",
+  "suggestion": "End the trail connector at the card edges or lower its z-order below the cards.",
+  "evidence": "r3-p25-map.png",
+  "check": "UNCHANGED (run #2 F11): SEEN on portrait only.",
+  "pid": "P-11"
+ },
+ {
+  "id": "F12",
+  "title": "One WebGL warning per session; unkept dice stay on the table",
+  "category": "bug",
+  "severity": "polish",
+  "platforms": [
+   "poki",
+   "crazygames",
+   "youtubePlayables"
+  ],
+  "what": "Console: [warning] GL_INVALID_VALUE: glCopySubTextureCHROMIUM: Offset overflows texture dimensions, once per session on phone, desktop and landscape (SEEN). No page errors and no failed requests. The player's unkept dice from throw 1 lie on the table while the next throw lands (r3-p04-lock3.png).",
+  "why": "The warning is harmless on this driver but may flag an out-of-range texture copy on a real GPU; leftover dice clutter the lane.",
+  "suggestion": "Find the texture copy with an offset larger than its target; sweep unkept dice away at the lock.",
+  "evidence": "r3-p04-lock3.png",
+  "check": "UNCHANGED (run #2 F12): SEEN.",
+  "pid": "P-12"
+ },
+ {
+  "id": "F13",
+  "title": "Run #2 F13 (landscape buttons) and run #2 F4 (Trial 1 length) closed or open",
+  "category": "layout",
+  "severity": "polish",
+  "platforms": [
+   "youtubePlayables",
+   "crazygames",
+   "poki"
+  ],
+  "what": "Landscape: Keep all and Lock in / Re-roll all / Seal and Pass sit inside the viewport at 844x390 (x 660-836, bottom 386), and the result card buttons are inside at 740x360 (bottom 345) and 667x375 (bottom 360) (SEEN, controls lists). Step badge is a compact Roll / Cast pill with dots. The 844x390 result card itself was not captured (clash was still running).",
+  "why": "Record that the earlier landscape cut-off remains fixed.",
+  "suggestion": "Keep a viewport sweep test for 667-932 px wide and 340-430 px high including the result card and cast card.",
+  "evidence": "r3-l03-throw.png, r3-l08-cast.png, r3-l11-740x360.png",
+  "check": "FIXED (run #2 F13): SEEN at three landscape sizes.",
+  "pid": "P-13"
+ }
+]

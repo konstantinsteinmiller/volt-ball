@@ -1,0 +1,145 @@
+<script setup lang="ts">
+/**
+ * The game scene. No main menu: the first launch drops straight into stage 1,
+ * a returning player lands on the stage they were playing.
+ *
+ * Owns the canvas and the engine (`src/game/volt/game.js`) and binds it to the
+ * shell:
+ *   • pause gate    — ads, a hidden tab, a platform pause or ANY open modal
+ *                     freeze the engine (`isGamePaused`) and drop held inputs;
+ *   • audio gate    — nothing sounds under an ad (`isAudioPaused`); the
+ *                     engine's synth follows the player's effects volume;
+ *   • save          — progress is one key of the `volt_ball_state` blob;
+ *   • portal bracket — gameplayStart/Stop follow the stage being played
+ *                     (`setDuelActive`), on top of the shell's own gates;
+ *   • i18n          — the canvas labels are translated through vue-i18n.
+ */
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import VoltHud from '@/components/volt/VoltHud.vue'
+import BossOverlay from '@/components/volt/BossOverlay.vue'
+import KeyLegend from '@/components/volt/KeyLegend.vue'
+import TouchControls from '@/components/volt/TouchControls.vue'
+import TutorialLayer from '@/components/volt/TutorialLayer.vue'
+import { classifyTutorial, loadTutorial, replayTutorialRequest, saveTutorial } from '@/game/volt/tutorialSave'
+import ResultCard from '@/components/volt/ResultCard.vue'
+import StageSelect from '@/components/volt/StageSelect.vue'
+import OptionsModal from '@/components/organisms/OptionsModal.vue'
+import { Game } from '@/game/volt/game.js'
+import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
+import { fontStackFor } from '@/i18n/localeDirection'
+import { createUiBridge, resetScreens, voltGame } from '@/game/volt/host'
+import { applyArtUi, preloadArt } from '@/game/volt/art.js'
+import { loadVoltProgress, saveVoltProgress } from '@/game/volt/progress'
+import { isAudioPaused, isGamePaused } from '@/use/useGamePause'
+import { setDuelActive } from '@/use/usePortalGameplay'
+import { tickBreakInterstitial } from '@/use/useBreakInterstitial'
+import { isRewardedReady } from '@/use/useAds'
+import { triggerHappytime } from '@/use/useCrazyGames'
+import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
+import DownCard from '@/components/volt/DownCard.vue'
+import { saveDataVersion } from '@/use/useSaveStatus'
+import { prefs } from '@/use/usePrefs'
+import useUser from '@/use/useUser'
+
+const { t, locale } = useI18n()
+const { userSoundVolume } = useUser()
+const root = ref<HTMLElement | null>(null)
+const canvas = ref<HTMLCanvasElement | null>(null)
+const showOptions = ref(false)
+
+const stopWatchers: (() => void)[] = []
+
+onMounted(() => {
+  if (!canvas.value || !root.value) return
+  // the first-play coach: decided from the hydrated save BEFORE the engine writes its first record
+  let tutorialRecord = classifyTutorial()
+  const game = new Game(canvas.value, {
+    tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
+    ui: createUiBridge(),
+    t: (key: string, params?: object) => t(key, (params ?? {}) as Record<string, unknown>),
+    isPaused: () => isGamePaused.value,
+    load: () => loadVoltProgress(),
+    save: (s: { currentLevel: number; unlockedCount: number; tanks?: number; found?: string[] }) =>
+      saveVoltProgress({ version: 1, currentLevel: s.currentLevel, unlockedCount: s.unlockedCount, tanks: s.tanks, found: s.found }),
+    onPhase: (phase: string) => setDuelActive(phase === 'playing'),
+    onPlayTime: (dt: number) => tickBreakInterstitial(dt),
+    canContinue: () => isRewardedReady.value,
+    onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
+    editor: import.meta.env.DEV
+  })
+  voltGame.value = game
+  // The verification API (`window.__prism`: setVolt, win, …) exists in dev builds and on
+  // localhost (so a local production build can still be checked), never on a portal domain.
+  if (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname)) game.installDebugApi()
+  game.boot(root.value)
+  // the Storm Ink art (≈0.9 MB): every sprite starts loading now; until each one lands
+  // the engine draws its procedural stand-in, so nothing waits on the network
+  preloadArt()
+  applyArtUi() // the painted UI kit over the F-components (art-ui.sass)
+
+  const syncCanvasText = (): void => {
+    TUT_TEXT.hold = t('volt.tut.hold'); TUT_TEXT.tap = t('volt.tut.tap'); TUT_TEXT.walljump = t('volt.tut.walljump')
+    CANVAS_FONT.stack = fontStackFor(String(locale.value))
+  }
+  syncCanvasText()
+  stopWatchers.push(
+    watch(locale, syncCanvasText),
+    watch(isGamePaused, (paused) => { if (paused) game.releaseAll?.() }),
+    watch(isAudioPaused, (gated) => game.audio.setGated(gated), { immediate: true }),
+    watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),
+    watch(() => prefs.reduceMotion, (r) => { game.juice.reduced = r }, { immediate: true }),
+    // a cloud save that lands after boot may carry more unlocks than the local one
+    watch(saveDataVersion, () => {
+      const p = loadVoltProgress()
+      // a save that brings stages this session never cleared proves a returning player: the coach stands down
+      const fromCloud = !!p?.unlockedCount && p.unlockedCount > game.prism_state.unlockedCount
+      if (fromCloud) game.prism_state.unlockedCount = p!.unlockedCount!
+      const rec = loadTutorial()
+      if (game.tut.active && (fromCloud || rec?.over)) game.tut.retire()
+    }),
+    // Options → "Replay tutorial": stage 1 again, every lesson fresh
+    watch(replayTutorialRequest, () => { game.tut.replay(); game.loadLevel(0) })
+  )
+})
+
+onBeforeUnmount(() => {
+  for (const s of stopWatchers) s()
+  voltGame.value?.dispose()
+  voltGame.value = null
+  setDuelActive(false)
+  resetScreens()
+})
+</script>
+
+<template lang="pug">
+  .volt-scene(ref="root")
+    canvas.volt-canvas(ref="canvas")
+    VoltHud(@stages="voltGame?.openLevels()" @options="showOptions = true" @editor="voltGame?.toggleEditor()")
+    BossOverlay
+    KeyLegend
+    TouchControls
+    TutorialLayer
+    ResultCard
+    StageSelect
+    DownCard
+    OptionsModal(:is-open="showOptions" @close="showOptions = false")
+</template>
+
+<style scoped lang="sass">
+.volt-scene
+  position: fixed
+  inset: 0
+  overflow: hidden
+  background: #070b16
+  touch-action: none
+  user-select: none
+  -webkit-user-select: none
+
+.volt-canvas
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  display: block
+</style>

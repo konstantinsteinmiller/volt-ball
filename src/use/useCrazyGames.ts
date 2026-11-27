@@ -72,8 +72,9 @@ export const crazyPlayerName = ref<string | null>(null)
 export const isCrazyAdsBlocked = ref(false)
 
 /**
- * Two-letter language code derived from `sdk.user.systemInfo.locale`
- * (e.g. `en` from `en-US`). `null` when the SDK didn't expose one.
+ * The raw language tag from `sdk.user.systemInfo.locale` (e.g. `pt-PT`),
+ * mapped to a shipped code by `toShippedLocale` in main.ts. `null` when the
+ * SDK didn't expose one.
  */
 export const crazyLocale = ref<string | null>(null)
 
@@ -84,6 +85,23 @@ export const crazyLocale = ref<string | null>(null)
 let sdk: any = null
 let initialized = false
 let gameplayActive = false
+
+// ─── Gameplay-event suppression while an ad request is in flight ───────────
+//
+// CG QA: "There's no need to call gameplay events while ads are playing."
+// The SDK brackets the ad itself — it stops and restarts gameplay around the
+// video internally — so anything WE emit between `requestAd()` and its final
+// callback is redundant at best and contradictory at worst (an ad is usually
+// fired from a modal, and the modal gate / wave-break hooks keep firing while
+// the overlay is up).
+//
+// `adInFlight` therefore silences BOTH wrappers for the whole request. The
+// calls aren't dropped though — the last one wins into `pendingGameplay` and is
+// applied once the request settles, so a modal that opened (or closed) behind
+// the ad still leaves CG with a truthful state afterwards. `null` = nothing
+// asked for a change while the ad was up.
+let adInFlight = false
+let pendingGameplay: boolean | null = null
 
 const getSdk = (): any => (typeof window !== 'undefined' ? window.CrazyGames?.SDK ?? null : null)
 
@@ -137,7 +155,7 @@ export const initCrazyGames = async (): Promise<void> => {
 /**
  * Build the save strategy backed by the CrazyGames `data` module. The
  * strategy pulls the SDK lazily through `getSdk()` so it can be
- * volt-flickered before `initCrazyGames()` has resolved — actual data calls
+ * constructed before `initCrazyGames()` has resolved — actual data calls
  * happen during `hydrate()` which `SaveManager` awaits after SDK init.
  *
  * Returns a strategy that no-ops when the SDK isn't available, so the
@@ -194,8 +212,9 @@ const captureSdkProfile = async (): Promise<void> => {
 
   // Locale. Newer SDK builds expose `systemInfo` as a property; older ones
   // expose a `getSystemInfo()` async accessor. We try the property first and
-  // fall back to the method, then normalize whatever we find to its
-  // language sub-tag (`en-US` → `en`).
+  // fall back to the method. The WHOLE tag is kept (`pt-PT`, `zh-TW`): main.ts
+  // maps it with `toShippedLocale`, and cutting it to `pt` / `zh` here would
+  // make the regional variants undetectable.
   try {
     let info: any = sdk?.user?.systemInfo
     if (!info && typeof sdk?.user?.getSystemInfo === 'function') {
@@ -207,7 +226,7 @@ const captureSdkProfile = async (): Promise<void> => {
       info?.language ??
       null
     if (typeof raw === 'string' && raw.length >= 2) {
-      crazyLocale.value = raw.split(/[-_]/)[0]!.toLowerCase()
+      crazyLocale.value = raw.trim()
     }
   } catch (e) {
     console.warn('[crazygames] systemInfo locale read failed', e)
@@ -266,10 +285,35 @@ export const stopLoading = (): void => {
 }
 
 /**
+ * CrazyGames banner (SDK v3 `banner.requestBanner`). Put it only where it covers no gameplay: the caller owns a free slot
+ * element and its size. Resolves false when the SDK is inactive, the player blocks ads, or the request fails.
+ */
+export const requestCrazyBanner = async (containerId: string, width: number, height: number): Promise<boolean> => {
+  if (!sdk || !isSdkActive.value || isCrazyAdsBlocked.value) return false
+  try {
+    await sdk.banner?.requestBanner?.({ id: containerId, width, height })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Clear the banner shown in a slot (used when the slot disappears behind a modal or the layout changes). */
+export const clearCrazyBanner = (containerId: string): void => {
+  try { sdk?.banner?.clearBanner?.(containerId) } catch { /* nothing to clear */ }
+}
+
+/**
  * Notify CrazyGames that interactive gameplay is starting. Idempotent.
  * Call when the player enters the arena / begins a match.
+ *
+ * Deferred (not dropped) while an ad request is in flight — see `adInFlight`.
  */
 export const startGameplay = (): void => {
+  if (adInFlight) {
+    pendingGameplay = true
+    return
+  }
   if (!sdk || gameplayActive) return
   try {
     sdk.game?.gameplayStart?.()
@@ -281,9 +325,19 @@ export const startGameplay = (): void => {
 
 /**
  * Notify CrazyGames that gameplay has ended. Idempotent.
- * Call when leaving the arena, opening a blocking menu, or mid-ad.
+ * Call when leaving the arena or opening a blocking menu — NOT around ads,
+ * where the SDK does its own bracketing and the call is deferred until the
+ * request settles (see `adInFlight`).
  */
 export const stopGameplay = (): void => {
+  // CrazyGames BASIC LAUNCH (no ad SDK, `VITE_APP_CRAZY_GAMES_FULL_RELEASE` not 'true'): the game only ever says gameplayStart. No
+  // gameplayStop event leaves the game on that build, whoever asks (modal gate, duel bracket, the ad-settle replay below). A literal,
+  // so the basic build folds it to an empty function.
+  if (import.meta.env.VITE_APP_CRAZY_GAMES_FULL_RELEASE !== 'true') return
+  if (adInFlight) {
+    pendingGameplay = false
+    return
+  }
   if (!sdk || !gameplayActive) return
   try {
     sdk.game?.gameplayStop?.()
@@ -437,6 +491,99 @@ const isBenignAdError = (err: any): boolean => {
   return code === 'adcooldown' || code === 'adnotfound'
 }
 
+// ─── Request watchdog ─────────────────────────────────────────────────────
+//
+// `useAds` mutes ALL audio and freezes the sim for the entire span of these
+// promises, and only restores both in its `finally`. So a `requestAd()` that
+// never invokes ANY callback — SDK wedged, the iframe's ad slot never
+// negotiated, a network stall that the SDK doesn't surface — would strand the
+// game silent and frozen with no way out. The watchdog closes that hole: if
+// `adStarted` hasn't fired within this window, we treat the request as "could
+// not be served" and settle, which drops the pause gate and resumes music.
+//
+// It only guards the REQUEST phase. Once `adStarted` fires the timer is
+// cleared, because a real video legitimately runs far longer than this and
+// resolving mid-playback would unmute underneath it — the exact failure the
+// mute exists to prevent.
+const AD_REQUEST_TIMEOUT_MS = 12_000
+
+/**
+ * Shared plumbing for both CG ad formats: the gameplay-event mute, the request
+ * watchdog, and a one-shot settle so no SDK can resolve twice (CG has been
+ * observed firing `adFinished` after an `adError`).
+ *
+ * `settle` is invoked with the outcome exactly once; the caller maps that to
+ * its own resolve value.
+ */
+const runAdRequest = (
+  format: 'rewarded' | 'midgame',
+  onSettled: (completed: boolean) => void
+): void => {
+  // No gameplay events for the duration of the request — the SDK brackets the
+  // ad itself (CG QA: "There's no need to call gameplay events while ads are
+  // playing"). Everything the rest of the app asks for in the meantime lands in
+  // `pendingGameplay` and is replayed by `settle`, so a menu that opened or
+  // closed behind the overlay still ends up reported correctly.
+  //
+  // The sim is frozen for this whole span anyway (`useAds` holds `isAdShowing`
+  // → `isGamePaused`), so nothing in the run can change state underneath it.
+  let started = false
+  let done = false
+  let watchdog: ReturnType<typeof setTimeout> | null = null
+
+  adInFlight = true
+  pendingGameplay = null
+
+  const clearWatchdog = (): void => {
+    if (watchdog !== null) {
+      clearTimeout(watchdog)
+      watchdog = null
+    }
+  }
+
+  const settle = (completed: boolean): void => {
+    if (done) return
+    done = true
+    clearWatchdog()
+    adInFlight = false
+    // Replay the last state the game asked for while we were muted. Nothing
+    // asked → leave CG exactly as the SDK left it after its own bracketing.
+    const desired = pendingGameplay
+    pendingGameplay = null
+    if (desired === true) startGameplay()
+    else if (desired === false) stopGameplay()
+    onSettled(completed)
+  }
+
+  watchdog = setTimeout(() => {
+    if (started) return // video is genuinely playing — never cut it short
+    console.warn(
+      `[crazygames] ${format} ad request timed out after ${AD_REQUEST_TIMEOUT_MS}ms`
+      + ' (no adStarted / adError) — treating as not served and resuming'
+    )
+    settle(false)
+  }, AD_REQUEST_TIMEOUT_MS)
+
+  try {
+    sdk.ad?.requestAd?.(format, {
+      adStarted: () => {
+        started = true
+        clearWatchdog()
+      },
+      adFinished: () => settle(true),
+      adError: (err: unknown) => {
+        if (!isBenignAdError(err)) console.warn(`[crazygames] ${format} ad error`, err)
+        if (isAdBlockerError(err)) isCrazyAdsBlocked.value = true
+        settle(false)
+      }
+    })
+  } catch (e) {
+    console.warn(`[crazygames] requestAd ${format} threw`, e)
+    if (isAdBlockerError(e)) isCrazyAdsBlocked.value = true
+    settle(false)
+  }
+}
+
 // ─── Rewarded video ads ───────────────────────────────────────────────────
 
 /**
@@ -444,8 +591,9 @@ const isBenignAdError = (err: any): boolean => {
  * ad played all the way through — callers should only grant the reward on
  * a `true` result.
  *
- * Always resolves `false` (and is a no-op) when the SDK is not active, so
- * callers can use it unconditionally without guard checks.
+ * Always resolves (never rejects, never hangs): `false` when the SDK is
+ * inactive, on `adError`, on a throw, or when the request watchdog fires. That
+ * contract is what lets `useAds` restore audio + gameplay in its `finally`.
  */
 export const showRewardedAd = (): Promise<boolean> => {
   return new Promise((resolve) => {
@@ -453,41 +601,7 @@ export const showRewardedAd = (): Promise<boolean> => {
       resolve(false)
       return
     }
-
-    // CrazyGames recommends pausing gameplay while an ad plays so that
-    // sounds + timers don't run behind the video. Only resume gameplay if it
-    // was active BEFORE the ad — rewarded ads fire from menus too (AdRewardButton,
-    // DailyRewards, BattlePass, the Second-Chance "Watch & Continue"), and
-    // calling gameplayStart() afterwards would falsely tell CG the player is in
-    // a match while they're on a menu / result screen.
-    let wasGameplayActive = false
-    const resumeAfterAd = () => {
-      if (wasGameplayActive) startGameplay()
-    }
-
-    try {
-      sdk.ad?.requestAd?.('rewarded', {
-        adStarted: () => {
-          wasGameplayActive = gameplayActive
-          stopGameplay()
-        },
-        adFinished: () => {
-          resumeAfterAd()
-          resolve(true)
-        },
-        adError: (err: unknown) => {
-          if (!isBenignAdError(err)) console.warn('[crazygames] rewarded ad error', err)
-          if (isAdBlockerError(err)) isCrazyAdsBlocked.value = true
-          resumeAfterAd()
-          resolve(false)
-        }
-      })
-    } catch (e) {
-      console.warn('[crazygames] requestAd threw', e)
-      if (isAdBlockerError(e)) isCrazyAdsBlocked.value = true
-      resumeAfterAd()
-      resolve(false)
-    }
+    runAdRequest('rewarded', resolve)
   })
 }
 
@@ -496,8 +610,9 @@ export const showRewardedAd = (): Promise<boolean> => {
 /**
  * Shows a midgame (interstitial) video ad via the CrazyGames SDK. Unlike
  * rewarded ads there is no reward to grant, so the promise simply resolves
- * once the SDK signals the ad has finished or errored — callers can `await`
- * it to know when it's safe to resume the next match.
+ * once the request is fully handled — ad finished, errored, was not filled, or
+ * the watchdog gave up — which is precisely when `useAds` may unmute and
+ * unfreeze. Never rejects, never hangs.
  *
  * No-op (and resolves immediately) when the SDK is not active.
  */
@@ -507,39 +622,7 @@ export const showMidgameAd = (): Promise<void> => {
       resolve()
       return
     }
-
-    // Pause gameplay while the ad plays so sounds and timers don't run
-    // behind the video. Only resume if gameplay was active before the ad — a
-    // midgame ad fired from the result screen (our 600ms-delayed win/lose
-    // interstitial) must NOT flip CG into "in match" state afterwards.
-    let wasGameplayActive = false
-    const resumeAfterAd = () => {
-      if (wasGameplayActive) startGameplay()
-    }
-
-    try {
-      sdk.ad?.requestAd?.('midgame', {
-        adStarted: () => {
-          wasGameplayActive = gameplayActive
-          stopGameplay()
-        },
-        adFinished: () => {
-          resumeAfterAd()
-          resolve()
-        },
-        adError: (err: unknown) => {
-          if (!isBenignAdError(err)) console.warn('[crazygames] midgame ad error', err)
-          if (isAdBlockerError(err)) isCrazyAdsBlocked.value = true
-          resumeAfterAd()
-          resolve()
-        }
-      })
-    } catch (e) {
-      console.warn('[crazygames] requestAd midgame threw', e)
-      if (isAdBlockerError(e)) isCrazyAdsBlocked.value = true
-      resumeAfterAd()
-      resolve()
-    }
+    runAdRequest('midgame', () => resolve())
   })
 }
 

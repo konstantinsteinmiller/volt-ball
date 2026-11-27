@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Kipinä",
+      '2': "Johdin",
+      '3': "Gunner",
+      '4': "Kynnys",
+      '5': "Sinetöity holvi",
+      '6': "Storm Flicker",
+      '7': "Kondensaattorijuoksu",
+      '8': "Sähköasema",
+      '9': "Bastion Flicker",
+      '10': "Kaskadi",
+      '11': "Kohti sulamista",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Tykistöydin",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Myrskysukeltaja",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Releen vartija",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Verkon valtias",
+        'name': "The Final Flicker"
+      },
+      'warning': "Varoitus"
+    },
+    'hud': {
+      'stages': "Tasot",
+      'debt': "Velka {n} %",
+      'weapon': "Vaihda asetta",
+      'tank': "Käytä energiasäiliö",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Liiku",
+      'jump': "Hyppää",
+      'dash': "Syöksy",
+      'beam': "Ladattu laukaus",
+      'radial': "Purkaus",
+      'hold': "pidä pohjassa"
+    },
+    'touch': {
+      'beam': "Säde",
+      'burst': "Isku",
+      'dash': "Syöksy",
+      'jump': "Hyppää"
+    },
+    'result': {
+      'extracted': "Pakeni",
+      'bossDown': "Pomo kaatui",
+      'stageClear': "Taso läpi",
+      'systemPurged': "Järjestelmä puhdistettu",
+      'time': "Aika",
+      'voltLeft': "Volttia jäljellä",
+      'hits': "Osumia",
+      'next': "Seuraava",
+      'replay': "Uudelleen",
+      'best': "Ennätys",
+      'newBest': "Uusi ennätys!",
+      'newWeapon': "Uusi ase",
+      'stages': "Tasot"
+    },
+    'select': {
+      'title': "Valitse taso",
+      'boss': "Pomo"
+    },
+    'options': {
+      'reduceMotion': "Vähennä liikettä",
+      'resetBody': "Kaikki avatut tasot menetetään. Aloitetaanko uudelleen tasolta 1?"
+    },
+    'fx': {
+      'overpowered': "YLIVOIMA",
+      'retry': "YRITÄ UUDELLEEN",
+      'respawn': "PALUU",
+      'shielded': "SUOJATTU",
+      'tank': "ENERGIASÄILIÖ",
+      'tankUsed': "TÄYSI TEHO",
+      'lastStand': "VIIMEINEN MAHDOLLISUUS"
+    },
+    'tut': {
+      'hold': "PIDÄ",
+      'tap': "NAPAUTA",
+      'walljump': "SEINÄHYPPY",
+      'life': "Elämä",
+      'ammo': "Ammukset",
+      'skip': "Ohita opetus",
+      'replay': "Pelaa opetus uudelleen"
+    },
+    'hint': {
+      'boss': "Kiipeä korkealle. Vain täysi lataus murtaa panssarin.",
+      'relays': "Tuhoa välityssolmut ensin: kilpi kaatuu niiden mukana.",
+      'finale': "Pidä täysi lataus ja laukaise, kun se tulee korkeudellesi."
+    },
+    'down': {
+      'title': "Virta loppui",
+      'continue': "Jatka tästä",
+      'restart': "Aloita taso alusta"
+    },
+    'medal': {
+      'speed': "Nopeus",
+      'power': "Energia",
+      'untouched': "Osumaton",
+      'title': "Mitalit"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Pelaa",
+    'pause': "Tauko",
+    'menu': "Valikko",
+    'home': "Koti",
+    'back': "Takaisin",
+    'forward': "Eteenpäin",
+    'info': "Tietoa",
+    'replay': "Uudelleen",
+    'next': "Seuraava"
+  },
+  'cancel': "Peruuta",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Sulje",
+  'ok': "OK",
+  'continue': "Jatka",
+  'tapToContinue': "Napauta jatkaaksesi",
+  'clickToContinue': "Klikkaa jatkaaksesi",
+  'rewards': "PALKINNOT",
+  'crazyGamesOnly': "Tämä peli on saatavilla vain sivustolla",
+  'options': {
+    'title': "Asetukset",
+    'general': "Yleiset",
+    'audio': "Ääni",
+    'language': "Kieli",
+    'difficulty': "Vaikeus",
+    'soundEffects': "Ääniefektit",
+    'music': "Musiikki",
+    'musicTrack': "Kappale",
+    'musicTracks': {
+      'atmos': "Tunnelmamix",
+      'cozy': "Kodikas harmonia",
+      'battle': "Taistelusävel"
+    },
+    'close': "Tallenna ja sulje",
+    'difficulties': {
+      'easy': "Helppo",
+      'medium': "Keskitaso",
+      'hard': "Vaikea"
+    },
+    'resetProgress': "Tyhjennä kampanjan edistyminen",
+    'resetTitle': "Aloitetaanko alusta?",
+    'resetBody': "Tämä poistaa KAIKEN edistymisesi: alueet, tähdet, saavutukset, Armeijapolun avaukset, työkalut, yksiköt ja kampanjan asetukset. Aloitat alusta alueelta 1 kuin uusi pelaaja. Tätä ei voi perua.",
+    'resetConfirm': "Kyllä, poista kaikki",
+    'resetCancel': "Säilytä edistymiseni",
+    'difficultyHints': {
+      'easy': "Vähemmän miinoja, hiekka- ja vesialueita. Viholliset iskevät 25% heikommin.",
+      'medium': "Tavallinen, tasapainoinen tahti.",
+      'hard': "Enemmän miinoja, isompia hiekka- ja vesialueita."
+    }
+  },
+  'adsBlocked': {
+    'title': "Mainosta ei voitu näyttää",
+    'body': "Yritimme näyttää videon, jotta saisit palkintosi, mutta jokin selaimessasi estää mainokset.",
+    'allowPrefix': "Salli mainokset sivustolla",
+    'allowSuffix': "(tai keskeytä mainosten esto tältä peliltä) ja yritä uudelleen.",
+    'gotIt': "Selvä"
+  },
+  'saveStatus': {
+    'restoredTitle': "Pilvitallennus palautettu",
+    'restoredBody': "+{n} bonuskolikkoa palautuksesta",
+    'tap': "napauta",
+    'pausedTitle': "Pilvisynkronointi tauolla",
+    'pausedBody': "Pelaat offline-tilassa. Edistymisesi tallentuu tänne.",
+    'retry': "Yritä uudelleen",
+    'dismiss': "sulje"
+  },
+  'loading': {
+    'tooLong': "Latautuuko liian kauan? Kokeile poistaa mainosten esto käytöstä ja päivitä sivu."
+  },
+  'license': {
+    'denied': "Pääsy estetty: osta lisenssi."
+  },
+  'forcedDark': {
+    'title': "Kytke tumma tila pois tästä pelistä",
+    'body': "Selaimesi tai laajennus värittää tämän sivun uudelleen. Pelillä on omat värinsä, eikä se toimi pakotetun tumman tilan kanssa.",
+    'waiting': "Peli jatkuu automaattisesti heti, kun se on pois päältä.",
+    'continueAnyway': "Jatka omalla vastuulla",
+    'hint': {
+      'darkReader': "Dark Reader: napsauta sen kuvaketta ja kytke se pois tältä sivustolta.",
+      'extension': "Avaa tumman tilan laajennuksesi ja kytke se pois tältä sivustolta.",
+      'chromiumFlag': "Avaa {flagUrl} ja aseta ”Auto Dark Mode for Web Contents” arvoon Default, tai kytke sivustojen tumma teema pois selaimesi teema-asetuksista.",
+      'samsung': "Samsung Internet: avaa valikko ja kytke Tumma tila pois, tai ota Kokeilu-kohdasta käyttöön ”Käytä sivuston tummaa teemaa”.",
+      'forcedColors': "Windows: kytke kontrastiteemat pois kohdassa Asetukset → Helppokäyttötoiminnot → Kontrastiteemat.",
+      'firefoxColors': "Firefox: Asetukset → Yleiset → Verkkosivuston kontrasti → ”Ohita värit”: Pois päältä."
+    }
+  }
+}

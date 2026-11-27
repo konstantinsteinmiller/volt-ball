@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolve sounds — pick</title>
+<style>
+  :root { --bg:#0d1b2a; --card:#14283c; --edge:#2b4766; --ink:#f6efd8; --dim:#9fb3c8; --gold:#f5c542; --green:#4ade80; --red:#ff6a4a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; padding:24px 16px 120px; }
+  main { max-width:880px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  .lead { color:var(--dim); margin:0 0 24px; }
+  section { background:var(--card); border:1px solid var(--edge); border-radius:16px; padding:18px; margin:0 0 22px; }
+  h2 { margin:0; font-size:20px; color:var(--gold); }
+  .note { color:var(--dim); margin:2px 0 14px; font-size:14px; }
+  .take { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:10px 12px; border:2px solid transparent; border-radius:12px; background:#0f2236; margin:0 0 8px; cursor:pointer; }
+  .take:hover { border-color:var(--edge); }
+  .take.picked { border-color:var(--green); background:#12303a; }
+  .take.playing .play { background:var(--gold); color:#2b1a00; }
+  .play { width:48px; height:48px; border-radius:50%; border:0; background:#26405c; color:var(--ink); font-size:20px; cursor:pointer; }
+  .play:focus-visible, .rej:focus-visible, button.save:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .nm { font-weight:700; }
+  .pr { color:var(--dim); font-size:13px; }
+  .radio { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--dim); }
+  .radio input { width:22px; height:22px; accent-color:var(--green); }
+  .take.picked .radio { color:var(--green); }
+  .rej { display:flex; align-items:center; gap:10px; padding:10px 12px; border:2px dashed var(--edge); border-radius:12px; cursor:pointer; color:var(--dim); }
+  .rej.picked { border-color:var(--red); color:var(--red); border-style:solid; }
+  .rej input { width:22px; height:22px; accent-color:var(--red); }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#081321; border-top:1px solid var(--edge); padding:12px 16px; display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; }
+  button.save { background:var(--gold); color:#2b1a00; border:0; border-radius:12px; padding:12px 22px; font-size:16px; font-weight:800; cursor:pointer; }
+  button.save:disabled { opacity:.45; cursor:not-allowed; }
+  #status { color:var(--dim); min-width:200px; }
+  #status.ok { color:var(--green); }
+  kbd { background:#26405c; border-radius:5px; padding:1px 6px; font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Resolve sounds</h1>
+  <p class="lead">Five takes per sound. Press play (or the keys <kbd>1</kbd>–<kbd>5</kbd> on the cue under the pointer), tick the one you like, or reject all five. Then save.</p>
+  <div id="cues"></div>
+</main>
+<div class="bar">
+  <span id="status">Nothing chosen yet.</span>
+  <button class="save" id="save" disabled>Save my picks</button>
+</div>
+<script>
+const picks = {}            // cue id -> take number | 'none'
+const audios = {}           // file -> Audio
+let playingEl = null
+const cuesEl = document.getElementById('cues')
+const statusEl = document.getElementById('status')
+const saveBtn = document.getElementById('save')
+
+const stopAll = () => { Object.values(audios).forEach((a) => { a.pause(); a.currentTime = 0 }); playingEl?.classList.remove('playing'); playingEl = null }
+const play = (file, el) => {
+  stopAll()
+  const a = (audios[file] ??= new Audio('out/' + file))
+  a.currentTime = 0
+  a.play()
+  el.classList.add('playing'); playingEl = el
+  a.onended = () => { el.classList.remove('playing'); if (playingEl === el) playingEl = null }
+}
+const refresh = () => {
+  document.querySelectorAll('[data-cue]').forEach((el) => {
+    const v = picks[el.dataset.cue]
+    const mine = el.dataset.take === 'none' ? v === 'none' : v === Number(el.dataset.take)
+    el.classList.toggle('picked', mine)
+    el.querySelector('input').checked = mine
+  })
+  const total = window.CUES.length, done = Object.keys(picks).length
+  statusEl.className = ''
+  statusEl.textContent = done ? `${done} of ${total} chosen.` : 'Nothing chosen yet.'
+  saveBtn.disabled = done === 0
+}
+const choose = (cue, v) => { picks[cue] = v; refresh() }
+
+fetch('cues.json').then((r) => r.json()).then(async (cues) => {
+  window.CUES = cues
+  const saved = (await fetch('picks.json').then((r) => r.json()).catch(() => ({}))).picks || {}
+  Object.assign(picks, saved)
+  for (const c of cues) {
+    const sec = document.createElement('section')
+    sec.dataset.sec = c.id
+    sec.innerHTML = `<h2>${c.title}</h2><p class="note">${c.note}</p>`
+    c.prompts.forEach((p, i) => {
+      const n = i + 1, file = `${c.id}-${n}.mp3`
+      const row = document.createElement('div')
+      row.className = 'take'; row.dataset.cue = c.id; row.dataset.take = n
+      row.innerHTML = `<button class="play" aria-label="Play version ${n}">▶</button><div><div class="nm">Version ${n}</div><div class="pr"></div></div><label class="radio"><input type="radio" name="${c.id}"> I like this</label>`
+      row.querySelector('.pr').textContent = p.text
+      row.querySelector('.play').addEventListener('click', (e) => { e.stopPropagation(); play(file, row) })
+      row.addEventListener('click', () => choose(c.id, n))
+      sec.appendChild(row)
+    })
+    const rej = document.createElement('label')
+    rej.className = 'rej'; rej.dataset.cue = c.id; rej.dataset.take = 'none'
+    rej.innerHTML = `<input type="radio" name="${c.id}"> None of these — reject all five`
+    rej.addEventListener('click', () => choose(c.id, 'none'))
+    sec.appendChild(rej)
+    sec.addEventListener('pointerenter', () => (window.hot = c.id))
+    cuesEl.appendChild(sec)
+  }
+  refresh()
+})
+addEventListener('keydown', (e) => {
+  if (!/^[1-5]$/.test(e.key) || !window.hot) return
+  const row = document.querySelector(`[data-cue="${window.hot}"][data-take="${e.key}"]`)
+  if (row) play(`${window.hot}-${e.key}.mp3`, row)
+})
+saveBtn.addEventListener('click', async () => {
+  const r = await fetch("/picks", { method: 'POST', body: JSON.stringify(picks) }).catch(() => null)
+  const text = Object.entries(picks).map(([k, v]) => `${k}: ${v === 'none' ? 'reject all' : 'version ' + v}`).join(' · ')
+  statusEl.className = r && r.ok ? 'ok' : ''
+  statusEl.textContent = r && r.ok ? `Saved — ${text}` : `Could not save. Tell Claude: ${text}`
+})
+</script>
+</body>
+</html>

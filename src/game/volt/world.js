@@ -1,0 +1,239 @@
+// world.js — live, mutable level instance. Holds solids (platforms, blockers,
+// closed doors), switches, traps, capsules, enemies, the boss, and all flying
+// projectiles. Owns simple per-frame updates (traps, doors, projectile motion);
+// enemy/boss brains live in enemies.js, skills in skills.js.
+
+import { TUNING } from './tuning.js';
+import { mortarBlast } from './weapons.js';
+import { loadHazards } from './hazards.js';
+import { aabbOverlap, TAU, clamp, rng } from './core.js';
+
+export class World {
+  constructor() { this.reset(); }
+
+  reset() {
+    this.w = 1280; this.h = 720;
+    this.platforms = [];
+    this.blockers = [];     // solid walls that hide switches (radial bypasses)
+    this.breakables = [];   // solid walls destroyed by player shots → reveal loot
+    this.doors = [];
+    this.switches = [];
+    this.traps = [];
+    this.capsules = [];
+    this.enemies = [];
+    this.projectiles = [];  // {x,y,vx,vy,r,dmg,from,life,alive}
+    this.blasts = [];       // mortar bursts this step → engine effects (weapons.js)
+    this.impacts = [];      // enemy shells that burst on a wall this step → engine effects
+    this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
+    this.boss = null;
+    this.exit = null;
+    this.spawn = { x: 0, y: 0 };
+    this.facing = 1;
+    this.tutorial = [];
+    this.time = 0;
+    this.level = null;
+    this.powered = {};      // conductor ids energised by a switch (plan D2)
+  }
+
+  load(level) {
+    this.reset();
+    this.level = level;
+    this.w = level.w; this.h = level.h;
+    this.spawn = { ...level.spawn };
+    this.facing = level.facing || 1;
+    this.platforms = level.platforms.map((p) => ({ ...p, _x0: p.x, _y0: p.y, dx: 0, dy: 0, off: false }));
+    // the Volt line the HUD marks when the stage has Threshold platforms
+    const lines = this.platforms.filter((p) => p.minVolt).map((p) => p.minVolt);
+    this.thresholdLine = lines.length ? Math.min(...lines) : null;
+    // Flag level-boundary walls so the OVERPOWERED dash (which phases interior
+    // walls) can never carry the player out of bounds (roadmap #20).
+    for (const p of this.platforms) {
+      if (p.bound === undefined) p.bound = (p.x <= 0 || p.y <= 0 || p.x + p.w >= this.w || p.y + p.h >= this.h);
+    }
+    this.blockers = (level.blockers || []).map((b) => ({ ...b }));
+    this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
+    this.breakables = (level.breakables || []).map((b) => ({
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0
+    }));
+    this.doors = level.doors.map((d) => ({ ...d, open: false }));
+    this.switches = level.switches.map((s) => ({ ...s, on: false }));
+    this.traps = level.traps.map((t) => ({ ...t, armed: true }));
+    this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
+    this.enemies = level.enemies.map((e) => {
+      const defHp = e.hp ?? (e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
+      return {
+        x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
+        x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
+        hp: defHp, maxHp: defHp, shield: e.type === 'shielded' || !!e.shield,
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
+      };
+    });
+    this.exit = level.exit ? { ...level.exit } : null;
+    this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
+    loadHazards(this, level); // updrafts, sky strikes, the blackout chase
+    if (level.boss) {
+      const b = level.boss;
+      const tier = b.tier || 1;
+      const armor = b.armor || (2 + tier); // escalates: t1=3, t2=4, t3=5, t4=6
+      // Each boss runs a distinct brain (see enemies.js). Default by tier for
+      // back-compat: 1→gunner, 2→diver, 3→warden, 4→overlord.
+      const archetype = b.archetype || ['gunner', 'diver', 'warden', 'overlord'][tier - 1] || 'gunner';
+      this.boss = {
+        x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, tier, archetype,
+        armor, maxArmor: armor,
+        phaseT: 0, fireT: 1, telegraph: 0, childT: 2.5, hitFlash: 0,
+        alive: true, dead: false, sway: 0,
+        // archetype state machine (movement phases): lazily initialised by the brain
+        state: null, stateT: 0, diveY: null, diveDir: 1, side: -1, wall: -1, sparkT: 0, ragT: 0,
+        // tier ≥ 3: a shield held up by relay stations — destroy them all first.
+        shielded: !!(b.relays && b.relays.length)
+      };
+      // relays are destructible enemies; the boss is invulnerable until all die.
+      for (const r of (b.relays || [])) {
+        this.enemies.push({
+          x: r.x, y: r.y, w: 44, h: 44, type: 'relay', x1: r.x, x2: r.x, baseY: r.y, baseX: r.x,
+          phase: rng() * 6, hp: 90, maxHp: 90, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
+        });
+      }
+    }
+  }
+
+  // Everything the player collides with and beams are blocked by.
+  // THRESHOLD platforms (roadmap Phase 4): `minVolt` makes a platform exist only
+  // while the player's Volt is at or above it. Spending below the line removes
+  // the floor; it comes back once refuelled, but never INSIDE the player (it
+  // waits until the player is clear, so a returning slab can't trap anyone).
+  // Called by the engine before the player moves.
+  syncThreshold(player) {
+    this.voltLevel = player.volt;
+    for (const q of this.platforms) {
+      if (!q.minVolt) continue;
+      if (player.volt < q.minVolt) q.off = true;
+      else if (q.off && !aabbOverlap(q, player.box)) q.off = false;
+    }
+  }
+
+  solids() {
+    const s = [];
+    for (const p of this.platforms) if (!p.off) s.push(p);
+    for (const b of this.blockers) s.push(b);
+    for (const b of this.breakables) if (b.alive) s.push(b);
+    for (const d of this.doors) if (!d.open) s.push(d);
+    return s;
+  }
+
+  damageBreakable(b, dmg) {
+    if (!b.alive) return false;
+    b.hp -= dmg; b.hitFlash = 0.15;
+    if (b.hp <= 0) b.alive = false;
+    return !b.alive;
+  }
+
+  triggerSwitch(sw) {
+    if (sw.on) return;
+    sw.on = true; sw.onAt = this.time;
+    // CONDUCTOR (smash-hit plan D2): a switch with `power` energises every
+    // platform carrying the same `power` id — an unpowered mover sits still.
+    if (sw.power) this.powered[sw.power] = true;
+    if (!sw.door) return;
+    // A door opens only when ALL switches targeting it are on (multi-switch gates).
+    const allOn = this.switches.filter((s) => s.door === sw.door).every((s) => s.on);
+    if (allOn) { const door = this.doors.find((d) => d.id === sw.door); if (door) door.open = true; }
+  }
+
+  spawnProjectile(p) { this.projectiles.push({ r: 6, life: 1.5, alive: true, from: 'player', ...p }); }
+
+  // Spawn an energy capsule, nudging it clear of any solid it would be buried in
+  // (capsules float, so an open spot — biased upward — stays reachable). Fixes
+  // boss/enemy drops landing inside the level mesh and becoming uncollectable.
+  dropCapsule(x, y, big = false) {
+    const w = big ? 30 : 22, h = w;
+    const free = (px, py) => px >= w && py >= h && px <= this.w - w && py <= this.h - h &&
+      !this.solids().some((s) => aabbOverlap({ x: px - w / 2, y: py - h / 2, w, h }, s));
+    let fx = clamp(x, w, this.w - w), fy = clamp(y, h, this.h - h);
+    if (!free(fx, fy)) {
+      // ring-search outward for the nearest open spot, preferring up then sideways
+      const dirs = [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];
+      let found = null;
+      for (let r = 24; r <= 600 && !found; r += 24)
+        for (const [dx, dy] of dirs) { if (free(x + dx * r, y + dy * r)) { found = [x + dx * r, y + dy * r]; break; } }
+      if (found) { fx = found[0]; fy = found[1]; } else fy = h;
+    }
+    const c = { x: fx, y: fy, w, h, big, taken: false, bob: Math.random() * 6 };
+    this.capsules.push(c);
+    return c;
+  }
+
+  update(dt) {
+    this.time += dt;
+    // moving platforms (roadmap #11): oscillate between base and (move.x2,move.y2)
+    for (const p of this.platforms) {
+      if (!p.move) continue;
+      const prevX = p.x, prevY = p.y;
+      // a conductor-driven mover runs on its own clock, which only advances
+      // while powered; it starts at its base (t = 0) and rests there until then.
+      let clock;
+      if (p.power) { if (!this.powered[p.power]) { p.dx = p.dy = 0; continue; } p._pt = (p._pt || 0) + dt; clock = p._pt - p.move.period / 4; }
+      else clock = this.time + (p.move.phase || 0);
+      const t = Math.sin((clock / p.move.period) * TAU) * 0.5 + 0.5;
+      p.x = p._x0 + (p.move.x2 - p._x0) * t;
+      p.y = p._y0 + (p.move.y2 - p._y0) * t;
+      p.dx = p.x - prevX; p.dy = p.y - prevY;
+    }
+    // traps: timed ones toggle armed
+    for (const t of this.traps) {
+      if (t.period > 0) {
+        const ph = ((this.time + t.phase) % t.period) / t.period;
+        t.armed = ph < 0.6;
+      }
+    }
+    // capsules bob
+    for (const c of this.capsules) c.bob += dt;
+    for (const t of this.tanks) t.bob += dt;
+    // breakable hit-flash decay
+    for (const b of this.breakables) if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 6);
+    // projectiles
+    const solids = this.solids();
+    for (let i = this.projectiles.length - 1; i >= 0; i--) {
+      const p = this.projectiles[i];
+      p.life -= dt;
+      // `turn` rotates the velocity each frame → curving arcs (warden boomerangs)
+      if (p.turn) {
+        const c = Math.cos(p.turn * dt), s = Math.sin(p.turn * dt);
+        const vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx;
+      }
+      if (p.grav) p.vy += p.grav * dt; // lobbed shells (Arc Mortar)
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      let dead = p.life <= 0;
+      if (!dead && p.x < 0 || p.x > this.w || p.y < -50 || p.y > this.h + 50) dead = true;
+      if (!dead) {
+        const box = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
+        if (p.from === 'player') {
+          // player shots smash breakables + damage enemies/boss
+          for (const b of this.breakables) { if (b.alive && aabbOverlap(box, b)) { this.damageBreakable(b, p.dmg); dead = true; break; } }
+          if (!dead) for (const e of this.enemies) {
+            if (!e.alive || !aabbOverlap(box, e)) continue;
+            if (p.pierce) { if (!p.hits.includes(e)) { p.hits.push(e); this.damageEnemy(e, p.dmg); } continue; } // feathers fly on
+            this.damageEnemy(e, p.dmg); dead = true; break;
+          }
+          if (!dead && this.boss && this.boss.alive && aabbOverlap(box, this.boss)) { this.boss.hitFlash = 0.15; dead = true; }
+        }
+        // any projectile dies on a solid wall (breakables included)
+        if (!dead) for (const s of solids) { if (aabbOverlap(box, s)) { dead = true; break; } }
+      }
+      if (dead) { p.alive = false; this.projectiles.splice(i, 1); if (p.kind === 'mortar') mortarBlast(this, p.x, p.y); else if (p.from !== 'player' && p.life > 0) this.impacts.push({ x: p.x, y: p.y, big: p.skin === 'tank-shell' }); }
+    }
+  }
+
+  damageEnemy(e, dmg, kind = 'beam') {
+    if (!e.alive) return false;
+    // Shielded foes are beam/projectile-proof until a Radial pops the shield.
+    if (e.shield && kind !== 'radial') { e.hitFlash = 0.1; return false; }
+    e.hp -= dmg; e.hitFlash = 0.12;
+    e.hitTick = (e.hitTick | 0) + 1; e.lastDmg = dmg; // the engine turns this into a nudge + damage number
+    if (e.hp <= 0) e.alive = false;
+    return !e.alive;
+  }
+
+  enemiesAlive() { return this.enemies.filter((e) => e.alive).length; }
+}

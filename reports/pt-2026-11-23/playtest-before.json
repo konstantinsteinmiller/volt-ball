@@ -1,0 +1,549 @@
+{
+ "tester": {
+  "model": "sonnet",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": 24,
+  "duelsPlayed": 3,
+  "reached": "Phone portrait: training duel won in 1 round with 3 stars (full 3-throw path), result card, loadout tour (gift Tawaret placed), Trial 1 Khenti played 9 rounds at 2x speed with a Keep-all bot and lost on a mutual wipe (Not yet card), journey map and codex opened. Desktop 1280x720: training duel won via Keep all in about 35 s of human time. Landscape 844x390: boot, first throw, keep and lock (action button found cut off).",
+  "devices": [
+   "phone portrait 390x844 dpr 3",
+   "desktop 1280x720",
+   "phone landscape 844x390 dpr 3"
+  ]
+ },
+ "scores": {
+  "funFactor": {
+   "score": 7,
+   "why": "The scripted first duel now lands: a first throw within 6 s, glowing best dice, a scorpion slam, First blood banner, a crying shade portrait and a 3-star win in one round (SEEN). It is the first real duel (Trial 1) that deflates the fun: a Blocked x1 round with no stone lost, then a 9-round slog ending in a mutual wipe (SEEN)."
+  },
+  "guidance": {
+   "score": 7,
+   "why": "Coach pills answer every step (Tap Throw, Keep your best dice or keep all now +1, One more throw, Golden dice pay faith, Now cast a wonder) and the hand cursor shows the tap (SEEN). Gaps: the Break their life stones bubble never leaves the table, two pills collide in landscape, the Re-roll all button costs an extra tap, and the cast sheet numbers (+1, -2, -6) are unexplained."
+  },
+  "controls": {
+   "score": 6.5,
+   "why": "Portrait is excellent: big thumb-zone button, 6 big tray chips, Keep all next to the main button (SEEN). Landscape phone loses points: the Lock in / Re-roll all button is pushed off the right edge and only a sliver of it is visible (SEEN, F1)."
+  },
+  "visualsAndJuice": {
+   "score": 8,
+   "why": "Painted god portraits, lily-pond table, scorpion and rock wonder splashes, the STOLE 1 thief hand and a dashed red projectile arrow are all readable and premium (SEEN). Blur probe says SHARP on the two screenshots I measured. 3D shatter and weapon flight were only half captured on a software GPU, and the desktop board is small."
+  },
+  "firstMinute": {
+   "score": 7,
+   "why": "A real improvement over 4.5: no story cards, THROW and a hand visible about 4-5 s after load, first throw about 6 s, a decision by about 11 s, and a 3-star win about 38 s (Keep all path) or about 70 s (full 3-throw path) in human time. The Keep all path is quick but the player then meets the Trial 1 cliff right after."
+  },
+  "overallSmashHitReadiness": {
+   "score": 6.5,
+   "why": "A lovely, polished, distinct opening and a deep collection layer (codex 13 percent, 17 gods, 20 deeds, urn). The first minute now works; the first real duel and the confusing defeat card are what stand between this and a hit. The thumbnail and category fit is still unproven."
+  }
+ },
+ "scoresExtra": [
+  {
+   "label": "Fun",
+   "score": 7,
+   "before": 6,
+   "why": "Training duel now has a payoff (slam, banner, crying shade, 3 stars). Trial 1 round 1 was a flat Blocked x1 and the duel dragged to 9 rounds (SEEN)."
+  },
+  {
+   "label": "Clarity",
+   "score": 6.5,
+   "before": 6,
+   "why": "Coach lines carry the first duel and the 3 throws line plus Keep all is clear (SEEN). The sealed wonder in Trial 1 did nothing visible, the cast sheet has unexplained +1 / -2 / -6 chips, and the defeat card contradicts itself (SEEN)."
+  },
+  {
+   "label": "Hook (first 15 s)",
+   "score": 7.5,
+   "before": 5,
+   "why": "Table live at once with Kep's quote, THROW plus a hand at about 4 s, the first throw at about 6 s, glowing best dice and a pulsing golden die at about 10 s (SEEN). This was the biggest gain. Tiny risk: the first 3 s is an empty table with a ribbon."
+  },
+  {
+   "label": "First-minute retention",
+   "score": 7,
+   "before": 4.5,
+   "why": "A win with 3 stars, a deed and a gift stone inside about 70 s (about 38 s via Keep all) removes the 15-55 s dead stretch seen last time (SEEN). Estimate: most players who throw once reach the result card. GUESS, not measured on real players."
+  },
+  {
+   "label": "Retention to minute 3",
+   "score": 5.5,
+   "before": 5,
+   "why": "After the result there is a loadout tour and a gift (good), but Trial 1 is a 9-round, 3-minute duel whose first clash did nothing and which I lost on a mutual wipe (SEEN). Players who lose there get Not yet plus Retry, with no ad and no next goal visible. GUESS: this is the new drop-off point."
+  },
+  {
+   "label": "Replay pull",
+   "score": 7.5,
+   "before": 6.5,
+   "why": "Urn at 1 victory from hatching, next-god teaser, deeds (First Blood, Perfect Trial, The Wall), codex 13 percent with silhouettes and a stars-to-open gate on the map (SEEN). A silhouetted wall of 14 unknown gods is a good collection hook."
+  },
+  {
+   "label": "Juice / feel",
+   "score": 7.5,
+   "before": 6.5,
+   "why": "Scorpion splash, rock splash, First blood banner, portrait reaction, STOLE 1 hand, glowing dice, faith +N chips (SEEN). Motion and sound cannot be judged on a software GPU; the desktop clash camera is pulled so far back the action is about 200 px wide."
+  },
+  {
+   "label": "Perceived value",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Painted art, 17 gods, 5 schools, map with 3 acts, codex, deeds, dice sets. Unchanged, still the strongest asset (SEEN)."
+  },
+  {
+   "label": "Choice vs luck",
+   "score": 5.5,
+   "before": 5,
+   "why": "Keep all +1 gives a real push-your-luck choice in round 1, but the Keep all bot (my 9-round Trial 1) shows pressing it each round is cheap and teaches nothing; faith still arrives mostly from dice luck (SEEN plus GUESS). A deliberate player has more to decide in the 3-throw path."
+  },
+  {
+   "label": "Thumbnail / category fit",
+   "score": 5,
+   "before": 5,
+   "why": "Not re-tested; store art and category were not part of this pass. The in-game first screen reads as a polished Egyptian dice game, which fits a dice or board category better than action (GUESS)."
+  }
+ ],
+ "platforms": {
+  "poki": {
+   "readiness": 6.5,
+   "verdict": "Instant start and a fast scripted first win match Poki's under-60-s need. Natural ad slots exist at the result card, but the Trial 1 cliff and the confusing defeat card risk the minute-3 retention Poki grades.",
+   "blockers": [
+    "Trial 1 length and first-clash anticlimax (F2, F3) need playtest proof on a real audience",
+    "Defeat card copy contradicts the board (F4)",
+    "SDK, gameplayStart gesture gate and ad ordering were not part of this pass"
+   ]
+  },
+  "crazygames": {
+   "readiness": 6.5,
+   "verdict": "Good polish and collection depth. Desktop is still a phone column (570 px of 1280) with 11 px side panels and a small board, which a desktop-heavy audience will notice.",
+   "blockers": [
+    "Small 3D board and tiny side-panel text at 1280x720 (F7)",
+    "Trial 1 cliff (F2)"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 5.5,
+   "verdict": "A 38 s first win suits short sessions, but a landscape phone cannot see the Lock in / Re-roll all button, and a Trial 1 duel of about 3 minutes is long for the format.",
+   "blockers": [
+    "Landscape action button cut off at 844x390 (F1)",
+    "Trial 1 duel length (F2)"
+   ]
+  }
+ },
+ "newFeatures": {
+  "round1Faith": "The scripted first minute works. SEEN: the first throw gives 2 axes + a shield highlighted green, the tray teaches Keep your best dice, the shade throws no blockers and lost three stones in one clash (0/3) while I kept 3/4; Serqet's Sting II splash, First blood banner, a crying shade portrait, then Trial won with 3 stars in 1 round. The first win lands at about 38 s (Keep all) or about 70 s (full path) in human time. Side effect: the 3-star Perfect Trial deed is awarded with almost no effort, so Trial 1 feels like a cliff (F2). SOURCE: the training opponent is rigged (no blockers, cannot take your last stone), which is invisible to the player.",
+  "castSkipBanner": "The Keep all +1 button works and the +1 faith is visible: faith 2 went to 3 after pressing it in Trial 1, and the coin chip shows +1 / +2 / +3 previews before the cast (SEEN). SOURCE: the +1 chip shows on every round's first throw (DuelHud throwsUsed.P === 1), not only in training, so it is a permanent mechanic. Keep all at the first throw jumps to the cast phase about 22 s in human time. Risk (GUESS): a casual will press it every round and never learn the 3-throw keep, and it won my training duel but lost Trial 1 for me when pressed blindly.",
+  "wondersCard": "The 3D resolution juice reads on a software GPU: a big Serqet's Sting II scorpion splash, a rock for Geb's Protection I on desktop, First blood banner, a dashed red arrow flying from a die toward the blockers, a STOLE 1 label with a thief hand reaching to the coin, and Blocked x1 text (SEEN). Not captured: the life stone shatter itself (3D or 2D). On desktop the clash camera pulls back to a board about 200 px wide so the weapons are small (F7)."
+ },
+ "timeline": [
+  {
+   "t": "00:00",
+   "what": "Page loads straight into the table: Kep's quote ribbon over the empty dice field, shade panel at top, 4 vs 3 stones, 5 faith, no story cards",
+   "feeling": "neutral",
+   "shot": "p01-boot.png"
+  },
+  {
+   "t": "00:04",
+   "what": "Ribbon fades, coach pills Break their life stones and Tap Throw to roll your dice appear, big THROW button with a hand on it",
+   "feeling": "fun",
+   "shot": "p02-boot2.png"
+  },
+  {
+   "t": "00:06",
+   "what": "First tap on THROW. Dice tumble in, tray fills, green glow on the best dice, text: Keep your best dice and throw the rest again. Or keep all now: +1 faith!",
+   "feeling": "fun",
+   "shot": "p03-throw1.png"
+  },
+  {
+   "t": "00:11",
+   "what": "Two chips tapped (axe + shield): Lock in 2 button and a +2 faith preview chip appear",
+   "feeling": "fun",
+   "shot": "p04-keep.png"
+  },
+  {
+   "t": "00:16",
+   "what": "Locked dice slide into the lane; the shade throws and keeps 4 dice, the leftover dice from my throw still lie on the table",
+   "feeling": "neutral",
+   "shot": "p06-after-lock.png"
+  },
+  {
+   "t": "00:25",
+   "what": "Throw 2: One more throw. After it, every die is locked in. Pressing Re-roll all returned to a THROW button without throwing",
+   "feeling": "confused",
+   "shot": "p07-throw2.png"
+  },
+  {
+   "t": "00:38",
+   "what": "Throw 3 done; cast sheet opens: Serqet and Babi, tiers 3 / 6 / 10, coach says Golden dice pay faith. More faith, stronger wonder",
+   "feeling": "fun",
+   "shot": "p09-throw3b.png"
+  },
+  {
+   "t": "00:46",
+   "what": "Seal: Serqet's Sting II scorpion splash covers the table",
+   "feeling": "fun",
+   "shot": "p10-clash-a.png"
+  },
+  {
+   "t": "00:50",
+   "what": "First blood banner, red arrow flies from my die to the shade's row, shade portrait cries",
+   "feeling": "fun",
+   "shot": "p11-clash-b.png"
+  },
+  {
+   "t": "00:55",
+   "what": "Trial won: 3 stars in 1 round, 3 stones left, urn 1 victory to hatch, next-god teaser, new deeds First Blood and Perfect Trial, Next trial / Retry / Map",
+   "feeling": "fun",
+   "shot": "p12-clash-c.png"
+  },
+  {
+   "t": "01:05",
+   "what": "Loadout tour: A gift: Tawaret's Fertility! with a hand pointing; three slots, school filters, ability panel",
+   "feeling": "fun",
+   "shot": "p13-after-next.png"
+  },
+  {
+   "t": "01:12",
+   "what": "Tawaret placed in the free slot, banner changes to Stones are chosen here before every duel. Win duels to unlock more; Ready button",
+   "feeling": "fun",
+   "shot": "p14-loadout-filled.png"
+  },
+  {
+   "t": "01:20",
+   "what": "Trial 1: Khenti the Ferryman, 5 stones each, lily-pond table, THROW with the hand",
+   "feeling": "neutral",
+   "shot": "p15-trial1.png"
+  },
+  {
+   "t": "01:30",
+   "what": "Throw 1: only one golden die, coach says Golden dice pay faith, Keep all +1 shown",
+   "feeling": "neutral",
+   "shot": "p16-t1-throw1.png"
+  },
+  {
+   "t": "01:40",
+   "what": "Keep all pressed: faith 2 to 3, Khenti throws helms and shields",
+   "feeling": "fun",
+   "shot": "p17-t1-keepall.png"
+  },
+  {
+   "t": "01:50",
+   "what": "Cast: Serqet tier 1 (3 faith) selected. Pill Gold paid your faith covers my stone tray",
+   "feeling": "neutral",
+   "shot": "p18-t1-cast.png"
+  },
+  {
+   "t": "02:00",
+   "what": "Clash: Blocked x1 and STOLE 1, no stones lost on either side, I paid 3 faith for nothing visible",
+   "feeling": "frustrated",
+   "shot": "p19-t1-clash.png"
+  },
+  {
+   "t": "04:00",
+   "what": "Round 8 at 2x: 3/5 vs 3/5, Khenti hoards 10 faith, still spamming Keep all +1",
+   "feeling": "bored",
+   "shot": "p21-t1-r8.png"
+  },
+  {
+   "t": "05:00",
+   "what": "Not yet: both sides 0/5, text They had 0 left but the stone bar shows 1 orange stone, tip Keep dice that match, deed The Wall, Retry / Map",
+   "feeling": "confused",
+   "shot": "p22-t1-result.png"
+  },
+  {
+   "t": "05:15",
+   "what": "Journey map: act I Reed Marsh, Khenti open, others silhouetted, Shrine needs 6 stars, urn 2 of 3, Codex / Continue",
+   "feeling": "fun",
+   "shot": "p23-map.png"
+  },
+  {
+   "t": "05:25",
+   "what": "Codex: 13 percent, God stones 3/17, Dice sets 1/12, Foes 2/17, Deeds 3/20, ??? Won from Sobek",
+   "feeling": "fun",
+   "shot": "p24-codex.png"
+  },
+  {
+   "t": "desktop 00:00",
+   "what": "Desktop 1280x720: 570 px game column with two side panels (shade profile left, How it works + Your wonders right)",
+   "feeling": "neutral",
+   "shot": "d02-ready.png"
+  },
+  {
+   "t": "desktop 00:28",
+   "what": "Keep all path: cast sheet open (about 22 s human) and a table that is about a third of the column",
+   "feeling": "neutral",
+   "shot": "d05-cast.png"
+  },
+  {
+   "t": "desktop 00:45",
+   "what": "Geb's Protection I rock splash while the board is pulled back to about 200 px wide",
+   "feeling": "neutral",
+   "shot": "d06-clash.png"
+  },
+  {
+   "t": "desktop 00:60",
+   "what": "Trial won again with 3 stars about 38 s human time on this path",
+   "feeling": "fun",
+   "shot": "d08-result.png"
+  },
+  {
+   "t": "landscape 00:10",
+   "what": "Landscape phone: left shade panel, board centre, tray on the right in a 3x2 grid, THROW fits",
+   "feeling": "fun",
+   "shot": "l02-ready.png"
+  },
+  {
+   "t": "landscape 00:30",
+   "what": "After the first throw the Keep all button fits but Lock in / Re-roll all is cut off at the right edge (sliver only)",
+   "feeling": "frustrated",
+   "shot": "l05-keep.png"
+  }
+ ],
+ "keyTimes": [
+  {
+   "metric": "First interaction",
+   "before": "10-14 s",
+   "now": "about 4-5 s",
+   "note": "SEEN: THROW and the hand appear about 4 s after load (shot at 1.5 s still shows only the quote ribbon). A first-timer taps by about 5-6 s."
+  },
+  {
+   "metric": "First throw",
+   "before": "~15 s",
+   "now": "about 6 s",
+   "note": "Harness showed 20 s because each of my commands has latency; human estimate 5-8 s."
+  },
+  {
+   "metric": "First clash / payoff",
+   "before": "45-55 s",
+   "now": "about 28 s via Keep all, about 50 s via the full 3-throw path",
+   "note": "On the full path the clash is not earlier than last time; Keep all is what removes the dead stretch (and in Trial 1 it still delivered Blocked x1)."
+  },
+  {
+   "metric": "First win + reward",
+   "before": "65-150 s",
+   "now": "about 38 s via Keep all, about 70 s via the full path",
+   "note": "Harness clock was 129 s (phone full path) and 66 s (desktop Keep all) including my tool latency and software GPU; human times are estimates."
+  }
+ ],
+ "wouldQuitAt": "Most casuals stay through the training duel; I estimate 10-15 percent leave in the first 8 s (empty table plus a ribbon, GUESS). The larger risk is Trial 1: at about 2:00 (round 1 Blocked x1, nothing happened, SEEN) and again at 3:30-5:00 when the duel drags past round 6; a casual loses at the Not yet card with contradictory text and, I guess, a third of them leave there.",
+ "estimatedRealMinutes": 5,
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Landscape phone: the Lock in / Re-roll all button is pushed off the right edge",
+   "category": "layout",
+   "severity": "major",
+   "platforms": [
+    "youtubePlayables",
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 844x390 the second action button sits at x 832-1008 in an 844 px viewport: only about 12 px of the yellow LOCK IN / blue RE-ROLL ALL button is visible; Keep all fits (l05-keep.png). My blind tap at x 840 did work.",
+   "why": "The main commit button is the one thing the player must press every throw; a cut-off button looks like a frozen game on a landscape phone.",
+   "suggestion": "In the landscape tray layout stack Keep all above Lock in / Re-roll all, or give both buttons min-width 0 and flex-shrink so the row fits 100 vw minus the tray column.",
+   "evidence": "l05-keep.png",
+   "check": "SEEN at 844x390 (button bounds [832,322 176x62] from the harness control list); not re-tested at other landscape sizes."
+  },
+  {
+   "id": "F2",
+   "title": "Cliff between a 1-round, 3-star training win and a 9-round Trial 1",
+   "category": "retention",
+   "severity": "major",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Training ends in one round with 3 stars and Perfect Trial; Trial 1 (Khenti, 5 vs 5, helms and shields) took 9 rounds with a Keep-all bot, about 3 minutes at 2x speed, and ended in a mutual wipe. No scripted help, no wonder-matters moment, no shorter first real trial.",
+   "why": "A player who just got a free 3-star win expects the next duel to be similar; instead the first real duel is long, slow and punishing. This is where I expect the new minute-3 drop-off.",
+   "suggestion": "Give Trial 1 a gentler ramp: 4 stones each, the same guaranteed-win tilt until the first wonder lands, or a hard cap at about 5 rounds with Sudden Ma'at; keep the 3 stars for later trials.",
+   "evidence": "p21-t1-r8.png",
+   "check": "SEEN: round count and result from one play-through with a Keep-all bot (not a skilled player); retention effect is a GUESS."
+  },
+  {
+   "id": "F3",
+   "title": "Trial 1 round 1: the first real clash does nothing visible",
+   "category": "clarity",
+   "severity": "major",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "After Keep all I sealed Serqet's Sting tier 1 (3 faith). The clash showed only Blocked x1 and STOLE 1, no stone broke on either side, my faith went 3 to 0 (p19-t1-clash.png). Round 2 started with 5/5 and 5/5.",
+   "why": "The player spent faith on a wonder and got no visible effect, which teaches that wonders are pointless in the very first non-scripted duel.",
+   "suggestion": "Show a one-line result per wonder (Serqet hits x1.5, all blocked, 0 damage) and warn in the cast sheet when the forecast is 0 unblocked hits; grey out the tier if nothing can connect.",
+   "evidence": "p19-t1-clash.png",
+   "check": "SEEN once; whether the cast sheet forecast already shows the 0 damage was not checked. FIXED after this playtest (commit 34f8a00): the clash replay looked up the dice in the core state, which had already run to the end of the command, so every clash showed only its label. It now reads the dice on the table; verified in a real duel against a blocking opponent (3D helm/shield rises, 3D axe/arrow flies out of its die, both shatter)."
+  },
+  {
+   "id": "F4",
+   "title": "Defeat card contradicts the board: They had 0 left with 1 stone drawn",
+   "category": "clarity",
+   "severity": "major",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Both sides were 0/5 at the end (a mutual wipe). The card says Not yet and They had 0 left, but the stone bar under it shows 1 orange stone and 4 empty; no tie rule is explained (p22-t1-result.png).",
+   "why": "If I lose with them at 0 left, the card reads like a bug and the loss feels unfair; this is the highest-emotion moment for a retry decision.",
+   "suggestion": "Tell the player why they lost (Both fell, defender wins ties) and draw the real opponent bar; add a retry hint that targets that cause.",
+   "evidence": "p22-t1-result.png",
+   "check": "SEEN; tie rule not verified in source."
+  },
+  {
+   "id": "F5",
+   "title": "Keep all +1 is shown every round and is the cheapest line",
+   "category": "retention",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The +1 chip appears whenever throwsUsed.P === 1 (SOURCE: DuelHud.vue), including round 8 of Trial 1 (SEEN). My bot pressed it all the time and lost Trial 1.",
+   "why": "A casual will learn Keep all for the free faith and never learn the 3-throw keep that wins later duels; the teaching line is bypassed.",
+   "suggestion": "Keep the hook in the first 2 duels, then make the bonus conditional (only when the kept hand has at least 4 matching dice) or fade the +1 so the choice stays real.",
+   "evidence": "p21-t1-r8.png",
+   "check": "SOURCE for the permanent chip; the retention effect is a GUESS from one bot run. Since changed: the +1 is paid, and the chip shown, only after the FIRST throw of a round."
+  },
+  {
+   "id": "F6",
+   "title": "Coach pills collide and the Break their life stones bubble never leaves the table",
+   "category": "layout",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The grey Break their life stones / 1 star guaranteed bubble stays mid-table through every throw and covers loose dice (p05-lock.png). In landscape it is drawn under the Keep your best dice pill so both texts overprint (l05-keep.png). The hand cursor covers the T-H-R-O-W label (p03-throw1.png).",
+   "why": "Two overlapped lines of copy read as a glitch and hide the dice I am meant to read.",
+   "suggestion": "Fade the goal bubble after the first throw, queue coach pills (one at a time), and park the hand cursor on the button's edge.",
+   "evidence": "l05-keep.png",
+   "check": "SEEN in portrait and landscape."
+  },
+  {
+   "id": "F7",
+   "title": "Desktop: small board, tiny side panels, cast sheet hides the table",
+   "category": "layout",
+   "severity": "minor",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 1280x720 the game column is about 570 px wide; the cast sheet covers about 60 percent of the board (d05-cast.png); during the clash the camera pulls back so the board is about 200 px wide (d06-clash.png); the side panels use about 11 px text. The result card nearly touches the bottom edge at 720 px high (d08-result.png).",
+   "why": "Desktop portals judge the thumbnail-sized first impression; a small board and 11 px text look like a phone port.",
+   "suggestion": "Scale the 3D board with the window height, raise side-panel text to 14 px or hide it below 1100 px, and shrink the clash pull-back on wide windows.",
+   "evidence": "d06-clash.png",
+   "check": "SEEN at 1280x720 only."
+  },
+  {
+   "id": "F8",
+   "title": "Result card copy: Won from Khenti the Ferryman and an urn that hatches",
+   "category": "clarity",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The next-god teaser says Won from Khenti the Ferryman, which reads like a win I already earned (p12-clash-c.png); the urn icon says Victories until it hatches: 1, mixing urn and egg language; the map repeats Offering Urn / hatches (p23-map.png).",
+   "why": "Both lines promise a reward but the wording does not say what comes out or what I must do.",
+   "suggestion": "Use Beat Khenti to win Ra's Blessing and Offering urn opens in 1 win; show the reward silhouette in the urn.",
+   "evidence": "p12-clash-c.png",
+   "check": "SEEN; wording only."
+  },
+  {
+   "id": "F9",
+   "title": "Re-roll all with one throw left costs an extra tap",
+   "category": "guidance",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "At throw 2 of 3 ('One more throw'), tapping Re-roll all returned to a THROW button without spending a throw (the pips stayed at 1 and the dice on the table did not change, p08-throw3.png); a second tap on THROW rolled.",
+   "why": "Two taps for one action looks like a missed tap and the label Re-roll all does not match the THROW button that follows.",
+   "suggestion": "Make Re-roll all throw immediately, or rename the pre-throw state to Throw the rest.",
+   "evidence": "p08-throw3.png",
+   "check": "SEEN once; exact state machine not read in source."
+  },
+  {
+   "id": "F10",
+   "title": "Cast sheet shows unexplained deltas (+1, -2, -6) and covers my own stones",
+   "category": "clarity",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "Tier cards show 6 +1, 10 -2, 6 -2, 10 -6 chips and diamond pips without a legend (p09-throw3b.png, p18-t1-cast.png). The Gold paid your faith coach pill lies on top of my stone tray.",
+   "why": "A first-timer does not know these are faith left after paying or after golds; the screen asks a three-way choice while hiding the table.",
+   "suggestion": "Label the chip as Faith left, dim tiers I cannot afford, and move the coach pill above the sheet.",
+   "evidence": "p18-t1-cast.png",
+   "check": "SEEN; the meaning of the deltas is my inference (GUESS)."
+  },
+  {
+   "id": "F11",
+   "title": "Names are truncated on every screen",
+   "category": "layout",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The Wandering Sh..., Khenti the Ferry..., Serqet..., Ra's B..., Babi's Bl..., Tawaret'... on the HUD, cast sheet and loadout (p15-trial1.png, p14-loadout-filled.png).",
+   "why": "Gods with ellipsis names lose charm and teach nothing, especially in a collection game.",
+   "suggestion": "Allow two lines or a smaller condensed font on cards; show the full name in the ability panel.",
+   "evidence": "p14-loadout-filled.png",
+   "check": "SEEN."
+  },
+  {
+   "id": "F12",
+   "title": "Map polish: a gold vertical line through the Sobek card and a clipped shrine label",
+   "category": "layout",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "A thin gold vertical line runs through the middle of the Sobek boss card; Shrine of the Wind's 6 stars to open text is half hidden behind the Offering Urn panel (p23-map.png). Khenti shows 0 stars in the map though my 3 stars sit in the top-right counter.",
+   "why": "Looks like a leftover path or scroll artifact on the screen that sells long-term progress.",
+   "suggestion": "Check the progress connector z-order, pad the scroll list by the panel height, and show 3-star training credit on the map.",
+   "evidence": "p23-map.png",
+   "check": "SEEN once; the line may be an intended trail (GUESS)."
+  },
+  {
+   "id": "F13",
+   "title": "One WebGL warning per session; leftover dice stay on the table",
+   "category": "bug",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Console: [warning] GL_INVALID_VALUE: glCopySubTextureCHROMIUM: Offset overflows texture dimensions, once in all three sessions. The player's unkept dice from throw 1 stay lying on the table while the shade throws (p06-after-lock.png).",
+   "why": "The warning is harmless but may flag a texture copy on a real GPU; leftover dice make the lane look cluttered.",
+   "suggestion": "Find the texture copy that uses an offset larger than the target (likely the loader or a text texture); sweep unkept dice off the table when I lock.",
+   "evidence": "p06-after-lock.png",
+   "check": "SEEN once per session; harness software GPU may trigger it, not verified on a real GPU."
+  }
+ ],
+ "praise": [
+  "The table is live at once: Kep's one line over the dice field, THROW with a hand at about 4 s and the first throw at about 6 s, with no story cards (SEEN).",
+  "The scripted first duel pays off: green glow on the best dice, a scorpion splash, First blood banner, the crying shade portrait and 3 stars in one round (SEEN).",
+  "Keep all +1 is a clear, tempting shortcut that shortens the first clash to about 28 s in human time and shows the faith gain on the coin before the cast (SEEN).",
+  "The loadout tour is a charming second beat: a gift stone with a pointing hand, a free slot, and the line Stones are chosen here before every duel (SEEN).",
+  "Collection depth sells value: codex 13 percent, 17 god stones, 12 dice sets, 20 deeds, silhouetted unknown gods with Won from labels, and an urn at 2 of 3 (SEEN).",
+  "The defeat card keeps tone and gives a concrete tip (Keep dice that match) and a new deed instead of a bare Game over (SEEN).",
+  "Portrait layout is thumb-friendly: the big action button, 6 large chips and Keep all in the lower third; the blur probe rated my two measured screenshots SHARP (SEEN).",
+  "The 1x / 2x speed toggle is a smart quality-of-life control; I used it for a 9-round duel (SEEN). Also the unnamed 1 s looping buffer the audio probe counts about 5 times a second is the procedural music noise buffer (SOURCE: src/game/audio/music.ts), not a leak."
+ ],
+ "harnessLimits": [
+  "Software GPU: dice and 3D weapon flights ran slowly; the life stone shatter and thief hand 3D motion were not captured in a frame.",
+  "I cannot hear audio; the probe only shows file counts (ui-tap 37 plays, the music noise buffer about 5 per second).",
+  "Harness clock includes my tool and model latency (about 10 s per command); human times in the timeline and keyTimes are estimates.",
+  "Trial 1 was played by a Keep-all bot at 2x speed, not a skilled or thoughtful player; its loss is not proof that the duel is too hard.",
+  "Only the Poki-like first minute was checked; SDK, ads, gameplayStart gating and save were not part of this pass.",
+  "Landscape was tested only at 844x390; desktop only at 1280x720.",
+  "No real-player data: every retention estimate is a GUESS."
+ ]
+}

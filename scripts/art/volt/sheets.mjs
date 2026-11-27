@@ -1,0 +1,127 @@
+/**
+ * Volt Ball — the Storm Ink production art manifest.
+ *
+ * Every painted sprite the renderer can draw, and the sheet it is cut from. The
+ * v1 sources are the approved Storm Ink style sheets (art-styles/painted/B-*.jpg):
+ * the user picked that set, so production keeps those exact drawings instead of
+ * re-rolling them (every re-roll is a different hand). New sheets (backdrops,
+ * burst frames, the painted UI kit, hi-res reprints) are added here with
+ * `source: 'art-sheets/painted/<id>.png'` once painted.
+ *
+ * rows: one entry per row of the sheet, top to bottom; each row lists the item ids
+ * left to right (null = an item in the sheet we do not ship). The slicer finds
+ * the drawings itself (text-only painting: there is no reference lattice), so the
+ * order here is the contract.
+ *
+ * mode: 'grid' (an even lattice: every object belongs to the cell its centre is in,
+ * so a muzzle flash touching the next drawing or a floor shadow stays with its
+ * owner) or the default 'cluster' (irregular sheets: proximity clusters, the
+ * biggest per row band, left to right).
+ *
+ * faces: the direction the drawing faces in the sheet ('right' | 'left' | 'front'),
+ * so the renderer flips it to the entity's own facing.
+ */
+export const ART_SHEETS = [
+  // The hero is no longer painted: it is a drawn Storm Ink lightning ball (render.js
+  // drawInkBall), so every frame is the same character. B-player.jpg stays as reference.
+  {
+    id: 'hero-ball', source: 'art-sheets/painted/hero-ball', kind: 'hero', mode: 'grid', faces: 'front', captions: false,
+    rows: [['ball', 'ball-drained'], ['ball-over', 'ball-hit']]
+  },
+  // cut-out rigs: every animated enemy is separate parts the renderer moves (render.js RIGS)
+  {
+    id: 'rig-a', source: 'art-sheets/painted/rig-a', kind: 'rig', mode: 'grid', // captioned: the slicer drops the labels
+    faces: { 'walker-body': 'right', 'walker-leg': 'right', 'turret-base': 'front', 'turret-gun': 'right', 'drone-body': 'right', 'drone-rotor': 'front', 'tank-hull': 'right', 'tank-turret': 'right' },
+    rows: [['walker-body', 'walker-leg', 'turret-base', 'turret-gun'], ['drone-body', 'drone-rotor', 'tank-hull', 'tank-turret']]
+  },
+  {
+    id: 'rig-b', source: 'art-sheets/painted/rig-b', kind: 'rig', mode: 'grid',
+    faces: { 'charger-body': 'right', 'charger-leg': 'right', 'charger-drill': 'right', 'guard-body': 'right', 'guard-arm': 'right', 'guard-leg': 'right', 'shell': 'right', 'tank-shell': 'right' },
+    rows: [['charger-body', 'charger-leg', 'charger-drill', 'guard-body'], ['guard-arm', 'guard-leg', 'shell', 'tank-shell']]
+  },
+  {
+    id: 'rig-bosses', source: 'art-sheets/painted/rig-bosses', kind: 'rig', mode: 'grid',
+    faces: { 'gunner-body': 'right', 'gunner-cannon': 'right', 'diver-body': 'right', 'diver-wing': 'right', 'warden-body': 'right', 'warden-pincer': 'right', 'overlord-body': 'right', 'overlord-arm': 'right' },
+    rows: [['gunner-body', 'gunner-cannon', 'diver-body', 'diver-wing'], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
+  },
+  // one painting, two kinds: the gunner's saucer (a rig part) and the hero's charge ring (fx)
+  {
+    id: 'fx-charge-rig', source: 'art-sheets/painted/fx-charge', kind: 'rig', mode: 'grid', faces: 'front',
+    rows: [['gunner-ufo', 'ufo-flame', null, null], [null, null, null, null]]
+  },
+  {
+    id: 'fx-charge', source: 'art-sheets/painted/fx-charge', kind: 'fx', mode: 'grid', faces: 'front',
+    rows: [[null, null, 'charge-ring', 'charge-cell'], ['charge-cell-hot', 'spark', 'charge-orb', 'charge-crown']]
+  },
+  // the game logo (logo-a won over logo-b): sparks float free, so the whole cell is the logo
+  { id: 'logo-a', source: 'art-sheets/painted/logo-a', kind: 'brand', mode: 'grid', faces: 'front', captions: false, maxH: 420, rows: [['logo']] },
+  {
+    id: 'enemies', source: 'art-styles/painted/B-enemies.jpg', kind: 'enemy', mode: 'grid',
+    faces: { patrol: 'right', float: 'right', charger: 'right', shielded: 'right', shooter: 'right', tank: 'right', relay: 'front', bubble: 'front' },
+    rows: [
+      ['patrol', 'float', 'charger', 'shielded'],
+      ['shooter', 'tank', 'relay', 'bubble']
+    ]
+  },
+  {
+    id: 'bosses', source: 'art-styles/painted/B-bosses-a.jpg', kind: 'boss', mode: 'grid',
+    faces: { gunner: 'front', 'gunner-cracked': 'front', diver: 'left', 'diver-cracked': 'left', warden: 'front', 'warden-cracked': 'front', overlord: 'front', 'overlord-cracked': 'front' },
+    rows: [
+      ['gunner', 'gunner-cracked', 'diver', 'diver-cracked'],
+      ['warden', 'warden-cracked', 'overlord', 'overlord-cracked']
+    ]
+  },
+  {
+    id: 'props', source: 'art-styles/painted/B-tiles.jpg', kind: 'prop', faces: 'front',
+    rows: [
+      [null, null, null, null, 'door'],
+      ['door-open', 'crystal', 'crystal-cracked', 'trap', 'trap-armed'],
+      ['switch', 'switch-on', 'node', 'node-on', 'blocker']
+    ]
+  },
+  {
+    // a full-bleed backdrop plate: no key, no trim, no lattice (PROMPT-ANATOMY.md §10)
+    id: 'bg-storm', source: 'art-styles/painted/B-bg.jpg', kind: 'bg', mode: 'opaque', name: 'storm', maxW: 1920,
+    rows: []
+  },
+  // ── production paintings (scripts/art/volt/paint.mjs); a source without an
+  // extension is found as .png or .jpg, and a sheet not painted yet is skipped ──
+  { id: 'bg-conductor', source: 'art-sheets/painted/bg-conductor', kind: 'bg', mode: 'opaque', name: 'conductor', maxW: 1920, rows: [] },
+  { id: 'bg-threshold', source: 'art-sheets/painted/bg-threshold', kind: 'bg', mode: 'opaque', name: 'threshold', maxW: 1920, rows: [] },
+  { id: 'bg-vault', source: 'art-sheets/painted/bg-vault', kind: 'bg', mode: 'opaque', name: 'vault', maxW: 1920, rows: [] },
+  { id: 'bg-sky', source: 'art-sheets/painted/bg-sky', kind: 'bg', mode: 'opaque', name: 'sky', maxW: 1920, rows: [] },
+  { id: 'bg-bastion', source: 'art-sheets/painted/bg-bastion', kind: 'bg', mode: 'opaque', name: 'bastion', maxW: 1920, rows: [] },
+  { id: 'bg-reactor', source: 'art-sheets/painted/bg-reactor', kind: 'bg', mode: 'opaque', name: 'reactor', maxW: 1920, rows: [] },
+  { id: 'bg-throne', source: 'art-sheets/painted/bg-throne', kind: 'bg', mode: 'opaque', name: 'throne', maxW: 1920, rows: [] },
+  {
+    id: 'fx-bursts', source: 'art-sheets/painted/fx-bursts', kind: 'fx', mode: 'grid', faces: 'front', captions: false, // no text was painted: a line of sparks is not a caption
+    rows: [
+      ['hit-1', 'hit-2', 'hit-3', 'hit-4'],
+      ['death-1', 'death-2', 'death-3', 'death-4'],
+      ['crack-1', 'crack-2', 'crack-3', 'crack-4']
+    ]
+  },
+  {
+    // cluster mode: the painter stacked the divider and the meter frame (both
+    // wide) in the left of row 3, so a grid cell would hold both; ordering by a
+    // coarse x bucket, then by y, reads them top to bottom
+    id: 'ui-kit', source: 'art-sheets/painted/ui-kit', kind: 'ui', faces: 'front', maxH: 512, orderBucket: 120, captions: false,
+    rows: [
+      ['corner', 'plaque', 'btn-primary', 'btn-secondary'],
+      ['btn-danger', 'socket', 'close', 'ribbon'],
+      ['divider', 'bar', 'stud', 'gem']
+    ]
+  },
+  {
+    id: 'pickups', source: 'art-styles/painted/B-fx.jpg', kind: 'pickup', faces: 'front',
+    rows: [
+      ['capsule', 'capsule-big', 'tank', 'gate', null, null],
+      [null, null, null, 'bullet', 'boss-bullet', 'boomerang'],
+      ['feather', null, null, 'death-burst', null, null]
+    ]
+  }
+]
+
+/** Output: public/images/art/<kind>/<id>.webp, plus public/images/art/art.json (sizes, facing). */
+export const OUT_DIR = 'public/images/art'
+export const MAX_H = 256

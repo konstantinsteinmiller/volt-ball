@@ -7,22 +7,21 @@ on:
 #      - develop
   workflow_dispatch:
 
-# Branch-based deploy: peaceiris pushes the built site to the `gh-pages`
-# branch, so we need write access to repo contents (not the pages/id-token
-# scopes the Actions deploy-pages flow required).
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
-# Don't cancel an in-progress publish; let concurrent pushes queue so the
-# gh-pages branch is never updated by two runs at once.
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -44,7 +43,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
+          node-version: '22.8.0'
 
       - name: Clean install dependencies (Main)
         run: |
@@ -58,18 +57,12 @@ jobs:
 #          pnpm install --no-frozen-lockfile
 #        working-directory: develop
 
-      - name: Build construct game
-        run: npm run build:construct-crazygames
+      - name: Build Main Production
+        run: npm run build-github-main
         working-directory: main
         env:
           VITE_APP_TURN_USERNAME: ${{ secrets.VITE_APP_TURN_USERNAME }}
-
-#      - name: Build Main Production
-#        run: npm run build-github-main
-#        working-directory: main
-#        env:
-#          VITE_APP_TURN_USERNAME: ${{ secrets.VITE_APP_TURN_USERNAME }}
-#          VITE_APP_TURN_CREDENTIAL: ${{ secrets.VITE_APP_TURN_CREDENTIAL }}
+          VITE_APP_TURN_CREDENTIAL: ${{ secrets.VITE_APP_TURN_CREDENTIAL }}
 
 #      - name: Build Develop Production
 #        run: npm run build-github-develop
@@ -82,16 +75,19 @@ jobs:
         run: mkdir dist
 
       - name: Copy Main Build
-        run: cp -r main/.c3-build/dist/* dist/
+        run: cp -r main/dist/* dist/
 
 #      - name: Copy Develop Build
 #        run: cp -r develop/dist/* dist/develop/
 
-      - name: Publish to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: gh-pages
-          # peaceiris drops a .nojekyll file automatically, so GitHub Pages
-          # serves the files as-is (no Jekyll processing).
+          path: './dist'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

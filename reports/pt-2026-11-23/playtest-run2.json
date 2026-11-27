@@ -1,0 +1,589 @@
+{
+ "tester": {
+  "model": "sonnet",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": 40,
+  "duelsPlayed": 5,
+  "reached": "Phone portrait 390x844 (clean profile): scripted training duel won in 1 round with 3 stars by the full 3-throw path, result card, loadout tour (gift Tawaret placed), Trial 1 Khenti played twice with a bot that keeps dice by symbol at 2x speed: attempt 1 (kept only axes and arrows) lost in 3 rounds on a 'So close!' card, attempt 2 (kept helms and shields too) won in 2 rounds with 3 stars and hatched the urn (Faience dice, Reed Dice reward, Lightning Verdict deed); journey map and codex opened. Desktop 1280x720: training duel via Keep all, F2 sound toggle, then resized to 1100x560 and 960x540. Landscape phone 844x390: boot, first throw, keep, lock, map; 740x360 and 667x375 checked for the action buttons.",
+  "devices": [
+   "phone portrait 390x844 dpr 3",
+   "desktop 1280x720, 1100x560, 960x540",
+   "phone landscape 844x390 dpr 3, 740x360, 667x375"
+  ]
+ },
+ "scores": {
+  "funFactor": {
+   "score": 7.5,
+   "why": "The scripted first duel still lands (scorpion splash, crying shade, 3 stars) and Trial 1 is now a 2-3 round duel instead of a 9-round slog: I lost once with a 'So close!' card and won the retry in 2 rounds, with stones visibly shattering on both sides and the urn hatching a die set on the win (SEEN). Half a point up; the clash weapon motion could only be judged from stills on a software GPU."
+  },
+  "guidance": {
+   "score": 7,
+   "why": "Coach pills still answer every first-minute step and the defeat tip is now cause-specific ('Their axes got through. Keep helms and shields for the clash', SEEN). Unchanged overall: the goal bubble still sits mid-table, two pills overprint in landscape, the cast sheet chips (+1 / -2 / -6) are still unexplained, and the new auto-throw leaves a 'Tap Throw to roll your dice' pill on screen while the game is about to throw by itself (SEEN, r2-p20)."
+  },
+  "controls": {
+   "score": 7.5,
+   "why": "F1 is fixed: at 844x390, 740x360 and 667x375 the Keep all and Lock in / Re-roll all buttons stack in the tray column and the main button is fully inside the viewport (button bottoms 386, 356, 371 px; SEEN). Auto-throw saves two taps per round. Risk: after the auto-throw the full-width THROW button turns into Keep all / Re-roll all in the same spot, so a late tap on where THROW was can spend a throw (SEEN once in my run; cause is a GUESS)."
+  },
+  "visualsAndJuice": {
+   "score": 8,
+   "why": "Painted weapons now read as the dice art cut out and rising from the dice (a big blue shield rises from its die, an axe flies to the stone row, stones burst into shards), the floating numbers carry stone / faith icons and the old Combo text is gone (SEEN in stills). Blur probe: SHARP on the throw/cast shot (acutance drop 0.253) and SHARP overall on a clash frame (0.192, motion frame, two SOFT tiles). The desktop board is still a small centre column, so the weapons are small there."
+  },
+  "firstMinute": {
+   "score": 7.5,
+   "why": "THROW and a hand appear about 4 s after load, first throw about 6 s, a decision by about 11 s. With auto-throw the full 3-throw path needs one tap for throw 1 and one lock-in per throw, so a 3-star win lands at about 60 s human time (about 35 s via Keep all) against about 70 s before. Estimates; harness clocks include tool latency."
+  },
+  "overallSmashHitReadiness": {
+   "score": 7,
+   "why": "The first minute and the first real duel now work together, the loss is explained and the win hatches a reward, which was the missing step last time. Still open: the Keep all +1 shortcut every round, small desktop board, a clipped result card on short desktop windows, and no real-player data or thumbnail proof."
+  }
+ },
+ "scoresExtra": [
+  {
+   "label": "Fun",
+   "score": 7.5,
+   "before": 7,
+   "why": "Trial 1 is 2-3 rounds long and its clash visibly breaks stones (opponent 5 to 3 on round 1, SEEN). The win hatches an urn with a new die set. Less of the old flat Blocked x1 round."
+  },
+  {
+   "label": "Clarity",
+   "score": 7,
+   "before": 6.5,
+   "why": "The defeat card now agrees with the board ('They had 1 left' over one orange stone) and gives a concrete cause (SEEN). Cast sheet deltas (+1, -2, -6) and the lingering goal bubble are unchanged."
+  },
+  {
+   "label": "Hook (first 15 s)",
+   "score": 7.5,
+   "before": 7.5,
+   "why": "Unchanged: live table, quote ribbon, THROW with a hand at about 4 s, first throw about 6 s, glowing best dice (SEEN). The first 3 s are still an empty table with a ribbon; the fresh page ran at 59.6 fps on phone portrait."
+  },
+  {
+   "label": "First-minute retention",
+   "score": 7.5,
+   "before": 7,
+   "why": "Same scripted win, one tap fewer per throw. Estimate: players who throw once usually reach the result card (GUESS, not real-player data)."
+  },
+  {
+   "label": "Retention to minute 3",
+   "score": 6.5,
+   "before": 5.5,
+   "why": "The 9-round cliff is gone: Trial 1 took me 3 rounds to lose and 2 to win, the loss card explains itself, and the win hatches the urn after only 2 wins (SEEN). Remaining risk: Keep-all spam and a possible too-easy Trial 1 (my bot won in 2 rounds with 3 stars, GUESS for a casual)."
+  },
+  {
+   "label": "Replay pull",
+   "score": 8,
+   "before": 7.5,
+   "why": "Urn hatched into Faience dice with a Use these dice prompt, a Reed Dice reward, a new deed (Lightning Verdict), the map shows 3 stars on Khenti and 6 stars in the counter, codex 20 percent (SEEN)."
+  },
+  {
+   "label": "Juice / feel",
+   "score": 8,
+   "before": 7.5,
+   "why": "Shard bursts on the life stones, the shield rising out of its die, scorpion splash, crying shade, icons on floating numbers (SEEN in stills). Motion timing, the new stone crack at the moment of impact, and sound cannot be judged on a software GPU."
+  },
+  {
+   "label": "Perceived value",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Painted art, 17 gods, 12 dice sets, 20 deeds, urn rewards, codex. Unchanged (SEEN)."
+  },
+  {
+   "label": "Choice vs luck",
+   "score": 6,
+   "before": 5.5,
+   "why": "Trial 1 now punishes an attack-only keep (lost 3 rounds) and rewards keeping defence (won in 2), so the decision matters (SEEN, two runs of a bot). The Keep all +1 chip is still shown at every first throw (SEEN round 1 of Trial 1)."
+  },
+  {
+   "label": "Thumbnail / category fit",
+   "score": 5,
+   "before": 5,
+   "why": "Not re-tested; store art and category were outside this pass (GUESS: reads as a polished Egyptian dice game)."
+  }
+ ],
+ "platforms": {
+  "poki": {
+   "readiness": 7,
+   "verdict": "Instant start, a first win in about a minute, a shorter first real duel and a reward after win 2 fit Poki's under-60-s drop-off problem. SDK, ads and gameplayStart ordering were not part of this pass.",
+   "blockers": [
+   "Keep all +1 permanently shown teaches the cheapest line (F5)",
+   "Auto-throw late-tap risk on the shared button row (F2)",
+   "Real-player proof of Trial 1 difficulty is missing"
+   ]
+  },
+  "crazygames": {
+   "readiness": 6.5,
+   "verdict": "Side panels and helper cards are kept and readable on 1280x720 and on small windows (1100x560, 960x540), but the board is still a narrow phone column and the result card is cut off at the bottom on short windows.",
+   "blockers": [
+    "Result card buttons below the fold at 960x540 and 1100x560 (F3)",
+    "Small board and tiny panel text on small windows (F7)"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 6.5,
+   "verdict": "Landscape action button F1 is fixed at 844x390, 740x360 and 667x375, and a first win in about a minute suits short sessions. The landscape map list and the first 3 s boot frame rate are rough.",
+   "blockers": [
+    "Landscape boot hitch (25.6 fps in the first 3 s, worst frame 633 ms, SEEN once) (F9)",
+    "Landscape map needs scrolling to reach the boss card (F11)"
+   ]
+  }
+ },
+ "newFeatures": {
+  "round1Faith": "The scripted first-minute win still works on the full 3-throw path: first throw at about 6 s, green glow on the best dice, tray text, Serqet's Sting II splash at the seal, stones shattering on the shade's side, crying portrait, Trial won with 3 stars in 1 round (SEEN, phone). It lands about 60 s human time (about 35 s via Keep all). New since last run: after the first throw the game throws by itself 0.65 s after the camera settles (SOURCE: AUTO_THROW_MS = 650 in src/game/director.ts); in my run throw 3 and the cast sheet came up about 2-4 s after lock-in without a tap, which felt smooth. The training opponent is still rigged (SOURCE) and the free 3 stars still make Perfect Trial trivial.",
+  "castSkipBanner": "Keep all +1 works and shows: faith 5 to 6 on desktop and 2 to 3 style bumps on phone, the coin chip previews +1 / +2 / +4 before the cast (SEEN). It is still offered on the first throw of every round, including Trial 1 round 1 (SEEN), so a casual can learn it as the default. My two Trial 1 runs show the choice now matters: keeping only attackers lost in 3 rounds, keeping defence too won in 2 (SEEN, bot).",
+  "wondersCard": "The 3D resolution juice reads in stills: weapons look like the painted die faces cut out (a large painted shield rising from a die, an axe and an arrow flying toward the stone rows blade first), life stones burst into cyan and gold shards, the floating +1 shows a coin, and the old Combo x3 text is gone (SEEN phone and desktop). The result summary reports 'Won from Mafdet' and a Reed Dice reward. I could not verify the new 'stone cracks at the moment its axe lands' timing from single frames; the shard burst did appear while an axe was still beside the stones in r2-p11 (SEEN, a single frame). Software GPU, low tier: no halos or lights, which is why the board looks flat."
+ },
+ "timeline": [
+  {
+   "t": "00:00",
+   "what": "Phone portrait: table live at once, Kep quote ribbon over the empty dice field, shade panel, 4 vs 3 stones, 5 faith. fps 59.6 in the first 3 s",
+   "feeling": "neutral",
+   "shot": "r2-p01-boot.png"
+  },
+  {
+   "t": "00:04",
+   "what": "Ribbon gone, coach pills Break their life stones and Tap Throw, THROW with a hand cursor (the hand still covers the label)",
+   "feeling": "fun",
+   "shot": "r2-p02-boot2.png"
+  },
+  {
+   "t": "00:06",
+   "what": "First tap on THROW: dice tumble in, best dice glow green, Keep all +1 and Re-roll all appear",
+   "feeling": "fun",
+   "shot": "r2-p03-throw1.png"
+  },
+  {
+   "t": "00:11",
+   "what": "Axe and shield chips tapped: Lock in 2 and a +2 preview on the coin",
+   "feeling": "fun",
+   "shot": "r2-p04-keep.png"
+  },
+  {
+   "t": "00:16",
+   "what": "Locked dice slide up; unkept dice and the goal bubble still lie in the middle of the table",
+   "feeling": "neutral",
+   "shot": "r2-p05-after-lock.png"
+  },
+  {
+   "t": "00:25",
+   "what": "Throw 2: One more throw coach pill, Keep all and Re-roll all; two arrows glow",
+   "feeling": "fun",
+   "shot": "r2-p06-throw2.png"
+  },
+  {
+   "t": "00:35",
+   "what": "Throw 3 done, cast sheet: Serqet and Babi, tiers 3 / 6 / 10 with +1 / -2 style chips, SEAL / PASS",
+   "feeling": "fun",
+   "shot": "r2-p08-throw3b.png"
+  },
+  {
+   "t": "00:42",
+   "what": "Seal: Serqet's Sting II banner, scorpion splash, +1 coin floater",
+   "feeling": "fun",
+   "shot": "r2-p09-clash-a.png"
+  },
+  {
+   "t": "00:47",
+   "what": "Arrow flies to the shade's stones, shards, crying portrait, That stung",
+   "feeling": "fun",
+   "shot": "r2-p10-clash-b.png"
+  },
+  {
+   "t": "00:50",
+   "what": "Large painted shield rises from its die, Blocked x1 text, a stone of mine shatters",
+   "feeling": "fun",
+   "shot": "r2-p11-clash-c.png"
+  },
+  {
+   "t": "00:60",
+   "what": "Trial won: 3 stars, 1 round, 3 stones, urn 1 win away, New deed First Blood and Perfect Trial, Next trial / Retry / Map",
+   "feeling": "fun",
+   "shot": "r2-p13-result.png"
+  },
+  {
+   "t": "01:10",
+   "what": "Loadout tour: A gift: Tawaret's Fertility, hand pointing, free slot",
+   "feeling": "fun",
+   "shot": "r2-p14-loadout.png"
+  },
+  {
+   "t": "01:20",
+   "what": "Tawaret placed, banner: Stones are chosen here before every duel, Ready",
+   "feeling": "fun",
+   "shot": "r2-p15-loadout-filled.png"
+  },
+  {
+   "t": "01:30",
+   "what": "Trial 1: Khenti the Ferryman, 5 stones each, lily pond table, THROW (first tap needed again?) fps 60.1",
+   "feeling": "neutral",
+   "shot": "r2-p16-trial1.png"
+  },
+  {
+   "t": "01:40",
+   "what": "Throw 1: golden dice pay faith and keep them, Keep all +1 shown again",
+   "feeling": "neutral",
+   "shot": "r2-p17-t1-throw1.png"
+  },
+  {
+   "t": "02:10",
+   "what": "Throws 2 and 3 fire without a tap after lock-in (auto-throw); my own late tap landed on Re-roll all",
+   "feeling": "confused",
+   "shot": "r2-p20-autothrow-b.png"
+  },
+  {
+   "t": "02:30",
+   "what": "Cast sheet: Pick a god stone and a tier, then Seal; tiers 3 +1 / 6 -2 / 10 -6",
+   "feeling": "neutral",
+   "shot": "r2-p21-t1-cast.png"
+  },
+  {
+   "t": "02:40",
+   "what": "Clash: stones of both sides break, gold and cyan shards over a lane of six dice, opponent 5 to 3",
+   "feeling": "fun",
+   "shot": "r2-p22-t1-clash.png"
+  },
+  {
+   "t": "04:00",
+   "what": "Attempt 1 at 2x with attack-only keeps: lost in 3 rounds. So close! card: They had 1 left, Try this: keep helms and shields for the clash",
+   "feeling": "frustrated",
+   "shot": "r2-p24-t1-result.png"
+  },
+  {
+   "t": "05:15",
+   "what": "Attempt 2 keeping defence as well: won in 2 rounds, 3 stars, Won from Mafdet, You won Reed Dice, deed Lightning Verdict",
+   "feeling": "fun",
+   "shot": "r2-p25-t1-win.png"
+  },
+  {
+   "t": "05:25",
+   "what": "The urn hatched: Faience dice, Use these dice / Later",
+   "feeling": "fun",
+   "shot": "r2-p26-map.png"
+  },
+  {
+   "t": "05:35",
+   "what": "Journey map: act I Reed Marsh, Khenti 3 stars, Mafdet open, others silhouetted, a gold vertical line still runs through the Sobek card, urn 3 wins",
+   "feeling": "fun",
+   "shot": "r2-p27-map.png"
+  },
+  {
+   "t": "05:45",
+   "what": "Codex 20 percent: God stones 4/17, Dice sets 2/12, Foes 3/17, Deeds 3/20",
+   "feeling": "fun",
+   "shot": "r2-p28-codex.png"
+  },
+  {
+   "t": "desktop 00:00",
+   "what": "Desktop 1280x720: 570 px game column, left shade profile, right How it works and Your wonders cards, key hints on THROW; fps 52.2 in the first 3 s (worst frame 183 ms)",
+   "feeling": "neutral",
+   "shot": "r2-d02-ready.png"
+  },
+  {
+   "t": "desktop 00:12",
+   "what": "F2 pressed: speaker icon crossed out (muted), pressed again to restore",
+   "feeling": "fun",
+   "shot": "r2-d04-f2.png"
+  },
+  {
+   "t": "desktop 00:25",
+   "what": "Keep all pressed: faith 5 to 6, shade throws, cast sheet; Your wonders cards show Ready and tiers",
+   "feeling": "neutral",
+   "shot": "r2-d05-cast.png"
+  },
+  {
+   "t": "desktop 00:35",
+   "what": "Serqet's Sting II scorpion over a board about 230 px wide at the top of the column",
+   "feeling": "neutral",
+   "shot": "r2-d06-clash.png"
+  },
+  {
+   "t": "desktop 00:50",
+   "what": "Trial won, 3 stars in 1 round; at 1100x560 and 960x540 the side panels stay but the result card's Next trial button falls at or below the bottom edge",
+   "feeling": "frustrated",
+   "shot": "r2-d11-960x540.png"
+  },
+  {
+   "t": "landscape 00:10",
+   "what": "Landscape 844x390: shade panel left, board centre, tray in a 3x2 grid on the right, THROW fits; first 3 s ran at 25.6 fps",
+   "feeling": "neutral",
+   "shot": "r2-l02-ready.png"
+  },
+  {
+   "t": "landscape 00:30",
+   "what": "After the first throw Keep all and Re-roll all are stacked and fully inside the viewport; the coach pill still overprints the goal bubble",
+   "feeling": "fun",
+   "shot": "r2-l03-throw.png"
+  },
+  {
+   "t": "landscape 00:40",
+   "what": "Two chips picked: Lock in 2 fully visible at x 660-836; compact Roll badge with dots",
+   "feeling": "fun",
+   "shot": "r2-l04-keep.png"
+  },
+  {
+   "t": "landscape 00:55",
+   "what": "740x360 and 667x375: both buttons inside the viewport (bottoms at 356 and 371)",
+   "feeling": "fun",
+   "shot": "r2-l06-740x360.png"
+  },
+  {
+   "t": "landscape 01:10",
+   "what": "Back opens the campaign map: three trial cards and Continue, the boss card cropped at the bottom",
+   "feeling": "neutral",
+   "shot": "r2-l08-map.png"
+  }
+ ],
+ "keyTimes": [
+  {
+   "metric": "First interaction",
+   "before": "about 4-5 s",
+   "now": "about 4 s",
+   "note": "SEEN: THROW with a hand is on screen by the time the first shot lands (about 3 s of harness time); a first-timer taps at about 5 s."
+  },
+  {
+   "metric": "First throw",
+   "before": "about 6 s",
+   "now": "about 6 s",
+   "note": "Unchanged. The first throw of the training duel still waits for the tap; later throws fire by themselves (SOURCE: AUTO_THROW_MS 650)."
+  },
+  {
+   "metric": "First clash / payoff",
+   "before": "about 28 s via Keep all, about 50 s via the full 3-throw path",
+   "now": "about 25 s via Keep all, about 42 s via the full path",
+   "note": "Auto-throw removes two throw taps. Estimate from harness timestamps minus tool latency."
+  },
+  {
+   "metric": "First win + reward",
+   "before": "about 38 s via Keep all, about 70 s via the full path",
+   "now": "about 35 s via Keep all, about 60 s via the full path",
+   "note": "Win card with 3 stars, deeds and the urn counter. In Trial 1 the first real win took 2 rounds on the second try (about 70 s of play at 2x per attempt), and the urn hatched a die set on win 2."
+  }
+ ],
+ "wouldQuitAt": "A few percent leave in the first 8 s (empty table plus a ribbon, GUESS). The earlier cliff at Trial 1 round 1 and the 9-round slog is largely gone: I lost once at about 2:00 to 4:00 with a clear 'So close!' card and a cause, and won on the second try. The riskiest moments now: (1) the first late tap after an auto-throw that lands on Re-roll all and spends a throw, (2) a casual who presses Keep all every round and loses Trial 1 without understanding why (GUESS), (3) desktop and small-window players who cannot see the Next trial button on the result card. Roughly a quarter of casual players probably leave by minute 3, which is my guess and not measured.",
+ "estimatedRealMinutes": 6,
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Auto-throw leaves a stale Tap Throw pill and a late tap lands on Re-roll all",
+   "category": "guidance",
+   "severity": "major",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "New since the last run (SEEN). After a lock-in the game throws by itself about 0.65 s after the camera settles, but the coach pill 'Tap Throw to roll your dice' and the yellow THROW button stay on screen for a moment (r2-p20). After the auto-throw the same bottom row turns into Keep all (10-154) and Re-roll all (162-380) at y 781. My own THROW tap at x 200 was a late tap and landed on that row, which spent a throw: a pair of rounds ended with throw counts I did not expect (r2-p18, SEEN). The auto-throw itself felt good: two taps fewer per round and the cast sheet arrives sooner.",
+   "why": "A casual taps the big yellow button because the pill says so; if the game has already thrown, the tap is a Re-roll all and throws the dice they wanted to keep deciding on. It is the only place where the new feature fights the player.",
+   "suggestion": "Hide the Tap Throw pill and the THROW button the instant the auto-throw is armed (or show a small countdown ring on THROW), ignore taps on the button row for 400 ms after a throw lands, and never put Re-roll all under the thumb position of THROW.",
+   "evidence": "r2-p20-autothrow-b.png",
+   "check": "SEEN pill and button during the wait; the late tap spending a throw is SEEN in the state log but the exact cause is a GUESS."
+  },
+  {
+   "id": "F2",
+   "title": "Keep all +1 is shown every round and is the cheapest line",
+   "category": "retention",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The +1 chip appears at the first throw of every round, including Trial 1 round 1 (r2-p17-t1-throw1.png, SEEN). My attack-only bot lost Trial 1 in 3 rounds while the defensive bot won in 2, so keep choice matters, but the chip still advertises the shortcut.",
+   "why": "A casual learns Keep all for free faith and never learns what to keep. Unchanged since last run (first throw only, SOURCE).",
+   "suggestion": "Show the +1 only in the first two duels or only when the kept hand has at least 4 useful dice, then fade it.",
+   "evidence": "r2-p17-t1-throw1.png",
+   "check": "UNCHANGED: SEEN again; effect on retention is a GUESS."
+  },
+  {
+   "id": "F3",
+   "title": "Short desktop windows: the result card's buttons fall off the bottom",
+   "category": "layout",
+   "severity": "major",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 1100x560 and 960x540 the side panels and helper cards stay (as intended, SEEN), but on the result card the NEXT TRIAL button sits at y 532-605 in a 540 px viewport, so only a sliver shows and Retry / Map are fully below it; the body scrolls (scrollHeight 721 vs 510, SEEN) but nothing tells a player that.",
+   "why": "On laptops with a small browser window the player cannot press the main button after a win, which is the retention moment.",
+   "suggestion": "Make the result card scroll inside its own frame or shrink the stars and the stone bar below about 600 px height so the three buttons fit.",
+   "evidence": "r2-d11-960x540.png",
+   "check": "SEEN at 960x540 and 1100x560 (controls list: NEXT TRIAL [311,532 338x73]); not tested with a defeat card."
+  },
+  {
+   "id": "F4",
+   "title": "Trial 1 is now short, so check it is not too easy",
+   "category": "retention",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Trial 1 took 3 rounds to lose (attack-only keeps) and 2 rounds to win with 3 stars (defence kept as well) with no wonder needed in the winning run (SEEN, bot). The old 9-round cliff (previous F2) is gone: improved. 'Sudden Ma'at in 3' appears from round 3.",
+   "why": "A free 3-star win in 2 rounds could make Trial 1 feel like the tutorial again and hide the 'Not yet' skill gap until Mafdet.",
+   "suggestion": "Keep the length, watch real-player win rates on Trial 1 and Mafdet, and make sure Mafdet teaches the defence tip the loss card gives.",
+   "evidence": "r2-p25-t1-win.png",
+   "check": "SEEN twice with a scripted bot; GUESS for human win rates. Previous F2 (cliff to a 9-round Trial 1): improved."
+  },
+  {
+   "id": "F5",
+   "title": "Coach pills collide and the Break their life stones bubble never leaves the table",
+   "category": "layout",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The grey 'Break their life stones / 1 star guaranteed' bubble stays mid-table through all three throws of the training duel and covers dice (r2-p05, r2-p06). In landscape the Keep your best dice pill is drawn over it so both texts overprint (r2-l03, r2-l06). The hand cursor covers the THROW label (r2-p02).",
+   "why": "Overlapping copy reads as a glitch and hides the dice I must read.",
+   "suggestion": "Fade the goal bubble after the first throw, queue coach pills, and park the cursor on the button's edge.",
+   "evidence": "r2-l03-throw.png",
+   "check": "UNCHANGED (previous F6): SEEN in portrait and landscape."
+  },
+  {
+   "id": "F6",
+   "title": "Cast sheet shows unexplained deltas (+1, -2, -6)",
+   "category": "clarity",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "Tier cards show 3 +1, 6 -2, 10 -6 chips with no legend (r2-p21-t1-cast.png, r2-p08-throw3b.png). The coach pill now sits mid-table and no longer covers the stones (improved).",
+   "why": "First-timers do not know these are faith left after paying (GUESS) and the sheet covers the table.",
+   "suggestion": "Label the chip 'faith left' once and grey out tiers I cannot afford.",
+   "evidence": "r2-p21-t1-cast.png",
+   "check": "UNCHANGED for the chips (previous F10): SEEN. The pill overlap is fixed."
+  },
+  {
+   "id": "F7",
+   "title": "Desktop: small board and small side-panel text",
+   "category": "layout",
+   "severity": "minor",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 1280x720 the game column is still about 570 px wide with the board using the top half of it. The side panels and helper cards (How it works, Your wonders with Ready / Needs 3 more) are readable and now stay at 1100x560 and 960x540, but text is about 9-11 px there (r2-d02, r2-d10, r2-d11). The clash shows the scorpion at a decent size, the weapons stay small.",
+   "why": "Desktop portals judge the thumbnail-sized first impression; the board still looks like a phone port with panels beside it.",
+   "suggestion": "Scale the 3D board with window height, raise side-panel text to 12-14 px at 1280x720 and keep the clash pull-back smaller on wide windows.",
+   "evidence": "r2-d06-clash.png",
+   "check": "PARTLY FIXED (previous F7): panels and cards present and readable at 1280x720, 1100x560 and 960x540 (SEEN); the board size is unchanged."
+  },
+  {
+   "id": "F8",
+   "title": "Result card copy: Won from Khenti the Ferryman and an urn that hatches",
+   "category": "clarity",
+   "severity": "minor",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "what": "The next-god teaser still says 'Won from Khenti the Ferryman' next to a silhouette (r2-p13-result.png) and the urn line reads 'Victories until it hatches: 1', mixing urn and egg language. The payoff when it hatches is clear and good (The urn hatched! Faience dice).",
+   "why": "The teaser reads like a win already earned and does not say what comes out.",
+   "suggestion": "Use 'Beat Khenti to win Ra's Blessing' and 'Offering urn opens in 1 win'.",
+   "evidence": "r2-p13-result.png",
+   "check": "UNCHANGED (previous F8): SEEN; wording only."
+  },
+  {
+   "id": "F9",
+   "title": "First 3 s of boot are rough on landscape and desktop",
+   "category": "performance",
+   "severity": "minor",
+   "platforms": [
+    "youtubePlayables",
+    "crazygames",
+    "poki"
+   ],
+   "what": "Measured in the first 3 s after load on the software GPU (LOW tier): phone portrait 59.6 fps (worst frame 33.5 ms), desktop 1280x720 52.2 fps (worst 183 ms), landscape 844x390 25.6 fps (worst 633 ms, SEEN once). Afterwards every device measured 56-60 fps (landscape 60.1, throws and clash 56 fps with a 150 ms worst frame once). I did not run a continuous 20 s capture, only 2-3 s windows, so this is not the 20+ s of 1-3 fps from the weak-device Poki session.",
+   "why": "A one-second freeze while loading is the moment a casual decides the game is broken.",
+   "suggestion": "Prewarm shaders and textures behind the loader, and show THROW only after the first stable frames.",
+   "evidence": "r2-l01-boot.png",
+   "check": "SEEN once per device; software GPU can exaggerate boot costs. Previous runs did not measure fps."
+  },
+  {
+   "id": "F10",
+   "title": "Names are truncated on every screen",
+   "category": "layout",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "The Wandering Sh..., Khenti the Ferry..., Serqet's ..., Babi's Bl..., Tawaret'... on the HUD, cast sheet, loadout and the landscape panel (r2-p15, r2-p21, r2-l03).",
+   "why": "Ellipsis names lose charm in a collection game.",
+   "suggestion": "Two lines on cards or a condensed font; show the full name in the ability panel (it already does).",
+   "evidence": "r2-p15-loadout-filled.png",
+   "check": "UNCHANGED (previous F11): SEEN."
+  },
+  {
+   "id": "F11",
+   "title": "Map polish: a gold vertical line through the Sobek card, landscape list cropped",
+   "category": "layout",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "A thin gold vertical line still runs through the middle of the Sobek boss card on portrait and landscape (r2-p27-map.png, r2-l08-map.png). In portrait the Khenti card now shows its 3 stars and the Shrine label is no longer clipped by the urn panel (both fixed). At 844x390 the map list is cropped at the boss card by the Continue button, so the player must scroll.",
+   "why": "The line looks like a leftover artifact on the screen that sells progress.",
+   "suggestion": "Check the trail connector's z-order and let it end at the card edges; pad the landscape list above the Continue button.",
+   "evidence": "r2-p27-map.png",
+   "check": "PARTLY FIXED (previous F12): stars shown and shrine label fixed, gold line unchanged (SEEN); on the landscape map it was seen mid-training so every trial looked locked."
+  },
+  {
+   "id": "F12",
+   "title": "One WebGL warning per session; unkept dice stay on the table",
+   "category": "bug",
+   "severity": "polish",
+   "platforms": [
+    "poki",
+    "crazygames",
+    "youtubePlayables"
+   ],
+   "what": "Console: [warning] GL_INVALID_VALUE: glCopySubTextureCHROMIUM: Offset overflows texture dimensions, once in the phone and landscape sessions (SEEN). The player's unkept dice from throw 1 stay on the table while the shade throws (r2-p05-after-lock.png).",
+   "why": "The warning is harmless on this driver but may flag a texture copy that is out of range on a real GPU; leftover dice make the lane look cluttered.",
+   "suggestion": "Find the texture copy with an offset larger than its target and sweep unkept dice off the table at the lock.",
+   "evidence": "r2-p05-after-lock.png",
+   "check": "UNCHANGED (previous F13): SEEN; no page errors or failed requests in any of the three sessions."
+  },
+  {
+   "id": "F13",
+   "title": "Previous F1 (landscape action button cut off): verified fixed",
+   "category": "layout",
+   "severity": "polish",
+   "platforms": [
+    "youtubePlayables",
+    "crazygames",
+    "poki"
+   ],
+   "what": "At 844x390 Keep all and Lock in / Re-roll all stack in a 176 px column at x 660-836 inside the viewport; at 740x360 they sit at x 556-732 and at 667x375 at x 483-659, bottoms at 356 and 371 px (SEEN, controls lists). Step badge is a compact Roll pill with dots. Kept as a record because the stack is tight against the right edge.",
+   "why": "Closing the loop on the main button on landscape phones.",
+   "suggestion": "Keep a viewport sweep test for 667-932 px wide, 340-430 px high.",
+   "evidence": "r2-l06-740x360.png",
+   "check": "FIXED (previous F1): SEEN at three landscape sizes with touch input."
+  }
+ ],
+ "praise": [
+  "The first minute is still instant and lively: the table is live at load, THROW with a hand at about 4 s, the first throw at about 6 s, glowing best dice, and a 3-star win about a minute in (SEEN).",
+  "Trial 1 is no longer a cliff: 2-3 rounds, stones that visibly shatter on both sides, a defeat card that says 'They had 1 left' over one orange stone and gives a cause-specific tip, then a win on the retry (SEEN).",
+  "The reward beat after win 2 is lovely: 'The urn hatched!' with a Faience die and a Use these dice prompt, a Reed Dice reward and a new deed on the result card (SEEN).",
+  "Auto-throw makes rounds flow: after a lock-in the next throw and the cast sheet arrive by themselves, which removes two taps per round on a phone (SEEN).",
+  "The painted weapon cut-outs read well on the table: a large painted shield rising from its die, axes and arrows flying to the stones, cyan and gold shards, and floating numbers with stone and faith icons instead of the old Combo text (SEEN in stills).",
+  "Landscape phones are fixed: the action buttons are fully inside the viewport at 844x390, 740x360 and 667x375, with a compact step badge (SEEN).",
+  "Desktop and small windows keep the shade profile and the How it works / Your wonders cards, with Ready and Needs 3 more tags, readable at 1280x720, 1100x560 and 960x540 (SEEN). F2 toggles sound and shows a crossed-out speaker (SEEN).",
+  "Performance after boot is smooth on the LOW tier: 60 fps on phone portrait in Trial 1 and codex, 60 fps on landscape after the first seconds; blur probe SHARP on the throw/cast frame (SEEN)."
+ ],
+ "harnessLimits": [
+  "Software GPU on the LOW tier: no lights or halos; motion and the timing of the stone crack at the moment an axe lands could only be judged from single frames; I cannot hear audio.",
+  "fps was measured in 2-3 s windows (first 3 s of each device, then at points in play), not a continuous 20 s capture, and a software GPU does not reproduce a weak real device's 1-3 fps.",
+  "Harness clock includes tool and model latency (about 5-10 s per command); human times in the timeline and keyTimes are estimates.",
+  "Trial 1 was played by a symbol-based bot at 2x speed (attack-only keeps, then attack and defence keeps) with my own taps on the first throws; the loss and the win are not proof of human win rates.",
+  "The dev server hot-reloaded twice during the run; one of my Trial 1 attempts was reset to round 1 by a reload and I restarted from there. The auto-throw and stone-crack builds may have been live only for the later part of the run.",
+  "Keys card with F2 was not located in the UI; I verified F2 by the crossed speaker icon only. The 3-throw path was not repeated on desktop; only the Keep all path was played there.",
+  "The blur probe was run on two phone screenshots only (SHARP overall); the other screenshots were not measured.",
+  "Landscape map was seen mid-training (all trials locked), not after clearing Trial 1.",
+  "No real-player data: every retention estimate is a GUESS."
+ ]
+}

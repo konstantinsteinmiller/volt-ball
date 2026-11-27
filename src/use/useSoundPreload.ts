@@ -18,27 +18,24 @@
 
 import { prependBaseUrl } from '@/utils/function'
 import { loadAudioBuffer } from '@/use/useAssets'
+import { probeSfxOverrides } from '@/use/useSound'
+import { UI_SOUNDS } from '@/use/uiSound'
 
 // Every SFX the gameplay scene can fire. Kept as a flat list so a single
 // allSettled covers them all. Order doesn't matter — they decode in
 // parallel and fight for the AudioContext's decoder pool. Adding a new
 // SFX = add the basename here (no `.ogg`, no path prefix).
-const GAMEPLAY_SFX: ReadonlyArray<string> = [
-  'anchor-swap',
-  'obstacle-hit',
-  'coin-pickup',
-  'plastic-torn-1',
-  'plastic-torn-2',
-  'gravity',
-  'dodge',
-  'shrapnel',
-  'lose',
-  'win',
-  'modal-open',
-  'level-up',
-  'reward-continue',
-  'happy'
-]
+// Volt Ball synthesises its effects in code (game/audio/sfx.ts) and composes its music (game/audio/music.ts): the only recorded files
+// are the UI set above. The predecessor's gameplay list (1.6 MB of sword clashes and merge pops) is parked with the rest of its code.
+const GAMEPLAY_SFX: ReadonlyArray<string> = []
+
+let uiDone: Promise<void> | null = null
+/** Decode the UI interaction sounds (roadmap #12) ahead of the gameplay set: the first tap can come any second, and a cold
+ *  first play fetches the file twice (an HTMLAudio fallback plus the background decode). Idempotent. */
+export const preloadUiSounds = (): Promise<void> => {
+  uiDone ??= Promise.allSettled(UI_SOUNDS.map((name) => loadAudioBuffer(prependBaseUrl('audio/sfx/' + name + '.ogg')))).then(() => undefined)
+  return uiDone
+}
 
 let preloadStarted = false
 let preloadDone: Promise<void> | null = null
@@ -51,6 +48,9 @@ let preloadDone: Promise<void> | null = null
 export const preloadGameplaySounds = (): Promise<void> => {
   if (preloadDone) return preloadDone
   preloadStarted = true
+  // Also probe the drop-in override slots (sound-todo.md) — real files decode
+  // and take over their event; missing ones keep the placeholders above.
+  probeSfxOverrides()
   preloadDone = Promise.allSettled(
     GAMEPLAY_SFX.map((name) => loadAudioBuffer(prependBaseUrl(`audio/sfx/${name}.ogg`)))
   ).then(() => undefined)

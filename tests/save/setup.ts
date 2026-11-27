@@ -11,7 +11,28 @@
 // actually exercise IndexedDB behavior will fail loudly elsewhere, which
 // is the correct outcome.
 
-import { beforeEach } from 'vitest'
+import { beforeEach, vi } from 'vitest'
+
+// Stale debounced saves. `useEpicState` coalesces blob writes on a real 200 ms
+// timer. A test that ends (or calls `vi.resetModules()`) with a write pending
+// leaves an orphaned module instance whose timer fires later and writes ITS
+// blob into the storage the next test (or the re-imported instance) is using —
+// so a "fresh save" test saw last test's gift/boost/buff, a seeded blob was
+// overwritten before the re-import read it, and a flushed "reload" value was
+// replaced. It only lost the race when a slow (loaded-machine) import outlasted
+// the 200 ms, hence intermittent. Drop every pending write at each test
+// boundary and on every `vi.resetModules()`; a test that simulates a reload
+// calls `flushPersist()` first, exactly as the page-hide handler would.
+const dropPendingPersists = (): void => {
+  const set = (globalThis as { __mawDropPendingPersist?: Set<() => void> }).__mawDropPendingPersist
+  set?.forEach((drop) => drop())
+}
+const realResetModules = vi.resetModules.bind(vi)
+vi.resetModules = () => {
+  dropPendingPersists()
+  return realResetModules()
+}
+beforeEach(dropPendingPersists)
 
 class MemoryStorage implements Storage {
   private map = new Map<string, string>()

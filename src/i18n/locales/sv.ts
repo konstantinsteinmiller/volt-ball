@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Gnista",
+      '2': "Ledare",
+      '3': "Gunner",
+      '4': "Tröskel",
+      '5': "Förseglat valv",
+      '6': "Storm Flicker",
+      '7': "Kondensatorlopp",
+      '8': "Ställverk",
+      '9': "Bastion Flicker",
+      '10': "Kaskad",
+      '11': "Mot härdsmälta",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artillerikärna",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Stormdykare",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Reläväktare",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Nätets härskare",
+        'name': "The Final Flicker"
+      },
+      'warning': "Varning"
+    },
+    'hud': {
+      'stages': "Banor",
+      'debt': "Skuld {n} %",
+      'weapon': "Byt vapen",
+      'tank': "Använd energitank",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Gå",
+      'jump': "Hoppa",
+      'dash': "Rusa",
+      'beam': "Laddat skott",
+      'radial': "Urladdning",
+      'hold': "håll"
+    },
+    'touch': {
+      'beam': "Stråle",
+      'burst': "Stöt",
+      'dash': "Rusa",
+      'jump': "Hoppa"
+    },
+    'result': {
+      'extracted': "Undkommen",
+      'bossDown': "Boss besegrad",
+      'stageClear': "Bana klar",
+      'systemPurged': "Systemet rensat",
+      'time': "Tid",
+      'voltLeft': "Volt kvar",
+      'hits': "Träffar tagna",
+      'next': "Nästa",
+      'replay': "Spela igen",
+      'best': "Rekord",
+      'newBest': "Nytt rekord!",
+      'newWeapon': "Nytt vapen",
+      'stages': "Banor"
+    },
+    'select': {
+      'title': "Välj bana",
+      'boss': "Boss"
+    },
+    'options': {
+      'reduceMotion': "Minska rörelser",
+      'resetBody': "Alla upplåsta banor försvinner. Börja om från bana 1?"
+    },
+    'fx': {
+      'overpowered': "ÖVERLADDAD",
+      'retry': "FÖRSÖK IGEN",
+      'respawn': "ÅTERUPPSTÅR",
+      'shielded': "SKÖLD",
+      'tank': "ENERGITANK",
+      'tankUsed': "FULL KRAFT",
+      'lastStand': "SISTA CHANSEN"
+    },
+    'tut': {
+      'hold': "HÅLL",
+      'tap': "TRYCK",
+      'walljump': "VÄGGHOPP",
+      'life': "Liv",
+      'ammo': "Ammunition",
+      'skip': "Hoppa över guiden",
+      'replay': "Spela guiden igen"
+    },
+    'hint': {
+      'boss': "Klättra högt. Bara full laddning spräcker pansaret.",
+      'relays': "Förstör reläerna först: skölden faller med dem.",
+      'finale': "Håll en full laddning och släpp när den kommer i din höjd."
+    },
+    'down': {
+      'title': "Strömmen slut",
+      'continue': "Fortsätt här",
+      'restart': "Starta om banan"
+    },
+    'medal': {
+      'speed': "Fart",
+      'power': "Energi",
+      'untouched': "Oträffad",
+      'title': "Medaljer"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Spela",
+    'pause': "Paus",
+    'menu': "Meny",
+    'home': "Hem",
+    'back': "Tillbaka",
+    'forward': "Framåt",
+    'info': "Info",
+    'replay': "Spela igen",
+    'next': "Nästa"
+  },
+  'cancel': "Avbryt",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Stäng",
+  'ok': "OK",
+  'continue': "Fortsätt",
+  'tapToContinue': "Tryck för att fortsätta",
+  'clickToContinue': "Klicka för att fortsätta",
+  'rewards': "BELÖNINGAR",
+  'crazyGamesOnly': "Det här spelet finns bara på",
+  'options': {
+    'title': "Inställningar",
+    'general': "Allmänt",
+    'audio': "Ljud",
+    'language': "Språk",
+    'difficulty': "Svårighet",
+    'soundEffects': "Ljudeffekter",
+    'music': "Musik",
+    'musicTrack': "Musikspår",
+    'musicTracks': {
+      'atmos': "Stämningsmix",
+      'cozy': "Mysig harmoni",
+      'battle': "Stridstema"
+    },
+    'close': "Spara & stäng",
+    'difficulties': {
+      'easy': "Lätt",
+      'medium': "Medel",
+      'hard': "Svår"
+    },
+    'resetProgress': "Rensa kampanjens framsteg",
+    'resetTitle': "Börja om?",
+    'resetBody': "Detta raderar ALLA dina framsteg: områden, stjärnor, prestationer, upplåsningar i Arméspåret, verktyg, enheter och kampanjinställningar. Du börjar om i område 1 som en ny spelare. Det går inte att ångra.",
+    'resetConfirm': "Ja, radera allt",
+    'resetCancel': "Behåll mina framsteg",
+    'difficultyHints': {
+      'easy': "Färre minor, sand- och vattenfält. Fiender slår 25% svagare.",
+      'medium': "Standardtempot, väl balanserat.",
+      'hard': "Fler minor, större sand- och vattenfält."
+    }
+  },
+  'adsBlocked': {
+    'title': "Kunde inte visa reklam",
+    'body': "Vi försökte visa en video så att du kunde få din belöning, men något i din webbläsare blockerar reklam.",
+    'allowPrefix': "Tillåt reklam på",
+    'allowSuffix': "(eller pausa din annonsblockerare för det här spelet) och försök igen.",
+    'gotIt': "Uppfattat"
+  },
+  'saveStatus': {
+    'restoredTitle': "Molnsparning återställd",
+    'restoredBody': "+{n} bonusmynt för återställningen",
+    'tap': "tryck",
+    'pausedTitle': "Molnsynk pausad",
+    'pausedBody': "Du spelar offline. Dina framsteg sparas här.",
+    'retry': "Försök igen",
+    'dismiss': "stäng"
+  },
+  'loading': {
+    'tooLong': "Tar laddningen för lång tid? Stäng av annonsblockeraren och ladda om sidan."
+  },
+  'license': {
+    'denied': "Åtkomst nekad: köp en licens."
+  },
+  'forcedDark': {
+    'title': "Stäng av mörkt läge för det här spelet",
+    'body': "Din webbläsare eller ett tillägg färgar om den här sidan. Spelet har egna färger och fungerar inte med påtvingat mörkt läge.",
+    'waiting': "Spelet fortsätter automatiskt så fort det är avstängt.",
+    'continueAnyway': "Fortsätt på egen risk",
+    'hint': {
+      'darkReader': "Dark Reader: klicka på dess ikon och stäng av den för den här webbplatsen.",
+      'extension': "Öppna ditt tillägg för mörkt läge och stäng av det för den här webbplatsen.",
+      'chromiumFlag': "Öppna {flagUrl} och ställ in ”Auto Dark Mode for Web Contents” på Default, eller stäng av mörkt tema för webbplatser i webbläsarens temainställningar.",
+      'samsung': "Samsung Internet: öppna menyn och stäng av Mörkt läge, eller slå på ”Använd webbplatsens mörka tema” under Labbar.",
+      'forcedColors': "Windows: stäng av Kontrastteman under Inställningar → Hjälpmedel → Kontrastteman.",
+      'firefoxColors': "Firefox: Inställningar → Allmänt → Webbplatskontrast → ”Åsidosätt färger”: Av."
+    }
+  }
+}

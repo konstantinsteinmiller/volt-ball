@@ -28,6 +28,11 @@ const base64Encode = (s: string): string => {
   return btoa(bin)
 }
 
+/** SaveManager runs 3 boot-sanity retries spaced 1s apart when the initial
+ *  hydrate did not succeed. With fake timers those sleeps have to be advanced
+ *  by hand or init() never settles. One extra second of slack. */
+const BOOT_SANITY_LADDER_MS = 4_000
+
 const makeFetch = (handlers: Record<string, Handler>) => {
   return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
@@ -42,7 +47,7 @@ const makeFetch = (handlers: Record<string, Handler>) => {
   })
 }
 
-const makeStrategy = (overrides: Partial<constructorParameters<typeof GlitchStrategy>[0]> = {}) => {
+const makeStrategy = (overrides: Partial<ConstructorParameters<typeof GlitchStrategy>[0]> = {}) => {
   const fetchImpl = overrides.fetchImpl as ReturnType<typeof makeFetch>
   return new GlitchStrategy({
     titleId: TITLE_ID,
@@ -71,7 +76,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
   })
 
   it('hydrates local state from the Glitch save list', async () => {
-    const payload = { spinner_coins: '99', spinner_player_team: '[1,2]' }
+    const payload = { tof_coins: '99', tof_player_team: '[1,2]' }
     const fetchImpl = makeFetch({
       [`GET ${savesUrl}`]: () =>
         jsonResponse({
@@ -91,8 +96,8 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    expect(window.localStorage.getItem('spinner_coins')).toBe('99')
-    expect(window.localStorage.getItem('spinner_player_team')).toBe('[1,2]')
+    expect(window.localStorage.getItem('tof_coins')).toBe('99')
+    expect(window.localStorage.getItem('tof_player_team')).toBe('[1,2]')
     expect(strategy.getBaseVersion()).toBe(5)
     expect(strategy.getSaveId()).toBe('save-uuid-1')
   })
@@ -123,7 +128,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    window.localStorage.setItem('spinner_coins', '10')
+    window.localStorage.setItem('tof_coins', '10')
 
     await vi.runAllTimersAsync()
     // Await the inflight upload triggered by the scheduled flush.
@@ -138,7 +143,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
 
     // Decode payload and verify content round-trips.
     const decoded = JSON.parse(atob(body.payload))
-    expect(decoded.spinner_coins).toBe('10')
+    expect(decoded.tof_coins).toBe('10')
 
     // Checksum must match SHA-256 of the raw JSON bytes.
     const bytes = new TextEncoder().encode(JSON.stringify(decoded))
@@ -190,7 +195,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    window.localStorage.setItem('spinner_coins', '77')
+    window.localStorage.setItem('tof_coins', '77')
     await manager.flush()
 
     expect(postCalls).toBe(1)
@@ -198,7 +203,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
   })
 
   it('respects a custom keep_server conflict resolver and refreshes from the server', async () => {
-    const remotePayload = { spinner_coins: '200' }
+    const remotePayload = { tof_coins: '200' }
     const fetchImpl = makeFetch({
       [`GET ${savesUrl}`]: () =>
         jsonResponse({
@@ -207,7 +212,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
               id: 'save-uuid-3',
               slot_index: 0,
               version: 1,
-              payload: base64Encode(JSON.stringify({ spinner_coins: '1' }))
+              payload: base64Encode(JSON.stringify({ tof_coins: '1' }))
             }
           ]
         }),
@@ -243,7 +248,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
                 id: 'save-uuid-3',
                 slot_index: 0,
                 version: 1,
-                payload: base64Encode(JSON.stringify({ spinner_coins: '1' }))
+                payload: base64Encode(JSON.stringify({ tof_coins: '1' }))
               }
             ]
           })
@@ -283,30 +288,46 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    expect(window.localStorage.getItem('spinner_coins')).toBe('1')
+    expect(window.localStorage.getItem('tof_coins')).toBe('1')
 
-    window.localStorage.setItem('spinner_coins', '999')
+    window.localStorage.setItem('tof_coins', '999')
     await manager.flush()
 
-    expect(window.localStorage.getItem('spinner_coins')).toBe('200')
+    expect(window.localStorage.getItem('tof_coins')).toBe('200')
     expect(strategy.getBaseVersion()).toBe(8)
   })
 
   it('degrades to a pure local mirror when list fetch fails', async () => {
-    // Pre-seed local with non-fresh data so SaveManager's boot-time
-    // sanity guard doesn't engage (it only retries when local looks like
-    // fresh defaults — see SaveManager.shouldRunSanityGuard). The point
-    // of THIS test is the local-mirror fallback, not the retry behaviour.
-    window.localStorage.setItem('spinner_campaign_stage', '5')
+    // This test used to pre-seed `tof_campaign_stage` to keep
+    // SaveManager's boot-time sanity guard from engaging — a key inherited
+    // from the spinner-lineage template that this game does not use (its
+    // stage key is `tof_stage`). It never worked, and it cannot: this
+    // project keeps every gameplay value inside ONE blob
+    // (`volt_ball_state`), so the accessor the guard reads through
+    // (`BlobStorage`) has no `tof_stage` entry to find, `localLooksFresh`
+    // is therefore always true here, and the guard always runs.
+    //
+    // Under `vi.useFakeTimers()` its 3 × 1 s `sleep` never resolves on its
+    // own, so `init()` simply never settled and the test timed out — not a
+    // product hang, a timer that nobody advanced. Drive the guard through
+    // its ladder instead of pretending it is not there.
+    //
+    // (That the guard cannot see into the blob is a real finding about
+    // `SaveManager.localLooksFresh` on this project — it means every
+    // non-success hydrate pays 3 extra retries, including a returning
+    // player's. Left alone here: it is shared save code on every platform,
+    // and this test is about the Glitch local-mirror fallback.)
     const fetchImpl = vi.fn(async () => new Response('boom', { status: 500 }))
     const strategy = makeStrategy({ fetchImpl })
     const manager = new SaveManager(strategy)
 
-    await expect(manager.init()).resolves.toBeUndefined()
+    const init = manager.init()
+    await vi.advanceTimersByTimeAsync(BOOT_SANITY_LADDER_MS)
+    await expect(init).resolves.toBeUndefined()
 
     // Local writes still succeed even without a working backend.
-    window.localStorage.setItem('spinner_coins', '3')
-    expect(window.localStorage.getItem('spinner_coins')).toBe('3')
+    window.localStorage.setItem('tof_coins', '3')
+    expect(window.localStorage.getItem('tof_coins')).toBe('3')
 
     // Strategy schedules a background retry on failure — clean it up so
     // the test runner doesn't hang on the pending timer.
@@ -355,14 +376,14 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     }
 
     const a = await captureChecksum([
-      ['spinner_coins', '10'],
-      ['spinner_player_team', '[1]'],
-      ['spinner_user_language', 'en']
+      ['tof_coins', '10'],
+      ['tof_player_team', '[1]'],
+      ['tof_user_language', 'en']
     ])
     const b = await captureChecksum([
-      ['spinner_user_language', 'en'],
-      ['spinner_player_team', '[1]'],
-      ['spinner_coins', '10']
+      ['tof_user_language', 'en'],
+      ['tof_player_team', '[1]'],
+      ['tof_coins', '10']
     ])
 
     expect(a.checksum).toBe(b.checksum)
@@ -375,9 +396,9 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const decoded = JSON.parse(atob(a.payload))
     expect(Object.keys(decoded)).toEqual([
       '__save_meta__',
-      'spinner_coins',
-      'spinner_player_team',
-      'spinner_user_language'
+      'tof_coins',
+      'tof_player_team',
+      'tof_user_language'
     ])
   })
 
@@ -394,7 +415,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    window.localStorage.setItem('spinner_coins', '1')
+    window.localStorage.setItem('tof_coins', '1')
     await manager.flush()
 
     // `__save_meta__` is written by every flush so the next hydrate can
@@ -402,7 +423,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     // design now, alongside the player's own keys. The internal
     // bookkeeping keys (`__save_internal__*`) are still excluded.
     const decoded = JSON.parse(atob(captured.payload))
-    expect(Object.keys(decoded)).toEqual(['__save_meta__', 'spinner_coins'])
+    expect(Object.keys(decoded)).toEqual(['__save_meta__', 'tof_coins'])
   })
 
   it('flips to guest-blocked mode on 403 and suppresses further uploads', async () => {
@@ -431,7 +452,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     )
 
     // Subsequent writes must not trigger any POST — only the one GET.
-    window.localStorage.setItem('spinner_coins', '5')
+    window.localStorage.setItem('tof_coins', '5')
     await manager.flush()
 
     const postCalls = fetchImpl.mock.calls.filter(
@@ -440,7 +461,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     expect(postCalls).toHaveLength(0)
 
     // Local write still landed — backend is off but localStorage mirror works.
-    expect(window.localStorage.getItem('spinner_coins')).toBe('5')
+    expect(window.localStorage.getItem('tof_coins')).toBe('5')
   })
 
   it('flips to guest-blocked on 403 during upload, cancelling pending flushes', async () => {
@@ -465,7 +486,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    window.localStorage.setItem('spinner_coins', '5')
+    window.localStorage.setItem('tof_coins', '5')
     await manager.flush()
 
     expect(postCount).toBe(1)
@@ -475,7 +496,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     )
 
     // More writes → no more POSTs.
-    window.localStorage.setItem('spinner_coins', '6')
+    window.localStorage.setItem('tof_coins', '6')
     await manager.flush()
     expect(postCount).toBe(1)
   })
@@ -498,7 +519,7 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     // 10MB+ payload — `a`.repeat(10M) Base64-encodes to ~13.3MB, safely
     // over the limit.
     const bigValue = 'a'.repeat(10 * 1024 * 1024)
-    window.localStorage.setItem('spinner_huge_test', bigValue)
+    window.localStorage.setItem('tof_huge_test', bigValue)
     await manager.flush()
 
     expect(postCount).toBe(0)
@@ -531,12 +552,12 @@ describe('GlitchStrategy (isGlitch guard)', () => {
     const manager = new SaveManager(strategy)
     await manager.init()
 
-    window.localStorage.setItem('spinner_coins', '1')
+    window.localStorage.setItem('tof_coins', '1')
     await manager.flush()
 
     const decoded = JSON.parse(atob(captured.payload))
     expect(decoded).not.toHaveProperty('__save_internal__glitch_version')
     expect(decoded).not.toHaveProperty('__save_internal__glitch_save_id')
-    expect(decoded.spinner_coins).toBe('1')
+    expect(decoded.tof_coins).toBe('1')
   })
 })

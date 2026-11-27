@@ -1,0 +1,1809 @@
+// render.js — Canvas2D. Camera follows the player; the world is drawn in world
+// space (scaled to a VIEW_H-tall window → resolution independent).
+//
+// Smash-hit plan B: LIGHTNING is the art direction. One allocation-free bolt
+// primitive (`strokeBolt`) draws every electric thing: the player's arcs that
+// snap to nearby walls and enemies, the forked charged beam, the radial ring,
+// chain-lightning kills, conductor wires, trap emitters and the extraction gate.
+// A storm-city parallax backdrop sits behind it all; bloom adds the glow.
+
+import { TUNING } from './tuning.js';
+import { clamp, lerp, TAU, rng, rayRect } from './core.js';
+import { ART, sprite, drawSprite, flashSprite } from './art.js';
+import { drawHazardsBack, drawHazardsFront } from './hazardsRender.js';
+
+// ── STORM INK: the procedural world joins the painted one ────────────────────
+// With the art layer on, everything the code still draws (lightning, platforms,
+// backdrop, beams, rings) moves to the Storm Ink palette — sooty slate masses,
+// sulfur-and-cream lightning, squall teal for secondary energy, rust for hostile
+// machines — and every bolt gets a black ink contour under its core. The palette
+// is chosen once at load (`?art=off` and a reload restore the neon look).
+const INK = ART.on;
+export const INK_LINE = '#120e1a';
+if (INK) Object.assign(TUNING.col, {
+  bg0: '#141827', bg1: '#222d45', shardDark: '#10141f', shardEdge: 'rgba(232,220,192,0.08)',
+  ground: '#1d2539', groundEdge: '#e8dcc0', platform: '#262f47', platformEdge: '#e8dcc0',
+  door: '#3b2a6b', doorEdge: '#ffd23a',
+  voltHi: '#ffd23a', voltMid: '#fff3b0', voltLo: '#6a6f80',
+  arc: '#ffd23a', beam: '#ffd23a', beamHot: '#fff8dc', beamMax: '#ffe680', radial: '#1fb3a6',
+  enemy: '#e8562a', enemyEdge: '#ffb08a', enemy2: '#e8562a', trap: '#e8562a', trapArmed: '#ffb03a',
+  switchOff: '#6a6f80', switchOn: '#1fb3a6', capsuleS: '#fff3b0', capsuleB: '#ffd23a',
+  boss: '#2b3a55', bossEdge: '#e8dcc0', bossCore: '#e8562a'
+});
+
+// ── Storm Ink sprite sizes, in world units (the art layer, art.js) ───────────
+// enemy type -> [sprite, height in box-heights, anchor]
+const ENEMY_ART = {
+  patrol: ['enemy/patrol', 1.35, 'feet'], float: ['enemy/float', 1.7, 'centre'], charger: ['enemy/charger', 1.35, 'feet'],
+  shielded: ['enemy/shielded', 1.45, 'centre'], shooter: ['enemy/shooter', 1.25, 'centre'], tank: ['enemy/tank', 1.1, 'feet'],
+  relay: ['enemy/relay', 1.7, 'centre']
+};
+
+const RC = TUNING.col;
+export const RC_REF = RC; // the live palette, for hazardsRender.js
+// tutorial captions painted on the canvas; the host sets them from i18n
+export const TUT_TEXT = { hold: 'HOLD', tap: 'TAP', walljump: 'WALL JUMP' };
+// the canvas labels' font stack: the host sets it per language (i18n/localeDirection.fontStackFor), so a
+// language Russo One does not fully cover never mixes two fonts inside one word
+export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
+let _bloomC = null, _bloomCtx = null;
+
+// Bloom (roadmap #8): downsample the frame, blur it, add it back so bright /
+// additive areas (arcs, beams, capsules) glow.
+const applyBloom = (ctx) => {
+  if (!TUNING.bloom) return;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const ow = Math.max(1, Math.round(cw * TUNING.bloomScale)), oh = Math.max(1, Math.round(ch * TUNING.bloomScale));
+  try {
+    if (!_bloomC) { _bloomC = document.createElement('canvas'); _bloomCtx = _bloomC.getContext('2d'); }
+    if (_bloomC.width !== ow || _bloomC.height !== oh) { _bloomC.width = ow; _bloomC.height = oh; }
+    _bloomCtx.clearRect(0, 0, ow, oh);
+    _bloomCtx.filter = `blur(${TUNING.bloomBlur}px)`;
+    _bloomCtx.drawImage(ctx.canvas, 0, 0, ow, oh);
+    _bloomCtx.filter = 'none';
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = TUNING.bloomAlpha * (INK ? 0.65 : 1); // gentler over painted art
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(_bloomC, 0, 0, cw, ch);
+    ctx.restore();
+  } catch { /* filter/drawImage unsupported → skip bloom */ }
+};
+
+// ── The bolt primitive (plan B1) ─────────────────────────────────────────
+// A jagged random-walk polyline between two points, enveloped so both ends are
+// pinned, stroked twice (wide coloured glow, thin hot core) additively. Seeded,
+// so a bolt holds its shape for a frame and re-rolls when the seed changes.
+// Scratch buffers → zero allocation per bolt.
+const SX = new Float32Array(72), SY = new Float32Array(72);
+const BX = new Float32Array(10), BY = new Float32Array(10), BA = new Float32Array(10);
+let _bs = 1;
+const brnd = () => { _bs = (_bs * 16807) % 2147483647; return _bs / 2147483647; };
+
+const tracePath = (ctx, n) => { ctx.beginPath(); ctx.moveTo(SX[0], SY[0]); for (let i = 1; i <= n; i++) ctx.lineTo(SX[i], SY[i]); };
+
+// o: { amp, w, col, core, alpha, branches, seg }
+export const strokeBolt = (ctx, x0, y0, x1, y1, seed, o) => {
+  _bs = (Math.abs(seed | 0) % 2147483646) + 1;
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const n = clamp((len / (o.seg || 16)) | 0, 3, 70);
+  const amp = o.amp ?? len * 0.12;
+  let off = 0;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    off = clamp(off + (brnd() - 0.5) * amp * 0.9, -amp, amp);
+    const env = Math.sqrt(Math.sin(Math.PI * t));
+    SX[i] = x0 + dx * t + nx * off * env; SY[i] = y0 + dy * t + ny * off * env;
+  }
+  // pick branch roots BEFORE stroking (a branch reuses the scratch buffers)
+  const nb = Math.min(o.branches || 0, 10);
+  for (let b = 0; b < nb; b++) {
+    const i = 1 + ((brnd() * (n - 1)) | 0);
+    BX[b] = SX[i]; BY[b] = SY[i];
+    BA[b] = Math.atan2(dy, dx) + (brnd() < 0.5 ? -1 : 1) * (0.35 + brnd() * 0.6);
+  }
+  const a = o.alpha ?? 1;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  tracePath(ctx, n);
+  if (INK) { // Storm Ink: a black brush contour under the bolt, drawn opaque whatever the blend mode
+    const op = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineJoin = o.thin ? 'miter' : 'round'; ctx.miterLimit = 3; // thin bolts keep sharp elbows
+    ctx.globalAlpha = a * 0.9; ctx.strokeStyle = INK_LINE; ctx.lineWidth = o.thin ? o.w + 1.4 : o.w * 1.6 + 3; ctx.stroke();
+    ctx.globalCompositeOperation = op;
+    ctx.globalAlpha = a * 0.16; ctx.strokeStyle = o.col; ctx.lineWidth = o.w * (o.w > 5 ? 2.0 : 2.6); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = a; ctx.strokeStyle = o.col; ctx.lineWidth = o.thin ? o.w * 0.9 : o.w * 1.15 + 0.8; ctx.stroke(); // the sulfur edge
+    ctx.strokeStyle = o.core || '#fff8dc'; ctx.lineWidth = Math.max(0.8, o.w * 0.55); ctx.stroke(); // the white-hot core
+    ctx.globalCompositeOperation = op;
+  } else {
+    ctx.globalAlpha = a * 0.33; ctx.strokeStyle = o.col; ctx.lineWidth = o.w * (o.w > 5 ? 2.2 : 3.2); ctx.stroke();
+    ctx.globalAlpha = a; ctx.strokeStyle = o.core || '#ffffff'; ctx.lineWidth = o.w; ctx.stroke();
+  }
+  for (let b = 0; b < nb; b++) {
+    const bl = len * (0.12 + brnd() * 0.22);
+    strokeBolt(ctx, BX[b], BY[b], BX[b] + Math.cos(BA[b]) * bl, BY[b] + Math.sin(BA[b]) * bl, seed * 31 + b * 7 + 3,
+      { amp: bl * 0.25, w: Math.max(1, o.w * 0.5), col: o.col, core: o.core, alpha: a * 0.8, branches: 0, seg: 10, thin: o.thin });
+  }
+};
+
+export const frameSeed = (time, k) => ((time * 24) | 0) * 7919 + k * 104729;
+
+// view: { scale, camX, camY, w, h } computed by game.js
+export const drawScene = (ctx, cssW, cssH, st) => {
+  const { world, player, skills, juice, view, time, dpr } = st;
+  const off = juice.offset();
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawBackdrop(ctx, cssW, cssH, world, view, time);
+
+  ctx.save();
+  ctx.translate(off.x, off.y);
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-view.camX, -view.camY);
+
+  drawWires(ctx, world, time);
+  drawHazardsBack(ctx, world, time); // updrafts, strike warnings (hazards.js)
+  drawPlatforms(ctx, world, view, time);
+  drawBreakables(ctx, world, time);
+  drawDoors(ctx, world, time);
+  drawTraps(ctx, world, time);
+  drawSwitches(ctx, world, time);
+  drawCapsules(ctx, world, time);
+  drawTanks(ctx, world, time);
+  drawExit(ctx, world, player, time);
+  drawScorches(ctx, juice);
+  drawEnemies(ctx, world, time, player);
+  drawBoss(ctx, world, time, player);
+  drawDebris(ctx, juice);
+  drawProjectiles(ctx, world);
+  drawRadial(ctx, world, time);
+  drawBeam(ctx, world, time);
+  drawTutorial(ctx, world, time);
+  drawPlayer(ctx, player, skills, world, time);
+  drawBolts(ctx, juice);
+  drawRings(ctx, juice);
+  drawPuffs(ctx, juice);
+  drawParticles(ctx, juice);
+  drawHazardsFront(ctx, world, time, view); // strike bolts, the blackout wall
+  drawLabels(ctx, juice);
+
+  ctx.restore();
+
+  applyBloom(ctx); // roadmap #8
+
+  // flash overlay (screen space)
+  if (juice.flash > 0) {
+    ctx.globalAlpha = clamp(juice.flash, 0, 1) * 0.8;
+    ctx.fillStyle = juice.flashCol; ctx.fillRect(0, 0, cssW, cssH);
+    ctx.globalAlpha = 1;
+  }
+  // low-Volt / debt vignette: the screen closes in as power runs out
+  const vf = player.volt / TUNING.voltMax;
+  if (player.alive && vf < 0.25) {
+    const k = clamp((0.25 - vf) / 0.25, 0, 1) * (0.55 + 0.25 * Math.sin(time * (vf < 0 ? 14 : 6)));
+    const g = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.35, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.75);
+    g.addColorStop(0, 'rgba(255,40,70,0)'); g.addColorStop(1, `rgba(255,40,70,${0.45 * k})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cssW, cssH);
+  }
+};
+
+// ── Backdrop: a storm city in three parallax layers (plan B6) ────────────────
+let _bd = null, _bdLevel = -1;
+const buildBackdrop = (world) => {
+  let s = 4242 + (world.level?.id || 0) * 97;
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const towers = [], cables = [];
+  for (let x = -200; x < world.w * 0.3 + 1600; x += 60 + r() * 90) towers.push({ x, w: 40 + r() * 70, h: 0.25 + r() * 0.5, lit: r(), ant: r() < 0.35 });
+  for (let x = -400; x < world.w * 0.6 + 1600; x += 380 + r() * 260) cables.push({ x, span: 300 + r() * 220, sag: 40 + r() * 50, y: 0.18 + r() * 0.22 });
+  return { towers, cables };
+};
+// Storm Ink halftone: a dot pattern built once (comic-print shading on slabs)
+let _halftone = null;
+const halftone = (ctx) => {
+  if (_halftone !== null) return _halftone;
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 7;
+    const x = c.getContext('2d');
+    x.fillStyle = 'rgba(10,8,18,0.55)'; x.beginPath(); x.arc(3.5, 3.5, 1.4, 0, TAU); x.fill();
+    _halftone = ctx.createPattern(c, 'repeat');
+  } catch { _halftone = false; }
+  return _halftone;
+};
+
+// The painted plate, pushed back ONCE into an offscreen canvas — darker, a little
+// desaturated and softened, so its own lightning reads as distant weather behind
+// the gameplay instead of competing with it (a per-frame canvas filter would cost
+// every frame; this costs one draw at load).
+const _plates = new Map();
+const bakedPlate = (bgs) => {
+  const hit = _plates.get(bgs.img); if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = bgs.meta.w; c.height = bgs.meta.h;
+  const x = c.getContext('2d');
+  try { x.filter = 'blur(1.5px) saturate(0.75) brightness(0.58)'; } catch { /* no canvas filter: the wash below still applies */ }
+  x.drawImage(bgs.img, 0, 0, c.width, c.height);
+  x.filter = 'none';
+  x.fillStyle = 'rgba(16,20,36,0.28)'; x.fillRect(0, 0, c.width, c.height);
+  _plates.set(bgs.img, c);
+  return c;
+};
+
+const drawBackdrop = (ctx, W, H, world, view, time) => {
+  // the painted Storm Ink plate: it covers the view with a little overscan and
+  // drifts with the camera (far parallax), pushed back under a storm-slate wash
+  // so the gameplay layer in front of it always reads first
+  const bgs = sprite(`bg/${world.level?.backdrop || 'storm'}`) || sprite('bg/storm');
+  if (bgs) {
+    const plate = bakedPlate(bgs);
+    const iw = bgs.meta.w, ih = bgs.meta.h;
+    const s0 = Math.max(W / iw, H / ih) * 1.12;
+    const dw = iw * s0, dh = ih * s0;
+    const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp(view.camY / Math.max(1, world.h - view.h), 0, 1);
+    ctx.drawImage(plate, -(dw - W) * fx, -(dh - H) * fy, dw, dh);
+    return;
+  }
+  if (_bdLevel !== world.level?.id) { _bdLevel = world.level?.id; _bd = buildBackdrop(world); }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1230'); g.addColorStop(0.55, RC.bg1); g.addColorStop(1, RC.bg0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const sc = view.scale;
+  // far: sheet lightning inside the cloud deck every few seconds
+  const ph = time % 5.3;
+  if (ph < 0.22) {
+    const k = ph < 0.06 ? 1 : 1 - (ph - 0.06) / 0.16;
+    const lx = ((Math.floor(time / 5.3) * 0.618) % 1) * W;
+    const fg = ctx.createRadialGradient(lx, H * 0.12, 0, lx, H * 0.12, W * 0.55);
+    fg.addColorStop(0, `rgba(150,200,255,${0.22 * k})`); fg.addColorStop(1, 'rgba(150,200,255,0)');
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    strokeBolt(ctx, lx, -10, lx + W * 0.08, H * 0.42, Math.floor(time / 5.3) * 13 + 1, { amp: 60, w: 1.6, col: '#7fb8ff', core: '#e8f4ff', alpha: 0.55 * k, branches: 3, seg: 22 });
+    ctx.restore();
+  }
+  // mid: circuit towers (parallax 0.25)
+  const px = view.camX * 0.25 * sc;
+  ctx.fillStyle = '#0c1634';
+  for (const t of _bd.towers) {
+    const x = t.x * sc - px; if (x > W || x + t.w * sc < 0) continue;
+    const h = H * t.h, y = H - h;
+    ctx.fillRect(x, y, t.w * sc, h);
+    if (t.ant) ctx.fillRect(x + t.w * sc * 0.45, y - 30 * sc, 3, 30 * sc);
+  }
+  ctx.fillStyle = 'rgba(127,216,255,0.18)';
+  for (const t of _bd.towers) {
+    const x = t.x * sc - px; if (x > W || x + t.w * sc < 0) continue;
+    const y = H - H * t.h;
+    for (let wy = y + 12; wy < H - 10; wy += 22) if (((wy * 13 + t.lit * 97) | 0) % 5 === 0) ctx.fillRect(x + 6, wy, t.w * sc - 12, 2);
+    if (t.ant && Math.sin(time * 3 + t.lit * 9) > 0.6) { ctx.fillStyle = 'rgba(255,90,110,0.8)'; ctx.fillRect(x + t.w * sc * 0.45 - 1, y - 32 * sc, 5, 5); ctx.fillStyle = 'rgba(127,216,255,0.18)'; }
+  }
+  // near: sagging power cables with a spark running along them (parallax 0.6)
+  const nx = view.camX * 0.6 * sc;
+  ctx.strokeStyle = 'rgba(40,64,120,0.9)'; ctx.lineWidth = Math.max(1.5, 2.5 * sc);
+  for (const c of _bd.cables) {
+    const x0 = c.x * sc - nx, x1 = x0 + c.span * sc, y = H * c.y;
+    if (x0 > W || x1 < 0) continue;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + c.sag * sc * 2, x1, y); ctx.stroke();
+    const u = ((time * 0.35 + c.y * 7) % 1);
+    const sx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * ((x0 + x1) / 2) + u * u * x1;
+    const sy = (1 - u) * (1 - u) * y + 2 * (1 - u) * u * (y + c.sag * sc * 2) + u * u * y;
+    ctx.fillStyle = 'rgba(255,226,58,0.85)'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+  }
+};
+
+// ── Platforms: dark silicon with a neon rim and etched circuit traces ────────
+const _traces = new WeakMap();
+const tracesFor = (p) => {
+  let t = _traces.get(p);
+  if (t) return t;
+  t = [];
+  let s = ((p._x0 ?? p.x) * 73856093 ^ (p._y0 ?? p.y) * 19349663) >>> 0 || 7;
+  const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  if (p.w >= 60 && p.h >= 40) {
+    const n = Math.min(10, ((p.w * p.h) / 14000) | 0) + 1;
+    for (let i = 0; i < n; i++) {
+      const x = 10 + r() * (p.w - 20), y = 14 + r() * Math.max(1, p.h - 24);
+      const run = 30 + r() * 120, down = r() < 0.5 ? 1 : -1;
+      t.push(x, y, Math.min(p.w - 8, x + run), y, Math.min(p.w - 8, x + run + 14), clamp(y + down * 14, 8, p.h - 6));
+    }
+  }
+  _traces.set(p, t);
+  return t;
+};
+// Storm Ink terrain: a masonry tile (inked courses, staggered seams, bolts,
+// halftone grit) baked ONCE into a pattern; slabs and walls are filled with it
+let _stone = null;
+const stonePattern = (ctx) => {
+  if (_stone !== null) return _stone;
+  try {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#28324c'; x.fillRect(0, 0, 128, 64);
+    x.fillStyle = '#2f3a57'; x.fillRect(2, 3, 60, 26); x.fillRect(66, 3, 60, 26); x.fillRect(-30, 35, 60, 26); x.fillRect(34, 35, 60, 26); x.fillRect(98, 35, 60, 26);
+    x.fillStyle = 'rgba(10,8,18,0.5)';
+    for (let yy = 0; yy < 64; yy += 4) for (let xx = (yy / 4) % 2 ? 2 : 0; xx < 128; xx += 4) if ((yy % 32) > 18) { x.beginPath(); x.arc(xx, yy, 0.9, 0, TAU); x.fill(); }
+    x.strokeStyle = '#120e1a'; x.lineWidth = 2.5; x.beginPath();
+    x.moveTo(0, 1); x.lineTo(128, 1); x.moveTo(0, 33); x.lineTo(128, 33);
+    x.moveTo(64, 1); x.lineTo(64, 33); x.moveTo(0, 1); x.lineTo(0, 33); x.moveTo(32, 33); x.lineTo(32, 64); x.moveTo(96, 33); x.lineTo(96, 64);
+    x.stroke();
+    x.strokeStyle = 'rgba(232,220,192,0.16)'; x.lineWidth = 1.5; x.beginPath();
+    x.moveTo(3, 5); x.lineTo(61, 5); x.moveTo(67, 5); x.lineTo(125, 5); x.moveTo(35, 37); x.lineTo(93, 37); x.stroke();
+    x.fillStyle = '#8a8fa0'; for (const [bx, by] of [[10, 10], [118, 22], [44, 54], [86, 42]]) { x.beginPath(); x.arc(bx, by, 2, 0, TAU); x.fill(); }
+    _stone = ctx.createPattern(c, 'repeat');
+  } catch { _stone = false; }
+  return _stone;
+};
+const drawInkSlab = (ctx, p, world, view, time) => {
+  const thin = p.h <= 26;
+  // the ground runs on below the screen: never a strip of sky under the floor
+  const bottom = !thin && p.y + p.h >= world.h - 4 ? Math.max(p.y + p.h, view.camY + view.h + 40) : p.y + p.h;
+  const h = bottom - p.y;
+  if (thin) { // a girder: slate beam with an inked truss and a cream cap
+    ctx.fillStyle = '#2a3350'; ctx.fillRect(p.x, p.y, p.w, h);
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = p.x + 6; x < p.x + p.w - 6; x += 22) { ctx.moveTo(x, p.y + 6); ctx.lineTo(x + 11, p.y + h - 2); ctx.lineTo(x + 22, p.y + 6); }
+    ctx.stroke();
+  } else {
+    const st = stonePattern(ctx);
+    ctx.fillStyle = st || '#28324c'; ctx.fillRect(p.x, p.y, p.w, h);
+    const g = ctx.createLinearGradient(0, p.y, 0, p.y + Math.min(h, 420));
+    g.addColorStop(0, 'rgba(10,8,18,0)'); g.addColorStop(1, 'rgba(10,8,18,0.6)');
+    ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, h);
+  }
+  // the cap: a cream lip with an ink underline and rivets (the readable walking surface)
+  const edge = p.move ? (p.power && !world.powered[p.power] ? '#6a6f80' : '#ffd23a') : '#e8dcc0';
+  const capH = thin ? 5 : 8;
+  ctx.fillStyle = edge; ctx.fillRect(p.x, p.y, p.w, capH);
+  ctx.fillStyle = INK_LINE; ctx.fillRect(p.x, p.y + capH, p.w, 2.5);
+  ctx.fillStyle = 'rgba(10,8,18,0.55)';
+  for (let x = p.x + 14; x < p.x + p.w - 8; x += 40) { ctx.beginPath(); ctx.arc(x, p.y + capH / 2, 1.6, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2);
+  if (p.move) {
+    ctx.fillStyle = p.power && !world.powered[p.power] ? 'rgba(91,107,134,0.8)' : `rgba(255,210,58,${0.55 + 0.35 * Math.sin(time * 9)})`;
+    ctx.fillRect(p.x + 8, p.y + p.h, 14, 5); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 5);
+  }
+};
+
+// a crumbling slab wears its fate: inked cracks and a rust edge
+const drawCrumbleMarks = (ctx, p) => {
+  ctx.save(); ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2.5; ctx.lineJoin = 'miter';
+  for (let x = p.x + 18; x < p.x + p.w - 10; x += 46) {
+    ctx.beginPath(); ctx.moveTo(x, p.y + 3); ctx.lineTo(x + 7, p.y + p.h * 0.45); ctx.lineTo(x - 2, p.y + p.h * 0.7); ctx.lineTo(x + 6, p.y + p.h); ctx.stroke();
+  }
+  ctx.fillStyle = '#e8562a'; ctx.fillRect(p.x, p.y + p.h - 3, p.w, 3);
+  ctx.restore();
+};
+// a spring coil: an inked zig-zag spring under a sulfur cap, squashing when it fires
+const drawSpringCoil = (ctx, p, time) => {
+  const k = p.bounceT || 0, cx = p.x + p.w / 2, w = Math.min(p.w * 0.7, 70);
+  const h = 22 * (1 - 0.5 * k) + (k > 0.6 ? 0 : 6 * k), top = p.y - h;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); for (let i = 0; i <= 6; i++) { const x = cx + (i % 2 ? w / 2 : -w / 2) * 0.8, y = p.y - (i / 6) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(cx, p.y); }
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = INK_LINE; ctx.fillRect(cx - w / 2 - 3, top - 9, w + 6, 12);
+  ctx.fillStyle = '#ffd23a'; ctx.fillRect(cx - w / 2, top - 7, w, 8);
+  ctx.fillStyle = 'rgba(255,253,242,0.7)'; ctx.fillRect(cx - w / 2 + 4, top - 6, w - 8, 2);
+  if (k > 0.2) { ctx.globalCompositeOperation = 'lighter'; strokeBolt(ctx, cx - w / 2, top - 4, cx + w / 2, top - 4, frameSeed(time, (p.x | 0) + 9), { amp: 6, w: 1.5, col: RC.arc, core: '#fff', alpha: k, seg: 6, thin: true }); }
+  ctx.restore();
+};
+
+const drawPlatforms = (ctx, world, view, time) => {
+  const vx0 = view.camX - 40, vx1 = view.camX + view.w + 40, vy0 = view.camY - 40, vy1 = view.camY + view.h + 40;
+  for (const p of world.platforms) {
+    if (p.x > vx1 || p.x + p.w < vx0 || p.y > vy1 || p.y + p.h < vy0) continue;
+    if (p.minVolt) { drawThreshold(ctx, p, world, time); continue; }
+    if (p.crumble && p.off) { // gone: a dashed ghost where it will come back, filling as it returns
+      ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(232,220,192,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(p.x + 2, p.y + 2, p.w - 4, p.h - 4);
+      ctx.fillStyle = 'rgba(232,220,192,0.12)'; ctx.fillRect(p.x, p.y, p.w * clamp(1 - p.backT / TUNING.crumbleBack, 0, 1), p.h); ctx.restore();
+      continue;
+    }
+    const shake = p.crumble && p.shakeT > 0 ? (Math.random() - 0.5) * 6 * (p.shakeT / TUNING.crumbleDelay) : 0;
+    if (shake) { ctx.save(); ctx.translate(shake, Math.abs(shake) * 0.4); }
+    if (INK) drawInkSlab(ctx, p, world, view, time);
+    if (p.crumble) drawCrumbleMarks(ctx, p);
+    if (p.spring) drawSpringCoil(ctx, p, time);
+    if (shake) ctx.restore();
+    if (INK) continue;
+    const thin = p.h <= 26;
+    ctx.fillStyle = thin ? RC.platform : RC.ground;
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    if (!thin) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(p.x, p.y + Math.min(p.h * 0.45, 60), p.w, p.h - Math.min(p.h * 0.45, 60)); }
+    // circuit traces
+    const tr = tracesFor(p);
+    if (tr.length) {
+      ctx.strokeStyle = INK ? 'rgba(232,220,192,0.10)' : 'rgba(90,150,255,0.22)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i < tr.length; i += 6) { ctx.moveTo(p.x + tr[i], p.y + tr[i + 1]); ctx.lineTo(p.x + tr[i + 2], p.y + tr[i + 3]); ctx.lineTo(p.x + tr[i + 4], p.y + tr[i + 5]); }
+      ctx.stroke();
+      ctx.fillStyle = INK ? 'rgba(255,210,58,0.4)' : 'rgba(127,216,255,0.45)';
+      for (let i = 0; i < tr.length; i += 6) { const pulse = 0.5 + 0.5 * Math.sin(time * 2 + i); ctx.globalAlpha = 0.3 + pulse * 0.6; ctx.fillRect(p.x + tr[i + 4] - 2, p.y + tr[i + 5] - 2, 4, 4); }
+      ctx.globalAlpha = 1;
+    }
+    if (INK) { // Storm Ink: halftone shading in the slab's lower body, a heavy brush contour round it
+      const ht = halftone(ctx);
+      if (ht) { ctx.fillStyle = ht; ctx.globalAlpha = 0.5; ctx.fillRect(p.x, p.y + Math.min(p.h * 0.35, 30), p.w, p.h - Math.min(p.h * 0.35, 30)); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2);
+    }
+    // neon rim: bright top edge + soft walls
+    const edge = p.move ? (p.power && !world.powered[p.power] ? RC.switchOff : RC.voltHi) : (thin ? RC.platformEdge : RC.groundEdge);
+    ctx.fillStyle = edge; ctx.fillRect(p.x, p.y, p.w, 3);
+    ctx.globalAlpha = 0.35; ctx.fillRect(p.x, p.y + 3, p.w, 3); ctx.globalAlpha = 1;
+    if (p.wall || !thin) { ctx.fillStyle = edge; ctx.globalAlpha = p.wall ? 0.55 : 0.25; ctx.fillRect(p.x, p.y, 2, p.h); ctx.fillRect(p.x + p.w - 2, p.y, 2, p.h); ctx.globalAlpha = 1; }
+    if (p.move) { // mover: emitter pods under the slab
+      ctx.fillStyle = p.power && !world.powered[p.power] ? 'rgba(91,107,134,0.6)' : `rgba(255,226,58,${0.45 + 0.35 * Math.sin(time * 9)})`;
+      ctx.fillRect(p.x + 8, p.y + p.h, 14, 4); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 4);
+    }
+  }
+  // OP-gate blockers: translucent, dashed — hints "an overpowered dash phases through"
+  for (const b of world.blockers) {
+    ctx.fillStyle = 'rgba(120,150,220,0.18)'; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = 'rgba(150,180,255,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); ctx.setLineDash([]);
+  }
+};
+
+// ── Energy tanks: a glass canister of charge with an E, bobbing in a halo ───
+const drawTanks = (ctx, world, time) => {
+  for (const t of world.tanks) {
+    if (t.taken) continue;
+    const y = t.y + Math.sin(t.bob * 2.4) * 4, w = t.w, h = t.h;
+    const ts = sprite('pickup/tank');
+    if (ts) { drawSprite(ctx, ts, t.x, y, (h * 1.45) / ts.meta.h); continue; }
+    ctx.save(); ctx.translate(t.x, y);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(127,233,255,0.16)'; ctx.beginPath(); ctx.arc(0, 0, h * 0.95 + 3 * Math.sin(time * 4), 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#123247'; ctx.strokeStyle = '#7fe9ff'; ctx.lineWidth = 2.5;
+    roundRect(ctx, -w / 2, -h / 2, w, h, 6); ctx.fill(); ctx.stroke();
+    // the charge inside, sloshing
+    const lvl = 0.62 + 0.06 * Math.sin(time * 3 + t.bob);
+    ctx.save(); roundRect(ctx, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 4); ctx.clip();
+    ctx.fillStyle = '#2ef2ff'; ctx.fillRect(-w / 2, h / 2 - h * lvl, w, h * lvl);
+    ctx.restore();
+    ctx.fillStyle = '#7fe9ff'; ctx.fillRect(-w / 4, -h / 2 - 5, w / 2, 5); // cap
+    ctx.fillStyle = '#ffffff'; ctx.font = `bold 15px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
+    ctx.fillText('E', 0, 6); ctx.textAlign = 'left';
+    ctx.restore();
+  }
+};
+
+// ── Threshold platforms: solid only at or above their Volt line ─────────────
+// Solid: a gold-rimmed energy slab with its line printed on it ("50"), that
+// flickers once Volt is within 8 % of the line (the warning before the floor
+// goes). Gone: a dashed ghost outline, so the route stays readable.
+const drawThreshold = (ctx, p, world, time) => {
+  const near = !p.off && world.voltLevel < p.minVolt + 8;
+  const a = p.off ? 0.32 : near ? 0.55 + 0.45 * Math.abs(Math.sin(time * 18)) : 1;
+  ctx.save();
+  if (p.off) {
+    ctx.globalAlpha = a; ctx.strokeStyle = RC.voltHi; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2); ctx.setLineDash([]);
+  } else {
+    ctx.globalAlpha = a;
+    if (!p._g) { p._g = ctx.createLinearGradient(0, p.y, 0, p.y + p.h); p._g.addColorStop(0, 'rgba(255,226,58,0.55)'); p._g.addColorStop(1, 'rgba(120,90,20,0.35)'); }
+    ctx.fillStyle = p._g; ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = RC.voltHi; ctx.fillRect(p.x, p.y, p.w, 3);
+    // hazard ticks along the slab: "this floor is powered"
+    ctx.fillStyle = 'rgba(255,240,170,0.55)';
+    const step = 22;
+    for (let x = p.x + 6; x < p.x + p.w - 8; x += step) ctx.fillRect(x, p.y + Math.min(p.h - 4, 6), 10, 3);
+  }
+  // the line it needs, printed on it
+  if (p.w >= 60 || p.h >= 60) {
+    ctx.globalAlpha = p.off ? 0.55 : a;
+    ctx.fillStyle = p.off ? RC.voltHi : '#2a1d00';
+    ctx.font = `14px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
+    const ty = p.h >= 60 ? p.y + p.h / 2 + 5 : p.y + p.h + 16;
+    if (p.h < 60) ctx.fillStyle = RC.voltHi;
+    ctx.fillText(`${p.minVolt}`, p.x + p.w / 2, ty);
+    ctx.textAlign = 'left';
+  }
+  ctx.restore();
+};
+
+// ── Doors: violet forcefields that dissolve upward when opened ───────────────
+const drawDoors = (ctx, world, time) => {
+  for (const d of world.doors) {
+    if (d.open) { d._openAt ??= time; }
+    const k = d.open ? clamp(1 - (time - d._openAt) / 0.45, 0, 1) : 1;
+    if (k <= 0) continue;
+    const h = d.h * k;
+    ctx.save();
+    ctx.fillStyle = 'rgba(154,107,255,0.22)'; ctx.fillRect(d.x, d.y, d.w, h);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(190,150,255,0.55)';
+    for (let y = (time * 60) % 10; y < h; y += 10) ctx.fillRect(d.x + 2, d.y + y, d.w - 4, 2);
+    ctx.fillStyle = RC.doorEdge; ctx.fillRect(d.x - 2, d.y - 4, d.w + 4, 5); ctx.fillRect(d.x - 2, d.y + d.h - 1, d.w + 4, 5);
+    ctx.restore();
+  }
+};
+
+// ── Breakables: energy crystals that crack, then shatter (plan B6) ───────────
+const drawBreakables = (ctx, world, time) => {
+  for (const b of world.breakables) {
+    if (!b.alive) continue;
+    const frac = 1 - b.hp / b.maxHp;
+    const cx = b.x + b.w / 2, top = b.y, bot = b.y + b.h;
+    const ks = sprite(frac > 0.4 ? 'prop/crystal-cracked' : 'prop/crystal');
+    if (ks) { // painted crystal cubes stacked up the plug, a touch wider than it
+      const side = b.w * 1.5, n = Math.max(1, Math.round(b.h / side)), step = b.h / n;
+      for (let i = 0; i < n; i++) {
+        const y = top + step * (i + 0.5);
+        drawSprite(ctx, ks, cx, y, step * 1.15 / ks.meta.h);
+        if (b.hitFlash > 0) flashSprite(ctx, ks, cx, y, step * 1.15 / ks.meta.h, 1, 'centre', b.hitFlash * 4);
+      }
+      continue;
+    }
+    ctx.save();
+    // faceted prism silhouette
+    ctx.beginPath();
+    ctx.moveTo(cx, top - 6); ctx.lineTo(b.x + b.w + 3, top + b.h * 0.18); ctx.lineTo(b.x + b.w, bot); ctx.lineTo(b.x, bot); ctx.lineTo(b.x - 3, top + b.h * 0.18); ctx.closePath();
+    const g = ctx.createLinearGradient(b.x, top, b.x + b.w, bot);
+    g.addColorStop(0, b.hitFlash > 0 ? '#ffffff' : '#1d6f9a'); g.addColorStop(0.5, b.hitFlash > 0 ? '#e9fdff' : '#0f3f66'); g.addColorStop(1, '#0a2444');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#8af3ff'; ctx.lineWidth = 2; ctx.stroke();
+    // facet lines + inner glow that pulses faster as it nears breaking
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(138,243,255,0.35)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, top - 6); ctx.lineTo(cx - b.w * 0.15, bot); ctx.moveTo(b.x - 3, top + b.h * 0.18); ctx.lineTo(cx + b.w * 0.2, top + b.h * 0.55); ctx.stroke();
+    ctx.fillStyle = `rgba(138,243,255,${0.15 + 0.2 * (0.5 + 0.5 * Math.sin(time * (3 + frac * 14)))})`;
+    ctx.fillRect(b.x + 3, top + b.h * 0.25, b.w - 6, b.h * 0.6);
+    // cracks grow with damage
+    if (frac > 0.02) {
+      ctx.strokeStyle = `rgba(255,255,255,${0.4 + frac * 0.6})`; ctx.lineWidth = 1 + frac * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, top + b.h * 0.15); ctx.lineTo(cx - b.w * 0.3, top + b.h * (0.3 + frac * 0.4));
+      ctx.moveTo(cx, top + b.h * 0.15); ctx.lineTo(cx + b.w * 0.35, top + b.h * (0.35 + frac * 0.5));
+      if (frac > 0.5) { ctx.moveTo(b.x, bot - b.h * 0.2); ctx.lineTo(cx, bot - b.h * 0.45); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+};
+
+// ── Traps: arc-emitter strips with a visible charge-up before arming ─────────
+const drawTraps = (ctx, world, time) => {
+  for (const t of world.traps) {
+    ctx.fillStyle = '#1a1020'; ctx.fillRect(t.x, t.y + t.h * 0.35, t.w, t.h * 0.65);
+    const pods = Math.max(2, Math.round(t.w / 40));
+    let warn = false;
+    if (t.period > 0) { const ph = ((world.time + t.phase) % t.period) / t.period; warn = !t.armed && ph > 0.82; }
+    for (let i = 0; i <= pods; i++) {
+      const x = t.x + (t.w * i) / pods;
+      ctx.fillStyle = t.armed ? RC.trapArmed : (warn && Math.sin(time * 40) > 0 ? RC.trap : '#4a3040');
+      ctx.fillRect(x - 3, t.y, 6, t.h * 0.5);
+    }
+    if (t.armed || warn) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < pods; i++) {
+        const xa = t.x + (t.w * i) / pods, xb = t.x + (t.w * (i + 1)) / pods;
+        strokeBolt(ctx, xa, t.y + 2, xb, t.y + 2, frameSeed(time, i + t.x), { amp: t.armed ? 9 : 3, w: t.armed ? 2 : 1, col: RC.trap, core: t.armed ? '#ffd0c0' : '#ff8a7a', alpha: t.armed ? 0.95 : 0.45, seg: 8 });
+      }
+      ctx.restore();
+    }
+  }
+};
+
+// ── Switches = conductor nodes, wired to what they power (plan D2) ───────────
+const switchTarget = (world, s) => {
+  if (s.door) { const d = world.doors.find((q) => q.id === s.door); if (d) return { x: d.x + d.w / 2, y: d.y + d.h / 2 }; }
+  if (s.power) { const p = world.platforms.find((q) => q.power === s.power); if (p) return { x: p.x + p.w / 2, y: p.y + p.h / 2 }; }
+  return null;
+};
+const drawWires = (ctx, world, time) => {
+  ctx.save();
+  for (const s of world.switches) {
+    const t = switchTarget(world, s); if (!t) continue;
+    if (!s.on) { // dormant conduit: a faint dashed line shows cause → effect
+      ctx.strokeStyle = 'rgba(91,107,134,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      ctx.globalCompositeOperation = 'lighter';
+      const fresh = clamp(1 - (time - (s._seenAt ??= time)) / 0.6, 0, 1);
+      strokeBolt(ctx, s.x, s.y, t.x, t.y, frameSeed(time, s.x | 0), { amp: 10 + fresh * 22, w: 1.5 + fresh * 2.5, col: RC.switchOn, core: '#d8fff0', alpha: 0.35 + fresh * 0.6, seg: 18 });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.restore();
+};
+const drawSwitches = (ctx, world, time) => {
+  for (const s of world.switches) {
+    // painted: a conductor node for what it powers, a lever for a door
+    const ss = sprite(s.power ? (s.on ? 'prop/node-on' : 'prop/node') : (s.on ? 'prop/switch-on' : 'prop/switch'));
+    if (ss) {
+      drawSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 40) / ss.meta.h);
+      if (!s.on) { const pr = (time * 0.9) % 1; ctx.save(); ctx.strokeStyle = `rgba(255,226,58,${0.55 * (1 - pr)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, 18 + pr * 24, 0, TAU); ctx.stroke(); ctx.restore(); }
+      continue;
+    }
+    ctx.save(); ctx.translate(s.x, s.y);
+    // hex socket
+    ctx.fillStyle = '#0d1530'; ctx.strokeStyle = s.on ? RC.switchOn : RC.switchOff; ctx.lineWidth = 2.5;
+    ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const px = Math.cos(a) * 17, py = Math.sin(a) * 17; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    if (s.on) {
+      ctx.fillStyle = 'rgba(86,224,160,0.35)'; ctx.beginPath(); ctx.arc(0, 0, 24 + Math.sin(time * 6) * 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = RC.switchOn;
+      for (let k = 0; k < 3; k++) { const a = time * 4 + (k * TAU) / 3; ctx.fillRect(Math.cos(a) * 22 - 2, Math.sin(a) * 22 - 2, 4, 4); }
+    } else { // "hit me" pulse
+      const pr = (time * 0.9) % 1;
+      ctx.strokeStyle = `rgba(127,216,255,${0.5 * (1 - pr)})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 14 + pr * 22, 0, TAU); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = s.on ? RC.switchOn : '#7d8ca8';
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+};
+
+const drawCapsules = (ctx, world, time) => {
+  for (const c of world.capsules) {
+    if (c.taken) continue;
+    const cx = c.x, cy = c.y + (c.pulled ? 0 : Math.sin(c.bob * 2.5) * 5);
+    const cs = sprite(c.big ? 'pickup/capsule-big' : 'pickup/capsule');
+    if (cs) { drawSprite(ctx, cs, cx, cy, ((c.big ? 44 : 32) * (1 + 0.04 * Math.sin(time * 5 + c.bob))) / cs.meta.h); continue; }
+    const col = c.big ? RC.capsuleB : RC.capsuleS;
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = col; ctx.globalAlpha = 0.3 + 0.1 * Math.sin(time * 5 + c.bob);
+    ctx.beginPath(); ctx.arc(0, 0, c.w, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // spinning crystal cell
+    const r = c.w * 0.55, sq = Math.cos(time * 3 + c.bob);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * sq, 0); ctx.lineTo(0, r); ctx.lineTo(-r * sq, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+    ctx.fillRect(-1.5, -r * 0.45, 3, r * 0.9); ctx.fillRect(-r * 0.45 * Math.abs(sq), -1.5, r * 0.9 * Math.abs(sq), 3);
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+};
+
+// ── Extraction gate: twin pylons with a bolt that intensifies as you near ────
+const drawExit = (ctx, world, player, time) => {
+  const e = world.exit; if (!e) return;
+  const d = Math.hypot(player.cx - (e.x + e.w / 2), player.cy - (e.y + e.h / 2));
+  const near = clamp(1 - d / 600, 0, 1);
+  const gs = sprite('pickup/gate');
+  if (gs) {
+    const k = (e.h * 1.3) / gs.meta.h;
+    drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet');
+    if (near > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = near * 0.35 * (0.7 + 0.3 * Math.sin(time * 6)); drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet'); ctx.restore(); }
+    return;
+  }
+  const lx = e.x - 4, rx = e.x + e.w + 4;
+  ctx.save();
+  ctx.fillStyle = '#16244c'; ctx.strokeStyle = RC.arc; ctx.lineWidth = 2;
+  for (const x of [lx - 8, rx]) { ctx.fillRect(x, e.y, 8, e.h); ctx.strokeRect(x, e.y, 8, e.h); }
+  ctx.fillStyle = RC.voltHi; ctx.fillRect(lx - 12, e.y - 6, 16, 6); ctx.fillRect(rx - 4, e.y - 6, 16, 6);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(lx, 0, rx, 0);
+  g.addColorStop(0, 'rgba(127,216,255,0)'); g.addColorStop(0.5, `rgba(127,216,255,${0.12 + near * 0.25})`); g.addColorStop(1, 'rgba(127,216,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(lx, e.y, rx - lx, e.h);
+  const n = 2 + Math.round(near * 3);
+  for (let i = 0; i < n; i++) {
+    const y = e.y + 12 + ((e.h - 24) * (i + 0.5)) / n + Math.sin(time * 3 + i) * 6;
+    strokeBolt(ctx, lx, y, rx, y, frameSeed(time, i + 50), { amp: 8 + near * 8, w: 1.5 + near * 1.5, col: RC.arc, core: '#ffffff', alpha: 0.5 + near * 0.5, seg: 8 });
+  }
+  // chevrons pointing in
+  ctx.fillStyle = `rgba(255,226,58,${0.4 + 0.4 * Math.sin(time * 6)})`;
+  ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center'; ctx.fillText('▲', e.x + e.w / 2, e.y - 14);
+  ctx.restore();
+};
+
+const drawScorches = (ctx, juice) => {
+  if (!juice.scorches.length) return;
+  ctx.save();
+  for (const s of juice.scorches) {
+    const a = clamp(s.life / s.maxLife, 0, 1);
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+    g.addColorStop(0, `rgba(255,240,200,${0.7 * a * a})`); g.addColorStop(0.4, `rgba(255,140,60,${0.35 * a})`); g.addColorStop(1, 'rgba(40,20,10,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+};
+
+// ── Cut-out rigs: enemies as painted PARTS that the code animates ────────────
+// A painted pose per frame repaints the robot every frame (ANIMATE.md). A rig
+// paints every part ONCE (rig-a / rig-b sheets) and moves the parts: legs swing
+// from their hip bolt, a gun turns on its pivot and kicks back when it fires, a
+// rotor spins, a drill revs. Every frame is the same robot, and every state
+// (idle, walk, wind-up, attack, recoil, hit) is motion, not a new drawing.
+// Each rig draws in a local frame: origin at the enemy's feet centre, facing
+// right, in world units; the caller mirrors it to the enemy's facing.
+// pivot: where the part turns, as fractions of its drawing (0..1).
+const PART_PIVOT = {
+  'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
+  'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.85, 0.85], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1]
+};
+let RIG_FLASH = 0;
+/** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
+// the far limb is the same drawing in shade: baked once per part (no per-frame canvas filter)
+const SHADED = new Map();
+const shaded = (e) => {
+  let c = SHADED.get(e);
+  if (c === undefined) {
+    try {
+      c = document.createElement('canvas'); c.width = e.img.naturalWidth; c.height = e.img.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(e.img, 0, 0);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(14,16,30,0.42)'; x.fillRect(0, 0, c.width, c.height);
+    } catch { c = null; }
+    SHADED.set(e, c);
+  }
+  return c || e.img;
+};
+const part = (ctx, key, x, y, h, rot = 0, sx = 1, sy = 1, dark = false) => {
+  const e = sprite('rig/' + key); if (!e) return false;
+  const [px, py] = PART_PIVOT[key] || [0.5, 0.5];
+  const w = e.meta.w * (h / e.meta.h);
+  ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.drawImage(dark ? shaded(e) : e.img, -px * w, -py * h, w, h);
+  if (RIG_FLASH > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, RIG_FLASH); ctx.drawImage(e.img, -px * w, -py * h, w, h); }
+  ctx.restore();
+  return true;
+};
+const has = (...keys) => keys.every((k) => sprite('rig/' + k));
+/** The width of part `key` drawn `h` tall (for placing things at its far end). */
+const partW = (key, h) => { const e = sprite('rig/' + key); return e ? e.meta.w * (h / e.meta.h) : h; };
+// an ink muzzle flash: a jagged sulfur star with a black contour, for a few frames after a shot
+const muzzleStar = (ctx, x, y, r, rot) => {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  for (const [col, k] of [[INK_LINE, 1.25], ['#ffd23a', 1], ['#fffdf2', 0.5]]) {
+    ctx.fillStyle = col; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU, rr = (i % 2 ? 0.42 : i === 0 ? 1.5 : 1) * r * k; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+};
+// an ink hover jet: a little flame tongue under a hovering foot
+const jetFlame = (ctx, x, y, len, time, k) => {
+  const f = len * (0.8 + 0.25 * Math.sin(time * 40 + k));
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x, y + f + 3); ctx.lineTo(x + 6, y); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x, y + f); ctx.lineTo(x + 4, y); ctx.fill();
+  ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.moveTo(x - 2, y); ctx.lineTo(x, y + f * 0.5); ctx.lineTo(x + 2, y); ctx.fill();
+};
+
+const RIGS = {
+  // the walker: two legs swing from the hip on a stride clock driven by DISTANCE
+  // (feet never skate), the body bobs on each step; standing still it breathes
+  patrol: {
+    parts: ['walker-body', 'walker-leg'],
+    draw(ctx, e, time) {
+      const H = e.h, legH = H * 0.62, bodyH = H * 1.0;
+      const moving = Math.abs(e.vx || 0) > 8;
+      e.stride = (e.stride || 0) + Math.abs(e.x - (e._sx ?? e.x)) / (H * 0.42); e._sx = e.x; // the stride clock runs on distance
+      const s = e.stride, swing = moving ? Math.sin(s) * 0.55 : 0;
+      const bob = moving ? -Math.abs(Math.cos(s)) * H * 0.08 : Math.sin(time * 3 + e.phase) * H * 0.02;
+      const hipY = -legH * 0.92 + bob;
+      part(ctx, 'walker-leg', -H * 0.08, hipY, legH, -swing, 1, 1, true); // the far leg, in shade
+      part(ctx, 'walker-body', 0, hipY - bodyH * 0.42, bodyH, moving ? 0.04 * Math.sin(s * 2) : 0);
+      part(ctx, 'walker-leg', H * 0.08, hipY, legH, swing);
+    }
+  },
+  // the turret: the gun tracks the player on its pivot, glows and trembles in the
+  // last 0.4 s before a shot, kicks back along the barrel when it fires
+  shooter: {
+    parts: ['turret-base', 'turret-gun'],
+    draw(ctx, e, time, player, face) {
+      const H = e.h, baseH = H * 0.55, gunH = H * 0.42;
+      const pivY = -baseH * 0.92;
+      part(ctx, 'turret-base', 0, -baseH / 2, baseH);
+      const a = e.aim ?? 0;
+      // aim in the mirrored local frame, kept to a believable arc
+      let la = face > 0 ? a : Math.PI - a; la = Math.atan2(Math.sin(la), Math.cos(la)); la = clamp(la, -1.35, 0.55);
+      const tele = (e.shootT || 9) < 0.4 ? 1 - e.shootT / 0.4 : (e.burst > 0 ? 1 : 0);
+      const kick = (e.recoil || 0) * H * 0.18;
+      const shake = tele > 0 ? (Math.random() - 0.5) * tele * 2.5 : 0;
+      const gx = -Math.cos(la) * kick, gy = -Math.sin(la) * kick + pivY + shake;
+      part(ctx, 'turret-gun', gx, gy, gunH, la);
+      const L = partW('turret-gun', gunH) * 0.82;
+      const mx = gx + Math.cos(la) * L, my = gy + Math.sin(la) * L;
+      if (tele > 0) { // the muzzle heats up: the telegraph, read in the gun itself
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255,140,60,${0.25 + 0.6 * tele})`; ctx.beginPath(); ctx.arc(mx, my, 4 + tele * 7, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      if ((e.recoil || 0) > 0.6) muzzleStar(ctx, mx + Math.cos(la) * 8, my + Math.sin(la) * 8, 11 * e.recoil, la);
+    }
+  },
+  // the drone: two blades spin (a foreshortened sweep), the body leans into its drift
+  float: {
+    parts: ['drone-body', 'drone-rotor'],
+    draw(ctx, e, time) {
+      const H = e.h, bodyH = H * 1.15, rotH = H * 0.2;
+      const lean = clamp((e.vx || 0) / 260, -1, 1) * 0.22;
+      ctx.save(); ctx.translate(0, -H / 2); ctx.rotate(lean);
+      part(ctx, 'drone-body', 0, 0, bodyH);
+      const ry = -bodyH * 0.52;
+      part(ctx, 'drone-rotor', 0, ry, rotH, 0, Math.cos(time * 38 + e.phase), 1);
+      part(ctx, 'drone-rotor', 0, ry, rotH, 0, Math.sin(time * 38 + e.phase), 1);
+      ctx.restore();
+    }
+  },
+  // the tank: the engine rumbles, the turret tracks the player, fires and rocks the hull
+  tank: {
+    parts: ['tank-hull', 'tank-turret'],
+    draw(ctx, e, time, player, face) {
+      const H = e.h, hullH = H * 0.82, turH = H * 0.5;
+      const rumble = Math.sin(time * 50 + e.phase) * 0.6;
+      const rock = -(e.recoil || 0) * 0.06;
+      ctx.save(); ctx.translate(0, rumble); ctx.rotate(rock);
+      part(ctx, 'tank-hull', 0, -hullH / 2, hullH);
+      let la = 0;
+      if (player) { const dx = (player.cx - (e.x + e.w / 2)) * face, dy = player.cy - (e.y + e.h * 0.25); la = clamp(Math.atan2(dy, Math.abs(dx)) - 0.5, -0.9, 0.1); } // it lobs: the barrel rides high
+      const kick = (e.recoil || 0) * H * 0.12;
+      part(ctx, 'tank-turret', -kick, -hullH * 0.88, turH, la);
+      if ((e.recoil || 0) > 0.6) { const L = partW('tank-turret', turH) * 0.72; muzzleStar(ctx, Math.cos(la) * L - kick, -hullH * 0.88 + Math.sin(la) * L, 16 * e.recoil, la); }
+      ctx.restore();
+    }
+  },
+  // the charger: scuttles on two legs, crouches and revs its drill in the wind-up, then rushes
+  charger: {
+    parts: ['charger-body', 'charger-leg', 'charger-drill'],
+    draw(ctx, e, time) {
+      const H = e.h, bodyH = H * 1.05, legH = H * 0.5;
+      const winding = (e.windup || 0) > 0, rushing = !!e.rushing;
+      const moving = Math.abs(e.vx || 0) > 8;
+      e.stride = (e.stride || 0) + Math.abs(e.x - (e._sx ?? e.x)) / (H * 0.3); e._sx = e.x;
+      const s = e.stride, swing = moving ? Math.sin(s) * 0.7 : 0;
+      const crouch = winding ? H * 0.14 : 0;
+      const shake = winding ? (Math.random() - 0.5) * 2.5 : 0;
+      const hipY = -legH * 0.88 + crouch;
+      part(ctx, 'charger-leg', -H * 0.1, hipY, legH, -swing, 1, 1, true);
+      const by = hipY - bodyH * 0.38 - (moving ? Math.abs(Math.cos(s)) * H * 0.05 : 0);
+      const tilt = rushing ? 0.12 : winding ? -0.08 : 0;
+      ctx.save(); ctx.translate(shake, by); ctx.rotate(tilt);
+      // the drill: a fast flicker of scale reads as spin; it revs in the wind-up and the rush
+      const rev = winding || rushing ? 1 : 0.25;
+      part(ctx, 'charger-drill', bodyH * 0.42, bodyH * 0.06, bodyH * 0.42, 0, 1, 1 - rev * 0.12 * Math.abs(Math.sin(time * 70)));
+      part(ctx, 'charger-body', 0, 0, bodyH);
+      ctx.restore();
+      part(ctx, 'charger-leg', H * 0.12, hipY, legH, swing);
+      if (winding || rushing) { // sparks off the drill tip
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        strokeBolt(ctx, bodyH * 0.85, by, bodyH * 0.85 + 22, by - 10 + Math.random() * 20, frameSeed(time, (e.x | 0) + 5), { amp: 6, w: 1.2, col: RC.arc, core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+        ctx.restore();
+      }
+    }
+  },
+  // the guard: a hovering heavy on jets, legs dangling, the arm swaying, its shield in front
+  shielded: {
+    parts: ['guard-body', 'guard-arm', 'guard-leg'],
+    draw(ctx, e, time) {
+      const H = e.h, bodyH = H * 1.0, limbH = H * 0.6;
+      const sway = Math.sin(time * 2.2 + e.phase) * 0.18;
+      const hipY = -limbH * 0.95;
+      jetFlame(ctx, -H * 0.1, -limbH * 0.06, H * 0.35, time, 1);
+      jetFlame(ctx, H * 0.14, -limbH * 0.06, H * 0.35, time, 2);
+      part(ctx, 'guard-leg', -H * 0.1, hipY, limbH, 0.1 + sway * 0.4, 1, 1, true); part(ctx, 'guard-arm', -H * 0.12, hipY - bodyH * 0.62, limbH, 0.15 - sway, 1, 1, true);
+      part(ctx, 'guard-leg', H * 0.12, hipY, limbH, -0.05 - sway * 0.4);
+      part(ctx, 'guard-body', 0, hipY - bodyH * 0.42, bodyH);
+      part(ctx, 'guard-arm', H * 0.16, hipY - bodyH * 0.62, limbH, -0.35 + sway);
+      if (e.shield) { const bs = sprite('enemy/bubble'); if (bs) { ctx.globalAlpha = 0.8; drawSprite(ctx, bs, H * 0.25, hipY - bodyH * 0.25, (H * 1.5) / bs.meta.h); ctx.globalAlpha = 1; } }
+    }
+  }
+};
+
+// an inked health bar over a foe, shown for 2.5 s after it is hit (always on a tough one)
+const drawEnemyHp = (ctx, e, time) => {
+  if (e.hp >= e.maxHp) return;
+  if (e.maxHp <= 40 && time - (e._hpShownAt ?? -9) > 2.5) return;
+  const w = Math.max(36, e.w), x = e.x + e.w / 2 - w / 2, y = e.y - 18, f = clamp(e.hp / e.maxHp, 0, 1);
+  ctx.fillStyle = INK_LINE; roundRect(ctx, x - 3, y - 3, w + 6, 11, 4); ctx.fill();
+  ctx.fillStyle = '#2a3350'; ctx.fillRect(x, y, w, 5);
+  ctx.fillStyle = f > 0.5 ? '#1fb3a6' : f > 0.25 ? '#ffd23a' : '#e8562a'; ctx.fillRect(x, y, w * f, 5);
+  ctx.fillStyle = 'rgba(255,253,242,0.55)'; ctx.fillRect(x, y, w * f, 1.5);
+};
+
+/** Draw enemy `e` as its rig when every part is painted; false = use the fallback. */
+const drawRig = (ctx, e, time, player) => {
+  const rig = RIGS[e.type === 'shooter' && e.child ? 'float' : e.type]; // a boss's flying gun is a drone
+  if (!rig || !has(...rig.parts)) return false;
+  const cx = e.x + e.w / 2 + (e.nudge || 0);
+  const face = e.type === 'shooter' && player ? (player.cx < cx ? -1 : 1) : (e.dir || -1);
+  // a hit squashes the whole robot for a beat (and flashes it white)
+  const hit = clamp(e.hitFlash * 6, 0, 1);
+  ctx.save(); ctx.translate(cx, e.y + e.h); ctx.scale(face * (1 + hit * 0.08), 1 - hit * 0.1);
+  RIG_FLASH = e.hitFlash * 3;
+  rig.draw(ctx, e, time, player, face);
+  RIG_FLASH = 0;
+  ctx.restore();
+  return true;
+};
+
+const drawEnemies = (ctx, world, time, player) => {
+  for (const e of world.enemies) {
+    if (!e.alive) continue;
+    const cx = e.x + e.w / 2 + (e.nudge || 0), cy = e.y + e.h / 2;
+    // turret aim line: the last 0.4 s before a shot it draws where it will fire (plan B8)
+    if (e.type === 'shooter' && player && player.alive && (e.shootT || 9) < 0.4) {
+      const k = 1 - e.shootT / 0.4;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255,92,122,${0.15 + 0.55 * k})`; ctx.lineWidth = 1 + k * 1.5; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -time * 120;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(player.cx, player.cy); ctx.stroke();
+      ctx.restore();
+    }
+    if (drawRig(ctx, e, time, player)) { // the animated cut-out rig, when its parts are painted
+      drawEnemyHp(ctx, e, time);
+      continue;
+    }
+    // the painted enemy (Storm Ink): a shielded drifter whose shield has popped
+    // is drawn without it (the patrol body), so the picture never lies about the shield
+    const art = ENEMY_ART[e.type === 'shielded' && !e.shield ? 'patrol' : e.type];
+    const es = art && sprite(art[0]);
+    if (es) {
+      const k = (e.h * art[1]) / es.meta.h;
+      const face = e.type === 'shooter' && player ? (player.cx < cx ? -1 : 1) : (e.dir || -1);
+      const ax = art[2] === 'feet' ? e.y + e.h : cy;
+      drawSprite(ctx, es, cx, ax, k, face, art[2]);
+      if (e.hitFlash > 0) flashSprite(ctx, es, cx, ax, k, face, art[2], e.hitFlash * 3);
+      if (e.shield && e.type !== 'shielded') { const bs = sprite('enemy/bubble'); if (bs) { ctx.globalAlpha = 0.85; drawSprite(ctx, bs, cx, cy, (e.w * 1.9) / bs.meta.w); ctx.globalAlpha = 1; } }
+      if (e.maxHp > 40 && e.hp < e.maxHp) {
+        const w = e.w, frac = e.hp / e.maxHp;
+        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(e.x, e.y - 14, w, 5);
+        ctx.fillStyle = RC.trap; ctx.fillRect(e.x, e.y - 14, w * frac, 5);
+      }
+      continue;
+    }
+    ctx.save(); ctx.translate(cx, cy);
+    const flash = e.hitFlash > 0;
+    ctx.fillStyle = flash ? '#ffffff' : (e.type === 'tank' ? RC.boss : (e.type === 'shooter' ? RC.enemy2 : (e.type === 'shielded' ? '#6a86c8' : RC.enemy)));
+    ctx.strokeStyle = RC.enemyEdge; ctx.lineWidth = 2;
+    if (e.type === 'float' || e.type === 'shielded') {
+      ctx.beginPath(); ctx.moveTo(0, -e.h / 2); ctx.lineTo(e.w / 2, e.h / 2); ctx.lineTo(-e.w / 2, e.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe0e8'; ctx.fillRect(-5, e.h * 0.05, 10, 4); // visor slit
+    } else if (e.type === 'shooter') {
+      const r = e.w / 2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + Math.PI / 8; const px = Math.cos(a) * r, py = Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // charging core: brightens before each shot (telegraph, plan B8)
+      const charge = clamp(1 - (e.shootT || 0) / TUNING.shooterFireInterval, 0, 1);
+      ctx.fillStyle = flash ? '#ffffff' : RC.bossCore;
+      ctx.beginPath(); ctx.arc(0, 0, e.w * (0.14 + charge * 0.1), 0, TAU); ctx.fill();
+      if (charge > 0.75) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,120,140,${(charge - 0.75) * 3})`; ctx.beginPath(); ctx.arc(0, 0, e.w * 0.45, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    } else if (e.type === 'relay') {
+      const r = e.w / 2;
+      ctx.fillStyle = flash ? '#ffffff' : '#27406e';
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + Math.PI / 6; const px = Math.cos(a) * r, py = Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#7fd8ff'; ctx.globalAlpha = 0.4 + 0.4 * Math.sin(time * 6 + e.phase);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    } else if (e.type === 'charger') {
+      const d = e.dir || 1, r = e.w / 2;
+      ctx.fillStyle = flash ? '#ffffff' : RC.enemy2;
+      ctx.beginPath(); ctx.moveTo(d * r, 0); ctx.lineTo(-d * r, -e.h / 2); ctx.lineTo(-d * r * 0.4, 0); ctx.lineTo(-d * r, e.h / 2); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(-e.w / 2, -e.h / 2, e.w, e.h); ctx.strokeRect(-e.w / 2, -e.h / 2, e.w, e.h);
+      ctx.fillStyle = '#ffe0e8'; ctx.fillRect((e.dir || 1) * e.w * 0.12 - 6, -e.h * 0.2, 12, 5); // visor
+      if (e.type === 'tank') { ctx.fillStyle = RC.bossCore; ctx.beginPath(); ctx.arc(0, 0, e.w * 0.18, 0, TAU); ctx.fill(); }
+    }
+    if (e.shield) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(120,200,255,0.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, e.w * 0.85, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.18; ctx.fillStyle = '#7fd8ff';
+      ctx.beginPath(); ctx.arc(0, 0, e.w * 0.85, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+    if (e.maxHp > 40 && e.hp < e.maxHp) {
+      const w = e.w, frac = e.hp / e.maxHp;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(e.x, e.y - 10, w, 5);
+      ctx.fillStyle = RC.trap; ctx.fillRect(e.x, e.y - 10, w * frac, 5);
+    }
+  }
+};
+
+
+// ── Boss rigs: the same cut-out method at boss scale ─────────────────────────
+// Each boss is a painted body plus the part that ATTACKS (the gunner's cannon,
+// the diver's wings, the warden's pincer, the overlord's fist), so every attack
+// is a visible motion: wind-up, strike, recoil. Damage is drawn ON the body as
+// ink cracks (one more per plate lost), never a second painting.
+const BOSS_CRACKS = [[[-0.2, -0.3], [-0.05, -0.12], [-0.14, 0.02], [0.02, 0.2]], [[0.22, -0.25], [0.1, -0.08], [0.2, 0.06]], [[-0.3, 0.1], [-0.16, 0.18], [-0.24, 0.3]], [[0.05, -0.35], [0.12, -0.2], [0.02, -0.1]], [[0.28, 0.12], [0.16, 0.22], [0.26, 0.32]], [[-0.08, 0.28], [0.04, 0.36]]];
+const drawBossCracks = (ctx, H, lost, time) => {
+  ctx.lineJoin = 'miter'; ctx.lineCap = 'round';
+  const glow = 0.75 + 0.25 * Math.sin(time * 9);
+  for (let i = 0; i < Math.min(lost, BOSS_CRACKS.length); i++) {
+    const c = BOSS_CRACKS[i];
+    ctx.beginPath(); c.forEach(([x, y], k) => (k ? ctx.lineTo(x * H, y * H) : ctx.moveTo(x * H, y * H)));
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = H * 0.05; ctx.stroke();               // the gouge
+    ctx.globalAlpha = glow; ctx.strokeStyle = '#ffb000'; ctx.lineWidth = H * 0.026; ctx.stroke(); // the hot seam
+    ctx.strokeStyle = '#fffdf2'; ctx.lineWidth = H * 0.009; ctx.stroke(); ctx.globalAlpha = 1;
+    // a chipped hole where the plate broke
+    const [mx, my] = c[1];
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.moveTo(mx * H - H * 0.04, my * H); ctx.lineTo(mx * H, my * H - H * 0.035); ctx.lineTo(mx * H + H * 0.045, my * H + H * 0.01); ctx.lineTo(mx * H + H * 0.005, my * H + H * 0.04); ctx.closePath(); ctx.fill();
+    // the crack spits sparks
+    if (((time * 6 + i * 1.7) % 1) < 0.35) {
+      const [ex, ey] = c[c.length - 1];
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      strokeBolt(ctx, ex * H, ey * H, ex * H + (i % 2 ? 1 : -1) * H * 0.12, ey * H + H * 0.06, frameSeed(time, 950 + i), { amp: 6, w: 1.4, col: RC.arc, core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+      ctx.restore();
+    }
+  }
+};
+// The boss's armor gauge, riding above it: one inked plate per armor point —
+// intact plates glow, broken ones are shattered slate; the last one broken flashes
+const drawBossGauge = (ctx, b, cx, top, time) => {
+  const n = b.maxArmor, pw = 26, ph = 16, gap = 5, w = n * pw + (n - 1) * gap;
+  let x = cx - w / 2;
+  const y = top - ph - 10;
+  ctx.save();
+  ctx.fillStyle = INK_LINE; ctx.globalAlpha = 0.8; roundRect(ctx, x - 8, y - 6, w + 16, ph + 12, 7); ctx.fill(); ctx.globalAlpha = 1;
+  for (let i = 0; i < n; i++, x += pw + gap) {
+    const intact = i < b.armor;
+    const fresh = !intact && i === b.armor && b.hitFlash > 0;
+    ctx.fillStyle = fresh ? '#ffffff' : intact ? (b.shielded ? '#5ff0e0' : '#ffd23a') : '#2a3350';
+    ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + pw, y); ctx.lineTo(x + pw - 4, y + ph); ctx.lineTo(x, y + ph); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (intact) { ctx.fillStyle = 'rgba(255,253,242,0.7)'; ctx.fillRect(x + 6, y + 3, pw - 12, 3); }
+    else { ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 7, y + 3); ctx.lineTo(x + 13, y + 9); ctx.lineTo(x + 10, y + 13); ctx.stroke(); }
+  }
+  ctx.restore();
+};
+const BOSS_RIGS = {
+  gunner: ['gunner-ufo', 'gunner-cannon', 'ufo-flame'], diver: ['diver-body', 'diver-wing'],
+  warden: ['warden-body', 'warden-pincer'], overlord: ['overlord-body']
+};
+const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
+  b._arenaH = arenaH;
+  const parts = BOSS_RIGS[b.archetype];
+  if (!parts || !has(...parts)) return false;
+  const H = b.h * (b.archetype === 'gunner' ? 1.05 : 1.45); // the gunner's saucer is wide: its height stays clear of the HUD // the gunner hangs from the ceiling: kept clear of the HUD
+  const face = b.archetype === 'diver' && b.state === 'dive' ? (b.diveDir || 1) : (player && player.cx < cx ? -1 : 1);
+  // the shot leaves as the telegraph ends: kick the attacking part back
+  if ((b._tel || 0) > 0 && !(b.telegraph > 0)) b._kick = 1;
+  b._tel = b.telegraph || 0; b._kick = Math.max(0, (b._kick || 0) - 1 / 30);
+  const tw = b.telegraph > 0 ? clamp(1 - b.telegraph / TUNING.bossTelegraph, 0, 1) : 0;
+  const breathe = 1 + Math.sin(time * 3) * 0.025;
+  const hit = clamp(b.hitFlash * 4, 0, 1);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(face * (1 + hit * 0.05), breathe * (1 - hit * 0.06));
+  RIG_FLASH = b.hitFlash;
+  const [bodyK, partK] = parts;
+  const lost = b.maxArmor - b.armor;
+  if (b.archetype === 'gunner') {
+    // a SAUCER: three thruster flames hold it up, it tilts into its drift and bobs;
+    // the cannon hangs under its belly and swings down at the player
+    const vx = b.x - (b._px ?? b.x); b._px = b.x;
+    const tilt = clamp(vx * 0.03, -0.18, 0.18) * face, bob = Math.sin(time * 2.6) * H * 0.03;
+    ctx.translate(0, bob + H * 0.3); ctx.rotate(tilt); // hangs a little lower than its box: the dome stays on screen
+    for (const nx of [-0.4, 0, 0.4]) {
+      const fl = 0.8 + 0.3 * Math.abs(Math.sin(time * 31 + nx * 7)) + tw * 0.3;
+      part(ctx, 'ufo-flame', nx * H * (nx ? 1 : 0.55), H * (nx ? 0.36 : 0.4), H * 0.3 * fl, 0, 1, 1);
+    }
+    let ca = 1.0;
+    if (player) { const dx = (player.cx - cx) * face, dy = player.cy - cy; ca = clamp(Math.atan2(dy, Math.abs(dx) + 1), 0.15, 1.45); }
+    const ck = b._kick * H * 0.08, csh = tw ? (Math.random() - 0.5) * tw * 4 : 0;
+    const sx0 = 0, sy0 = H * 0.36; // the belly socket
+    part(ctx, 'gunner-cannon', sx0 - Math.cos(ca) * ck, sy0 - Math.sin(ca) * ck + csh, H * 0.24, ca);
+    part(ctx, bodyK, 0, 0, H);
+    const CL = partW('gunner-cannon', H * 0.24) * 0.85;
+    if (tw) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,210,80,${0.3 + 0.6 * tw})`; ctx.beginPath(); ctx.arc(sx0 + Math.cos(ca) * CL, sy0 + Math.sin(ca) * CL, 6 + tw * 14, 0, TAU); ctx.fill(); ctx.restore(); }
+    if (b._kick > 0.6) muzzleStar(ctx, sx0 + Math.cos(ca) * CL, sy0 + Math.sin(ca) * CL, 22 * b._kick, ca);
+  } else if (b.archetype === 'diver') {
+    // wings: a hover flap, tucked high in the wind-up, swept back in the dive
+    const flap = b.state === 'dive' ? 0.9 : b.state === 'wind' ? -0.8 : Math.sin(time * 11) * 0.55;
+    part(ctx, partK, -H * 0.06, -H * 0.12, H * 0.5, flap - 0.2 - 0.5, 1, 1, true);
+    part(ctx, bodyK, 0, 0, H, b.state === 'dive' ? 0.35 : 0);
+    part(ctx, partK, -H * 0.1, -H * 0.08, H * 0.55, flap - 0.5);
+  } else if (b.archetype === 'warden') {
+    const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
+    part(ctx, partK, H * 0.4, H * 0.06, H * 0.42, snap - 0.15, 1, 1, true); // the upper pincer, behind
+    part(ctx, bodyK, 0, 0, H);
+    part(ctx, partK, H * 0.42, H * 0.14, H * 0.42, -snap * 0.6 + 0.2, 1, -1); // the lower pincer, mirrored
+  } else {
+    // the overlord's arms are part of its body: the whole gorilla winds up (rears back,
+    // rises), then LUNGES on the strike; idle, it bobs on its knuckles, faster in rage
+    const rear = tw * 0.22, lunge = b._kick * 0.18;
+    const bob = Math.abs(Math.sin(time * (3 + anger * 4))) * H * 0.03;
+    ctx.save(); ctx.translate(lunge * H * 0.6, H * 0.5 - bob - tw * H * 0.06); ctx.rotate(-rear + lunge);
+    part(ctx, bodyK, 0, -H * 0.5, H);
+    ctx.restore();
+  }
+  RIG_FLASH = 0;
+  if (lost > 0) drawBossCracks(ctx, H, lost, time);
+  if (anger > 0) { // rage: a pulsing hot rim over the whole body
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = anger * 0.16 * (0.6 + 0.4 * Math.sin(time * (4 + anger * 8)));
+    part(ctx, bodyK, 0, 0, H);
+  }
+  ctx.restore();
+  // the gauge rides under a boss in the upper half of the arena, over one in the lower half (always on screen)
+  drawBossGauge(ctx, b, cx, cy < b._arenaH * 0.45 ? cy + H * (b.archetype === 'gunner' ? 0.98 : 0.72) : cy - H * 0.55, time);
+  return true;
+};
+
+const drawBoss = (ctx, world, time, player) => {
+  const b = world.boss; if (!b || !b.alive) return;
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  if (b.state === 'wind' && b.diveY != null) {
+    ctx.save();
+    ctx.globalAlpha = 0.18 + 0.22 * Math.abs(Math.sin(time * 22));
+    ctx.fillStyle = RC.trap;
+    ctx.fillRect(0, b.diveY, world.w, b.h);
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff5c7a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, b.diveY); ctx.lineTo(world.w, b.diveY);
+    ctx.moveTo(0, b.diveY + b.h); ctx.lineTo(world.w, b.diveY + b.h); ctx.stroke();
+    ctx.restore();
+  }
+  if (b.shielded) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const e of world.enemies) {
+      if (e.type !== 'relay' || !e.alive) continue;
+      strokeBolt(ctx, cx, cy, e.x + e.w / 2, e.y + e.h / 2, frameSeed(time, e.x | 0), { amp: 18, w: 2, col: '#7fd8ff', core: '#e0f6ff', alpha: 0.6, seg: 20 });
+    }
+    const pr = 0.5 + 0.5 * Math.sin(time * 5);
+    ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.arc(cx, cy, b.w * 0.85 + pr * 6, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.12; ctx.fillStyle = '#7fd8ff';
+    ctx.beginPath(); ctx.arc(cx, cy, b.w * 0.85, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // anger: each armor crack shifts the hull toward red (plan D3)
+  const anger = 1 - b.armor / b.maxArmor;
+  // the painted boss (Storm Ink): its cracked drawing once half its armor is gone;
+  // the wind-up read-outs (muzzle glow, tracer fan) stay drawn over it
+  const bs = sprite(`boss/${b.archetype}${b.armor <= b.maxArmor / 2 ? '-cracked' : ''}`);
+  const rigged = drawBossRig(ctx, b, time, player, cx, cy, anger, world.h);
+  if (rigged || bs) {
+    if (!rigged) {
+      const k = (b.h * 1.45) / bs.meta.h;
+      const face = b.archetype === 'diver' ? (b.state === 'dive' ? (b.diveDir || 1) : (player && player.cx < cx ? -1 : 1)) : 1;
+      drawSprite(ctx, bs, cx, cy, k, face);
+      if (anger > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = anger * 0.18 * (0.6 + 0.4 * Math.sin(time * (4 + anger * 8))); drawSprite(ctx, bs, cx, cy, k, face); ctx.restore(); }
+      if (b.hitFlash > 0) flashSprite(ctx, bs, cx, cy, k, face, 'centre', b.hitFlash);
+    }
+    if (b.telegraph > 0 && player && player.alive) {
+      const tw = 1 - b.telegraph / TUNING.bossTelegraph;
+      const n = 3 + (b.maxArmor - b.armor), base = Math.atan2(player.cy - (cy + b.h / 2), player.cx - cx);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#fff0a0'; ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(time * 30));
+      ctx.beginPath(); ctx.arc(cx, cy + b.h * 0.42, b.w * (0.03 + tw * 0.06), 0, TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(255,210,60,${0.12 + 0.4 * tw})`; ctx.lineWidth = 1.5; ctx.setLineDash([12, 10]); ctx.lineDashOffset = -time * 160; ctx.globalAlpha = 1;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.18; ctx.moveTo(cx, cy + b.h / 2); ctx.lineTo(cx + Math.cos(a) * 520, cy + b.h / 2 + Math.sin(a) * 520); }
+      ctx.stroke(); ctx.restore();
+    }
+    return;
+  }
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = b.hitFlash > 0.5 ? '#ffffff' : mixc(RC.boss, '#5a1830', anger);
+  ctx.strokeStyle = mixc(RC.bossEdge, '#ff5c7a', anger); ctx.lineWidth = 3;
+  // wind-up SHAPE, not only colour (plan B8): during the telegraph the lower
+  // jaw splits and the two halves part, baring the core the volley comes from
+  const jaw = b.telegraph > 0 ? Math.sin(clamp(1 - b.telegraph / TUNING.bossTelegraph, 0, 1) * Math.PI * 0.5) : 0;
+  const gap = jaw * b.w * 0.14;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(0, -b.h / 2); ctx.lineTo(s * b.w / 2, -b.h * 0.1); ctx.lineTo(s * (b.w * 0.35 + gap), b.h / 2 + jaw * 6);
+    ctx.lineTo(s * gap, b.h / 2 + jaw * 6); ctx.lineTo(s * gap * 0.4, b.h * 0.1); ctx.lineTo(0, b.h * 0.1); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  // armor plates (one per remaining armor point) bolted along the hull
+  ctx.fillStyle = mixc('#3f5aa8', '#a83a5a', anger);
+  for (let i = 0; i < b.armor; i++) { const ax = -b.w * 0.3 + (i + 0.5) * (b.w * 0.6 / b.maxArmor); ctx.fillRect(ax - 9, -b.h * 0.32, 18, 10); }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = RC.bossCore; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * (5 + anger * 10));
+  ctx.beginPath(); ctx.arc(0, 0, b.w * 0.12, 0, TAU); ctx.fill();
+  if (anger > 0) for (let i = 0; i < 1 + anger * 4; i++) {
+    const a = rng() * TAU;
+    strokeBolt(ctx, 0, 0, Math.cos(a) * b.w * 0.5, Math.sin(a) * b.h * 0.5, frameSeed(time, i + 900), { amp: 10, w: 1.5, col: '#ff5c7a', core: '#ffd0da', alpha: 0.6, seg: 10 });
+  }
+  if (b.telegraph > 0) {
+    const tw = 1 - b.telegraph / TUNING.bossTelegraph;
+    // tracer fan: the lanes the spread will take, aimed where the player stands now
+    if (player && player.alive) {
+      const n = 3 + (b.maxArmor - b.armor), base = Math.atan2(player.cy - (cy + b.h / 2), player.cx - cx);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255,210,60,${0.12 + 0.4 * tw})`; ctx.lineWidth = 1.5; ctx.setLineDash([12, 10]); ctx.lineDashOffset = -time * 160;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.18; ctx.moveTo(0, b.h / 2); ctx.lineTo(Math.cos(a) * 520, b.h / 2 + Math.sin(a) * 520); }
+      ctx.stroke(); ctx.restore();
+    }
+    // the muzzle glows INSIDE the parted jaw (small, so the split shape stays readable)
+    ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(time * 30));
+    ctx.fillStyle = '#fff0a0';
+    ctx.beginPath(); ctx.arc(0, b.h * 0.42, b.w * (0.03 + tw * 0.06), 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = '#ffd23c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, b.w * 0.5 * (1 - tw) + 6, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+};
+
+const drawProjectiles = (ctx, world) => {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of world.projectiles) {
+    if (p.kind === 'mortar') { // Arc Mortar shell: a hot amber core with a fading arc trail
+      ctx.fillStyle = p.color; ctx.globalAlpha = 0.22;
+      for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(p.x - p.vx * 0.022 * k, p.y - p.vy * 0.022 * k, p.r * (1.3 - k * 0.2), 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.7, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff3d0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, TAU); ctx.fill();
+      continue;
+    }
+    if (p.kind === 'coil') { // Boomer Coil: a spinning violet ring
+      const spin = (p.life * 14) % TAU;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 6; ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.3, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#f3e8ff'; ctx.lineWidth = 3; ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, spin, spin + TAU * 0.7); ctx.stroke();
+      continue;
+    }
+    if (p.kind === 'feather' && sprite('pickup/feather')) { // the painted feather, nose-first
+      const fs = sprite('pickup/feather');
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 4); // the drawing points up-right
+      const h = 30, w = h * (fs.meta.w / fs.meta.h);
+      ctx.drawImage(fs.img, -w / 2, -h / 2, w, h);
+      ctx.restore(); ctx.globalCompositeOperation = 'lighter';
+      continue;
+    }
+    if (p.kind === 'feather') { // Storm Feather dart: a bright streak along its flight
+      const len = 0.03;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 6; ctx.globalAlpha = 0.35; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * len, p.y - p.vy * len); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.strokeStyle = '#eafcff'; ctx.lineWidth = 2.5; ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * len * 0.6, p.y - p.vy * len * 0.6); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.lineCap = 'butt';
+      continue;
+    }
+    const ps = p.from === 'player' ? null : ((p.skin === 'shell' || p.skin === 'tank-shell') && sprite('rig/' + p.skin)) || sprite(p.turn ? 'pickup/boomerang' : p.skin === 'feather' ? 'pickup/feather' : p.from === 'boss' ? 'pickup/boss-bullet' : 'pickup/bullet');
+    if (ps) { // painted shots fly nose-first (the drawings face right)
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.translate(p.x, p.y); ctx.rotate(p.turn ? p.life * 12 : Math.atan2(p.vy, p.vx) + (p.skin === 'feather' ? Math.PI / 4 : 0)); // the feather drawing points up-right
+      const sz = p.r * (p.turn ? 4.2 : p.skin === 'feather' ? 3.8 : p.skin === 'shell' ? 2.2 : p.skin === 'tank-shell' ? 2.6 : 3.4);
+      ctx.drawImage(ps.img, -sz * (ps.meta.w / ps.meta.h) / 2, -sz / 2, sz * (ps.meta.w / ps.meta.h), sz);
+      ctx.restore(); ctx.globalCompositeOperation = 'lighter';
+      continue;
+    }
+    const col = p.from === 'player' ? RC.beam : RC.trap;
+    ctx.fillStyle = col; ctx.globalAlpha = 0.18;
+    ctx.beginPath(); ctx.arc(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.r * 1.4, 0, TAU); ctx.fill(); // motion trail
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.8, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = p.from === 'player' ? '#ffffff' : '#ffd0d0';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+};
+
+// ── Beam: a forked bolt, not a slab (plan B3) ───────────────────────────────
+const drawBeam = (ctx, world, time) => {
+  const b = world.beamBlast; if (!b) return;
+  const a = clamp(b.life / b.maxLife, 0, 1);
+  const x1 = b.x0 + b.dir * b.len, yC = b.yC;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  // the damage band as a faint ionised sheath that fades to its edges (keeps
+  // the hit area readable without drawing a hard box)
+  const sg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+  const sa = a * (b.max ? 0.2 : 0.12);
+  sg.addColorStop(0, 'rgba(159,232,255,0)'); sg.addColorStop(0.5, `rgba(159,232,255,${sa})`); sg.addColorStop(1, 'rgba(159,232,255,0)');
+  ctx.fillStyle = sg; ctx.fillRect(b.x, b.y, b.w, b.h);
+  // max shot: a brief white flash along the core, then decay
+  if (b.max && b.life > b.maxLife - 0.06 && !INK) {
+    const fg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+    fg.addColorStop(0, 'rgba(255,255,255,0)'); fg.addColorStop(0.5, 'rgba(255,255,255,0.5)'); fg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = fg; ctx.fillRect(b.x, b.y, b.w, b.h);
+  }
+  const f = b.frac ?? 1, seed = frameSeed(time, 77);
+  if (INK) { // Storm Ink: a FAT inked beam body that shows the whole hit area
+    const bh = b.h * (b.max ? 0.62 : 0.55) * (0.55 + 0.45 * a), top = yC - bh / 2;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = Math.min(1, a * 1.4);
+    ctx.fillStyle = INK_LINE; ctx.fillRect(b.x, top - 3, b.w, bh + 6);
+    ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2 + 3, 0, TAU); ctx.fill(); // the muzzle cap
+    const bg = ctx.createLinearGradient(0, top, 0, top + bh);
+    bg.addColorStop(0, '#ffb000'); bg.addColorStop(0.22, '#ffd23a'); bg.addColorStop(0.5, '#fffdf2'); bg.addColorStop(0.78, '#ffd23a'); bg.addColorStop(1, '#ffb000');
+    ctx.fillStyle = bg; ctx.fillRect(b.x, top, b.w, bh);
+    ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2, 0, TAU); ctx.fill();
+    const ht = halftone(ctx);
+    if (ht) { ctx.globalAlpha = a * 0.35; ctx.fillStyle = ht; ctx.fillRect(b.x, top, b.w, bh * 0.22); ctx.fillRect(b.x, top + bh * 0.78, b.w, bh * 0.22); }
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+    // lightning crawling along the body edges, and arcs to every foe it struck
+    for (let k = 0; k < 4; k++) {
+      const ey = k & 1 ? top : top + bh;
+      const xa = b.x0 + b.dir * b.len * (0.1 + 0.22 * k), xb = xa + b.dir * b.len * 0.25;
+      strokeBolt(ctx, xa, ey, xb, ey, seed + k * 13, { amp: 10, w: 1.6, col: RC.beam, core: '#ffffff', alpha: a, seg: 14, thin: true });
+    }
+    let n = 0;
+    for (const h of b.hits || []) {
+      if (n++ > 8) break;
+      const hx = h.x;
+      strokeBolt(ctx, hx - b.dir * 30, yC, h.x, h.y, seed + 90 + n, { amp: 16, w: 2.6, col: RC.beam, core: '#ffffff', alpha: a, branches: 2, seg: 10 });
+    }
+  }
+  const w = INK ? (b.max ? 4 : 2 + f * 2) : (b.max ? 9 : 2.5 + f * 5);
+  strokeBolt(ctx, b.x0, yC, x1, yC, seed, { amp: 8 + f * 14, w, col: b.max ? RC.beamMax : RC.beam, core: '#ffffff', alpha: a, branches: b.max ? 7 : 2 + ((f * 4) | 0), seg: 26 });
+  // max: a fan of thinner bolts filling the band, converging on the muzzle
+  if (b.max) for (const k of [-0.3, 0.3, -0.15, 0.15]) {
+    strokeBolt(ctx, b.x0, yC, x1, yC + b.h * k, seed + ((k * 100) | 0), { amp: 10, w: 2.2, col: RC.beam, core: '#e8fbff', alpha: a * 0.7, branches: 1, seg: 30 });
+  }
+  // muzzle + impact glows
+  for (const [x, r0] of [[b.x0, 18 + f * 22], [x1, 14 + f * 30]]) {
+    const r = INK ? r0 * 0.55 : r0; // Storm Ink keeps the ink readable: small hot spots, not a white-out
+    const g = ctx.createRadialGradient(x, yC, 0, x, yC, r * (b.max ? 2.2 : 1));
+    g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(159,232,255,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yC, r * (b.max ? 2.2 : 1), 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+};
+
+// ── Radial: a jagged ring with spokes to everything it touched (plan B4) ─────
+const drawRadial = (ctx, world, time) => {
+  const r = world.radial; if (!r || r.r < 2) return;
+  const a = clamp(r.life / r.maxLife, 0, 1);
+  const col = r.big ? RC.radial : RC.beam;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a * 0.12; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
+  const n = r.big ? 22 : 14, seed = frameSeed(time, 333);
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU;
+    strokeBolt(ctx, r.x + Math.cos(a0) * r.r, r.y + Math.sin(a0) * r.r, r.x + Math.cos(a1) * r.r, r.y + Math.sin(a1) * r.r, seed + i, { amp: 6 + r.r * 0.02, w: r.big ? 3 : 2, col, core: '#f3ecff', alpha: a, seg: 10 });
+  }
+  let k = 0;
+  for (const o of r.hit) {
+    if (k++ > 8) break;
+    strokeBolt(ctx, r.x, r.y, o.x + (o.w || 0) / 2, o.y + (o.h || 0) / 2, seed + 50 + k, { amp: 14, w: 2, col, core: '#ffffff', alpha: a * 0.9, branches: 1, seg: 16 });
+  }
+  ctx.restore();
+};
+
+// ── Player: the Volt core whose lightning reaches for the world (plan B2) ────
+const ARC = { t: -1, n: 0, x: new Float32Array(6), y: new Float32Array(6), kind: new Uint8Array(6) };
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.707, 0.707], [-0.707, 0.707], [0.707, -0.707], [-0.707, -0.707]];
+const refreshArcs = (p, world, time) => {
+  ARC.n = 0; ARC.t = time;
+  const reach = TUNING.arcSurfaceBase + TUNING.arcSurfaceVolt * clamp(p.voltFrac, 0, 1.5);
+  const solids = world.solids();
+  // nearest surface hit per probe direction; keep the 3 closest (rotating start for variety)
+  const start = (rng() * 8) | 0;
+  for (let j = 0; j < 8 && ARC.n < 3; j++) {
+    const [dx, dy] = DIRS[(start + j) % 8];
+    let best = reach;
+    for (const s of solids) { const t = rayRect(p.cx, p.cy, dx, dy, s, reach); if (t < best) best = t; }
+    if (best < reach && best > p.w * 0.45) { ARC.x[ARC.n] = p.cx + dx * best; ARC.y[ARC.n] = p.cy + dy * best; ARC.kind[ARC.n++] = 0; }
+  }
+  for (const e of world.enemies) {
+    if (!e.alive || ARC.n >= 6) continue;
+    const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+    if (Math.hypot(ex - p.cx, ey - p.cy) < TUNING.arcEnemyR) { ARC.x[ARC.n] = ex; ARC.y[ARC.n] = ey; ARC.kind[ARC.n++] = 1; }
+  }
+};
+
+// ── The hero, Storm Ink: a ball of lightning with a face ─────────────────────
+// No limbs, no painted shadow: a limbed body needs painted cycles that never
+// match frame to frame, and a ball reads in one glance at any size. It is DRAWN,
+// not painted, so every frame is the same character (ANIMATE.md). The motion:
+//  - it ROLLS: the ink lightning inside it turns with the distance travelled,
+//  - it squashes from its contact point (landing, wall slide) and stretches in flight,
+//  - its lightning GRIPS the surface it touches (floor, wall) with short live bolts,
+//  - the face stays upright and looks where it is going; it blinks, squints when
+//    hit, frowns while charging and droops when the Volt runs low.
+const HERO = { roll: 0, x: NaN, t: -1 };
+const HERO_R = 0.64;         // ball radius in box-heights (the box is 34×42)
+const BALL_SEEDS = [11, 37, 73]; // the inner lightning keeps its shape so the roll reads
+
+const gripBolt = (ctx, x0, y0, x1, y1, time, k, vf) => {
+  strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, k), { amp: 8, w: 0.8 + vf * 0.6, col: RC.arc, core: '#fff8dc', alpha: 0.55 + vf * 0.4, seg: 4, thin: true });
+  ctx.fillStyle = '#fff8dc'; ctx.globalAlpha = 0.9; ctx.fillRect(x1 - 1.5, y1 - 1.5, 3, 3); // the spark where it bites
+};
+
+// ── The charge, painted: a capacitor ring that fills cell by cell ────────────
+// The ring fades in around the ball, its six cells light one after another with
+// lightning, sparks spiral INTO the ball (more as it fills), orbs orbit from half
+// charge, and at full the cells go white-hot teal under a pulsing lightning crown.
+const CHARGE_CELLS = 6;
+const drawChargeRing = (ctx, R, cf, full, time, skills) => {
+  const frame = sprite('fx/charge-ring'), cell = sprite('fx/charge-cell');
+  const Rr = R * 1.7;
+  if (!frame || !cell) { // fallback: the plain arc
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = full ? (Math.sin(time * 40) > 0 ? '#ffffff' : RC.voltHi) : RC.beam; ctx.lineWidth = 3 + cf * 4;
+    ctx.beginPath(); ctx.arc(0, 0, Rr, -Math.PI / 2, -Math.PI / 2 + cf * TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    return;
+  }
+  ctx.save();
+  const appear = clamp(cf * 8, 0, 1); // pops in over the first moment of a charge
+  const pop = 0.7 + 0.3 * appear + (full ? 0.05 * Math.sin(time * 30) : 0);
+  ctx.scale(pop, pop);
+  // the full-charge crown, behind everything
+  const crown = full && sprite('fx/charge-crown');
+  if (crown) { ctx.save(); ctx.rotate(time * 1.5); ctx.globalAlpha = 0.85 + 0.15 * Math.sin(time * 25); const d = Rr * 2.9; ctx.drawImage(crown.img, -d / 2, -d / 2, d, d); ctx.restore(); }
+  ctx.globalAlpha = appear;
+  const fd = Rr * 2.35;
+  ctx.save(); ctx.rotate(-time * 0.6); ctx.drawImage(frame.img, -fd / 2, -fd / 2, fd, fd); ctx.restore();
+  const hot = full && sprite('fx/charge-cell-hot');
+  const lit = cf * CHARGE_CELLS;
+  for (let i = 0; i < CHARGE_CELLS; i++) {
+    const k = clamp(lit - i, 0, 1); if (k <= 0) break;
+    const a = -Math.PI / 2 + (i + 0.5) * (TAU / CHARGE_CELLS);
+    const c = hot || cell, cw = Rr * 1.12, ch = cw * (c.meta.h / c.meta.w);
+    ctx.save(); ctx.rotate(a + Math.PI / 2); ctx.translate(0, -Rr * 1.0);
+    ctx.globalAlpha = appear * (k < 1 ? 0.35 + 0.5 * Math.abs(Math.sin(time * 24)) : 1); // the filling cell flickers
+    const sc = k < 1 ? 0.85 + 0.15 * k : 1;
+    ctx.drawImage(c.img, -cw * sc / 2, -ch * sc / 2, cw * sc, ch * sc);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  // sparks spiral in; orbs orbit once past half
+  const spark = sprite('fx/spark'), orb = sprite('fx/charge-orb');
+  if (spark) {
+    const n = 3 + Math.round(cf * 6);
+    for (let k = 0; k < n; k++) {
+      const ph = (time * (1.6 + cf * 1.4) + k / n) % 1;
+      const r = Rr * (1.9 - ph * 1.35), ang = k * 2.39996 + ph * 2.2;
+      const sz = R * (0.55 - ph * 0.3);
+      ctx.globalAlpha = Math.min(1, ph * 4) * (1 - ph * 0.4);
+      ctx.drawImage(spark.img, Math.cos(ang) * r - sz / 2, Math.sin(ang) * r - sz / 2, sz, sz);
+    }
+  }
+  if (orb && cf > 0.5) {
+    const m = full ? 4 : cf > 0.75 ? 3 : 2;
+    for (let k = 0; k < m; k++) {
+      const ang = time * (full ? 6 : 3.5) + (k / m) * TAU, sz = R * 0.42;
+      ctx.globalAlpha = 0.95;
+      ctx.drawImage(orb.img, Math.cos(ang) * Rr * 1.3 - sz / 2, Math.sin(ang) * Rr * 1.3 - sz / 2, sz, sz);
+    }
+  }
+  ctx.restore();
+};
+
+const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
+  const R = p.h * HERO_R;
+  const floorY = p.y + p.h;
+  // roll by the distance travelled (a respawn or teleport resets it)
+  const dx = p.cx - HERO.x;
+  if (time > HERO.t && Math.abs(dx) < R * 3) HERO.roll += dx / R;
+  else if (!(time > HERO.t)) HERO.roll = 0;
+  if (!p.onGround && Math.abs(dx) < 0.01) HERO.roll += (p.facing || 1) * 0.02; // drift spin in the air
+  HERO.x = p.cx; HERO.t = time;
+  const lowV = vf < 0.2 && !p.over;
+  const cy = floorY - R;
+
+  // the lightning that grips the surface it touches
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (p.onGround) {
+    for (let k = 0; k < 2; k++) {
+      const s = k ? 1 : -1;
+      if (rng() > 0.3 + vf * 0.4) continue;
+      const a = Math.PI * (0.5 - s * (0.18 + rng() * 0.22));
+      gripBolt(ctx, cx + Math.cos(a) * R * 0.95, floorY - R + Math.sin(a) * R * 0.95, cx + s * R * (0.9 + rng() * 0.9), floorY, time, 700 + k, vf);
+    }
+  } else if (p.sliding && p.wallDir) {
+    const wx = p.wallDir > 0 ? p.x + p.w + 2 : p.x - 2;
+    for (let k = 0; k < 2; k++) gripBolt(ctx, cx + p.wallDir * R * 0.5, cy + (k - 0.5) * R * 0.7, wx, cy + (k - 0.5) * R * 1.5 - R * 0.4, time, 720 + k, vf);
+  }
+  ctx.restore();
+
+  ctx.save();
+  // squash from the contact point (feet on a landing, the wall in a slide), stretch in flight
+  const st = clamp(Math.abs(p.vy) / 2000, 0, 0.18) * (p.onGround ? 0 : 1);
+  const sq = p.squash || 0;
+  const sx = 1 + sq * 0.32 - st * 0.45, sy = 1 - sq * 0.28 + st;
+  ctx.translate(cx, floorY); ctx.scale(sx, sy); ctx.translate(0, -R);
+
+  // read-outs: the charge ring and the radial ring
+  if (cf > 0) drawChargeRing(ctx, R, cf, full, time, skills);
+  if (skills && skills.radialActive) {
+    const rf = clamp(skills.radialCharge / TUNING.radialMaxHold, 0, 1);
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = RC.radial; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, R * 1.3 + rf * 120, 0, TAU); ctx.stroke();
+  }
+
+  // halo (light, not a shadow): grows with the Volt
+  ctx.globalCompositeOperation = 'lighter';
+  const hr = R * (1.7 + vf * 0.9 + cf * 0.4);
+  const g = ctx.createRadialGradient(0, 0, R * 0.6, 0, 0, hr);
+  g.addColorStop(0, lowV ? 'rgba(160,170,200,0.25)' : 'rgba(255,214,70,0.42)'); g.addColorStop(1, 'rgba(255,214,70,0)');
+  ctx.globalAlpha = (0.45 + 0.55 * clamp(vf, 0, 1)) * (lowV ? 0.65 + 0.35 * Math.abs(Math.sin(time * 18)) : 1);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+
+  // the body: a cream-white core shading to sulfur at the rim (slate when drained)
+  const flash = p.hitFlash > 0.25;
+  const bg = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
+  if (flash) { bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#ffe0e0'); }
+  else if (lowV) { bg.addColorStop(0, '#e6e2d6'); bg.addColorStop(1, '#7a7f90'); }
+  else { bg.addColorStop(0, '#fffdf2'); bg.addColorStop(0.55, '#fff3b0'); bg.addColorStop(1, p.over ? '#ffe680' : '#ffcb2e'); }
+  // the PAINTED body (Art Desk, hero-ball sheet): one drawing per power state, turned by the roll
+  const painted = sprite(flash ? 'hero/ball-hit' : lowV ? 'hero/ball-drained' : p.over ? 'hero/ball-over' : 'hero/ball') || sprite('hero/ball');
+  if (painted) {
+    const d = R * 2.08 / painted.meta.h; // every state at the same ball size (sparks may spill past it)
+    ctx.save(); ctx.rotate(HERO.roll); ctx.drawImage(painted.img, -painted.meta.w * d / 2, -painted.meta.h * d / 2, painted.meta.w * d, painted.meta.h * d); ctx.restore();
+  } else { ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); }
+
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
+  // the ink lightning inside, turning with the roll (drawn only without the painting)
+  ctx.save(); ctx.rotate(HERO.roll);
+  if (!painted)
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * TAU;
+    strokeBolt(ctx, Math.cos(a) * R * 0.12, Math.sin(a) * R * 0.12, Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05, BALL_SEEDS[i],
+      { amp: R * 0.22, w: 1.4, col: lowV ? '#8a8fa0' : '#ffb000', core: '#fffdf2', alpha: 0.8, seg: R * 0.22 });
+  }
+  ctx.restore();
+  // comic-print shading on the far side (fixed to the light, it does not roll)
+  const ht = halftone(ctx);
+  if (ht) { ctx.globalAlpha = 0.55; ctx.fillStyle = ht; ctx.beginPath(); ctx.arc(R * 0.55, R * 0.6, R * 0.95, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.restore();
+
+  // rim light (fixed to the light: it never rolls) and the brush contour
+  ctx.strokeStyle = '#fffdf2'; ctx.globalAlpha = 0.85; ctx.lineWidth = R * 0.1;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.8, Math.PI * 1.08, Math.PI * 1.45); ctx.stroke();
+  if (!painted) {
+    ctx.globalAlpha = 1; ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(2.5, R * 0.12);
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // the face: upright, looking where it goes
+  const f = p.facing || 1;
+  const lx = clamp(p.vx / 900, -1, 1) * R * 0.12 + f * R * 0.1, ly = clamp(p.vy / 1600, -1, 1) * R * 0.1;
+  const blinking = (time % 3.7) < 0.12 || ((time + 1.3) % 9.1) < 0.1; // two blink rhythms, never in step
+  ctx.lineCap = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(2, R * 0.08);
+  for (const s of [-1, 1]) {
+    const ex = s * R * 0.3 + lx, ey = -R * 0.12 + ly;
+    if (flash) { // squeezed shut: > <
+      ctx.lineWidth = Math.max(2.5, R * 0.11); ctx.beginPath(); ctx.moveTo(ex - s * R * 0.1, ey - R * 0.1); ctx.lineTo(ex + s * R * 0.06, ey); ctx.lineTo(ex - s * R * 0.1, ey + R * 0.1); ctx.stroke();
+      continue;
+    }
+    if (blinking) { ctx.beginPath(); ctx.moveTo(ex - R * 0.1, ey); ctx.lineTo(ex + R * 0.1, ey); ctx.stroke(); continue; }
+    const eh = R * (lowV ? 0.16 : 0.26), ew = R * 0.17;
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(ex, ey, ew + 1.5, eh + 1.5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = p.over ? '#5ff0e0' : '#1fb3a6'; ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - ew * 0.3 + f * ew * 0.15, ey - eh * 0.4, ew * 0.38, 0, TAU); ctx.fill();
+    if (cf > 0.2 || lowV) { // brows: a frown while charging, a heavy lid when drained
+      ctx.beginPath();
+      if (lowV) { ctx.moveTo(ex - ew * 1.2, ey - eh * 0.6); ctx.lineTo(ex + ew * 1.2, ey - eh * 0.6); }
+      else { ctx.moveTo(ex - s * ew * 1.3, ey - eh * 1.5); ctx.lineTo(ex + s * ew * 0.9, ey - eh * 1.05); }
+      ctx.stroke();
+    }
+  }
+  // mouth: a smile, an O in a big jump, a gritted line while charging
+  const mx = lx * 1.2, my = R * 0.3 + ly;
+  ctx.beginPath();
+  if (flash || cf > 0.2) { ctx.moveTo(mx - R * 0.12, my); ctx.lineTo(mx + R * 0.12, my); ctx.stroke(); }
+  else if (!p.onGround && p.vy < -500) { ctx.fillStyle = INK_LINE; ctx.ellipse(mx, my, R * 0.07, R * 0.1, 0, 0, TAU); ctx.fill(); }
+  else { ctx.arc(mx, my - R * 0.08, R * 0.12, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke(); }
+
+  ctx.restore();
+};
+
+const drawPlayer = (ctx, p, skills, world, time) => {
+  if (!p.alive) return;
+  const vf = p.voltFrac;
+  const cf = skills && skills.beamActive ? clamp(skills.beamCharge / TUNING.beamMaxHold, 0, 1) : 0;
+  const full = cf >= 0.99;
+  let cx = p.cx, cy = INK ? p.y + p.h * (1 - HERO_R) : p.cy; // the ink ball sits on its contact point
+  if (full) { cx += (rng() - 0.5) * 3; cy += (rng() - 0.5) * 3; } // full-charge tremble (player only)
+  const baseR = p.w * 0.46 * (0.6 + 0.4 * vf) * (1 - cf * 0.15);
+  const col = p.over ? '#fff6c0' : (vf > 0.5 ? mix(RC.voltMid, RC.voltHi, (vf - 0.5) * 2) : mix(RC.voltLo, RC.voltMid, vf * 2));
+  const blink = p.invuln > 0 && p.invuln < 5 && Math.floor(time * 20) % 2 === 0;
+
+  if (p.over) {
+    const hb = 0.5 + 0.5 * Math.sin(time * 42);
+    ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = 'lighter';
+    // a tight aura (the old screen-wide glow softened the whole frame through bloom)
+    ctx.fillStyle = '#fff2a0'; ctx.globalAlpha = 0.16 + 0.2 * hb;
+    ctx.beginPath(); ctx.arc(0, 0, baseR * (2.6 + hb * 0.6), 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#ffe23a'; ctx.lineWidth = 2 + hb * 3; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(0, 0, baseR * 2.3, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + time * 3, len = baseR * (3 + ((i * 37) % 5) * 0.5);
+      const r0 = INK ? p.h * HERO_R : 0; // Storm Ink: rays leave the rim, thin and sharp
+      strokeBolt(ctx, Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * len, Math.sin(a) * len, frameSeed(time, i + 600), { amp: INK ? 12 : 9, w: INK ? 1.2 : 1.5, col: '#ffe23a', core: '#ffffff', alpha: 0.75, seg: INK ? 5 : 8, thin: INK });
+    }
+    ctx.restore();
+  }
+
+  // dash trail: afterimages + a lightning streak through them
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const ghost = INK && sprite('hero/ball');
+  for (const t of p.trail) {
+    ctx.globalAlpha = clamp(t.a, 0, 1) * 0.45;
+    if (ghost) { // Storm Ink: the painted ball, smeared behind the dash
+      const gr = p.h * HERO_R * 2.0, gw = ghost.meta.w * (gr / ghost.meta.h);
+      ctx.drawImage(ghost.img, t.x - gw / 2, t.y - (p.cy - cy) - gr / 2, gw, gr);
+    } else { ctx.fillStyle = RC.arc; ctx.beginPath(); ctx.arc(t.x, t.y, baseR * 0.8, 0, TAU); ctx.fill(); }
+  }
+  if (p.trail.length > 2) { const t0 = p.trail[0]; strokeBolt(ctx, t0.x, t0.y, cx, cy, frameSeed(time, 5), { amp: 10, w: 2.5, col: RC.arc, core: '#ffffff', alpha: clamp(t0.a, 0, 1), seg: 12 }); }
+  ctx.globalAlpha = 1; ctx.restore();
+
+  if (blink) return;
+
+  // lightning that spans out to nearby walls / enemies
+  if (time - ARC.t > TUNING.arcRefresh || time < ARC.t) refreshArcs(p, world, time);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < ARC.n; i++) {
+    const enemy = ARC.kind[i] === 1;
+    if (!enemy && rng() > 0.55 + vf * 0.4) continue; // flicker: arcs come and go
+    // Storm Ink: the bolt leaves the ball's rim and zigzags hard (a smooth bolt from the
+    // centre reads as a limb on a ball)
+    let ox = cx, oy = cy, amp = 14, seg = 12;
+    if (INK) {
+      const dx = ARC.x[i] - cx, dy = ARC.y[i] - cy, d = Math.hypot(dx, dy) || 1, r = p.h * HERO_R * 0.9;
+      ox = cx + (dx / d) * r; oy = cy + (dy / d) * r; amp = clamp(d * 0.28, 6, 26); seg = 5;
+    }
+    strokeBolt(ctx, ox, oy, ARC.x[i], ARC.y[i], frameSeed(time, i + 10), {
+      amp, w: enemy ? 1.6 : (INK ? 0.9 + vf * 0.6 : 1.2 + vf), col: enemy ? '#ff8aa2' : RC.arc, core: enemy ? '#ffe0e8' : '#ffffff', alpha: (enemy ? 0.7 : 0.45 + vf * 0.45) * (1 - cf * 0.7), branches: enemy ? 0 : 1, seg, thin: INK
+    });
+    if (!enemy) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.7; ctx.fillRect(ARC.x[i] - 2, ARC.y[i] - 2, 4, 4); }
+  }
+  ctx.restore();
+
+  if (INK) { drawInkBall(ctx, p, skills, time, cx, vf, cf, full); return; }
+  ctx.save(); ctx.translate(cx, cy);
+  // squash on landing, stretch with vertical speed
+  const st = clamp(Math.abs(p.vy) / 2000, 0, 0.18) * (p.onGround ? 0 : 1);
+  const sq = p.squash || 0;
+  ctx.scale(1 + sq * 0.35 - st * 0.5, 1 - sq * 0.3 + st);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = col; ctx.globalAlpha = 0.22 + 0.22 * vf + cf * 0.2;
+  ctx.beginPath(); ctx.arc(0, 0, baseR * (2.0 + vf), 0, TAU); ctx.fill();
+  // core arcs — pulled inward while charging
+  const arcs = 4 + Math.round(vf * 6) + Math.round(cf * 6);
+  for (let i = 0; i < arcs; i++) {
+    const a = (i / arcs) * TAU + time * 2;
+    const len = baseR * (1.6 + vf * 2.0) * (1 - cf * 0.55) * (0.7 + ((i * 53) % 7) / 10);
+    strokeBolt(ctx, 0, 0, Math.cos(a) * len, Math.sin(a) * len, frameSeed(time, i + 200), { amp: 6, w: 1 + cf, col: full ? '#ffffff' : RC.arc, core: '#ffffff', alpha: 0.45 + 0.4 * vf, seg: 6 });
+  }
+  if (cf > 0) {
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = full ? (Math.sin(time * 40) > 0 ? '#ffffff' : RC.voltHi) : RC.beam; ctx.lineWidth = 3 + cf * 4;
+    ctx.beginPath(); ctx.arc(0, 0, baseR * 1.7, -Math.PI / 2, -Math.PI / 2 + cf * TAU); ctx.stroke();
+  }
+  if (skills && skills.radialActive) {
+    const rf = clamp(skills.radialCharge / TUNING.radialMaxHold, 0, 1);
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = RC.radial; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, baseR + rf * 120, 0, TAU); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1; ctx.fillStyle = p.hitFlash > 0 ? '#ffffff' : col;
+  ctx.beginPath(); ctx.arc(0, 0, baseR, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.7 * (0.4 + vf * 0.6);
+  ctx.beginPath(); ctx.arc(-baseR * 0.25, -baseR * 0.25, baseR * 0.4, 0, TAU); ctx.fill();
+  ctx.restore();
+};
+
+// painted bursts: pop in, swell, then shrink away (runtime scale + a late fade)
+const drawPuffs = (ctx, juice) => {
+  if (!juice.puffs.length) return;
+  for (const f of juice.puffs) {
+    const t = 1 - f.life / f.maxLife;
+    const book = sprite(f.frames[0]) ? f.frames : null; // the flipbook, when it is painted
+    const ps = book ? sprite(book[Math.min(book.length - 1, (t * book.length) | 0)]) : (f.fallback ? sprite(f.fallback) : null);
+    if (!ps) continue;
+    // a flipbook carries its own growth and break-up; a single sprite is animated by scale + a late fade
+    const grow = book ? 1 : (t < 0.25 ? 0.55 + t * 2.2 : 1.1 - (t - 0.25) * 0.5);
+    ctx.save(); ctx.globalAlpha = book ? 1 : (t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4);
+    ctx.translate(f.x, f.y); ctx.rotate(f.a);
+    const h = f.size * grow, w = h * (ps.meta.w / ps.meta.h);
+    ctx.drawImage(ps.img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+};
+
+const drawRings = (ctx, juice) => {
+  if (!juice.rings.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const r of juice.rings) {
+    const t = 1 - clamp(r.life / r.maxLife, 0, 1);
+    ctx.globalAlpha = 1 - t; ctx.strokeStyle = r.col; ctx.lineWidth = r.w * (1 - t * 0.6);
+    ctx.beginPath(); ctx.arc(r.x, r.y, lerp(r.r0, r.r1, Math.sqrt(t)), 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+};
+
+const drawDebris = (ctx, juice) => {
+  if (!juice.debris.length) return;
+  ctx.save();
+  for (const d of juice.debris) {
+    ctx.globalAlpha = clamp(d.life / 0.4, 0, 1);
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a);
+    if (d.key) { // a painted rig part tumbling away
+      const ps = sprite('rig/' + d.key);
+      if (ps) { const w = ps.meta.w * (d.sz / ps.meta.h); ctx.drawImage(ps.img, -w / 2, -d.sz / 2, w, d.sz); }
+      ctx.restore(); continue;
+    }
+    ctx.fillStyle = d.col; ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+    ctx.strokeStyle = '#ffd0da'; ctx.lineWidth = 1.5; ctx.strokeRect(-d.w / 2, -d.h / 2, d.w, d.h);
+    ctx.restore();
+  }
+  ctx.restore();
+};
+
+const drawBolts = (ctx, juice) => {
+  if (!juice.bolts.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const b of juice.bolts) {
+    const a = clamp(b.life / b.maxLife, 0, 1);
+    strokeBolt(ctx, b.x0, b.y0, b.x1, b.y1, b.seed + ((a * 6) | 0), { w: b.w * (0.5 + a * 0.5), col: b.col, core: '#ffffff', alpha: a, branches: 2, seg: 14 });
+  }
+  ctx.restore();
+};
+
+const drawTutorial = (ctx, world, time) => {
+  const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+  for (const tut of world.tutorial) {
+    if (tut.skill === 'walljump') { // a zigzag of inked chevrons climbing between the walls
+      ctx.save(); ctx.translate(tut.x, tut.y);
+      const w = tut.w || 90, steps = 4, sh = (tut.h || 260) / steps;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (let i = 0; i < steps; i++) {
+        const on = ((time * 2.2) | 0) % steps === i;
+        const x0 = i % 2 ? w / 2 : -w / 2, y0 = -i * sh, x1 = -x0, y1 = y0 - sh;
+        ctx.globalAlpha = on ? 1 : 0.45;
+        ctx.strokeStyle = INK_LINE; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = on ? '#ffd23a' : '#e8dcc0'; ctx.lineWidth = 4; ctx.stroke();
+        const a = Math.atan2(y1 - y0, x1 - x0);
+        ctx.fillStyle = on ? '#ffd23a' : '#e8dcc0'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - Math.cos(a - 0.5) * 16, y1 - Math.sin(a - 0.5) * 16); ctx.lineTo(x1 - Math.cos(a + 0.5) * 16, y1 - Math.sin(a + 0.5) * 16); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 0.7 + pulse * 0.3; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
+      ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
+      ctx.strokeText(TUT_TEXT.walljump, 0, 34); ctx.fillText(TUT_TEXT.walljump, 0, 34);
+      ctx.restore();
+      continue;
+    }
+    ctx.save(); ctx.translate(tut.x, tut.y);
+    ctx.globalAlpha = 0.5 + pulse * 0.4;
+    ctx.strokeStyle = RC.text; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(20,30,60,0.6)';
+    roundRect(ctx, -22, -34, 44, 64, 20); ctx.fill();
+    const left = tut.skill === 'beam';
+    ctx.save();
+    roundRect(ctx, -22, -34, 44, 64, 20); ctx.clip();
+    ctx.fillStyle = pulse > 0.5 ? RC.voltHi : RC.beam; ctx.globalAlpha = 0.45 + pulse * 0.45;
+    ctx.fillRect(left ? -22 : 0, -34, 22, 32);
+    ctx.restore();
+    ctx.globalAlpha = 0.5 + pulse * 0.4;
+    roundRect(ctx, -22, -34, 44, 64, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(22, -2); ctx.stroke();
+    ctx.globalAlpha = 0.6 + pulse * 0.3; ctx.fillStyle = RC.text;
+    ctx.font = `18px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
+    ctx.fillText(TUT_TEXT.hold, 0, 56); // both skills charge while held: one verb, as the key legend says
+    ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.globalAlpha = 0.4 + pulse * 0.5;
+    ctx.beginPath(); ctx.arc(70, 0, 16 + pulse * 8, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+};
+
+const drawLabels = (ctx, juice) => {
+  if (!juice.labels || !juice.labels.length) return;
+  ctx.save(); ctx.textAlign = 'center';
+  for (const l of juice.labels) {
+    const a = clamp(l.life / l.maxLife, 0, 1);
+    const dx = Math.sin(l.wob) * 6;
+    ctx.globalAlpha = a;
+    ctx.font = `${l.size}px ${CANVAS_FONT.stack}`;
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,8,20,0.8)';
+    ctx.strokeText(l.text, l.x + dx, l.y);
+    ctx.fillStyle = l.color; ctx.fillText(l.text, l.x + dx, l.y);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.restore();
+};
+
+const drawParticles = (ctx, juice) => {
+  ctx.save();
+  juice.particles.forEach((q) => {
+    const a = clamp(q.life / q.maxLife, 0, 1);
+    ctx.globalCompositeOperation = q.additive ? 'lighter' : 'source-over';
+    ctx.globalAlpha = a; ctx.fillStyle = q.color;
+    const s = q.size * (0.5 + a * 0.5);
+    ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s);
+  });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+};
+
+// ── helpers ──
+const roundRect = (ctx, x, y, w, h, r) => {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+};
+const hex = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (a, b, t) => { t = clamp(t, 0, 1); const A = hex(a), B = hex(b); return `rgb(${Math.round(lerp(A[0], B[0], t))},${Math.round(lerp(A[1], B[1], t))},${Math.round(lerp(A[2], B[2], t))})`; };
+const mixc = mix;

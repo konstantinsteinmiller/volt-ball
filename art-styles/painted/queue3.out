@@ -1,0 +1,204 @@
+20:13:48 queue (15): A-cover B-cover C-cover A-fx B-fx C-fx A-ui B-ui C-ui A-bg B-bg C-bg A-bosses-b B-bosses-b C-bosses-b; used today 13/40
+20:13:48 >>> A-cover (text only) attempt 1
+20:13:50     opening a new chat
+20:13:53     attaching the reference
+20:13:53     pasting the prompt
+20:13:54     sending
+20:14:35 ! Gemini replied in words: "Gemini hat gesagt
+
+Sorry, something went wrong. Please try your request again." — asking for the image
+20:14:35     asking again for the image
+20:14:54 ! FAILED A-cover: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+Sorry, something went wrong. Please try your request again.
+20:14:54 re-roll A-cover after 120 s
+20:16:54 >>> A-cover (text only) attempt 2
+20:16:54     opening a new chat
+20:16:58     attaching the reference
+20:16:58     pasting the prompt
+20:16:59     sending
+20:18:20     downloading the image
+20:18:24 got 1376x768 jpg, 742 kB
+20:18:24 done A-cover: 1376x768 jpg
+20:18:24 throttle: waiting 130 s
+20:20:34 >>> B-cover (text only) attempt 1
+20:20:34     opening a new chat
+20:20:37     attaching the reference
+20:20:37     pasting the prompt
+20:20:39     sending
+20:21:00 ! Gemini replied in words: "Gemini hat gesagt
+
+Sorry, something went wrong. Please try your request again." — asking for the image
+20:21:00     asking again for the image
+20:21:17 ! FAILED B-cover: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+I seem to be encountering an error. Can I try something else for you?
+20:21:17 re-roll B-cover after 120 s
+20:23:17 >>> B-cover (text only) attempt 2
+20:23:17     opening a new chat
+20:23:22     attaching the reference
+20:23:22     pasting the prompt
+20:23:23     sending
+20:24:58     downloading the image
+20:25:01 got 1376x768 jpg, 986 kB
+20:25:01 done B-cover: 1376x768 jpg
+20:25:01 throttle: waiting 103 s
+20:26:44 >>> C-cover (text only) attempt 1
+20:26:44     opening a new chat
+20:26:48     attaching the reference
+20:26:48     pasting the prompt
+20:26:48     sending
+20:27:03 ! Gemini replied in words: "Gemini hat gesagt
+
+I seem to be encountering an error. Can I try something else for you?" — asking for the image
+20:27:03     asking again for the image
+20:27:41 ! FAILED C-cover: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+I'm having a hard time fulfilling your request. Can I help you with something else instead?
+20:27:41 re-roll C-cover after 120 s
+20:29:41 >>> C-cover (text only) attempt 2
+20:29:41     opening a new chat
+20:29:45     attaching the reference
+20:29:45     pasting the prompt
+20:29:46     sending
+20:30:01 ! Gemini replied in words: "Gemini hat gesagt
+
+I'm having a hard time fulfilling your request. Can I help you with something else instead?" — asking for the image
+20:30:01     asking again for the image
+20:30:25     downloading the image
+20:30:27 got 1376x768 jpg, 799 kB
+20:30:27 done C-cover: 1376x768 jpg
+20:30:28 throttle: waiting 126 s
+20:32:34 >>> A-fx (text only) attempt 1
+20:32:34     opening a new chat
+20:32:37     attaching the reference
+20:32:37     pasting the prompt
+20:32:38     sending
+20:33:00 ! Gemini replied in words: "Gemini hat gesagt
+
+I'm having a hard time fulfilling your request. Can I help you with something else instead?" — asking for the image
+20:33:00     asking again for the image
+20:33:27     downloading the image
+20:33:31 got 1376x768 jpg, 643 kB
+20:33:31 done A-fx: 1376x768 jpg
+20:33:31 throttle: waiting 113 s
+20:35:24 >>> B-fx (text only) attempt 1
+20:35:24     opening a new chat
+20:35:28     attaching the reference
+20:35:28     pasting the prompt
+20:35:28     sending
+20:35:59     downloading the image
+20:36:02 got 1376x768 jpg, 819 kB
+20:36:02 done B-fx: 1376x768 jpg
+20:36:02 throttle: waiting 95 s
+20:37:37 >>> C-fx (text only) attempt 1
+20:37:37     opening a new chat
+20:37:40     attaching the reference
+20:37:40     pasting the prompt
+20:37:41     sending
+20:38:09     downloading the image
+20:38:12 got 1376x768 jpg, 730 kB
+20:38:12 done C-fx: 1376x768 jpg
+20:38:12 throttle: waiting 94 s
+20:39:46 >>> A-ui (text only) attempt 1
+20:39:46     opening a new chat
+20:39:49     attaching the reference
+20:39:49     pasting the prompt
+20:39:50     sending
+20:40:11 ! Gemini replied in words: "Gemini hat gesagt
+
+I seem to be encountering an error. Can I try something else for you?" — asking for the image
+20:40:11     asking again for the image
+20:40:38     downloading the image
+20:40:40 got 1376x768 jpg, 690 kB
+20:40:40 done A-ui: 1376x768 jpg
+20:40:40 throttle: waiting 129 s
+20:42:49 >>> B-ui (text only) attempt 1
+20:42:49     opening a new chat
+20:42:53     attaching the reference
+20:42:53     pasting the prompt
+20:42:55     sending
+20:43:18     downloading the image
+20:43:21 got 1376x768 jpg, 672 kB
+20:43:21 done B-ui: 1376x768 jpg
+20:43:21 throttle: waiting 136 s
+20:45:37 >>> C-ui (text only) attempt 1
+20:45:37     opening a new chat
+20:45:41     attaching the reference
+20:45:41     pasting the prompt
+20:45:42     sending
+20:46:02     downloading the image
+20:46:05 got 1376x768 jpg, 665 kB
+20:46:05 done C-ui: 1376x768 jpg
+20:46:05 throttle: waiting 119 s
+20:48:04 >>> A-bg (text only) attempt 1
+20:48:04     opening a new chat
+20:48:08     attaching the reference
+20:48:08     pasting the prompt
+20:48:09     sending
+20:50:48     downloading the image
+20:50:51 got 1376x768 jpg, 703 kB
+20:50:51 done A-bg: 1376x768 jpg
+20:50:51 throttle: waiting 122 s
+20:52:53 >>> B-bg (text only) attempt 1
+20:52:53     opening a new chat
+20:52:56     attaching the reference
+20:52:56     pasting the prompt
+20:52:56     sending
+20:53:23     downloading the image
+20:53:25 got 1376x768 jpg, 893 kB
+20:53:25 done B-bg: 1376x768 jpg
+20:53:25 throttle: waiting 108 s
+20:55:13 >>> C-bg (text only) attempt 1
+20:55:13     opening a new chat
+20:55:16     attaching the reference
+20:55:16     pasting the prompt
+20:55:17     sending
+20:55:57 ! Gemini replied in words: "Gemini hat gesagt
+
+Sorry, something went wrong. Please try your request again." — asking for the image
+20:55:57     asking again for the image
+20:56:18 ! FAILED C-bg: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+Sorry, something went wrong. Please try your request again.
+20:56:18 re-roll C-bg after 120 s
+20:58:18 >>> C-bg (text only) attempt 2
+20:58:18     opening a new chat
+20:58:21     attaching the reference
+20:58:21     pasting the prompt
+20:58:22     sending
+20:58:58 ! Gemini replied in words: "Gemini hat gesagt
+
+I'm having a hard time fulfilling your request. Can I help you with something else instead?" — asking for the image
+20:58:58     asking again for the image
+20:59:23 ! FAILED C-bg: [NO_IMAGE] Gemini answered without an image: Gemini hat gesagt
+
+I seem to be encountering an error. Can I try something else for you?
+20:59:23 throttle: waiting 92 s
+21:00:55 >>> A-bosses-b (text only) attempt 1
+21:00:55     opening a new chat
+21:00:58     attaching the reference
+21:00:58     pasting the prompt
+21:00:59     sending
+21:01:27     downloading the image
+21:01:30 got 1376x768 jpg, 809 kB
+21:01:30 done A-bosses-b: 1376x768 jpg
+21:01:30 throttle: waiting 141 s
+21:03:51 >>> B-bosses-b (text only) attempt 1
+21:03:51     opening a new chat
+21:03:54     attaching the reference
+21:03:54     pasting the prompt
+21:03:55     sending
+21:04:22     downloading the image
+21:04:24 got 1376x768 jpg, 990 kB
+21:04:24 done B-bosses-b: 1376x768 jpg
+21:04:24 throttle: waiting 96 s
+21:06:00 >>> C-bosses-b (text only) attempt 1
+21:06:00     opening a new chat
+21:06:03     attaching the reference
+21:06:03     pasting the prompt
+21:06:04     sending
+21:06:40     downloading the image
+21:06:43 got 1376x768 jpg, 844 kB
+21:06:43 done C-bosses-b: 1376x768 jpg
+21:06:43 queue finished

@@ -1,0 +1,16 @@
+{
+  "port": 5179,
+  "compress": [
+    "python",
+    "scripts/art/squeeze-webp.py",
+    "--only",
+    "{files}"
+  ],
+  "gemini": {
+    "dailyCap": 150,
+    "gapSeconds": 20,
+    "jitterSeconds": 20,
+    "retries": 2,
+    "maxConsecutiveFailures": 3
+  }
+}

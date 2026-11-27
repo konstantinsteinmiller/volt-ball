@@ -1,0 +1,224 @@
+<script setup lang="ts">
+/**
+ * The stage result: EXTRACTED / BOSS DOWN, three stats (time, Volt left, hits
+ * taken) and Next · Replay · Stages. It is an FModal, so the shell's pause gate
+ * and the CrazyGames gameplay bracket close while it is up.
+ *
+ * Ads: the paced interstitial (`playResultInterstitial`, ~2 min of ACTIVE play
+ * between ads, none on the CrazyGames basic launch) plays AFTER the player has
+ * read this card and picked where to go, before the next stage loads — never
+ * over the boss kill or the stats. A second tap while it is pending is ignored.
+ */
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import FModal from '@/components/molecules/FModal.vue'
+import FButton from '@/components/atoms/FButton.vue'
+import { screens, voltGame } from '@/game/volt/host'
+import { playResultInterstitial } from '@/use/useBreakInterstitial'
+import { LEVELS, PAR } from '@/game/volt/levels.js'
+import { medalsFor } from '@/game/volt/progress'
+
+const { t } = useI18n()
+const r = computed(() => screens.result)
+const open = computed(() => !!screens.result)
+const clock = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const MEDALS = ['speed', 'power', 'untouched'] as const
+const medals = computed(() => {
+  const res = r.value
+  if (!res) return null
+  const id = (LEVELS as { id: number }[])[res.level]?.id ?? res.level + 1
+  const par = (PAR as Record<number, number>)[id] ?? 999
+  const now = medalsFor(res, par)
+  const best = medalsFor(res.best?.best ?? res, par)
+  return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k] }))
+})
+const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
+
+let leaving = false
+const leave = async (next: () => void): Promise<void> => {
+  if (leaving) return
+  leaving = true
+  try {
+    screens.result = null
+    await playResultInterstitial()
+  } finally {
+    leaving = false
+    next()
+  }
+}
+const go = (level: number): void => { void leave(() => voltGame.value?.loadLevel(level)) }
+const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
+</script>
+
+<template lang="pug">
+  FModal(:model-value="open" :is-closable="false" :title="r ? t(r.boss ? 'volt.result.bossDown' : 'volt.result.extracted') : ''")
+    .result(v-if="r")
+      .sub {{ t(r.boss ? 'volt.result.systemPurged' : 'volt.result.stageClear') }}
+      .stats
+        .stat(:class="{ 'is-best': r.best?.improved.time }")
+          .v {{ clock(r.time) }}
+          .l {{ t('volt.result.time') }}
+          .b(v-if="r.best && !r.best.first") {{ t('volt.result.best') }} {{ clock(r.best.best.time) }}
+        .stat(:class="{ 'is-best': r.best?.improved.volt }")
+          .v {{ r.volt }}%
+          .l {{ t('volt.result.voltLeft') }}
+          .b(v-if="r.best && !r.best.first") {{ t('volt.result.best') }} {{ r.best.best.volt }}%
+        .stat(:class="{ 'is-best': r.best?.improved.hits }")
+          .v {{ r.hits }}
+          .l {{ t('volt.result.hits') }}
+          .b(v-if="r.best && !r.best.first") {{ t('volt.result.best') }} {{ r.best.best.hits }}
+      .medals(v-if="medals" role="list" :aria-label="t('volt.medal.title')")
+        .medal(v-for="m in medals" :key="m.k" role="listitem" :class="[`is-${m.k}`, { 'is-lit': m.lit, 'is-fresh': m.fresh }]")
+          span.gem
+          span.ml {{ t(`volt.medal.${m.k}`) }}
+      .new-best(v-if="newBest" role="status") {{ t('volt.result.newBest') }}
+      .new-weapon(v-if="r.newWeapon" role="status")
+        .nw-title {{ t('volt.result.newWeapon') }}
+        .nw-name {{ t(`volt.weapon.${r.newWeapon}`) }}
+        .nw-how
+          kbd Q
+          span {{ t('volt.hud.weapon') }}
+      .acts
+        FButton(v-if="r.hasNext" type="warning" size="lg" icon="skip-forward" :label="t('volt.result.next')" @click="go(r.level + 1)")
+        FButton(type="secondary" icon="replay" :label="t('volt.result.replay')" @click="go(r.level)")
+        FButton(type="secondary" icon="menu" :label="t('volt.result.stages')" @click="stages()")
+</template>
+
+<style scoped lang="sass">
+@use '@/assets/css/tech' as *
+
+.result
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 1.6vmin
+  min-width: min(84vw, 26rem)
+
+.sub
+  font-size: clamp(0.7rem, 2.4vmin, 1rem)
+  letter-spacing: 0.3em
+  text-transform: uppercase
+  color: var(--ui-dim)
+
+.stats
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 1vmin
+  width: 100%
+
+.stat
+  +tech-plate(var(--ui-slate), tech-fill(var(--ui-slate), 10%), 0.35rem, var(--ui-rim-w), false)
+  padding: 1vmin 0.6vmin
+  text-align: center
+  .v
+    font-size: clamp(1rem, 3.6vmin, 1.6rem)
+    color: var(--ui-gold-hi)
+    text-shadow: var(--ui-text-outline)
+  .l
+    font-size: clamp(0.55rem, 1.6vmin, 0.75rem)
+    letter-spacing: 0.12em
+    text-transform: uppercase
+    color: var(--ui-dim)
+  .b
+    margin-top: 0.3em
+    font-size: clamp(0.5rem, 1.4vmin, 0.68rem)
+    letter-spacing: 0.06em
+    color: var(--ui-cyan-hi)
+  &.is-best
+    --plate-edge: var(--ui-gold)
+    .v
+      color: #fff6c8
+
+.medals
+  display: flex
+  gap: 1vmin
+  flex-wrap: wrap
+  justify-content: center
+
+.medal
+  display: flex
+  align-items: center
+  gap: 0.4em
+  padding: 0.25em 0.7em 0.25em 0.35em
+  border-radius: 999px
+  background: rgba(143, 163, 199, 0.12)
+  color: var(--ui-dim)
+  font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
+  letter-spacing: 0.06em
+  text-transform: uppercase
+  opacity: 0.55
+  .gem
+    +tech-hex(rgba(255, 255, 255, 0.5), rgba(143, 163, 199, 0.35))
+    width: 1.3em
+    aspect-ratio: 1.1547
+  &.is-lit
+    opacity: 1
+    color: var(--ui-text)
+    background: rgba(255, 210, 60, 0.14)
+  &.is-lit.is-speed .gem
+    +tech-hex(#e8fbff, radial-gradient(circle at 50% 35%, #fff, var(--ui-cyan)))
+  &.is-lit.is-power .gem
+    +tech-hex(#fff6c8, radial-gradient(circle at 50% 35%, #fff, var(--ui-gold)))
+  &.is-lit.is-untouched .gem
+    +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #fff, #b08bff))
+  &.is-lit.is-fresh
+    animation: best-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both
+
+.new-weapon
+  +tech-plate(#ffb23a, tech-fill(#ffb23a, 22%), 0.5rem)
+  display: grid
+  justify-items: center
+  gap: 0.25em
+  padding: 0.7em 1.6em
+  animation: best-pop 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both
+  .nw-title
+    font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
+    letter-spacing: 0.24em
+    text-transform: uppercase
+    color: var(--ui-dim)
+  .nw-name
+    font-size: clamp(1.1rem, 4vmin, 1.7rem)
+    letter-spacing: 0.06em
+    text-transform: uppercase
+    color: #ffd27a
+    text-shadow: var(--ui-text-outline), 0 0 14px rgba(255, 178, 58, 0.6)
+  .nw-how
+    display: flex
+    align-items: center
+    gap: 0.5em
+    font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
+    color: var(--ui-dim)
+    kbd
+      font: inherit
+      padding: 0 0.45em
+      border: 1px solid var(--ui-dim)
+      border-radius: 3px
+      // a key cap means nothing on a touch screen (the HUD chip is tapped there)
+      @media (pointer: coarse)
+        display: none
+
+.new-best
+  +tech-plate(var(--ui-gold), tech-fill(var(--ui-gold), 26%), 0.4rem)
+  padding: 0.4em 1.2em
+  font-size: clamp(0.75rem, 2.4vmin, 1.05rem)
+  letter-spacing: 0.14em
+  text-transform: uppercase
+  color: var(--ui-gold-hi)
+  text-shadow: var(--ui-text-outline)
+  animation: best-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both
+
+@keyframes best-pop
+  from
+    transform: scale(0.4)
+    opacity: 0
+
+@media (prefers-reduced-motion: reduce)
+  .new-best, .new-weapon, .medal
+    animation: none
+
+.acts
+  display: flex
+  flex-wrap: wrap
+  justify-content: center
+  gap: 1.2vmin
+</style>

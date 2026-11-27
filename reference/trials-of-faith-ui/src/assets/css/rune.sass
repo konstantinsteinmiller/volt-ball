@@ -1,0 +1,315 @@
+// ─── Rune kit: global keyframes + utility classes ───────────────────────────
+//
+// Keyframes live here, unscoped, so every component animates with the same
+// curves under the same names. Every animation moves transform / opacity
+// (or `scale` / `translate`) only.
+
+@use './rune-tokens'
+@use './rune-kit' as *
+
+// Jelly press: squash down, overshoot up, settle.
+@keyframes rk-jelly
+  0%
+    transform: scale(1, 1)
+  30%
+    transform: scale(1.12, 0.86)
+  55%
+    transform: scale(0.94, 1.08)
+  75%
+    transform: scale(1.03, 0.97)
+  100%
+    transform: scale(1, 1)
+
+// Refused: a quick no-no wobble (uses `translate`, so it stacks on a transform).
+@keyframes rk-shake
+  0%, 100%
+    translate: 0 0
+  18%
+    translate: -0.32em 0
+  36%
+    translate: 0.28em 0
+  54%
+    translate: -0.18em 0
+  72%
+    translate: 0.1em 0
+
+// A shine band sweeping across, then resting off the piece most of the loop.
+@keyframes rk-shimmer
+  0%
+    transform: translateX(-120%) skewX(-18deg)
+  28%, 100%
+    transform: translateX(380%) skewX(-18deg)
+
+@keyframes rk-foil
+  0%
+    transform: translateX(-60%)
+  100%
+    transform: translateX(60%)
+
+@keyframes rk-twinkle
+  0%, 100%
+    opacity: 0.2
+    transform: scale(0.55) rotate(0deg)
+  50%
+    opacity: 1
+    transform: scale(1) rotate(45deg)
+
+@keyframes rk-float
+  0%, 100%
+    translate: 0 0
+  50%
+    translate: 0 -0.22em
+
+// Rune glow breathing on a gem or a carved rune.
+@keyframes rk-rune-pulse
+  0%, 100%
+    opacity: 0.55
+  50%
+    opacity: 1
+
+// Pop in from nothing with an overshoot (toasts, badges, stars).
+@keyframes rk-pop
+  0%
+    opacity: 0
+    transform: scale(0.3)
+  60%
+    opacity: 1
+    transform: scale(1.12)
+  100%
+    opacity: 1
+    transform: scale(1)
+
+// Slam: a big word lands from above, squashes, settles (banners).
+@keyframes rk-slam
+  0%
+    opacity: 0
+    transform: translateY(-0.6em) scale(1.9)
+  45%
+    opacity: 1
+    transform: translateY(0) scale(0.92, 1.06)
+  65%
+    transform: scale(1.06, 0.95)
+  100%
+    opacity: 1
+    transform: scale(1)
+
+// Drop in from the top with a bounce (toasts).
+@keyframes rk-drop
+  0%
+    opacity: 0
+    translate: 0 -1.4em
+  55%
+    opacity: 1
+    translate: 0 0.18em
+  78%
+    translate: 0 -0.06em
+  100%
+    opacity: 1
+    translate: 0 0
+
+// Out: fade and lift (applied by a Transition leave or a timed tail).
+@keyframes rk-lift-out
+  to
+    opacity: 0
+    translate: 0 -0.8em
+
+// Attention: a hop every few seconds on a button that wants a tap.
+@keyframes rk-nudge
+  0%, 64%, 100%
+    transform: translateY(0) scale(1)
+  72%
+    transform: translateY(-0.28em) scale(1.06, 0.96)
+  80%
+    transform: translateY(0) scale(0.96, 1.04)
+  88%
+    transform: translateY(-0.1em) scale(1.02)
+
+// One sparkle of a tap burst: flies out along --dx/--dy and fades.
+@keyframes rk-burst
+  0%
+    opacity: 1
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg)
+  60%
+    opacity: 1
+  100%
+    opacity: 0
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(90deg)
+
+// Sun rays turning behind a reward.
+@keyframes rk-spin
+  to
+    rotate: 360deg
+
+@keyframes rk-fade-in
+  from
+    opacity: 0
+
+// ── Glossy tones (the --g-* colours of +rk-glossy / +rk-bar-fill) ──
+// hi = top, mid = body, lo = bottom, rim = the darker band and lip, ink = the outline.
+.rk-tone-gold
+  --g-hi: #ffdc63
+  --g-mid: #f8b92a
+  --g-lo: #ec9f17
+  --g-rim: #d4850f
+  --g-ink: #6e3a05
+.rk-tone-sky
+  --g-hi: #7fcbff
+  --g-mid: #3e9cf2
+  --g-lo: #2f86e0
+  --g-rim: #2167c2
+  --g-ink: #0d3468
+.rk-tone-rune
+  --g-hi: #74f2e6
+  --g-mid: #25c6b8
+  --g-lo: #1cb2a5
+  --g-rim: #12918a
+  --g-ink: #08433f
+.rk-tone-moss
+  // the reference button's own green (sampled): top #68d32d, deep #3b9914, lip #1e7410, outline / type ink dark green
+  --g-hi: #6ad62e
+  --g-mid: #52b823
+  --g-lo: #3b9914
+  --g-rim: #1e7410
+  --g-ink: #1f4d0b
+.rk-tone-ember
+  --g-hi: #ff9e55
+  --g-mid: #f2712b
+  --g-lo: #e3611d
+  --g-rim: #c24f10
+  --g-ink: #5e2104
+.rk-tone-violet
+  --g-hi: #c7a2ff
+  --g-mid: #9b65f0
+  --g-lo: #8a52e3
+  --g-rim: #6f3dc7
+  --g-ink: #2f1564
+.rk-tone-stone
+  --g-hi: #3f7f86
+  --g-mid: #286068
+  --g-lo: #20525a
+  --g-rim: #174047
+  --g-ink: #06181c
+// the close button's own red
+.rk-tone-threat
+  --g-hi: #dc6550
+  --g-mid: #c4523f
+  --g-lo: #b54836
+  --g-rim: #9e3b2b
+  --g-ink: #42130b
+.rk-tone-off
+  --g-hi: #a9b9bb
+  --g-mid: #7f9396
+  --g-lo: #718588
+  --g-rim: #5d7073
+  --g-ink: #233033
+
+// ── Utilities ──
+.rk-display
+  +rk-display
+.rk-display-gold
+  +rk-display-gold
+.rk-body
+  +rk-body
+
+// A carved panel anywhere (cards, overlays that are not FModal).
+.rk-panel
+  +rk-panel
+
+// A HUD / toast plate.
+.rk-plate
+  +rk-plate
+
+// The red count badge on a toolbar button (achievements, tools).
+.rk-count
+  position: absolute
+  top: -0.35em
+  right: -0.4em
+  min-width: 1.45em
+  height: 1.45em
+  padding: 0 0.32em
+  display: flex
+  align-items: center
+  justify-content: center
+  border-radius: var(--rk-r-pill)
+  border: 0.12em solid var(--rk-ink)
+  background: var(--rk-grad-threat)
+  box-shadow: inset 0 0 0 0.1em #9e3b2b, 0 0.1em 0 var(--rk-ink)
+  font-size: 0.72rem
+  line-height: 1
+  font-variant-numeric: tabular-nums
+  +rk-display
+  animation: rk-pop var(--rk-dur-3) var(--rk-ease-spring) both
+  pointer-events: none
+
+// Floating toast: a stone plate with a gold hairline that drops in, bounces,
+// and lifts away at the end of its life (`--life`, default 2.2 s).
+.rk-toast
+  position: absolute
+  left: 50%
+  z-index: 41
+  display: flex
+  align-items: center
+  justify-content: center
+  gap: 0.4em
+  max-width: min(86vw, 26rem)
+  padding: 0.45em 1.1em
+  transform: translateX(-50%)
+  +rk-plate
+  +rk-body
+  font-size: var(--rk-t-md)
+  text-align: center
+  pointer-events: none
+  animation: rk-drop 0.5s var(--rk-ease-out) both, rk-lift-out 0.35s var(--rk-ease-in) calc(var(--life, 2.2s) - 0.35s) forwards
+  &.is-gold
+    --rk-fill: var(--rk-grad-gold)
+    +rk-candy(var(--rk-r-pill))
+    color: var(--rk-cream)
+    +rk-display
+  &.is-rune
+    border-color: var(--rk-ink)
+    box-shadow: inset 0 0 0 0.09em rgba(95, 242, 230, 0.85), inset 0 0.16em 0 rgba(255, 255, 255, 0.16), var(--rk-glow-rune), var(--rk-depth-1)
+  &.is-threat
+    box-shadow: inset 0 0 0 0.09em rgba(255, 90, 70, 0.95), var(--rk-glow-threat), var(--rk-depth-1)
+
+// Shout banner: a big display word that slams onto the screen. Colour by
+// `--shout` (gold by default). Position is the caller's.
+.rk-shout
+  +rk-display(var(--rk-t-xl))
+  color: var(--shout, var(--rk-gold))
+  text-shadow: 0 0.1em 0 var(--rk-ink), 0 0 0.6em var(--shout-glow, rgba(255, 190, 40, 0.65))
+  text-transform: uppercase
+  letter-spacing: 0.05em
+  white-space: nowrap
+  pointer-events: none
+  animation: rk-slam 0.55s var(--rk-ease-out) both
+
+// Tap sparkles on any tappable (RuneBurst renders the <i>s).
+.rk-burst
+  position: absolute
+  left: 50%
+  top: 45%
+  width: 0
+  height: 0
+  pointer-events: none
+  z-index: 5
+  i
+    position: absolute
+    left: 0
+    top: 0
+    width: 0.62em
+    height: 0.62em
+    background: var(--rk-gold-hi)
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%)
+    opacity: 0
+    animation: rk-burst 0.55s var(--rk-ease-out) forwards
+    animation-delay: var(--d)
+    &:nth-child(3n)
+      background: var(--rk-rune)
+    &:nth-child(3n + 1)
+      background: #fff
+
+@media (prefers-reduced-motion: reduce)
+  .rk-burst
+    display: none
+  .rk-toast, .rk-shout
+    animation-name: rk-fade-in

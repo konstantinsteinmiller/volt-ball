@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': '시청', 'revive': '부활', 'secondChance': '두 번째 기회', 'doubleCoins': '2× 코인', 'plusCoins': '+{n} 코인'
-  },
-  'achievements': {
-    'title': '업적', 'subtitle': '평생 이정표를 달성해 코인을 받으세요.', 'claim': '수령', 'claimed': '수령함', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': '세계 여행자', 'desc': '총 1,000타일을 이동하세요.' },
-      'tiles5k': { 'name': '마라토너', 'desc': '총 5,000타일을 이동하세요.' },
-      'tiles10k': { 'name': '장거리 주자', 'desc': '총 10,000타일을 이동하세요.' },
-      'tiles100k': { 'name': '여행자', 'desc': '총 100,000타일을 이동하세요.' },
-      'stage5': { 'name': '첫걸음', 'desc': '스테이지 5에 도달하세요.' },
-      'stage10': { 'name': '숙련자', 'desc': '스테이지 10에 도달하세요.' },
-      'stage20': { 'name': '베테랑', 'desc': '스테이지 20에 도달하세요.' },
-      'clears25': { 'name': '청소부', 'desc': '총 25스테이지를 클리어하세요.' },
-      'clears100': { 'name': '백부장', 'desc': '총 100스테이지를 클리어하세요.' },
-      'bestRun100': { 'name': '단거리 주자', 'desc': '한 판에 100타일을 이동하세요.' },
-      'bestRun250': { 'name': '거리의 악마', 'desc': '한 판에 250타일을 이동하세요.' },
-      'coins5k': { 'name': '코인 수집가', 'desc': '총 5,000코인을 모으세요.' },
-      'coins50k': { 'name': '회계 담당', 'desc': '총 50,000코인을 모으세요.' },
-      'items50': { 'name': '개봉자', 'desc': '총 50개의 아이템 상자를 획득하세요.' },
-      'items250': { 'name': '수집광', 'desc': '총 250개의 아이템 상자를 획득하세요.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': '취소',
-  'close': '닫기',
-  'ok': '확인',
-  'continue': '계속',
-  'tapToContinue': '탭하여 계속',
-  'clickToContinue': '클릭하여 계속',
-  'stage': '스테이지',
-  'rewards': '보상',
-  'tip': '팁',
-  'crazyGamesOnly': '이 게임은 다음에서만 플레이할 수 있습니다',
-  'startTouch': '탭하여 시작',
-  'startDesktop': '클릭하여 시작',
-  'startSubhint': '위로 굴러가세요 — 방향을 바꿔 구멍과 장애물을 피하세요!',
-  'hints': {
-    'tapToTurn': '탭하여 방향 전환',
-    'clickToTurn': '클릭 / 스페이스로 방향 전환'
-  },
-  'powerups': {
-    'invuln': '무적',
-    'magnet': '코인 자석',
-    'dodge': '회피 마스터',
-    'slowmo': '슬로 모션',
-    'push': '밀어내기',
-   'racer': '레이서!' },
-  'secondChance': {
-    'title': '계속할까요?',
-    'body': '짧은 광고를 보고 부활하여 계속하세요.',
-    'watch': '보고 계속하기',
-    'skip': '건너뛰기'
-  },
-  'result': {
-    'win': '스테이지 클리어!',
-    'lose': '게임 오버',
-    'fell': '구멍에 빠졌습니다!',
-    'crashed': '장애물에 부딪혔습니다!',
-    'tiles': '타일',
-    'winReward': '+{n} 스테이지 보너스 포함',
-    'double': '코인 2배',
-    'firstRunDouble': '2배 — 오늘 첫 플레이!',
-   'almost': '거의! {n}칸 남았어요.', 'retry': '다시 시도', },
-  'upgrades': {
-    'title': '업그레이드',
-    'subtitle': '코인을 사용해 영구적으로 강화하세요.',
-    'level': 'Lv.{n}',
-    'maxedOut': '최대',
-    'sellBack': '판매 +{n}',
-    'spotlight': '사용하기!',
-    'unlocksAtStage': '🔒 스테이지 {n}',
-    'names': {
-      'powerupDuration': '파워 부스트',
-      'magnetRange': '자석 범위',
-      'coinValue': '코인 가치',
-      'itemLuck': '행운 상자',
-      'dodgeApprentice': '회피 견습생',
-      'deathMagnet': '죽음의 자석',
-      'autoCollect': '자동 수집',
-      'rollingBoulder': '구르는 바위'
+  'volt': {
+    'level': {
+      '1': "스파크",
+      '2': "컨덕터",
+      '3': "Gunner",
+      '4': "임계점",
+      '5': "봉인된 금고",
+      '6': "Storm Flicker",
+      '7': "축전기 질주",
+      '8': "변전소",
+      '9': "Bastion Flicker",
+      '10': "캐스케이드",
+      '11': "멜트다운 직전",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': '모든 파워업 지속시간 증가 (레벨당 +0.75초).',
-      'magnetRange': '코인 자석의 범위가 넓어집니다.',
-      'coinValue': '각 코인의 가치가 높아집니다.',
-      'itemLuck': '아이템 상자가 더 자주 등장합니다.',
-      'dodgeApprentice': '치명적인 타일을 1회 자동 회피 후 재충전 (10초, 레벨당 −0.5초).',
-      'deathMagnet': '죽을 때 4타일 이내의 모든 코인을 끌어당김 — 잃었을 코인을 회수합니다.',
-      'autoCollect': '근처 타일의 코인을 항상 수집 — 영구적인 1타일 코인 자석.',
-      'rollingBoulder': '상자 장애물을 피해 없이 그대로 굴러서 통과합니다.'
+    'boss': {
+      '3': {
+        'title': "포격 코어",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "폭풍 다이버",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "릴레이 수호자",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "그리드 군주",
+        'name': "The Final Flicker"
+      },
+      'warning': "경고"
     },
-    'secondChance': {
-      'name': '두 번째 기회',
-      'description': '천사의 날개로 매 판을 시작 — 충돌이나 추락을 한 번 버팁니다. 사용 전까지 유지.',
-      'active': '활성',
-      'watch': '무료'
-    }
-  },
-  'battlePass': {
-    'title': '배틀 패스',
-    'progress': '{current} / {total}',
-    'daysLeft': '{n}일 남음',
-    'maxed': '배틀 패스 완료',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'XP 획득 방법',
-    'perAttempt': '플레이당',
-    'perStageFinish': '스테이지당',
-    'unlockHint': '{n} XP에 도달하면 다음 보상 해금 — 미수령 보상은 유지됩니다.'
-  },
-  'dailyRewards': {
-    'title': '일일 보상',
-    'subtitle': '매일 접속하여 연속 출석을 유지하세요.',
-    'day': '{n}일차',
-    'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': '공 스킨',
-    'subtitle': '코인을 사용해 새로운 모습을 잠금 해제하고 장착하세요.',
-    'equip': '장착',
-    'equipped': '장착됨',
-   'locked': '스테이지 {n}', 'new': '신규!', 'rarity': { 'common': '일반', 'rare': '희귀', 'epic': '에픽' }, },
-  'missions': {
-    'title': '일일 미션',
-    'subtitle': '매일 목표를 달성하고 코인을 받으세요.',
-    'claim': '받기',
-    'done': '받음',
-    'types': {
-      'coins': '오늘 코인 {n}개 모으기',
-      'tiles': '한 판에 {n} 타일 이동하기',
-      'items': '오늘 아이템 상자 {n}개 획득하기',
-      'clears': '오늘 스테이지 {n}개 클리어하기'
-    }
-  },
-  'endless': {
-    'badge': '엔드리스',
-    'toEndless': '엔드리스 모드',
-    'toCampaign': '캠페인',
-    'best': '최고: {n}'
-  },
-  'boon': {
-    'title': '혜택 선택',
-    'names': {
-      'secondChance': '두 번째 기회',
-      'startPowerup': '선출발',
-      'coinBoost': '코인 러시'
+    'hud': {
+      'stages': "스테이지",
+      'debt': "부채 {n}%",
+      'weapon': "무기 교체",
+      'tank': "E탱크 사용",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': '다음 스테이지를 두 번째 기회 보호막과 함께 시작합니다.',
-      'startPowerup': '다음 스테이지를 무작위 파워업과 함께 시작합니다.',
-      'coinBoost': '다음 스테이지 전체에서 코인 1.2배.'
+    'legend': {
+      'move': "이동",
+      'jump': "점프",
+      'dash': "대시",
+      'beam': "차지 샷",
+      'radial': "방전",
+      'hold': "길게 누르기"
+    },
+    'touch': {
+      'beam': "빔",
+      'burst': "버스트",
+      'dash': "대시",
+      'jump': "점프"
+    },
+    'result': {
+      'extracted': "탈출 성공",
+      'bossDown': "보스 격파",
+      'stageClear': "스테이지 클리어",
+      'systemPurged': "시스템 정화",
+      'time': "시간",
+      'voltLeft': "남은 Volt",
+      'hits': "받은 공격",
+      'next': "다음",
+      'replay': "다시",
+      'best': "최고 기록",
+      'newBest': "신기록!",
+      'newWeapon': "새 무기",
+      'stages': "스테이지"
+    },
+    'select': {
+      'title': "스테이지 선택",
+      'boss': "보스"
+    },
+    'options': {
+      'reduceMotion': "움직임 줄이기",
+      'resetBody': "해금한 모든 스테이지가 사라집니다. 스테이지 1부터 다시 시작할까요?"
+    },
+    'fx': {
+      'overpowered': "오버파워",
+      'retry': "재도전",
+      'respawn': "부활",
+      'shielded': "보호막",
+      'tank': "E탱크",
+      'tankUsed': "풀 파워",
+      'lastStand': "최후의 버팀"
+    },
+    'tut': {
+      'hold': "길게 누르기",
+      'tap': "탭",
+      'walljump': "벽 점프",
+      'life': "생명",
+      'ammo': "탄약",
+      'skip': "튜토리얼 건너뛰기",
+      'replay': "튜토리얼 다시 하기"
+    },
+    'hint': {
+      'boss': "높이 올라가라. 장갑은 풀 차지만 깰 수 있다.",
+      'relays': "먼저 중계 노드를 부숴라. 방패도 함께 사라진다.",
+      'finale': "풀 차지를 유지하다가 같은 높이에 오면 쏴라."
+    },
+    'down': {
+      'title': "에너지 소진",
+      'continue': "여기서 계속",
+      'restart': "스테이지 다시 시작"
+    },
+    'medal': {
+      'speed': "스피드",
+      'power': "파워",
+      'untouched': "노 히트",
+      'title': "메달"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "플레이",
+    'pause': "일시정지",
+    'menu': "메뉴",
+    'home': "홈",
+    'back': "뒤로",
+    'forward': "앞으로",
+    'info': "정보",
+    'replay': "다시",
+    'next': "다음"
+  },
+  'cancel': "취소",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "닫기",
+  'ok': "확인",
+  'continue': "계속",
+  'tapToContinue': "탭하여 계속",
+  'clickToContinue': "클릭하여 계속",
+  'rewards': "보상",
+  'crazyGamesOnly': "이 게임은 다음에서만 플레이할 수 있습니다",
   'options': {
-    'title': '옵션',
-    'general': '일반',
-    'audio': '오디오',
-    'language': '언어',
-    'difficulty': '난이도',
-    'soundEffects': '음향 효과',
-    'music': '음악',
-    'musicTrack': '음악 트랙',
+    'title': "옵션",
+    'general': "일반",
+    'audio': "오디오",
+    'language': "언어",
+    'difficulty': "난이도",
+    'soundEffects': "음향 효과",
+    'music': "음악",
+    'musicTrack': "음악 트랙",
     'musicTracks': {
-      'cozy': '아늑한 하모니',
-      'trance': '트랜스 터널'
+      'atmos': "분위기 믹스",
+      'cozy': "아늑한 하모니",
+      'battle': "전투 테마"
     },
-    'close': '저장 후 닫기',
-    'difficulties': { 'easy': '쉬움', 'medium': '보통', 'hard': '어려움' },
+    'close': "저장 후 닫기",
+    'difficulties': {
+      'easy': "쉬움",
+      'medium': "보통",
+      'hard': "어려움"
+    },
+    'resetProgress': "캠페인 진행 초기화",
+    'resetTitle': "처음부터 다시 시작할까요?",
+    'resetBody': "지역, 별, 업적, 군대 트랙 해금, 도구, 유닛, 캠페인 설정 등 모든 진행 상황이 삭제됩니다. 새 플레이어처럼 1지역부터 다시 시작합니다. 되돌릴 수 없습니다.",
+    'resetConfirm': "네, 모두 삭제",
+    'resetCancel': "진행 유지",
     'difficultyHints': {
-      'easy': '이동 속도가 느려져 반응할 시간이 늘어납니다.',
-      'medium': '표준 균형 속도.',
-      'hard': '이동 속도가 빨라져 더 정밀한 타이밍이 필요합니다.'
+      'easy': "지뢰, 모래밭, 물웅덩이가 적습니다. 적의 공격이 25% 약해집니다.",
+      'medium': "표준 균형 속도.",
+      'hard': "지뢰가 많아지고 모래밭과 물웅덩이가 커집니다."
     }
   },
   'adsBlocked': {
-    'title': '광고를 표시할 수 없습니다',
-    'body': '보상을 받을 수 있도록 동영상을 보여드리려 했지만, 브라우저의 무언가가 광고를 차단하고 있습니다.',
-    'allowPrefix': '다음에서 광고를 허용해 주세요:',
-    'allowSuffix': '(또는 이 게임에 대한 광고 차단기를 일시 중지하고) 다시 시도하세요.',
-    'gotIt': '확인'
+    'title': "광고를 표시할 수 없습니다",
+    'body': "보상을 받을 수 있도록 동영상을 보여드리려 했지만, 브라우저의 무언가가 광고를 차단하고 있습니다.",
+    'allowPrefix': "다음에서 광고를 허용해 주세요:",
+    'allowSuffix': "(또는 이 게임에 대한 광고 차단기를 일시 중지하고) 다시 시도하세요.",
+    'gotIt': "확인"
   },
   'saveStatus': {
-    'restoredTitle': '클라우드 저장 복원됨',
-    'restoredBody': '복구 보너스로 +{n} 코인',
-    'tap': '탭',
-    'pausedTitle': '클라우드 동기화 일시 중지됨',
-    'pausedBody': '오프라인으로 플레이 중입니다. 진행 상황은 여기에 저장됩니다.',
-    'retry': '다시 시도',
-    'dismiss': '닫기'
+    'restoredTitle': "클라우드 저장 복원됨",
+    'restoredBody': "복구 보너스로 +{n} 코인",
+    'tap': "탭",
+    'pausedTitle': "클라우드 동기화 일시 중지됨",
+    'pausedBody': "오프라인으로 플레이 중입니다. 진행 상황은 여기에 저장됩니다.",
+    'retry': "다시 시도",
+    'dismiss': "닫기"
   },
   'loading': {
-    'tooLong': '로딩이 너무 오래 걸리나요? 광고 차단기를 끄고 새로고침하세요.'
+    'tooLong': "로딩이 너무 오래 걸리나요? 광고 차단기를 끄고 새로고침하세요."
   },
   'license': {
-    'denied': '접근이 거부되었습니다. 라이선스를 구매하세요.'
+    'denied': "접근이 거부되었습니다. 라이선스를 구매하세요."
+  },
+  'forcedDark': {
+    'title': "이 게임에서는 다크 모드를 꺼 주세요",
+    'body': "브라우저나 확장 프로그램이 이 페이지의 색을 바꾸고 있습니다. 이 게임은 고유한 색상을 사용하므로 강제 다크 모드에서는 제대로 표시되지 않습니다.",
+    'waiting': "끄면 게임이 자동으로 계속됩니다.",
+    'continueAnyway': "위험을 감수하고 계속하기",
+    'hint': {
+      'darkReader': "Dark Reader: 아이콘을 클릭하고 이 사이트에서 꺼 주세요.",
+      'extension': "다크 모드 확장 프로그램을 열고 이 사이트에서 꺼 주세요.",
+      'chromiumFlag': "{flagUrl} 을(를) 열고 \"Auto Dark Mode for Web Contents\"를 Default로 설정하거나, 브라우저 테마 설정에서 사이트용 어두운 테마를 꺼 주세요.",
+      'samsung': "Samsung Internet: 메뉴를 열고 다크 모드를 끄거나, Labs에서 \"웹사이트 다크 테마 사용\"을 켜 주세요.",
+      'forcedColors': "Windows: 설정 → 접근성 → 대비 테마에서 대비 테마를 꺼 주세요.",
+      'firefoxColors': "Firefox: 설정 → 일반 → 웹 사이트 대비 → \"색상 재정의\": 끄기."
+    }
   }
 }

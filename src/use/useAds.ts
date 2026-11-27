@@ -19,18 +19,20 @@
 // GameDistribution because the SDK script is dynamically injected and we
 // don't want to pay that latency on the boot critical path.
 import { computed, ref } from 'vue'
-import { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygama, isGamepix, isGameMonetize, isYandex, isNative, showMediatorAds } from '@/use/useUser'
+import { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygama, isGamepix, isGameMonetize, isYandex, isPoki, isNative, showMediatorAds } from '@/use/useUser'
 import type { AdProvider } from './ads/types'
 import { resolveAdProvider } from '@/platforms/resolveAdProvider'
 import { isRewardedThrottled, recordRewardedGranted } from '@/use/useRewardedThrottle'
-import { isAdShowing, isGamePaused, acquireAppPause } from '@/use/useGamePause'
+import { isAdShowing, isGamePaused, isAudioPaused, getActivePauseReasons, acquireAppPause } from '@/use/useGamePause'
 import { installGamePauseAudio } from '@/use/useGamePauseAudio'
 import { __audioDebugSnapshot, killOneShotSfx } from '@/use/useAssets'
 import { isDebug } from '@/use/useMatch'
-import { forceStopMusic } from '@/use/useSound'
+import { forceStopMusic, resumeMusicAfterAd } from '@/use/useSound'
+import { forcedDarkBlocking } from '@/use/useForcedDarkModeGuard'
+import { AD_QUIET_MS, adsQuiet, isAdQuiet } from '@/use/useAdQuiet'
 
 const provider: AdProvider = resolveAdProvider({
-  flags: { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygama, isGamepix, isGameMonetize, isYandex },
+  flags: { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygama, isGamepix, isGameMonetize, isYandex, isPoki },
   showMediatorAds,
   isNative
 })
@@ -53,19 +55,30 @@ const dlog = (...args: unknown[]): void => {
 }
 
 export const adProviderName = provider.name
+/**
+ * QUIET PERIOD: no ad request of any kind (rewarded, interstitial, first-load, break, welcome-back x2, free playtest grant) leaves the game
+ * during the first AD_QUIET_MS of PLAY (see `useAdQuiet`: a clock that only runs while the player has acted and the game is unpaused).
+ * Every placement funnels through `showRewardedAd` / `showMidgameAd`, so this one gate covers all of them, whatever calls in.
+ * The debug chords may pass `{ debug: true }` on every portal EXCEPT Poki: there a playtester hammering the HUD is indistinguishable
+ * from a QA tap, and the recording would open on an ad. On Poki the quiet period has no bypass at all (and `pokiPlugin` repeats the
+ * check right at the SDK call, so even a future caller that skips `useAds` cannot open a break inside it).
+ */
+export { AD_QUIET_MS, adsQuiet }
+const quietBlocks = (opts?: AdCallOpts): boolean => isAdQuiet() && !(opts?.debug && !isPoki)
+export interface AdCallOpts { /** a deliberate debug chord: allowed inside the quiet period */ debug?: boolean }
 // `isAdsReady` is the coarse "SDK initialised" gate. Most placements
 // should NOT bind directly to it — they want a per-format readiness
 // flag that flips false when no ad is currently loaded, so the UI
 // disappears instead of offering a button that does nothing on tap.
 export const isAdsReady = computed(() => provider.isReady.value)
 // Throttle ride-along: when the player has already watched
-// `MAX_REWARDED` rewarded videos in the trailing 10-min window, we
+// `MAX_REWARDED` rewarded videos in the trailing `AD_WINDOW_MS`, we
 // flip `isRewardedReady` false so every reward placement
 // (RouletteWheel respin, AdRewardButton, 2x speed boost) hides — the
 // same UX as a no-fill SDK state. Anti-abuse for kids audience: caps
 // the watch-only reward farming pattern.
 export const isRewardedReady = computed(() =>
-  provider.isRewardedReady.value && !isRewardedThrottled.value
+  provider.isRewardedReady.value && !isRewardedThrottled.value && !adsQuiet.value
 )
 export const isInterstitialReady = computed(() => provider.isInterstitialReady.value)
 /** True once the active ad provider has detected a browser-extension
@@ -113,13 +126,28 @@ export const dismissAdsBlockedModal = (): void => {
 
 export const initAds = (): Promise<void> => provider.init()
 
-export const showRewardedAd = async (): Promise<boolean> => {
+export const showRewardedAd = async (opts?: AdCallOpts): Promise<boolean> => {
+  if (quietBlocks(opts)) { dlog(`${TAG} ⏭ rewarded BLOCKED — quiet period`); return false }
   // Throttle gate: refuse the SDK call once the player has burned
   // their 10-min budget. Returning `false` here matches the
   // contract callers already handle (no grant). The reward UI is
   // already hidden via `isRewardedReady`, so this branch only fires
   // if a placement somehow bypassed that check.
   if (isRewardedThrottled.value) return false
+  // No ad while the "please turn off dark mode" notice is up — an ad over it
+  // reads as a scam, and the notice covers every placement anyway.
+  if (forcedDarkBlocking.value) return false
+  // Ad-free grant (Poki playtest builds only — `VITE_APP_POKI_FREE_REWARDS`).
+  // Consulted BEFORE the audio kill on purpose: no video plays, so nothing may
+  // stop the music, kill the SFX or raise the pause gate. Still recorded
+  // against the rewarded throttle — a free grant is still a reward redeemed,
+  // and the cap is what stops reward farming. Providers that don't opt in
+  // leave `tryInstantGrant` undefined and this is a dead branch.
+  if (provider.tryInstantGrant?.()) {
+    recordRewardedGranted()
+    dlog(`${TAG} ✔ rewarded GRANTED with no ad (provider=${provider.name})`)
+    return true
+  }
   // Flip `isAdShowing` BEFORE the await. It OR's into `isGamePaused`,
   // which the audio orchestrator (`useGamePauseAudio`) watches with
   // `flush: 'sync'` — so the renderer pause AND the audio suspend both
@@ -156,6 +184,10 @@ export const showRewardedAd = async (): Promise<boolean> => {
     // active) → orchestrator resumes audio synchronously, render loop
     // restarts. Runs on success, no-fill, AND the throw path above.
     isAdShowing.value = false
+    // Now the ad is truly gone and the gate has dropped: bring the bg music
+    // back if it was playing before (forceStopMusic hard-killed it above, so
+    // nothing else restarts it mid-session). No-op when it wasn't playing.
+    resumeMusicAfterAd()
   }
 }
 
@@ -171,7 +203,48 @@ export const showRewardedAd = async (): Promise<boolean> => {
  */
 const AUDIO_DRAIN_MS = 200
 
-export const showMidgameAd = async (): Promise<void> => {
+/**
+ * Caps on an interstitial await (playbook Phase 6, "a promise that never
+ * SETTLES cannot be caught"). Every provider resolves from SDK callbacks; when
+ * one never fires (an ad blocker, Edge Tracking Prevention, a dead CDN) the
+ * await never settles and whatever waits on it (the next stage after the
+ * result card) never comes. Two caps, because "no answer" and "a real 30 s
+ * video" must be told apart:
+ *   • never opened — only where the provider reports the impression edge
+ *     (`isOpened`); treated as a no-fill after AD_NEVER_OPENED_MS;
+ *   • opened but never finished — AD_CEILING_MS, a length no honest ad reaches.
+ * A genuine rejection still propagates to the caller's error log.
+ */
+export const AD_NEVER_OPENED_MS = 6000
+export const AD_CEILING_MS = 60000
+const capAdAwait = (p: Promise<unknown>, isOpened: (() => boolean) | null): Promise<unknown> =>
+  new Promise((resolve, reject) => {
+    let done = false
+    const finish = (why: string): void => {
+      if (done) return
+      done = true
+      clearTimeout(early); clearTimeout(ceiling)
+      if (why) dlog(`${TAG} ⏱ interstitial await capped (${why}, provider=${provider.name})`)
+      resolve(undefined)
+    }
+    const early = isOpened ? setTimeout(() => { if (!isOpened()) finish('never opened') }, AD_NEVER_OPENED_MS) : undefined
+    const ceiling = setTimeout(() => finish('ceiling'), AD_CEILING_MS)
+    p.then(() => finish(''), (e) => { if (!done) { done = true; clearTimeout(early); clearTimeout(ceiling); reject(e) } })
+  })
+
+export const showMidgameAd = async (opts?: AdCallOpts): Promise<void> => {
+  if (quietBlocks(opts)) { dlog(`${TAG} ⏭ midgame BLOCKED — quiet period`); return }
+  // Forced-dark notice up → no interstitial (no-fill semantics: resolves, no
+  // audio kill, no pause). A sync check, so it cannot delay the flip below.
+  if (forcedDarkBlocking.value) {
+    dlog(`${TAG} ⏭ midgame SKIPPED — forced-dark notice is up`)
+    return
+  }
+  // Nothing may run in front of this: `isAdShowing` has to flip SYNCHRONOUSLY
+  // (even a bare `await` on an immediately-returning callee yields a microtask),
+  // because that flip is the one property keeping music from sounding under an
+  // ad overlay that opens in the same call stack.
+  //
   // The audio kill: hard-stop the music, cut every in-flight one-shot SFX so
   // nothing tails into the ad, and flip the pause gate (`isAdShowing` →
   // `isGamePaused`, which `useGamePauseAudio` watches with `flush: 'sync'` to
@@ -196,7 +269,8 @@ export const showMidgameAd = async (): Promise<void> => {
       killAudioForAd()
       await new Promise<void>((resolve) => setTimeout(resolve, AUDIO_DRAIN_MS))
       dlog(`${TAG} ▶ interstitial START (provider=${provider.name}, mute-on-open)`)
-      await provider.showMidgameAd(killAudioForAd)
+      let opened = false
+      await capAdAwait(provider.showMidgameAd(() => { opened = true; killAudioForAd() }), () => opened)
     } else {
       // Default: kill audio BEFORE the SDK shows. GamePix-style SDKs resolve
       // `interstitialAd()` before the ad visually closes, so up front is the
@@ -206,7 +280,7 @@ export const showMidgameAd = async (): Promise<void> => {
       killAudioForAd()
       await new Promise<void>((resolve) => setTimeout(resolve, AUDIO_DRAIN_MS))
       dlog(`${TAG} ▶ interstitial START (provider=${provider.name})`)
-      await provider.showMidgameAd()
+      await capAdAwait(provider.showMidgameAd(), null)
     }
     dlog(`${TAG} ⏹ interstitial END (provider=${provider.name})`)
   } catch (e) {
@@ -215,6 +289,10 @@ export const showMidgameAd = async (): Promise<void> => {
     console.warn(`${TAG} ✖ interstitial ERROR (provider=${provider.name}) — resuming`, e)
   } finally {
     isAdShowing.value = false
+    // Restart the bg music once the interstitial has fully closed and the gate
+    // dropped — forceStopMusic hard-stopped it, so nothing else brings it back.
+    // No-op if music wasn't playing.
+    resumeMusicAfterAd()
   }
 }
 
@@ -246,8 +324,14 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
   }
   w.__audioDebug = () => {
     const snap = {
+      // Two gates on purpose: `isGamePaused` freezes the sim (ad / tab-hidden /
+      // platform / MODAL), `isAudioPaused` silences it (ad / tab-hidden /
+      // platform — no modal). Opening a menu should show
+      // isGamePaused:true + isAudioPaused:false + audioCtxState:'running'.
       isGamePaused: isGamePaused.value,
+      isAudioPaused: isAudioPaused.value,
       isAdShowing: isAdShowing.value,
+      pauseReasons: getActivePauseReasons(),
       ...__audioDebugSnapshot()
     }
     console.info(`${TAG} [TEST] audio snapshot`, snap)

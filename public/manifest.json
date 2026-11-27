@@ -1,12 +1,26 @@
 {
-  "name": "volt-flicker",
-  "short_name": "volt-flicker",
+  "name": "Volt Ball",
+  "short_name": "Volt Ball",
   "display": "standalone",
-  "display_override": ["fullscreen", "standalone"],
-  "orientation": "portrait",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
   "start_url": "./",
   "scope": "./",
-  "theme_color": "#0d2a18",
-  "background_color": "#0d2a18",
-  "icons": []
+  "theme_color": "#070b16",
+  "background_color": "#070b16",
+  "icons": [
+    {
+      "src": "images/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

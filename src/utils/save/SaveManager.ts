@@ -1,4 +1,5 @@
 import type {
+  FlushOptions,
   HydrateNoticeListener,
   HydrateState,
   LocalStorageAccessor,
@@ -209,9 +210,12 @@ export class SaveManager {
     this.fireBootComplete()
   }
 
-  /** Flush any pending writes. Best-effort — safe to await on unload. */
-  async flush(): Promise<void> {
-    await this.strategy.flush?.()
+  /** Flush any pending writes. Best-effort — safe to await on unload.
+   *  Defaults to an immediate push; pass `{ immediate: false }` for a
+   *  checkpoint flush that still honours the strategy's remote rate
+   *  limit (see `FlushOptions`). */
+  async flush(opts?: FlushOptions): Promise<void> {
+    await this.strategy.flush?.(opts)
   }
 
   /** Release timers / listeners held by the strategy. */
@@ -256,7 +260,7 @@ export class SaveManager {
     //   'getItem', {value: fn})`
     //   Better, but CG QA reported on 2026-05-05 that even with this
     //   technique Opera + Firefox still hit the data-loss bug
-    //   (`spinner_player_max_stage` overwritten with `1` on every load).
+    //   (`tof_player_max_stage` overwritten with `1` on every load).
     //   The own data property either doesn't shadow the prototype method,
     //   or some browser-internal lookup path bypasses it.
     //

@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { resolve, dirname } from 'node:path'
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
@@ -53,6 +54,309 @@ const readBody = (req: import('node:http').IncomingMessage): Promise<string> =>
     req.on('end', () => res(Buffer.concat(chunks).toString('utf-8')))
     req.on('error', rej)
   })
+
+// ─── Warm gameplay chunks behind the boot await-chain ──────────────────
+// The 390KB entry chunk runs a serial awaited chain — platform-SDK init +
+// save hydrate — BEFORE it dynamic-imports App.vue, and App only pulls the
+// gameplay route (GameScene → useEpicArt) once it mounts. Those chunk
+// downloads therefore START only after that gate clears, serializing extra
+// round-trips on the path to the first playable frame while the same-origin
+// download pipe sits idle during SDK-init/hydrate. Warm them from index.html:
+//   • App.vue  → modulepreload (22KB, needed the instant hydrate resolves;
+//     high priority is fine at that size and it compiles ahead of import()).
+//   • GameScene + useEpicArt → prefetch (170KB/51KB, LOW priority so they
+//     fill the idle pipe during boot WITHOUT contending with the entry chunk
+//     or the splash's first paint; the real import() then hits a warm cache).
+// modulepreload/prefetch only FETCH (+compile) — they never EXECUTE the
+// module, so the localStorage-at-eval boot ordering main.ts relies on is
+// untouched: eval still happens at the real post-hydrate import().
+// Build-only; skipped on the GamePix single-file build (no separate chunks).
+const warmGameplayChunks = (): Plugin => {
+  let base = '/'
+  return {
+    name: 'warm-gameplay-chunks',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(cfg) { base = cfg.base || '/' },
+    transformIndexHtml(html, ctx) {
+      const bundle = ctx.bundle
+      if (!bundle) return
+      const chunks = Object.values(bundle).filter(
+        (c): c is import('vite').Rollup.OutputChunk => c.type === 'chunk'
+      )
+      const chunkByName = (name: string) => chunks.find((c) => c.name === name)
+      const entryFile = chunks.find((c) => c.isEntry)?.fileName
+      const href = (f: string) => (base.endsWith('/') ? base : base + '/') + f
+      const tags: import('vite').HtmlTagDescriptor[] = []
+
+      // App itself → modulepreload: tiny (~22KB) and needed the instant hydrate
+      // resolves, so high priority + ahead-of-time compile is the right call.
+      const app = chunkByName('App')
+      if (app) tags.push({ tag: 'link', injectTo: 'head', attrs: { rel: 'modulepreload', href: href(app.fileName) } })
+
+      // Everything else the path to first-frame pulls in — App's dependency
+      // subtree (useEpicArt / useEpicConfig / … shared chunks) plus the lazy
+      // GameScene route — goes in at LOW priority via prefetch so the big
+      // downloads fill the idle pipe during SDK-init/hydrate WITHOUT competing
+      // with the entry chunk or the splash first paint. The entry chunk is
+      // excluded (already loading via <script type="module">). Deduped so a
+      // chunk shared by App and GameScene is hinted once.
+      const gameScene = chunkByName('GameScene')
+      const prefetch = new Set<string>([
+        ...(app ? app.imports : []),
+        ...(gameScene ? [gameScene.fileName] : [])
+      ])
+      prefetch.delete(app?.fileName ?? '')
+      if (entryFile) prefetch.delete(entryFile)
+      for (const f of prefetch) {
+        tags.push({ tag: 'link', injectTo: 'head', attrs: { rel: 'prefetch', as: 'script', href: href(f) } })
+      }
+      return { html, tags }
+    }
+  }
+}
+
+// ─── Drop-in override manifest ──────────────────────────────────────────────
+// The runtime drop-in probes (useArtOverrides / useSound) check every OPTIONAL
+// art + SFX slot for a real file so a dropped-in asset is picked up with no code
+// change. Slots that were never filled 404 — which CrazyGames' resource audit
+// flags as "missing resource". This virtual module ships the set of override
+// files that ACTUALLY EXIST under public/ at build time, so the probes only
+// request real files: present → used, absent → silent vector/placeholder
+// fallback with NO request. Adding an asset = drop the file + rebuild (dev
+// re-scans live via the watcher below, so drop-in-without-restart still works).
+const PUBLIC_MANIFEST_ID = 'virtual:public-override-manifest'
+const PUBLIC_MANIFEST_RESOLVED = '\0' + PUBLIC_MANIFEST_ID
+const PUBLIC_DIR = fileURLToPath(new URL('./public', import.meta.url))
+
+const scanPublicManifest = (): string[] => {
+  const out: string[] = []
+  const walk = (abs: string, rel: string): void => {
+    let entries
+    try { entries = readdirSync(abs, { withFileTypes: true }) } catch { return }
+    for (const e of entries) {
+      const name = String(e.name)
+      const childRel = rel ? `${rel}/${name}` : name
+      if (e.isDirectory()) walk(`${abs}/${name}`, childRel)
+      else out.push(childRel)
+    }
+  }
+  // Walk ALL of public/ — the override probes reference several trees
+  // (`images/`, `audio/`, AND `enemies/` for enemy/boss art), so scanning the
+  // whole root is the only way to avoid falsely marking a shipped asset absent.
+  walk(PUBLIC_DIR, '')
+  return out
+}
+
+const publicOverrideManifestPlugin = (): Plugin => ({
+  name: 'public-override-manifest',
+  resolveId(id) { return id === PUBLIC_MANIFEST_ID ? PUBLIC_MANIFEST_RESOLVED : null },
+  load(id) {
+    if (id !== PUBLIC_MANIFEST_RESOLVED) return null
+    return `export default ${JSON.stringify(scanPublicManifest())}`
+  },
+  configureServer(server) {
+    // Re-emit the manifest when a file is added/removed under public/ so a
+    // dropped-in asset is picked up live in dev without a manual restart.
+    const invalidate = (file: string): void => {
+      if (!resolve(file).startsWith(PUBLIC_DIR)) return
+      const mod = server.moduleGraph.getModuleById(PUBLIC_MANIFEST_RESOLVED)
+      if (mod) server.moduleGraph.invalidateModule(mod)
+      server.ws.send({ type: 'full-reload', path: '*' })
+    }
+    server.watcher.on('add', invalidate)
+    server.watcher.on('unlink', invalidate)
+  }
+})
+
+// ─── The baked leaderboard ──────────────────────────────────────────────────
+//
+// Ships a board inside the bundle as the virtual module
+// `virtual:leaderboard-snapshot`, which `src/use/leaderboardSnapshot.ts`
+// re-exports and `useLeaderboard` ranks against. Which board depends on
+// whether this build may talk to the Worker at all:
+//
+//   • LIVE builds (a `VITE_LEADERBOARD_URL` is set) bake the last REAL board,
+//     `data/leaderboard-snapshot.json`, as the bottom rung of the offline
+//     ladder — what a first-session player is ranked against when the fetch
+//     fails and the device has no cache yet. Refreshed here via
+//     `scripts/leaderboard-snapshot.mjs` (skipped if fetched < 10 min ago, so a
+//     run of portal builds costs the Worker one request; a failed refresh never
+//     fails the build — the committed copy stands in).
+//   • Builds with NO endpoint — Poki (no external requests), Yandex (no
+//     third-party storage URLs), Playgama (the YouTube Playables archive: no
+//     external server calls) — can never post a score either, so their baked
+//     copy is the whole board forever. They bake the MODELLED board,
+//     `data/leaderboard-seed.json` from `pnpm leaderboard:seed`: a stated
+//     best-wave retention curve, no names, byte-reproducible.
+//
+// Either file missing or unusable → the module is `null`, `leaderboardEnabled`
+// goes false, and the game ships with no rank badge rather than a broken one.
+const SEED_FILE = resolve(
+  fileURLToPath(new URL('./data/leaderboard-seed.json', import.meta.url))
+)
+const SNAPSHOT_VIRTUAL_ID = 'virtual:leaderboard-snapshot'
+const SNAPSHOT_RESOLVED = '\0' + SNAPSHOT_VIRTUAL_ID
+const SNAPSHOT_FILE = resolve(
+  fileURLToPath(new URL('./data/leaderboard-snapshot.json', import.meta.url))
+)
+const SNAPSHOT_SCRIPT = resolve(
+  fileURLToPath(new URL('./scripts/leaderboard-snapshot.mjs', import.meta.url))
+)
+
+interface LeaderboardSnapshotFile {
+  /** When the file was last pulled off the Worker — the freshness clock. */
+  fetchedAt: number
+  updatedAt: number
+  total: number
+  entries: { rank: number; name: string; score: number; flair: number }[]
+  dist: [number, number][]
+}
+
+/** A refresh this recent is trusted as current (see the header). */
+const SNAPSHOT_FRESH_MS = 10 * 60_000
+
+const readSnapshotFile = (file: string): LeaderboardSnapshotFile | null => {
+  if (!existsSync(file)) return null
+  try {
+    const parsed = JSON.parse(readFileSync(file, 'utf-8')) as Partial<LeaderboardSnapshotFile>
+    if (!Array.isArray(parsed.entries) || !Array.isArray(parsed.dist)) return null
+    if (!(Number(parsed.total) > 0)) return null
+    return {
+      fetchedAt: Number(parsed.fetchedAt) || 0,
+      updatedAt: Number(parsed.updatedAt) || 0,
+      total: Number(parsed.total),
+      entries: parsed.entries,
+      dist: parsed.dist
+    }
+  } catch {
+    return null
+  }
+}
+
+/** @param seeded this build has no endpoint (Poki / Yandex / Playgama), so it
+ *  bakes the modelled board instead of the real one. */
+const leaderboardSnapshotPlugin = (seeded: boolean): Plugin => ({
+  name: 'maw-leaderboard-snapshot',
+  buildStart() {
+    if (seeded) {
+      // Nothing to fetch: the seed is generated from a curve, committed, and
+      // deterministic — a build never needs to (and never should) regenerate it.
+      const seed = readSnapshotFile(SEED_FILE)
+      if (seed) {
+        console.log(
+          `[leaderboard] baking the SEEDED board — ${seed.total} players, top wave `
+          + `${seed.dist[0]?.[0] ?? 0}. This build cannot post scores, so the board is modelled.`
+        )
+      } else {
+        console.warn(`[leaderboard] no seed at ${SEED_FILE} — run \`pnpm leaderboard:seed\`. This build has no leaderboard.`)
+      }
+      return
+    }
+    const onDisk = readSnapshotFile(SNAPSHOT_FILE)
+    const fresh = onDisk !== null && Date.now() - onDisk.fetchedAt < SNAPSHOT_FRESH_MS
+    if (!fresh) {
+      try {
+        // A child process running the same code as `pnpm leaderboard:snapshot`,
+        // so the build cannot drift from the manual command, and a fetch that
+        // hangs or throws cannot take the vite process with it.
+        execFileSync(process.execPath, [SNAPSHOT_SCRIPT, '--soft'], { stdio: 'inherit', timeout: 60_000 })
+      } catch {
+        console.warn('[leaderboard] could not refresh the snapshot — building with the committed copy.')
+      }
+    }
+    const snap = readSnapshotFile(SNAPSHOT_FILE)
+    if (snap) {
+      console.log(
+        `[leaderboard] baking ${snap.total} players / ${snap.entries.length} rows `
+        + `(board of ${new Date(snap.updatedAt).toISOString().slice(0, 10)})`
+      )
+    } else {
+      // Normal while the live board is still empty: the badge then relies on
+      // the live fetch alone, and simply hides when that fails.
+      console.warn('[leaderboard] no usable snapshot yet — the live fetch is the only rung on this build.')
+    }
+  },
+  resolveId(id) {
+    return id === SNAPSHOT_VIRTUAL_ID ? SNAPSHOT_RESOLVED : null
+  },
+  load(id) {
+    if (id !== SNAPSHOT_RESOLVED) return null
+    return `export default ${JSON.stringify(readSnapshotFile(seeded ? SEED_FILE : SNAPSHOT_FILE))}`
+  }
+})
+
+// ─── Art bench export endpoint (DEV SERVER ONLY) ─────────────────────────────
+//
+// `/#/art-sheets` (src/views/ArtSheets.vue) writes its references, key sheets,
+// `sheet-index.json` and `PROMPTS-*.md` into `art-sheets/` through these two
+// POSTs — a browser download would land in Downloads under a name Chrome
+// picked. `apply: 'serve'`, so no build ever carries it. Writes need the
+// bench's own `x-maw-art` header (which forces a CORS preflight this server
+// never answers for a foreign page), names are validated, and nothing escapes
+// `art-sheets/`. (art-generation-pipeline, SKILL.md phase 1.)
+const ART_SHEETS_DIR = resolve(fileURLToPath(new URL('./art-sheets', import.meta.url)))
+
+const readBytes = (req: import('node:http').IncomingMessage): Promise<Buffer> =>
+  new Promise((res, rej) => {
+    const chunks: Buffer[] = []
+    req.on('data', (c: Buffer) => chunks.push(c))
+    req.on('end', () => res(Buffer.concat(chunks)))
+    req.on('error', rej)
+  })
+
+const artBenchPlugin = (): Plugin => ({
+  name: 'maw-art-bench',
+  apply: 'serve',
+  configureServer(server) {
+    type Req = import('node:http').IncomingMessage
+    type Res = import('node:http').ServerResponse
+    const refuse = (res: Res, code: number, why: string): void => {
+      res.statusCode = code
+      res.end(why)
+    }
+    const allowed = (req: Req, res: Res): boolean => {
+      if (req.method !== 'POST' || req.headers['x-maw-art'] !== '1') {
+        refuse(res, 403, 'art bench writes only')
+        return false
+      }
+      return true
+    }
+    server.middlewares.use('/__maw/art-export/file', async (req, res) => {
+      if (!allowed(req, res)) return
+      const name = new URL(req.url ?? '', 'http://bench').searchParams.get('name') ?? ''
+      if (!/^[a-z0-9][a-z0-9._-]*\.png$/i.test(name)) return refuse(res, 400, `bad name "${name}"`)
+      const bytes = await readBytes(req)
+      if (bytes.length < 8 || bytes.readUInt32BE(0) !== 0x89504e47) return refuse(res, 400, 'not a PNG')
+      mkdirSync(ART_SHEETS_DIR, { recursive: true })
+      writeFileSync(resolve(ART_SHEETS_DIR, name), bytes)
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ ok: true, name, bytes: bytes.length }))
+    })
+    server.middlewares.use('/__maw/art-export/meta', async (req, res) => {
+      if (!allowed(req, res)) return
+      let body: { index?: unknown; docs?: Record<string, unknown> }
+      try {
+        body = JSON.parse(await readBody(req))
+      } catch (e) {
+        return refuse(res, 400, `bad json: ${(e as Error).message}`)
+      }
+      mkdirSync(ART_SHEETS_DIR, { recursive: true })
+      const written: string[] = []
+      if (body.index && typeof body.index === 'object') {
+        writeFileSync(resolve(ART_SHEETS_DIR, 'sheet-index.json'), JSON.stringify(body.index, null, 2) + '\n', 'utf-8')
+        written.push('sheet-index.json')
+      }
+      for (const [name, text] of Object.entries(body.docs ?? {})) {
+        if (!/^PROMPTS-[A-Z]+\.md$/.test(name) || typeof text !== 'string') continue
+        writeFileSync(resolve(ART_SHEETS_DIR, name), text, 'utf-8')
+        written.push(name)
+      }
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ ok: true, written }))
+    })
+  }
+})
 
 const mawCampaignOverridesPlugin = (): Plugin => ({
   name: 'maw-campaign-overrides',
@@ -126,10 +430,12 @@ const pkg = JSON.parse(
 const appVersion: string = pkg.version ?? '0.0.0'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { downlevelColorsPlugin } from './tools/downlevelColors'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import javascriptObfuscator from 'vite-plugin-javascript-obfuscator'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { buildCsp } from './src/platforms/csp'
+import playgamaBridge from '@playgama/bridge/vite'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => {
@@ -150,6 +456,17 @@ export default defineConfig(({ mode, command }) => {
   // editor saves persist to `data/campaign-overrides.json` in the repo.
   plugins.push(mawCampaignOverridesPlugin())
 
+  // Drop-in override manifest — so the runtime probes only request art/SFX
+  // files that actually exist (no 404s for unfilled slots).
+  plugins.push(publicOverrideManifestPlugin())
+
+  // Baked leaderboard: the real board on live builds, the modelled one on the
+  // builds with no endpoint (Poki / Yandex / Playgama). See the plugin header.
+  plugins.push(leaderboardSnapshotPlugin((env.VITE_LEADERBOARD_URL ?? '').trim().length === 0))
+
+  // Art bench export endpoint — dev server only (`apply: 'serve'`).
+  plugins.push(artBenchPlugin())
+
   // Only push the obfuscator if both conditions are met
   if (isProduction && shouldObfuscate) {
     console.log('--- 🛡️  Obfuscating Production Build ---')
@@ -159,6 +476,12 @@ export default defineConfig(({ mode, command }) => {
         // rewrites import paths into array lookups that Vite can no longer
         // resolve, which breaks code splitting.
         exclude: [
+          // FIRST, and not optional: passing ANY `exclude` REPLACES the
+          // plugin's default of `[/node_modules/, /\.nuxt/]` — it does not
+          // add to it. Without this line every vendor library (Vue, vue-i18n,
+          // the portal SDK glue…) goes through the stringArray pass: a bigger,
+          // slower bundle for zero protection, since it is public code.
+          /node_modules/,
           /router\/index\.ts$/,
           /main\.ts$/,
           // i18n loader uses `import.meta.glob` for per-locale code
@@ -191,6 +514,18 @@ export default defineConfig(({ mode, command }) => {
           // same reason — keeps the ~280 LOC bridge module off non-Playgama
           // builds. The obfuscator would mangle the dynamic-import literal.
           /use[\\/]ads[\\/]PlaygamaProvider\.ts$/,
+          // `playgamaBridgeLoader.ts` is the ONE place `@playgama/bridge`
+          // enters the module graph, behind an `import.meta.env`-gated
+          // dynamic import. Same constraint: the `stringArray` transform
+          // would rewrite the bare specifier into a lookup Vite can no
+          // longer resolve. The loader is ~30 lines, which is exactly why
+          // the import lives there rather than in the ~500-line plugin —
+          // only this leaf file loses obfuscation.
+          /utils[\\/]playgamaBridgeLoader\.ts$/,
+          // usePortalGameplay dynamic-imports `@/utils/playgamaPlugin` to
+          // fire the gameplay_started / gameplay_stopped bracket. Same
+          // obfuscator-vs-dynamic-import constraint as FLogoProgress.
+          /use[\\/]usePortalGameplay\.ts$/,
           // GamepixProvider lazy-loads `@/utils/gamepixPlugin` so the
           // GamePix SDK glue only ships on GamePix builds. Same
           // obfuscator-vs-dynamic-import constraint as the others.
@@ -222,6 +557,8 @@ export default defineConfig(({ mode, command }) => {
           // splash render instead of blocking the entry parse. Same
           // obfuscator-vs-dynamic-import constraint as above.
           /use[\\/]useAssets\.ts$/,
+          // the loadout's table / dice-finish pickers load on demand through this tiny leaf (see components/duel/loadCosmetics.ts)
+          /components[\\/]duel[\\/]loadCosmetics\.ts$/,
           // capabilities.ts has per-platform URL-detector helpers (with
           // hostname literals like `'crazygames'`, `'wavedash'`, `'glitch.fun'`,
           // ...) gated by env-literal IFs so Rollup can tree-shake the dead
@@ -239,7 +576,11 @@ export default defineConfig(({ mode, command }) => {
           // of the bundle. The file is intentionally tiny so excluding it
           // doesn't meaningfully reduce obfuscation coverage of App.vue (which
           // still gets obfuscated normally and just imports from this helper).
-          /platforms[\\/]plattformText\.ts$/
+          /platforms[\\/]plattformText\.ts$/,
+          // pokiFunnel.ts holds the first-session funnel's `import('@/utils/pokiPlugin')`. The same constraint as every entry above: GolfScene.vue
+          // held it itself, the obfuscator moved the specifier into its string table, and the Poki builds since 4 Nov 2026 threw "Failed to resolve
+          // module specifier '@/utils/pokiPlugin'" on 388 game loads on 8 Nov 2026 (P4D Errors). A leaf this small is the cheap place to exclude.
+          /utils[\\/]pokiFunnel\.ts$/
         ],
         // ─── Obfuscation profile (tuned 2026-04-30) ─────────────────────
         // The previous profile enabled every aggressive transform the
@@ -312,8 +653,72 @@ export default defineConfig(({ mode, command }) => {
   // Skipping our meta tag on the GamePix build lets GamePix's environment own
   // the policy — same exception we already make for Yandex.
   const isGamepixBuild = env.VITE_APP_GAMEPIX === 'true'
-  const skipCspMeta = isYandexBuild || isGamepixBuild
+  // POKI: same exception, stronger reason. Poki applies a PER-GAME allowlist
+  // server-side (P4D -> Settings -> CSP) and injects its OWN ad stack into our
+  // iframe — Google Publisher Tag, IMA, Amazon TAM and a prebid waterfall
+  // (securepubads.g.doubleclick.net, imasdk.googleapis.com, prebid.adnxs.com,
+  // aax.amazon-adsystem.com, onetag-sys.com, s0.2mdn.net, ...). Our meta tag
+  // would block the entire waterfall with NO error surfaced: the game runs,
+  // `commercialBreak()` resolves, and no ad ever plays. Whitelisting those
+  // hosts is the wrong fix — the list rotates with Poki's ad partners. Let P4D
+  // own the policy. (`src/platforms/csp.ts` gets no Poki arm either: this build
+  // emits no meta tag at all, so an entry there would only leak `*.poki.com`
+  // into every OTHER platform's bundle — the "Service storage URL detected"
+  // rejection trigger on Yandex moderation.)
+  const isPokiBuild = env.VITE_APP_POKI === 'true'
+  // PLAYGAMA: no meta tag either, and the reason is YouTube. The
+  // `build:playgama` archive IS the YouTube Playables submission — Playgama
+  // is an official Playables partner and distributes the one ZIP — and on
+  // Playables our document is shared with YouTube's own runtime: their
+  // `game_api/v1` SDK and their telemetry. A CSP meta tag applies to the
+  // whole DOCUMENT, so any host we forget is a host we silently break for
+  // THEM, with no way for us to see it. YouTube already sandboxes the frame
+  // and enforces "no external server calls" at review time, so a self-imposed
+  // policy buys nothing here and can only cause false failures. On
+  // playgama.com nothing is lost either: it is an iframe on a portal that
+  // sets its own frame policy. `buildCsp` returns '' for this build too, so
+  // the decision is unit-testable in `csp.test.ts`.
+  const isPlaygama = env.VITE_APP_PLAYGAMA === 'true'
+  const skipCspMeta = isYandexBuild || isGamepixBuild || isPokiBuild || isPlaygama
   const cspValue = buildCsp(env)
+
+  // ─── Exactly-one-platform guard ─────────────────────────────────────────
+  //
+  // Vite merges `.env` with `.env.<mode>`, so a platform flag set in the base
+  // `.env` stays TRUE for every mode that does not explicitly clear it. That
+  // is how `build:playgama` silently became a CrazyGames build: `.env` sets
+  // `VITE_APP_CRAZY_WEB=true`, `.env.playgama` didn't mention it, and BOTH
+  // `resolveSaveStrategy` and `resolveAdProvider` check the CrazyGames arm
+  // first — so the Playgama bundle shipped `CrazyGamesStrategy` + the CG ad
+  // provider, no `PlaygamaStrategy` chunk at all, and `persistToRaw=false`
+  // (CG cloud-only mode) scrubbing local state on every boot. Nothing in the
+  // build output said a word about it.
+  //
+  // Fail the build instead. Two platform flags true at once is never valid.
+  const PLATFORM_FLAGS = [
+    'VITE_APP_CRAZY_WEB',
+    'VITE_APP_GAME_DISTRIBUTION',
+    'VITE_APP_PLAYGAMA',
+    'VITE_APP_GAMEPIX',
+    'VITE_APP_GAME_MONETIZE',
+    'VITE_APP_YANDEX',
+    'VITE_APP_GLITCH',
+    'VITE_APP_ITCH',
+    'VITE_APP_WAVEDASH',
+    'VITE_APP_POKI'
+  ] as const
+  const activePlatforms = PLATFORM_FLAGS.filter(f => env[f] === 'true')
+  if (activePlatforms.length > 1) {
+    throw new Error(
+      `[build] ${activePlatforms.length} platform flags are true at once: `
+      + `${activePlatforms.join(', ')} (mode="${mode}").\n`
+      + 'Only one platform may be active per build — the save-strategy and '
+      + 'ad-provider resolvers take the FIRST matching arm, so the extra flag '
+      + 'silently hijacks the build.\n'
+      + `Fix: set the flags you do not want to "false" in .env.${mode} `
+      + '(a flag omitted there inherits its value from the base `.env`).'
+    )
+  }
 
   plugins.push({
     name: 'inject-csp',
@@ -342,22 +747,60 @@ export default defineConfig(({ mode, command }) => {
     })
   }
 
-  // Strip the Playgama bridge <script> tag from non-Playgama builds. The
-  // build-time tag is mostly a perf shave — the plugin re-injects it at
-  // runtime if missing (some QA wrappers serve their own index.html) —
-  // but on other portals we don't want an extra DNS lookup to playgama.com.
-  const isPlaygama = env.VITE_APP_PLAYGAMA === 'true'
+  // ─── YouTube Playables SDK tag ──────────────────────────────────────────
+  //
+  // There is no longer a Playgama Bridge <script> tag to strip: v2 comes from
+  // the `@playgama/bridge` npm package (see `src/utils/playgamaBridgeLoader.ts`)
+  // because the CDN build fetches per-platform adapter chunks at runtime and
+  // posts to `api.playgama.com` — neither of which YouTube permits, and the
+  // Playgama archive IS the Playables submission.
+  //
+  // What gets stripped now is YOUTUBE's own SDK tag, which only the Playgama
+  // build keeps. There it is load-bearing rather than cosmetic: the Bridge's
+  // `youtube` adapter waits for `window.ytgame` with a 100ms poll that has NO
+  // timeout, so a Playables build without the tag hangs inside
+  // `bridge.initialize()` forever and reads as "the game does not start".
+  // Every other portal strips it so nobody pays for a third-party request
+  // they cannot use.
   if (!isPlaygama) {
     plugins.push({
-      name: 'strip-playgama-sdk',
+      name: 'strip-youtube-sdk',
       transformIndexHtml(html: string) {
+        // The comment match must not cross a `-->`: the old lazy `<!--[^]*?`
+        // started at the FIRST comment in <head> and, once the forced-dark
+        // comment was added above the metas, silently ate that comment, the
+        // `color-scheme` + `darkreader-lock` metas and the favicon link on
+        // every non-Playgama build (same trap as the Poki strip below).
         return html.replace(
-          /<!-- Load the SDK before your game code -->\s*<script[^>]*bridge\.playgama\.com[^>]*><\/script>\s*/,
+          /(?:<!--(?:(?!-->)[\s\S])*?YouTube Playables SDK(?:(?!-->)[\s\S])*?-->\s*)?<script[^>]*youtube\.com\/game_api[^>]*><\/script>\s*/,
           ''
         )
       }
     })
   }
+
+  // Playgama Bridge runtime. Since @playgama/bridge 2.3 the npm entry is only
+  // a proxy over `window.bridge` — the runtime itself must arrive as a classic
+  // <script>. `mode: 'local'` emits the package's own copy next to index.html
+  // instead of the default CDN tag: this archive is also the YouTube Playables
+  // submission, which forbids external requests. Playgama build only.
+  if (isPlaygama) {
+    plugins.push(playgamaBridge({ mode: 'local' }))
+  }
+
+  // Strip every HTML comment from the shipped index.html. They are developer
+  // notes about OTHER portals (Poki, Playgama, YouTube, CrazyGames), and a
+  // reviewer reading view-source on one portal's build sees a game prepared
+  // for its competitors. Runs `order: 'post'`, after the SDK-tag strips below
+  // that match on their comment text.
+  plugins.push({
+    name: 'strip-html-comments',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html: string) => html.replace(/<!--(?!\[if)[\s\S]*?-->\s*/g, '')
+    }
+  })
 
   // Strip the GamePix SDK <script> tag from non-GamePix builds. Same reason
   // as the Playgama strip — we don't want an extra DNS lookup to
@@ -370,6 +813,31 @@ export default defineConfig(({ mode, command }) => {
       transformIndexHtml(html: string) {
         return html.replace(
           /<!-- Load the SDK before your game code -->\s*<script[^>]*integration\.gamepix\.com[^>]*><\/script>\s*/,
+          ''
+        )
+      }
+    })
+  }
+
+  // Strip the Poki SDK <script> tag from non-Poki builds. Same reason as the
+  // Playgama / GamePix strips — no extra DNS lookup to game-cdn.poki.com on
+  // other portals — plus the harder one: a foreign SDK host in the shipped
+  // index.html is what Yandex moderation rejects as "Service storage URL
+  // detected". The plugin re-injects the tag at runtime if it is missing, so a
+  // QA wrapper that serves its own index.html still works.
+  //
+  // The comment half is OPTIONAL and cannot cross a `-->`: a lazy `[^]*?`
+  // wildcard between `<!--` and the Poki comment can start matching at ANY
+  // earlier comment in the file and swallow every tag in between (that pattern
+  // ate the CrazyGames + Playgama tags in a sibling project). Making the
+  // comment optional also means the strip survives someone rewording it.
+  const isPoki = env.VITE_APP_POKI === 'true'
+  if (!isPoki) {
+    plugins.push({
+      name: 'strip-poki-sdk',
+      transformIndexHtml(html: string) {
+        return html.replace(
+          /(?:<!--(?:(?!-->)[\s\S])*?-->\s*)?<script[^>]*game-cdn\.poki\.com[^>]*><\/script>\s*/,
           ''
         )
       }
@@ -394,6 +862,11 @@ export default defineConfig(({ mode, command }) => {
     // Cast to `any` — the plugin ships its own (mismatched) Vite Plugin types,
     // same reason the obfuscator plugin above is cast.
     plugins.push(viteSingleFile() as any)
+  } else {
+    // Every non-single-file build: warm App / GameScene / useEpicArt from
+    // index.html so the gameplay chunks download during the boot await-chain
+    // instead of serially after it. See `warmGameplayChunks` above.
+    plugins.push(warmGameplayChunks())
   }
 
   // Emit `playgama-bridge-config.json` ONLY for the Playgama build. NOT
@@ -403,6 +876,27 @@ export default defineConfig(({ mode, command }) => {
   // localhost / QA-tool contexts (which speak different protocols than
   // the production portal). The config here intentionally OMITS
   // `forciblySetPlatformId` so the bridge auto-detects the right protocol.
+  //
+  // `storage.allowAnonymousCloudSave` is load-bearing for cloud saves and it
+  // SURVIVED the v2 upgrade — verified in the shipped 2.1.0 bundle, which
+  // gates its cloud path on:
+  //
+  //   isCloudSaveSupported
+  //     && (options.storage?.allowAnonymousCloudSave === true
+  //         || player.isAuthorized)
+  //
+  // Guest players — most portal traffic, and the QA reviewer's first run —
+  // are not authorized, so without this flag every write degrades to local
+  // and NO progress ever reaches the Playgama remote. That was the "cleared
+  // wave isn't saved" bug. (v2 dropped the per-call storage TYPE argument,
+  // not this option.)
+  //
+  // Keep in sync with `BRIDGE_OPTIONS` in `src/utils/playgamaPlugin.ts`,
+  // which the bridge falls back to when this file 404s.
+  const playgamaBridgeConfig = JSON.stringify({
+    storage: { allowAnonymousCloudSave: true },
+    advertisement: { minimumDelayBetweenInterstitial: 120 }
+  }, null, 2)
   if (isPlaygama) {
     plugins.push({
       name: 'emit-playgama-bridge-config',
@@ -411,9 +905,141 @@ export default defineConfig(({ mode, command }) => {
         (this as any).emitFile({
           type: 'asset',
           fileName: 'playgama-bridge-config.json',
-          source: JSON.stringify({
-            advertisement: { minimumDelayBetweenInterstitial: 120 }
-          }, null, 2)
+          source: playgamaBridgeConfig
+        })
+      }
+    })
+    // ─── Dev-only reload-durable Playgama bridge mock (`?pgmock=1`) ───────
+    //
+    // The runtime proof that cloud saves survive a reload (the
+    // `verify-cloud-save-hydration` protocol) needs two things the real
+    // bridge cannot give us on localhost:
+    //
+    //   • A cloud store that OUTLIVES a reload. On localhost the real bridge
+    //     detects the MOCK platform, whose adapter returns false for
+    //     `platform_internal` outright — so the cloud path is unreachable and
+    //     the test would be vacuous. This mock backs `platform_internal` with
+    //     real localStorage under a `__pgcloud__` prefix (not a payload key,
+    //     so BlobStorage and the save layer both ignore it).
+    //
+    //   • An injectable hydrate DELAY. A store that answers instantly beats
+    //     the module-eval defaults every time, so the boot race never happens
+    //     and a BROKEN strategy still passes. `?hydrateDelay=1500` reproduces
+    //     "the cloud answers 1.5s after the app already seeded stage 1".
+    //
+    // Injected before `/src/main.ts` so `window.bridge` exists at module-eval.
+    // `defineProperty` with `writable:false` keeps the real CDN bridge script
+    // (still tagged in dev `index.html`) from replacing it.
+    //
+    // Dev + mode-gated + query-gated: never reachable in a built bundle.
+    plugins.push({
+      name: 'playgama-reload-durable-mock',
+      apply: 'serve' as const,
+      transformIndexHtml(html: string, ctx: any) {
+        if (!ctx?.originalUrl?.includes('pgmock=1')) return html
+        const mock = `
+<script>
+(function () {
+  var CLOUD = '__pgcloud__';
+  var params = new URL(location.href).searchParams;
+  var DELAY = Number(params.get('hydrateDelay') || 0);
+  var FAIL_FIRST = params.get('failFirstGet') === '1';
+  var failed = false;
+  var listeners = {};
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms) }) };
+  var read = function (k) { return window.localStorage.getItem(CLOUD + k) };
+  var write = function (k, v) { window.localStorage.setItem(CLOUD + k, String(v)) };
+  var storage = {
+    defaultType: 'local_storage',
+    isAvailable: function (type) { return true },
+    get: function (key, type, tryParseJson) {
+      return (DELAY ? sleep(DELAY) : Promise.resolve()).then(function () {
+        if (FAIL_FIRST && !failed) { failed = true; throw new Error('mock: transient blip') }
+        var one = function (k) {
+          var raw = type === 'platform_internal' ? read(k) : window.localStorage.getItem(k);
+          if (raw !== null && tryParseJson !== false) { try { return JSON.parse(raw) } catch (e) {} }
+          return raw;
+        };
+        return Array.isArray(key) ? key.map(one) : one(key);
+      });
+    },
+    set: function (key, value, type) {
+      var keys = Array.isArray(key) ? key : [key];
+      var vals = Array.isArray(value) ? value : [value];
+      keys.forEach(function (k, i) {
+        var v = vals[i];
+        v = (typeof v === 'object' && v !== null) ? JSON.stringify(v) : String(v);
+        if (type === 'platform_internal') write(k, v); else window.localStorage.setItem(k, v);
+      });
+      return Promise.resolve();
+    },
+    'delete': function (key, type) {
+      var keys = Array.isArray(key) ? key : [key];
+      keys.forEach(function (k) {
+        if (type === 'platform_internal') window.localStorage.removeItem(CLOUD + k);
+        else window.localStorage.removeItem(k);
+      });
+      return Promise.resolve();
+    }
+  };
+  var platform = {
+    id: params.get('platformId') || 'playgama',
+    language: params.get('lang') || 'en',
+    isAudioEnabled: params.get('muted') !== '1',
+    isPaused: false,
+    on: function (n, cb) { (listeners[n] = listeners[n] || []).push(cb); return function () {} },
+    sendMessage: function (n) { console.info('[pgmock] sendMessage', n) }
+  };
+  var bridge = {
+    platform: platform,
+    storage: storage,
+    advertisement: { on: function () { return function () {} } },
+    EVENT_NAME: {
+      PAUSE_STATE_CHANGED: 'pause_state_changed',
+      AUDIO_STATE_CHANGED: 'audio_state_changed',
+      VISIBILITY_STATE_CHANGED: 'visibility_state_changed',
+      INTERSTITIAL_STATE_CHANGED: 'interstitial_state_changed',
+      REWARDED_STATE_CHANGED: 'rewarded_state_changed'
+    },
+    initialize: function (opts) { console.info('[pgmock] initialize', opts); return Promise.resolve() }
+  };
+  // Test hook so the MCP driver can fire portal signals.
+  window.__pgmock = {
+    emit: function (n, p) { (listeners[n] || []).forEach(function (cb) { cb(p) }) },
+    // Simulate Playgama's guided-testing tools flipping the portal language
+    // WITHOUT reloading the frame — the case the 2s poll exists for.
+    setLanguage: function (code) { platform.language = code },
+    cloudKeys: function () {
+      return Object.keys(window.localStorage).filter(function (k) { return k.indexOf(CLOUD) === 0 })
+    },
+    wipeLocalOnly: function () {
+      Object.keys(window.localStorage).forEach(function (k) {
+        if (k.indexOf(CLOUD) !== 0) window.localStorage.removeItem(k)
+      })
+    }
+  };
+  Object.defineProperty(window, 'bridge', { value: bridge, writable: false, configurable: true });
+  Object.defineProperty(window, 'playgamaBridge', { value: bridge, writable: false, configurable: true });
+  console.info('[pgmock] installed (delay=' + DELAY + 'ms, failFirstGet=' + FAIL_FIRST + ')');
+})();
+</script>`
+        return html.replace('<script type="module" src="/src/main.ts">', mock + '\n<script type="module" src="/src/main.ts">')
+      }
+    })
+
+    // Serve the SAME config from the dev server under `--mode playgama` so
+    // `pnpm dev-playgama` exercises the real config path (and the browser
+    // hydration QA in the playbook's Phase 7 isn't testing a different
+    // configuration than the one that ships). Dev-only + mode-gated, so it
+    // never leaks into another platform's dist/ the way a `public/` file would.
+    plugins.push({
+      name: 'serve-playgama-bridge-config',
+      apply: 'serve' as const,
+      configureServer(server: any) {
+        server.middlewares.use((req: any, res: any, next: any) => {
+          if (!req.url?.startsWith('/playgama-bridge-config.json')) return next()
+          res.setHeader('Content-Type', 'application/json')
+          res.end(playgamaBridgeConfig)
         })
       }
     })
@@ -434,14 +1060,28 @@ export default defineConfig(({ mode, command }) => {
 
   return {
     base: '/',
+    // The gameplay-video pipeline's own dev server (`tools/preview-video`) sets
+    // VITE_CACHE_DIR so its dependency pre-bundle lives apart: starting it can
+    // never re-bundle the cache out from under a `pnpm dev` that is running.
+    cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
+    // Only the game's own entry feeds the dependency scan (the repo also holds the old prototype and tool pages).
+    optimizeDeps: { entries: ['index.html'] },
     server: {
-      port: 2050
+      port: 3055,
+      // `art-sheets/` is the art pipeline's workbench (references, prompt
+      // docs, painted returns, the slicer's receipt) — never part of the app.
+      // Unwatched, so an export or an Art Desk run doesn't set off Tailwind's
+      // source rescan and an HMR storm in the middle of the bench's own export.
+      // `preview-videos/` is the video pipeline's output: frames and mp4s, the
+      // same story.
+      watch: { ignored: ['**/art-sheets/**', '**/preview-videos/**'] }
     },
     define: {
       APP_VERSION: JSON.stringify(appVersion)
     },
     plugins: [
       tailwindcss(),
+      downlevelColorsPlugin(),
       vue(),
       // vueDevTools(),
       VueI18nPlugin({
@@ -486,7 +1126,16 @@ export default defineConfig(({ mode, command }) => {
           '@/use/ads/GameDistributionProvider': fileURLToPath(new URL('./src/use/ads/GameDistributionProvider.stub.ts', import.meta.url))
         }),
         ...(env.VITE_APP_PLAYGAMA === 'true' ? {} : {
-          '@/use/ads/PlaygamaProvider': fileURLToPath(new URL('./src/use/ads/PlaygamaProvider.stub.ts', import.meta.url))
+          '@/use/ads/PlaygamaProvider': fileURLToPath(new URL('./src/use/ads/PlaygamaProvider.stub.ts', import.meta.url)),
+          // Statically imported by platforms/leaderboard.ts and the registry,
+          // so the real plugin (and its Bridge loader chunk) shipped in every
+          // build. See playgamaPlugin.stub.ts.
+          '@/utils/playgamaPlugin': fileURLToPath(new URL('./src/utils/playgamaPlugin.stub.ts', import.meta.url))
+        }),
+        ...(env.VITE_APP_YANDEX === 'true' ? {} : {
+          // Same reason: the real module's Yandex ad-SDK URLs landed in every
+          // portal's entry chunk. See yandexPlugin.stub.ts.
+          '@/utils/yandexPlugin': fileURLToPath(new URL('./src/utils/yandexPlugin.stub.ts', import.meta.url))
         }),
         ...(env.VITE_APP_GAMEPIX === 'true' ? {} : {
           '@/use/ads/GamepixProvider': fileURLToPath(new URL('./src/use/ads/GamepixProvider.stub.ts', import.meta.url)),
@@ -502,6 +1151,20 @@ export default defineConfig(({ mode, command }) => {
         ...(env.VITE_APP_GAME_MONETIZE === 'true' ? {} : {
           '@/use/ads/GameMonetizeProvider': fileURLToPath(new URL('./src/use/ads/GameMonetizeProvider.stub.ts', import.meta.url))
         }),
+        ...(env.VITE_APP_POKI === 'true' ? {} : {
+          '@/use/ads/PokiProvider': fileURLToPath(new URL('./src/use/ads/PokiProvider.stub.ts', import.meta.url)),
+          // pokiPlugin is STATICALLY imported by `usePokiGameplay.ts` (installed
+          // from App.vue on every build) and by `PokiProvider`, so it lands in
+          // every build's module graph. The real module hardcodes the PokiSDK
+          // URL, and the env-literal `if` at each call site is NOT enough to
+          // keep it out: the obfuscator's stringArray pass hoists string
+          // literals into its indirection table BEFORE esbuild folds
+          // `import.meta.env.VITE_APP_POKI === 'true'` to `false`, so the URL
+          // survives DCE. Same failure — and same fix — as gamepixPlugin above.
+          '@/utils/pokiPlugin': fileURLToPath(new URL('./src/utils/pokiPlugin.stub.ts', import.meta.url))
+        }),
+        // Merge Golf Army reference code (parked, not part of any build; reachable only by explicit import).
+        '@mga': fileURLToPath(new URL('./src/assets/merge-golf-army', import.meta.url)),
         '@': fileURLToPath(new URL('./src', import.meta.url)),
         '@/': fileURLToPath(new URL('./src/', import.meta.url)),
         '#': fileURLToPath(new URL('./src/assets', import.meta.url))
@@ -510,8 +1173,23 @@ export default defineConfig(({ mode, command }) => {
     },
     build: {
       minify: 'esbuild',
-      // Disable source maps in production if you want maximum protection
-      sourcemap: !shouldObfuscate
+      // Source maps ride along on any build that is NOT obfuscated (there is
+      // no point mapping a bundle whose identifiers were rewritten), EXCEPT
+      // the Playgama one.
+      //
+      // That build deliberately turns obfuscation off — it is the YouTube
+      // Playables submission as well, both portals review by hand, and a
+      // rejection arrives as a stack trace that an obfuscated bundle cannot
+      // map back to a source line. But maps are the opposite mistake: the ZIP
+      // is served from a public URL, so shipping them publishes the entire
+      // original source next to it. Minified-but-readable is the sweet spot —
+      // QA still gets a greppable file+line, which is all the last rejection
+      // was missing.
+      //
+      // The same holds for EVERY production portal build, not just Playgama:
+      // the unobfuscated GamePix ZIP was carrying a 4.2 MB map of the whole
+      // source (found 2026-10-05). Maps stay for local, non-production builds.
+      sourcemap: !shouldObfuscate && !isPlaygama && !isProduction
     }
   }
 })

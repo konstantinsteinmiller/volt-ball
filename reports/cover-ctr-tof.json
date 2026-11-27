@@ -1,0 +1,186 @@
+[
+  {
+    "id": "s1",
+    "name": "The throw",
+    "note": "One enormous axe die in an arc of four more dice, Anubis smirking behind in a gold burst. Dice ARE the genre, so a stranger gets the game at once, and the corners are the quietest of the four (clean top-left for the CrazyGames badge). Anubis is smaller than in the first roll and the arc is busier.",
+    "dice_rule": "pass",
+    "plate": {
+      "score": 52.5,
+      "focus": 0.515,
+      "contrast": 8.4,
+      "colour": 50.0,
+      "clutter": 0.263,
+      "ul_busy": 0.102,
+      "lr_busy": 0.117,
+      "mean_lum": 142.5
+    },
+    "painted": {
+      "score": 80.5,
+      "focus": 0.48,
+      "contrast": 3.0,
+      "colour": 84.6,
+      "clutter": 0.336,
+      "ul_busy": 0.041,
+      "lr_busy": 0.288,
+      "mean_lum": 154.5
+    },
+    "rubric": {
+      "painted": {
+        "focal": 8,
+        "face": 7,
+        "premise": 9,
+        "pop": 9,
+        "tension": 7,
+        "small": 8
+      },
+      "plate": {
+        "focal": 6,
+        "face": 4,
+        "premise": 7,
+        "pop": 5,
+        "tension": 3,
+        "small": 5
+      },
+      "note": "One enormous axe die in an arc of four more dice, Anubis smirking behind in a gold burst. Dice ARE the genre, so a stranger gets the game at once, and the corners are the quietest of the four (clean top-left for the CrazyGames badge). Anubis is smaller than in the first roll and the arc is busier."
+    },
+    "uplift": 153
+  },
+  {
+    "id": "s2",
+    "name": "The duel",
+    "note": "Two huge faces, a smirk against a snarl, with a gold crackle between two tiny dice. Best face hook and tension; the dice that sell the game are small, Anubis' ear sits in the CrazyGames top-left badge zone and Ammit's collar in the logo zone.",
+    "dice_rule": "pass",
+    "plate": {
+      "score": 53.0,
+      "focus": 0.489,
+      "contrast": 7.4,
+      "colour": 69.7,
+      "clutter": 0.297,
+      "ul_busy": 0.194,
+      "lr_busy": 0.185,
+      "mean_lum": 130.0
+    },
+    "painted": {
+      "score": 80.0,
+      "focus": 0.556,
+      "contrast": 38.5,
+      "colour": 79.0,
+      "clutter": 0.275,
+      "ul_busy": 0.225,
+      "lr_busy": 0.215,
+      "mean_lum": 95.5
+    },
+    "rubric": {
+      "painted": {
+        "focal": 7,
+        "face": 10,
+        "premise": 7,
+        "pop": 9,
+        "tension": 9,
+        "small": 6
+      },
+      "plate": {
+        "focal": 5,
+        "face": 6,
+        "premise": 6,
+        "pop": 5,
+        "tension": 4,
+        "small": 5
+      },
+      "note": "Two huge faces, a smirk against a snarl, with a gold crackle between two tiny dice. Best face hook and tension; the dice that sell the game are small, Anubis' ear sits in the CrazyGames top-left badge zone and Ammit's collar in the logo zone."
+    },
+    "uplift": 151
+  },
+  {
+    "id": "s3",
+    "name": "The smash",
+    "note": "Axe cracking a helm in a white-gold flash, Set glaring behind, two dice flying. Best action and colour; Set is a weaker, less known face than Anubis or the lion, and the axe handle crosses the CrazyGames top-left badge zone.",
+    "dice_rule": "pass",
+    "plate": {
+      "score": 48.0,
+      "focus": 0.484,
+      "contrast": 26.6,
+      "colour": 70.3,
+      "clutter": 0.291,
+      "ul_busy": 0.308,
+      "lr_busy": 0.036,
+      "mean_lum": 121.0
+    },
+    "painted": {
+      "score": 78.0,
+      "focus": 0.528,
+      "contrast": 44.3,
+      "colour": 71.9,
+      "clutter": 0.305,
+      "ul_busy": 0.117,
+      "lr_busy": 0.255,
+      "mean_lum": 115.7
+    },
+    "rubric": {
+      "painted": {
+        "focal": 9,
+        "face": 6,
+        "premise": 7,
+        "pop": 9,
+        "tension": 9,
+        "small": 7
+      },
+      "plate": {
+        "focal": 7,
+        "face": 3,
+        "premise": 5,
+        "pop": 5,
+        "tension": 3,
+        "small": 4
+      },
+      "note": "Axe cracking a helm in a white-gold flash, Set glaring behind, two dice flying. Best action and colour; Set is a weaker, less known face than Anubis or the lion, and the axe handle crosses the CrazyGames top-left badge zone."
+    },
+    "uplift": 162
+  },
+  {
+    "id": "s4",
+    "name": "The weighing",
+    "note": "Golden scales with a die against a faith coin, and a roaring Ammit in a violet temple hall. Strong story, but two competing focal points (scales and lion), a dark left pillar, and the softest edges of the four.",
+    "dice_rule": "pass",
+    "plate": {
+      "score": 42.0,
+      "focus": 0.551,
+      "contrast": 32.6,
+      "colour": 65.7,
+      "clutter": 0.26,
+      "ul_busy": 0.324,
+      "lr_busy": 0.119,
+      "mean_lum": 170.9
+    },
+    "painted": {
+      "score": 71.0,
+      "focus": 0.638,
+      "contrast": 50.0,
+      "colour": 70.4,
+      "clutter": 0.259,
+      "ul_busy": 0.088,
+      "lr_busy": 0.074,
+      "mean_lum": 98.4
+    },
+    "rubric": {
+      "painted": {
+        "focal": 7,
+        "face": 7,
+        "premise": 7,
+        "pop": 7,
+        "tension": 8,
+        "small": 7
+      },
+      "plate": {
+        "focal": 4,
+        "face": 4,
+        "premise": 5,
+        "pop": 4,
+        "tension": 4,
+        "small": 4
+      },
+      "note": "Golden scales with a die against a faith coin, and a roaring Ammit in a violet temple hall. Strong story, but two competing focal points (scales and lion), a dark left pillar, and the softest edges of the four."
+    },
+    "uplift": 169
+  }
+]

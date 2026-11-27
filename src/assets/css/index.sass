@@ -1,5 +1,7 @@
 @use './fonts'
+@use './tokens'
 @use './components'
+@use './art-ui'
 
 /* Prevent all touch zooming and remove the 300ms delay */
 html, body
@@ -15,11 +17,56 @@ html, body
   height: 100%
   /* Match app theme so the iOS PWA safe-area / home-indicator gap doesn't
      render as a stark black bar — it now blends with the arena background. */
-  background-color: #0d2a18
+  background-color: #070b16
 
 #app
   height: 100%
   width: 100%
+  font-family: var(--font-ui)
+  color: var(--ui-text)
+
+// ─── Script-aware typography corrections ──────────────────────────────────
+//
+// `text-transform: uppercase`, `font-style: italic` and negative
+// `letter-spacing` are Latin idioms used in ~51 places across the UI. They
+// are meaningless or actively destructive in other scripts, and Playgama QA
+// flagged the result as "content did not display correctly in Arabic":
+//
+//   • Arabic is a CURSIVE JOINED script. Positive or negative letter-spacing
+//     breaks the glyph joins, turning connected words into disconnected
+//     letterforms. Synthesised italic shears them further.
+//   • CJK is ideographic: fake-italic and tight tracking shear and collide
+//     Han glyphs, and uppercase is a no-op that only compounds the damage.
+//
+// Keyed off the `script-*` class `applyLocaleDirection()` puts on <html>, so
+// the corrections are one rule instead of 51 conditional call sites, and the
+// Latin locales are bit-for-bit unchanged.
+//
+// `!important` is required: the offending declarations come from Tailwind
+// utility classes (`uppercase`, `italic`, `tracking-*`) in the templates.
+html.script-arabic, html.script-cjk
+  *
+    font-style: normal !important
+    text-transform: none !important
+
+html.script-arabic *
+  letter-spacing: normal !important
+
+// Devanagari (Hindi) and Thai: tracking pulls apart the stacked vowel marks
+// and conjuncts, and synthesised italic shears them; neither script has case.
+html.script-indic *
+  font-style: normal !important
+  letter-spacing: normal !important
+
+// Arabic words are typically longer than their English equivalents and, being
+// joined, cannot be hyphenated. Let labels shrink and wrap instead of
+// overflowing their button/badge bounds (QA cause 3: "text overflows UI
+// bounds"). `truncate` (overflow:hidden + nowrap + ellipsis) stays intact
+// where it's applied deliberately.
+html.script-arabic
+  button, .label, h1, h2, h3
+    word-break: normal
+    overflow-wrap: anywhere
 
 
 // 3. The Responsive Map Scaler

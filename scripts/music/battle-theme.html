@@ -1,0 +1,281 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>battle-theme synth</title>
+<script>
+/*
+ * ─── "Battle Theme" — the default background track, as a synth score ───────
+ *
+ * Rendered by `render-battle-theme.mjs` into public/audio/music/battle-theme.ogg.
+ *
+ * The old theme was a 17 s clip (fade in, F-minor-7 pad, E♭ pad, fade out) that
+ * the game looped — so it audibly restarted every ~15 s. This keeps everything
+ * the player liked about it — 115 BPM, the same Fm7 → E♭ sway voiced the same
+ * way, the detuned pad, the ticking beat and the 16th-note low pulse — and
+ * grows it into 40 bars (83.5 s) of five 8-bar phrases, no fades:
+ *
+ *   A  1– 8  Fm7 ×4 · E♭maj9 ×4          the old theme, as it was
+ *   B  9–16  Fm7 D♭maj7 E♭maj9 Cm7       kick enters, the bell melody
+ *   C 17–24  B♭m7 Fm7 D♭maj7 E♭maj9      breakdown: half pulse, the filter opens
+ *   D 25–32  Fm7 ×4 · E♭maj9 ×4          the theme again, full: arp + bell answer
+ *   E 33–40  D♭maj7 E♭maj9 Cm7 Csus4 C7  turnaround; C7 leads home to Fm7 (bar 1)
+ *
+ * SEAMLESS LOOP: the score is rendered TWICE back to back and only the second
+ * pass is kept, so every reverb tail, delay echo and release that crosses the
+ * loop point is already inside the first bars — the file loops with no seam.
+ *
+ * Every random choice comes from a seeded PRNG: a re-render is the same piece.
+ */
+const BPM = 115
+const BEAT = 60 / BPM
+const BAR = BEAT * 4
+const BARS = 40
+
+// ─── Score ────────────────────────────────────────────────────────────────
+const CHORDS = {
+  Fm7:   { root: 41, pad: [53, 56, 60, 65, 68, 72, 75], arp: [65, 68, 72, 75] },
+  Ebmaj9:{ root: 39, pad: [51, 55, 58, 63, 67, 70, 74, 77], arp: [63, 67, 70, 74] },
+  Dbmaj7:{ root: 37, pad: [49, 53, 56, 60, 65, 68, 72], arp: [61, 65, 68, 72] },
+  Cm7:   { root: 36, pad: [48, 55, 58, 63, 67, 70, 72], arp: [60, 63, 67, 70] },
+  Bbm7:  { root: 34, pad: [46, 53, 56, 61, 65, 68, 73], arp: [58, 61, 65, 68] },
+  Csus4: { root: 36, pad: [48, 53, 55, 60, 65, 67, 72], arp: [60, 65, 67, 72] },
+  C7:    { root: 36, pad: [48, 52, 55, 58, 64, 67, 70], arp: [60, 64, 67, 70] }
+}
+// [chord, bars] per section, plus how each layer plays there.
+const SECTIONS = [
+  { chords: [['Fm7', 4], ['Ebmaj9', 4]], cut: 1500, kick: false, pulse: 1, ticks: 1, arp: 0, bell: 'none' },
+  { chords: [['Fm7', 2], ['Dbmaj7', 2], ['Ebmaj9', 2], ['Cm7', 2]], cut: 1900, kick: true, pulse: 1, ticks: 1, arp: 0, bell: 'A' },
+  { chords: [['Bbm7', 2], ['Fm7', 2], ['Dbmaj7', 2], ['Ebmaj9', 2]], cut: [800, 2600], kick: false, pulse: 0.5, ticks: 0.6, arp: 0, bell: 'C' },
+  { chords: [['Fm7', 4], ['Ebmaj9', 4]], cut: 2500, kick: true, pulse: 1, ticks: 2, arp: 1, bell: 'D' },
+  { chords: [['Dbmaj7', 2], ['Ebmaj9', 2], ['Cm7', 2], ['Csus4', 1], ['C7', 1]], cut: 2000, kick: true, pulse: 1, ticks: 1, arp: 0.6, bell: 'E' }
+]
+// Bell lines: [bar-in-section, beat, midi, beats]
+const BELLS = {
+  none: [],
+  A: [[0,0,72,1.5],[0,1.5,68,.5],[0,2,67,1],[0,3,65,1],[1,0,63,2],
+      [2,0,65,1.5],[2,1.5,68,.5],[2,2,72,2],[3,0,73,1],[3,1,72,1],[3,2,68,2],
+      [4,0,67,1.5],[4,1.5,70,.5],[4,2,75,2],[5,0,74,1],[5,1,70,1],[5,2,67,2],
+      [6,0,75,1.5],[6,1.5,74,.5],[6,2,72,1],[6,3,67,1],[7,0,72,3]],
+  C: [[0,0,77,4],[2,0,72,4],[4,0,68,4],[6,0,67,4]],
+  D: [[0,0,84,1.5],[0,1.5,80,.5],[0,2,79,1],[0,3,77,1],[1,0,75,2],[1,2,72,2],
+      [2,0,77,1.5],[2,1.5,80,.5],[2,2,84,2],[3,0,85,1],[3,1,84,1],[3,2,80,2],
+      [4,0,79,1.5],[4,1.5,82,.5],[4,2,87,2],[5,0,86,1],[5,1,82,1],[5,2,79,2],
+      [6,0,75,2],[6,2,79,2],[7,0,77,3]],
+  E: [[0,0,77,2],[0,2,75,1],[0,3,72,1],[1,0,68,4],
+      [2,0,67,2],[2,2,70,1],[2,3,74,1],[3,0,75,4],
+      [4,0,72,2],[4,2,70,1],[4,3,67,1],[5,0,63,4],
+      [6,0,65,2],[6,2,67,2],[7,0,64,2],[7,2,67,1],[7,3,70,1]]
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12)
+let seed = 7919
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+
+window.renderSfx = async ({ sampleRate = 32000 } = {}) => {
+  const passes = 2
+  const total = BAR * BARS * passes + 6
+  const ctx = new OfflineAudioContext(2, Math.ceil(total * sampleRate), sampleRate)
+
+  // Master: gentle glue compression.
+  const comp = ctx.createDynamicsCompressor()
+  comp.threshold.value = -20; comp.ratio.value = 2.2; comp.attack.value = 0.02; comp.release.value = 0.25; comp.knee.value = 12
+  comp.connect(ctx.destination)
+  const dry = ctx.createGain(); dry.gain.value = 1; dry.connect(comp)
+
+  // Reverb: a generated stereo hall (decorrelated noise, exponential decay).
+  const irLen = Math.floor(sampleRate * 4.2)
+  const ir = ctx.createBuffer(2, irLen, sampleRate)
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c)
+    for (let i = 0; i < irLen; i++) {
+      const t = i / sampleRate
+      d[i] = (rnd() * 2 - 1) * Math.exp(-t / 1.15) * (t < 0.012 ? t / 0.012 : 1)
+    }
+  }
+  const verb = ctx.createConvolver(); verb.buffer = ir
+  const verbIn = ctx.createGain(); verbIn.gain.value = 0.55
+  const verbLp = ctx.createBiquadFilter(); verbLp.type = 'lowpass'; verbLp.frequency.value = 5200
+  verbIn.connect(verbLp); verbLp.connect(verb); verb.connect(comp)
+
+  // Ping-pong delay for the bells and the arp (dotted eighth).
+  const dl = ctx.createDelay(2), dr = ctx.createDelay(2)
+  dl.delayTime.value = BEAT * 0.75; dr.delayTime.value = BEAT * 0.75
+  const fb = ctx.createGain(); fb.gain.value = 0.38
+  const dLp = ctx.createBiquadFilter(); dLp.type = 'lowpass'; dLp.frequency.value = 3200
+  const panL = ctx.createStereoPanner(); panL.pan.value = -0.7
+  const panR = ctx.createStereoPanner(); panR.pan.value = 0.7
+  const delayIn = ctx.createGain(); delayIn.gain.value = 0.3
+  delayIn.connect(dl); dl.connect(dLp); dLp.connect(dr); dr.connect(fb); fb.connect(dl)
+  dl.connect(panL); dr.connect(panR); panL.connect(dry); panR.connect(dry); panL.connect(verbIn); panR.connect(verbIn)
+
+  const bus = (gain, pan = 0, send = 0.3, toDelay = 0) => {
+    const g = ctx.createGain(); g.gain.value = gain
+    const p = ctx.createStereoPanner(); p.pan.value = pan
+    g.connect(p); p.connect(dry)
+    if (send) { const s = ctx.createGain(); s.gain.value = send; p.connect(s); s.connect(verbIn) }
+    if (toDelay) { const s = ctx.createGain(); s.gain.value = toDelay; p.connect(s); s.connect(delayIn) }
+    return g
+  }
+
+  const padBus = bus(0.9, 0, 0.6)
+  const bassBus = bus(0.9, 0, 0.08)
+  const tickBus = bus(0.5, 0.15, 0.25)
+  const kickBus = bus(0.9, 0, 0.05)
+  const arpBus = bus(0.35, -0.1, 0.35, 0.6)
+  const bellBus = bus(0.5, 0.1, 0.5, 0.8)
+
+  // White-noise buffer for the ticks.
+  const nb = ctx.createBuffer(1, Math.floor(sampleRate * 0.2), sampleRate)
+  const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = rnd() * 2 - 1
+
+  // ── Pad: three detuned saws per note, shared lowpass per chord ──
+  const pad = (chord, t0, dur, cut) => {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.6
+    const [c0, c1] = Array.isArray(cut) ? cut : [cut, cut]
+    f.frequency.setValueAtTime(c0, t0); f.frequency.linearRampToValueAtTime(c1, t0 + dur)
+    // A slow breath on the filter, like the old pad's movement.
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11
+    const lg = ctx.createGain(); lg.gain.value = 260
+    lfo.connect(lg); lg.connect(f.frequency); lfo.start(t0); lfo.stop(t0 + dur + 2.5)
+    const env = ctx.createGain()
+    env.gain.setValueAtTime(0, t0)
+    env.gain.linearRampToValueAtTime(1, t0 + 0.9)
+    env.gain.setValueAtTime(1, t0 + dur)
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 2.2)
+    f.connect(env); env.connect(padBus)
+    for (const m of chord.pad) {
+      const p = ctx.createStereoPanner(); p.pan.value = (rnd() * 2 - 1) * 0.6; p.connect(f)
+      const g = ctx.createGain(); g.gain.value = (m < 50 ? 0.05 : 0.038); g.connect(p)
+      for (const det of [-9, 0, 9]) {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'
+        o.frequency.value = mtof(m); o.detune.value = det + (rnd() - 0.5) * 3
+        o.connect(g); o.start(t0); o.stop(t0 + dur + 2.4)
+      }
+    }
+  }
+
+  // ── Low pulse: 16th-note plucks on the root, accents on the beat ──
+  const pulse = (root, t, vel) => {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(root)
+    const s = ctx.createOscillator(); s.type = 'sine'; s.frequency.value = mtof(root)
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2
+    f.frequency.setValueAtTime(900 * vel + 200, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.12)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16 * vel, t + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14)
+    o.connect(f); s.connect(f); f.connect(g); g.connect(bassBus)
+    o.start(t); s.start(t); o.stop(t + 0.16); s.stop(t + 0.16)
+  }
+
+  // ── Tick: a short bright noise click ──
+  const tick = (t, vel, pan) => {
+    const src = ctx.createBufferSource(); src.buffer = nb
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500
+    const bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 9000; bp.gain.value = 6
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.32 * vel, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045)
+    const p = ctx.createStereoPanner(); p.pan.value = pan
+    src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(p); p.connect(tickBus)
+    src.start(t); src.stop(t + 0.06)
+  }
+
+  // ── Kick: soft sine thump ──
+  const kick = (t, vel) => {
+    const o = ctx.createOscillator(); o.type = 'sine'
+    o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.7 * vel, t + 0.005)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38)
+    o.connect(g); g.connect(kickBus); o.start(t); o.stop(t + 0.4)
+  }
+
+  // ── Arp pluck ──
+  const pluck = (m, t, vel) => {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m)
+    const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = mtof(m); o2.detune.value = 7
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 3
+    f.frequency.setValueAtTime(3600, t); f.frequency.exponentialRampToValueAtTime(600, t + 0.2)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09 * vel, t + 0.003)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24)
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(arpBus)
+    o.start(t); o2.start(t); o.stop(t + 0.26); o2.stop(t + 0.26)
+  }
+
+  // ── Bell: two-operator FM, glassy and soft ──
+  const bell = (m, t, beats) => {
+    const fc = mtof(m)
+    const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = fc
+    const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = fc * 3.5
+    const mi = ctx.createGain(); mi.gain.setValueAtTime(fc * 2.2, t); mi.gain.exponentialRampToValueAtTime(fc * 0.05, t + 1.2)
+    mod.connect(mi); mi.connect(car.frequency)
+    const up = ctx.createOscillator(); up.type = 'sine'; up.frequency.value = fc * 2
+    const ug = ctx.createGain(); ug.gain.value = 0.18
+    const len = Math.max(1.6, beats * BEAT + 1.2)
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.006)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    car.connect(g); up.connect(ug); ug.connect(g); g.connect(bellBus)
+    for (const o of [car, mod, up]) { o.start(t); o.stop(t + len + 0.05) }
+  }
+
+  // ── Play the score ──
+  let bar = 0
+  for (let pass = 0; pass < passes; pass++) {
+    // Both passes draw the SAME random detunes and pans: the tails that wrap
+    // into bar 1 must come from exactly the notes bar 40 rings into, or the
+    // loop point clicks.
+    seed = 104729
+    for (const sec of SECTIONS) {
+      const secStart = bar * BAR
+      // Pads + per-chord layers.
+      let b = bar
+      for (const [name, len] of sec.chords) {
+        const ch = CHORDS[name]
+        const t0 = b * BAR
+        const dur = len * BAR
+        // Breakdown sweep: the filter opens over the whole section.
+        let cut = sec.cut
+        if (Array.isArray(sec.cut)) {
+          const span = sec.chords.reduce((n, [, l]) => n + l, 0)
+          const a = (b - bar) / span, z = (b - bar + len) / span
+          cut = [sec.cut[0] + (sec.cut[1] - sec.cut[0]) * a, sec.cut[0] + (sec.cut[1] - sec.cut[0]) * z]
+        }
+        pad(ch, t0, dur, cut)
+        for (let s = 0; s < len * 16; s++) {
+          const t = t0 + s * BEAT / 4
+          const onBeat = s % 4 === 0
+          if (sec.pulse === 1 || (sec.pulse === 0.5 && s % 2 === 0)) {
+            pulse(ch.root + (s % 8 === 6 ? 12 : 0), t, (onBeat ? 1 : 0.55) * (sec.pulse === 0.5 ? 0.7 : 1))
+          }
+          if (sec.arp) {
+            const pat = [0, 1, 2, 3, 2, 1, 2, 3]
+            pluck(ch.arp[pat[s % 8]] + 12, t, sec.arp * (onBeat ? 1 : 0.7))
+          }
+        }
+        b += len
+      }
+      // Beat layers across the whole section.
+      for (let q = 0; q < 32; q++) {
+        const t = secStart + q * BEAT
+        if (sec.ticks >= 0.6) tick(t, sec.ticks === 0.6 ? 0.55 : 1, 0.2)
+        if (sec.ticks === 2) tick(t + BEAT / 2, 0.45, -0.25)
+        if (sec.kick && q % 2 === 0) kick(t, q % 4 === 0 ? 1 : 0.75)
+      }
+      for (const [bi, beat, m, beats] of BELLS[sec.bell]) bell(m, secStart + bi * BAR + beat * BEAT, beats)
+      bar += sec.chords.reduce((n, [, l]) => n + l, 0)
+    }
+  }
+
+  const buf = await ctx.startRendering()
+  // Keep the SECOND pass: its first bars already carry the tails of the first.
+  const from = Math.round(BAR * BARS * sampleRate)
+  const n = Math.round(BAR * BARS * sampleRate)
+  const L = buf.getChannelData(0).subarray(from, from + n)
+  const R = buf.getChannelData(1).subarray(from, from + n)
+  let peak = 0
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]))
+  const k = 0.98 / peak
+  const pcm = new Int16Array(n * 2)
+  for (let i = 0; i < n; i++) { pcm[2 * i] = Math.round(L[i] * k * 32767); pcm[2 * i + 1] = Math.round(R[i] * k * 32767) }
+  let bin = ''
+  const bytes = new Uint8Array(pcm.buffer)
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+  return { sampleRate, channels: 2, frames: n, peak, pcm: btoa(bin) }
+}
+</script>

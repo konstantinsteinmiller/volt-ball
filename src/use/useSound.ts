@@ -1,13 +1,117 @@
 import { prependBaseUrl } from '@/utils/function'
-import useUser, { MUSIC_TRACK_FILES } from '@/use/useUser'
+import useUser, { MUSIC_TRACK_FILES, DEFAULT_MUSIC_TRACK, DEFAULT_MUSIC_VOLUME } from '@/use/useUser'
 import { getAudioContext, loadAudioBuffer, resourceCache, registerHtmlAudio, unregisterHtmlAudio, isAudioSuspended, registerOneShotSource } from '@/use/useAssets'
-import { isGamePaused } from '@/use/useGamePause'
+import { isAudioPaused } from '@/use/useGamePause'
+import { isPlatformAudioMuted } from '@/use/useGamePauseAudio'
 import { isMobileAudioMuted } from '@/use/useMobileAudioMute'
+import { tutorialActive } from '@/use/useTutorial'
+import { introActive } from '@/use/useIntro'
+import { publicAssetExists } from '@/use/usePublicManifest'
 
-import { ref, onMounted, watch, onUnmounted } from 'vue'
+import { ref, shallowRef, onMounted, watch, onUnmounted } from 'vue'
+import { MusicDeck } from '@/use/musicDeck'
 
-// We keep the audio instance outside the hook so it's a true Singleton
-const bgMusic = ref<HTMLAudioElement | null>(null)
+// ─── Drop-in SFX overrides (full manifest: sound-todo.md) ────────────────────
+// Final battle SFX can be shipped WITHOUT a code change: drop the .ogg named
+// after the map key into `public/audio/sfx/` and it plays on the next load.
+// Until the file exists (or if it fails to fetch/decode) the mapped
+// placeholder — an SFX that already ships — plays instead, so every event
+// always makes a sound.
+export const SFX_FALLBACKS: Record<string, string> = {
+  // Merge grid
+  'unit-spawn': 'coin-pickup',
+  'spawn-tick': 'anchor-swap',
+  'merge-pop': 'level-up',
+  'unit-move': 'anchor-swap',
+  'grid-full': 'obstacle-hit',
+  // Recycling Pit: a unit sinks into the pit (coins, if any, play their own).
+  'recycle-sink': 'gravity',
+  'instant-spawn': 'celebration-1',
+  // Critical Merge sting: the field-merge chord, pitched up (1.45×) by the
+  // caller — until a bespoke `critical-merge.ogg` is dropped in.
+  'critical-merge': 'field-merge',
+  // Arena — deploy & combat
+  'deploy-land': 'stone-cut',
+  'field-merge': 'level-up',
+  'army-full': 'obstacle-hit',
+  // unit-shot ships as 3 real variants (unit-shot-1..3), fired randomly by the
+  // arena like clash-1..5 — so no single-file placeholder slot is needed.
+  'chain-zap': 'crystal-cut',
+  'frost-nova': 'crystal-cut',
+  'black-hole': 'gravity',
+  'enemy-death': 'shrapnel',
+  'fighter-death': 'obstacle-hit',
+  'gate-hit': 'obstacle-hit',
+  // Wave / boss theatre
+  'wave-start': 'modal-open',
+  'wave-cleared': 'win',
+  'boss-incoming': 'barricade',
+  'boss-death': 'celebration-3',
+  'enrage-roar': 'chainsaw-break',
+  'overrun': 'lose',
+  // Combo / fever / ultimate
+  'combo-tick': 'coin-pickup',
+  'fever-start': 'celebration-1',
+  'ult-ready': 'reward-continue',
+  'ult-cast': 'gravity',
+  'meteor-impact': 'explosion-1',
+  // Arena skills, slots 5–8 (synthesised: scripts/sfx/arena-skills.html). Real
+  // files ship; the placeholders only cover a build that lost them.
+  'skill-warcry': 'barricade',
+  'skill-legion-call': 'gravity',
+  'skill-mark': 'crystal-cut',
+  'skill-execute': 'chainsaw-break',
+  'skill-soul-pact': 'celebration-3',
+  // Upgrades
+  'upgrade-buy': 'level-up',
+  'upgrade-denied': 'obstacle-hit',
+  // Rewards & offers (flying chest, milestone chest, RALLY! revive, 2× dmg)
+  'chest-flyby': 'modal-open',
+  'chest-open': 'level-up',
+  'milestone-chest': 'celebration-2',
+  'rally-revive': 'celebration-1',
+  'damage-buff': 'dodge'
+}
+
+/**
+ * One-shots that still play while the FTUE coach-marks run (see the quiet-first-
+ * session rule in `playSound`). Only the new-tier reveal: the tutorial's own
+ * merge (T1+T1 → T2) and field merge (→ T3) are the player's first two
+ * discoveries — the exact moments the reveal exists for. It is bespoke and rare
+ * (once per tier, ever), not the placeholder noise that rule keeps out.
+ */
+// The Critical Merge sting is let through for the same reason: a crit is rare
+// and bespoke, and one landing while a coach-mark is still up must not be mute.
+const TUTORIAL_AUDIBLE_SFX: ReadonlySet<string> = new Set(['new-tier-reveal', 'critical-merge'])
+
+const availableSfxOverrides = new Set<string>()
+let sfxProbeStarted = false
+/** Probe each override slot whose real `.ogg` ACTUALLY shipped (per the
+ *  build-time manifest) by decoding it — the buffer lands warm and unlocks the
+ *  final name over its placeholder. Unfilled slots are never requested, so no
+ *  404 (which CrazyGames' resource audit flags). Idempotent. */
+export const probeSfxOverrides = (): void => {
+  if (sfxProbeStarted) return
+  sfxProbeStarted = true
+  for (const name of Object.keys(SFX_FALLBACKS)) {
+    if (!publicAssetExists(`audio/sfx/${name}.ogg`)) continue // slot unfilled → keep placeholder
+    void loadAudioBuffer(prependBaseUrl(`audio/sfx/${name}.ogg`)).then((b) => {
+      if (b) availableSfxOverrides.add(name)
+    })
+  }
+}
+/** Final name when its file is confirmed; the shipping placeholder otherwise. */
+const resolveSfx = (effect: string): string => {
+  const fallback = SFX_FALLBACKS[effect]
+  return fallback === undefined || availableSfxOverrides.has(effect) ? effect : fallback
+}
+
+// We keep the audio instance outside the hook so it's a true Singleton.
+// A MusicLoopPlayer, not an <audio> element: the element drops ~11 ms at every
+// loop point, and the battle theme runs straight across its loop point (see
+// musicLoopPlayer.ts). shallowRef: a deep proxy around its AudioNodes would
+// break their native methods.
+const bgMusic = shallowRef<MusicDeck | null>(null)
 const isLoaded = ref(false)
 const isPlaying = ref(false)
 // Tracks whether music is *meant* to be playing right now (i.e. a battle is
@@ -29,7 +133,22 @@ const shouldPlay = ref(false)
  * false` stops any in-flight fade. The next round's `startBattleMusic()`
  * brings it back. Idempotent and null-safe.
  */
+// Whether the music was PLAYING (intended on) when the last ad hard-stopped it,
+// so `resumeMusicAfterAd()` can bring it back once the ad closes. Ads fire
+// mid-wave and `startBattleMusic()` only runs on scene mount, so without an
+// explicit post-ad resume the track stays dead for the rest of the session
+// after the first ad.
+let musicWantedBeforeAd = false
+// Module-level handle to the scene's "start the battle track" entry, captured
+// by `useMusic()`, so the module-level `resumeMusicAfterAd()` can re-kick the
+// track without holding a composable closure.
+let startTrackImpl: (() => void) | null = null
+
 export const forceStopMusic = (): void => {
+  // Remember the play-intent BEFORE we clear it — `resumeMusicAfterAd()` reads
+  // this to decide whether the post-ad restart is wanted (a battle was running)
+  // or not (ad shown on a menu / result screen where music was already off).
+  musicWantedBeforeAd = shouldPlay.value
   shouldPlay.value = false
   try {
     bgMusic.value?.pause()
@@ -38,6 +157,23 @@ export const forceStopMusic = (): void => {
     }
   } catch { /* element gone / not ready */ }
   isPlaying.value = false
+}
+
+/**
+ * Restart the background music after an ad IFF it was playing when the ad
+ * hard-stopped it. Called by `useAds` once the ad has fully closed AND the
+ * pause gate has dropped (`isAdShowing = false`). This is a DELIBERATE explicit
+ * resume, not the `isAudioPaused`-drop watcher: that watcher stays gated on
+ * `shouldPlay` (which `forceStopMusic` set false) precisely so an early-closing
+ * ad SDK — GamePix resolves its promise before the overlay visually closes —
+ * can never restart the music UNDER the ad. Once we're truly past the ad here,
+ * re-kick the track via the scene's `startBattleMusic` (its own gate guard
+ * defers the actual sound if some other pause reason is still active).
+ */
+export const resumeMusicAfterAd = (): void => {
+  if (!musicWantedBeforeAd) return
+  musicWantedBeforeAd = false
+  startTrackImpl?.()
 }
 
 /**
@@ -66,12 +202,19 @@ export const setMusicIntensity = (intensity: number): void => {
   setMusicRate(1 + clamped * 0.15)
 }
 
+/** The music element's volume for a settings value (0..1). ONE factor for the
+ *  fade-in and the Options slider: they used to differ (0.125 vs 0.025), so
+ *  touching the slider dropped the music to a fifth of its playing level. */
+const MUSIC_GAIN = 0.125
+const musicGainFor = (setting: number | undefined): number =>
+  Math.max(0, Math.min(1, (setting ?? DEFAULT_MUSIC_VOLUME) * MUSIC_GAIN))
+
 export const useMusic = () => {
   const { userMusicVolume, userMusicTrack } = useUser()
 
   watch(userMusicVolume, () => {
     if (!bgMusic.value) return
-    bgMusic.value.volume = Math.max(0, Math.min(1, (userMusicVolume.value ?? 0.6) * 0.025))
+    bgMusic.value.volume = musicGainFor(userMusicVolume.value)
   })
 
   // Live-swap the background track when the player picks a different one in
@@ -83,15 +226,19 @@ export const useMusic = () => {
     loadAndPlayTrack()
   })
 
-  // Resolve the active track's filename, falling back to the default.
+  // Resolve the active track's filename. 'battle' (Battle Theme) is the
+  // default; 'cozy' (Cozy Harmony) is the only alternative. A stray legacy id
+  // was already normalized in useUser, but keep a default fallback for safety.
   const currentTrackFile = (): string =>
-    MUSIC_TRACK_FILES[userMusicTrack.value] ?? MUSIC_TRACK_FILES.trance
+    MUSIC_TRACK_FILES[userMusicTrack.value] ?? MUSIC_TRACK_FILES[DEFAULT_MUSIC_TRACK]
 
   // Point the music element at the active track and fade it in — using the
   // preloaded/decoded copy when available, otherwise fetching on demand.
   const loadAndPlayTrack = () => {
     if (!bgMusic.value) return
-    const src = prependBaseUrl('audio/music/' + currentTrackFile())
+    const file = currentTrackFile()
+    // 'playlist:atmos' is the cross-faded atmospheric playlist; anything else is one looping file under public/audio/music/
+    const src = file.startsWith('playlist:') ? file : prependBaseUrl('audio/music/' + file)
     const cached = resourceCache.audio.get(src)
     bgMusic.value.pause()
     bgMusic.value.volume = 0
@@ -125,24 +272,29 @@ export const useMusic = () => {
   const initMusic = () => {
     onMounted(() => {
       if (bgMusic.value) return // Already initialized
-      const audio = new Audio()
+      const audio = new MusicDeck()
       audio.loop = true
       audio.volume = 0
       audio.preload = 'auto'
       bgMusic.value = audio
       // Register with the global suspend/resume registry so tab-hide
-      // and ad-show both halt the music track and resume it after.
-      registerHtmlAudio(audio)
+      // and ad-show both halt the music track and resume it after (the
+      // registry only uses the element surface the player implements).
+      registerHtmlAudio(audio as unknown as HTMLAudioElement)
 
-      // Re-fire the music start when the pause gate clears. `playWithFade`
-      // refuses to play while `isGamePaused` is true (the ad/pause guard), so a
+      // Re-fire the music start when the AUDIO gate clears. `playWithFade`
+      // refuses to play while `isAudioPaused` is true (the ad/mute guard), so a
       // `startBattleMusic()` that was issued mid-ad sets `shouldPlay=true` but
-      // doesn't actually sound. This watcher catches the false-edge (ad finished
-      // or failed to fill, modal closed, tab refocused) and resumes the track
-      // iff it's still wanted — the "resume only after the ad ends" half of the
-      // requirement. `initMusic` is called once (App.vue) so this is a single
-      // app-lifetime watcher.
-      watch(isGamePaused, (paused) => {
+      // doesn't actually sound. This watcher catches the false-edge (ad finished,
+      // failed to fill, or was never served; tab refocused; platform resumed) and
+      // resumes the track iff it's still wanted — the "resume only after the ad
+      // ends" half of the requirement. `initMusic` is called once (App.vue) so
+      // this is a single app-lifetime watcher.
+      //
+      // Deliberately the audio gate, not `isGamePaused`: an open modal freezes
+      // the sim but keeps the music playing, so it must neither block a start
+      // nor trigger a re-fire on close.
+      watch(isAudioPaused, (paused) => {
         if (!paused && shouldPlay.value && bgMusic.value && bgMusic.value.paused) {
           playWithFade()
         }
@@ -159,9 +311,18 @@ export const useMusic = () => {
           playWithFade()
         }
       })
+
+      // And the same for the platform hard-mute clearing (CG toolbar unmute /
+      // GamePix soundOn) — the guard in `playWithFade` refused every start
+      // while it was up, so the track needs one re-fire once it drops.
+      watch(isPlatformAudioMuted, (muted) => {
+        if (!muted && shouldPlay.value && bgMusic.value && bgMusic.value.paused) {
+          playWithFade()
+        }
+      })
     })
     onUnmounted(() => {
-      if (bgMusic.value) unregisterHtmlAudio(bgMusic.value)
+      if (bgMusic.value) unregisterHtmlAudio(bgMusic.value as unknown as HTMLAudioElement)
       bgMusic.value?.pause()
       bgMusic.value?.removeAttribute('src')
       bgMusic.value = null
@@ -181,6 +342,11 @@ export const useMusic = () => {
     shouldPlay.value = true
     loadAndPlayTrack()
   }
+  // Expose this closure's starter to the module-level `resumeMusicAfterAd()`
+  // (post-ad restart lives outside any composable instance). Reassigned on each
+  // `useMusic()` call — all instances drive the same module-level bgMusic, so
+  // whichever wins is equivalent.
+  startTrackImpl = startBattleMusic
 
   const stopBattleMusic = () => {
     shouldPlay.value = false
@@ -194,25 +360,34 @@ export const useMusic = () => {
   const playWithFade = () => {
     if (!bgMusic.value) return
 
-    // HARD GUARD: never start bg music while the game is paused for ANY reason.
-    // `isGamePaused` ORs every pause source — a rewarded/interstitial ad on
+    // HARD GUARD: never start bg music while the game must be SILENT.
+    // `isAudioPaused` ORs every muting source — a rewarded/interstitial ad on
     // screen (`isAdShowing`, set by useAds), a Yandex auto-interstitial / tab-
-    // hide / purchase dialog (`isPlatformPaused`, set by the SDK pause bridge),
-    // or an app modal. The Yandex SDK fires transient pause/resume events around
-    // ad preload AND rejects frequency-capped interstitials synchronously; without
-    // this choke point a `startBattleMusic()` / `continueMusic()` call racing
-    // those events would start music UNDERNEATH the ad — the hard-requirement
-    // violation QA keeps flagging. `shouldPlay` stays true, so the
-    // `isGamePaused`-drop watcher in `initMusic` re-fires this the moment the
-    // gate clears (ad finished / failed to fill), satisfying "resume only after
+    // hide / purchase dialog (`isPlatformPaused`, set by the SDK pause bridge).
+    // The Yandex SDK fires transient pause/resume events around ad preload AND
+    // rejects frequency-capped interstitials synchronously; without this choke
+    // point a `startBattleMusic()` / `continueMusic()` call racing those events
+    // would start music UNDERNEATH the ad — the hard-requirement violation QA
+    // keeps flagging. `shouldPlay` stays true, so the `isAudioPaused`-drop
+    // watcher in `initMusic` re-fires this the moment the gate clears (ad
+    // finished / failed to fill / never served), satisfying "resume only after
     // the ad has finished or failed".
-    if (isGamePaused.value) return
+    //
+    // An open modal is NOT in this gate: it freezes the sim (`isGamePaused`)
+    // but menus keep their music, so a track may start / keep running there.
+    if (isAudioPaused.value) return
 
     // Mobile hard-mute: the player silenced the game to play their own audio.
     // Block the new start the same way the pause gate does; `shouldPlay` stays
     // true so the `isMobileAudioMuted`-drop watcher in `initMusic` re-fires this
     // the moment they unmute (if a battle is still running).
     if (isMobileAudioMuted.value) return
+
+    // Platform hard-mute (CrazyGames toolbar, GamePix soundOff). Outranks the
+    // in-game volume setting on purpose: the portal said silent, so a player
+    // who turns the in-game sound back on must still hear nothing until the
+    // portal unmutes. Same `shouldPlay` + drop-watcher re-fire as above.
+    if (isPlatformAudioMuted.value) return
 
     // Browsers block autoplay until user interaction
     bgMusic.value.play().then(() => {
@@ -229,7 +404,7 @@ export const useMusic = () => {
   const fadeIn = () => {
     if (!bgMusic.value) return
     let vol = 0
-    const target = Math.max(0, Math.min(1, (userMusicVolume.value ?? 0.6) * 0.125))
+    const target = musicGainFor(userMusicVolume.value)
     const interval = setInterval(() => {
       if (!bgMusic.value || !shouldPlay.value) {
         clearInterval(interval)
@@ -390,8 +565,15 @@ const useSounds = () => {
     // under the ad — refuse to start any one-shot at all. This is the
     // "pause all sounds during ads" guarantee QA asked for.
     if (isAudioSuspended()) return null
+    // Quiet first session: no one-shot SFX while the FTUE coach-marks run —
+    // the placeholder sounds spamming under the tutorial reads as noise, not
+    // juice. Music is untouched; SFX come alive on the tutorial's last step.
+    // The new-tier reveal is the one exception (`TUTORIAL_AUDIBLE_SFX`).
+    // The first-time story intro runs BEFORE the coach-marks and scores its own
+    // beats (the sim is frozen underneath, so nothing else can fire).
+    if (tutorialActive.value && !introActive.value && !TUTORIAL_AUDIBLE_SFX.has(effect)) return null
 
-    const src = prependBaseUrl(`audio/sfx/${effect}.ogg`)
+    const src = prependBaseUrl(`audio/sfx/${resolveSfx(effect)}.ogg`)
 
     // Fast path: preloaded AudioBuffer + Web Audio.
     const buffer = resourceCache.audioBuffers.get(src)
@@ -438,7 +620,7 @@ const useSounds = () => {
     // on screen / tab hidden). Gameplay is paused in that window anyway, so
     // nothing should be requesting a new loop — this is belt-and-braces.
     if (isAudioSuspended()) return null
-    const src = prependBaseUrl(`audio/sfx/${effect}.ogg`)
+    const src = prependBaseUrl(`audio/sfx/${resolveSfx(effect)}.ogg`)
     const ctx = getAudioContext()
     if (!ctx) return null
     let source: AudioBufferSourceNode | null = null

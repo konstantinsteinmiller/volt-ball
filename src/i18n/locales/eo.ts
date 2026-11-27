@@ -1,0 +1,211 @@
+export default {
+  'volt': {
+    'level': {
+      '1': "Fajrero",
+      '2': "Konduktilo",
+      '3': "Gunner",
+      '4': "Sojlo",
+      '5': "Sigelita trezorejo",
+      '6': "Storm Flicker",
+      '7': "Kondensila kuro",
+      '8': "Transformejo",
+      '9': "Bastion Flicker",
+      '10': "Kaskado",
+      '11': "Antaŭ la fandiĝo",
+      '12': "The Final Flicker"
+    },
+    'boss': {
+      '3': {
+        'title': "Artileria kerno",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Ŝtorma plonĝanto",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Relejgardisto",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Reta reganto",
+        'name': "The Final Flicker"
+      },
+      'warning': "Averto"
+    },
+    'hud': {
+      'stages': "Niveloj",
+      'debt': "Ŝuldo {n}%",
+      'weapon': "Ŝanĝi armilon",
+      'tank': "Uzi energiujon",
+      'volt': "Volt"
+    },
+    'legend': {
+      'move': "Movi",
+      'jump': "Salti",
+      'dash': "Ekkuro",
+      'beam': "Ŝargita pafo",
+      'radial': "Malŝargo",
+      'hold': "tenu"
+    },
+    'touch': {
+      'beam': "Radio",
+      'burst': "Ondo",
+      'dash': "Ekkuro",
+      'jump': "Salti"
+    },
+    'result': {
+      'extracted': "Eskapis",
+      'bossDown': "Ĉefmalamiko venkita",
+      'stageClear': "Nivelo finita",
+      'systemPurged': "Sistemo purigita",
+      'time': "Tempo",
+      'voltLeft': "Restanta Volt",
+      'hits': "Ricevitaj batoj",
+      'next': "Sekva",
+      'replay': "Denove",
+      'best': "Rekordo",
+      'newBest': "Nova rekordo!",
+      'newWeapon': "Nova armilo",
+      'stages': "Niveloj"
+    },
+    'select': {
+      'title': "Elektu nivelon",
+      'boss': "Ĉefmalamiko"
+    },
+    'options': {
+      'reduceMotion': "Malpli da movado",
+      'resetBody': "Ĉiuj malŝlositaj niveloj perdiĝos. Rekomenci de nivelo 1?"
+    },
+    'fx': {
+      'overpowered': "SUPERŜARGITA",
+      'retry': "DENOVE",
+      'respawn': "REAPERO",
+      'shielded': "ŜILDITA",
+      'tank': "ENERGIUJO",
+      'tankUsed': "PLENA POVO",
+      'lastStand': "LASTA ŜANCO"
+    },
+    'tut': {
+      'hold': "TENU",
+      'tap': "TUŜU",
+      'walljump': "MURSALTO",
+      'life': "Vivo",
+      'ammo': "Municio",
+      'skip': "Preterlasi la lernilon",
+      'replay': "Reludi la lernilon"
+    },
+    'hint': {
+      'boss': "Grimpu alten. Nur plena ŝargo rompas ĝian kirason.",
+      'relays': "Detruu unue la relajsnodojn: la ŝildo falas kun ili.",
+      'finale': "Tenu plenan ŝargon kaj liberigu ĝin, kiam ĝi venas al via alto."
+    },
+    'down': {
+      'title': "Energio perdita",
+      'continue': "Daŭrigi ĉi tie",
+      'restart': "Rekomenci la nivelon"
+    },
+    'medal': {
+      'speed': "Rapido",
+      'power': "Energio",
+      'untouched': "Sen trafoj",
+      'title': "Medaloj"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
+    }
+  },
+  'ui': {
+    'play': "Ludi",
+    'pause': "Paŭzo",
+    'menu': "Menuo",
+    'home': "Hejmo",
+    'back': "Reen",
+    'forward': "Antaŭen",
+    'info': "Informoj",
+    'replay': "Denove",
+    'next': "Sekva"
+  },
+  'cancel': "Nuligi",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Fermi",
+  'ok': "Bone",
+  'continue': "Daŭrigi",
+  'tapToContinue': "Tuŝetu por daŭrigi",
+  'clickToContinue': "Klaku por daŭrigi",
+  'rewards': "PREMIOJ",
+  'crazyGamesOnly': "Ĉi tiu ludo disponeblas nur ĉe",
+  'options': {
+    'title': "Agordoj",
+    'general': "Ĝeneralaj",
+    'audio': "Sono",
+    'language': "Lingvo",
+    'difficulty': "Malfacileco",
+    'soundEffects': "Sonefektoj",
+    'music': "Muziko",
+    'musicTrack': "Muzikpeco",
+    'musicTracks': {
+      'atmos': "Etosa miksaĵo",
+      'cozy': "Komforta Harmonio",
+      'battle': "Batala Temo"
+    },
+    'close': "Konservi kaj fermi",
+    'difficulties': {
+      'easy': "Facila",
+      'medium': "Meza",
+      'hard': "Malfacila"
+    },
+    'resetProgress': "Forigi kampanjan progreson",
+    'resetTitle': "Rekomenci?",
+    'resetBody': "Ĉi tio forigas VIAN TUTAN progreson: areojn, stelojn, atingojn, malŝlosaĵojn de la Armeo-Vojo, ilojn, unuojn kaj agordojn de la kampanjo. Vi rekomencos ĉe areo 1 kiel nova ludanto. Tio ne malfareblas.",
+    'resetConfirm': "Jes, forigi ĉion",
+    'resetCancel': "Konservi mian progreson",
+    'difficultyHints': {
+      'easy': "Malpli da minoj, sablaj kaj akvaj kampoj. Malamikoj frapas 25% pli mildе.",
+      'medium': "La normala, ekvilibra ritmo.",
+      'hard': "Pli da minoj, pli grandaj sablaj kaj akvaj kampoj."
+    }
+  },
+  'adsBlocked': {
+    'title': "Ne eblis montri reklamon",
+    'body': "Ni provis montri al vi videon, por ke vi gajnu vian premion, sed io en via retumilo blokas reklamojn.",
+    'allowPrefix': "Bonvolu permesi reklamojn ĉe",
+    'allowSuffix': "(aŭ paŭzigu vian reklamblokilon por ĉi tiu ludo) kaj reprovu.",
+    'gotIt': "Komprenite"
+  },
+  'saveStatus': {
+    'restoredTitle': "Nuba konservo restarigita",
+    'restoredBody': "+{n} bonusaj moneroj pro la restarigo",
+    'tap': "tuŝetu",
+    'pausedTitle': "Nuba sinkronigo paŭzita",
+    'pausedBody': "Vi ludas eksterrete. Via progreso konserviĝas ĉi tie.",
+    'retry': "Reprovi",
+    'dismiss': "fermi"
+  },
+  'loading': {
+    'tooLong': "Ĉu ŝargado daŭras tro longe? Provu malŝalti vian reklamblokilon kaj reŝargi la paĝon."
+  },
+  'license': {
+    'denied': "Aliro rifuzita: bonvolu aĉeti licencon."
+  },
+  'forcedDark': {
+    'title': "Bonvolu malŝalti la malhelan reĝimon por ĉi tiu ludo",
+    'body': "Via retumilo aŭ etendaĵo rekolorigas ĉi tiun paĝon. La ludo havas siajn proprajn kolorojn kaj ne funkcias kun devigita malhela reĝimo.",
+    'waiting': "La ludo daŭros aŭtomate, tuj kiam ĝi estos malŝaltita.",
+    'continueAnyway': "Daŭrigi je propra risko",
+    'hint': {
+      'darkReader': "Dark Reader: klaku ĝian piktogramon kaj malŝaltu ĝin por ĉi tiu retejo.",
+      'extension': "Malfermu vian etendaĵon de malhela reĝimo kaj malŝaltu ĝin por ĉi tiu retejo.",
+      'chromiumFlag': "Malfermu {flagUrl} kaj agordu „Auto Dark Mode for Web Contents“ al Default, aŭ malŝaltu la malhelan temon por retejoj en la temaj agordoj de via retumilo.",
+      'samsung': "Samsung Internet: malfermu la menuon kaj malŝaltu Dark mode, aŭ ŝaltu Labs → „Use website dark theme“.",
+      'forcedColors': "Windows: malŝaltu Contrast themes en Settings → Accessibility → Contrast themes.",
+      'firefoxColors': "Firefox: Agordoj → Ĉefaj → Kontrasto en retejoj → „Anstataŭigi kolorojn“: Malŝaltita."
+    }
+  }
+}

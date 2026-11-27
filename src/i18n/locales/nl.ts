@@ -1,198 +1,211 @@
 export default {
-  'ads': {
-    'watch': 'Bekijk', 'revive': 'Herleven', 'secondChance': 'Tweede kans', 'doubleCoins': '2× munten', 'plusCoins': '+{n} munten'
-  },
-  'achievements': {
-    'title': 'Prestaties', 'subtitle': 'Behaal mijlpalen om munten te verdienen.', 'claim': 'Claim', 'claimed': 'Geclaimd', 'progress': '{c} / {t}',
-    'items': {
-      'tiles1k': { 'name': 'Wereldreiziger', 'desc': 'Leg in totaal 1.000 tegels af.' },
-      'tiles5k': { 'name': 'Marathonloper', 'desc': 'Leg in totaal 5.000 tegels af.' },
-      'tiles10k': { 'name': 'Langeafstandsloper', 'desc': 'Leg in totaal 10.000 tegels af.' },
-      'tiles100k': { 'name': 'Reiziger', 'desc': 'Leg in totaal 100.000 tegels af.' },
-      'stage5': { 'name': 'Eerste stappen', 'desc': 'Bereik level 5.' },
-      'stage10': { 'name': 'Doorgewinterd', 'desc': 'Bereik level 10.' },
-      'stage20': { 'name': 'Veteraan', 'desc': 'Bereik level 20.' },
-      'clears25': { 'name': 'Opruimer', 'desc': 'Voltooi in totaal 25 levels.' },
-      'clears100': { 'name': 'Centurion', 'desc': 'Voltooi in totaal 100 levels.' },
-      'bestRun100': { 'name': 'Sprinter', 'desc': 'Leg 100 tegels af in één run.' },
-      'bestRun250': { 'name': 'Afstandsduivel', 'desc': 'Leg 250 tegels af in één run.' },
-      'coins5k': { 'name': 'Muntenverzamelaar', 'desc': 'Verzamel in totaal 5.000 munten.' },
-      'coins50k': { 'name': 'Penningmeester', 'desc': 'Verzamel in totaal 50.000 munten.' },
-      'items50': { 'name': 'Uitpakker', 'desc': 'Pak in totaal 50 itemkisten.' },
-      'items250': { 'name': 'Hamsteraar', 'desc': 'Pak in totaal 250 itemkisten.' }
-    }
-  },
-  'gameName': 'volt-flicker',
-  'cancel': 'Annuleren',
-  'close': 'Sluiten',
-  'ok': 'Ok',
-  'continue': 'Doorgaan',
-  'tapToContinue': 'Tik om door te gaan',
-  'clickToContinue': 'Klik om door te gaan',
-  'stage': 'Level',
-  'rewards': 'BELONINGEN',
-  'tip': 'Tip',
-  'crazyGamesOnly': 'Dit spel is alleen beschikbaar op',
-  'startTouch': 'Tik om te starten',
-  'startDesktop': 'Klik om te starten',
-  'startSubhint': 'Rol omhoog — verander van richting om de gaten en obstakels te ontwijken!',
-  'hints': {
-    'tapToTurn': 'Tik om van richting te veranderen',
-    'clickToTurn': 'Klik / Spatie om van richting te veranderen'
-  },
-  'powerups': {
-    'invuln': 'Onkwetsbaar',
-    'magnet': 'Muntmagneet',
-    'dodge': 'Ontwijkmeester',
-    'slowmo': 'Slow Motion',
-    'push': 'Duwkracht',
-   'racer': 'Racer!' },
-  'secondChance': {
-    'title': 'Blijven rollen?',
-    'body': 'Bekijk een korte advertentie om te herleven en je run voort te zetten.',
-    'watch': 'Bekijken & doorgaan',
-    'skip': 'Overslaan'
-  },
-  'result': {
-    'win': 'LEVEL VOLTOOID!',
-    'lose': 'GAME OVER',
-    'fell': 'Je viel in een gat!',
-    'crashed': 'Je botste op een obstakel!',
-    'tiles': 'Tegels',
-    'winReward': 'incl. +{n} levelbonus',
-    'double': 'Munten verdubbelen',
-    'firstRunDouble': '2× — eerste run van vandaag!',
-   'almost': 'Bijna! Nog {n} tegels te gaan.', 'retry': 'Opnieuw', },
-  'upgrades': {
-    'title': 'Upgrades',
-    'subtitle': 'Geef munten uit om permanent sterker te worden.',
-    'level': 'Lv.{n}',
-    'maxedOut': 'MAX',
-    'sellBack': 'Verkoop +{n}',
-    'spotlight': 'Uitgeven!',
-    'unlocksAtStage': '🔒 Level {n}',
-    'names': {
-      'powerupDuration': 'Krachtboost',
-      'magnetRange': 'Magneetbereik',
-      'coinValue': 'Muntwaarde',
-      'itemLuck': 'Gelukskisten',
-      'dodgeApprentice': 'Ontwijkleerling',
-      'deathMagnet': 'Doodsmagneet',
-      'autoCollect': 'Auto-Verzamelen',
-      'rollingBoulder': 'Rollend Rotsblok'
+  'volt': {
+    'level': {
+      '1': "Vonk",
+      '2': "Geleider",
+      '3': "Gunner",
+      '4': "Drempel",
+      '5': "Verzegelde kluis",
+      '6': "Storm Flicker",
+      '7': "Condensatorrun",
+      '8': "Onderstation",
+      '9': "Bastion Flicker",
+      '10': "Cascade",
+      '11': "Naar de meltdown",
+      '12': "The Final Flicker"
     },
-    'descriptions': {
-      'powerupDuration': 'Alle power-ups duren langer (+0,75s per niveau).',
-      'magnetRange': 'De Muntmagneet reikt verder.',
-      'coinValue': 'Elke munt is meer waard.',
-      'itemLuck': 'Itemkisten verschijnen vaker.',
-      'dodgeApprentice': 'Ontwijkt automatisch één dodelijke tegel, daarna opladen (10s; −0,5s per niveau).',
-      'deathMagnet': 'Bij overlijden grijp je elke munt binnen 4 tegels — bewaar wat je anders zou verliezen.',
-      'autoCollect': 'Verzamel altijd munten van nabijgelegen tegels — een permanente magneet van 1 tegel.',
-      'rollingBoulder': 'Rol ongedeerd dwars door kistobstakels heen.'
+    'boss': {
+      '3': {
+        'title': "Artilleriekern",
+        'name': "Gunner"
+      },
+      '6': {
+        'title': "Stormduiker",
+        'name': "Storm Flicker"
+      },
+      '9': {
+        'title': "Relaiswachter",
+        'name': "Bastion Flicker"
+      },
+      '12': {
+        'title': "Netheerser",
+        'name': "The Final Flicker"
+      },
+      'warning': "Waarschuwing"
     },
-    'secondChance': {
-      'name': 'Tweede Kans',
-      'description': 'Begin elke run met engelenvleugels — overleef één crash of val. Actief tot gebruikt.',
-      'active': 'ACTIEF',
-      'watch': 'Gratis'
-    }
-  },
-  'battlePass': {
-    'title': 'Battle Pass',
-    'progress': '{current} / {total}',
-    'daysLeft': 'nog {n}d',
-    'maxed': 'BATTLE PASS VOLTOOID',
-    'xpProgress': '{current} / {total} XP',
-    'howToEarn': 'Hoe verdien je XP',
-    'perAttempt': 'per run',
-    'perStageFinish': 'per voltooid level',
-    'unlockHint': 'Bereik {n} XP om de volgende beloning te ontgrendelen — niet-geclaimde beloningen blijven tot je ze aantikt.'
-  },
-  'dailyRewards': {
-    'title': 'Dagelijkse Beloningen',
-    'subtitle': 'Log elke dag in om je reeks te behouden.',
-    'day': 'Dag {n}',
-    'dayShort': 'D{n}'
-  },
-  'skins': {
-    'title': 'Bal-Skins',
-    'subtitle': 'Geef munten uit om nieuwe looks te ontgrendelen en uit te rusten.',
-    'equip': 'Uitrusten',
-    'equipped': 'Uitgerust',
-   'locked': 'Stage {n}', 'new': 'Nieuw!', 'rarity': { 'common': 'Gewoon', 'rare': 'Zeldzaam', 'epic': 'Episch' }, },
-  'missions': {
-    'title': 'Dagelijkse Missies',
-    'subtitle': 'Voltooi elke dag doelen voor munten.',
-    'claim': 'Claimen',
-    'done': 'Geclaimd',
-    'types': {
-      'coins': 'Verzamel {n} munten vandaag',
-      'tiles': 'Reis {n} tegels in één run',
-      'items': 'Pak {n} itemkisten vandaag',
-      'clears': 'Voltooi {n} levels vandaag'
-    }
-  },
-  'endless': {
-    'badge': 'Eindeloos',
-    'toEndless': 'Eindeloze Modus',
-    'toCampaign': 'Campagne',
-    'best': 'Beste: {n}'
-  },
-  'boon': {
-    'title': 'Kies een voordeel',
-    'names': {
-      'secondChance': 'Tweede Kans',
-      'startPowerup': 'Vliegende Start',
-      'coinBoost': 'Muntenstormloop'
+    'hud': {
+      'stages': "Levels",
+      'debt': "Schuld {n}%",
+      'weapon': "Wapen wisselen",
+      'tank': "Energietank gebruiken",
+      'volt': "Volt"
     },
-    'descriptions': {
-      'secondChance': 'Begin het volgende level met een Tweede Kans-schild.',
-      'startPowerup': 'Begin het volgende level met een willekeurige power-up.',
-      'coinBoost': '1,2× munten voor het hele volgende level.'
+    'legend': {
+      'move': "Bewegen",
+      'jump': "Springen",
+      'dash': "Sprint",
+      'beam': "Geladen schot",
+      'radial': "Ontlading",
+      'hold': "vasthouden"
+    },
+    'touch': {
+      'beam': "Straal",
+      'burst': "Stoot",
+      'dash': "Sprint",
+      'jump': "Springen"
+    },
+    'result': {
+      'extracted': "Ontsnapt",
+      'bossDown': "Baas verslagen",
+      'stageClear': "Level gehaald",
+      'systemPurged': "Systeem gezuiverd",
+      'time': "Tijd",
+      'voltLeft': "Volt over",
+      'hits': "Treffers",
+      'next': "Volgende",
+      'replay': "Opnieuw",
+      'best': "Record",
+      'newBest': "Nieuw record!",
+      'newWeapon': "Nieuw wapen",
+      'stages': "Levels"
+    },
+    'select': {
+      'title': "Kies level",
+      'boss': "Baas"
+    },
+    'options': {
+      'reduceMotion': "Minder beweging",
+      'resetBody': "Alle vrijgespeelde levels gaan verloren. Opnieuw beginnen bij level 1?"
+    },
+    'fx': {
+      'overpowered': "OVERLADEN",
+      'retry': "OPNIEUW",
+      'respawn': "RESPAWN",
+      'shielded': "AFGESCHERMD",
+      'tank': "ENERGIETANK",
+      'tankUsed': "VOLLE KRACHT",
+      'lastStand': "LAATSTE REDDING"
+    },
+    'tut': {
+      'hold': "HOUD VAST",
+      'tap': "TIK",
+      'walljump': "MUURSPRONG",
+      'life': "Leven",
+      'ammo': "Munitie",
+      'skip': "Tutorial overslaan",
+      'replay': "Tutorial opnieuw spelen"
+    },
+    'hint': {
+      'boss': "Klim omhoog. Alleen een volle lading kraakt het pantser.",
+      'relays': "Vernietig eerst de relais: het schild valt met hen.",
+      'finale': "Houd een volle lading vast en laat los als hij op jouw hoogte komt."
+    },
+    'down': {
+      'title': "Stroom kwijt",
+      'continue': "Hier verdergaan",
+      'restart': "Level opnieuw"
+    },
+    'medal': {
+      'speed': "Snelheid",
+      'power': "Energie",
+      'untouched': "Ongeraakt",
+      'title': "Medailles"
+    },
+    'weapon': {
+      'buster': "Volt Buster",
+      'mortar': "Arc Mortar",
+      'feather': "Storm Feather",
+      'coil': "Boomer Coil"
     }
   },
+  'ui': {
+    'play': "Spelen",
+    'pause': "Pauze",
+    'menu': "Menu",
+    'home': "Start",
+    'back': "Terug",
+    'forward': "Vooruit",
+    'info': "Info",
+    'replay': "Opnieuw",
+    'next': "Volgende"
+  },
+  'cancel': "Annuleren",
+  'app': {
+    'title': "Volt Ball"
+  },
+  'gameName': "Volt Ball",
+  'close': "Sluiten",
+  'ok': "Ok",
+  'continue': "Doorgaan",
+  'tapToContinue': "Tik om door te gaan",
+  'clickToContinue': "Klik om door te gaan",
+  'rewards': "BELONINGEN",
+  'crazyGamesOnly': "Dit spel is alleen beschikbaar op",
   'options': {
-    'title': 'Opties',
-    'general': 'Algemeen',
-    'audio': 'Audio',
-    'language': 'Taal',
-    'difficulty': 'Moeilijkheid',
-    'soundEffects': 'Geluidseffecten',
-    'music': 'Muziek',
-    'musicTrack': 'Muziektrack',
+    'title': "Opties",
+    'general': "Algemeen",
+    'audio': "Audio",
+    'language': "Taal",
+    'difficulty': "Moeilijkheid",
+    'soundEffects': "Geluidseffecten",
+    'music': "Muziek",
+    'musicTrack': "Muziektrack",
     'musicTracks': {
-      'cozy': 'Gezellige Harmonie',
-      'trance': 'Trance-Tunnel'
+      'atmos': "Sfeermix",
+      'cozy': "Gezellige Harmonie",
+      'battle': "Gevechtsthema"
     },
-    'close': 'Opslaan & Sluiten',
-    'difficulties': { 'easy': 'Makkelijk', 'medium': 'Gemiddeld', 'hard': 'Moeilijk' },
+    'close': "Opslaan & Sluiten",
+    'difficulties': {
+      'easy': "Makkelijk",
+      'medium': "Gemiddeld",
+      'hard': "Moeilijk"
+    },
+    'resetProgress': "Campagnevoortgang wissen",
+    'resetTitle': "Opnieuw beginnen?",
+    'resetBody': "Dit verwijdert AL je voortgang: gebieden, sterren, prestaties, Legerpad-ontgrendelingen, gereedschap, eenheden en campagne-instellingen. Je begint opnieuw in gebied 1 als nieuwe speler. Dit kan niet ongedaan worden gemaakt.",
+    'resetConfirm': "Ja, alles verwijderen",
+    'resetCancel': "Mijn voortgang behouden",
     'difficultyHints': {
-      'easy': 'Langzamer tempo — meer tijd om te reageren.',
-      'medium': 'Het standaard, gebalanceerde tempo.',
-      'hard': 'Sneller tempo — strakkere, preciezere timing.'
+      'easy': "Minder mijnen, zand- en watervelden. Vijanden slaan 25% zachter.",
+      'medium': "Het standaard, gebalanceerde tempo.",
+      'hard': "Meer mijnen, grotere zand- en watervelden."
     }
   },
   'adsBlocked': {
-    'title': 'Kan advertentie niet tonen',
-    'body': 'We probeerden je een video te tonen zodat je je beloning kon verdienen, maar iets in je browser blokkeert advertenties.',
-    'allowPrefix': 'Sta advertenties toe op',
-    'allowSuffix': '(of pauzeer je adblocker voor dit spel) en probeer het opnieuw.',
-    'gotIt': 'Begrepen'
+    'title': "Kan advertentie niet tonen",
+    'body': "We probeerden je een video te tonen zodat je je beloning kon verdienen, maar iets in je browser blokkeert advertenties.",
+    'allowPrefix': "Sta advertenties toe op",
+    'allowSuffix': "(of pauzeer je adblocker voor dit spel) en probeer het opnieuw.",
+    'gotIt': "Begrepen"
   },
   'saveStatus': {
-    'restoredTitle': 'Cloud-opslag hersteld',
-    'restoredBody': '+{n} bonusmunten voor het herstel',
-    'tap': 'tik',
-    'pausedTitle': 'Cloud-synchronisatie gepauzeerd',
-    'pausedBody': 'Je speelt offline. Je voortgang wordt hier opgeslagen.',
-    'retry': 'Opnieuw',
-    'dismiss': 'sluiten'
+    'restoredTitle': "Cloud-opslag hersteld",
+    'restoredBody': "+{n} bonusmunten voor het herstel",
+    'tap': "tik",
+    'pausedTitle': "Cloud-synchronisatie gepauzeerd",
+    'pausedBody': "Je speelt offline. Je voortgang wordt hier opgeslagen.",
+    'retry': "Opnieuw",
+    'dismiss': "sluiten"
   },
   'loading': {
-    'tooLong': 'Duurt het laden te lang? Schakel je adblocker uit en vernieuw.'
+    'tooLong': "Duurt het laden te lang? Schakel je adblocker uit en vernieuw."
   },
   'license': {
-    'denied': 'Toegang geweigerd: koop een licentie.'
+    'denied': "Toegang geweigerd: koop een licentie."
+  },
+  'forcedDark': {
+    'title': "Zet de donkere modus uit voor deze game",
+    'body': "Je browser of een extensie kleurt deze pagina om. De game heeft eigen kleuren en werkt niet met een geforceerde donkere modus.",
+    'waiting': "De game gaat vanzelf verder zodra die uit staat.",
+    'continueAnyway': "Doorgaan op eigen risico",
+    'hint': {
+      'darkReader': "Dark Reader: klik op het pictogram en zet het uit voor deze site.",
+      'extension': "Open je extensie voor de donkere modus en zet die uit voor deze site.",
+      'chromiumFlag': "Open {flagUrl} en zet \"Auto Dark Mode for Web Contents\" op Default, of zet het donkere thema voor websites uit in de thema-instellingen van je browser.",
+      'samsung': "Samsung Internet: open het menu en zet de donkere modus uit, of zet onder Labs \"Donker thema van website gebruiken\" aan.",
+      'forcedColors': "Windows: zet de contrastthema's uit via Instellingen → Toegankelijkheid → Contrastthema's.",
+      'firefoxColors': "Firefox: Instellingen → Algemeen → Websitecontrast → \"Kleuren overschrijven\": Uit."
+    }
   }
 }
