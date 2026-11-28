@@ -1,0 +1,98 @@
+[
+ {
+  "severity": "major",
+  "category": "performance",
+  "title": "Stage 11 averages 113 ms per frame at 4x CPU slowdown",
+  "what": "Headless Chrome with a 4x CPU throttle on Meltdown Approach: 113 ms average, 150 ms at p95. Other stages at 1x run at a flat 16.7 ms.",
+  "check": "Measured with requestAnimationFrame for 4 s after load.",
+  "why": "A weak phone could play the late stages at about 9 fps.",
+  "suggestion": "Profile stage 11 under throttle (draw count, the new parallax mid layers, radial wave); consider a lower quality tier.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "stage-11.png",
+  "pid": "P-1"
+ },
+ {
+  "severity": "major",
+  "category": "layout",
+  "title": "Phone portrait: tiny hero, half the screen is empty sky",
+  "what": "On a 390x844 phone the hero is about 90 px wide and the upper 60% of the screen is backdrop.",
+  "why": "The first impression on the biggest audience looks distant and the action is hard to read.",
+  "suggestion": "Raise the camera scale in portrait and shift the framing so the floor sits higher.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "phone-02-stage1-6s.png",
+  "pid": "P-2"
+ },
+ {
+  "severity": "major",
+  "category": "balance",
+  "title": "Perfect-play bots beat every boss without dying",
+  "what": "Perch/relay/floor-facing bots win 6 of 6 seeds on all four bosses with 0 to 0.2 deaths; the finale falls in 27 s. Floor-only play wins 0 of 6.",
+  "check": "24 seeded fights on the real engine step.",
+  "why": "A skilled human may find the bosses a pushover, while a floor player dies 10 to 24 times.",
+  "suggestion": "Add a late-fight pressure beat to the finale and keep the hints for floor players.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "boss-bots.json",
+  "pid": "P-3"
+ },
+ {
+  "severity": "minor",
+  "category": "ui",
+  "title": "OVERPOWERED banner runs off the right edge",
+  "what": "At 1280x720 the banner text is cut at the screen edge and low contrast over the backdrop.",
+  "why": "A reward moment reads as a glitch.",
+  "suggestion": "Centre it or clamp it inside the view, with an ink outline.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "boss-damaged.png",
+  "pid": "P-4"
+ },
+ {
+  "severity": "minor",
+  "category": "performance",
+  "title": "Single long frames on entering a stage",
+  "what": "117 ms on stage 8 and 33 ms on stage 1 right after loading; 317 ms once on the phone profile.",
+  "why": "A hitch right as play begins.",
+  "suggestion": "Spread first-draw work (baked rig parts, mid layers) across the loader.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "browser-session.json",
+  "pid": "P-5"
+ },
+ {
+  "severity": "minor",
+  "category": "visuals",
+  "title": "Discharge ring looks thin and pale mid-expansion",
+  "what": "In the captured frame the ring is a hairline white circle, not the thick teal band.",
+  "why": "The wave was the visual the owner asked to improve.",
+  "suggestion": "Review it by eye in play; if it holds, thicken the late-life band.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "charge-radial.png",
+  "pid": "P-6"
+ },
+ {
+  "severity": "minor",
+  "category": "release",
+  "title": "Open items nobody but the owner can close",
+  "what": "No human playtest, no telemetry destination, leaderboard worker still points at the old name, builds 9.2 MB over a 9 MB budget.",
+  "why": "These gate a release.",
+  "suggestion": "Owner to decide where telemetry goes and who plays.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "roadmap.md",
+  "pid": "P-7"
+ }
+]

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reduzir movimento",
-      'resetBody': "Todas as fases desbloqueadas serão perdidas. Recomeçar da fase 1?"
+      'resetBody': "Todas as fases desbloqueadas serão perdidas. Recomeçar da fase 1?",
+      'difficulty': "Dificuldade"
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Corrida de chefes"
+    },
+    'difficulty': {
+      'easy': "Fácil",
+      'medium': "Médio",
+      'hard': "Difícil",
+      'challenger': "Desafiador"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Ogranicz ruch",
-      'resetBody': "Wszystkie odblokowane etapy przepadną. Zacząć od etapu 1?"
+      'resetBody': "Wszystkie odblokowane etapy przepadną. Zacząć od etapu 1?",
+      'difficulty': "Poziom trudności"
     },
     'fx': {
       'overpowered': "PRZECIĄŻENIE",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Maraton bossów"
+    },
+    'difficulty': {
+      'easy': "Łatwy",
+      'medium': "Średni",
+      'hard': "Trudny",
+      'challenger': "Pretendent"
     },
     'weapon': {
       'buster': "Volt Buster",

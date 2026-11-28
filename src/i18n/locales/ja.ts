@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "動きを減らす",
-      'resetBody': "解放したステージがすべて失われます。ステージ1からやり直しますか？"
+      'resetBody': "解放したステージがすべて失われます。ステージ1からやり直しますか？",
+      'difficulty': "難易度"
     },
     'fx': {
       'overpowered': "オーバーパワー",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "ボスラッシュ"
+    },
+    'difficulty': {
+      'easy': "イージー",
+      'medium': "ノーマル",
+      'hard': "ハード",
+      'challenger': "チャレンジャー"
     },
     'weapon': {
       'buster': "Volt Buster",

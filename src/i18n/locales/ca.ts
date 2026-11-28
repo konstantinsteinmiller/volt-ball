@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Redueix el moviment",
-      'resetBody': "Es perdran tots els nivells desbloquejats. Vols tornar a començar pel nivell 1?"
+      'resetBody': "Es perdran tots els nivells desbloquejats. Vols tornar a començar pel nivell 1?",
+      'difficulty': "Dificultat"
     },
     'fx': {
       'overpowered': "SOBRECARREGAT",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Marató de caps"
+    },
+    'difficulty': {
+      'easy': "Fàcil",
+      'medium': "Mitjà",
+      'hard': "Difícil",
+      'challenger': "Desafiador"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Omezit pohyb",
-      'resetBody': "Všechny odemčené úrovně budou ztraceny. Začít znovu od úrovně 1?"
+      'resetBody': "Všechny odemčené úrovně budou ztraceny. Začít znovu od úrovně 1?",
+      'difficulty': "Obtížnost"
     },
     'fx': {
       'overpowered': "PŘETÍŽENÍ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Souboj bossů"
+    },
+    'difficulty': {
+      'easy': "Lehká",
+      'medium': "Střední",
+      'hard': "Těžká",
+      'challenger': "Vyzyvatel"
     },
     'weapon': {
       'buster': "Volt Buster",

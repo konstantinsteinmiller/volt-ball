@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "减少动态效果",
-      'resetBody': "所有已解锁的关卡都将丢失。从第 1 关重新开始吗？"
+      'resetBody': "所有已解锁的关卡都将丢失。从第 1 关重新开始吗？",
+      'difficulty': "难度"
     },
     'fx': {
       'overpowered': "超载",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "首领连战"
+    },
+    'difficulty': {
+      'easy': "简单",
+      'medium': "中等",
+      'hard': "困难",
+      'challenger': "挑战者"
     },
     'weapon': {
       'buster': "Volt Buster",

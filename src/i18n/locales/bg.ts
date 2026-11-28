@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "По-малко движение",
-      'resetBody': "Всички отключени нива ще бъдат загубени. Започване отначало от ниво 1?"
+      'resetBody': "Всички отключени нива ще бъдат загубени. Започване отначало от ниво 1?",
+      'difficulty': "Трудност"
     },
     'fx': {
       'overpowered': "ПРЕТОВАРВАНЕ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Маратон с босове"
+    },
+    'difficulty': {
+      'easy': "Лесно",
+      'medium': "Средно",
+      'hard': "Трудно",
+      'challenger': "Предизвикател"
     },
     'weapon': {
       'buster': "Volt Buster",

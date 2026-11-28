@@ -65,7 +65,7 @@ export class World {
       return {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
-        hp: defHp, maxHp: defHp, shield: e.type === 'shielded' || !!e.shield,
+        hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
         dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
       };
     });
@@ -75,7 +75,7 @@ export class World {
     if (level.boss) {
       const b = level.boss;
       const tier = b.tier || 1;
-      const armor = b.armor || (2 + tier); // escalates: t1=3, t2=4, t3=5, t4=6
+      const armor = (b.armor || (2 + tier)) + TUNING.bossArmorBonus; // escalates: t1=3, t2=4, t3=5, t4=6
       // Each boss runs a distinct brain (see enemies.js). Default by tier for
       // back-compat: 1→gunner, 2→diver, 3→warden, 4→overlord.
       const archetype = b.archetype || ['gunner', 'diver', 'warden', 'overlord'][tier - 1] || 'gunner';
@@ -96,6 +96,14 @@ export class World {
           phase: rng() * 6, hp: 90, maxHp: 90, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
         });
       }
+    }
+  }
+
+  /** Extra floating foes (portrait sky drones), built exactly like the stage's own. */
+  addSkyFoes(defs) {
+    for (const e of defs) {
+      const hp = Math.round(TUNING.enemyHp * TUNING.enemyHpScale);
+      this.enemies.push({ x: e.x, y: e.y, w: e.w, h: e.h, type: 'float', x1: e.x1, x2: e.x2, baseY: e.y, baseX: e.x, phase: (e.x % 600) / 100, hp, maxHp: hp, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, sky: true });
     }
   }
 

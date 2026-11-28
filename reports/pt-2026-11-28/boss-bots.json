@@ -1,0 +1,110 @@
+[
+ {
+  "level": 3,
+  "boss": "Gunner",
+  "policy": "perchCharger",
+  "wins": "6/6",
+  "medianWinTime": 12,
+  "avgDeaths": 0,
+  "avgArmorLeft": 0
+ },
+ {
+  "level": 3,
+  "boss": "Gunner",
+  "policy": "floorSpammer",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 10,
+  "avgArmorLeft": 4
+ },
+ {
+  "level": 3,
+  "boss": "Gunner",
+  "policy": "floorCharger",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 13,
+  "avgArmorLeft": 4
+ },
+ {
+  "level": 6,
+  "boss": "Storm Flicker",
+  "policy": "perchCharger",
+  "wins": "6/6",
+  "medianWinTime": 32,
+  "avgDeaths": 0,
+  "avgArmorLeft": 0
+ },
+ {
+  "level": 6,
+  "boss": "Storm Flicker",
+  "policy": "floorSpammer",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 12,
+  "avgArmorLeft": 4
+ },
+ {
+  "level": 6,
+  "boss": "Storm Flicker",
+  "policy": "floorCharger",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 24,
+  "avgArmorLeft": 4
+ },
+ {
+  "level": 9,
+  "boss": "Bastion",
+  "policy": "relayHunter",
+  "wins": "6/6",
+  "medianWinTime": 27,
+  "avgDeaths": 0,
+  "avgArmorLeft": 0
+ },
+ {
+  "level": 9,
+  "boss": "Bastion",
+  "policy": "floorSpammer",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 9.5,
+  "avgArmorLeft": 5
+ },
+ {
+  "level": 9,
+  "boss": "Bastion",
+  "policy": "floorFacer",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 15,
+  "avgArmorLeft": 5
+ },
+ {
+  "level": 12,
+  "boss": "Final Flicker",
+  "policy": "floorFacer",
+  "wins": "6/6",
+  "medianWinTime": 27,
+  "avgDeaths": 0,
+  "avgArmorLeft": 0
+ },
+ {
+  "level": 12,
+  "boss": "Final Flicker",
+  "policy": "floorSpammer",
+  "wins": "0/6",
+  "medianWinTime": null,
+  "avgDeaths": 14.2,
+  "avgArmorLeft": 5
+ },
+ {
+  "level": 12,
+  "boss": "Final Flicker",
+  "policy": "perchCharger",
+  "wins": "6/6",
+  "medianWinTime": 36,
+  "avgDeaths": 0.2,
+  "avgArmorLeft": 0
+ }
+]

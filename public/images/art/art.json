@@ -540,16 +540,16 @@
   "from": "rig-bosses"
  },
  "rig/diver-body": {
-  "w": 253,
+  "w": 269,
   "h": 256,
   "faces": "right",
-  "from": "rig-bosses"
+  "from": "rig-diver"
  },
  "rig/diver-wing": {
-  "w": 238,
+  "w": 245,
   "h": 256,
   "faces": "right",
-  "from": "rig-bosses"
+  "from": "rig-diver"
  },
  "rig/warden-body": {
   "w": 311,

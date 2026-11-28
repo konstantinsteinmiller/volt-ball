@@ -41,9 +41,10 @@ export const ART_SHEETS = [
   },
   {
     id: 'rig-bosses', source: 'art-sheets/painted/rig-bosses', kind: 'rig', mode: 'grid',
-    faces: { 'gunner-body': 'right', 'gunner-cannon': 'right', 'diver-body': 'right', 'diver-wing': 'right', 'warden-body': 'right', 'warden-pincer': 'right', 'overlord-body': 'right', 'overlord-arm': 'right' },
-    rows: [['gunner-body', 'gunner-cannon', 'diver-body', 'diver-wing'], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
+    faces: { 'gunner-body': 'right', 'gunner-cannon': 'right', 'warden-body': 'right', 'warden-pincer': 'right', 'overlord-body': 'right', 'overlord-arm': 'right' },
+    rows: [['gunner-body', 'gunner-cannon', null, null], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
   },
+  { id: 'rig-diver', source: 'art-sheets/painted/rig-diver', kind: 'rig', mode: 'grid', faces: { 'diver-body': 'right', 'diver-wing': 'right' }, rows: [['diver-body', 'diver-wing']] },
   // one painting, two kinds: the gunner's saucer (a rig part) and the hero's charge ring (fx)
   {
     id: 'fx-charge-rig', source: 'art-sheets/painted/fx-charge', kind: 'rig', mode: 'grid', faces: 'front',

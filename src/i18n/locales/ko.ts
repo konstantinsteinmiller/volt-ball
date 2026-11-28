@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "움직임 줄이기",
-      'resetBody': "해금한 모든 스테이지가 사라집니다. 스테이지 1부터 다시 시작할까요?"
+      'resetBody': "해금한 모든 스테이지가 사라집니다. 스테이지 1부터 다시 시작할까요?",
+      'difficulty': "난이도"
     },
     'fx': {
       'overpowered': "오버파워",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "보스 러시"
+    },
+    'difficulty': {
+      'easy': "쉬움",
+      'medium': "보통",
+      'hard': "어려움",
+      'challenger': "챌린저"
     },
     'weapon': {
       'buster': "Volt Buster",

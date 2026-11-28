@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Malpli da movado",
-      'resetBody': "Ĉiuj malŝlositaj niveloj perdiĝos. Rekomenci de nivelo 1?"
+      'resetBody': "Ĉiuj malŝlositaj niveloj perdiĝos. Rekomenci de nivelo 1?",
+      'difficulty': "Malfacileco"
     },
     'fx': {
       'overpowered': "SUPERŜARGITA",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"
+    },
+    'difficulty': {
+      'easy': "Facila",
+      'medium': "Meza",
+      'hard': "Malfacila",
+      'challenger': "Defianto"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -117,7 +117,7 @@ const fireSpread = (world, b, player, fromBottom = true) => {
   // with more plates fights longer without ever firing a denser fan than the
   // 3-plate tuning (where the share and the count were the same thing)
   const ang = Math.atan2(player.cy - cy, player.cx - cx);
-  const n = 3 + Math.round(3 * (b.maxArmor - b.armor) / b.maxArmor);
+  const n = 3 + ET.bossExtraBullets + Math.round(3 * (b.maxArmor - b.armor) / b.maxArmor);
   for (let i = 0; i < n; i++) shoot(world, cx, cy, ang + (i - (n - 1) / 2) * 0.18, ET.bossBulletSpeed, ET.bossBulletDmg);
 };
 
@@ -145,7 +145,7 @@ const scheduleVolley = (world, b, dt, player, interval, fire) => {
     if (b.telegraph <= 0 && player.alive) fire();
   } else {
     b.fireT -= dt;
-    if (b.fireT <= 0 && player.alive) { b.fireT = Math.max(0.4, interval); b.telegraph = ET.bossTelegraph; }
+    if (b.fireT <= 0 && player.alive) { b.fireT = Math.max(0.4 * ET.bossRate, interval * ET.bossRate); b.telegraph = ET.bossTelegraph; }
   }
 };
 
@@ -177,8 +177,8 @@ const bossDiver = (world, b, dt, player) => {
     b.y = b.baseY + Math.sin(b.phaseT * 3) * 12;
     b.fireT -= dt;
     if (b.fireT <= 0 && player.alive) {
-      b.fireT = 0.55;
-      const cx = b.x + b.w / 2, n = 3 + Math.round(3 * (b.maxArmor - b.armor) / b.maxArmor); // share-based, like the gunner
+      b.fireT = 0.55 * ET.bossRate;
+      const cx = b.x + b.w / 2, n = 3 + ET.bossExtraBullets + Math.round(3 * (b.maxArmor - b.armor) / b.maxArmor); // share-based, like the gunner
       for (let i = 0; i < n; i++) shoot(world, cx, b.y + b.h, Math.PI / 2 + (i - (n - 1) / 2) * 0.22, ET.bossBulletSpeed * 0.7, ET.bossBulletDmg, { skin: "feather" });
     }
     if (b.stateT <= 0) { b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 110, world.h - 200); }
@@ -208,7 +208,7 @@ const bossWarden = (world, b, dt, player) => {
     // exposed: throw a boomerang then re-blink. Window is longer once unshielded.
     if (b.stateT <= 0 && player.alive) {
       fireBoomerang(world, b, player);
-      b.state = 'blink'; b.stateT = b.shielded ? 1.1 : 1.6;
+      b.state = 'blink'; b.stateT = (b.shielded ? 1.1 : 1.6) * ET.bossWindow;
     }
   } else { // blink: brief fade, then reappear elsewhere and pause (the punish gap)
     if (b.stateT <= 0) {

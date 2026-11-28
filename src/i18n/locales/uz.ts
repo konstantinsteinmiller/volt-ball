@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Harakatni kamaytirish",
-      'resetBody': "Ochilgan barcha bosqichlar yo‘qoladi. 1-bosqichdan qayta boshlaysizmi?"
+      'resetBody': "Ochilgan barcha bosqichlar yo‘qoladi. 1-bosqichdan qayta boshlaysizmi?",
+      'difficulty': "Qiyinlik"
     },
     'fx': {
       'overpowered': "O‘TA QUVVAT",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Boss marafoni"
+    },
+    'difficulty': {
+      'easy': "Oson",
+      'medium': "O'rta",
+      'hard': "Qiyin",
+      'challenger': "Sinovchi"
     },
     'weapon': {
       'buster': "Volt Buster",

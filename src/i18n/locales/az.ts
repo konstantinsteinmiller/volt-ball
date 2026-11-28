@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Hərəkəti azalt",
-      'resetBody': "Açılmış bütün mərhələlər silinəcək. 1-ci mərhələdən yenidən başlansın?"
+      'resetBody': "Açılmış bütün mərhələlər silinəcək. 1-ci mərhələdən yenidən başlansın?",
+      'difficulty': "Çətinlik"
     },
     'fx': {
       'overpowered': "İFRAT GÜC",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Boss marafonu"
+    },
+    'difficulty': {
+      'easy': "Asan",
+      'medium': "Orta",
+      'hard': "Çətin",
+      'challenger': "Çağırışçı"
     },
     'weapon': {
       'buster': "Volt Buster",

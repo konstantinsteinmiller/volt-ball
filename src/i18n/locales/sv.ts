@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Minska rörelser",
-      'resetBody': "Alla upplåsta banor försvinner. Börja om från bana 1?"
+      'resetBody': "Alla upplåsta banor försvinner. Börja om från bana 1?",
+      'difficulty': "Svårighetsgrad"
     },
     'fx': {
       'overpowered': "ÖVERLADDAD",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Bossrusning"
+    },
+    'difficulty': {
+      'easy': "Lätt",
+      'medium': "Medel",
+      'hard': "Svår",
+      'challenger': "Utmanare"
     },
     'weapon': {
       'buster': "Volt Buster",

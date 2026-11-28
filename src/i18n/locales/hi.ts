@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "कम एनिमेशन",
-      'resetBody': "सभी खुले स्टेज मिट जाएंगे। स्टेज 1 से फिर शुरू करें?"
+      'resetBody': "सभी खुले स्टेज मिट जाएंगे। स्टेज 1 से फिर शुरू करें?",
+      'difficulty': "कठिनाई"
     },
     'fx': {
       'overpowered': "ओवरपावर्ड",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "बॉस रश"
+    },
+    'difficulty': {
+      'easy': "आसान",
+      'medium': "मध्यम",
+      'hard': "कठिन",
+      'challenger': "चैलेंजर"
     },
     'weapon': {
       'buster': "Volt Buster",

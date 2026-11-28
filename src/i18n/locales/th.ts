@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "ลดการเคลื่อนไหว",
-      'resetBody': "ด่านที่ปลดล็อกทั้งหมดจะหายไป เริ่มใหม่จากด่าน 1 ไหม?"
+      'resetBody': "ด่านที่ปลดล็อกทั้งหมดจะหายไป เริ่มใหม่จากด่าน 1 ไหม?",
+      'difficulty': "ความยาก"
     },
     'fx': {
       'overpowered': "พลังล้น",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "บอสรัช"
+    },
+    'difficulty': {
+      'easy': "ง่าย",
+      'medium': "ปานกลาง",
+      'hard': "ยาก",
+      'challenger': "ผู้ท้าชิง"
     },
     'weapon': {
       'buster': "Volt Buster",

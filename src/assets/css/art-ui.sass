@@ -153,9 +153,11 @@ html.art-ui
       box-shadow: inset 0 -0.14em 0 rgba(10, 8, 18, 0.3)
       background: linear-gradient(180deg, #f4ecd6, #d9cba6)
       color: #241805
-  // the chosen boss weapon tints the plate's inner rim
-  .weapon-chip
-    box-shadow: inset 0 0 0 0.13rem var(--wc), 0 0.14em 0 rgba(10, 8, 18, 0.6)
+  // the three plates share one height and one rim (the weapon's colour lives in its painted icon, not in an outline)
+  .stage-plate, .weapon-chip, .tank-chip
+    align-self: stretch
+    min-height: 44px
+    box-sizing: border-box
   .stage-num
     clip-path: none
     border: 0

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "تقليل الحركة",
-      'resetBody': "ستفقد كل المراحل المفتوحة. هل تبدأ من جديد من المرحلة 1؟"
+      'resetBody': "ستفقد كل المراحل المفتوحة. هل تبدأ من جديد من المرحلة 1؟",
+      'difficulty': "الصعوبة"
     },
     'fx': {
       'overpowered': "شحن فائق",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "تحدي الزعماء"
+    },
+    'difficulty': {
+      'easy': "سهل",
+      'medium': "متوسط",
+      'hard': "صعب",
+      'challenger': "التحدي"
     },
     'weapon': {
       'buster': "Volt Buster",

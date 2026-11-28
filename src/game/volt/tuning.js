@@ -107,6 +107,12 @@ export const TUNING = {
 
   // ── Enemies / boss ────────────────────────────────────────────────────
   enemyHp: 12,
+  enemyHpScale: 1,       // difficulty.js scales every foe's health
+  bossArmorBonus: 0,     // ...and adds armour plates to every boss
+  difficulty: 'easy',
+  bossRate: 1,           // multiplies every boss firing interval (difficulty.js)
+  bossWindow: 1,         // multiplies the Warden's exposed window
+  bossExtraBullets: 0,   // extra bullets in a boss fan
   enemyContactKnock: 260,
   shooterHp: 900,        // armored turret — only a full Max Power shot one-kills it
   shooterFireInterval: 1.5,
@@ -182,11 +188,11 @@ export const TUNING = {
   arcRefresh: 0.07,      // seconds between arc re-rolls (flicker rate)
 
   // ── Juice (kept subtle on purpose) ────────────────────────────────────
-  shakeCap: 7,
-  shakeBeamTap: 2.5,
-  shakeBeamMax: 7,
-  shakeHit: 5,
-  shakeDeath: 7,
+  shakeCap: 4,
+  shakeBeamTap: 1.5,
+  shakeBeamMax: 4,
+  shakeHit: 3,
+  shakeDeath: 4,
 
   // ── Palette ───────────────────────────────────────────────────────────
   col: {

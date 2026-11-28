@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Bewegung reduzieren",
-      'resetBody': "Alle freigeschalteten Level gehen verloren. Ab Level 1 neu starten?"
+      'resetBody': "Alle freigeschalteten Level gehen verloren. Ab Level 1 neu starten?",
+      'difficulty': "Schwierigkeit"
     },
     'fx': {
       'overpowered': "ÜBERLADEN",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Boss-Marathon"
+    },
+    'difficulty': {
+      'easy': "Leicht",
+      'medium': "Mittel",
+      'hard': "Schwer",
+      'challenger': "Herausforderer"
     },
     'weapon': {
       'buster': "Volt Buster",

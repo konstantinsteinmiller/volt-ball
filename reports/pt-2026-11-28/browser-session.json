@@ -1,0 +1,170 @@
+{
+ "runs": [
+  {
+   "device": "desktop",
+   "timeToPlayableSec": 8.378,
+   "stages": [
+    {
+     "stage": 1,
+     "name": "Spark",
+     "fps": {
+      "avg": 16.8,
+      "p95": 16.9,
+      "max": 33.4,
+      "n": 149
+     },
+     "enemies": 5
+    },
+    {
+     "stage": 2,
+     "name": "Conductor",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 17,
+      "n": 150
+     },
+     "enemies": 6
+    },
+    {
+     "stage": 3,
+     "name": "Gunner",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 18.8,
+      "n": 150
+     },
+     "enemies": 0
+    },
+    {
+     "stage": 4,
+     "name": "Threshold",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 17,
+      "n": 150
+     },
+     "enemies": 7
+    },
+    {
+     "stage": 5,
+     "name": "Sealed Vault",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 17.7,
+      "n": 150
+     },
+     "enemies": 9
+    },
+    {
+     "stage": 6,
+     "name": "Storm Flicker",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.8,
+      "max": 16.9,
+      "n": 150
+     },
+     "enemies": 0
+    },
+    {
+     "stage": 7,
+     "name": "Capacitor Run",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.8,
+      "max": 16.9,
+      "n": 150
+     },
+     "enemies": 13
+    },
+    {
+     "stage": 8,
+     "name": "Substation",
+     "fps": {
+      "avg": 17.7,
+      "p95": 16.9,
+      "max": 116.8,
+      "n": 141
+     },
+     "enemies": 13
+    },
+    {
+     "stage": 9,
+     "name": "Bastion Flicker",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 17.3,
+      "n": 150
+     },
+     "enemies": 3
+    },
+    {
+     "stage": 10,
+     "name": "Cascade",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.8,
+      "max": 17,
+      "n": 150
+     },
+     "enemies": 14
+    },
+    {
+     "stage": 11,
+     "name": "Meltdown Approach",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.9,
+      "max": 16.9,
+      "n": 150
+     },
+     "enemies": 13
+    },
+    {
+     "stage": 12,
+     "name": "The Final Flicker",
+     "fps": {
+      "avg": 16.7,
+      "p95": 16.8,
+      "max": 17,
+      "n": 150
+     },
+     "enemies": 0
+    }
+   ],
+   "stage1fps": {
+    "avg": 16.7,
+    "p95": 16.8,
+    "max": 17.1,
+    "n": 240
+   },
+   "stage1snap": "{\"level\":0,\"levelNum\":1,\"name\":\"Spark\",\"phase\":\"playing\",\"time\":11.46,\"player\":{\"x\":2134.1,\"y\":532.9,\"vx\":195,\"vy\":-208,\"onGround\":false,\"wallDir\":0,\"dashing\":false,\"alive\":true},\"volt\":98.3,\"enemiesAlive\":5,\"boss\":null,\"projectiles\":0,\"beamBlast\":false,\"radial\":false,\"dead\":false,\"down\":false,\"won\":false,\"unlocked\":1}",
+   "diverDiveCaptured": true,
+   "stage11fps4x": {
+    "avg": 113.4,
+    "p95": 150.1,
+    "max": 166.5,
+    "n": 36
+   },
+   "consoleErrors": []
+  },
+  {
+   "device": "phone",
+   "timeToPlayableSec": 3.845,
+   "stages": [],
+   "stage1fps": {
+    "avg": 24.7,
+    "p95": 16.9,
+    "max": 316.8,
+    "n": 162
+   },
+   "stage1snap": "{\"level\":0,\"levelNum\":1,\"name\":\"Spark\",\"phase\":\"playing\",\"time\":8.72,\"player\":{\"x\":1439.4,\"y\":426.8,\"vx\":360,\"vy\":68,\"onGround\":false,\"wallDir\":0,\"dashing\":false,\"alive\":true},\"volt\":98.3,\"enemiesAlive\":5,\"boss\":null,\"projectiles\":0,\"beamBlast\":false,\"radial\":false,\"dead\":false,\"down\":false,\"won\":false,\"unlocked\":1}",
+   "consoleErrors": []
+  }
+ ]
+}

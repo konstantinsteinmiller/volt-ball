@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Менше руху",
-      'resetBody': "Усі відкриті рівні буде втрачено. Почати знову з рівня 1?"
+      'resetBody': "Усі відкриті рівні буде втрачено. Почати знову з рівня 1?",
+      'difficulty': "Складність"
     },
     'fx': {
       'overpowered': "ПЕРЕВАНТАЖЕННЯ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Забіг по босах"
+    },
+    'difficulty': {
+      'easy': "Легка",
+      'medium': "Середня",
+      'hard': "Складна",
+      'challenger': "Претендент"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reducer bevægelse",
-      'resetBody': "Alle låste op baner går tabt. Start forfra fra bane 1?"
+      'resetBody': "Alle låste op baner går tabt. Start forfra fra bane 1?",
+      'difficulty': "Sværhedsgrad"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Boss-ræs"
+    },
+    'difficulty': {
+      'easy': "Let",
+      'medium': "Mellem",
+      'hard': "Svær",
+      'challenger': "Udfordrer"
     },
     'weapon': {
       'buster': "Volt Buster",

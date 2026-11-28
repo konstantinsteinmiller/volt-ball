@@ -186,7 +186,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawPuffs(ctx, juice);
   drawParticles(ctx, juice);
   drawHazardsFront(ctx, world, time, view); // strike bolts, the blackout wall
-  drawLabels(ctx, juice);
+  drawLabels(ctx, juice, view);
 
   ctx.restore();
 
@@ -803,7 +803,7 @@ const drawScorches = (ctx, juice) => {
 const PART_PIVOT = {
   'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
   'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
-  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.85, 0.85], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06]
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06]
 };
 let RIG_FLASH = 0;
 /** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
@@ -1176,11 +1176,16 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     if (tw) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,210,80,${0.3 + 0.6 * tw})`; ctx.beginPath(); ctx.arc(sx0 + Math.cos(ca) * CL, sy0 + Math.sin(ca) * CL, 6 + tw * 14, 0, TAU); ctx.fill(); ctx.restore(); }
     if (b._kick > 0.6) muzzleStar(ctx, sx0 + Math.cos(ca) * CL, sy0 + Math.sin(ca) * CL, 22 * b._kick, ca);
   } else if (b.archetype === 'diver') {
-    // wings: a hover flap, tucked high in the wind-up, swept back in the dive
-    const flap = b.state === 'dive' ? 0.9 : b.state === 'wind' ? -0.8 : Math.sin(time * 11) * 0.55;
-    part(ctx, partK, -H * 0.06, -H * 0.12, H * 0.5, flap - 0.2 - 0.5, 1, 1, true);
-    part(ctx, bodyK, 0, 0, H, b.state === 'dive' ? 0.35 : 0);
-    part(ctx, partK, -H * 0.1, -H * 0.08, H * 0.55, flap - 0.5);
+    // wings: the body is painted wingless with a round socket on its back; the metal wings turn on that socket.
+    // A hover flap, raised in the wind-up, swept back along the spine in the dive.
+    const flap = b.state === 'dive' ? -1.15 : b.state === 'wind' ? 0.45 : -0.35 + Math.sin(time * 11) * 0.55;
+    const sx = -H * 0.05, sy = -H * 0.21; // the socket, from the body's centre
+    // the nose-down tilt turns the WHOLE bird (the wings ride its shoulder), never the body alone
+    ctx.save(); if (b.state === 'dive') ctx.rotate(0.35);
+    part(ctx, partK, sx - H * 0.03, sy + H * 0.01, H * 0.66, flap - 0.18, 1, 1, true); // the far wing, in shade
+    part(ctx, bodyK, 0, 0, H);
+    part(ctx, partK, sx, sy, H * 0.72, flap);
+    ctx.restore();
   } else if (b.archetype === 'warden') {
     const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
     // what holds a beetle up: two buzzing wings behind the shell, blurred by their own beat
@@ -1215,7 +1220,6 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     ctx.restore();
   }
   RIG_FLASH = 0;
-  if (lost > 0) drawBossCracks(ctx, H, lost, time);
   if (anger > 0) { // rage: a pulsing hot rim over the whole body
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = anger * 0.16 * (0.6 + 0.4 * Math.sin(time * (4 + anger * 8)));
     part(ctx, bodyK, 0, 0, H);
@@ -1259,7 +1263,7 @@ const drawBoss = (ctx, world, time, player) => {
   const anger = 1 - b.armor / b.maxArmor;
   // the painted boss (Storm Ink): its cracked drawing once half its armor is gone;
   // the wind-up read-outs (muzzle glow, tracer fan) stay drawn over it
-  const bs = sprite(`boss/${b.archetype}${b.armor <= b.maxArmor / 2 ? '-cracked' : ''}`);
+  const bs = sprite(`boss/${b.archetype}`);
   const rigged = drawBossRig(ctx, b, time, player, cx, cy, anger, world.h);
   if (rigged || bs) {
     if (!rigged) {
@@ -1454,9 +1458,9 @@ const drawBeam = (ctx, world, time) => {
 // ride the band. Everything it touches gets a spoke. A tap is the same wave, small and quick, in sulfur.
 const drawRadial = (ctx, world, time, view) => {
   const r = world.radial; if (!r || r.r < 2) return;
-  const a = clamp(r.life / r.maxLife, 0, 1), grow = clamp(1 - a, 0, 1);
+  const life01 = clamp(r.life / r.maxLife, 0, 1), a = Math.pow(life01, 0.55), grow = clamp(1 - life01, 0, 1); // it stays bold most of its life, then goes
   const big = r.big;
-  const band = Math.max(5, Math.min(34, r.r * (big ? 0.085 : 0.14))) * (0.5 + a * 0.7); // thins as it spreads
+  const band = Math.max(9, Math.min(40, r.r * (big ? 0.1 : 0.16))) * (0.65 + life01 * 0.6); // thins as it spreads, never to a hairline // thins as it spreads
   const main = big ? '#1fd3b6' : '#ffd23a', pale = big ? '#c8fff0' : '#fff2a8', dark = big ? '#0b6f78' : '#a86a00';
   ctx.save();
   // the dark ink contour first, so the light sits on top of a line
@@ -2063,7 +2067,7 @@ const drawTutorial = (ctx, world, time) => {
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 };
 
-const drawLabels = (ctx, juice) => {
+const drawLabels = (ctx, juice, view) => {
   if (!juice.labels || !juice.labels.length) return;
   ctx.save(); ctx.textAlign = 'center';
   for (const l of juice.labels) {
@@ -2071,9 +2075,12 @@ const drawLabels = (ctx, juice) => {
     const dx = Math.sin(l.wob) * 6;
     ctx.globalAlpha = a;
     ctx.font = `${l.size}px ${CANVAS_FONT.stack}`;
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,8,20,0.8)';
-    ctx.strokeText(l.text, l.x + dx, l.y);
-    ctx.fillStyle = l.color; ctx.fillText(l.text, l.x + dx, l.y);
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(4,8,20,0.92)'; ctx.lineJoin = 'round';
+    // a label never runs off the edge of the screen (the hero stands by a wall in a boss room)
+    let lx = l.x + dx;
+    if (view) { const hw = ctx.measureText(l.text).width / 2 + 10; lx = clamp(lx, view.camX + hw, view.camX + view.w - hw); }
+    ctx.strokeText(l.text, lx, l.y);
+    ctx.fillStyle = l.color; ctx.fillText(l.text, lx, l.y);
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.restore();
 };

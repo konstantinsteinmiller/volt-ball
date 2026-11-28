@@ -82,7 +82,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reduce motion",
-      'resetBody': "All unlocked stages will be lost. Start again from stage 1?"
+      'resetBody': "All unlocked stages will be lost. Start again from stage 1?",
+      'difficulty': "Difficulty"
     },
     'fx': {
       'overpowered': "OVERPOWERED",
@@ -137,6 +138,12 @@ export default {
     },
     'rush': {
       'title': "Boss rush"
+    },
+    'difficulty': {
+      'easy': "Easy",
+      'medium': "Medium",
+      'hard': "Hard",
+      'challenger': "Challenger"
     },
     'weapon': {
       'buster': "Volt Buster",

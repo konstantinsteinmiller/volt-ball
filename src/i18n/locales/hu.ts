@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Kevesebb mozgás",
-      'resetBody': "Minden feloldott pálya elvész. Kezded újra az 1. pályától?"
+      'resetBody': "Minden feloldott pálya elvész. Kezded újra az 1. pályától?",
+      'difficulty': "Nehézség"
     },
     'fx': {
       'overpowered': "TÚLTÖLTVE",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Főellenség-roham"
+    },
+    'difficulty': {
+      'easy': "Könnyű",
+      'medium': "Közepes",
+      'hard': "Nehéz",
+      'challenger': "Kihívó"
     },
     'weapon': {
       'buster': "Volt Buster",

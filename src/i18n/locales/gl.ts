@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reducir o movemento",
-      'resetBody': "Perderanse todos os niveis desbloqueados. Comezar de novo dende o nivel 1?"
+      'resetBody': "Perderanse todos os niveis desbloqueados. Comezar de novo dende o nivel 1?",
+      'difficulty': "Dificultade"
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Maratón de xefes"
+    },
+    'difficulty': {
+      'easy': "Fácil",
+      'medium': "Medio",
+      'hard': "Difícil",
+      'challenger': "Desafiante"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Λιγότερη κίνηση",
-      'resetBody': "Όλες οι ξεκλείδωτες πίστες θα χαθούν. Νέα αρχή από την πίστα 1;"
+      'resetBody': "Όλες οι ξεκλείδωτες πίστες θα χαθούν. Νέα αρχή από την πίστα 1;",
+      'difficulty': "Δυσκολία"
     },
     'fx': {
       'overpowered': "ΥΠΕΡΦΟΡΤΙΣΗ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Μαραθώνιος αρχηγών"
+    },
+    'difficulty': {
+      'easy': "Εύκολο",
+      'medium': "Μέτριο",
+      'hard': "Δύσκολο",
+      'challenger': "Πρόκληση"
     },
     'weapon': {
       'buster': "Volt Buster",

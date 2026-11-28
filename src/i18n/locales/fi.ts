@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Vähennä liikettä",
-      'resetBody': "Kaikki avatut tasot menetetään. Aloitetaanko uudelleen tasolta 1?"
+      'resetBody': "Kaikki avatut tasot menetetään. Aloitetaanko uudelleen tasolta 1?",
+      'difficulty': "Vaikeustaso"
     },
     'fx': {
       'overpowered': "YLIVOIMA",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Pomojen putki"
+    },
+    'difficulty': {
+      'easy': "Helppo",
+      'medium': "Normaali",
+      'hard': "Vaikea",
+      'challenger': "Haastaja"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -44,6 +44,7 @@ import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
 import DownCard from '@/components/volt/DownCard.vue'
 import { saveDataVersion } from '@/use/useSaveStatus'
 import { prefs } from '@/use/usePrefs'
+import { applyDifficulty } from '@/game/volt/difficulty.js'
 import useUser from '@/use/useUser'
 
 const { t, locale } = useI18n()
@@ -58,6 +59,7 @@ onMounted(() => {
   if (!canvas.value || !root.value) return
   // the first-play coach: decided from the hydrated save BEFORE the engine writes its first record
   let tutorialRecord = classifyTutorial()
+  applyDifficulty(prefs.difficulty) // the stages are built under the chosen difficulty
   const game = new Game(canvas.value, {
     tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
     tips: { load: loadTips, save: saveTips },
@@ -90,6 +92,8 @@ onMounted(() => {
   syncCanvasText()
   stopWatchers.push(
     watch(locale, syncCanvasText),
+    // a new difficulty rebuilds the stage you are on (its armour plates and foe health are set at the load)
+    watch(() => prefs.difficulty, (d) => { applyDifficulty(d); game.loadLevel(game.prism_state.currentLevel) }),
     watch(isGamePaused, (paused) => { if (paused) game.releaseAll?.() }),
     watch(isAudioPaused, (gated) => game.audio.setGated(gated), { immediate: true }),
     watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),

@@ -18,6 +18,7 @@
 
 import { updateHazards, resetChase } from './hazards.js';
 import { TUNING } from './tuning.js';
+import { skyDrones } from './portrait.js';
 import { clamp, aabbOverlap } from './core.js';
 import { World } from './world.js';
 import { Player } from './player.js';
@@ -248,6 +249,7 @@ export class Game {
     i = clamp(i | 0, 0, LEVELS.length - 1);
     this.prism_state.currentLevel = i;
     this.world.load((this.host.editor && loadLevelOverride(i)) || LEVELS[i]); // editor overrides: dev only // editor override if present (#19)
+    if (this.isPortrait?.()) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
     this.skills.reset(); this.juice.reset();
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
@@ -258,7 +260,7 @@ export class Game {
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
-    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null;
+    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null; this._cam = null;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -375,28 +377,49 @@ export class Game {
     requestAnimationFrame((t2) => this._frame(t2));
   }
 
+  isPortrait() { return this.cssH > this.cssW * 1.1; }
+
   computeView() {
-    // a portrait phone sees at least 720 world units across (playtest: at 560 the turret
-    // ahead was off-screen), and the camera leads the hero in the way it faces
-    const portrait = this.cssH > this.cssW * 1.1;
+    // a portrait phone: the hero is drawn 50% larger than the old fit (a thumb-sized hero reads; the old fit saw 720
+    // world units across), the camera leads the hero in the way it faces, and the hero stands in the lower half so
+    // the open sky above shows what is coming
+    const portrait = this.isPortrait();
+    const PORTRAIT_ZOOM = 1.5;
     let scale = Math.min(this.cssH / GT.viewH, this.cssW / (portrait ? 720 : 560));
+    if (portrait) scale *= PORTRAIT_ZOOM;
     // a boss room is shown whole, floor to ceiling: the bosses live along the top,
     // and a camera that follows the hero pushed them up under the HUD
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
-    // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss
+    // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss (never wider than 600 units)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
-    if (b) scale = Math.min(scale, this.cssW / 840);
+    if (b) scale = Math.min(scale, Math.max(this.cssW / 840 * PORTRAIT_ZOOM, this.cssW / 600));
     const visW = this.cssW / scale, visH = this.cssH / scale;
     const p = this.player;
-    const lead = (p.facing || 1) * visW * (portrait ? 0.16 : 0.1);
-    this.lookX = this.lookX == null ? lead : this.lookX + (lead - this.lookX) * 0.04;
-    let camX = clamp(p.cx + this.lookX - visW / 2, 0, Math.max(0, this.world.w - visW));
+    // A calm camera. It does not chase the hero: it holds still while the hero moves inside a box around the middle
+    // (so wall-jumping between two pillars, or turning on the spot, never swings the view), then follows with a slow
+    // ease. The look-ahead follows where the hero is GOING (its velocity), is small, and fades in over a second.
+    // Time-based and idempotent (called twice a frame, it moves once).
+    const cam = this._cam || (this._cam = {});
+    const dtc = cam.t == null ? 0 : clamp(this.time - cam.t, 0, 0.1); cam.t = this.time;
+    const ease = (rate) => 1 - Math.exp(-dtc * rate);
+    const vx = p.vx || 0, going = Math.abs(vx) > 140 ? Math.sign(vx) : 0;
+    const leadWant = going * visW * (portrait ? 0.07 : 0.05) * Math.min(1, Math.abs(vx) / 360);
+    this.lookX = this.lookX == null ? 0 : this.lookX + (leadWant - this.lookX) * ease(1.4);
+    const dzx = visW * 0.09, dzy = visH * 0.1;
+    if (cam.fx == null || Math.abs(p.cx - cam.fx) > visW * 0.9 || Math.abs(p.cy - cam.fy) > visH * 0.9) { cam.fx = p.cx; cam.fy = p.cy; cam.sx = null; } // a respawn or teleport snaps
+    if (p.cx > cam.fx + dzx) cam.fx = p.cx - dzx; else if (p.cx < cam.fx - dzx) cam.fx = p.cx + dzx;
+    if (p.cy > cam.fy + dzy) cam.fy = p.cy - dzy; else if (p.cy < cam.fy - dzy) cam.fy = p.cy + dzy;
+    const wantX = cam.fx + this.lookX, wantY = cam.fy;
+    cam.sx = cam.sx == null ? wantX : cam.sx + (wantX - cam.sx) * ease(4.5);
+    cam.sy = cam.sy == null ? wantY : cam.sy + (wantY - cam.sy) * ease(3.5);
+    let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
     if (b) { // the middle of the two, but the hero never closer than a thumb's width to an edge
       const want = clamp(clamp((p.cx + b.x + b.w / 2) / 2 - visW / 2, p.cx - visW + 90, p.cx - 90), 0, Math.max(0, this.world.w - visW));
-      this.bossCam = this.bossCam == null ? want : this.bossCam + (want - this.bossCam) * 0.08;
+      this.bossCam = this.bossCam == null ? want : this.bossCam + (want - this.bossCam) * ease(5);
       camX = this.bossCam;
     }
-    let camY = clamp(p.cy - visH / 2, 0, Math.max(0, this.world.h - visH));
+    // portrait: the hero sits at 62% of the height (the touch pads own the bottom), so more sky shows above
+    let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), 0, Math.max(0, this.world.h - visH));
     if (this.world.w < visW) camX = (this.world.w - visW) / 2;
     if (this.world.h < visH) camY = (this.world.h - visH) / 2;
     return { scale, camX, camY, w: visW, h: visH };

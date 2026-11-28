@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Smanji pokrete",
-      'resetBody': "Sve otključane razine bit će izgubljene. Početi ispočetka od razine 1?"
+      'resetBody': "Sve otključane razine bit će izgubljene. Početi ispočetka od razine 1?",
+      'difficulty': "Težina"
     },
     'fx': {
       'overpowered': "PREOPTEREĆENJE",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Juriš na šefove"
+    },
+    'difficulty': {
+      'easy': "Lako",
+      'medium': "Srednje",
+      'hard': "Teško",
+      'challenger': "Izazivač"
     },
     'weapon': {
       'buster': "Volt Buster",

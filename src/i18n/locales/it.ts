@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Riduci movimento",
-      'resetBody': "Tutti i livelli sbloccati andranno persi. Ricominciare dal livello 1?"
+      'resetBody': "Tutti i livelli sbloccati andranno persi. Ricominciare dal livello 1?",
+      'difficulty': "Difficoltà"
     },
     'fx': {
       'overpowered': "SOVRACCARICO",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Assalto ai boss"
+    },
+    'difficulty': {
+      'easy': "Facile",
+      'medium': "Medio",
+      'hard': "Difficile",
+      'challenger': "Sfidante"
     },
     'weapon': {
       'buster': "Volt Buster",

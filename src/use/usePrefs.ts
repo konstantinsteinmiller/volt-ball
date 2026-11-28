@@ -12,6 +12,8 @@ export interface Prefs {
   reduceMotion: boolean
   /** Adds a pattern to every die chip (hatch = attack, dots = defence, stripes = hand) on top of its shape and colour. */
   colourBlind: boolean
+  /** How hard the stages hit back: easy (the shipped balance), medium, hard, challenger. */
+  difficulty: 'easy' | 'medium' | 'hard' | 'challenger'
 }
 
 const osReducedMotion = (): boolean => {
@@ -27,7 +29,8 @@ export const sanitizePrefs = (raw: unknown): Prefs => {
   return {
     haptics: typeof r.haptics === 'boolean' ? r.haptics : true,
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : osReducedMotion(),
-    colourBlind: typeof r.colourBlind === 'boolean' ? r.colourBlind : false
+    colourBlind: typeof r.colourBlind === 'boolean' ? r.colourBlind : false,
+    difficulty: r.difficulty === 'medium' || r.difficulty === 'hard' || r.difficulty === 'challenger' ? r.difficulty : 'easy'
   }
 }
 

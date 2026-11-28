@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reduce mișcarea",
-      'resetBody': "Toate nivelurile deblocate se vor pierde. Începi din nou de la nivelul 1?"
+      'resetBody': "Toate nivelurile deblocate se vor pierde. Începi din nou de la nivelul 1?",
+      'difficulty': "Dificultate"
     },
     'fx': {
       'overpowered': "SUPRAÎNCĂRCAT",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Maraton de boși"
+    },
+    'difficulty': {
+      'easy': "Ușor",
+      'medium': "Mediu",
+      'hard': "Greu",
+      'challenger': "Provocator"
     },
     'weapon': {
       'buster': "Volt Buster",

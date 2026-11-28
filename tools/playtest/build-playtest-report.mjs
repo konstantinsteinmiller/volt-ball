@@ -49,7 +49,7 @@ const platforms = PL.filter(([k]) => d.platforms?.[k]).map(([k, label]) => {
 
 const nf = d.newFeatures ?? {}
 const NF = [['round1Faith', 'Round 1: both sides get +1 faith'], ['castSkipBanner', '"Not enough faith to cast" banner'], ['wondersCard', '"Your wonders" card (phone ? sheet, desktop side panel)']]
-const features = NF.filter(([k]) => nf[k]).map(([k, label]) => `<div class="card"><div class="lab">${label}</div><p>${esc(nf[k])}</p></div>`).join('')
+const features = Array.isArray(nf) ? nf.map((x) => `<div class="card"><div class="lab">${esc(x.label)}</div><p>${esc(x.text)}</p></div>`).join('') : NF.filter(([k]) => nf[k]).map(([k, label]) => `<div class="card"><div class="lab">${label}</div><p>${esc(nf[k])}</p></div>`).join('')
 
 const FEEL = { fun: 'var(--ok)', neutral: 'var(--mut)', confused: 'var(--warn)', bored: 'var(--warn)', frustrated: 'var(--bad)' }
 const timeline = (d.timeline ?? []).map((t) => {
@@ -92,13 +92,13 @@ td img{width:96px;border-radius:6px;border:1px solid var(--line);display:block}
 td .chk{margin-top:6px;padding:6px 8px;border-left:3px solid var(--ok);background:var(--bg);font-size:12px}ul.pr{margin:0;padding-left:18px}ul.pr li{margin:4px 0}a{color:var(--acc)}
 </style></head><body><main>
 <h1>Volt Ball: playtest report</h1>
-<p class="n">${esc(t.model)} at ${esc(t.effort)} effort, ${t.blind ? 'blind' : 'not blind (read the docs first)'}. ${esc(t.minutesPlayed)} min, ${esc(t.duelsPlayed)} duel(s), reached: ${esc(t.reached)}. Devices: ${(t.devices ?? []).map(esc).join(', ')}.</p>
+<p class="n">${esc(t.model)} at ${esc(t.effort)} effort, ${t.blind ? 'blind' : 'not blind (read the docs first)'}. ${esc(t.minutesPlayed)} min, ${esc(t.duelsPlayed)}, reached: ${esc(t.reached)}. Devices: ${(t.devices ?? []).map(esc).join(', ')}.</p>
 <div class="kpis"><div class="card"><b>${findings.length}</b><span class="n">findings</span></div><div class="card"><b style="color:var(--bad)">${count('blocker')}</b><span class="n">blockers</span></div><div class="card"><b style="color:var(--warn)">${count('major')}</b><span class="n">major</span></div><div class="card"><b>${esc(d.estimatedRealMinutes)}</b><span class="n">min a real player would stay (tester's estimate)</span></div></div>
 <h2>Scores</h2><div class="grid">${scores}</div>
 ${keyTimes ? `<h2>How the first minute progressed</h2><div class="scroll"><table><tr><th>metric</th><th>last report</th><th>now</th><th>note</th></tr>${keyTimes}</table></div>` : ''}
 ${extra ? `<h2>Score lines against the last report</h2><div class="grid">${extra}</div>` : ''}
 <h2>Portal readiness</h2><div class="grid">${platforms}</div>
-<h2>The three new things</h2><div class="grid">${features}</div>
+<h2>${esc(d.newFeaturesTitle ?? 'The three new things')}</h2><div class="grid">${features}</div>
 <h2>Would quit at</h2><div class="card"><p>${esc(d.wouldQuitAt)}</p></div>
 <h2>Session timeline</h2><div class="card"><ul class="tl">${timeline}</ul></div>
 <h2>Findings</h2><p class="n">Ids are stable: the same P-numbers are in roadmap.md (section "Playtest 2026-11-19"). Ranked by severity, then in the tester's order.</p>

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Kurangi gerakan",
-      'resetBody': "Semua tahap yang terbuka akan hilang. Mulai lagi dari tahap 1?"
+      'resetBody': "Semua tahap yang terbuka akan hilang. Mulai lagi dari tahap 1?",
+      'difficulty': "Kesulitan"
     },
     'fx': {
       'overpowered': "KELEBIHAN DAYA",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Serbuan bos"
+    },
+    'difficulty': {
+      'easy': "Mudah",
+      'medium': "Sedang",
+      'hard': "Sulit",
+      'challenger': "Penantang"
     },
     'weapon': {
       'buster': "Volt Buster",

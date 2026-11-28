@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Réduire les animations",
-      'resetBody': "Tous les niveaux débloqués seront perdus. Recommencer au niveau 1 ?"
+      'resetBody': "Tous les niveaux débloqués seront perdus. Recommencer au niveau 1 ?",
+      'difficulty': "Difficulté"
     },
     'fx': {
       'overpowered': "SURPUISSANT",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Ruée des boss"
+    },
+    'difficulty': {
+      'easy': "Facile",
+      'medium': "Moyen",
+      'hard': "Difficile",
+      'challenger': "Défi"
     },
     'weapon': {
       'buster': "Volt Buster",

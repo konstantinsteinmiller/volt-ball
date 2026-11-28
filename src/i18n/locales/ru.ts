@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Меньше движения",
-      'resetBody': "Все открытые уровни будут потеряны. Начать заново с уровня 1?"
+      'resetBody': "Все открытые уровни будут потеряны. Начать заново с уровня 1?",
+      'difficulty': "Сложность"
     },
     'fx': {
       'overpowered': "ПЕРЕГРУЗКА",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Забег по боссам"
+    },
+    'difficulty': {
+      'easy': "Лёгкая",
+      'medium': "Средняя",
+      'hard': "Сложная",
+      'challenger': "Претендент"
     },
     'weapon': {
       'buster': "Volt Buster",

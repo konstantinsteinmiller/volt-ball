@@ -1,0 +1,57 @@
+{
+ "tester": {"model": "Claude Sonnet 5.5 (automated)", "effort": "medium", "blind": false, "minutesPlayed": 6, "duelsPlayed": "24 boss bot fights + 12 stages loaded in a real browser", "reached": "all 12 stages and 4 bosses (bots, not hands)", "devices": ["Chrome desktop 1280x720", "Chrome phone 390x844 @3x", "CPU 4x slowdown"]},
+ "newFeaturesTitle": "What changed since the last pass: checked",
+ "newFeatures": [
+  {"label": "Boss hit cracks", "text": "Removed. The damaged Storm Flicker shows only the armour bar and the red rage tint (boss-damaged.png)."},
+  {"label": "Diver wings in the dive", "text": "Wings now ride the body's nose-down tilt and sit on the shoulder in four dive frames (dive-1..4.png). Not judged by a human eye on the motion."},
+  {"label": "Charge colours and discharge dial", "text": "The right-click dial (teal ring around the hero) and the expanding ring show in charge-radial.png. The ring in that frame is thin and pale, caught late in its expansion."},
+  {"label": "Music", "text": "Measured earlier (loudness, seams), still not heard by a person. Not re-verified in this pass."}
+ ],
+ "scores": {
+  "funFactor": {"score": 7.5, "why": "Boss bots: a perfect-play perch/relay/floor-facing bot wins every boss 6 of 6 with almost no deaths, while floor-only play wins 0 of 6, so the skill gate is real but a skilled player faces little pressure. Fun cannot be certified without people."},
+  "guidance": {"score": 8.5, "why": "Stage 1 coach and 14 tips shown in 6 languages fit on small screens; stage 1 played by a blind runner reached the first gap in seconds without errors."},
+  "controls": {"score": 8.5, "why": "Phone shows BEAM, BURST, DASH, JUMP and move arrows as clear hex buttons; charge now repaints the hero and the discharge has its own dial. Thumb comfort not measured."},
+  "visualsAndJuice": {"score": 8.5, "why": "All 12 stages render painted backdrops, boss cracks gone, wings attached. Phone portrait is the weak spot: tiny hero under a lot of empty sky."},
+  "firstMinute": {"score": 8, "why": "Phone reaches a playable stage in 3.8 s on a dev server; desktop 8.4 s (dev, unminified; the production build measured 4.6-5.6 s earlier)."},
+  "overallSmashHitReadiness": {"score": 7.5, "why": "Content, polish and audio are strong. Missing: any human playtest, low-end performance proof, phone framing, and telemetry."}
+ },
+ "scoresExtra": [
+  {"label": "Fun", "score": 7.5, "before": 7.5, "why": "Unchanged: nothing in this pass can raise it without humans."},
+  {"label": "Controls clarity", "score": 8.5, "before": 8.5, "why": "Charge colour and dial add feedback; phone layout unchanged."},
+  {"label": "Onboarding", "score": 8.5, "before": 8, "why": "Tips verified across 6 languages and two small viewports."},
+  {"label": "Polish", "score": 9, "before": 9, "why": "Cracks removed, wings fixed; the OVERPOWERED banner is clipped at the screen edge."}
+ ],
+ "keyTimes": [
+  {"metric": "Playable, phone (dev server)", "before": "not measured", "now": "3.8 s", "note": "no throttle"},
+  {"metric": "Playable, desktop (dev server)", "before": "not measured", "now": "8.4 s", "note": "dev build is unminified"},
+  {"metric": "Frame time, desktop, 12 stages", "before": "-", "now": "16.7 ms (60 fps)", "note": "one 117 ms hitch on stage 8 entry, one 33 ms on stage 1"},
+  {"metric": "Frame time, stage 11, 4x CPU slowdown", "before": "-", "now": "113 ms average (about 9 fps)", "note": "headless Chrome, software rendering likely; needs a real low-end device"},
+  {"metric": "Finale vs floor-facing bot", "before": "27 s", "now": "27 s, 0 deaths", "note": "unchanged"}
+ ],
+ "platforms": {
+  "crazygames": {"readiness": 8, "verdict": "All 9 portal builds pass the audit; debug harness removed; ad gating verified in code only.", "blockers": ["Live ad SDK flow untested", "Builds are 9.2 MB, over the 9 MB budget"]},
+  "poki": {"readiness": 7, "verdict": "Same game, but Poki grades the first minutes and no human has played this build.", "blockers": ["No human playtest"]},
+  "youtubePlayables": {"readiness": 6, "verdict": "Not checked in this pass.", "blockers": ["Not re-verified"]}
+ },
+ "wouldQuitAt": "A real player on a weak phone would likely quit on slow frames in the later stages if the 4x CPU result holds on hardware; on a good phone the first stages read clearly, but the tiny hero in portrait makes the game feel distant.",
+ "estimatedRealMinutes": "8-12",
+ "timeline": [
+  {"t": "0:00", "feeling": "neutral", "what": "Desktop first load, loader then stage 1.", "shot": "desktop-01-first-load.png"},
+  {"t": "0:09", "feeling": "fun", "what": "Stage 1 under a blind runner: coach on, hero runs and jumps, 60 fps.", "shot": "desktop-02-stage1-6s.png"},
+  {"t": "1:00", "feeling": "fun", "what": "Phone portrait, stage 1: controls readable, hero small.", "shot": "phone-02-stage1-6s.png"},
+  {"t": "2:00", "feeling": "fun", "what": "Charge hold: hero repaints, dial and ring.", "shot": "charge-radial.png"},
+  {"t": "3:00", "feeling": "fun", "what": "Storm Flicker after two armour plates: no cracks.", "shot": "boss-damaged.png"},
+  {"t": "3:30", "feeling": "fun", "what": "Storm Flicker diving: wings on the shoulder.", "shot": "dive-2.png"}
+ ],
+ "findings": [
+  {"severity": "major", "category": "performance", "title": "Stage 11 averages 113 ms per frame at 4x CPU slowdown", "what": "Headless Chrome with a 4x CPU throttle on Meltdown Approach: 113 ms average, 150 ms at p95. Other stages at 1x run at a flat 16.7 ms.", "check": "Measured with requestAnimationFrame for 4 s after load.", "why": "A weak phone could play the late stages at about 9 fps.", "suggestion": "Profile stage 11 under throttle (draw count, the new parallax mid layers, radial wave); consider a lower quality tier.", "platforms": ["crazygames", "poki"], "evidence": "stage-11.png"},
+  {"severity": "major", "category": "layout", "title": "Phone portrait: tiny hero, half the screen is empty sky", "what": "On a 390x844 phone the hero is about 90 px wide and the upper 60% of the screen is backdrop.", "why": "The first impression on the biggest audience looks distant and the action is hard to read.", "suggestion": "Raise the camera scale in portrait and shift the framing so the floor sits higher.", "platforms": ["crazygames", "poki"], "evidence": "phone-02-stage1-6s.png"},
+  {"severity": "major", "category": "balance", "title": "Perfect-play bots beat every boss without dying", "what": "Perch/relay/floor-facing bots win 6 of 6 seeds on all four bosses with 0 to 0.2 deaths; the finale falls in 27 s. Floor-only play wins 0 of 6.", "check": "24 seeded fights on the real engine step.", "why": "A skilled human may find the bosses a pushover, while a floor player dies 10 to 24 times.", "suggestion": "Add a late-fight pressure beat to the finale and keep the hints for floor players.", "platforms": ["crazygames"], "evidence": "boss-bots.json"},
+  {"severity": "minor", "category": "ui", "title": "OVERPOWERED banner runs off the right edge", "what": "At 1280x720 the banner text is cut at the screen edge and low contrast over the backdrop.", "why": "A reward moment reads as a glitch.", "suggestion": "Centre it or clamp it inside the view, with an ink outline.", "platforms": ["crazygames"], "evidence": "boss-damaged.png"},
+  {"severity": "minor", "category": "performance", "title": "Single long frames on entering a stage", "what": "117 ms on stage 8 and 33 ms on stage 1 right after loading; 317 ms once on the phone profile.", "why": "A hitch right as play begins.", "suggestion": "Spread first-draw work (baked rig parts, mid layers) across the loader.", "platforms": ["crazygames"], "evidence": "browser-session.json"},
+  {"severity": "minor", "category": "visuals", "title": "Discharge ring looks thin and pale mid-expansion", "what": "In the captured frame the ring is a hairline white circle, not the thick teal band.", "why": "The wave was the visual the owner asked to improve.", "suggestion": "Review it by eye in play; if it holds, thicken the late-life band.", "platforms": ["crazygames"], "evidence": "charge-radial.png"},
+  {"severity": "minor", "category": "release", "title": "Open items nobody but the owner can close", "what": "No human playtest, no telemetry destination, leaderboard worker still points at the old name, builds 9.2 MB over a 9 MB budget.", "why": "These gate a release.", "suggestion": "Owner to decide where telemetry goes and who plays.", "platforms": ["crazygames", "poki"], "evidence": "roadmap.md"}
+ ],
+ "praise": ["No console errors in any of the 12 stages on desktop or on the phone profile", "Desktop holds 60 fps on every stage at normal speed", "Painted backdrops render sharp (probe SHARP on the stage and boss shots)", "Phone controls read clearly as five distinct hex buttons plus arrows", "Boss damage now reads from the armour bar and rage tint alone"],
+ "harnessLimits": ["The tester is a script and cannot judge fun, feel or music; the scores are estimates.", "Stage runs use a simple scripted runner, not real play; death and difficulty data comes only from the boss bots.", "Frame times come from headless Chrome, likely software rendering; the 4x CPU result is not a phone measurement.", "The dev server is unminified; load times are slower than production.", "The phone screenshot probed SOFT: the HUD edges are sharp, the painted sky is soft by design."]
+}

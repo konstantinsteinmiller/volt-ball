@@ -196,6 +196,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'rig-diver', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a CUT-OUT ANIMATION PARTS sheet for ONE CUTE boss robot bird, two pieces (the game moves the pieces itself, like a paper puppet)',
+      cols: 2, rows: 1,
+      cells: [
+        'DIVER BODY: a round chubby robot bird boss like a toy eagle, glossy rust-orange with a cream belly, a sharp little yellow beak, TWO BIG fierce round eyes with heavy angry brows, little talon feet, a short fan of tail feathers. Side view facing RIGHT. IMPORTANT: the body has ABSOLUTELY NO WINGS: no wing, no folded wing, no wing shape, no feathered arm on its side, its flank is a smooth plain rounded rust-orange surface with ONLY one round metal socket bolt on the upper back where a wing will be attached later.',
+        'DIVER WING: ONE single big rounded robot wing on its own, spread out and pointing up-and-back to the LEFT, teal metal feathers with cream tips, a round shoulder bolt at its RIGHT-bottom end.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big head, big round expressive eyes, smooth glossy plating with few panel lines: a charismatic 16-bit action-platformer boss robot, cute but menacing. Both pieces share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; the joint is a round bolt so the wing can turn around it. NO motion lines, NO shadow on the ground.',
+      scale: 'SIZE: the body fills about 80% of its cell; the wing about as big as the body.'
+    })
+  },
+  {
     id: 'fx-charge', grid: { cols: 4, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 8 separate drawings: a CUTE FLYING-SAUCER BOSS ROBOT and its thruster flame, plus the pieces of a painted ELECTRIC CHARGE RING for the hero',

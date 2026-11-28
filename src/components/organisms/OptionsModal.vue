@@ -19,6 +19,7 @@ import { pickerOrder } from '@/i18n/languages'
 import { fontStackFor } from '@/i18n/localeDirection'
 import { prefs, setPref } from '@/use/usePrefs'
 import { resetVoltProgress } from '@/game/volt/progress'
+import { DIFFICULTIES } from '@/game/volt/difficulty.js'
 import { requestTutorialReplay } from '@/game/volt/tutorialSave'
 
 defineProps<{ isOpen: boolean }>()
@@ -46,6 +47,7 @@ watch(userLanguage, async (v: string) => {
   else locale.value = v
 })
 
+const difficultyList = computed(() => DIFFICULTIES.map((d) => ({ value: d, label: t(`volt.difficulty.${d}`) })))
 const languagesList = computed(() =>
   pickerOrder(LANGUAGES).map((l) => ({ value: l.code, label: LANGUAGE_AUTONYMS[l.code] ?? l.code, lang: l.bcp47, font: fontStackFor(l.code) }))
 )
@@ -56,6 +58,8 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
   .opt-grid
     FSlider(:model-value="userSoundVolume" :label="t('options.soundEffects')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('sound', $event)")
     FSwitch(:model-value="prefs.reduceMotion" @update:modelValue="setPref('reduceMotion', $event)") {{ t('volt.options.reduceMotion') }}
+    .opt-field
+      FSelect(:label="t('volt.options.difficulty')" :options="difficultyList" :model-value="prefs.difficulty" @update:model-value="setPref('difficulty', $event)")
     .opt-field
       FSelect(:label="t('options.language')" :options="languagesList" :model-value="locale" @update:model-value="setSettingValue('language', $event)")
     .opt-actions

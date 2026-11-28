@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Hareketi azalt",
-      'resetBody': "Açılan tüm bölümler silinecek. 1. bölümden yeniden başlansın mı?"
+      'resetBody': "Açılan tüm bölümler silinecek. 1. bölümden yeniden başlansın mı?",
+      'difficulty': "Zorluk"
     },
     'fx': {
       'overpowered': "AŞIRI YÜKLÜ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Boss maratonu"
+    },
+    'difficulty': {
+      'easy': "Kolay",
+      'medium': "Orta",
+      'hard': "Zor",
+      'challenger': "Meydan okuyan"
     },
     'weapon': {
       'buster': "Volt Buster",

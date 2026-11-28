@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Giảm chuyển động",
-      'resetBody': "Mọi màn đã mở khóa sẽ mất. Bắt đầu lại từ màn 1?"
+      'resetBody': "Mọi màn đã mở khóa sẽ mất. Bắt đầu lại từ màn 1?",
+      'difficulty': "Độ khó"
     },
     'fx': {
       'overpowered': "QUÁ TẢI",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Đại chiến trùm"
+    },
+    'difficulty': {
+      'easy': "Dễ",
+      'medium': "Vừa",
+      'hard': "Khó",
+      'challenger': "Thách đấu"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Mazāk kustību",
-      'resetBody': "Visi atbloķētie līmeņi tiks zaudēti. Sākt no jauna ar 1. līmeni?"
+      'resetBody': "Visi atbloķētie līmeņi tiks zaudēti. Sākt no jauna ar 1. līmeni?",
+      'difficulty': "Grūtības pakāpe"
     },
     'fx': {
       'overpowered': "PĀRSLODZE",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Bosu maratons"
+    },
+    'difficulty': {
+      'easy': "Viegli",
+      'medium': "Vidēja",
+      'hard': "Grūti",
+      'challenger': "Izaicinātājs"
     },
     'weapon': {
       'buster': "Volt Buster",

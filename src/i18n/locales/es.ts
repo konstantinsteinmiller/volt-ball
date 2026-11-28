@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reducir movimiento",
-      'resetBody': "Se perderán todos los niveles desbloqueados. ¿Empezar de nuevo desde el nivel 1?"
+      'resetBody': "Se perderán todos los niveles desbloqueados. ¿Empezar de nuevo desde el nivel 1?",
+      'difficulty': "Dificultad"
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Desfile de jefes"
+    },
+    'difficulty': {
+      'easy': "Fácil",
+      'medium': "Medio",
+      'hard': "Difícil",
+      'challenger': "Desafiante"
     },
     'weapon': {
       'buster': "Volt Buster",

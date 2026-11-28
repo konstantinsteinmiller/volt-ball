@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Mažiau judesio",
-      'resetBody': "Visi atrakinti lygiai bus prarasti. Pradėti iš naujo nuo 1 lygio?"
+      'resetBody': "Visi atrakinti lygiai bus prarasti. Pradėti iš naujo nuo 1 lygio?",
+      'difficulty': "Sudėtingumas"
     },
     'fx': {
       'overpowered': "PERKROVA",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Bosų maratonas"
+    },
+    'difficulty': {
+      'easy': "Lengva",
+      'medium': "Vidutinė",
+      'hard': "Sunki",
+      'challenger': "Iššūkio"
     },
     'weapon': {
       'buster': "Volt Buster",

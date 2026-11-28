@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Қозғалысты азайту",
-      'resetBody': "Ашылған барлық деңгейлер жоғалады. 1-деңгейден қайта бастау керек пе?"
+      'resetBody': "Ашылған барлық деңгейлер жоғалады. 1-деңгейден қайта бастау керек пе?",
+      'difficulty': "Күрделілік"
     },
     'fx': {
       'overpowered': "АСА ҚУАТ",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Босс марафоны"
+    },
+    'difficulty': {
+      'easy': "Оңай",
+      'medium': "Орташа",
+      'hard': "Қиын",
+      'challenger': "Сынаушы"
     },
     'weapon': {
       'buster': "Volt Buster",

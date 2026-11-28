@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reduser bevegelse",
-      'resetBody': "Alle åpnede brett går tapt. Starte på nytt fra brett 1?"
+      'resetBody': "Alle åpnede brett går tapt. Starte på nytt fra brett 1?",
+      'difficulty': "Vanskelighetsgrad"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Bossrush"
+    },
+    'difficulty': {
+      'easy': "Lett",
+      'medium': "Middels",
+      'hard': "Vanskelig",
+      'challenger': "Utfordrer"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Reduzir movimento",
-      'resetBody': "Todos os níveis desbloqueados serão perdidos. Recomeçar no nível 1?"
+      'resetBody': "Todos os níveis desbloqueados serão perdidos. Recomeçar no nível 1?",
+      'difficulty': "Dificuldade"
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Corrida de chefes"
+    },
+    'difficulty': {
+      'easy': "Fácil",
+      'medium': "Médio",
+      'hard': "Difícil",
+      'challenger': "Desafiador"
     },
     'weapon': {
       'buster': "Volt Buster",

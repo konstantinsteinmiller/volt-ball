@@ -78,7 +78,8 @@ export default {
     },
     'options': {
       'reduceMotion': "Minder beweging",
-      'resetBody': "Alle vrijgespeelde levels gaan verloren. Opnieuw beginnen bij level 1?"
+      'resetBody': "Alle vrijgespeelde levels gaan verloren. Opnieuw beginnen bij level 1?",
+      'difficulty': "Moeilijkheid"
     },
     'fx': {
       'overpowered': "OVERLADEN",
@@ -133,6 +134,12 @@ export default {
     },
     'rush': {
       'title': "Baas-marathon"
+    },
+    'difficulty': {
+      'easy': "Makkelijk",
+      'medium': "Gemiddeld",
+      'hard': "Moeilijk",
+      'challenger': "Uitdager"
     },
     'weapon': {
       'buster': "Volt Buster",
