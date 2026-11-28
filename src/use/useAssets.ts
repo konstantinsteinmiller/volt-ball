@@ -145,20 +145,6 @@ export const killOneShotSfx = (): void => {
 // `useGamePauseAudio` suspends/resumes audio off that gate for ALL builds —
 // so there is one suspend driver instead of two overlapping ones.
 
-// ⚠️ TEMP TEST HARNESS (remove before commit) — exposes the live audio state
-// so the Chrome MCP can assert "no sound during the fake interstitial". Reads
-// the module-private AudioContext + tracked-element registry that aren't
-// otherwise observable from the page. Paired with `window.__testInterstitial`
-// / `window.__audioDebug` in `useAds.ts`.
-export const __audioDebugSnapshot = () => ({
-  audioCtxState: sharedAudioCtx ? sharedAudioCtx.state : 'none',
-  suspendDepth,
-  trackedAudioCount: trackedAudioElements.size,
-  trackedAudioPaused: [...trackedAudioElements].map((e) => e.paused),
-  anyTrackedAudioPlaying: [...trackedAudioElements].some((e) => !e.paused),
-  activeOneShotSfx: activeOneShotSources.size
-})
-
 export const getCachedImage = (src: string): HTMLImageElement => {
   // Route every bitmap src through `prependBaseUrl` so the URL matches
   // the build's base. Critical for wavedash (and any other build that

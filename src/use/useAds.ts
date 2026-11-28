@@ -23,9 +23,9 @@ import { isCrazyWeb, isWaveDash, isItch, isGlitch, isGameDistribution, isPlaygam
 import type { AdProvider } from './ads/types'
 import { resolveAdProvider } from '@/platforms/resolveAdProvider'
 import { isRewardedThrottled, recordRewardedGranted } from '@/use/useRewardedThrottle'
-import { isAdShowing, isGamePaused, isAudioPaused, getActivePauseReasons, acquireAppPause } from '@/use/useGamePause'
+import { isAdShowing, isGamePaused, acquireAppPause } from '@/use/useGamePause'
 import { installGamePauseAudio } from '@/use/useGamePauseAudio'
-import { __audioDebugSnapshot, killOneShotSfx } from '@/use/useAssets'
+import { killOneShotSfx } from '@/use/useAssets'
 import { isDebug } from '@/use/useMatch'
 import { forceStopMusic, resumeMusicAfterAd } from '@/use/useSound'
 import { forcedDarkBlocking } from '@/use/useForcedDarkModeGuard'
@@ -293,49 +293,6 @@ export const showMidgameAd = async (opts?: AdCallOpts): Promise<void> => {
     // dropped — forceStopMusic hard-stopped it, so nothing else brings it back.
     // No-op if music wasn't playing.
     resumeMusicAfterAd()
-  }
-}
-
-// ⚠️ TEMP TEST HARNESS (remove before commit) ──────────────────────────────
-// Deterministic verification of the universal pause+mute gate WITHOUT a live
-// ad SDK. From the browser console / Chrome DevTools MCP, with a battle
-// running and music playing:
-//     window.__audioDebug()             // snapshot before  → audioCtxState:'running'
-//     await window.__testInterstitial() // holds the gate for 5s
-//     window.__audioDebug()             // snapshot during  → suspended + paused
-// During the hold: `isGamePaused` is true (render loop early-returns in
-// MawScene) and the AudioContext is suspended + every tracked HTMLAudio is
-// paused (no music, no SFX). This mirrors EXACTLY what `showMidgameAd` does
-// around a real interstitial — only the provider/SDK call is replaced by a
-// timer, so it isolates the gate from SDK promise-timing quirks.
-// Gated on `import.meta.env.DEV`, so it is dead-code-eliminated from every
-// production/platform build.
-if (import.meta.env.DEV && typeof window !== 'undefined') {
-  const w = window as unknown as Record<string, unknown>
-  w.__testInterstitial = async (ms = 5000): Promise<void> => {
-    console.info(`${TAG} [TEST] ▶ fake interstitial START — holding gate ${ms}ms`)
-    isAdShowing.value = true
-    try {
-      await new Promise((resolve) => setTimeout(resolve, ms))
-    } finally {
-      isAdShowing.value = false
-      console.info(`${TAG} [TEST] ⏹ fake interstitial END — gate released`)
-    }
-  }
-  w.__audioDebug = () => {
-    const snap = {
-      // Two gates on purpose: `isGamePaused` freezes the sim (ad / tab-hidden /
-      // platform / MODAL), `isAudioPaused` silences it (ad / tab-hidden /
-      // platform — no modal). Opening a menu should show
-      // isGamePaused:true + isAudioPaused:false + audioCtxState:'running'.
-      isGamePaused: isGamePaused.value,
-      isAudioPaused: isAudioPaused.value,
-      isAdShowing: isAdShowing.value,
-      pauseReasons: getActivePauseReasons(),
-      ...__audioDebugSnapshot()
-    }
-    console.info(`${TAG} [TEST] audio snapshot`, snap)
-    return snap
   }
 }
 
