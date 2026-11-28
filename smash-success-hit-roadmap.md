@@ -382,3 +382,12 @@ all route checks passed, 17 checks)
   - **Boss rush** (Phase 5) after the finale, with its own best time.
   - Portrait boss rooms frame hero and boss; an arrow points at an off-screen boss.
   - The loader holds the logo until the game is drawn (a slow device saw a blank screen).
+- 2026-11-28 (night): playtest report (`reports/pt-2026-11-28/report.html`) and the fixes from it.
+  - Difficulty in Options (easy = the shipped balance, medium, hard, challenger; `difficulty.js`, bot-checked per boss).
+  - Portrait: hero 50% larger, hero lower on screen, sky drones fill the open sky (`portrait.js`).
+  - Calm camera: dead-zone follow, velocity look-ahead, time-based easing, gentler shake (test in `camera.test.ts`).
+  - Bosses: crack lines removed; the diver is repainted wingless (`rig-diver`) with socketed metal wings.
+  - Hero lightning is painted (`hero-bolts` sheet) and animated per slot; walkers keep their feet on the floor.
+  - Storm Ink loading bar (`loading-bar` sheet) in index.html and FLogoProgress.
+  - Release pass: 9/9 portal builds clean at 8.3 MB; audio unlock for the page's life; iframe focus; store copy updated.
+  - Not done (needs the owner): human playtest, telemetry destination, leaderboard worker URL, live-portal ad tests.

@@ -43,7 +43,7 @@ export class Audio2 {
   // under an ad), and resume-on-gesture. The master gain is their product.
   resume() {
     this._ensure(); // the first key or tap brings the soundtrack in
-    if (this.ctx && this.ctx.state === 'suspended' && !this.gated) this.ctx.resume();
+    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && !this.gated) this.ctx.resume();
   }
   setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this.muted = this.volume <= 0; this._apply(); }
   setGated(g) {

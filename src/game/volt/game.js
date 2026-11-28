@@ -125,6 +125,11 @@ export class Game {
     if (this.host.editor) this.editor.mount(root); // F2 level editor: dev builds only
     this._bindInput(); this.resize();
     window.addEventListener('resize', () => this.resize(), { signal: this._ac.signal });
+    // audio stays unlockable for the page's whole life: a call, Siri or another tab leaves the context suspended, and WebKit
+    // counts touchend / click (not pointerdown) as the activation. resume() itself skips while an ad holds the gate.
+    for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => this.audio.resume(), { capture: true, passive: true, signal: this._ac.signal });
+    // inside a portal iframe, keys go to the portal page until the frame has focus
+    if (window.top !== window.self) window.addEventListener('pointerdown', () => window.focus(), { capture: true, passive: true, signal: this._ac.signal });
     this.loadLevel(clamp(this.prism_state.currentLevel | 0, 0, LEVELS.length - 1));
     this.start();
   }

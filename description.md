@@ -35,7 +35,8 @@ Volt Ball is a fast 2D action platformer in the spirit of the classic Mega Man g
 8. Earn three medals on every stage: Speed (beat the par time), Power (reach the gate with 60 % Volt or more) and Untouched (take no hits).
 9. Touch a grid beacon to save your spot: standing in its glow recharges you to 75 %, and it holds your place even after a second fall.
 10. Springs launch you, cracked slabs drop away, storm updrafts lift you and lightning columns strike: a girder overhead is shelter.
-11. Chain kills for bonus capsules. Every stage hides an energy tank. Beat the last boss to unlock the Boss Rush.
+11. Pick your challenge in Options: Easy (the classic balance), Medium (a fair boss fight), Hard, or Challenger for veterans.
+12. Chain kills for bonus capsules. Every stage hides an energy tank. Beat the last boss to unlock the Boss Rush.
 
 ## Categories and Tags
 
