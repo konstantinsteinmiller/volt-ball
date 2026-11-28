@@ -111,7 +111,7 @@ const frame = (now: number): void => {
   const pips = R.pips ? rectOf('.boss-bar .pips') : null
   if (pips) holes.push({ kind: 'rect', x: pips.left - 8, y: pips.top - 8, w: pips.width + 16, h: pips.height + 16 })
   drawDim(ctx, W, H, R.dim, holes, calm ? 0 : clock)
-  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(120, H * 0.2), R.cd, MIN_FREEZE, font, calm)
+  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), R.cd, MIN_FREEZE, font, calm)
 
   // ── the ghost of the ball, and the keys it presses popping over it ──
   if (R.ghost) {
@@ -217,7 +217,7 @@ const frame = (now: number): void => {
 
   if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawArrow(ctx, ball.x, ball.y, q.x, q.y, calm ? 0 : clock) }
   if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
-  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(120, H * 0.2), tip.cd, 3, font, calm)
+  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), tip.cd, 3, font, calm)
 }
 
 /** A mechanic tip (tips.js): the lightbox on the thing, its drawn marks, and the chip or button that answers it. */

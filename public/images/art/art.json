@@ -826,5 +826,29 @@
   "h": 110,
   "faces": "front",
   "from": "loading-bar"
+ },
+ "fx/strike-rune": {
+  "w": 292,
+  "h": 300,
+  "faces": "front",
+  "from": "strike-fx"
+ },
+ "fx/strike-bolt": {
+  "w": 69,
+  "h": 300,
+  "faces": "front",
+  "from": "strike-fx"
+ },
+ "fx/strike-cloud": {
+  "w": 640,
+  "h": 289,
+  "faces": "front",
+  "from": "strike-fx"
+ },
+ "fx/strike-burst": {
+  "w": 515,
+  "h": 300,
+  "faces": "front",
+  "from": "strike-fx"
  }
 }

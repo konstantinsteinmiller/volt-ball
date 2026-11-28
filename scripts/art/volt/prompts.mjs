@@ -229,6 +229,21 @@ export const JOBS = [
     })
   },
   {
+    id: 'strike-fx', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',
+      cols: 2, rows: 2,
+      cells: [
+        'WARNING RUNE: a flat circular ground-seal drawn straight from above: two concentric inked rings in storm-slate with sulfur-yellow rune notches around the rim, a bold white-hot lightning bolt symbol in the middle, small cracks, halftone shading. Thick black ink outline. It will be squashed flat and laid on the floor.',
+        'STORM CLOUD CAP: ONE wide dark inked thundercloud seen from the side, bulging rounded lobes in deep slate and indigo with cream rim-light on its lower edges, a few small sulfur sparks crackling in its belly, flat flat-bottomed underside where a bolt will leave it, thick black ink outline, halftone shading.',
+        'LIGHTNING COLUMN: ONE tall vertical thick lightning bolt hanging straight DOWN, zigzagging only slightly, about 5 times taller than wide, sulfur-yellow edges with a bright white core stripe, two short side forks, a thick black ink outline, flat top end and a pointed bottom tip.',
+        'IMPACT BURST: where the bolt hits the ground: a bright starburst splash seen from the side, white-hot cream core with sulfur-yellow and teal sharp rays spreading sideways and up, scorched black ink flecks, thick black ink outline.'
+      ],
+      consistency: 'All 4 drawings share one hand: thick black ink outlines, storm slate, indigo, cream, sulfur-yellow and teal with a little halftone shading, exactly the look of the rest of the game. Each drawing alone, fully separate. LAYOUT: one single continuous flat magenta field, NO panel borders, NO dividing lines, NO boxes, NO captions, NO labels, NO text; two rows of two, each drawing centred in its quarter of the image.',
+      scale: 'SIZE: the rune and the cloud about 80% of their cell width; the column about 90% of its cell height; the burst about 75% of its cell.'
+    })
+  },
+  {
     id: 'rig-diver', grid: { cols: 2, rows: 1 },
     prompt: sheet({
       intro: 'a CUT-OUT ANIMATION PARTS sheet for ONE CUTE boss robot bird, two pieces (the game moves the pieces itself, like a paper puppet)',

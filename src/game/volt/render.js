@@ -259,6 +259,14 @@ const midPlate = (e) => {
   const x = c.getContext('2d');
   try { x.filter = 'brightness(0.78) saturate(0.9)'; } catch { /* the wash below still applies */ }
   x.drawImage(e.img, 0, 0);
+  // the layer's top edge is a straight cut through whatever the painting reaches (towers, bolts): dissolve it into the far plate
+  // behind (a smooth ramp over the top third), so nothing is sliced off and no bolt starts out of nowhere
+  try {
+    x.filter = 'none'; x.globalCompositeOperation = 'destination-in';
+    const g = x.createLinearGradient(0, 0, 0, e.meta.h);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.06, 'rgba(0,0,0,0.08)'); g.addColorStop(0.2, 'rgba(0,0,0,0.55)'); g.addColorStop(0.36, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = g; x.fillRect(0, 0, e.meta.w, e.meta.h);
+  } catch { /* an old canvas: the hard edge stays */ }
   _mids.set(e.img, c);
   return c;
 };
@@ -1210,11 +1218,17 @@ const drawBossGauge = (ctx, b, cx, top, time) => {
   for (let i = 0; i < n; i++, x += pw + gap) {
     const intact = i < b.armor;
     const fresh = !intact && i === b.armor && b.hitFlash > 0;
-    ctx.fillStyle = fresh ? '#ffffff' : intact ? (b.shielded ? '#5ff0e0' : '#ffd23a') : '#2a3350';
-    ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + pw, y); ctx.lineTo(x + pw - 4, y + ph); ctx.lineTo(x, y + ph); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1.5; ctx.stroke();
-    if (intact) { ctx.fillStyle = 'rgba(255,253,242,0.7)'; ctx.fillRect(x + 6, y + 3, pw - 12, 3); }
-    else { ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 7, y + 3); ctx.lineTo(x + 13, y + 9); ctx.lineTo(x + 10, y + 13); ctx.stroke(); }
+    const wearing = intact && i === b.armor - 1 && (b.bar ?? 1) < 1; // the bar being worn down shows what is left of it
+    ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + pw, y); ctx.lineTo(x + pw - 4, y + ph); ctx.lineTo(x, y + ph); ctx.closePath();
+    ctx.fillStyle = fresh ? '#ffffff' : '#2a3350'; ctx.fill();
+    if (intact) {
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = b.shielded ? '#5ff0e0' : '#ffd23a';
+      ctx.fillRect(x, y, wearing ? pw * clamp(b.bar, 0, 1) : pw, ph);
+      ctx.fillStyle = 'rgba(255,253,242,0.7)'; ctx.fillRect(x + 6, y + 3, (pw - 12) * (wearing ? clamp(b.bar, 0, 1) : 1), 3);
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + pw, y); ctx.lineTo(x + pw - 4, y + ph); ctx.lineTo(x, y + ph); ctx.closePath(); ctx.stroke();
   }
   ctx.restore();
 };

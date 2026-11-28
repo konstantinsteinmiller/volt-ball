@@ -107,36 +107,75 @@ export const drawHazardsBack = (ctx, world, time, player) => {
     }
     ctx.restore();
   }
-  // strike warnings: a dashed sulfur column that tightens, and a glowing target on the ground
+  // strike warnings: the painted ground-seal blinks faster as it nears, a faint curtain marks the column, and its two edges
+  // tighten (the hit area is exactly the column). The cloud and the bolt are drawn in the front layer.
+  const rune = sprite('fx/strike-rune');
   for (const s of world.strikes || []) {
     const ph = strikePhase(s);
     if (ph.state !== 'warn') continue;
     const gy = s.groundY ?? world.h, cx = s.x + s.w / 2, k = ph.k;
     ctx.save();
-    ctx.globalAlpha = 0.25 + 0.5 * k;
-    ctx.fillStyle = `rgba(255,210,58,${0.06 + 0.14 * k})`; ctx.fillRect(s.x, 0, s.w, gy);
-    ctx.setLineDash([14, 10]); ctx.lineDashOffset = -time * 200;
+    // the curtain: a soft column that fades toward the sky (nothing hard-edged at the top)
+    const gr = ctx.createLinearGradient(0, gy - 520, 0, gy);
+    gr.addColorStop(0, 'rgba(255,210,58,0)'); gr.addColorStop(1, `rgba(255,210,58,${0.07 + 0.16 * k})`);
+    ctx.fillStyle = gr; ctx.fillRect(s.x, gy - 520, s.w, 520);
+    ctx.globalAlpha = 0.35 + 0.5 * k; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -time * 200;
     ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 2 + k * 2;
     const half = (s.w / 2) * (1 - 0.5 * k);
-    ctx.beginPath(); ctx.moveTo(cx - half, 0); ctx.lineTo(cx - half, gy); ctx.moveTo(cx + half, 0); ctx.lineTo(cx + half, gy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - half, gy - 520); ctx.lineTo(cx - half, gy); ctx.moveTo(cx + half, gy - 520); ctx.lineTo(cx + half, gy); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(time * 20));
-    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(cx, gy, half + 4, 8, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(cx, gy, half, 5, 0, 0, TAU); ctx.fill();
+    // the ground-seal: the painted rune laid flat, blinking faster as the bolt nears
+    const blink = k < 0.55 ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(time * (14 + k * 26)));
+    ctx.globalAlpha = (0.55 + 0.45 * k) * blink;
+    if (rune) {
+      const w = Math.max(s.w * 1.7, 110), h = w * 0.3;
+      ctx.translate(cx, gy - h * 0.18); ctx.scale(1, 0.3); ctx.rotate(time * (0.6 + k * 3));
+      ctx.drawImage(rune.img, -w / 2, -w / 2, w, w);
+    } else {
+      ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(time * 20));
+      ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(cx, gy, half + 4, 8, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(cx, gy, half, 5, 0, 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
 };
 
 export const drawHazardsFront = (ctx, world, time, view) => {
+  const cloud = sprite('fx/strike-cloud'), bolt = sprite('fx/strike-bolt'), burst = sprite('fx/strike-burst');
   for (const s of world.strikes || []) {
     const ph = strikePhase(s);
-    if (ph.state !== 'hit') continue;
-    const gy = s.groundY ?? world.h, cx = s.x + s.w / 2, a = 1 - ph.k * 0.6;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = `rgba(255,248,220,${0.25 * a})`; ctx.fillRect(s.x, 0, s.w, gy);
-    strokeBolt(ctx, cx, Math.max(0, (view?.camY ?? 0) - 40), cx, gy, frameSeed(time, (s.x | 0) + 31), { amp: s.w * 0.35, w: 9, col: '#ffd23a', core: '#ffffff', alpha: a, branches: 4, seg: 22 });
-    strokeBolt(ctx, cx + s.w * 0.2, Math.max(0, (view?.camY ?? 0) - 40), cx - s.w * 0.1, gy, frameSeed(time, (s.x | 0) + 77), { amp: s.w * 0.3, w: 3, col: '#ffd23a', core: '#fff8dc', alpha: a * 0.8, seg: 18 });
+    if (ph.state === 'idle') continue;
+    const gy = s.groundY ?? world.h, cx = s.x + s.w / 2;
+    const top = Math.max(-40, (view?.camY ?? 0) + 58 / (view?.scale || 1)); // the storm cloud rides the top of the screen (under the HUD): the bolt always comes FROM it
+    if (gy < top + 20) continue;
+    const warn = ph.state === 'warn', k = ph.k;
+    // the cloud cap: swells in over the warning, flashes when it strikes
+    if (cloud) {
+      const cw = Math.max(s.w * 3.6, 300) * (warn ? 0.55 + 0.45 * k : 1.05), ch = cw * (cloud.meta.h / cloud.meta.w);
+      ctx.save(); ctx.globalAlpha = warn ? Math.min(1, 0.2 + k * 1.2) : 1;
+      ctx.drawImage(cloud.img, cx - cw / 2, top - ch * 0.62, cw, ch);
+      if (!warn) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * (1 - ph.k); ctx.drawImage(cloud.img, cx - cw / 2, top - ch * 0.62, cw, ch); }
+      ctx.restore();
+    }
+    if (warn) continue;
+    const a = 1 - ph.k * 0.6, flick = Math.floor(time * 24) % 2 ? 1 : -1;
+    ctx.save();
+    ctx.fillStyle = `rgba(255,248,220,${0.22 * a})`; ctx.fillRect(s.x, top, s.w, gy - top);
+    if (bolt) {
+      // the painted bolt, stretched from the cloud to the ground (two crackling alternations), at the column's width
+      const bw = Math.max(s.w * 0.9, 70), len = gy - top + 6;
+      ctx.globalAlpha = a; ctx.translate(cx, top); ctx.scale(flick, 1);
+      ctx.drawImage(bolt.img, -bw / 2, 0, bw, len);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.6; ctx.drawImage(bolt.img, -bw / 2, 0, bw, len);
+    } else {
+      ctx.globalCompositeOperation = 'lighter';
+      strokeBolt(ctx, cx, top, cx, gy, frameSeed(time, (s.x | 0) + 31), { amp: s.w * 0.35, w: 9, col: '#ffd23a', core: '#ffffff', alpha: a, branches: 4, seg: 22 });
+    }
     ctx.restore();
+    if (burst) {
+      const bw = Math.max(s.w * 2.4, 170) * (0.8 + 0.3 * ph.k), bh = bw * (burst.meta.h / burst.meta.w);
+      ctx.save(); ctx.globalAlpha = a; ctx.drawImage(burst.img, cx - bw / 2, gy - bh * 0.88, bw, bh); ctx.restore();
+    }
   }
   // the blackout: an inked storm wall boiling at the left, lightning crawling in it
   const c = world.chase;

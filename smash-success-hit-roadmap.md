@@ -391,3 +391,12 @@ all route checks passed, 17 checks)
   - Storm Ink loading bar (`loading-bar` sheet) in index.html and FLogoProgress.
   - Release pass: 9/9 portal builds clean at 8.3 MB; audio unlock for the page's life; iframe focus; store copy updated.
   - Not done (needs the owner): human playtest, telemetry destination, leaderboard worker URL, live-portal ad tests.
+- 2026-11-28 (late night): combat and onboarding overhaul.
+  - Bosses: no shields; more health (6/7/8/9 bars); every shot wears a bar down in proportion to its charge (a tap is a
+    sliver, half a charge half a bar); each bar gives back more energy than the full shot costs (BOSS_REFUND 50 vs 35).
+    New move kits (Hades/HK/MMX-style): gunner fan/rain/pillars/ring, diver dive/swoop/slam, warden boomerang/horn-rush/storm,
+    overlord dash/pound. Boss weapons: Arc Mortar bites from the floor, Storm Feather shoots bullets down, Boomer Coil
+    returns and refunds. Overpowered: +35 % speed, two contact kills, then a normal 100 %; guardians are immune.
+  - Stages: a guardian seals every normal gate (padlock + tether), the double-jump gate and sign on stage 1, phase walls
+    (any dash passes) with a tip, three more burst passages (4, 7, 8), tips with a 3 s countdown that cannot be dismissed early.
+  - Art: painted sky strike (rune, cloud, bolt, burst), mid-layer top fades into the far plate, painted hero arcs.

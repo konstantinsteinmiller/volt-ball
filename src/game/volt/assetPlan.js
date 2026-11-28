@@ -54,6 +54,7 @@ export const stageArt = (level, ctx = {}) => {
   const add = (cond, ...keys) => { if (cond) for (const k of keys) out.add(k); };
   const plats = level.platforms || [];
   add(level.exit, 'pickup/gate');
+  add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
