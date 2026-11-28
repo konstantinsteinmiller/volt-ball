@@ -44,6 +44,8 @@ export const ART_SHEETS = [
     faces: { 'gunner-body': 'right', 'gunner-cannon': 'right', 'warden-body': 'right', 'warden-pincer': 'right', 'overlord-body': 'right', 'overlord-arm': 'right' },
     rows: [['gunner-body', 'gunner-cannon', null, null], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
   },
+  { id: 'hero-bolts', source: 'art-sheets/painted/hero-bolts', kind: 'fx', mode: 'grid', faces: 'right', maxH: 160, rows: [['hero-bolt-1', 'hero-bolt-2', 'hero-bolt-3', 'hero-bolt-4'], ['hero-bolt-5', 'hero-bolt-6', 'hero-spark', 'hero-crackle']] },
+  { id: 'loading-bar', source: 'art-sheets/painted/loading-bar', kind: 'ui', mode: 'grid', faces: 'front', maxH: 110, rows: [['loadbar-frame'], ['loadbar-fill'], ['loadbar-spark']] },
   { id: 'rig-diver', source: 'art-sheets/painted/rig-diver', kind: 'rig', mode: 'grid', faces: { 'diver-body': 'right', 'diver-wing': 'right' }, rows: [['diver-body', 'diver-wing']] },
   // one painting, two kinds: the gunner's saucer (a rig part) and the hero's charge ring (fx)
   {

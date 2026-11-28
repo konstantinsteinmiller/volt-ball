@@ -862,10 +862,12 @@ const RIGS = {
       const moving = Math.abs(e.vx || 0) > 8;
       e.stride = (e.stride || 0) + Math.abs(e.x - (e._sx ?? e.x)) / (H * 0.42); e._sx = e.x; // the stride clock runs on distance
       const s = e.stride, swing = moving ? Math.sin(s) * 0.55 : 0;
-      const bob = moving ? -Math.abs(Math.cos(s)) * H * 0.08 : Math.sin(time * 3 + e.phase) * H * 0.02;
-      const hipY = -legH * 0.92 + bob;
+      // the hip rides exactly as high as the swung legs reach down: the feet are ON the floor in every frame of the
+      // stride (a fixed hip lifted them off it); the body bobs for free (highest when the legs are straight)
+      const hipY = -legH * 0.9 * Math.cos(swing);
+      const breath = moving ? 0 : Math.sin(time * 3 + e.phase) * H * 0.02; // breathing moves the body, never the feet
       part(ctx, 'walker-leg', -H * 0.08, hipY, legH, -swing, 1, 1, true); // the far leg, in shade
-      part(ctx, 'walker-body', 0, hipY - bodyH * 0.42, bodyH, moving ? 0.04 * Math.sin(s * 2) : 0);
+      part(ctx, 'walker-body', 0, hipY - bodyH * 0.42 + breath, bodyH, moving ? 0.04 * Math.sin(s * 2) : 0);
       part(ctx, 'walker-leg', H * 0.08, hipY, legH, swing);
     }
   },
@@ -937,7 +939,7 @@ const RIGS = {
       const s = e.stride, swing = moving ? Math.sin(s) * 0.7 : 0;
       const crouch = winding ? H * 0.14 : 0;
       const shake = winding ? (Math.random() - 0.5) * 2.5 : 0;
-      const hipY = -legH * 0.88 + crouch;
+      const hipY = -legH * 0.88 * Math.cos(swing) + crouch * 0.4; // feet stay on the floor through the stride
       part(ctx, 'charger-leg', -H * 0.1, hipY, legH, -swing, 1, 1, true);
       const by = hipY - bodyH * 0.38 - (moving ? Math.abs(Math.cos(s)) * H * 0.05 : 0);
       const tilt = rushing ? 0.12 : winding ? -0.08 : 0;
@@ -1658,7 +1660,42 @@ const drawChargeRing = (ctx, R, cf, full, time, skills) => {
 // second, so the crackle never repeats and never turns with the roll. More Volt, more arcs; drained, a few
 // weak grey ones; hit, they all flare white.
 const hash1 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// The living lightning: PAINTED bolts (Art Desk, hero-bolts sheet) that crackle around the fluff. Each slot re-rolls
+// every ~0.1-0.2 s (a different bolt, angle and length, sometimes none), pops in with a little overshoot and
+// shivers while it stands. They never turn with the roll. More Volt = more and longer bolts; drained = a few small
+// dull ones; overcharged = the hot white-gold bolts and sparks.
+const BOLT_NORMAL = ['fx/hero-bolt-1', 'fx/hero-bolt-5', 'fx/hero-bolt-1', 'fx/hero-crackle', 'fx/hero-bolt-5'];
+const BOLT_HOT = ['fx/hero-bolt-6', 'fx/hero-bolt-1', 'fx/hero-bolt-6', 'fx/hero-spark', 'fx/hero-bolt-5'];
 const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
+  const over = !!p.over;
+  const n = lowV ? 3 : 4 + Math.round(clamp(vf, 0, 1.5) * 1.5) + (over ? 2 : 0) + (flash ? 2 : 0);
+  const pool = (over || flash ? BOLT_HOT : BOLT_NORMAL).map((k) => ({ k, s: sprite(k) })).filter((e) => e.s);
+  if (!pool.length) return drawBallArcsInk(ctx, R, time, vf, p, lowV, flash);
+  const rate = lowV ? 5 : 8;
+  ctx.save();
+  for (let k = 0; k < n; k++) {
+    const per = 1 / (rate * (0.8 + hash1(k * 17) * 0.5)); // each slot has its own clock
+    const t0 = time + hash1(k * 29) * 3, tick = Math.floor(t0 / per), ph = (t0 / per) - tick; // ph 0..1 within the roll
+    if (hash1(tick * 7 + k) < (lowV ? 0.45 : 0.14)) continue; // gaps: it crackles, it does not glow evenly
+    const pick = pool[Math.floor(hash1(tick * 5 + k * 3) * pool.length) % pool.length], spr = pick.s;
+    const a = (k / n) * TAU + (hash1(tick + k * 13) - 0.5) * (TAU / n) * 0.9;
+    const grow = 0.75 + hash1(tick * 3 + k) * (over ? 0.6 : 0.4);
+    const pop = ph < 0.3 ? 0.55 + 0.6 * (ph / 0.3) : ph < 0.45 ? 1.15 - 0.15 * ((ph - 0.3) / 0.15) : 1; // overshoot, settle
+    const fade = ph > 0.82 ? 1 - (ph - 0.82) / 0.18 * 0.6 : 1;
+    const shiver = Math.sin(time * 61 + k * 4) * 0.05;
+    const L = R * (lowV ? 1.3 : 1.9) * grow * pop * (pick.k === 'fx/hero-spark' ? 0.6 : 1);
+    const w = spr.meta.w * (L / spr.meta.w), h = spr.meta.h * (L / spr.meta.w);
+    ctx.save();
+    ctx.rotate(a + shiver); ctx.translate(R * 0.72, 0); // the base sits just inside the fluff, the tip points away
+    ctx.globalAlpha = (lowV ? 0.7 : 1) * fade;
+    ctx.drawImage(spr.img, 0, -h / 2, w, h);
+    if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(spr.img, 0, -h / 2, w, h); }
+    ctx.restore();
+  }
+  ctx.restore();
+};
+
+const drawBallArcsInk = (ctx, R, time, vf, p, lowV, flash) => {
   const n = lowV ? 3 : 5 + Math.round(clamp(vf, 0, 1.5) * 3) + (p.over ? 3 : 0) + (flash ? 3 : 0);
   const core = flash ? '#ffffff' : lowV ? '#b8bccb' : p.over ? '#fffdf2' : '#ffe680';
   const rim = flash ? '#ff9b7a' : lowV ? '#7a7f90' : '#ffb000';

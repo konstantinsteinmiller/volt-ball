@@ -37,8 +37,13 @@
       div(:style="sizeStyle")
         BakedImg(:src="logoSrc" class="w-full h-full" aria-hidden="true")
 
-      //- Loading Text
-      div.absolute.-bottom-8(class="mt-0 flex flex-col items-center gap-1")
+      //- the painted Storm Ink bar (same drawings as the static splash in index.html), then the percentage
+      div.absolute(class="flex flex-col items-center gap-1" style="top: 100%; margin-top: 18px")
+        div.lb(:style="{ '--p': shown }" aria-hidden="true")
+          img.lb-frame(:src="barArt('frame')" alt="" draggable="false")
+          div.lb-trough
+            img.lb-fill(:src="barArt('fill')" alt="" draggable="false")
+          img.lb-spark(:src="barArt('spark')" alt="" draggable="false")
         canvas.pct-canvas(ref="pctEl" width="160" height="44" :aria-label="shown + '%'")
 
       div.stuck-hint.mt-4(v-if="showStuckHint") {{ t('loading.tooLong') }}
@@ -85,6 +90,7 @@ const { loadingProgress, preloadAssets } = useAssets()
 // assets in is not enough: leaving then showed a blank screen for seconds on a slow device
 // while the game scene was still parsing, so the splash also waits for its first frames
 const progress = computed(() => loadingProgress.value)
+const barArt = (k: string): string => prependBaseUrl(`images/art/ui/loadbar-${k}.webp`)
 // what the player reads: the splash's own assets, then the first stage's paintings as they
 // land (the bar must keep moving while the loader waits for them)
 const shown = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
@@ -407,6 +413,38 @@ watch(done, (isDone) => {
 .pct-canvas
   width: 80px
   height: 22px
+// the painted bar (Art Desk): the frame, the lightning fill revealed left to right, a spark riding the tip
+.lb
+  position: relative
+  width: min(64vmin, 340px)
+  aspect-ratio: 670 / 110
+.lb-frame
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+.lb-trough
+  position: absolute
+  left: 11.2%
+  top: 32%
+  width: 77.6%
+  height: 40%
+  overflow: hidden
+.lb-fill
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  clip-path: inset(0 calc(100% - var(--p, 0) * 1%) 0 0)
+  transition: clip-path 0.25s ease-out
+.lb-spark
+  position: absolute
+  top: 50%
+  left: calc(11.2% + 77.6% * var(--p, 0) / 100)
+  width: 12%
+  transform: translate(-50%, -50%)
+  transition: left 0.25s ease-out
+  pointer-events: none
 
 // The two fades below are the former `splash-fade` / `logo-fade` <Transition>
 // leaves, re-expressed as state classes. Same durations, same easing, same

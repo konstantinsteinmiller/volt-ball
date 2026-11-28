@@ -33,7 +33,7 @@ const ARCHETYPES = ['gunner', 'diver', 'warden', 'overlord'];
 /** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
 const CORE = [
   'hero/ball', 'hero/ball-drained', 'hero/ball-over', 'hero/ball-hit',
-  'fx/charge-ring', 'fx/charge-cell', 'fx/charge-cell-hot', 'fx/spark', 'fx/charge-orb', 'fx/charge-crown',
+  'fx/hero-bolt-1', 'fx/hero-bolt-5', 'fx/hero-bolt-6', 'fx/hero-spark', 'fx/hero-crackle', 'fx/charge-ring', 'fx/charge-cell', 'fx/charge-cell-hot', 'fx/spark', 'fx/charge-orb', 'fx/charge-crown',
   'fx/hit-1', 'fx/hit-2', 'fx/hit-3', 'fx/hit-4', 'fx/death-1', 'fx/death-2', 'fx/death-3', 'fx/death-4',
   'pickup/capsule', 'pickup/capsule-big',
   'ui/socket', 'ui/bar', 'ui/gem', 'ui/btn-primary', 'ui/btn-secondary'

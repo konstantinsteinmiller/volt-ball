@@ -196,6 +196,39 @@ export const JOBS = [
     })
   },
   {
+    id: 'hero-bolts', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 8 separate painted LIGHTNING BOLT drawings for the hero, a cute ball of static electricity (the game places, turns and flickers them around the hero)',
+      cols: 4, rows: 2,
+      cells: [
+        'BOLT 1, LONG: ONE single chunky comic-book zigzag lightning bolt lying HORIZONTAL, its thick flat base at the LEFT end and its sharp tip at the RIGHT end, three sharp kinks, bright sulfur-yellow with a cream-white highlight stripe along one side, thick black ink outline.',
+        'BOLT 2, MEDIUM: ONE single chunky zigzag lightning bolt lying HORIZONTAL, base at the LEFT, sharp tip at the RIGHT, two sharp kinks, sulfur-yellow with a cream-white highlight, thick black ink outline.',
+        'BOLT 3, SHORT: ONE single short fat zigzag lightning bolt lying HORIZONTAL, base at the LEFT, tip at the RIGHT, one sharp kink, sulfur-yellow with a cream highlight, thick black ink outline.',
+        'BOLT 4, FORKED: ONE single lightning bolt lying HORIZONTAL, base at the LEFT, splitting into two prongs near the RIGHT end, chunky, sulfur-yellow with a cream highlight, thick black ink outline.',
+        'BOLT 5, THIN LONG: ONE single slender jagged lightning bolt lying HORIZONTAL, base at the LEFT, tip at the RIGHT, four small kinks, sulfur-yellow with a cream core line, thick black ink outline.',
+        'BOLT 6, HOT: ONE single chunky zigzag lightning bolt lying HORIZONTAL, base at the LEFT, tip at the RIGHT, two kinks, blazing white-hot cream centre with a sulfur-yellow edge, thick black ink outline.',
+        'SPARK: ONE small bright four-pointed star-shaped electric spark, cream-white centre, sulfur-yellow points, thick black ink outline.',
+        'CRACKLE: ONE tiny jagged crackle of lightning (like a small W or lightning squiggle), lying HORIZONTAL, sulfur-yellow with a cream core and a thick black ink outline.'
+      ],
+      consistency: 'All 8 drawings share one hand: the same thick black ink outline, the same warm sulfur-yellow and cream colours, a little halftone shading, hand-inked comic style exactly like the dandelion-puff lightning design: chunky, bold, cute and unmistakably electric. Each drawing alone, fully separate, no ball, no face, no glow halo, NO motion lines. LAYOUT: one single continuous flat magenta field, NO panel borders, NO dividing lines, NO boxes, NO captions, NO labels, NO text of any kind; the 8 drawings sit in an even grid of exactly two rows of four, each centred in its own quarter-by-half of the image.',
+      scale: 'SIZE: the bolts fill about 80% of their cell width; the spark and the crackle about 50%.'
+    })
+  },
+  {
+    id: 'loading-bar', grid: { cols: 1, rows: 3 },
+    prompt: sheet({
+      intro: 'a sheet of 3 separate drawings for a game LOADING BAR, in a storm-and-ink comic style: an empty bar frame, the glowing lightning fill that goes inside it, and a spark head',
+      cols: 1, rows: 3,
+      cells: [
+        'LOADING BAR FRAME: ONE very long, very wide horizontal gauge frame, about 9 times wider than tall, seen straight-on: a chunky storm-slate metal casing with a thick black ink outline, a cream inner rim, riveted rounded end caps with a small teal bolt on each end, a few tiny hairline lightning cracks engraved in the casing, halftone shading. The inner trough is EMPTY: flat dark navy with a faint halftone, nothing inside it. It fills most of the width of its row.',
+        'LOADING BAR FILL: ONE long horizontal strip of living electric energy, exactly as long and as tall as the TROUGH of that frame (about 9 times wider than tall, no casing), flat rectangular ends: bright teal at the LEFT blending through cream to sulfur-yellow at the RIGHT, painted zigzag lightning bolts crackling inside it, a white-hot cream core line through the middle, halftone speckles, a thin black ink line on its top and bottom edges. Fully opaque.',
+        'LOADING SPARK: ONE small bright electric spark burst, a cream-white core with eight sharp sulfur-yellow and teal points, a thick black ink outline, drawn alone.'
+      ],
+      consistency: 'All 3 drawings share one hand and the same colours: the Storm Ink look of the game, thick black ink outlines, cream, storm-slate, teal and sulfur-yellow, halftone shading. Each drawing alone on flat magenta in its own row, fully separate. LAYOUT: one single continuous flat magenta field, NO panel borders, NO dividing lines, NO boxes, NO captions, NO labels, NO text of any kind; three rows, each drawing centred in its row.',
+      scale: 'SIZE: the frame and the fill both span about 90% of the image width; the spark about 15% of the width.'
+    })
+  },
+  {
     id: 'rig-diver', grid: { cols: 2, rows: 1 },
     prompt: sheet({
       intro: 'a CUT-OUT ANIMATION PARTS sheet for ONE CUTE boss robot bird, two pieces (the game moves the pieces itself, like a paper puppet)',

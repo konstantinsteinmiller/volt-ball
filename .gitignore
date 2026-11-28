@@ -93,3 +93,5 @@ __screenshots__/
 release-zips
 /playtests/
 audit-dist/
+
+dist-*

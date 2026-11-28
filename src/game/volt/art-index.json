@@ -760,5 +760,71 @@
   "h": 684,
   "faces": "front",
   "from": "par-throne"
+ },
+ "fx/hero-bolt-1": {
+  "w": 285,
+  "h": 160,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-bolt-2": {
+  "w": 284,
+  "h": 140,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-bolt-3": {
+  "w": 257,
+  "h": 137,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-bolt-4": {
+  "w": 289,
+  "h": 143,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-bolt-5": {
+  "w": 306,
+  "h": 79,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-bolt-6": {
+  "w": 284,
+  "h": 142,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-spark": {
+  "w": 152,
+  "h": 160,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "fx/hero-crackle": {
+  "w": 175,
+  "h": 71,
+  "faces": "right",
+  "from": "hero-bolts"
+ },
+ "ui/loadbar-frame": {
+  "w": 670,
+  "h": 110,
+  "faces": "front",
+  "from": "loading-bar"
+ },
+ "ui/loadbar-fill": {
+  "w": 1009,
+  "h": 110,
+  "faces": "front",
+  "from": "loading-bar"
+ },
+ "ui/loadbar-spark": {
+  "w": 108,
+  "h": 110,
+  "faces": "front",
+  "from": "loading-bar"
  }
 }
