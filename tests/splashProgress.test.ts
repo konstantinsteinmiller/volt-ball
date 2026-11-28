@@ -9,7 +9,7 @@ import en from '@/i18n/locales/en'
  *
  * `index.html` paints a static splash (logo, bar, percentage) before any script runs; on a slow machine it is the only thing a
  * player sees for seconds, and it sits ABOVE the Vue loading screen, so the Vue screen's own percentage is hidden behind it.
- * Until the loader reports its first number the bar slides (class `indet`); from then on it fills and the percentage reads out.
+ * The bar stays empty until the loader reports its first number (then class `started`), fills, and never runs backwards.
  */
 
 const assets = vi.hoisted(() => ({ progress: { value: 0 } }))
@@ -39,7 +39,6 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 const addStaticSplash = (): HTMLElement => {
   const el = document.createElement('div')
   el.id = 'static-splash'
-  el.className = 'indet'
   el.innerHTML = '<div class="splash-meter"><div class="splash-bar"><div class="splash-bar-fill"></div></div><div class="splash-pct"></div></div>'
   document.body.appendChild(el)
   return el
@@ -49,19 +48,24 @@ beforeEach(() => { vi.useFakeTimers(); assets.progress.value = 0 })
 afterEach(() => { vi.useRealTimers(); document.getElementById('static-splash')?.remove() })
 
 describe('the static splash in index.html', () => {
-  it('slides with no percentage until the loader reports a real number, then fills and reads it out', async () => {
+  it('stays empty until the loader reports a real number, then fills, reads it out and never goes back', async () => {
     const splash = addStaticSplash()
     const w = mount(FLogoProgress, { global: { plugins: [i18n], stubs: { transition: false } }, attachTo: document.body })
     const label = () => splash.querySelector('.splash-pct')!.textContent
 
-    expect(splash.classList.contains('indet')).toBe(true)
+    expect(splash.classList.contains('started')).toBe(false)
+    expect(splash.style.getPropertyValue('--p')).toBe('')
     expect(label()).toBe('')
 
     assets.progress.value = 37
     await nextTick()
-    expect(splash.classList.contains('indet')).toBe(false)
+    expect(splash.classList.contains('started')).toBe(true)
     expect(splash.style.getPropertyValue('--p')).toBe('37')
     expect(label()).toBe('37%')
+
+    assets.progress.value = 20
+    await nextTick()
+    expect(splash.style.getPropertyValue('--p')).toBe('37')
 
     assets.progress.value = 100
     await nextTick()

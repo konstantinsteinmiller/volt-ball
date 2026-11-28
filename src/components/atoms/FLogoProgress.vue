@@ -93,19 +93,22 @@ const progress = computed(() => loadingProgress.value)
 const barArt = (k: string): string => prependBaseUrl(`images/art/ui/loadbar-${k}.webp`)
 // what the player reads: the splash's own assets, then the first stage's paintings as they
 // land (the bar must keep moving while the loader waits for them)
-const shown = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
+const reported = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
+// the stage's count starts low again after the splash's own assets: a loading bar never runs backwards
+let peak = 0
+const shown = computed(() => { peak = Math.max(peak, reported.value); return peak })
 // redrawn at most ten times a second: one redraw per arriving sprite cost real startup time
 let pctDue = false
 watch(shown, () => { if (pctDue) return; pctDue = true; setTimeout(() => { pctDue = false; drawPct() }, 100) })
 
 // The static splash (index.html) is the first thing a player sees and, on a slow machine, the only thing for seconds: it carries
-// its own bar and percentage, fed from here. Its bar slides (class `indet`) until the first real number arrives. Plain DOM and a
+// its own bar and percentage, fed from here. The class `started` shows the spark once there is a real number. Plain DOM and a
 // CSS variable: no component, no animation frame.
 const feedStaticSplash = (pct: number) => {
   const el = document.getElementById('static-splash')
   if (!el) return
   const p = Math.max(0, Math.min(100, Math.round(pct)))
-  if (p > 0) el.classList.remove('indet')
+  if (p > 0) el.classList.add('started')
   el.style.setProperty('--p', String(p))
   const label = el.querySelector('.splash-pct')
   if (label) label.textContent = p > 0 ? `${p}%` : ''
