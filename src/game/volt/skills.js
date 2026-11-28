@@ -165,7 +165,7 @@ export const updateRadial = (world, juice) => {
   if (!r) return;
   r.life -= world._lastDt || 0.016;
   const p = 1 - clamp(r.life / r.maxLife, 0, 1);
-  r.r = r.maxR * Math.sqrt(p);
+  r.r = r.maxR * Math.pow(p, r.big ? 0.8 : 0.5); // the big wave is meant to be SEEN crossing the screen, not to flash
   const within = (o) => {
     const ox = o.x + (o.w || 0) / 2, oy = o.y + (o.h || 0) / 2;
     return Math.hypot(ox - r.x, oy - r.y) <= r.r;

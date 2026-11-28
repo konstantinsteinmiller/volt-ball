@@ -102,7 +102,7 @@ export const TUNING = {
   radialTapDmg: 14,
   radialMinHold: 0.0,
   radialMaxHold: 1.6,
-  radialMaxDuration: 0.45,
+  radialMaxDuration: 0.6,
   radialDmgMax: 40,
 
   // ── Enemies / boss ────────────────────────────────────────────────────

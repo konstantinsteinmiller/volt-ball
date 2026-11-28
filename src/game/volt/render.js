@@ -177,7 +177,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawBossPointer(ctx, world, view, time);
   drawDebris(ctx, juice);
   drawProjectiles(ctx, world);
-  drawRadial(ctx, world, time);
+  drawRadial(ctx, world, time, view);
   drawBeam(ctx, world, time);
   drawTutorial(ctx, world, time);
   drawPlayer(ctx, player, skills, world, time);
@@ -1448,22 +1448,105 @@ const drawBeam = (ctx, world, time) => {
   ctx.restore();
 };
 
-// ── Radial: a jagged ring with spokes to everything it touched (plan B4) ─────
-const drawRadial = (ctx, world, time) => {
+// ── Radial: the discharge shockwave ───────────────────────────────────────────────────────────────────────
+// A thick inked ring of teal light running outward: a dark outer contour, a bright teal band with a white
+// lip on its leading edge, a soft wake that trails inside it, two echo rings behind, and crackling forks that
+// ride the band. Everything it touches gets a spoke. A tap is the same wave, small and quick, in sulfur.
+const drawRadial = (ctx, world, time, view) => {
   const r = world.radial; if (!r || r.r < 2) return;
-  const a = clamp(r.life / r.maxLife, 0, 1);
-  const col = r.big ? RC.radial : RC.beam;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = a * 0.12; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
-  const n = r.big ? 22 : 14, seed = frameSeed(time, 333);
-  for (let i = 0; i < n; i++) {
-    const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU;
-    strokeBolt(ctx, r.x + Math.cos(a0) * r.r, r.y + Math.sin(a0) * r.r, r.x + Math.cos(a1) * r.r, r.y + Math.sin(a1) * r.r, seed + i, { amp: 6 + r.r * 0.02, w: r.big ? 3 : 2, col, core: '#f3ecff', alpha: a, seg: 10 });
+  const a = clamp(r.life / r.maxLife, 0, 1), grow = clamp(1 - a, 0, 1);
+  const big = r.big;
+  const band = Math.max(5, Math.min(34, r.r * (big ? 0.085 : 0.14))) * (0.5 + a * 0.7); // thins as it spreads
+  const main = big ? '#1fd3b6' : '#ffd23a', pale = big ? '#c8fff0' : '#fff2a8', dark = big ? '#0b6f78' : '#a86a00';
+  ctx.save();
+  // the dark ink contour first, so the light sits on top of a line
+  ctx.globalAlpha = a * 0.95; ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = band + 7; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = dark; ctx.lineWidth = band + 2; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  ctx.globalCompositeOperation = 'lighter';
+  // the wake: a gradient that trails inside the front
+  const w0 = Math.max(0, r.r - Math.max(60, r.r * 0.45));
+  const wg = ctx.createRadialGradient(r.x, r.y, w0, r.x, r.y, r.r);
+  wg.addColorStop(0, big ? 'rgba(31,211,182,0)' : 'rgba(255,210,58,0)'); wg.addColorStop(1, big ? 'rgba(31,211,182,0.42)' : 'rgba(255,210,58,0.4)');
+  ctx.globalAlpha = a * 0.85; ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
+  // the band, then the white lip on its leading edge
+  ctx.globalAlpha = a; ctx.strokeStyle = main; ctx.lineWidth = band; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  ctx.globalAlpha = a * 0.9; ctx.strokeStyle = pale; ctx.lineWidth = Math.max(2, band * 0.38);
+  ctx.beginPath(); ctx.arc(r.x, r.y, r.r + band * 0.16, 0, TAU); ctx.stroke();
+  // echo rings that follow the front
+  for (let k = 1; k <= (big ? 2 : 1); k++) {
+    const er = r.r - k * (big ? 46 : 30) * (0.6 + grow * 0.6); if (er < 6) continue;
+    ctx.globalAlpha = a * (0.45 / k); ctx.strokeStyle = main; ctx.lineWidth = Math.max(1.5, band * (0.45 / k));
+    ctx.beginPath(); ctx.arc(r.x, r.y, er, 0, TAU); ctx.stroke();
   }
+  // forks that ride the band
+  // (short hops along the ring, only where the camera can see them: a chord across a huge ring would cut the screen)
+  const hop = big ? 80 : 60, n = Math.max(8, Math.ceil((TAU * r.r) / hop)), seed = frameSeed(time, 333), da = TAU / n;
+  for (let i = 0; i < n; i++) {
+    const a0 = i * da + time * 0.8, a1 = a0 + da * 0.9;
+    if (view) {
+      const mx = r.x + Math.cos(a0 + da / 2) * r.r, my = r.y + Math.sin(a0 + da / 2) * r.r;
+      if (mx < view.camX - hop || mx > view.camX + view.w + hop || my < view.camY - hop || my > view.camY + view.h + hop) continue;
+    }
+    strokeBolt(ctx, r.x + Math.cos(a0) * r.r, r.y + Math.sin(a0) * r.r, r.x + Math.cos(a1) * r.r, r.y + Math.sin(a1) * r.r, seed + i, { amp: 5 + band * 0.5, w: big ? 2.4 : 1.8, col: main, core: '#ffffff', alpha: a, seg: 8 });
+  }
+  // spokes to everything it touched
   let k = 0;
   for (const o of r.hit) {
     if (k++ > 8) break;
-    strokeBolt(ctx, r.x, r.y, o.x + (o.w || 0) / 2, o.y + (o.h || 0) / 2, seed + 50 + k, { amp: 14, w: 2, col, core: '#ffffff', alpha: a * 0.9, branches: 1, seg: 16 });
+    strokeBolt(ctx, r.x, r.y, o.x + (o.w || 0) / 2, o.y + (o.h || 0) / 2, seed + 50 + k, { amp: 14, w: 2, col: main, core: '#ffffff', alpha: a * 0.9, branches: 1, seg: 16 });
+  }
+  // the bang at the start: a white flash that dies in a tenth of a second
+  if (grow < 0.18) { const f = 1 - grow / 0.18; ctx.globalAlpha = f * 0.7; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(r.r * 0.6, 24), 0, TAU); ctx.fill(); }
+  ctx.restore();
+};
+
+// ── The discharge, charging: a pressure dial that is nothing like the shot's ring ─────────────────────────
+// The shot (left click) fills a ring of six cells. The discharge (right click) is a SHOCKWAVE, so its read-out is
+// pressure: a teal ink ring that swells outward with the hold, eight stubby spikes that stand up around it, rings
+// imploding into the ball (the harder you hold, the faster and denser they come), and a tick on the dial at the
+// point where a tap becomes a big wave. At full, the dial flashes white and pulses: let go.
+const drawDischargeDial = (ctx, R, rf, time) => {
+  const big = rf > 0.25, full = rf >= 0.99;
+  const appear = clamp(rf * 10, 0, 1);
+  const Rr = R * (1.55 + rf * 1.25) * (full ? 1 + 0.04 * Math.sin(time * 34) : 1);
+  const col = full ? '#d9fff5' : '#1fd3b6', deep = '#0b6f78';
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // imploding rings: they fall INTO the ball, the opposite of the shot's outward sparks
+  const rings = 2 + Math.round(rf * 3), speed = 0.9 + rf * 1.8;
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < rings; i++) {
+    const ph = (time * speed + i / rings) % 1, r = Rr * (1.9 - ph * 1.35);
+    ctx.globalAlpha = appear * Math.sin(ph * Math.PI) * (0.35 + rf * 0.45);
+    ctx.strokeStyle = '#7bf5d8'; ctx.lineWidth = 1.5 + (1 - ph) * 3;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  }
+  // the soft pressure glow inside the dial
+  const g = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, Rr * 1.15);
+  g.addColorStop(0, 'rgba(31,211,182,0)'); g.addColorStop(0.7, `rgba(31,211,182,${0.14 + rf * 0.2})`); g.addColorStop(1, 'rgba(31,211,182,0)');
+  ctx.globalAlpha = appear; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Rr * 1.15, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  // the ink dial: a dark track, a teal arc that fills clockwise with the hold, an ink contour
+  ctx.globalAlpha = appear;
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(7, R * 0.3); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = deep; ctx.lineWidth = Math.max(4, R * 0.17); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(4, R * 0.17);
+  ctx.beginPath(); ctx.arc(0, 0, Rr, -Math.PI / 2, -Math.PI / 2 + rf * TAU); ctx.stroke();
+  ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = appear * 0.7; ctx.lineWidth = Math.max(1.5, R * 0.05);
+  ctx.beginPath(); ctx.arc(0, 0, Rr, -Math.PI / 2, -Math.PI / 2 + rf * TAU); ctx.stroke();
+  // the tap threshold: a notch where the wave turns big
+  const ta = -Math.PI / 2 + 0.25 * TAU;
+  ctx.globalAlpha = appear; ctx.strokeStyle = big ? '#ffffff' : '#ffd23a'; ctx.lineWidth = Math.max(3, R * 0.11);
+  ctx.beginPath(); ctx.moveTo(Math.cos(ta) * (Rr - R * 0.2), Math.sin(ta) * (Rr - R * 0.2)); ctx.lineTo(Math.cos(ta) * (Rr + R * 0.24), Math.sin(ta) * (Rr + R * 0.24)); ctx.stroke();
+  // eight spikes that stand up as it fills, then flare at full
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 2 + (i / 8) * TAU, lit = rf * 8 > i;
+    const h = R * (lit ? 0.3 + 0.3 * rf + (full ? 0.18 * Math.abs(Math.sin(time * 30 + i)) : 0) : 0.12);
+    const x0 = Math.cos(a) * (Rr + R * 0.12), y0 = Math.sin(a) * (Rr + R * 0.12), x1 = Math.cos(a) * (Rr + R * 0.12 + h), y1 = Math.sin(a) * (Rr + R * 0.12 + h);
+    const nx = -Math.sin(a) * R * 0.1, ny = Math.cos(a) * R * 0.1;
+    ctx.beginPath(); ctx.moveTo(x0 + nx, y0 + ny); ctx.lineTo(x1, y1); ctx.lineTo(x0 - nx, y0 - ny); ctx.closePath();
+    ctx.fillStyle = lit ? col : deep; ctx.globalAlpha = appear; ctx.fill();
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(2, R * 0.06); ctx.stroke();
   }
   ctx.restore();
 };
@@ -1599,12 +1682,20 @@ const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
 // The hero's body: a ball of static-electric FLUFF, drawn in code so it can breathe. Two rings of soft inked tufts
 // around a cream core; the tufts sway and puff on their own clocks, stand up when overcharged, go limp and grey
 // when drained, and flatten on a hit. The ring turns with the roll; the lightning arcs and the face do not.
-const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash) => {
+const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   const over = !!p.over;
-  const puff = lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2;
-  const rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
-  const midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
-  const tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
+  const puff = (lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2) * (1 + cf * 0.28 + rf * 0.18);
+  let rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
+  let midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
+  let tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
+  // the charge repaints the ball: the shot heats it from sulfur to electric ice-blue (white-hot, shuddering at
+  // full); the discharge floods it teal. Both ease in, so a tap shows nothing and a long hold shows everything.
+  if (!flash) {
+    const k = clamp(cf, 0, 1), kb = k * k * (3 - 2 * k) * (k >= 0.99 ? 0.85 + 0.15 * Math.sin(time * 38) : 1);
+    if (kb > 0) { rimC = mix(rimC, '#8fdcff', kb); midC = mix(midC, '#e2f8ff', kb); tipC = mix(tipC, '#2f9bff', kb); }
+    const q = clamp(rf, 0, 1), kr = q * q * (3 - 2 * q);
+    if (kr > 0) { rimC = mix(rimC, '#5fe9cf', kr); midC = mix(midC, '#d2fff1', kr); tipC = mix(tipC, '#12b79c', kr); }
+  }
   const rings = [{ n: 17, base: 0.84, len: 0.2, off: 0.5, ph: 0 }, { n: 15, base: 0.8, len: 0.26, off: 0, ph: 2.1 }];
   const shapes = [];
   for (const g of rings) for (let i = 0; i < g.n; i++) {
@@ -1676,13 +1767,10 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   const sx = 1 + sq * 0.32 - st * 0.45, sy = 1 - sq * 0.28 + st;
   ctx.translate(cx, floorY); ctx.scale(sx, sy); ctx.translate(0, -R);
 
-  // read-outs: the charge ring and the radial ring
+  // read-outs: the charge ring (left click) and the discharge dial (right click)
+  const rfHero = skills && skills.radialActive ? clamp(skills.radialCharge / TUNING.radialMaxHold, 0, 1) : 0;
   if (cf > 0) drawChargeRing(ctx, R, cf, full, time, skills);
-  if (skills && skills.radialActive) {
-    const rf = clamp(skills.radialCharge / TUNING.radialMaxHold, 0, 1);
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = RC.radial; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, R * 1.3 + rf * 120, 0, TAU); ctx.stroke();
-  }
+  if (rfHero > 0) drawDischargeDial(ctx, R, rfHero, time);
 
   // halo (light, not a shadow): grows with the Volt
   ctx.globalCompositeOperation = 'lighter';
@@ -1701,7 +1789,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   else { bg.addColorStop(0, '#fffdf2'); bg.addColorStop(0.55, '#fff3b0'); bg.addColorStop(1, p.over ? '#ffe680' : '#ffcb2e'); }
   // the PAINTED body (Art Desk, hero-ball sheet): one drawing per power state, turned by the roll
   const painted = null; // (the painted discs are retired: the fluff below is drawn live so it can breathe)
-  fluffBody(ctx, R, HERO.roll, time, vf, p, lowV, flash);
+  fluffBody(ctx, R, HERO.roll, time, vf, p, lowV, flash, cf, rfHero);
   if (painted) {
     const d = R * 2.08 / painted.meta.h; // every state at the same ball size (sparks may spill past it)
     ctx.save(); ctx.rotate(HERO.roll); ctx.drawImage(painted.img, -painted.meta.w * d / 2, -painted.meta.h * d / 2, painted.meta.w * d, painted.meta.h * d); ctx.restore();
