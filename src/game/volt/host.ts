@@ -15,7 +15,7 @@ import { LEVELS } from './levels.js'
 import { recordRushBest, recordVoltBest, type BestResult } from './progress'
 
 export interface CostPreview { amount: number; debt: boolean }
-export interface BossHud { armor: number; maxArmor: number; shielded: boolean; alive: boolean }
+export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
 export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
 export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial'
@@ -105,7 +105,7 @@ export const createUiBridge = () => ({
     else if (!hud.cost || Math.abs(hud.cost.amount - c.amount) > 0.2 || hud.cost.debt !== c.debt) hud.cost = { amount: c.amount, debt: c.debt }
     const b = m.boss
     if (!b) { if (hud.boss) hud.boss = null }
-    else if (!hud.boss || hud.boss.armor !== b.armor || hud.boss.shielded !== b.shielded || hud.boss.alive !== b.alive || hud.boss.maxArmor !== b.maxArmor) hud.boss = { ...b }
+    else if (!hud.boss || hud.boss.armor !== b.armor || hud.boss.shielded !== b.shielded || hud.boss.alive !== b.alive || hud.boss.maxArmor !== b.maxArmor || hud.boss.bar !== b.bar) hud.boss = { ...b }
   },
   hurt(): void { hud.hurtTick++ },
   showBossIntro(levelId: number): void { screens.bossIntro = levelId; screens.bossBar = true },

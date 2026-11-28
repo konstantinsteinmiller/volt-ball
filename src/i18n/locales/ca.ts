@@ -130,7 +130,11 @@ export default {
       'chase': "Fuig de l’apagada!",
       'tank': "Fes servir un dipòsit d’energia",
       'relay': "Trenca primer els relés",
-      'wall': "Toca’l quan és a la paret"
+      'wall': "Toca’l quan és a la paret",
+      'phase': "Fes un dash a través de parets fines",
+      'burst': "Mantén la ràfega: travessa parets",
+      'burst2': "Ràfega a través de la paret, una altra vegada",
+      'guardian': "La porta està segellada: venç el guardià"
     },
     'rush': {
       'title': "Marató de caps"

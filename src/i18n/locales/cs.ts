@@ -130,7 +130,11 @@ export default {
       'chase': "Uteč výpadku!",
       'tank': "Použij nádrž energie",
       'relay': "Nejdřív znič relé",
-      'wall': "Zasáhni ho na stěně"
+      'wall': "Zasáhni ho na stěně",
+      'phase': "Prorazit tenké zdi dashem",
+      'burst': "Podrž výboj: projde zdmi",
+      'burst2': "Znovu výboj skrz zeď",
+      'guardian': "Brána je zapečetěná: poraz strážce"
     },
     'rush': {
       'title': "Souboj bossů"

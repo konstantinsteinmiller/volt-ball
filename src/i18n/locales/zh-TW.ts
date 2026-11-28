@@ -130,7 +130,11 @@ export default {
       'chase': "快逃離停電！",
       'tank': "使用能量罐",
       'relay': "先打掉繼電器",
-      'wall': "趁它貼牆時攻擊"
+      'wall': "趁它貼牆時攻擊",
+      'phase': "衝刺穿過薄牆",
+      'burst': "按住爆發：可穿牆",
+      'burst2': "再次穿牆爆發",
+      'guardian': "大門已封印：擊敗守衛"
     },
     'rush': {
       'title': "首領連戰"

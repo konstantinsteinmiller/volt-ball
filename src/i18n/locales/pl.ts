@@ -130,7 +130,11 @@ export default {
       'chase': "Uciekaj przed blackoutem!",
       'tank': "Użyj zbiornika energii",
       'relay': "Najpierw zniszcz przekaźniki",
-      'wall': "Traf go na ścianie"
+      'wall': "Traf go na ścianie",
+      'phase': "Dashuj przez cienkie ściany",
+      'burst': "Przytrzymaj wyładowanie: przenika ściany",
+      'burst2': "Wyładowanie przez ścianę jeszcze raz",
+      'guardian': "Brama jest zapieczętowana: pokonaj strażnika"
     },
     'rush': {
       'title': "Maraton bossów"

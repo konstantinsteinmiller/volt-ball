@@ -141,11 +141,11 @@ const label = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, col = INK): void => {
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x - s * 0.6, y - s * 0.8); ctx.lineTo(x - s * 0.6, y + s * 0.8); ctx.closePath(); ctx.fill()
 }
-const mouse = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, lit: boolean): void => {
+const mouse = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, lit: boolean, right = false): void => {
   const w = s * 0.8, h = s * 1.15
   roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.fillStyle = CREAM; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
   ctx.save(); roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.clip()
-  ctx.fillStyle = lit ? SULFUR : '#e8dcc0'; ctx.fillRect(x - w / 2, y - h / 2, w / 2, h * 0.42); ctx.restore()
+  ctx.fillStyle = lit ? SULFUR : '#e8dcc0'; ctx.fillRect(right ? x : x - w / 2, y - h / 2, w / 2, h * 0.42); ctx.restore()
   ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x, y - h / 2 + h * 0.42); ctx.moveTo(x - w / 2, y - h / 2 + h * 0.42); ctx.lineTo(x + w / 2, y - h / 2 + h * 0.42); ctx.lineWidth = 2.5; ctx.stroke()
 }
 const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void => {
@@ -153,8 +153,8 @@ const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.866; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py) }
   ctx.closePath()
 }
-const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'] }
-const PAD: Record<string, [string, string]> = { weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], right: ['▶', '#6a6f80'] }
+const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'], radial: ['#8fffe0', '#12b79c'] }
+const PAD: Record<string, [string, string]> = { weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
 
 /**
  * The input for `coach` as the player's own device shows it: a keycap (and the mouse
@@ -191,9 +191,9 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
   } else if (coach === 'right') {
     cap(ctx, x - s * 0.7, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.right || 'D', x - s * 0.7, y, s * 0.6, font)
     cap(ctx, x + s * 0.7, y, s * 1.15, s * 1.15, lit); arrow(ctx, x + s * 0.72, y, s * 0.3)
-  } else if (coach === 'beam') {
-    cap(ctx, x - s * 0.62, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.beam || 'J', x - s * 0.62, y, s * 0.6, font)
-    mouse(ctx, x + s * 0.68, y, s * 1.15, lit)
+  } else if (coach === 'beam' || coach === 'radial') {
+    cap(ctx, x - s * 0.62, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || (coach === 'radial' ? 'K' : 'J'), x - s * 0.62, y, s * 0.6, font)
+    mouse(ctx, x + s * 0.68, y, s * 1.15, lit, coach === 'radial')
   } else {
     cap(ctx, x, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || coach.toUpperCase(), x, y, s * 0.6, font)
   }
@@ -273,10 +273,11 @@ export const drawArrow = (ctx: CanvasRenderingContext2D, x0: number, y0: number,
 export const COL = { INK, CREAM, SULFUR, TEAL, RUST }
 
 /** A tip's drawn mark (screen space): a straight or arcing inked arrow, a big check, a big cross. */
-export const drawMark = (ctx: CanvasRenderingContext2D, kind: 'arc' | 'arrow' | 'check' | 'cross', a: { x: number; y: number }, b: { x: number; y: number }, lift: number, time: number): void => {
+export const drawMark = (ctx: CanvasRenderingContext2D, kind: 'arc' | 'arrow' | 'check' | 'cross' | 'wave', a: { x: number; y: number }, b: { x: number; y: number }, lift: number, time: number): void => {
   const pulse = 1 + 0.08 * Math.sin(time * 7)
   if (kind === 'check') { drawCheck(ctx, a.x, a.y, 24 * pulse, 1); return }
   if (kind === 'cross') { drawCross(ctx, a.x, a.y, 22 * pulse, 1); return }
+  if (kind === 'wave') { drawWaveMark(ctx, a, b, time); return }
   const c = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - (kind === 'arc' ? lift : 0) }
   if (kind === 'arrow') c.y = (a.y + b.y) / 2
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'
@@ -328,4 +329,53 @@ export const drawPlateCrack = (ctx: CanvasRenderingContext2D, x: number, y: numb
   // the −1 goes on the side with room (a boss at the screen edge would push it off)
   const tx = x + s * 2.1 > window.innerWidth - s * 2 ? x - s * 2.1 : x + s * 2.1
   if (k > 0.05) drawTag(ctx, '−1', Math.max(s * 2, tx), Math.max(s * 2, y - s * 0.4 - k * 10), SULFUR, font, Math.round(s * 1.3))
+}
+
+/**
+ * The countdown on a lesson that has stopped the world: a big inked number that pops large and shrinks back every second
+ * (growing in with a little overshoot), inside a ring that drains. `left` = seconds remaining (float), `total` = the whole span.
+ * When it reaches zero the caller stops drawing it: the lesson can now be answered.
+ */
+export const drawCountdown = (ctx: CanvasRenderingContext2D, x: number, y: number, left: number, total: number, font: string, calm: boolean): void => {
+  if (left <= 0) return
+  const n = Math.ceil(left)
+  const frac = clamp(left === n ? 1 : left - Math.floor(left), 0, 1) // 1 at the start of this number's second, 0 at the end
+  const pop = calm ? 1 : 1 + 0.55 * Math.pow(frac, 3) - 0.08 * (1 - frac) // starts big, settles, dips a little before the next
+  const R = 46 * pop
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
+  // the ring: a track and the time left
+  ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.globalAlpha = 0.85
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
+  ctx.globalAlpha = 1
+  ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,253,242,0.25)'
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
+  ctx.strokeStyle = SULFUR
+  ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left / total, 0, 1)); ctx.stroke()
+  // the number
+  ctx.font = `${Math.round(64 * pop)}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.strokeText(String(n), 0, 3)
+  ctx.fillStyle = CREAM; ctx.fillText(String(n), 0, 3)
+  ctx.restore()
+}
+
+/**
+ * The burst's wave, drawn as the lesson: teal inked rings swell out of the ball, pass straight through whatever stands
+ * between, and the last ring snaps over the switch (with a spark). Loops every 1.6 s.
+ */
+export const drawWaveMark = (ctx: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: number; y: number }, time: number): void => {
+  const reach = Math.hypot(b.x - a.x, b.y - a.y) + 30
+  ctx.save(); ctx.lineCap = 'round'
+  for (let i = 0; i < 3; i++) {
+    const u = ((time * 0.62) + i / 3) % 1, r = u * reach
+    ctx.globalAlpha = Math.sin(u * Math.PI) * 0.95
+    ctx.lineWidth = 13 * (1 - u * 0.5); ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(a.x, a.y, Math.max(2, r), 0, TAU); ctx.stroke()
+    ctx.lineWidth = 7 * (1 - u * 0.5); ctx.strokeStyle = '#1fd3b6'; ctx.beginPath(); ctx.arc(a.x, a.y, Math.max(2, r), 0, TAU); ctx.stroke()
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#c8fff0'; ctx.beginPath(); ctx.arc(a.x, a.y, Math.max(2, r + 2), 0, TAU); ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+  // a bolt on the line to the switch, so the eye follows it through the wall
+  ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 80; ctx.lineWidth = 6; ctx.strokeStyle = INK
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
+  ctx.lineWidth = 3; ctx.strokeStyle = SULFUR; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([])
+  ctx.restore()
 }

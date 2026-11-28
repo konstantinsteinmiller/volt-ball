@@ -130,7 +130,11 @@ export default {
       'chase': "Fuis la panne !",
       'tank': "Bois un réservoir d’énergie",
       'relay': "Détruis d’abord les relais",
-      'wall': "Frappe-le sur le mur"
+      'wall': "Frappe-le sur le mur",
+      'phase': "Fonce à travers les murs fins",
+      'burst': "Maintiens la rafale : elle traverse les murs",
+      'burst2': "Rafale à travers le mur, encore",
+      'guardian': "La porte est scellée : bats son gardien"
     },
     'rush': {
       'title': "Ruée des boss"

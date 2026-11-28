@@ -2,13 +2,13 @@
 //
 // Same language as tutorial.js: the clock stops, the lightbox cuts out the thing,
 // a drawn mark shows what it does, any input hands the clock back. One difference:
-// each carries a few words (a surge wall or a relay shield cannot be shown by a
+// each carries a few words (a surge wall cannot be shown by a
 // ghost of the ball), and each stands alone — it shows the first time the player
 // actually meets that thing, whatever stage that is, and never again.
 //
 //   beacon · spring · crumble · switch                      (stages 1–2 onwards)
 //   weapon · threshold · surge · over · updraft · strike · chase   (stage 4 onwards)
-//   tank (first time one is worth drinking) · relay (Warden) · wall (Overlord)
+//   tank (first time one is worth drinking) · wall (Overlord)
 //
 // Never over the coach (tutorial.js) or the boss name plate. Progress lives in the
 // `volt_tips` key of the save blob (host.tips: load/save); no store = no tips (every
@@ -16,10 +16,17 @@
 //
 // This file decides; TutorialLayer.vue draws `render` (world coordinates).
 
-export const TIP_IDS = ['beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'relay', 'wall'];
+export const TIP_IDS = ['beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { weapon: 'weapon', tank: 'tank', switch: 'beam' };
+const COACH = { weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
+const burstTip = (g, second) => {
+  const t = g.tips, p = g.player;
+  if (second && !(t.seen.has('burst') && g.prism_state.currentLevel !== t.burstLevel)) return null; // the reminder waits for another stage
+  const s = g.world.switches.find((q) => q.burst && !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - p.cy) < 240);
+  if (!s) return null;
+  return { spots: [ball(p), { x: s.x, y: s.y, r: 64 }], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: s.x, y2: s.y }, { k: 'check', x: s.x, y: s.y - 58 }] };
+};
 const near = (p, x0, x1, reach) => p.cx > x0 - reach && p.cx < x1 + reach;
 const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
 
@@ -90,11 +97,23 @@ export const FIND = {
     return c && c.on && !c.done ? { spots: [{ x: p.cx, y: p.cy, r: 120 }, { x: Math.max(c.x, p.cx - 420), y: p.cy, r: 140 }], marks: [{ k: 'arrow', x: p.cx + 60, y: p.cy, x2: p.cx + 260, y2: p.cy }] } : null;
   },
   tank: (g) => ((g.prism_state.tanks | 0) > 0 && g.player.volt < 60 ? { spots: [ball(g.player)], marks: [] } : null),
-  relay: (g) => {
-    const b = g.world.boss;
-    if (!b || !b.shielded || g.introT > 0) return null;
-    const relays = g.world.enemies.filter((e) => e.type === 'relay' && e.alive);
-    return { spots: relays.map((e) => ({ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 62 })), marks: [{ k: 'cross', x: b.x + b.w / 2, y: b.y + b.h / 2 }, ...relays.map((e) => ({ k: 'check', x: e.x + e.w / 2, y: e.y - 34 }))] };
+  // a thin phase-wall: any dash passes straight through it
+  phase: (g) => {
+    const p = g.player;
+    if (!p.onGround) return null;
+    const b = g.world.blockers.find((q) => q.phase && Math.abs(q.x + q.w / 2 - p.cx) < 330 && Math.abs(q.x + q.w / 2 - p.cx) > 70 && Math.abs(q.y - (p.y + p.h)) < 140);
+    if (!b) return null;
+    const dir = Math.sign(b.x + b.w / 2 - p.cx) || 1;
+    return { spots: [ball(p), { x: b.x + b.w / 2, y: b.y + b.h / 2, r: Math.max(b.w, b.h) * 0.95 }], marks: [{ k: 'arrow', x: p.cx + dir * 30, y: p.cy, x2: b.x + b.w / 2 + dir * (b.w / 2 + 120), y2: p.cy }] };
+  },
+  // a switch that only a burst can reach: the wave goes THROUGH the wall (the first time, then once more in a later stage)
+  burst: (g) => burstTip(g, false),
+  burst2: (g) => burstTip(g, true),
+  // the gate is sealed: its guardian is the way through
+  guardian: (g) => {
+    const e = g.world.exit, p = g.player, gd = g.world.enemies.find((o) => o.guardian && o.alive);
+    if (!e || !gd || !g.world.exitLocked || Math.abs(e.x - p.cx) > 560 || Math.abs(e.y - p.cy) > 300) return null;
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }] };
   },
   wall: (g) => {
     const b = g.world.boss;
@@ -104,14 +123,14 @@ export const FIND = {
   }
 };
 
-const MIN = 0.7, MAX = 3.2, LIVE_MAX = 7, GAP = 2.5;
+const MIN = 3, MAX = 12, LIVE_MAX = 7, GAP = 2.5; // MIN: a tip cannot be clicked away by a stray press: a countdown runs first
 
 export class Tips {
   /** @param {any} g the Game · @param {{ load: () => any, save: (r: string[]) => void } | undefined} store */
   constructor(g, store) {
     this.g = g; this.store = store;
     this.seen = new Set((store?.load?.() || []).filter((x) => TIP_IDS.includes(x)));
-    this.cur = null; this.timeScale = 1; this.wait = 0; this._pm = 0; this._pb = false;
+    this.cur = null; this.timeScale = 1; this.wait = 0; this._pm = 0; this._pb = false; this._pr = false; this.burstLevel = -1;
     this._q = [];
   }
 
@@ -133,7 +152,8 @@ export class Tips {
 
   _show(id, found) {
     this.seen.add(id); this._save(); // shown = learned: a reload mid-tip never repeats it
-    this.cur = { id, t: 0, frozen: true, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null };
+    if (id === 'burst') this.burstLevel = this.g.prism_state.currentLevel;
+    this.cur = { id, t: 0, cd: MIN, frozen: true, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null };
     this.timeScale = 0; this._q.length = 0;
     this.g.audio.tutFreeze?.();
     this._ui();
@@ -156,23 +176,25 @@ export class Tips {
     const c = this.cur, g = this.g;
     // input edges from every device
     const K = g.keys, M = g.mouse, U = g.uiHold, P = g.pad, D = g.dbgHold;
-    const md = g._moveDir(), beam = !!(K.beam || M.beam || U.beam || P.beam || D.beam);
+    const md = g._moveDir(), beam = !!(K.beam || M.beam || U.beam || P.beam || D.beam), radial = !!(K.radial || M.radial || U.radial || P.radial || D.radial);
     const edges = this._q.splice(0);
     if (md !== 0 && md !== this._pm) edges.push('move');
     if (beam && !this._pb) edges.push('beam');
-    this._pm = md; this._pb = beam;
+    if (radial && !this._pr) edges.push('radial');
+    this._pm = md; this._pb = beam; this._pr = radial;
     if (!c) return;
     c.t += dt;
     if (c.frozen) {
-      if (edges.length) c.act = true; // a press before the minimum is kept, not lost
+      if (edges.length && c.t >= MIN) c.act = true; // only presses after the countdown count
+      c.cd = Math.max(0, MIN - c.t);
       if ((c.t >= MIN && c.act) || c.t > MAX) {
         this.g.audio.tutRelease?.();
         if (!c.coach) { this._end(); return; }
-        c.frozen = false; c.t = 0; this.timeScale = 1; this._ui(); // the pointer stays until it is used
+        c.frozen = false; c.cd = 0; c.t = 0; this.timeScale = 1; this._ui(); // the pointer stays until it is used
       }
       return;
     }
-    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || (c.id === 'switch' && edges.includes('beam'));
+    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || (c.id === 'switch' && edges.includes('beam')) || (c.id === 'phase' && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2') && edges.includes('radial'));
     if (used || c.t > LIVE_MAX) this._end();
   }
 }

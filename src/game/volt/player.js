@@ -24,6 +24,7 @@ export class Player {
     this.trail = [];      // dash afterimages
     this._ground = null;  // platform currently stood on (for moving-platform carry)
     this.over = false;    // OVERPOWERED state (roadmap #20)
+    this.overKills = 0;
     this.justDashed = false; this.justJumped = false; this.justWallJumped = false;
     this.squash = 0;      // landing squash spring 0..1 (render only, plan B2)
     this.wallJumpX = null; // contact x of the last wall jump (spark origin)
@@ -138,15 +139,16 @@ export class Player {
   _resolve(solids, axis, onWall) {
     const me = this.box;
     // OVERPOWERED dash phases through interior walls (not level boundaries) — #20
-    const phasing = this.over && this.dashing;
+    const phasing = false; // (overpowered no longer skips walls: only thin phase-walls give way, to every dash)
     for (const s of solids) {
       if (phasing && !s.bound) continue;
+      if (s.phase && this.dashing) continue; // a thin phase-wall: any dash passes it (no overcharge needed)
       if (!aabbOverlap(me, s)) continue;
       if (axis === 'x') {
         const fromLeft = (me.x + me.w / 2) < (s.x + s.w / 2);
         this.x = fromLeft ? s.x - me.w : s.x + s.w;
         this.vx = 0; me.x = this.x;
-        if (onWall) onWall(fromLeft ? 1 : -1); // wallDir = direction player faces into wall
+        if (onWall && !s.slick) onWall(fromLeft ? 1 : -1); // wallDir = direction player faces into wall (a slick face is no wall to cling to)
       } else {
         const fromTop = (me.y + me.h / 2) < (s.y + s.h / 2);
         if (fromTop) { this.y = s.y - me.h; this.onGround = true; this._ground = s; }

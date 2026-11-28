@@ -130,7 +130,11 @@ export default {
       'chase': "Pakene pimennystä!",
       'tank': "Käytä energiasäiliö",
       'relay': "Riko ensin releet",
-      'wall': "Osu, kun se on seinällä"
+      'wall': "Osu, kun se on seinällä",
+      'phase': "Syöksy ohuiden seinien läpi",
+      'burst': "Pidä purkaus: se läpäisee seinät",
+      'burst2': "Purkaus seinän läpi uudelleen",
+      'guardian': "Portti on sinetöity: voita sen vartija"
     },
     'rush': {
       'title': "Pomojen putki"

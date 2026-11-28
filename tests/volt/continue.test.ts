@@ -57,7 +57,7 @@ describe('the boss hint names what works against THIS boss', () => {
     expect(hintAfterTwoDeaths(2)).toBe('volt.hint.boss')
     expect(hintAfterTwoDeaths(5)).toBe('volt.hint.boss')
   })
-  it('Warden, while shielded: the relays first', () => { expect(hintAfterTwoDeaths(8)).toBe('volt.hint.relays') })
+  it('Warden: height plus a full charge, like the first two', () => { expect(hintAfterTwoDeaths(8)).toBe('volt.hint.boss') })
   it('Overlord: it comes to your height', () => { expect(hintAfterTwoDeaths(11)).toBe('volt.hint.finale') })
 })
 

@@ -130,7 +130,11 @@ export default {
       'chase': "Escapa do apagón!",
       'tank': "Usa un tanque de enerxía",
       'relay': "Rompe antes os relés",
-      'wall': "Dálle na parede"
+      'wall': "Dálle na parede",
+      'phase': "Fai dash a través de muros finos",
+      'burst': "Mantén a ráfaga: atravesa muros",
+      'burst2': "Ráfaga a través do muro outra vez",
+      'guardian': "A porta está selada: vence o seu garda"
     },
     'rush': {
       'title': "Maratón de xefes"

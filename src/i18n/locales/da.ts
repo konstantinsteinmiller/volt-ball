@@ -130,7 +130,11 @@ export default {
       'chase': "Løb fra strømsvigtet!",
       'tank': "Brug en energitank",
       'relay': "Knus relæerne først",
-      'wall': "Ram den på væggen"
+      'wall': "Ram den på væggen",
+      'phase': "Dash gennem tynde vægge",
+      'burst': "Hold burst: den går gennem vægge",
+      'burst2': "Burst gennem væggen igen",
+      'guardian': "Porten er forseglet: slå dens vogter"
     },
     'rush': {
       'title': "Boss-ræs"

@@ -1,11 +1,11 @@
 // skills.js — Skill 1 (Plasma Beam) and Skill 2 (Radial Discharge), both
 // charge-on-hold / fire-on-release. Effects are written onto the world
 // (world.beamBlast, world.radial, world.projectiles) for render + per-frame
-// resolution. Boss interaction is delegated to enemies.bossTakeMaxHit.
+// resolution. Boss interaction is delegated to enemies.bossTakeHit.
 
 import { TUNING } from './tuning.js';
 import { clamp, lerp, aabbOverlap, rayRect } from './core.js';
-import { bossTakeMaxHit } from './enemies.js';
+import { bossTakeHit } from './enemies.js';
 
 const ST = TUNING;
 
@@ -116,7 +116,7 @@ export class Skills {
     const hits = []; // the renderer arcs lightning from the beam to every foe it struck
     for (const e of world.enemies) if (e.alive && touches(e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, 'beam')) killed = true; }
     for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) world.damageBreakable(b, dmg); }
-    if (isMax && world.boss && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeMaxHit(world, juice, audio, player); }
+    if (world.boss && world.boss.alive && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeHit(world, juice, audio, player, isMax ? 1 : frac); } // every shot hurts, in proportion to its charge
     if (killed && isMax) juice?.hitstop(ST.hitstopKill); // hitstop on a Max Power kill (roadmap #5)
 
     // spend AFTER firing: an unaffordable shot is fatal (GDD warning), unless the last stand catches it once
@@ -174,6 +174,9 @@ export const updateRadial = (world, juice) => {
   for (const t of world.traps) if (r.big && t.armed && within(t)) { t.armed = false; juice?.trapDetonate(t.x + t.w / 2, t.y + t.h / 2); }
   for (const e of world.enemies) if (e.alive && !r.hit.has(e) && within(e)) { r.hit.add(e); if (e.shield) e.shield = false; world.damageEnemy(e, r.dmg, 'radial'); }
   for (const b of world.breakables) if (b.alive && !r.hit.has(b) && within(b)) { r.hit.add(b); world.damageBreakable(b, r.dmg); }
+  // the burst reaches the boss too: a sliver for a tap, a real bite for a charged wave
+  const bs = world.boss;
+  if (bs && bs.alive && !r.hit.has(bs) && within({ x: bs.x, y: bs.y, w: bs.w, h: bs.h })) { r.hit.add(bs); bossTakeHit(world, juice, null, null, r.big ? 0.4 : 0.04); }
   if (r.life <= 0) world.radial = null;
 };
 

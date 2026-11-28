@@ -130,7 +130,11 @@ export default {
       'chase': "Løp fra strømbruddet!",
       'tank': "Bruk en energitank",
       'relay': "Knus reléene først",
-      'wall': "Treff den på veggen"
+      'wall': "Treff den på veggen",
+      'phase': "Dash gjennom tynne vegger",
+      'burst': "Hold burst: den går gjennom vegger",
+      'burst2': "Burst gjennom veggen igjen",
+      'guardian': "Porten er forseglet: slå vokteren"
     },
     'rush': {
       'title': "Bossrush"

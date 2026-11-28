@@ -130,7 +130,11 @@ export default {
       'chase': "Bēdz no tumsas!",
       'tank': "Izmanto enerģijas tvertni",
       'relay': "Vispirms sadauzi relejus",
-      'wall': "Trāpi, kad tas ir pie sienas"
+      'wall': "Trāpi, kad tas ir pie sienas",
+      'phase': "Izlaido cauri plānām sienām",
+      'burst': "Tur sprādzienu: tas iet cauri sienām",
+      'burst2': "Vēlreiz sprādziens cauri sienai",
+      'guardian': "Vārti aizzīmogoti: uzvari sargu"
     },
     'rush': {
       'title': "Bosu maratons"

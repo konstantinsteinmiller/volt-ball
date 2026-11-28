@@ -45,8 +45,19 @@ const chimney = (side0 = 1, enterX = -Infinity) => (p, st) => {
 describe('stages 1–3: every route clears, every gate holds', () => {
   // ── L1 Spark ──
   it('L1 teach: hop the step + clear the gap', () => {
-    const r = run(0, 110, 670, (p) => ({ move: 1, jump: (p.x + p.w > 395 && p.x < 430) || (p.x + p.w > 680 && p.x < 720) }), (p) => p.onGround && p.x > 1000 && p.y < 690);
+    const r = run(0, 110, 670, (p, st) => {
+      if (p.onGround) st.dj = false
+      // the gate (a 230-tall slick block at 600): jump, and jump AGAIN at the top
+      const gate = p.x + p.w > 540 && p.x + p.w < 600
+      const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x < 700 && !st.dj
+      if (second) st.dj = true
+      return { move: 1, jump: (p.x + p.w > 395 && p.x < 430) || (p.x + p.w > 700 && p.x < 730 && p.y + p.h > 700) || (p.onGround && gate) || second }
+    }, (p) => p.onGround && p.x > 1000 && p.y < 690);
     expect(r.ok, at(r)).toBe(true)
+  })
+  it('L1 gate is NOT skippable with single jumps (and has no wall to climb)', () => {
+    const r = run(0, 300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > 720, 6)
+    expect(!r.ok, at(r)).toBe(true)
   })
   it('L1 teach: wall-jump the chimney to the block top', () => {
     const r = run(0, 1300, 678, chimney(1, 1406), (p) => p.onGround && p.y + p.h <= 381 && p.x >= 1500, 10);

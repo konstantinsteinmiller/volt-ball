@@ -24,8 +24,8 @@ const drive = (lvl, x, y, bot, done, maxT = 8, prep) => {
     g._step(DT)
     if (g.cpUsed && !cpBefore) return { ok: false, why: 'died (respawned)', p: g.player }
     g.player.volt = Math.max(g.player.volt, 60)
-    if (!g.player.alive || g.phase !== 'playing') return { ok: false, why: 'died', p: g.player }
     if (done(g.player, g)) return { ok: true, t, p: g.player }
+    if (!g.player.alive || g.phase !== 'playing') return { ok: false, why: 'died', p: g.player }
   }
   return { ok: false, why: 'timeout', p: g.player }
 }

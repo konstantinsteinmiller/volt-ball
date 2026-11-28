@@ -130,7 +130,11 @@ export default {
       'chase': "¡Escapa del apagón!",
       'tank': "Usa un tanque de energía",
       'relay': "Rompe antes los relés",
-      'wall': "Dale en la pared"
+      'wall': "Dale en la pared",
+      'phase': "Haz dash a través de muros finos",
+      'burst': "Mantén la ráfaga: atraviesa muros",
+      'burst2': "Ráfaga a través del muro otra vez",
+      'guardian': "La puerta está sellada: vence a su guardián"
     },
     'rush': {
       'title': "Desfile de jefes"

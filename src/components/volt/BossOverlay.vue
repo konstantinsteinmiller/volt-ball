@@ -31,7 +31,7 @@ const showBar = computed(() => screens.bossBar && !!hud.boss?.alive)
     .boss-bar(v-if="showBar && hud.boss" :class="{ 'is-shielded': hud.boss.shielded }")
       .bar-name {{ t(`volt.boss.${hud.levelId}.name`) }}
       .pips(role="meter" :aria-valuenow="hud.boss.armor" aria-valuemin="0" :aria-valuemax="hud.boss.maxArmor" :aria-label="t(`volt.boss.${hud.levelId}.name`)")
-        .pip(v-for="i in hud.boss.maxArmor" :key="i" :class="{ 'is-gone': i > hud.boss.armor }")
+        .pip(v-for="i in hud.boss.maxArmor" :key="i" :class="{ 'is-gone': i > hud.boss.armor, 'is-wearing': i === hud.boss.armor && hud.boss.bar < 1 }" :style="i === hud.boss.armor ? { '--bar': hud.boss.bar } : null")
 </template>
 
 <style scoped lang="sass">
@@ -149,8 +149,9 @@ const showBar = computed(() => screens.bossBar && !!hud.boss?.alive)
   &.is-gone
     background: rgba(143, 163, 199, 0.25)
     box-shadow: none
-.is-shielded .pip:not(.is-gone)
-  background: var(--ui-cyan)
+.pip.is-wearing
+  background: linear-gradient(90deg, var(--ui-danger) calc(var(--bar, 1) * 100%), rgba(143, 163, 199, 0.25) 0)
+  transition: none
 
 @keyframes blink
   50%

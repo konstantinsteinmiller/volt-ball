@@ -130,7 +130,11 @@ export default {
       'chase': "Fuĝu de la mallumo!",
       'tank': "Uzu energiujon",
       'relay': "Unue rompu la relajsojn",
-      'wall': "Trafu ĝin sur la muro"
+      'wall': "Trafu ĝin sur la muro",
+      'phase': "Ŝoviĝu tra maldikaj muroj",
+      'burst': "Tenu eksplodon: ĝi trairas murojn",
+      'burst2': "Eksplodu denove tra la muro",
+      'guardian': "La pordego estas sigelita: venku ĝian gardiston"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

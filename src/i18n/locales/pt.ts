@@ -130,7 +130,11 @@ export default {
       'chase': "Fuja do apagão!",
       'tank': "Use um tanque de energia",
       'relay': "Quebre os relés primeiro",
-      'wall': "Acerte-o na parede"
+      'wall': "Acerte-o na parede",
+      'phase': "Dê dash através de paredes finas",
+      'burst': "Segure a rajada: atravessa paredes",
+      'burst2': "Rajada através da parede de novo",
+      'guardian': "O portão está selado: derrote o guardião"
     },
     'rush': {
       'title': "Corrida de chefes"

@@ -23,7 +23,7 @@ import { clamp, aabbOverlap } from './core.js';
 import { World } from './world.js';
 import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
-import { updateEnemies, updateBoss } from './enemies.js';
+import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
@@ -37,8 +37,7 @@ const FIXED = 1 / 120;
 
 /** What actually works against this boss: the coaching hint after repeated deaths. */
 const bossHintKey = (b) =>
-  b.archetype === 'warden' && b.shielded ? 'volt.hint.relays'   // the shield only falls with its relays
-    : b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
+  b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
       : 'volt.hint.boss';                                         // gunner, diver: height plus a full charge
 const GT = TUNING;
 
@@ -255,6 +254,7 @@ export class Game {
     this.prism_state.currentLevel = i;
     this.world.load((this.host.editor && loadLevelOverride(i)) || LEVELS[i]); // editor overrides: dev only // editor override if present (#19)
     if (this.isPortrait?.()) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
+    this.world.player = this.player;
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
     this.skills.reset(); this.juice.reset();
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
@@ -327,7 +327,7 @@ export class Game {
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
-      boss: b ? { armor: b.armor, maxArmor: b.maxArmor, shielded: b.shielded, alive: b.alive } : null
+      boss: b ? { armor: b.armor, maxArmor: b.maxArmor, bar: Math.round((b.bar ?? 1) * 50) / 50, shielded: false, alive: b.alive } : null
     });
   }
 
@@ -537,6 +537,8 @@ export class Game {
         e._wind = e.windup || 0;
       }
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
+      if (this.world.slam) { const sl = this.world.slam; this.world.slam = null; this.juice.kick(GT.shakeCap); this.juice.hitstop?.(0.05); this.juice.puff?.(HIT_FX, sl.x, sl.y - 20, 90, 0.4); this.audio.hit?.(); }
+      if (this.world.bossChips && this.world.bossChips.length) { for (const f of this.world.bossChips.splice(0)) bossTakeHit(this.world, this.juice, this.audio, this.player, f); } // blasts and shots that wore it down
     }
     updateRadial(this.world, this.juice);
     updateBeamBlast(this.world, dt);
@@ -582,11 +584,11 @@ export class Game {
     const vf = p.volt / GT.voltMax;
     this.audio.setTension(p.alive && vf < 0.25 ? clamp((0.25 - vf) / 0.25, 0, 1) : 0);
 
-    // OVERPOWERED (roadmap #20): overcharge >110% → 3× speed, one-shot contact,
-    // dash through walls; burns overDrain%/s until it drops below 100%.
+    // OVERPOWERED (roadmap #20): overcharge >110% → a little faster, one-shot contact for TWO foes, no damage;
+    // burns overDrain%/s until it drops below 100 % (or two kills spend it).
     if (p.alive) {
       if (!p.over && p.volt > GT.overEnter) {
-        p.over = true;
+        p.over = true; p.overKills = 0;
         this.juice.spawnLabel('volt.fx.overpowered', p.cx, p.cy - 46, '#ffe23a', 42);
         this.juice.flashScreen('#fff2a0', 0.5); this.juice.kick(GT.shakeBeamMax);
         this.audio.beamFire(true);
@@ -602,7 +604,11 @@ export class Game {
 
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
-    if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) { this._win(false); return; }
+    if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) {
+      if (!this.world.exitLocked) { this._win(false); return; }
+      // sealed by its guardian: the gate answers (a knock and a spark), once in a while
+      if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); }
+    }
     this._hud();
   }
 
@@ -670,7 +676,12 @@ export class Game {
       if (aabbOverlap(p.box, e)) {
         if (p.over) {
           // OVERPOWERED: one-shot enemies on contact, take no damage (roadmap #20)
-          if (!e.shield || true) { e.alive = false; this.juice.kick(2); this.juice.enemyDie(e.x + e.w / 2, e.y + e.h / 2); }
+          // (a guardian is not a pushover: the gate stays sealed). Two kills spend the charge: back to a normal 100 %.
+          if (e.guardian) { p.vx = -Math.sign(e.x + e.w / 2 - p.cx) * 300; }
+          else {
+            e.alive = false; this.juice.kick(2); this.juice.enemyDie(e.x + e.w / 2, e.y + e.h / 2);
+            if (++p.overKills >= GT.overKills) { p.over = false; p.volt = GT.voltMax; this.juice.flashScreen('#fff2a0', 0.35); this.audio.fizz?.(); }
+          }
         } else if (p.hit(GT.enemyContactDrain)) {
           this.stats.hits++; this.ui.hurt();
           this.juice.hit(p.cx, p.cy); this.audio.hit(); const kn = Math.sign(p.cx - (e.x + e.w / 2)) || 1; p.vx = kn * GT.enemyContactKnock; p.vy = -260;
@@ -679,7 +690,7 @@ export class Game {
     }
     // boss body contact (immune while OVERPOWERED)
     // a diving / dashing boss body hits harder than a bump: its lane was telegraphed, so standing in it is the mistake
-    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash') ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash' || w.boss.state === 'plunge' || w.boss.state === 'rush') ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
     // dead enemies → chain-lightning from the player to the corpse + burst (once)
     // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
     for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {

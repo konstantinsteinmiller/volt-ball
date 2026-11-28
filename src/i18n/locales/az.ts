@@ -130,7 +130,11 @@ export default {
       'chase': "Qaranlıqdan qaç!",
       'tank': "Enerji çənindən istifadə et",
       'relay': "Əvvəlcə releləri sındır",
-      'wall': "Divarda olanda vur"
+      'wall': "Divarda olanda vur",
+      'phase': "Nazik divarların arasından dash et",
+      'burst': "Partlayışı saxla: divarlardan keçir",
+      'burst2': "Divardan yenə partla",
+      'guardian': "Qapı bağlıdır: qoruyucunu məğlub et"
     },
     'rush': {
       'title': "Boss marafonu"

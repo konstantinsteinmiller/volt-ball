@@ -130,7 +130,11 @@ export default {
       'chase': "Scappa dal blackout!",
       'tank': "Usa un serbatoio d’energia",
       'relay': "Distruggi prima i relè",
-      'wall': "Colpiscilo sul muro"
+      'wall': "Colpiscilo sul muro",
+      'phase': "Scatta attraverso i muri sottili",
+      'burst': "Tieni la raffica: attraversa i muri",
+      'burst2': "Ancora una raffica attraverso il muro",
+      'guardian': "Il cancello è sigillato: sconfiggi il guardiano"
     },
     'rush': {
       'title': "Assalto ai boss"

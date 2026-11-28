@@ -130,7 +130,11 @@ export default {
       'chase': "Bėk nuo tamsos!",
       'tank': "Panaudok energijos baką",
       'relay': "Pirma sudaužyk reles",
-      'wall': "Pataikyk, kai jis ant sienos"
+      'wall': "Pataikyk, kai jis ant sienos",
+      'phase': "Prasiverk pro plonas sienas šuoliu",
+      'burst': "Laikyk sprogimą: jis eina pro sienas",
+      'burst2': "Dar kartą sprogimas pro sieną",
+      'guardian': "Vartai užantspauduoti: nugalėk sargą"
     },
     'rush': {
       'title': "Bosų maratonas"

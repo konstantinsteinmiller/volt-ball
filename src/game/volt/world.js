@@ -28,6 +28,7 @@ export class World {
     this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
     this.boss = null;
     this.exit = null;
+    this.signs = [];
     this.spawn = { x: 0, y: 0 };
     this.facing = 1;
     this.tutorial = [];
@@ -51,7 +52,7 @@ export class World {
     for (const p of this.platforms) {
       if (p.bound === undefined) p.bound = (p.x <= 0 || p.y <= 0 || p.x + p.w >= this.w || p.y + p.h >= this.h);
     }
-    this.blockers = (level.blockers || []).map((b) => ({ ...b }));
+    this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
       x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0
@@ -66,36 +67,30 @@ export class World {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian
       };
     });
     this.exit = level.exit ? { ...level.exit } : null;
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
+    this.signs = (level.signs || []).map((t) => ({ ...t }));
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
     if (level.boss) {
       const b = level.boss;
       const tier = b.tier || 1;
-      const armor = (b.armor || (2 + tier)) + TUNING.bossArmorBonus; // escalates: t1=3, t2=4, t3=5, t4=6
+      const armor = (b.armor || [6, 7, 8, 9][tier - 1] || 6) + TUNING.bossArmorBonus; // hit-point bars: no shields, more health instead
       // Each boss runs a distinct brain (see enemies.js). Default by tier for
       // back-compat: 1→gunner, 2→diver, 3→warden, 4→overlord.
       const archetype = b.archetype || ['gunner', 'diver', 'warden', 'overlord'][tier - 1] || 'gunner';
       this.boss = {
         x: b.x, y: b.y, w: b.w, h: b.h, baseX: b.x, baseY: b.y, tier, archetype,
-        armor, maxArmor: armor,
+        armor, maxArmor: armor, bar: 1, dropAcc: 0, // bar: what is left of the plate being worn down (1 = untouched)
         phaseT: 0, fireT: 1, telegraph: 0, childT: 2.5, hitFlash: 0,
         alive: true, dead: false, sway: 0,
         // archetype state machine (movement phases): lazily initialised by the brain
         state: null, stateT: 0, diveY: null, diveDir: 1, side: -1, wall: b.wall || -1, sparkT: 0, ragT: 0,
         // tier ≥ 3: a shield held up by relay stations — destroy them all first.
-        shielded: !!(b.relays && b.relays.length)
+        shielded: false
       };
-      // relays are destructible enemies; the boss is invulnerable until all die.
-      for (const r of (b.relays || [])) {
-        this.enemies.push({
-          x: r.x, y: r.y, w: 44, h: 44, type: 'relay', x1: r.x, x2: r.x, baseY: r.y, baseX: r.x,
-          phase: rng() * 6, hp: 90, maxHp: 90, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0
-        });
-      }
     }
   }
 
@@ -225,7 +220,24 @@ export class World {
             if (p.pierce) { if (!p.hits.includes(e)) { p.hits.push(e); this.damageEnemy(e, p.dmg); } continue; } // feathers fly on
             this.damageEnemy(e, p.dmg); dead = true; break;
           }
-          if (!dead && this.boss && this.boss.alive && aabbOverlap(box, this.boss)) { this.boss.hitFlash = 0.15; dead = true; }
+          if (!dead && this.boss && this.boss.alive && aabbOverlap(box, this.boss)) {
+            this.boss.hitFlash = 0.15;
+            if (p.pierce) { if (!p.hits.includes(this.boss)) { p.hits.push(this.boss); (this.bossChips ||= []).push(p.chip ?? 0.03); } } // darts and coils go on through, wearing it each pass
+            else { (this.bossChips ||= []).push(p.chip ?? 0.03); dead = true; }
+          }
+          // the Storm Feather's darts shoot hostile bullets out of the air as they fly through them
+          if (!dead && p.kind === 'feather') for (const q of this.projectiles) {
+            if (q === p || q.from === 'player' || !q.alive || q.life <= 0) continue;
+            if (aabbOverlap(box, { x: q.x - q.r, y: q.y - q.r, w: q.r * 2, h: q.r * 2 })) { q.life = 0; (this.pulverised ||= []).push({ x: q.x, y: q.y, big: false }); }
+          }
+          // the Boomer Coil comes home: caught on the way back, it refunds most of its cost
+          if (!dead && p.kind === 'coil' && this.player) {
+            if (p.life < TUNING.coilLife * 0.55 && p.hits.length) p.hits.length = 0; // the return pass may hit again
+            if (p.life < TUNING.coilLife * 0.75 && Math.hypot(p.x - this.player.cx, p.y - this.player.cy) < 46) {
+              this.player.addVolt?.(TUNING.coilCost * 0.75); dead = true; p.caught = true;
+              this.coilCatches = (this.coilCatches || 0) + 1;
+            }
+          }
         }
         // any projectile dies on a solid wall (breakables included)
         if (!dead) for (const s of solids) { if (aabbOverlap(box, s)) { dead = true; break; } }
@@ -244,5 +256,7 @@ export class World {
     return !e.alive;
   }
 
+  /** The gate is sealed while a guardian stands: the way out is through it. */
+  get exitLocked() { return this.enemies.some((e) => e.guardian && e.alive); }
   enemiesAlive() { return this.enemies.filter((e) => e.alive).length; }
 }

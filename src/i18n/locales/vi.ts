@@ -130,7 +130,11 @@ export default {
       'chase': "Chạy khỏi vùng mất điện!",
       'tank': "Dùng bình năng lượng",
       'relay': "Phá rơ-le trước",
-      'wall': "Đánh khi nó bám tường"
+      'wall': "Đánh khi nó bám tường",
+      'phase': "Lao qua tường mỏng bằng dash",
+      'burst': "Giữ burst: xuyên được tường",
+      'burst2': "Burst xuyên tường lần nữa",
+      'guardian': "Cổng bị phong ấn: hạ người canh gác"
     },
     'rush': {
       'title': "Đại chiến trùm"

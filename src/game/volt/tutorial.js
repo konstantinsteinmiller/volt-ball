@@ -37,9 +37,11 @@ import { Player } from './player.js';
 const T = TUNING;
 export const TUT_LESSONS = ['move', 'jump', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
 /** The run is over once these are learned (the others are opportunistic beats). */
-export const TUT_CORE = ['move', 'jump', 'energy', 'walljump', 'dash', 'armor'];
+export const TUT_CORE = ['move', 'jump', 'double', 'energy', 'walljump', 'dash', 'armor'];
 
 const STEP = 1 / 120;
+/** The least time (s) a freeze-frame lesson stays up before a press can dismiss it. */
+export const MIN_FREEZE = 3;
 
 /**
  * Play a scripted policy through a fresh Player against `world`'s solids and record it.
@@ -80,9 +82,14 @@ export const DEMOS = {
   // a running start into the hop step; the press comes at the lip
   jump: (w, p) => recordGhost(w, { x: Math.min(p.x, 330), y: p.y, vx: 360, onGround: true },
     (q, st) => ({ move: 1, jump: q.onGround && q.x + q.w > 370 && once(st, 'j') }), (q) => q.onGround && q.x > 560, 2),
-  // from the ball's own place in the air: jump again now
-  double: (w, p) => recordGhost(w, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, facing: p.facing, airJumps: p.airJumps },
-    (q, st) => ({ move: p.facing || 1, jump: once(st, 'j') }), (q) => q.onGround, 1.2),
+  // the gate: a block past one jump. Jump, and jump AGAIN at the top: the second press lifts it over (the real physics)
+  double: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true, facing: 1 },
+    (q, st) => {
+      const out = { move: st.j2 && q.x + q.w / 2 > 622 && !q.onGround ? -1 : 1 }; // over the block: ease off so it LANDS on it
+      if (q.onGround && !st.j1 && st.t > 0.25) { st.j1 = true; out.jump = true; }
+      else if (st.j1 && !st.j2 && !q.onGround && q.vy > -140) { st.j2 = true; out.jump = true; }
+      return out;
+    }, (q) => q.onGround && q.y + q.h <= 492 && q.x > 600, 3),
   // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the block
   walljump: (w) => recordGhost(w, { x: 1435, y: 678, onGround: true }, (q, st) => {
     st.dir ??= 1;
@@ -102,7 +109,8 @@ export const DEMOS = {
 export const ARM = {
   move: (p, s) => s.time > 0.7,
   jump: (p) => p.onGround && p.x + p.w > 318 && p.x < 420,
-  double: (p, s) => !p.onGround && !p.sliding && p.vy > -300 && p.vy < 220 && p.airJumps > 0 && p.x > 560 && p.x < 1360 && s.done.has('jump'),
+  // at the foot of the gate (stage 1): standing, a double jump still in hand
+  double: (p, s) => p.onGround && p.airJumps > 0 && p.x + p.w > 508 && p.x + p.w < 600 && s.done.has('jump'),
   energy: (p, s) => (p.onGround && p.x > 875) || s.beam || s.hit || p.volt < 70,
   walljump: (p) => p.x > 1404 && p.x + p.w < 1500 && p.y > 560,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
@@ -134,7 +142,7 @@ export class Tutorial {
     this.ev = this._blankEv();
   }
 
-  _blankRender() { return { lesson: null, phase: null, dim: 0, spots: [], bar: false, pips: false, coach: null, hold: false, holdProg: 0, urgent: false, ghost: null, arrow: null, charge: null, demo: null }; }
+  _blankRender() { return { cd: 0, lesson: null, phase: null, dim: 0, spots: [], bar: false, pips: false, coach: null, hold: false, holdProg: 0, urgent: false, ghost: null, arrow: null, charge: null, demo: null }; }
   _blankEv() { return { jumped: false, air: false, dashed: false, fired: false, hit: false, caps: 0 }; }
   get active() { return this.on; }
 
@@ -192,7 +200,11 @@ export class Tutorial {
   // ── showing a lesson ──
   _show(id, phase, opt) {
     const g = this.g, p = g.player;
-    this.cur = { id, phase, t: 0, act: false, snap: !!opt.snap, hold: opt.hold || 'none', slow: opt.slow ?? 0.15, dim: opt.dim ?? 0.55, min: opt.min ?? 0.3, max: opt.max ?? 4 };
+    // a lesson that stops the world cannot be dismissed by a stray press: it stays for at least MIN_FREEZE seconds, with a
+    // countdown on screen, and only presses AFTER the countdown count (players hammer buttons as a stage begins)
+    const frozen = opt.hold === 'full' || opt.hold === 'slow' || phase === 'birth';
+    const min = frozen ? Math.max(MIN_FREEZE, opt.min ?? 0) : (opt.min ?? 0.3);
+    this.cur = { id, phase, t: 0, act: false, snap: !!opt.snap, hold: opt.hold || 'none', slow: opt.slow ?? 0.15, dim: opt.dim ?? 0.55, min, max: opt.exact ? Math.max(opt.max ?? 4, min + 0.6) : Math.max(opt.max ?? 4, frozen ? min + 6 : 0), cdOn: frozen };
     const demo = DEMOS[id] && opt.ghost !== false ? DEMOS[id](g.world, p) : null;
     const R = this.render;
     R.lesson = id; R.phase = phase; R.coach = opt.coach || null; R.hold = !!opt.holdGlyph; R.holdProg = 0; R.urgent = false;
@@ -211,7 +223,7 @@ export class Tutorial {
   }
   _end() {
     this.cur = null; this.holdWorld = false; this.timeScale = 1;
-    const R = this.render; R.lesson = null; R.phase = null; R.coach = null; R.ghost = null; R.spots = []; R.bar = false; R.hold = false; R.charge = null; R.urgent = false; R.demo = null; R.pips = false;
+    const R = this.render; R.cd = 0; R.lesson = null; R.phase = null; R.coach = null; R.ghost = null; R.spots = []; R.bar = false; R.hold = false; R.charge = null; R.urgent = false; R.demo = null; R.pips = false;
   }
   _finish(id, quiet) {
     if (this.cur && this.cur.id === id) {
@@ -229,9 +241,7 @@ export class Tutorial {
     switch (id) {
       case 'move': return this._show('move', 'hint', { hold: 'world', dim: 0.32, coach: 'right', max: 99, spots: () => [ball()] });
       case 'jump': return this._show('jump', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 480, y: 660, r: 110 }] });
-      case 'double':
-        this.tries++; this.nextTry = this.clock + 0.8;
-        return this._show('double', 'freeze', { hold: 'slow', slow: 0.12, dim: 0.42, coach: 'jump', max: 1.1, min: 0, spots: () => [ball()] });
+      case 'double': return this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 645, y: 600, r: 150 }] });
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
@@ -240,11 +250,11 @@ export class Tutorial {
       case 'hurt':
         this.badgeKind = 'life'; this.badgeT = 2.2; this.fx.push({ kind: 'bite' });
         this.g.audio.tutStamp?.();
-        return this._show('hurt', 'freeze', { hold: 'full', dim: 0.5, ghost: false, max: 1.1, min: 0.35, spots: () => [ball()], bar: true });
+        return this._show('hurt', 'freeze', { hold: 'full', dim: 0.5, ghost: false, exact: true, max: 3.6, min: 0.35, spots: () => [ball()], bar: true });
       case 'low': {
         this.badgeKind = 'life'; this.badgeT = 2.6; this.arrowT = 4;
         this.g.audio.heartbeat?.(0.8);
-        return this._show('low', 'freeze', { hold: 'full', dim: 0.55, ghost: false, max: 1.4, min: 0.35, bar: true, spots: () => { const c = this._nearestCap(); return c ? [ball(), { x: c.x, y: c.y, r: 50 }] : [ball()]; } });
+        return this._show('low', 'freeze', { hold: 'full', dim: 0.55, ghost: false, exact: true, max: 3.6, min: 0.35, bar: true, spots: () => { const c = this._nearestCap(); return c ? [ball(), { x: c.x, y: c.y, r: 50 }] : [ball()]; } });
       }
       case 'dash': return this._show('dash', 'freeze', { hold: 'full', snap: true, dim: 0.58, coach: 'dash', spots: () => [ball(), { x: 1005, y: 990, r: 140 }] });
       case 'armor': {
@@ -329,7 +339,7 @@ export class Tutorial {
     // the current lesson's own exits
     const c = this.cur;
     if (c) {
-      if (c.id === 'double' && p.onGround) this._end();
+      if (c.id === 'double' && c.phase === 'live' && (p.x > 780 || p.x < 380)) this._end(); // walked away from the gate: the coach rests
       else if (c.id === 'walljump' && c.phase === 'live' && (p.x < 1340 || p.x > 1560)) this._end(); // left the chimney: the coach rests until they come back
       else if (c.id === 'jump' && c.phase === 'live' && p.x > 600) this._end();
       else if (c.id === 'dash' && c.phase === 'live' && p.x > 1200) this._end();
@@ -339,7 +349,6 @@ export class Tutorial {
     if (!this.cur && p.alive) {
       const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT };
       for (const id of this.pending()) {
-        if (id === 'double' && (this.tries >= 2 || this.clock < this.nextTry)) continue;
         if (id === 'energy' && !this.done.has('move')) continue;
         if (id === 'walljump' && this.ev._wjSeen) continue;
         if (ARM[id](p, s)) {
@@ -354,7 +363,6 @@ export class Tutorial {
         this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: 1452, y: 500, r: 190 }] });
       }
     }
-    if (this.tries >= 2 && !this.done.has('double') && !this.cur) this._learn('double'); // offered twice: never nag
     E.jumped = E.air = E.dashed = E.fired = E.hit = false;
   }
 
@@ -379,7 +387,8 @@ export class Tutorial {
     c.t += dt;
     if (R.ghost) R.ghost.t += dt;
     if (R.demo) R.demo.t += dt;
-    if (edges.length) c.act = true; // a press before the panel's minimum is kept, not lost
+    if (edges.length && c.t >= c.min) c.act = true; // only presses after the countdown count
+    R.cd = c.cdOn && c.phase !== 'live' ? Math.max(0, c.min - c.t) : 0;
     const acted = c.t >= c.min && c.act;
 
     switch (c.id) {
@@ -391,11 +400,8 @@ export class Tutorial {
       default:
         if (c.phase !== 'live') {
           // the taught press releases the world at once (its own step then performs it)
-          const taught = edges.includes(c.id === 'dash' ? 'dash' : c.id === 'armor' ? 'beam' : 'jump');
-          if (taught || acted || c.t > c.max) {
-            if (c.id === 'double' && !taught) this._end(); // bullet time ran out: no nag, the next jump may offer it again
-            else this._goLive();
-          }
+          const taught = c.t >= c.min && edges.includes(c.id === 'dash' ? 'dash' : c.id === 'armor' ? 'beam' : 'jump');
+          if (taught || acted || c.t > c.max) this._goLive();
         }
     }
     // a hold-coach (the boss lesson) fills its ring while the shot is held
@@ -428,7 +434,7 @@ export class Tutorial {
       if (c.t > 0.85 && !this._stamped) { this._stamped = true; this.badgeKind = 'both'; this.badgeT = 99; this.g.audio.tutStamp?.(); this._ui(); }
       if ((c.t >= c.min && c.act) || c.t > c.max) {
         this._stamped = false;
-        c.phase = 'charge'; c.t = 0; c.hold = 'world'; c.dim = 0.5; c.max = 6; R.phase = 'charge';
+        c.phase = 'charge'; c.cdOn = false; c.t = 0; c.hold = 'world'; c.dim = 0.5; c.max = 6; R.phase = 'charge';
         R.coach = 'beam'; R.hold = true; R.bar = true; R.ghost = null;
         const p = this.g.player;
         const foe = this.g.world.enemies.find((e) => e.alive && e.type === 'patrol' && Math.abs(e.x - p.cx) < 700);

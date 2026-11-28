@@ -3,7 +3,7 @@
 // the intended verbs (climb, charge to Max Power, release), on the real engine
 // step, across several seeds, and NOT by standing on the floor.
 import { describe, expect, it } from 'vitest'
-import { fight, floorCharger, floorFacer, makeGame, perchCharger, relayHunter } from './bossBot'
+import { fight, floorCharger, floorFacer, makeGame, perchCharger } from './bossBot'
 
 describe('L3 Gunner: height plus charge wins, the floor does not', () => {
   for (const seed of [1, 7, 42]) {
@@ -15,7 +15,7 @@ describe('L3 Gunner: height plus charge wins, the floor does not', () => {
   it('a player who never leaves the floor cannot crack the armor', () => {
     const r = fight(makeGame(2, 3), floorCharger, 40)
     expect(r.won).toBe(false)
-    expect(r.armor).toBe(4) // untouched: the Gunner has 4 plates (a first boss)
+    expect(r.armor).toBe(6) // untouched: the Gunner has 6 bars (a first boss)
   })
   it('two deaths in the arena raise the coaching hint; a crack clears it', () => {
     const g = makeGame(2, 5)
@@ -42,28 +42,31 @@ describe('L6 Storm Flicker (Diver): the same verbs win, the floor does not', () 
     const wins = [2, 9, 17, 23].filter((seed) => fight(makeGame(5, seed), perchCharger, 180).won).length
     expect(wins).toBeGreaterThanOrEqual(3)
   })
-  it('4 armor plates, and floor play cannot crack them', () => {
+  it('7 health bars, and floor play cannot touch them', () => {
     const r = fight(makeGame(5, 4), floorCharger, 40)
     expect(r.won).toBe(false)
-    expect(r.armor).toBe(4)
+    expect(r.armor).toBe(7)
   })
 })
 
-describe('L9 Bastion Flicker (Warden): relays first, then the perch fight', () => {
-  it('the shield holds while relays live — perch play alone never cracks it', () => {
-    const r = fight(makeGame(8, 17), perchCharger, 60)
-    expect(r.armor).toBe(5)
+describe('L9 Bastion Flicker (Warden): no shield, more health', () => {
+  it('has 8 health bars and no relay stations', () => {
+    const g = makeGame(8)
+    expect(g.world.boss.maxArmor).toBe(8)
+    expect(g.world.boss.shielded).toBe(false)
+    expect(g.world.enemies.some((e) => e.type === 'relay')).toBe(false)
   })
   for (const seed of [17, 34]) {
-    it(`a relay hunter beats the Warden (seed ${seed})`, () => {
-      const r = fight(makeGame(8, seed), relayHunter, 200)
+    it(`a perch charger beats the Warden (seed ${seed})`, () => {
+      const r = fight(makeGame(8, seed), perchCharger, 240)
       expect(r.won, JSON.stringify(r)).toBe(true)
     })
   }
+  it('floor play never reaches it', () => { expect(fight(makeGame(8, 5), floorCharger, 40).armor).toBe(8) })
 })
 
 describe('L12 The Final Flicker (Overlord): the hardest fight', () => {
-  it('5 armor plates', () => { expect(makeGame(11).world.boss.maxArmor).toBe(5) })
+  it('9 health bars', () => { expect(makeGame(11).world.boss.maxArmor).toBe(9) })
   it('it clings at your height, so standing your ground and charging can win it', () => {
     const wins = [31, 62, 93, 124, 155, 186].filter((seed) => fight(makeGame(11, seed), floorFacer, 240).won).length
     expect(wins).toBeGreaterThanOrEqual(2)

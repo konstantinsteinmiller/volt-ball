@@ -20,8 +20,9 @@ import { useI18n } from 'vue-i18n'
 import { tipState, tutor, voltGame } from '@/game/volt/host'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
+import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, drawArrow, drawCheck, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, drawArrow, drawCheck, drawCountdown, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -34,7 +35,7 @@ const cardBox = ref<HTMLElement | null>(null)
 let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
 let mode: InputMode = 'keys'
 let touchShown = false, touchCheckT = 0, keysSeen = false
-const keyText: Record<string, string> = { right: 'D', beam: 'J', dash: 'E', weapon: 'Q', tank: 'T' }
+const keyText: Record<string, string> = { right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T' }
 
 interface Flight { kind: string; t0: number; amount: number; from?: { x: number; y: number } }
 const flights: Flight[] = []
@@ -63,7 +64,7 @@ const rectOf = (sel: string): DOMRect | null => {
 
 const glyphText = (): GlyphText => ({
   keys: keyText,
-  touch: { jump: t('volt.touch.jump'), beam: t('volt.touch.beam'), dash: t('volt.touch.dash') },
+  touch: { jump: t('volt.touch.jump'), beam: t('volt.touch.beam'), dash: t('volt.touch.dash'), radial: t('volt.touch.burst') },
   hold: TUT_TEXT.hold
 })
 
@@ -110,6 +111,7 @@ const frame = (now: number): void => {
   const pips = R.pips ? rectOf('.boss-bar .pips') : null
   if (pips) holes.push({ kind: 'rect', x: pips.left - 8, y: pips.top - 8, w: pips.width + 16, h: pips.height + 16 })
   drawDim(ctx, W, H, R.dim, holes, calm ? 0 : clock)
+  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(120, H * 0.2), R.cd, MIN_FREEZE, font, calm)
 
   // ── the ghost of the ball, and the keys it presses popping over it ──
   if (R.ghost) {
@@ -215,12 +217,13 @@ const frame = (now: number): void => {
 
   if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawArrow(ctx, ball.x, ball.y, q.x, q.y, calm ? 0 : clock) }
   if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
+  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(120, H * 0.2), tip.cd, 3, font, calm)
 }
 
 /** A mechanic tip (tips.js): the lightbox on the thing, its drawn marks, and the chip or button that answers it. */
 const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }, m: InputMode, font: string, time: number): void => {
   const chip = tip.coach === 'weapon' ? rectOf('.weapon-chip') : tip.coach === 'tank' ? rectOf('.tank-chip') : null
-  const btn = tip.coach === 'beam' && m === 'touch' ? rectOf('.touch-controls [data-coach="beam"]') : chip
+  const btn = (tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && m === 'touch' ? rectOf(`.touch-controls [data-coach="${tip.coach}"]`) : chip
   if (tip.frozen) {
     const holes: (Hole | RectHole)[] = tip.spots.map((s: { x: number; y: number; r: number }) => {
       const q = S(s.x, s.y); return { kind: 'circle' as const, x: q.x, y: q.y, r: Math.max(40, s.r * v.scale) }
@@ -236,8 +239,8 @@ const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: numb
   if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
     drawFinger(ctx, chip, time, false, 0)
     if (m !== 'touch') drawGlyph(ctx, m, tip.coach, chip.left + chip.width / 2, chip.bottom + 34, 20, true, glyphText(), font)
-  } else if (tip.coach === 'beam') {
-    drawGlyph(ctx, m, 'beam', ball.x, ball.y - 90, 20, true, glyphText(), font)
+  } else if (tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') {
+    drawGlyph(ctx, m, tip.coach, ball.x, ball.y - 90, 20, true, glyphText(), font)
     if (btn) drawFinger(ctx, btn, time, false, 0)
   }
 }
@@ -297,7 +300,7 @@ onMounted(() => {
   // the player's own keyboard layout letters the caps (KeyD is "D" on QWERTY, a different letter elsewhere)
   const kb = (navigator as any).keyboard
   kb?.getLayoutMap?.().then((map: Map<string, string>) => {
-    for (const [id, code] of [['right', 'KeyD'], ['beam', 'KeyJ'], ['dash', 'KeyE']] as const) { const k = map.get(code); if (k) keyText[id] = k.toUpperCase() }
+    for (const [id, code] of [['right', 'KeyD'], ['beam', 'KeyJ'], ['radial', 'KeyK'], ['dash', 'KeyE']] as const) { const k = map.get(code); if (k) keyText[id] = k.toUpperCase() }
   }).catch(() => {})
   raf = requestAnimationFrame(frame)
 })

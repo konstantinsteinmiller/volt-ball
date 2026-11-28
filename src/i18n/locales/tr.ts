@@ -130,7 +130,11 @@ export default {
       'chase': "Karartmadan kaç!",
       'tank': "Enerji tankı kullan",
       'relay': "Önce röleleri kır",
-      'wall': "Duvardayken vur"
+      'wall': "Duvardayken vur",
+      'phase': "İnce duvarlardan atılarak geç",
+      'burst': "Patlamayı basılı tut: duvarlardan geçer",
+      'burst2': "Duvardan yine patlat",
+      'guardian': "Kapı mühürlü: koruyucuyu yen"
     },
     'rush': {
       'title': "Boss maratonu"

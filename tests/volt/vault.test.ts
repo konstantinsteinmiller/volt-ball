@@ -64,10 +64,12 @@ describe('stage 5 Sealed Vault', () => {
     const r = drive(g, (p) => ({ move: 1, dash: p.over && p.x > 2480 && p.x < 2600 && p.onGround }), (p) => p.x > 2730, 10)
     expect(r.ok, JSON.stringify(r)).toBe(true)
   })
-  it('TEST: the final seal holds once the window has closed', () => {
+  it('TEST: a plain dash (no overcharge) passes the thin phase-walls; walking never does', () => {
     const g = stage(); at(g, 2400, 1040 - g.player.h, 100); g.world.enemies = []
-    const r = drive(g, (p, st) => ({ move: 1, dash: st.t % 0.7 < 0.05 }), (p) => p.x > 2730, 4)
-    expect(r.ok).toBe(false)
+    const r = drive(g, (p, st) => ({ move: 1, dash: st.t % 0.7 < 0.05 }), (p) => p.x > 2730, 6)
+    expect(r.ok, JSON.stringify(r)).toBe(true)
+    const g2 = stage(); at(g2, 2400, 1040 - g2.player.h, 100); g2.world.enemies = []
+    expect(drive(g2, () => ({ move: 1 }), (p) => p.x > 2730, 4).ok).toBe(false)
   })
   it('DEVELOP: the mover carries you over the pit to the mid floor', () => {
     const g = stage(); g.world.enemies = []; at(g, 700, 1040 - g.player.h, 100)

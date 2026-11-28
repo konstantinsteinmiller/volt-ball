@@ -130,7 +130,11 @@ export default {
       'chase': "Menekülj az áramszünet elől!",
       'tank': "Használj energiatartályt",
       'relay': "Előbb törd szét a reléket",
-      'wall': "A falon találd el"
+      'wall': "A falon találd el",
+      'phase': "Száguldj át a vékony falakon",
+      'burst': "Tartsd a burstöt: átmegy a falon",
+      'burst2': "Burst a falon át újra",
+      'guardian': "A kapu le van zárva: győzd le az őrzőt"
     },
     'rush': {
       'title': "Főellenség-roham"

@@ -130,7 +130,11 @@ export default {
       'chase': "Lari dari pemadaman!",
       'tank': "Pakai tangki energi",
       'relay': "Hancurkan relai dulu",
-      'wall': "Serang saat di dinding"
+      'wall': "Serang saat di dinding",
+      'phase': "Dash menembus dinding tipis",
+      'burst': "Tahan burst: menembus dinding",
+      'burst2': "Burst menembus dinding lagi",
+      'guardian': "Gerbang tersegel: kalahkan penjaganya"
     },
     'rush': {
       'title': "Serbuan bos"

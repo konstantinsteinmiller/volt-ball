@@ -130,7 +130,11 @@ export default {
       'chase': "Fugi de pană!",
       'tank': "Folosește un rezervor de energie",
       'relay': "Sparge întâi releele",
-      'wall': "Lovește-l când e pe perete"
+      'wall': "Lovește-l când e pe perete",
+      'phase': "Dash prin pereții subțiri",
+      'burst': "Ține explozia: trece prin pereți",
+      'burst2': "Explozie prin perete din nou",
+      'guardian': "Poarta e sigilată: învinge paznicul"
     },
     'rush': {
       'title': "Maraton de boși"

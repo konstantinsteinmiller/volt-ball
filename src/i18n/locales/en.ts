@@ -134,7 +134,11 @@ export default {
       'chase': "Outrun the blackout!",
       'tank': "Drink an energy tank",
       'relay': "Break the relays first",
-      'wall': "Hit it on the wall"
+      'wall': "Hit it on the wall",
+      'phase': "Dash through thin walls",
+      'burst': "Hold burst: it passes through walls",
+      'burst2': "Burst through the wall again",
+      'guardian': "The gate is sealed: beat its guardian"
     },
     'rush': {
       'title': "Boss rush"

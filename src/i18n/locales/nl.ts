@@ -130,7 +130,11 @@ export default {
       'chase': "Ontsnap aan de black-out!",
       'tank': "Gebruik een energietank",
       'relay': "Breek eerst de relais",
-      'wall': "Raak hem aan de muur"
+      'wall': "Raak hem aan de muur",
+      'phase': "Dash dwars door dunne muren",
+      'burst': "Houd burst vast: gaat door muren",
+      'burst2': "Nogmaals burst door de muur",
+      'guardian': "De poort is verzegeld: versla de bewaker"
     },
     'rush': {
       'title': "Baas-marathon"

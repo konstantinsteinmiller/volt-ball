@@ -253,6 +253,11 @@ export class Juice {
     this.flashScreen('#ff3b4e', 0.6);
     this.particles.burst(x, y, 40, { color: JC.voltMid, speedMin: 80, speedMax: 460, grav: 500, lifeMin: 0.4, lifeMax: 1.1, sizeMin: 2, sizeMax: 6, additive: true, drag: 0.9 });
   }
+  /** A hit that wears a boss down without cracking a plate: a small ink burst, sized by how hard it hit. */
+  bossChip(x, y, f) {
+    this.kick(1 + f * 2);
+    this.particles.burst(x, y, 4 + Math.round(f * 10), { color: JC.beamHot, speedMin: 90, speedMax: 120 + f * 260, lifeMin: 0.15, lifeMax: 0.4, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.5 });
+  }
   bossCrack(x, y) {
     this.kick(6);
     this.puff(CRACK_FX, x, y, 170, 0.5);

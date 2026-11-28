@@ -35,7 +35,7 @@ const bounds = (w, h, floorH = 660) => [
 ];
 
 // A reusable boss arena (platforms for dodging). relays optional (warden).
-const bossArena = (id, name, tier, archetype, relays) => mk({
+const bossArena = (id, name, tier, archetype) => mk({
   id, name, w: 1400, h: 760, spawn: { x: 200, y: 600 }, facing: 1, tier,
   platforms: [
     { x: 0, y: 680, w: 1400, h: 80 },
@@ -52,7 +52,7 @@ const bossArena = (id, name, tier, archetype, relays) => mk({
     { x: 200, y: 460 }, { x: 1180, y: 460 }, { x: 680, y: 340 },
     { x: 420, y: 240 }, { x: 960, y: 240 }, { x: 700, y: 620 }
   ],
-  boss: { x: 540, y: 70, w: 240, h: 160, tier, archetype, relays }
+  boss: { x: 540, y: 70, w: 240, h: 160, tier, archetype }
 });
 
 export const LEVELS = [
@@ -79,6 +79,7 @@ export const LEVELS = [
       { x: 4276, y: 0, w: 24, h: 900, wall: true, bound: true },
       { x: 0, y: 720, w: 700, h: 180 },                  // A  (T720)
       { x: 420, y: 668, w: 120, h: 52 },                 // hop step
+      { x: 600, y: 490, w: 90, h: 230, slick: true },    // DOUBLE-JUMP GATE: 230 tall = past one jump (149), inside two (298); a slick face: nothing to wall-jump
       { x: 700, y: 820, w: 160, h: 80 },                 // shallow pit floor (safe)
       { x: 860, y: 720, w: 640, h: 180 },                // B  → chimney floor
       { x: 1380, y: 300, w: 24, h: 340, wall: true },    // CHIMNEY left wall (walk under at 640..720)
@@ -101,6 +102,7 @@ export const LEVELS = [
     tanks: [{ id: 's1', x: 1295, y: 196 }],
     capsules: [
       { x: 330, y: 690 }, { x: 780, y: 790 },            // run-in · pit reward
+      { x: 645, y: 446 },                                // on the gate: the reward for two jumps
       { x: 1600, y: 340, big: true },                    // chimney summit
       { x: 2310, y: 560 },                               // walker ledge
       { x: 2925, y: 340 },                               // perch
@@ -114,10 +116,12 @@ export const LEVELS = [
       { x: 2200, y: 560, type: 'patrol', x1: 2170, x2: 2410 },     // DEVELOP: on the ledge (get level with it)
       { x: 2250, y: 470, type: 'float', x1: 2180, x2: 2440 },      // ...and a drone over it: the two combine
       { x: 3185, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
-      { x: 3500, y: 680, type: 'charger', x1: 3330, x2: 3680 }     // TEST: rusher at the plug
+      { x: 3500, y: 680, type: 'charger', x1: 3330, x2: 3680 },    // TEST: rusher at the plug
+      { x: 4040, y: 656, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN: the gate stays sealed until it falls
     ],
     grids: [{ x: 2010, y: 720 }],   // one beacon, past the first third: a fall near the end never costs the lesson twice
     exit: { x: 4150, y: 600, w: 56, h: 120 },
+    signs: [{ x: 548, y: 720, kind: 'double' }],            // a reminder that outlasts the lesson: two jumps here
     tutorial: [{ x: 2780, y: 330, skill: 'beam' }, { x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
   }),
 
@@ -173,7 +177,7 @@ export const LEVELS = [
     tanks: [{ id: 's2', x: 1838, y: 216 }],
     grids: [{ x: 1820, y: 1000 }, { x: 3760, y: 1000 }],               // grid taps: right after the lift, at the act III gate
     switches: [
-      { x: 1765, y: 950, power: 'lift' },                // tight behind the wall → RADIAL only (in tap range from x≥1600)
+      { x: 1765, y: 950, power: 'lift', burst: true },   // tight behind the wall → RADIAL only (in tap range from x≥1600)
       { x: 2470, y: 950, power: 'bridge' }
     ],
     capsules: [
@@ -191,7 +195,8 @@ export const LEVELS = [
       { x: 2880, y: 860, type: 'float', x1: 2760, x2: 3000 },      // floater over the lethal pit
       { x: 3470, y: 556, type: 'shooter', hp: 900, w: 50, h: 64 }, // TEST: turret on the block
       { x: 5600, y: 400, type: 'float', x1: 5530, x2: 5710 },      // ACT III: drone over the landing ledge
-      { x: 5700, y: 960, type: 'patrol', x1: 5600, x2: 5880 }      //   and a walker on the gate floor
+      { x: 5700, y: 960, type: 'patrol', x1: 5600, x2: 5880 },     //   and a walker on the gate floor
+      { x: 5790, y: 930, type: 'shielded', x1: 5760, x2: 5830, guardian: true } // the GUARDIAN (a burst pops its shield first)
     ],
     exit: { x: 5900, y: 880, w: 56, h: 120 },
     tutorial: [{ x: 1640, y: 820, skill: 'radial' }, { x: 3282, y: 940, skill: 'walljump', w: 70, h: 300 }]
@@ -206,9 +211,9 @@ export const LEVELS = [
     l.noOvercharge = true; // the crack drops refuel, never tip you OVERPOWERED (boss-contact immunity)
     l.platforms.push({ x: 24, y: 200, w: 110, h: 20 }, { x: 1266, y: 200, w: 110, h: 20 });
     l.bossName = 'GUNNER'; l.bossTitle = 'artillery core · unit 01';
-    // 4 plates (user, 2026-11-27: 6 was too much for a FIRST boss). Each crack still
-    // tightens its volley, so the fight escalates in two halves of two plates.
-    l.boss.armor = 4;
+    // 6 health bars: every shot wears them down in proportion to its charge (chips count), so a first boss is longer
+    // but never a grind; each bar torn off still tightens its volley.
+    l.boss.armor = 6;
     return l;
   })(),
 
@@ -290,7 +295,8 @@ export const LEVELS = [
       { x: 4150, y: 720, type: 'patrol', x1: 4000, x2: 4350 },           // the OP rush: break them on contact
       { x: 4500, y: 720, type: 'charger', x1: 4380, x2: 4690 },
       { x: 4300, y: 600, type: 'float', x1: 4200, x2: 4500 },
-      { x: 5820, y: 150, type: 'float', x1: 5720, x2: 5940 }             // the tower top's drone
+      { x: 5820, y: 150, type: 'float', x1: 5720, x2: 5940 },            // the tower top's drone
+      { x: 7330, y: 664, type: 'tank', hp: 600, w: 96, h: 96, guardian: true } // the GUARDIAN before the gate
     ],
     updrafts: [{ x: 4900, y: 120, w: 110, h: 880 }],                     // the tower's wind column (it also saves a fall)
     strikes: [
@@ -298,6 +304,9 @@ export const LEVELS = [
       { x: 6860, w: 180, period: 1.9 }                                   // over the chase: shelter under the girder
     ],
     chase: { x0: 5300, trigger: 6000, speed: 230, end: 7470 },
+    // a BURST passage: a shutter seals the long floor and its switch sits just behind it: the wave passes the wall (stage 2's lesson, again)
+    doors: [{ id: 'r4', x: 3980, y: 60, w: 28, h: 700 }],
+    switches: [{ x: 4070, y: 710, door: 'r4', burst: true }],
     exit: { x: 7480, y: 640, w: 56, h: 120 },
     tutorial: []
   }),
@@ -379,7 +388,8 @@ export const LEVELS = [
       { x: 3200, y: 960, type: 'shielded', x1: 3050, x2: 3400 },  // the inner hall
       { x: 3450, y: 1000, type: 'patrol', x1: 3300, x2: 3580 },
       { x: 5100, y: 1000, type: 'charger', x1: 4950, x2: 5190 },  // the alarm run
-      { x: 5600, y: 1000, type: 'patrol', x1: 5510, x2: 5690 }
+      { x: 5600, y: 1000, type: 'patrol', x1: 5510, x2: 5690 },
+      { x: 5990, y: 976, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN before the gate
     ],
     updrafts: [{ x: 3620, y: 260, w: 150, h: 840 }],             // the shaft
     strikes: [
@@ -474,7 +484,7 @@ export const LEVELS = [
       { x: 5440, y: 700, type: 'patrol', x1: 5380, x2: 5530 },     // lure it into the strike
       { x: 6580, y: 380, type: 'float', x1: 6520, x2: 6700 },
       { x: 7760, y: 720, type: 'patrol', x1: 7660, x2: 7880 },
-      { x: 7960, y: 664, type: 'tank', hp: 600, w: 96, h: 96 },
+      { x: 7960, y: 664, type: 'tank', hp: 600, w: 96, h: 96, guardian: true }, // the GUARDIAN: the gate stays sealed until it falls
       { x: 8100, y: 720, type: 'charger', x1: 7900, x2: 8150 }
     ],
     grids: [{ x: 1960, y: 700 }, { x: 3250, y: 760 }, { x: 4420, y: 760 }, { x: 6070, y: 760 }],
@@ -484,6 +494,9 @@ export const LEVELS = [
       { x: 5400, w: 130, period: 2.4, phase: 1.2 },                // the open half: time it
       { x: 7680, w: 140, period: 2.2 }
     ],
+    // a BURST passage on the F-floor: the shutter's switch is behind it
+    doors: [{ id: 'r7', x: 3640, y: 60, w: 28, h: 700 }],
+    switches: [{ x: 3720, y: 710, door: 'r7', burst: true }],
     exit: { x: 8080, y: 640, w: 56, h: 120 },
     tutorial: []
   }),
@@ -528,8 +541,8 @@ export const LEVELS = [
       { x: 2950, y: 560, w: 180, h: 22 }                // high perch (big-cap reward)
     ],
     breakables: [{ x: 696, y: 280, w: 20, h: 120 }],    // shoot it to open the vault nook
-    doors: [{ id: 'g1', x: 2080, y: 640, w: 28, h: 120 }, { id: 'g2', x: 4700, y: 640, w: 28, h: 120 }],
-    switches: [{ x: 800, y: 380, door: 'g1' }, { x: 1780, y: 340, door: 'g1' }, { x: 4652, y: 500, door: 'g2' }],
+    doors: [{ id: 'g1', x: 2080, y: 640, w: 28, h: 120 }, { id: 'g2', x: 4700, y: 640, w: 28, h: 120 }, { id: 'r8', x: 5000, y: 60, w: 28, h: 700 }],
+    switches: [{ x: 800, y: 380, door: 'g1' }, { x: 1780, y: 340, door: 'g1' }, { x: 4652, y: 500, door: 'g2' }, { x: 5080, y: 710, door: 'r8', burst: true }], // r8: a BURST passage, the switch is behind the shutter
     traps: [{ x: 1450, y: 740, w: 180, h: 20, period: 2.0, phase: 0.3 }],
     tanks: [{ id: 's8', x: 340, y: 162 }],
     capsules: [
@@ -554,7 +567,7 @@ export const LEVELS = [
       { x: 5300, y: 720, type: 'shielded', x1: 5180, x2: 5460 },
       { x: 5520, y: 696, type: 'shooter', hp: 900, w: 50, h: 64 },
       { x: 6600, y: 720, type: 'charger', x1: 6450, x2: 6800 },
-      { x: 6850, y: 664, type: 'tank', hp: 600, w: 96, h: 96 }
+      { x: 6850, y: 664, type: 'tank', hp: 600, w: 96, h: 96, guardian: true } // the GUARDIAN
     ],
     grids: [{ x: 2160, y: 760 }, { x: 3420, y: 760 }, { x: 5480, y: 760 }],
     updrafts: [{ x: 5730, y: 180, w: 150, h: 720 }],
@@ -570,7 +583,7 @@ export const LEVELS = [
   // Two bastion launch pads in the corners, flush with the floor: a bounce
   // carries you level with the side relays, and out from under a boomerang.
   (() => {
-    const l = bossArena(9, 'Bastion Flicker', 3, 'warden', [{ x: 200, y: 470 }, { x: 1160, y: 470 }, { x: 670, y: 250 }]);
+    const l = bossArena(9, 'Bastion Flicker', 3, 'warden');
     l.platforms.splice(0, 1,
       { x: 0, y: 680, w: 30, h: 80, wall: false },
       { x: 30, y: 680, w: 80, h: 80, spring: 1250, wall: false },
@@ -627,7 +640,7 @@ export const LEVELS = [
     ],
     breakables: [{ x: 480, y: 1380, w: 20, h: 120 }],   // beam through it to open the bottom vault
     doors: [{ id: 'gd1', x: 1240, y: 940, w: 28, h: 100 }],
-    switches: [{ x: 1215, y: 1000, door: 'gd1' }],      // tucked behind the gate wall → RADIAL only
+    switches: [{ x: 1215, y: 1000, door: 'gd1', burst: true }],      // tucked behind the gate wall → RADIAL only
     traps: [
       { x: 1340, y: 1620, w: 160, h: 20, period: 1.8, phase: 0 },   // bottom
       { x: 1200, y: 420, w: 160, h: 20, period: 1.8, phase: 0.5 }   // top
@@ -658,7 +671,8 @@ export const LEVELS = [
       { x: 1800, y: 300, type: 'float', x1: 1700, x2: 1960 },
       { x: 3500, y: 300, type: 'float', x1: 3380, x2: 3640 },
       { x: 4160, y: 400, type: 'patrol', x1: 4080, x2: 4260 },
-      { x: 5560, y: 400, type: 'charger', x1: 5460, x2: 5700 }
+      { x: 5560, y: 400, type: 'charger', x1: 5460, x2: 5700 },
+      { x: 5620, y: 376, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN before the gate
     ],
     // a beacon at the head of every layer: a fall or a second death costs that layer, never the climb
     grids: [{ x: 2140, y: 1640 }, { x: 2740, y: 1040 }, { x: 300, y: 440 }, { x: 3080, y: 440 }, { x: 3760, y: 440 }],
@@ -711,7 +725,7 @@ export const LEVELS = [
     ],
     breakables: [{ x: 900, y: 1520, w: 24, h: 120 }],   // MID: beam through it to keep going left
     doors: [{ id: 'g1', x: 1240, y: 1540, w: 28, h: 100 }],
-    switches: [{ x: 1215, y: 1600, door: 'g1' }],       // tucked behind the gate wall → RADIAL only
+    switches: [{ x: 1215, y: 1600, door: 'g1', burst: true }],       // tucked behind the gate wall → RADIAL only
     traps: [
       { x: 1000, y: 2120, w: 160, h: 20, period: 1.8, phase: 0 },   // base
       { x: 600, y: 1620, w: 160, h: 20, period: 2.0, phase: 0.5 }   // mid
@@ -736,7 +750,8 @@ export const LEVELS = [
       { x: 1700, y: 1100, type: 'charger', x1: 1500, x2: 1900 },
       { x: 2480, y: 980, type: 'float', x1: 2360, x2: 2640 },
       { x: 3140, y: 1100, type: 'shielded', x1: 3040, x2: 3200 },
-      { x: 4420, y: 1100, type: 'charger', x1: 4300, x2: 4520 }
+      { x: 4420, y: 1100, type: 'charger', x1: 4300, x2: 4520 },
+      { x: 4320, y: 1044, type: 'tank', hp: 600, w: 96, h: 96, guardian: true } // the GUARDIAN before the gate
     ],
     // a beacon at the head of every tier and of the summit gantry
     grids: [{ x: 1660, y: 2140 }, { x: 1700, y: 1640 }, { x: 300, y: 1140 }, { x: 2080, y: 1140 }, { x: 2750, y: 1140 }],
@@ -757,7 +772,7 @@ export const LEVELS = [
   // in) and they will take you too. The perches are the shelter.
   (() => {
     const l = bossArena(12, 'The Final Flicker', 4, 'overlord');
-    l.boss.armor = 5; // six was a grind: each death restarts the whole fight
+    l.boss.armor = 9; // health bars, no shield: chips count too, so the finale is long but every hit is felt
     l.boss.wall = 1;  // it opens on the FAR wall: the left one is a flight straight through the spawn
     l.strikes = [{ x: 360, w: 120, period: 4.4 }, { x: 920, w: 120, period: 4.4, phase: 2.2 }];
     return l;

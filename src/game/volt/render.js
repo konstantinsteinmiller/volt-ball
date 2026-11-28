@@ -170,6 +170,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawSwitches(ctx, world, time);
   drawCapsules(ctx, world, time);
   drawTanks(ctx, world, time);
+  drawSigns(ctx, world, time);
   drawExit(ctx, world, player, time);
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player);
@@ -496,11 +497,29 @@ const drawPlatforms = (ctx, world, view, time) => {
       ctx.fillRect(p.x + 8, p.y + p.h, 14, 4); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 4);
     }
   }
-  // OP-gate blockers: translucent, dashed — hints "an overpowered dash phases through"
+  // PHASE WALLS (thin blockers): an opaque inked slab with chevrons marching through it. Any dash passes it.
   for (const b of world.blockers) {
-    ctx.fillStyle = 'rgba(120,150,220,0.18)'; ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = 'rgba(150,180,255,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-    ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); ctx.setLineDash([]);
+    ctx.save();
+    ctx.fillStyle = INK_LINE; roundRect(ctx, b.x - 4, b.y - 4, b.w + 8, b.h + 8, 6); ctx.fill();
+    const g = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+    g.addColorStop(0, '#2f7f92'); g.addColorStop(1, '#173b52');
+    ctx.fillStyle = g; roundRect(ctx, b.x, b.y, b.w, b.h, 4); ctx.fill();
+    ctx.save(); roundRect(ctx, b.x, b.y, b.w, b.h, 4); ctx.clip();
+    // halftone shading and a scan line that sweeps up the slab
+    ctx.fillStyle = 'rgba(18,14,26,0.35)';
+    for (let yy = b.y + 6; yy < b.y + b.h; yy += 10) for (let xx = b.x + 4 + ((yy / 10) % 2) * 5; xx < b.x + b.w; xx += 10) ctx.fillRect(xx, yy, 2.4, 2.4);
+    const sy = b.y + b.h - ((time * 60) % (b.h + 20));
+    ctx.fillStyle = 'rgba(200,255,245,0.5)'; ctx.fillRect(b.x, sy, b.w, 3);
+    // chevrons: the way through
+    const n = Math.max(2, Math.round(b.h / 34));
+    for (let i = 0; i < n; i++) {
+      const cy = b.y + (b.h * (i + 0.5)) / n, cx = b.x + b.w / 2 + Math.sin(time * 5 + i) * 2;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (const [w, col] of [[7, INK_LINE], [3.4, '#c8fff0']]) { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(cx - 7, cy - 9); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx - 7, cy + 9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 1 + 8, cy - 9); ctx.lineTo(cx + 3 + 8, cy); ctx.lineTo(cx - 1 + 8, cy + 9); ctx.stroke(); }
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#8ff4e0'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -time * 20; roundRect(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
   }
 };
 
@@ -748,8 +767,69 @@ const drawCapsules = (ctx, world, time) => {
 };
 
 // ── Extraction gate: twin pylons with a bolt that intensifies as you near ────
+// the sealed gate: an inked padlock on the doorway, and a dashed tether to the guardian that holds it
+const drawGateLock = (ctx, world, e, time) => {
+  const cx = e.x + e.w / 2, cy = e.y + e.h * 0.52, pulse = 0.5 + 0.5 * Math.sin(time * 4);
+  ctx.save();
+  // a barred curtain over the door
+  ctx.fillStyle = 'rgba(40,10,20,0.45)'; ctx.fillRect(e.x - 6, e.y, e.w + 12, e.h);
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const x = e.x + 6 + i * ((e.w - 12) / 2); ctx.beginPath(); ctx.moveTo(x, e.y + 6); ctx.lineTo(x, e.y + e.h - 4); ctx.stroke(); }
+  ctx.strokeStyle = '#6a7390'; ctx.lineWidth = 3;
+  for (let i = 0; i < 3; i++) { const x = e.x + 6 + i * ((e.w - 12) / 2); ctx.beginPath(); ctx.moveTo(x, e.y + 6); ctx.lineTo(x, e.y + e.h - 4); ctx.stroke(); }
+  // the padlock
+  const w = 34, h = 28, top = cy - h * 0.3;
+  ctx.lineWidth = 8; ctx.strokeStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top, w * 0.3, Math.PI, 0); ctx.stroke();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#cdd3e6'; ctx.beginPath(); ctx.arc(cx, top, w * 0.3, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = INK_LINE; roundRect(ctx, cx - w / 2 - 3, top - 2, w + 6, h + 6, 8); ctx.fill();
+  ctx.fillStyle = pulse > 0.5 ? '#ff7a4c' : '#e8562a'; roundRect(ctx, cx - w / 2, top + 1, w, h, 6); ctx.fill();
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top + h * 0.45, 4, 0, TAU); ctx.fill(); ctx.fillRect(cx - 1.5, top + h * 0.45, 3, 9);
+  // the tether to the guardian
+  const g = world.enemies.find((o) => o.guardian && o.alive);
+  if (g) {
+    ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 40; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,122,76,${0.35 + 0.25 * pulse})`;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(g.x + g.w / 2, g.y + g.h / 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+};
+
+// Wordless instruction signs that stand in the stage for good (a lesson's pause is gone, the sign stays).
+const drawSigns = (ctx, world, time) => {
+  for (const sg of world.signs || []) {
+    const x = sg.x, y = sg.y, bob = Math.sin(time * 2.4) * 1.5;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // post
+    ctx.fillStyle = INK_LINE; ctx.fillRect(x - 7, y - 58, 14, 58);
+    ctx.fillStyle = '#5a6384'; ctx.fillRect(x - 4, y - 56, 8, 54);
+    // board
+    const bw = 84, bh = 66, bx = x - bw / 2, by = y - 62 - bh;
+    ctx.fillStyle = INK_LINE; roundRect(ctx, bx - 4, by - 4 + bob, bw + 8, bh + 8, 11); ctx.fill();
+    ctx.fillStyle = '#e8dcc0'; roundRect(ctx, bx, by + bob, bw, bh, 8); ctx.fill();
+    ctx.fillStyle = '#26304a'; roundRect(ctx, bx + 4, by + 4 + bob, bw - 8, bh - 8, 6); ctx.fill();
+    if (sg.kind === 'double') {
+      // a little ball hops, and hops AGAIN in the air: two arcs, two taps (dots), a landing tick
+      const cx = x, cy = by + bob;
+      ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7;
+      const path = () => { ctx.beginPath(); ctx.moveTo(cx - 24, cy + 52); ctx.quadraticCurveTo(cx - 20, cy + 26, cx - 4, cy + 30); ctx.quadraticCurveTo(cx + 6, cy + 8, cx + 22, cy + 14); };
+      path(); ctx.stroke();
+      ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 3.4; path(); ctx.stroke();
+      // arrow head
+      ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.moveTo(cx + 30, cy + 13); ctx.lineTo(cx + 18, cy + 5); ctx.lineTo(cx + 18, cy + 23); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(cx + 26, cy + 13); ctx.lineTo(cx + 19, cy + 8); ctx.lineTo(cx + 19, cy + 18); ctx.closePath(); ctx.fill();
+      // the two press dots
+      for (const [dx, dy] of [[-24, 52], [-4, 30]]) { ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 5, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+};
+
 const drawExit = (ctx, world, player, time) => {
   const e = world.exit; if (!e) return;
+  if (world.exitLocked) { drawExitBody(ctx, world, player, time, e, 0.55); drawGateLock(ctx, world, e, time); return; }
+  drawExitBody(ctx, world, player, time, e, 1);
+};
+const drawExitBody = (ctx, world, player, time, e, dim) => {
+  ctx.save(); ctx.globalAlpha = dim;
   const d = Math.hypot(player.cx - (e.x + e.w / 2), player.cy - (e.y + e.h / 2));
   const near = clamp(1 - d / 600, 0, 1);
   const gs = sprite('pickup/gate');
@@ -757,6 +837,7 @@ const drawExit = (ctx, world, player, time) => {
     const k = (e.h * 1.3) / gs.meta.h;
     drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet');
     if (near > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = near * 0.35 * (0.7 + 0.3 * Math.sin(time * 6)); drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet'); ctx.restore(); }
+    ctx.restore();
     return;
   }
   const lx = e.x - 4, rx = e.x + e.w + 4;
@@ -776,7 +857,7 @@ const drawExit = (ctx, world, player, time) => {
   // chevrons pointing in
   ctx.fillStyle = `rgba(255,226,58,${0.4 + 0.4 * Math.sin(time * 6)})`;
   ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center'; ctx.fillText('▲', e.x + e.w / 2, e.y - 14);
-  ctx.restore();
+  ctx.restore(); ctx.restore();
 };
 
 const drawScorches = (ctx, juice) => {
@@ -1180,10 +1261,10 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   } else if (b.archetype === 'diver') {
     // wings: the body is painted wingless with a round socket on its back; the metal wings turn on that socket.
     // A hover flap, raised in the wind-up, swept back along the spine in the dive.
-    const flap = b.state === 'dive' ? -1.15 : b.state === 'wind' ? 0.45 : -0.35 + Math.sin(time * 11) * 0.55;
+    const flap = b.state === 'dive' || b.state === 'plunge' ? -1.15 : b.state === 'wind' || b.state === 'rise' ? 0.45 : -0.35 + Math.sin(time * 11) * 0.55;
     const sx = -H * 0.05, sy = -H * 0.21; // the socket, from the body's centre
     // the nose-down tilt turns the WHOLE bird (the wings ride its shoulder), never the body alone
-    ctx.save(); if (b.state === 'dive') ctx.rotate(0.35);
+    ctx.save(); if (b.vertical) ctx.rotate(1.15); else if (b.state === 'dive') ctx.rotate(b.curve ? 0.2 : 0.35);
     part(ctx, partK, sx - H * 0.03, sy + H * 0.01, H * 0.66, flap - 0.18, 1, 1, true); // the far wing, in shade
     part(ctx, bodyK, 0, 0, H);
     part(ctx, partK, sx, sy, H * 0.72, flap);
@@ -1238,7 +1319,7 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
 const drawBoss = (ctx, world, time, player) => {
   const b = world.boss; if (!b || !b.alive) return;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  if (b.state === 'wind' && b.diveY != null) {
+  if ((b.state === 'wind' || b.state === 'rushw') && b.diveY != null) {
     ctx.save();
     ctx.globalAlpha = 0.18 + 0.22 * Math.abs(Math.sin(time * 22));
     ctx.fillStyle = RC.trap;
@@ -1356,6 +1437,15 @@ const drawProjectiles = (ctx, world) => {
       ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 4); // the drawing points up-right
       const h = 30, w = h * (fs.meta.w / fs.meta.h);
       ctx.drawImage(fs.img, -w / 2, -h / 2, w, h);
+      ctx.restore(); ctx.globalCompositeOperation = 'lighter';
+      continue;
+    }
+    if (p.skin === 'shock') { // a floor shockwave: an inked half-moon of sulfur that you jump
+      const d = Math.sign(p.vx) || 1;
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.translate(p.x, p.y + p.r); ctx.scale(d, 1);
+      for (const [rad, col] of [[1.45, INK_LINE], [1.15, '#ffd23a'], [0.62, '#fff6c8']]) {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-p.r * 1.1 * rad, 0); ctx.quadraticCurveTo(-p.r * 0.2 * rad, -p.r * 2.5 * rad, p.r * 1.7 * rad, -p.r * 0.1); ctx.lineTo(p.r * 1.7 * rad, 0); ctx.closePath(); ctx.fill();
+      }
       ctx.restore(); ctx.globalCompositeOperation = 'lighter';
       continue;
     }
@@ -1592,7 +1682,24 @@ const HERO = { roll: 0, x: NaN, t: -1 };
 const HERO_R = 0.64;         // ball radius in box-heights (the box is 34×42)
 const BALL_SEEDS = [11, 37, 73]; // the inner lightning keeps its shape so the roll reads
 
+// A PAINTED bolt (the hero-bolts sheet) laid from (x0,y0) to (x1,y1): the drawing's base at the start, its tip at the end.
+// Which drawing, and a little length jitter, re-roll a few times a second so the arcs crackle instead of sliding.
+const PAINTED_ARC = ['fx/hero-bolt-1', 'fx/hero-bolt-5', 'fx/hero-crackle', 'fx/hero-bolt-5'];
+const paintedArc = (ctx, x0, y0, x1, y1, time, k, alpha = 1, thick = 1) => {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 6) return true;
+  const tick = Math.floor(time * 9 + k * 2.3);
+  const spr = sprite(PAINTED_ARC[Math.floor(hash1(tick * 5 + k * 7) * PAINTED_ARC.length) % PAINTED_ARC.length]);
+  if (!spr) return false;
+  const L = len * (0.92 + hash1(tick + k) * 0.2), h = clamp(spr.meta.h * (L / spr.meta.w) * thick, 10, 30);
+  const pop = 0.75 + 0.25 * Math.min(1, (time * 9 + k * 2.3 - tick) * 4);
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0)); ctx.globalAlpha *= alpha;
+  ctx.drawImage(spr.img, 0, -h / 2 * pop, L * pop, h * pop);
+  ctx.restore();
+  return true;
+};
 const gripBolt = (ctx, x0, y0, x1, y1, time, k, vf) => {
+  if (paintedArc(ctx, x0, y0, x1, y1, time, k + 40, 0.9 + vf * 0.1, 0.8)) { ctx.fillStyle = '#fff8dc'; ctx.globalAlpha = 0.9; ctx.fillRect(x1 - 1.5, y1 - 1.5, 3, 3); return; }
   strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, k), { amp: 8, w: 0.8 + vf * 0.6, col: RC.arc, core: '#fff8dc', alpha: 0.55 + vf * 0.4, seg: 4, thin: true });
   ctx.fillStyle = '#fff8dc'; ctx.globalAlpha = 0.9; ctx.fillRect(x1 - 1.5, y1 - 1.5, 3, 3); // the spark where it bites
 };
@@ -1961,7 +2068,9 @@ const drawPlayer = (ctx, p, skills, world, time) => {
       const dx = ARC.x[i] - cx, dy = ARC.y[i] - cy, d = Math.hypot(dx, dy) || 1, r = p.h * HERO_R * 0.9;
       ox = cx + (dx / d) * r; oy = cy + (dy / d) * r; amp = clamp(d * 0.28, 6, 26); seg = 5;
     }
-    strokeBolt(ctx, ox, oy, ARC.x[i], ARC.y[i], frameSeed(time, i + 10), {
+    ctx.globalCompositeOperation = 'source-over'; // a painted drawing, not a glow
+    if (INK && paintedArc(ctx, ox, oy, ARC.x[i], ARC.y[i], time, i + 10, (enemy ? 0.95 : 0.7 + vf * 0.3) * (1 - cf * 0.6), enemy ? 1.15 : 1)) { /* painted */ } else ctx.globalCompositeOperation = 'lighter';
+    if (!(INK && sprite('fx/hero-bolt-1'))) strokeBolt(ctx, ox, oy, ARC.x[i], ARC.y[i], frameSeed(time, i + 10), {
       amp, w: enemy ? 1.6 : (INK ? 0.9 + vf * 0.6 : 1.2 + vf), col: enemy ? '#ff8aa2' : RC.arc, core: enemy ? '#ffe0e8' : '#ffffff', alpha: (enemy ? 0.7 : 0.45 + vf * 0.45) * (1 - cf * 0.7), branches: enemy ? 0 : 1, seg, thin: INK
     });
     if (!enemy) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.7; ctx.fillRect(ARC.x[i] - 2, ARC.y[i] - 2, 4, 4); }

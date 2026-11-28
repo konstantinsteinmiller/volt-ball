@@ -130,7 +130,11 @@ export default {
       'chase': "Spring ifrån strömavbrottet!",
       'tank': "Använd en energitank",
       'relay': "Krossa reläerna först",
-      'wall': "Träffa den på väggen"
+      'wall': "Träffa den på väggen",
+      'phase': "Dasha genom tunna väggar",
+      'burst': "Håll burst: den går genom väggar",
+      'burst2': "Burst genom väggen igen",
+      'guardian': "Porten är förseglad: besegra väktaren"
     },
     'rush': {
       'title': "Bossrusning"

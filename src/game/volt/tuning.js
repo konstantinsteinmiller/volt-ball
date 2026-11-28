@@ -28,7 +28,8 @@ export const TUNING = {
   overEnter: 110,        // surpass this → OVERPOWERED
   overExit: 100,         // drains until below this, then it ends
   overDrain: 5,          // %/s burned while overpowered
-  overSpeedMult: 3,      // 3× movement speed
+  overSpeedMult: 1.35,   // 35 % faster than a walk (it was 3×: it skipped the whole stage)
+  overKills: 2,          // it ends after this many contact kills, back to a normal 100 %
   // ── Checkpoint (roadmap #3) ──
   checkpointVolt: 40,    // respawn Volt at the last ground touched
   // Damage is deliberately LOWER than the shot costs (smash-hit plan A1): Volt

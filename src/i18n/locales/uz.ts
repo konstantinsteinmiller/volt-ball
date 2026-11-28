@@ -130,7 +130,11 @@ export default {
       'chase': "Zulmatdan qoching!",
       'tank': "Energiya bakini ishlating",
       'relay': "Avval relelarni sindiring",
-      'wall': "Devordaligida uring"
+      'wall': "Devordaligida uring",
+      'phase': "Yupqa devorlar orqali dash qiling",
+      'burst': "Burstni ushlab turing: devordan o'tadi",
+      'burst2': "Devor orqali yana burst",
+      'guardian': "Darvoza muhrlangan: qo'riqchini yeng"
     },
     'rush': {
       'title': "Boss marafoni"

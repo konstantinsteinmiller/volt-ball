@@ -130,7 +130,11 @@ export default {
       'chase': "Entkomm dem Blackout!",
       'tank': "Trink einen Energietank",
       'relay': "Erst die Relais zerstören",
-      'wall': "Triff ihn an der Wand"
+      'wall': "Triff ihn an der Wand",
+      'phase': "Dash durch dünne Wände",
+      'burst': "Burst halten: geht durch Wände",
+      'burst2': "Wieder per Burst durch die Wand",
+      'guardian': "Das Tor ist versiegelt: besiege den Wächter"
     },
     'rush': {
       'title': "Boss-Marathon"

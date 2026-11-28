@@ -105,6 +105,8 @@ export const updateHazards = (g, dt) => {
     }
   }
 
+  w.strikes = w.strikes.filter((s) => !(s.once && s.t >= s.period)); // a boss's marked strike fires once
+
   // grid taps: checkpoint + recharge to 75 %
   for (const t of w.grids) {
     t.charging = false;

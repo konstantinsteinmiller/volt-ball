@@ -130,7 +130,11 @@ export default {
       'chase': "Pobjegni mraku!",
       'tank': "Upotrijebi spremnik energije",
       'relay': "Najprije razbij releje",
-      'wall': "Pogodi ga na zidu"
+      'wall': "Pogodi ga na zidu",
+      'phase': "Dashaj kroz tanke zidove",
+      'burst': "Drži burst: prolazi kroz zidove",
+      'burst2': "Opet burst kroz zid",
+      'guardian': "Vrata su zapečaćena: pobijedi čuvara"
     },
     'rush': {
       'title': "Juriš na šefove"

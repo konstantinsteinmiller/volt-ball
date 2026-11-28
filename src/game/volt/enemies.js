@@ -149,28 +149,117 @@ const scheduleVolley = (world, b, dt, player, interval, fire) => {
   }
 };
 
-// ── archetype brains ────────────────────────────────────────────────────────
+// ── boss move kit ───────────────────────────────────────────────────────────
+// Every boss now fights in MOVES: a telegraphed attack, a recovery, then the next move picked at random (never the same
+// twice in a row, weighted by how much of its health is gone). The vocabulary borrows from the best of the genre: Mega Man X's
+// charge-lanes and wall-clings, Hollow Knight's ground shockwaves you jump, Hades' marked floor strikes, Celeste's
+// "read it, then move once".
 
-// L3 — GUNNER: stationary artillery; sways across the top, aimed spread + (once
-// cracked) a radial ring. The readable baseline the others diverge from.
-const bossGunner = (world, b, dt, player) => {
-  b.sway += dt;
-  b.x = b.baseX + Math.sin(b.sway * 0.7) * 180;
-  b.y = b.baseY;
-  const lost = (b.maxArmor - b.armor) / b.maxArmor; // 0 → 1 over the fight
-  const interval = 1.3 - lost * 0.36;
-  scheduleVolley(world, b, dt, player, interval, () => {
-    fireSpread(world, b, player);
-    if (lost > 0) fireRing(world, b, 12 + Math.round(lost * 12));
-  });
+/** How much of its health is gone, 0..1, continuous (a half-worn bar counts). */
+const worn = (b) => (b.maxArmor - b.armor + (1 - (b.bar ?? 1))) / b.maxArmor;
+/** The arena floor (the widest platform). */
+const floorOf = (world) => { let y = world.h - 80; for (const q of world.platforms) if (!q.bound && !q.wall && q.w >= world.w * 0.8 && q.y < y) y = q.y; return y; };
+/** Weighted pick from [[id, weight]], skipping weight 0 and the last move used. */
+const choose = (b, opts) => {
+  const pool = opts.filter(([id, w]) => w > 0 && id !== b.last);
+  const list = pool.length ? pool : opts.filter(([, w]) => w > 0);
+  let r = rng() * list.reduce((t, [, w]) => t + w, 0);
+  for (const [id, w] of list) { r -= w; if (r <= 0) { b.last = id; return id; } }
+  b.last = list[0][0]; return list[0][0];
+};
+/** A floor-hugging shockwave: jump it. */
+const shock = (world, x, floorY, dir, speed, dmg) =>
+  world.projectiles.push({ x, y: floorY - 17, vx: dir * speed, vy: 0, r: 16, dmg, from: 'boss', skin: 'shock', life: 3.4, alive: true });
+/** A Hades-style marked strike: a warning column, then the bolt (hazards.js runs it once). */
+const markStrike = (world, cx, w = 96) => world.strikes.push({ x: cx - w / 2, w, period: ET.strikeWarn + ET.strikeHit + 0.04, t: 0, hitDone: false, groundY: null, once: true });
+/** Plunge: lock the player's column, fall, land, throw shockwaves both ways. Shared by the diver's slam and the overlord's pound. */
+const startPlunge = (b, player, world) => { b.state = 'rise'; b.stateT = 0.85; b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.vertical = false; };
+const updatePlunge = (world, b, dt, player, opts) => {
+  const floorY = floorOf(world);
+  if (b.state === 'rise') {
+    b.y += (opts.top - b.y) * Math.min(1, dt * 6);
+    if (b.stateT > 0.32) b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); // tracks until the last beat, then locks
+    b.x += (b.slamX - b.x) * Math.min(1, dt * 7);
+    if (b.stateT > 0.3 && b.stateT - dt <= 0.3) markStrike(world, b.slamX + b.w / 2, b.w * 0.8); // the marked column appears at the lock
+    if (b.stateT <= 0) { b.state = 'plunge'; b.vertical = true; b.vy = 0; }
+    return true;
+  }
+  if (b.state === 'plunge') {
+    b.vy = Math.min(2200, (b.vy || 0) + 5200 * dt);
+    b.y += b.vy * dt;
+    if (b.y + b.h >= floorY) { // impact: shockwaves both ways, a shower, then it is exposed
+      b.y = floorY - b.h; b.vertical = false; b.state = 'recover'; b.stateT = opts.recover; b.vy = 0;
+      const cx = b.x + b.w / 2, sp = ET.bossBulletSpeed * 1.35;
+      shock(world, cx - b.w / 2, floorY, -1, sp, ET.bossBulletDmg * 1.4); shock(world, cx + b.w / 2, floorY, 1, sp, ET.bossBulletDmg * 1.4);
+      if (opts.debris) for (let i = 0; i < opts.debris; i++) shoot(world, rrange(60, world.w - 60), 40, Math.PI / 2 + rrange(-0.12, 0.12), ET.bossBulletSpeed * 0.8, ET.bossBulletDmg);
+      world.slam = { x: cx, y: floorY }; // the engine kicks the camera and sparks
+    }
+    return true;
+  }
+  return false;
 };
 
-// L6 — DIVER (Storm Eagle): hovers on one side dropping a feather-rain fan, then
-// LOCKS the player's height and CHARGE-DIVES across the arena. Dash or jump out
-// of the telegraphed lane. A mobile aggressor, not a turret.
+// ── archetype brains ────────────────────────────────────────────────────────
+
+// L3 — GUNNER (a saucer): sways across the top and picks a move. FAN = the telegraphed aimed spread; RAIN = a slow bombing run
+// edge to edge; PILLARS = marked floor strikes around where you stand (move once, early); RING = a pulse of bullets.
+const bossGunner = (world, b, dt, player) => {
+  const lost = worn(b);
+  b.sway += dt;
+  if (!b.state) { b.state = 'sway'; b.cool = 1.2; }
+  const home = b.baseX + Math.sin(b.sway * 0.7) * 180;
+  if (b.state === 'sway') {
+    b.x += (home - b.x) * Math.min(1, dt * 3); b.y += (b.baseY - b.y) * Math.min(1, dt * 4);
+    b.cool -= dt;
+    if (b.cool <= 0 && player.alive) {
+      const mv = choose(b, [['fan', 3], ['rain', 1.6 + lost], ['pillars', lost > 0.12 ? 2.4 : 0], ['ring', lost > 0.35 ? 1.6 : 0]]);
+      if (mv === 'fan') { b.state = 'fan'; b.telegraph = ET.bossTelegraph; b.volleys = lost > 0.5 ? 2 : 1; }
+      else if (mv === 'rain') { b.state = 'rain'; b.stateT = 3.4; b.rainDir = b.x > world.w / 2 ? -1 : 1; b.bombT = 0.3; }
+      else if (mv === 'pillars') { b.state = 'pillars'; b.stateT = 1.9; b.telegraph = ET.bossTelegraph; markPillars(world, player, lost); }
+      else { b.state = 'ring'; b.telegraph = ET.bossTelegraph; }
+    }
+    return;
+  }
+  if (b.state === 'fan') {
+    b.telegraph -= dt;
+    if (b.telegraph <= 0) {
+      fireSpread(world, b, player);
+      if (--b.volleys > 0) b.telegraph = ET.bossTelegraph * 0.7;
+      else { b.state = 'sway'; b.cool = (1.5 - lost * 0.5) * ET.bossRate; }
+    }
+  } else if (b.state === 'rain') {
+    b.stateT -= dt;
+    const wallL = 40, wallR = world.w - 40 - b.w;
+    b.x = clamp(b.x + b.rainDir * 300 * dt, wallL, wallR);
+    b.y = b.baseY + Math.sin(b.stateT * 5) * 14;
+    b.bombT -= dt;
+    if (b.bombT <= 0) { // a bomb that falls and bursts on the floor
+      b.bombT = 0.46 * ET.bossRate;
+      world.projectiles.push({ x: b.x + b.w / 2, y: b.y + b.h, vx: 0, vy: 60, grav: 640, r: 13, dmg: ET.bossBulletDmg * 1.3, from: 'boss', skin: 'tank-shell', life: 4, alive: true });
+    }
+    if (b.stateT <= 0 || (b.rainDir > 0 ? b.x >= wallR : b.x <= wallL)) { b.state = 'sway'; b.cool = 1.1 * ET.bossRate; }
+  } else if (b.state === 'pillars') {
+    b.telegraph = Math.max(0, b.telegraph - dt); b.stateT -= dt;
+    if (b.stateT <= 0) { b.state = 'sway'; b.cool = 1.2 * ET.bossRate; }
+  } else if (b.state === 'ring') {
+    b.telegraph -= dt;
+    if (b.telegraph <= 0) { fireRing(world, b, 14 + Math.round(lost * 12)); b.state = 'sway'; b.cool = 1.4 * ET.bossRate; }
+  }
+};
+/** Floor strikes around the player: one under them (move!) and flanking columns that close the easy exits. */
+const markPillars = (world, player, lost) => {
+  const offs = lost > 0.55 ? [-240, -80, 80, 240] : lost > 0.3 ? [-190, 0, 190] : [-150, 150];
+  for (const o of offs) markStrike(world, clamp(player.cx + o + rrange(-20, 20), 70, world.w - 70), 90);
+};
+
+// L6 — DIVER (Storm Eagle): hovers dropping a feather fan, then one of three runs. DIVE locks your height and charges the
+// lane; SWOOP is a curved low pass (jump over the dip); SLAM rises over you, locks, and falls: a marked column and two
+// floor shockwaves to jump. After each run it is exposed for a beat.
 const bossDiver = (world, b, dt, player) => {
+  const lost = worn(b);
   if (!b.state) { b.state = 'hover'; b.stateT = 1.2; }
   b.stateT -= dt;
+  if (updatePlunge(world, b, dt, player, { top: b.baseY, recover: 1.0 })) return;
   if (b.state === 'hover') {
     const targX = b.side < 0 ? 120 : world.w - 120 - b.w;
     b.x += (targX - b.x) * Math.min(1, dt * 3);
@@ -178,18 +267,25 @@ const bossDiver = (world, b, dt, player) => {
     b.fireT -= dt;
     if (b.fireT <= 0 && player.alive) {
       b.fireT = 0.55 * ET.bossRate;
-      const cx = b.x + b.w / 2, n = 3 + ET.bossExtraBullets + Math.round(3 * (b.maxArmor - b.armor) / b.maxArmor); // share-based, like the gunner
+      const cx = b.x + b.w / 2, n = 3 + ET.bossExtraBullets + Math.round(3 * lost); // share-based, like the gunner
       for (let i = 0; i < n; i++) shoot(world, cx, b.y + b.h, Math.PI / 2 + (i - (n - 1) / 2) * 0.22, ET.bossBulletSpeed * 0.7, ET.bossBulletDmg, { skin: "feather" });
     }
-    if (b.stateT <= 0) { b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 110, world.h - 200); }
+    if (b.stateT <= 0) {
+      const mv = choose(b, [['dive', 3], ['swoop', lost > 0.1 ? 2.2 : 0], ['slam', lost > 0.2 ? 2.6 : 0]]);
+      if (mv === 'slam') { startPlunge(b, player, world); return; }
+      b.curve = mv === 'swoop'; b.y0 = b.y;
+      b.state = 'wind'; b.stateT = ET.bossDiveWind;
+      b.diveY = b.curve ? floorOf(world) - b.h - 6 : clamp(player.cy - b.h / 2, 110, world.h - 200);
+    }
   } else if (b.state === 'wind') {
     b.y += (b.baseY - b.y) * Math.min(1, dt * 5); // pull back up to lunge
-    if (b.stateT <= 0) { b.state = 'dive'; b.diveDir = b.side < 0 ? 1 : -1; }
+    if (b.stateT <= 0) { b.state = 'dive'; b.diveDir = b.side < 0 ? 1 : -1; b.span = Math.max(1, world.w - 48 - b.w); b.x0 = b.x; }
   } else if (b.state === 'dive') {
-    b.y += (b.diveY - b.y) * Math.min(1, dt * 9);
-    b.x += b.diveDir * ET.bossDiveSpeed * dt;
+    if (b.curve) { const prog = clamp((b.x - b.x0) * b.diveDir / b.span, 0, 1); b.y = b.baseY + (b.diveY - b.baseY) * Math.sin(prog * Math.PI); }
+    else b.y += (b.diveY - b.y) * Math.min(1, dt * 9);
+    b.x += b.diveDir * ET.bossDiveSpeed * (b.curve ? 0.85 : 1) * dt;
     if ((b.diveDir > 0 && b.x + b.w >= world.w - 24) || (b.diveDir < 0 && b.x <= 24)) {
-      b.state = 'recover'; b.stateT = 0.7; b.side = -b.side; b.diveY = null;
+      b.state = 'recover'; b.stateT = 0.7; b.side = -b.side; b.diveY = null; b.curve = false;
     }
   } else { // recover — vulnerable climb back to the top
     b.y += (b.baseY - b.y) * Math.min(1, dt * 3);
@@ -197,25 +293,43 @@ const bossDiver = (world, b, dt, player) => {
   }
 };
 
-// L9 — WARDEN (Boomer Kuwanger): teleport-blinks around the arena throwing
-// returning boomerang arcs. Its shield (3 relays) holds until they're destroyed;
-// after that each blink leaves a longer exposed window — time your Max Power.
+// L9 — WARDEN (Boomer Kuwanger): blinks around throwing returning boomerangs. Now it also HORN-RUSHES along the floor (a
+// marked lane: only a double jump clears its body) and, wounded, throws a boomerang STORM from a corner. Each move leaves
+// it exposed for a window: time your charge.
 const bossWarden = (world, b, dt, player) => {
+  const lost = worn(b), floorY = floorOf(world);
   if (!b.state) { b.state = 'attack'; b.stateT = 0.6; }
   b.stateT -= dt;
-  b.y = b.baseY + Math.sin(b.phaseT * 2) * 14;
   if (b.state === 'attack') {
-    // exposed: throw a boomerang then re-blink. Window is longer once unshielded.
+    b.y = b.baseY + Math.sin(b.phaseT * 2) * 14;
+    // exposed: throw, then re-blink. The move for this beat was chosen at the blink.
     if (b.stateT <= 0 && player.alive) {
-      fireBoomerang(world, b, player);
-      b.state = 'blink'; b.stateT = (b.shielded ? 1.1 : 1.6) * ET.bossWindow;
+      if (b.mv === 'storm') fireStorm(world, b, player, 3 + Math.round(lost * 3)); else fireBoomerang(world, b, player);
+      b.state = 'blink'; b.stateT = 1.5 * ET.bossWindow;
     }
-  } else { // blink: brief fade, then reappear elsewhere and pause (the punish gap)
+  } else if (b.state === 'blink') { // brief fade, then reappear elsewhere
+    b.y = b.baseY + Math.sin(b.phaseT * 2) * 14;
     if (b.stateT <= 0) {
-      b.x = rrange(180, world.w - 180 - b.w);
-      b.baseY = rrange(100, 340);
-      b.state = 'attack'; b.stateT = b.shielded ? 0.7 : 1.1;
+      const mv = choose(b, [['boomer', 3], ['rush', lost > 0.1 ? 2.4 : 0], ['storm', lost > 0.35 ? 1.8 : 0]]);
+      b.mv = mv;
+      if (mv === 'rush') { // appears on the far side, on the floor, and marks its lane
+        b.state = 'rushw'; b.stateT = 0.8 * ET.bossRate + 0.2;
+        b.diveDir = player.cx < world.w / 2 ? -1 : 1; // runs toward the side the player is NOT on first, then sweeps through
+        b.x = b.diveDir > 0 ? 40 : world.w - 40 - b.w; b.y = floorY - b.h; b.diveY = b.y;
+        b.telegraph = ET.bossTelegraph;
+      } else {
+        b.x = rrange(180, world.w - 180 - b.w); b.baseY = rrange(100, 340);
+        b.state = 'attack'; b.stateT = 1.1;
+      }
     }
+  } else if (b.state === 'rushw') {
+    b.telegraph = Math.max(0, b.telegraph - dt);
+    if (b.stateT <= 0) { b.state = 'rush'; b.telegraph = 0; }
+  } else if (b.state === 'rush') {
+    b.x += b.diveDir * ET.bossDiveSpeed * 1.1 * dt;
+    b.sparkT -= dt;
+    if (b.sparkT <= 0) { b.sparkT = 0.14; shoot(world, b.x + b.w / 2, b.y + 20, -Math.PI / 2 + rrange(-0.4, 0.4), ET.bossBulletSpeed * 0.7, ET.bossBulletDmg * 0.7); }
+    if ((b.diveDir > 0 && b.x + b.w >= world.w - 24) || (b.diveDir < 0 && b.x <= 24)) { b.state = 'blink'; b.stateT = 1.4 * ET.bossWindow; b.baseY = 200; } // spent: it stands, exposed, then blinks
   }
 };
 
@@ -224,21 +338,34 @@ const fireBoomerang = (world, b, player) => {
   const base = Math.atan2(player.cy - cy, player.cx - cx);
   for (const s of [-1, 1]) shoot(world, cx, cy, base, ET.bossBulletSpeed, ET.bossBulletDmg, { life: 3.2, turn: s * ET.bossBoomerangTurn });
 };
+/** The wounded throw: a fan of curving boomerangs from where it stands, wider than the pair. */
+const fireStorm = (world, b, player, n) => {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, base = Math.atan2(player.cy - cy, player.cx - cx);
+  for (let i = 0; i < n; i++) {
+    const off = (i - (n - 1) / 2) * 0.34;
+    shoot(world, cx, cy, base + off, ET.bossBulletSpeed * (0.85 + (i % 2) * 0.2), ET.bossBulletDmg, { life: 3.4, turn: (i % 2 ? 1 : -1) * ET.bossBoomerangTurn });
+  }
+};
 
-// L12 — OVERLORD (Spark Mandrill finale): clings to a wall at the player's
-// height firing aimed shots, then WALL-DASHES across raining ceiling sparks —
-// plus a harasser swarm and, at low armor, a radial enrage. The everything-fight.
+// L12 — OVERLORD (Spark Mandrill finale): clings to a wall firing aimed shots, then WALL-DASHES (marked lane) raining ceiling
+// sparks, or POUNDS (rises, locks your column, falls: a marked strike and two floor shockwaves). A harasser swarm all the
+// while and, past two thirds, radial enrage rings. The everything-fight.
 const bossOverlord = (world, b, dt, player) => {
+  const lost = worn(b);
   spawnChildren(world, b, dt, player, ET.overlordSwarmMax, ET.overlordSwarmEvery);
   if (!b.state) { b.state = 'cling'; b.stateT = ET.overlordCling + 0.8; } // a longer look before the first dash
   b.stateT -= dt;
-  if (b.state === 'cling') {
+  if (updatePlunge(world, b, dt, player, { top: 90, recover: 1.1, debris: 3 + Math.round(lost * 3) })) { /* rising / plunging */ }
+  else if (b.state === 'cling') {
     const wx = b.wall < 0 ? 24 : world.w - 24 - b.w;
     b.x += (wx - b.x) * Math.min(1, dt * 4);
     b.y = clamp(player.cy - b.h / 2 + Math.sin(b.phaseT * 2) * 18, 90, world.h - 220);
     b.fireT -= dt;
     if (b.fireT <= 0 && player.alive) { b.fireT = ET.overlordFireEvery; fireSpread(world, b, player, false); }
-    if (b.stateT <= 0) { b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 90, world.h - 220); }
+    if (b.stateT <= 0) {
+      if (choose(b, [['dash', 3], ['pound', lost > 0.12 ? 2.4 : 0]]) === 'pound') { startPlunge(b, player, world); return; }
+      b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 90, world.h - 220);
+    }
   } else if (b.state === 'wind') {
     if (b.stateT <= 0) { b.state = 'dash'; b.diveDir = b.wall < 0 ? 1 : -1; }
   } else if (b.state === 'dash') {
@@ -249,10 +376,12 @@ const bossOverlord = (world, b, dt, player) => {
     if ((b.diveDir > 0 && b.x + b.w >= world.w - 24) || (b.diveDir < 0 && b.x <= 24)) {
       b.state = 'cling'; b.stateT = ET.overlordCling; b.wall = -b.wall; b.diveY = null;
     }
+  } else if (b.state === 'recover') { // after a pound: exposed, then back to the wall
+    b.y += (clamp(player.cy - b.h / 2, 90, world.h - 220) - b.y) * Math.min(1, dt * 2);
+    if (b.stateT <= 0) { b.state = 'cling'; b.stateT = ET.overlordCling * 0.8; b.wall = b.x + b.w / 2 < world.w / 2 ? -1 : 1; }
   }
-  // enrage: radial bursts over the last third of its armor (share-based, so it
-  // scales with the plate count like the other brains)
-  if ((b.maxArmor - b.armor) / b.maxArmor >= 0.66) {
+  // enrage: radial bursts over the last third of its health
+  if (lost >= 0.66) {
     b.ragT -= dt;
     if (b.ragT <= 0 && player.alive) { b.ragT = 2.0; fireRing(world, b, 16); }
   }
@@ -265,20 +394,42 @@ export const updateBoss = (world, dt, player) => {
   if (!b || !b.alive) return;
   b.hitFlash = Math.max(0, b.hitFlash - dt * 3);
   b.phaseT += dt;
-  // shield stays up while any relay station survives (warden, roadmap #21)
-  if (b.shielded) b.shielded = world.enemies.some((e) => e.type === 'relay' && e.alive);
   (BOSS_BRAINS[b.archetype] || bossGunner)(world, b, dt, player);
 };
 
-// A fully-charged Max Power shot connects with the boss.
-export const bossTakeMaxHit = (world, juice, audio, player) => {
+// Energy a boss gives back per bar of its health you wear down. A full shot (35 Volt) returns 50, so a player who lands
+// their shots can always keep fighting; chip hits return their share as they land (small capsules first, big ones when it adds up).
+const BOSS_REFUND = 50;
+const dropRefund = (world, b, frac) => {
+  b.dropAcc = (b.dropAcc || 0) + frac * BOSS_REFUND;
+  let i = 0;
+  while (b.dropAcc >= 10 && i < 3) {
+    const big = b.dropAcc >= 30;
+    b.dropAcc -= big ? 30 : 10;
+    const c = world.dropCapsule(b.x + b.w / 2 + rrange(-140, 140), b.y + b.h + rrange(40, 120), big);
+    c.homeT = ET.crackDropHomeDelay + i * 0.18; // they home onto the player: the reward reaches the perch
+    i++;
+  }
+};
+
+/**
+ * A shot connects with the boss. `frac` is how much of one health bar it takes: a full charge takes a whole bar, half a
+ * charge takes half, a tap takes a sliver. When a bar runs out the plate tears off (spectacle, slow-mo).
+ */
+export const bossTakeHit = (world, juice, audio, player, frac = 1) => {
   const b = world.boss;
   if (!b || !b.alive) return;
-  // Shield up (relays alive) → the hit is deflected; destroy the relays first.
-  if (b.shielded) { b.hitFlash = 0.5; juice?.spawnLabel('volt.fx.shielded', b.x + b.w / 2, b.y, '#7fd8ff', 28); audio?.bossHit(); return; }
-  // ...and an Overlord mid-charge shrugs the beam off the same way: its plates only crack while it holds a wall
-  if (b.archetype === 'overlord' && (b.state === 'wind' || b.state === 'dash')) { b.hitFlash = 0.5; juice?.spawnLabel('volt.fx.shielded', b.x + b.w / 2, b.y, '#ffd23a', 28); audio?.bossHit(); return; }
+  const f = clamp(frac, 0.02, 1);
+  b.bar = (b.bar ?? 1) - f;
+  b.hitFlash = 0.35 + 0.65 * f;
+  dropRefund(world, b, f);
+  if (b.bar > 0) { // a chip: the boss flinches, the hit is felt but not a crack
+    juice?.bossChip?.(b.x + b.w / 2, b.y + b.h / 2, f);
+    audio?.bossHit();
+    return;
+  }
   b.armor = Math.max(0, b.armor - 1);
+  b.bar = b.armor > 0 ? clamp(1 + b.bar, 0.05, 1) : 0; // the overkill carries into the next bar
   b.hitFlash = 1;
   // the finale hits back: a cracked Overlord winds up at once and dashes your lane (telegraphed),
   // so every plate has to be earned twice — land the shot, then get out of the way
@@ -289,18 +440,6 @@ export const bossTakeMaxHit = (world, juice, audio, player) => {
   juice?.hitstop(ET.hitstopBoss);                 // freeze (roadmap #5)
   juice?.slowmo(ET.slowmoBossTime, ET.slowmoScale); // cinematic slow-mo (roadmap #10)
   audio?.bossHit();
-  // drop Big capsules to refuel the next phase (GDD §5.3) — dropCapsule lifts any
-  // that would land inside the arena mesh so they're always collectable.
-  // …one big + one small (+40): the 35 % shot is refunded with a little over,
-  // but a crack never tips a full player OVERPOWERED (three bigs did: +90 put a
-  // perch player at ~150 % with boss-contact immunity — seen in the preview take).
-  // They HOME on the player after a beat (staggered), so the reward reaches the
-  // perch: the fight stays "hold the high ground", not a trek down and back up.
-  const drops = [true, false];
-  for (let i = 0; i < drops.length; i++) {
-    const c = world.dropCapsule(b.x + b.w / 2 + rrange(-140, 140), b.y + b.h + rrange(40, 120), drops[i]);
-    c.homeT = ET.crackDropHomeDelay + i * 0.18;
-  }
   if (b.armor <= 0) {
     b.alive = false; b.dead = true;
     // clear incoming fire on the kill
