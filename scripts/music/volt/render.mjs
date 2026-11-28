@@ -155,7 +155,7 @@ async function renderSong (song) {
   if (!noEncode) {
     const ffmpeg = createRequire(join(HERE, '..', '..', '..', 'package.json'))('ffmpeg-static')
     const ogg = join(OUT, `${song.id}.ogg`)
-    execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', '-i', wav, '-c:a', 'libvorbis', '-q:a', '5', '-metadata', `title=${song.name}`, '-metadata', 'artist=Volt Ball', '-metadata', 'LOOPSTART=0', '-metadata', `LOOPLENGTH=${L}`, ogg])
+    execFileSync(ffmpeg, ['-y', '-hide_banner', '-loglevel', 'error', '-i', wav, '-c:a', 'libvorbis', '-q:a', process.env.VORBIS_Q || '4', '-metadata', `title=${song.name}`, '-metadata', 'artist=Volt Ball', '-metadata', 'LOOPSTART=0', '-metadata', `LOOPLENGTH=${L}`, ogg])
     stats.oggBytes = statSync(ogg).size
     log(`${song.id}: OGG ${(stats.oggBytes / 1e6).toFixed(2)} MB`)
   }

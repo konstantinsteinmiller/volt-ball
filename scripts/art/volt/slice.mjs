@@ -58,7 +58,7 @@ const slice = async (sheet) => {
     const w = sheet.maxW || 1920, h = Math.round(m.height * (w / m.width))
     // the painting is 1376 wide and a desktop shows it at 1920: upscale ONCE here and sharpen the inked edges, so the
     // browser never has to stretch a soft image every frame
-    await img.resize(w, h, { kernel: 'lanczos3' }).sharpen({ sigma: 0.9, m1: 1.2, m2: 2.4 }).webp({ quality: 86, effort: 5 }).toFile(join(kindDir, `${sheet.name}.webp`))
+    await img.resize(w, h, { kernel: 'lanczos3' }).sharpen({ sigma: 0.9, m1: 1.2, m2: 2.4 }).webp({ quality: 78, effort: 6 }).toFile(join(kindDir, `${sheet.name}.webp`))
     console.log(`${sheet.id}: backdrop plate ${w}x${h}`)
     return { [`${sheet.kind}/${sheet.name}`]: { w, h, faces: 'front', from: sheet.id } }
   }

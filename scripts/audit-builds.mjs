@@ -116,7 +116,8 @@ for (const mode of modes) {
   const golf = (text.match(/merge[\s-]?golf|golf[\s-]?army/gi) ?? []).length
   if (golf) res.fail.push(`${golf} mention(s) of the predecessor game in the shipped code`)
   if (/localhost:\d{4}/.test(text)) res.fail.push('a localhost URL is shipped')
-  const staleAssets = files.filter((f) => /[\\/]images[\\/](units|arena|attacks|roulette|props|grid|logo)[\\/]|[\\/]enemies[\\/]|[\\/]audio[\\/]sfx[\\/](?!ui-)|[\\/]audio[\\/]music[\\/]|atmos-/.test(f))
+  const staleAssets = files.filter((f) => /[\\/]images[\\/](units|arena|attacks|roulette|props|grid|logo)[\\/]|[\\/]enemies[\\/]|atmos-/.test(f))
+  for (const m of ['run.ogg', 'boss.ogg']) if (!files.some((f) => f.replace(/\\/g, '/').endsWith('audio/music/' + m))) res.fail.push(`soundtrack file ${m} missing`)
   if (staleAssets.length) res.fail.push(`${staleAssets.length} predecessor asset(s) shipped (e.g. ${staleAssets[0].replace(out, '')})`)
 
   // hosts
