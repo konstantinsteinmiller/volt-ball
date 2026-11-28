@@ -2027,6 +2027,27 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   ctx.restore();
 };
 
+// The tutorial's GHOST is the hero itself, drawn by the very same code (fluff, face, painted bolts), just paler and
+// see-through: it is rendered into a small canvas that the coach overlay then stamps along the demo's path.
+let GHOST_CV = null;
+export const heroGhostCanvas = (R, face, time, sliding = false) => {
+  const size = Math.ceil(R * 6);
+  if (!GHOST_CV) GHOST_CV = document.createElement('canvas');
+  if (GHOST_CV.width !== size) { GHOST_CV.width = size; GHOST_CV.height = size; }
+  const c = GHOST_CV, x = c.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, size, size);
+  const saved = { roll: HERO.roll, x: HERO.x, t: HERO.t };
+  const Rw = 42 * HERO_R, k = R / Rw; // the hero is drawn at world scale, then scaled to the overlay's size
+  x.save(); x.translate(size / 2, size / 2 + R); x.scale(k, k);
+  const p = { x: -17, y: -42, w: 34, h: 42, cx: 0, cy: -21, vx: 0, vy: 0, facing: face || 1, onGround: !sliding, sliding, wallDir: sliding ? -(face || 1) : 0, squash: 0, hitFlash: 0, over: false, volt: 100, voltFrac: 1, alive: true, trail: [] };
+  try { drawInkBall(x, p, null, time, 0, 1, 0, false); } catch { /* a missing painting: the canvas stays what was drawn */ }
+  x.restore();
+  // paler and see-through: a white wash over exactly the hero's pixels
+  x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.38)'; x.fillRect(0, 0, size, size); x.restore();
+  HERO.roll = saved.roll; HERO.x = saved.x; HERO.t = saved.t;
+  return c;
+};
+
 const drawPlayer = (ctx, p, skills, world, time) => {
   if (!p.alive) return;
   const vf = p.voltFrac;

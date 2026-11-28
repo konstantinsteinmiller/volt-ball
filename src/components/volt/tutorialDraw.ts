@@ -4,6 +4,8 @@
 // spotlight, a cream ghost of the ball with an ink contour, keycaps and button
 // copies in cream/sulfur with thick ink outlines. Everything is screen space (css px).
 
+import { heroGhostCanvas } from '@/game/volt/render.js'
+
 export const INK = '#120e1a'
 const CREAM = '#fffdf2'
 const SULFUR = '#ffd23a'
@@ -97,30 +99,17 @@ export const drawGhost = (ctx: CanvasRenderingContext2D, frames: GhostFrame[], i
     ctx.fillStyle = big ? SULFUR : CREAM; ctx.beginPath(); ctx.arc(p.x, p.y, 2 + big * 2, 0, TAU); ctx.fill()
   }
   if (idx < 0 || idx >= frames.length) { ctx.restore(); return }
-  // afterimages, then the ghost
+  // the ghost IS the hero (same drawing, paler and see-through), with fading afterimages behind it
+  const cur = frames[idx]!
+  const img = heroGhostCanvas(R, cur.f, time, !!cur.s)
   for (const back of [9, 6, 3, 0]) {
     const f = frames[Math.max(0, idx - back)]!
     const p = toScreen(f.x, f.y - R)
-    const a = back === 0 ? 1 : 0.18 + (9 - back) * 0.03
-    ctx.globalAlpha = a * alpha
-    ctx.fillStyle = 'rgba(255,253,242,0.38)'; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill()
-    if (back === 0) {
-      ctx.lineWidth = Math.max(2.5, R * 0.12); ctx.strokeStyle = INK; ctx.stroke()
-      ctx.lineWidth = Math.max(1.2, R * 0.05); ctx.strokeStyle = SULFUR; ctx.setLineDash([R * 0.35, R * 0.22]); ctx.lineDashOffset = -time * 40
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.82, 0, TAU); ctx.stroke(); ctx.setLineDash([])
-      // the face, looking where it goes
-      for (const s of [-1, 1]) {
-        const ex = p.x + s * R * 0.3 + f.f * R * 0.1, ey = p.y - R * 0.12
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.19, R * 0.28, 0, 0, TAU); ctx.fill()
-        ctx.fillStyle = TEAL; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.14, R * 0.22, 0, 0, TAU); ctx.fill()
-      }
-      if (f.s) { // sliding: the grip sparks on the wall side
-        inkBolt(ctx, p.x - f.f * R, p.y - R * 0.3, p.x - f.f * R * 1.35, p.y + R * 0.4, (time * 20) | 0, SULFUR, 1.4)
-      }
-      if (f.d) { // dashing: speed lines
-        ctx.strokeStyle = INK; ctx.lineWidth = 3
-        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(p.x - f.f * R * 1.3, p.y + k * R * 0.45); ctx.lineTo(p.x - f.f * R * 3, p.y + k * R * 0.45); ctx.stroke() }
-      }
+    ctx.globalAlpha = (back === 0 ? 0.62 : 0.1 + (9 - back) * 0.02) * alpha
+    ctx.drawImage(img, p.x - img.width / 2, p.y - img.height / 2)
+    if (back === 0 && f.d) { // dashing: speed lines
+      ctx.globalAlpha = alpha; ctx.strokeStyle = INK; ctx.lineWidth = 3
+      for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(p.x - f.f * R * 1.3, p.y + k * R * 0.45); ctx.lineTo(p.x - f.f * R * 3, p.y + k * R * 0.45); ctx.stroke() }
     }
   }
   ctx.restore()
