@@ -21,7 +21,11 @@ import BossOverlay from '@/components/volt/BossOverlay.vue'
 import KeyLegend from '@/components/volt/KeyLegend.vue'
 import TouchControls from '@/components/volt/TouchControls.vue'
 import TutorialLayer from '@/components/volt/TutorialLayer.vue'
-import { classifyTutorial, loadTutorial, replayTutorialRequest, saveTutorial } from '@/game/volt/tutorialSave'
+import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
+import { backgroundArt, stageArt } from '@/game/volt/assetPlan.js'
+import { LEVELS } from '@/game/volt/levels.js'
+import { unlockedWeapons } from '@/game/volt/weapons.js'
+import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
 import ResultCard from '@/components/volt/ResultCard.vue'
 import StageSelect from '@/components/volt/StageSelect.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
@@ -29,7 +33,7 @@ import { Game } from '@/game/volt/game.js'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { fontStackFor } from '@/i18n/localeDirection'
 import { createUiBridge, resetScreens, voltGame } from '@/game/volt/host'
-import { applyArtUi, preloadArt } from '@/game/volt/art.js'
+import { applyArtUi, artKeys, loadArt } from '@/game/volt/art.js'
 import { loadVoltProgress, saveVoltProgress } from '@/game/volt/progress'
 import { isAudioPaused, isGamePaused } from '@/use/useGamePause'
 import { setDuelActive } from '@/use/usePortalGameplay'
@@ -56,6 +60,7 @@ onMounted(() => {
   let tutorialRecord = classifyTutorial()
   const game = new Game(canvas.value, {
     tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
+    tips: { load: loadTips, save: saveTips },
     ui: createUiBridge(),
     t: (key: string, params?: object) => t(key, (params ?? {}) as Record<string, unknown>),
     isPaused: () => isGamePaused.value,
@@ -69,14 +74,14 @@ onMounted(() => {
     editor: import.meta.env.DEV
   })
   voltGame.value = game
+  game.audio.whenIdle = whenLoaderGone // recordings never compete with the startup
   // The verification API (`window.__prism`: setVolt, win, …) exists in dev builds and on
   // localhost (so a local production build can still be checked), never on a portal domain.
   if (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname)) game.installDebugApi()
+  game.held = 'all' // the loader owns the screen until this stage's art is in
   game.boot(root.value)
-  // the Storm Ink art (≈0.9 MB): every sprite starts loading now; until each one lands
-  // the engine draws its procedural stand-in, so nothing waits on the network
-  preloadArt()
   applyArtUi() // the painted UI kit over the F-components (art-ui.sass)
+  loadStageFirst(game)
 
   const syncCanvasText = (): void => {
     TUT_TEXT.hold = t('volt.tut.hold'); TUT_TEXT.tap = t('volt.tut.tap'); TUT_TEXT.walljump = t('volt.tut.walljump')
@@ -99,9 +104,33 @@ onMounted(() => {
       if (game.tut.active && (fromCloud || rec?.over)) game.tut.retire()
     }),
     // Options → "Replay tutorial": stage 1 again, every lesson fresh
-    watch(replayTutorialRequest, () => { game.tut.replay(); game.loadLevel(0) })
+    watch(replayTutorialRequest, () => { game.tut.replay(); game.tips.replay(); game.loadLevel(0) })
   )
 })
+
+/**
+ * Roadmap #hot-1: the stage the player is entering (decided by their progress) is
+ * in before the loader clears, so nothing pops in; the following stages and the
+ * menu art stream in behind the game. A slow network never holds the loader past
+ * the cap: the engine draws its procedural stand-ins meanwhile.
+ */
+const loadStageFirst = (game: any): void => {
+  const levels = LEVELS as unknown as Record<string, unknown>[]
+  const at = (): number => game.prism_state.currentLevel
+  const ctx = (): { weapons: number, tanks: number } => ({ weapons: unlockedWeapons(game.prism_state.unlockedCount).length, tanks: game.prism_state.tanks | 0 })
+  const critical = loadArt(stageArt(levels[at()], ctx()), (n: number, total: number) => { sceneProgress.value = Math.round((n / total) * 100) })
+  void Promise.race([critical, new Promise((r) => setTimeout(r, 9000))]).then(() => {
+    game.held = 'sim' // paint the stage under the loader, still frozen
+    markSceneReady()
+  })
+  // ...and play begins when the loader has gone (never later than its own hard cap)
+  void Promise.race([whenLoaderGone(), new Promise((r) => setTimeout(r, 22000))]).then(() => { game.held = null })
+  // every later stage change asks for its own art first (cached in the normal run of play)
+  game.onStage = (i: number): void => { void loadArt(stageArt(levels[i], ctx())) }
+  // (dev: __noBgArt switches the background tier off, to prove a stage's own list is complete)
+  if (import.meta.env.DEV && (window as any).__noBgArt) return
+  void Promise.all([critical, whenLoaderGone()]).then(() => loadArt(backgroundArt(levels, at(), artKeys(), ctx()), undefined, 3))
+}
 
 onBeforeUnmount(() => {
   for (const s of stopWatchers) s()
@@ -131,7 +160,7 @@ onBeforeUnmount(() => {
   position: fixed
   inset: 0
   overflow: hidden
-  background: #070b16
+  background: #0e101c
   touch-action: none
   user-select: none
   -webkit-user-select: none

@@ -67,6 +67,9 @@ export default {
       'best': "Record",
       'newBest': "Nuovo record!",
       'newWeapon': "Nuova arma",
+      'finaleTitle': "Rete ripristinata",
+      'finaleStages': "Tutti i {n} livelli superati",
+      'finaleMedals': "Medaglie {got} / {total}",
       'stages': "Livelli"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Sali in alto. Solo una carica piena spezza la corazza.",
       'relays': "Distruggi prima i nodi relè: lo scudo cade con loro.",
-      'finale': "Tieni una carica piena e rilascia quando arriva alla tua altezza."
+      'finale': "Schiva la carica. Rilascia la carica piena mentre è aggrappato al muro."
     },
     'down': {
       'title': "Energia esaurita",
       'continue': "Continua da qui",
-      'restart': "Ricomincia il livello"
+      'restart': "Ricomincia il livello",
+      'beacon': "Torna al faro"
     },
     'medal': {
       'speed': "Velocità",
       'power': "Energia",
       'untouched': "Illeso",
       'title': "Medaglie"
+    },
+    'tip': {
+      'beacon': "I fari salvano il tuo posto",
+      'spring': "Atterra sulle molle e vola",
+      'crumble': "Le lastre crepate cadono",
+      'switch': "Spara all’interruttore",
+      'weapon': "Cambia arma",
+      'threshold': "Solido solo se sei carico",
+      'surge': "Spendi Volt per passare",
+      'over': "Strapotente! Travolgili",
+      'updraft': "Cavalca il vento",
+      'strike': "Fulmine! Riparati",
+      'chase': "Scappa dal blackout!",
+      'tank': "Usa un serbatoio d’energia",
+      'relay': "Distruggi prima i relè",
+      'wall': "Colpiscilo sul muro"
+    },
+    'rush': {
+      'title': "Assalto ai boss"
     },
     'weapon': {
       'buster': "Volt Buster",

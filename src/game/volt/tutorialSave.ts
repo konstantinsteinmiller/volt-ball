@@ -61,6 +61,14 @@ export const classifyTutorial = (): TutorialRecord => {
 
 export const forgetTutorial = (): void => removeState(TUTORIAL_KEY)
 
+// The later mechanics' one-time tips (tips.js): their own key, the ids already shown.
+export const TIPS_KEY = 'volt_tips'
+export const loadTips = (): string[] => {
+  const v = getState<unknown>(TIPS_KEY, null)
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 32) : []
+}
+export const saveTips = (ids: string[]): void => { setState(TIPS_KEY, ids) }
+
 /** Options → "Replay tutorial": the scene watches this and restarts stage 1 with the coach. */
 export const replayTutorialRequest = ref(0)
 export const requestTutorialReplay = (): void => { replayTutorialRequest.value++ }

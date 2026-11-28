@@ -67,6 +67,9 @@ export default {
       'best': "Rekords",
       'newBest': "Jauns rekords!",
       'newWeapon': "Jauns ierocis",
+      'finaleTitle': "Tīkls atjaunots",
+      'finaleStages': "Pabeigti visi līmeņi: {n}",
+      'finaleMedals': "Medaļas {got} / {total}",
       'stages': "Līmeņi"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Uzkāp augstu. Bruņas salauž tikai pilns lādiņš.",
       'relays': "Vispirms iznīcini releju mezglus: vairogs krīt līdz ar tiem.",
-      'finale': "Turi pilnu lādiņu un atlaid, kad tas ir tavā augstumā."
+      'finale': "Izvairies no trieciena. Izšauj pilnu lādiņu, kamēr tas turas pie sienas."
     },
     'down': {
       'title': "Enerģija beigusies",
       'continue': "Turpināt šeit",
-      'restart': "Sākt līmeni no jauna"
+      'restart': "Sākt līmeni no jauna",
+      'beacon': "Atpakaļ pie bākas"
     },
     'medal': {
       'speed': "Ātrums",
       'power': "Enerģija",
       'untouched': "Bez trāpījumiem",
       'title': "Medaļas"
+    },
+    'tip': {
+      'beacon': "Bākas saglabā tavu vietu",
+      'spring': "Lec uz atsperes un lido",
+      'crumble': "Ieplaisājušas plātnes krīt",
+      'switch': "Šauj slēdzī",
+      'weapon': "Maini ieroci",
+      'threshold': "Ciets tikai ar lādiņu",
+      'surge': "Tērē Volt, lai tiktu cauri",
+      'over': "Pārlāde! Triecies virsū",
+      'updraft': "Jāj ar vēju",
+      'strike': "Zibens! Slēpies",
+      'chase': "Bēdz no tumsas!",
+      'tank': "Izmanto enerģijas tvertni",
+      'relay': "Vispirms sadauzi relejus",
+      'wall': "Trāpi, kad tas ir pie sienas"
+    },
+    'rush': {
+      'title': "Bosu maratons"
     },
     'weapon': {
       'buster': "Volt Buster",

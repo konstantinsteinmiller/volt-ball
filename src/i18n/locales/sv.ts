@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Nytt rekord!",
       'newWeapon': "Nytt vapen",
+      'finaleTitle': "Elnätet återställt",
+      'finaleStages': "Alla {n} banor klarade",
+      'finaleMedals': "Medaljer {got} / {total}",
       'stages': "Banor"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Klättra högt. Bara full laddning spräcker pansaret.",
       'relays': "Förstör reläerna först: skölden faller med dem.",
-      'finale': "Håll en full laddning och släpp när den kommer i din höjd."
+      'finale': "Undvik rusningen. Släpp full laddning medan den hänger på väggen."
     },
     'down': {
       'title': "Strömmen slut",
       'continue': "Fortsätt här",
-      'restart': "Starta om banan"
+      'restart': "Starta om banan",
+      'beacon': "Tillbaka till fyren"
     },
     'medal': {
       'speed': "Fart",
       'power': "Energi",
       'untouched': "Oträffad",
       'title': "Medaljer"
+    },
+    'tip': {
+      'beacon': "Fyrar sparar din plats",
+      'spring': "Landa på fjädern och flyg",
+      'crumble': "Spruckna plattor faller",
+      'switch': "Skjut på strömbrytaren",
+      'weapon': "Byt vapen",
+      'threshold': "Fast bara när du är laddad",
+      'surge': "Bränn Volt för att passera",
+      'over': "Överladdad! Ramma dem",
+      'updraft': "Rid på vinden",
+      'strike': "Blixt! Ta skydd",
+      'chase': "Spring ifrån strömavbrottet!",
+      'tank': "Använd en energitank",
+      'relay': "Krossa reläerna först",
+      'wall': "Träffa den på väggen"
+    },
+    'rush': {
+      'title': "Bossrusning"
     },
     'weapon': {
       'buster': "Volt Buster",

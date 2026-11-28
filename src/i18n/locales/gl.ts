@@ -67,6 +67,9 @@ export default {
       'best': "Récord",
       'newBest': "Novo récord!",
       'newWeapon': "Arma nova",
+      'finaleTitle': "Rede restaurada",
+      'finaleStages': "Os {n} niveis superados",
+      'finaleMedals': "Medallas {got} / {total}",
       'stages': "Niveis"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Sube ben alto. Só unha carga completa rompe a blindaxe.",
       'relays': "Destrúe primeiro os relés: o escudo cae con eles.",
-      'finale': "Mantén unha carga completa e sóltaa cando chegue á túa altura."
+      'finale': "Esquiva a investida. Solta a carga completa mentres se agarra á parede."
     },
     'down': {
       'title': "Enerxía esgotada",
       'continue': "Continuar aquí",
-      'restart': "Reiniciar a fase"
+      'restart': "Reiniciar a fase",
+      'beacon': "Volver á baliza"
     },
     'medal': {
       'speed': "Velocidade",
       'power': "Enerxía",
       'untouched': "Sen golpes",
       'title': "Medallas"
+    },
+    'tip': {
+      'beacon': "As balizas gardan o teu sitio",
+      'spring': "Cae no resorte e voa",
+      'crumble': "As lousas fendidas caen",
+      'switch': "Dispara ao interruptor",
+      'weapon': "Cambia de arma",
+      'threshold': "Sólido só con carga",
+      'surge': "Gasta Volt para pasar",
+      'over': "Superpoder! Empótraos",
+      'updraft': "Sobe co vento",
+      'strike': "Raio! Protéxete",
+      'chase': "Escapa do apagón!",
+      'tank': "Usa un tanque de enerxía",
+      'relay': "Rompe antes os relés",
+      'wall': "Dálle na parede"
+    },
+    'rush': {
+      'title': "Maratón de xefes"
     },
     'weapon': {
       'buster': "Volt Buster",

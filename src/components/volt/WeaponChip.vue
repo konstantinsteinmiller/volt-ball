@@ -8,10 +8,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud, voltGame } from '@/game/volt/host'
+import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
 const COLORS: Record<string, string> = { buster: 'var(--ui-cyan)', mortar: '#ffb23a', feather: '#7fe9ff', coil: '#c9a0ff' }
 const color = computed(() => COLORS[hud.weapon.id] ?? 'var(--ui-cyan)')
+const icon = computed(() => artUrl(`ui/wpn-${hud.weapon.id}`))
 </script>
 
 <template lang="pug">
@@ -22,7 +24,8 @@ const color = computed(() => COLORS[hud.weapon.id] ?? 'var(--ui-cyan)')
     :aria-label="`${t('volt.hud.weapon')}: ${t(`volt.weapon.${hud.weapon.id}`)}`"
     @click="voltGame?.cycleWeapon()"
   )
-    span.socket
+    img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
+    span.socket(v-else)
     span.name {{ t(`volt.weapon.${hud.weapon.id}`) }}
     span.cost(v-if="hud.weapon.cost") {{ hud.weapon.cost }}%
     kbd.key Q
@@ -50,6 +53,11 @@ const color = computed(() => COLORS[hud.weapon.id] ?? 'var(--ui-cyan)')
   +tech-hex(#ffffff, radial-gradient(circle at 50% 35%, #fff, var(--wc)))
   width: 1.5em
   aspect-ratio: 1.1547
+
+.icon
+  width: 2em
+  height: 2em
+  object-fit: contain
 
 .name
   letter-spacing: 0.06em

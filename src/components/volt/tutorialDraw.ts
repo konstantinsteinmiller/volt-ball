@@ -154,7 +154,7 @@ const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
   ctx.closePath()
 }
 const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'] }
-const PAD: Record<string, [string, string]> = { jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], right: ['▶', '#6a6f80'] }
+const PAD: Record<string, [string, string]> = { weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], right: ['▶', '#6a6f80'] }
 
 /**
  * The input for `coach` as the player's own device shows it: a keycap (and the mouse
@@ -271,6 +271,29 @@ export const drawArrow = (ctx: CanvasRenderingContext2D, x0: number, y0: number,
 }
 
 export const COL = { INK, CREAM, SULFUR, TEAL, RUST }
+
+/** A tip's drawn mark (screen space): a straight or arcing inked arrow, a big check, a big cross. */
+export const drawMark = (ctx: CanvasRenderingContext2D, kind: 'arc' | 'arrow' | 'check' | 'cross', a: { x: number; y: number }, b: { x: number; y: number }, lift: number, time: number): void => {
+  const pulse = 1 + 0.08 * Math.sin(time * 7)
+  if (kind === 'check') { drawCheck(ctx, a.x, a.y, 24 * pulse, 1); return }
+  if (kind === 'cross') { drawCross(ctx, a.x, a.y, 22 * pulse, 1); return }
+  const c = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - (kind === 'arc' ? lift : 0) }
+  if (kind === 'arrow') c.y = (a.y + b.y) / 2
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  const path = (): void => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(c.x, c.y, b.x, b.y) }
+  const ang = Math.atan2(b.y - c.y, b.x - c.x)
+  const head = (): void => {
+    ctx.beginPath(); ctx.moveTo(b.x + Math.cos(ang) * 14, b.y + Math.sin(ang) * 14)
+    ctx.lineTo(b.x + Math.cos(ang + 2.4) * 15, b.y + Math.sin(ang + 2.4) * 15)
+    ctx.lineTo(b.x + Math.cos(ang - 2.4) * 15, b.y + Math.sin(ang - 2.4) * 15); ctx.closePath()
+  }
+  ctx.setLineDash([14, 10]); ctx.lineDashOffset = -time * 60
+  ctx.strokeStyle = INK; ctx.lineWidth = 10; path(); ctx.stroke()
+  ctx.strokeStyle = SULFUR; ctx.lineWidth = 5; path(); ctx.stroke()
+  ctx.setLineDash([])
+  head(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = SULFUR; ctx.fill()
+  ctx.restore()
+}
 
 /** A red inked ✗: the boss shrugs off a shot that is not a full charge. */
 export const drawCross = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, a: number): void => {

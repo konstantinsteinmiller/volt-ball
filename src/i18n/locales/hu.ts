@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Új rekord!",
       'newWeapon': "Új fegyver",
+      'finaleTitle': "Hálózat helyreállítva",
+      'finaleStages': "Mind a(z) {n} pálya teljesítve",
+      'finaleMedals': "Érmek {got} / {total}",
       'stages': "Pályák"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Mássz fel magasra. Csak a teljes töltés töri át a páncélt.",
       'relays': "Előbb a relécsomópontokat pusztítsd el: velük együtt hull a pajzs.",
-      'finale': "Tartsd a teljes töltést, és engedd el, amikor a magasságodba ér."
+      'finale': "Térj ki a rohama elől. Engedd el a teli töltést, amíg a falon kapaszkodik."
     },
     'down': {
       'title': "Elfogyott az energia",
       'continue': "Folytatás innen",
-      'restart': "Pálya újrakezdése"
+      'restart': "Pálya újrakezdése",
+      'beacon': "Vissza a jelzőfényhez"
     },
     'medal': {
       'speed': "Sebesség",
       'power': "Energia",
       'untouched': "Sérülés nélkül",
       'title': "Érmek"
+    },
+    'tip': {
+      'beacon': "A jelzőfény megjegyzi a helyed",
+      'spring': "Ugorj a rugóra és repülj",
+      'crumble': "A repedt lapok leszakadnak",
+      'switch': "Lőj a kapcsolóra",
+      'weapon': "Fegyverváltás",
+      'threshold': "Csak feltöltve tart meg",
+      'surge': "Költs Voltot az átjutáshoz",
+      'over': "Túltöltve! Gázold el őket",
+      'updraft': "Lovagold meg a szelet",
+      'strike': "Villám! Keress fedezéket",
+      'chase': "Menekülj az áramszünet elől!",
+      'tank': "Használj energiatartályt",
+      'relay': "Előbb törd szét a reléket",
+      'wall': "A falon találd el"
+    },
+    'rush': {
+      'title': "Főellenség-roham"
     },
     'weapon': {
       'buster': "Volt Buster",

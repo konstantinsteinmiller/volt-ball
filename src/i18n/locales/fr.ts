@@ -67,6 +67,9 @@ export default {
       'best': "Record",
       'newBest': "Nouveau record !",
       'newWeapon': "Nouvelle arme",
+      'finaleTitle': "Réseau rétabli",
+      'finaleStages': "Les {n} niveaux terminés",
+      'finaleMedals': "Médailles {got} / {total}",
       'stages': "Niveaux"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Grimpe en hauteur. Seule une charge complète brise son blindage.",
       'relays': "Détruis d’abord les relais : le bouclier tombe avec eux.",
-      'finale': "Garde une charge complète et relâche quand il arrive à ta hauteur."
+      'finale': "Esquive sa charge. Libère une charge pleine quand il s’accroche au mur."
     },
     'down': {
       'title': "Énergie perdue",
       'continue': "Continuer ici",
-      'restart': "Recommencer le niveau"
+      'restart': "Recommencer le niveau",
+      'beacon': "Retour à la balise"
     },
     'medal': {
       'speed': "Vitesse",
       'power': "Énergie",
       'untouched': "Intouchable",
       'title': "Médailles"
+    },
+    'tip': {
+      'beacon': "Les balises gardent ta place",
+      'spring': "Saute sur les ressorts",
+      'crumble': "Les dalles fissurées tombent",
+      'switch': "Tire sur l’interrupteur",
+      'weapon': "Change d’arme",
+      'threshold': "Solide seulement si chargé",
+      'surge': "Dépense du Volt pour passer",
+      'over': "Surpuissant ! Fonce dedans",
+      'updraft': "Monte avec le vent",
+      'strike': "La foudre ! À l’abri",
+      'chase': "Fuis la panne !",
+      'tank': "Bois un réservoir d’énergie",
+      'relay': "Détruis d’abord les relais",
+      'wall': "Frappe-le sur le mur"
+    },
+    'rush': {
+      'title': "Ruée des boss"
     },
     'weapon': {
       'buster': "Volt Buster",

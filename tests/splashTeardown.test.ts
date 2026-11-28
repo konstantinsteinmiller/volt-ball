@@ -46,6 +46,7 @@ vi.mock('@/use/useFirstLoadInterstitial', () => ({
 }))
 
 import FLogoProgress from '@/components/atoms/FLogoProgress.vue'
+import { sceneReady } from '@/use/useSceneReady'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 // `stubs: { transition: false }` is load-bearing: test-utils replaces
@@ -85,6 +86,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   assets.progress.value = 0
   rafCalls = 0
+  sceneReady.value = false
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -100,6 +102,7 @@ describe('the loading splash', () => {
     expect(splashParts().backdrop).toBe(true)
 
     assets.progress.value = 100
+    sceneReady.value = true // the scene has booted
     await nextTick()
 
     // 100 ms settle → `done`; +350 fade → the logo goes; `done` +150 starts the
@@ -124,6 +127,18 @@ describe('the loading splash', () => {
     w.unmount()
   })
 
+  it('holds the logo while the scene is still booting, however fast the assets were', async () => {
+    const w = render()
+    assets.progress.value = 100
+    await nextTick()
+    await tick(3000)
+    expect(splashParts()).toEqual({ backdrop: true, logo: true })
+    sceneReady.value = true
+    await tick(2000)
+    expect(splashParts()).toEqual({ backdrop: false, logo: false })
+    w.unmount()
+  })
+
   it('never asks for an animation frame in the first place', async () => {
     // The control arm: frames ARE available (rAF runs its callback straight
     // away). The splash still clears — and it does so without ever calling rAF,
@@ -137,6 +152,7 @@ describe('the loading splash', () => {
 
     const w = render()
     assets.progress.value = 100
+    sceneReady.value = true
     await nextTick()
     await tick(2000)
 

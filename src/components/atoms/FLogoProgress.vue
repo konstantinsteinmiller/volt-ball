@@ -31,7 +31,7 @@
     v-if="!logoGone"
     ref="logoRef"
     class="fixed z-[200] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    :class="{ 'splash-logo--out': done }"
+    :class="{ 'splash-logo--out': backdropHidden }"
   )
     div(class="relative flex flex-col items-center")
       div(:style="sizeStyle")
@@ -39,7 +39,7 @@
 
       //- Loading Text
       div.absolute.-bottom-8(class="mt-0 flex flex-col items-center gap-1")
-        canvas.pct-canvas(ref="pctEl" width="160" height="44" :aria-label="Math.round(progress) + '%'")
+        canvas.pct-canvas(ref="pctEl" width="160" height="44" :aria-label="shown + '%'")
 
       div.stuck-hint.mt-4(v-if="showStuckHint") {{ t('loading.tooLong') }}
 </template>
@@ -57,6 +57,7 @@ import { onForcedDarkGuardClear } from '@/use/useForcedDarkModeGuard'
 const { t } = useI18n()
 
 import BakedImg from '@/components/atoms/BakedImg.vue'
+import { markLoaderGone, sceneProgress, sceneReady } from '@/use/useSceneReady'
 import { loadBaked } from '@/utils/bakedImages'
 const logoSrc = prependBaseUrl('images/brand/volt-logo.webp')
 // the percentage is drawn on a canvas too (DOM text is invisible to canvas-only recorders)
@@ -67,22 +68,29 @@ const drawPct = () => {
   if (!c || !g) return
   g.clearRect(0, 0, c.width, c.height)
   g.font = '900 30px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(`${Math.round(progress.value)}%`, c.width / 2, c.height / 2)
-  g.fillStyle = '#ffe98f'; g.fillText(`${Math.round(progress.value)}%`, c.width / 2, c.height / 2)
+  g.lineWidth = 6; g.strokeStyle = '#120e1a'; g.strokeText(`${shown.value}%`, c.width / 2, c.height / 2)
+  g.fillStyle = '#ffd23a'; g.fillText(`${shown.value}%`, c.width / 2, c.height / 2)
 }
 
 // Full-screen arena backdrop behind the loading logo. Bound inline (not a CSS
 // url) so it goes through `prependBaseUrl` and resolves on base-path builds
 // (e.g. GitHub Pages `/volt-ball/`). The `.splash-backdrop` colour stays
 // as the fallback and shows through until the bitmap decodes.
-// The same night sky + circuit grid as the static splash (index.html), all CSS — nothing to download.
+// The same storm sky + halftone screen as the static splash (index.html), all CSS — nothing to download.
 const backdropStyle = {
-  backgroundImage: 'repeating-linear-gradient(90deg, rgba(77, 232, 255, .05) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, rgba(77, 232, 255, .05) 0 1px, transparent 1px 48px), radial-gradient(ellipse at 50% 40%, #1a2b60 0%, #0d1530 45%, #070b16 100%)'
+  background: 'radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.55) 1px, transparent 1.5px) 0 0 / 7px 7px, radial-gradient(ellipse at 50% 40%, #3a4566 0%, #1d2438 48%, #0e101c 100%), #0e101c'
 }
 
 const { loadingProgress, preloadAssets } = useAssets()
+// assets in is not enough: leaving then showed a blank screen for seconds on a slow device
+// while the game scene was still parsing, so the splash also waits for its first frames
 const progress = computed(() => loadingProgress.value)
-watch(progress, () => drawPct(), { flush: 'post' })
+// what the player reads: the splash's own assets, then the first stage's paintings as they
+// land (the bar must keep moving while the loader waits for them)
+const shown = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
+// redrawn at most ten times a second: one redraw per arriving sprite cost real startup time
+let pctDue = false
+watch(shown, () => { if (pctDue) return; pctDue = true; setTimeout(() => { pctDue = false; drawPct() }, 100) })
 
 // The static splash (index.html) is the first thing a player sees and, on a slow machine, the only thing for seconds: it carries
 // its own bar and percentage, fed from here. Its bar slides (class `indet`) until the first real number arrives. Plain DOM and a
@@ -97,7 +105,7 @@ const feedStaticSplash = (pct: number) => {
   if (label) label.textContent = p > 0 ? `${p}%` : ''
 }
 // Not `immediate`: until `preloadAssets()` runs, the loader still holds its resting value of 100, which is not progress.
-watch(progress, (v) => feedStaticSplash(v))
+watch(shown, (v) => feedStaticSplash(v))
 let pctTimer: ReturnType<typeof setInterval> | null = null
 onMounted(() => { drawPct(); pctTimer = setInterval(drawPct, 800) })
 onUnmounted(() => { if (pctTimer) clearInterval(pctTimer) })
@@ -136,8 +144,9 @@ let backdropGoneId: number | null = null
 // frame-starved page still gets the element out even if the CSS transition
 // never visibly ran (it pops instead of fading — always better than a splash
 // that outlives the game).
-watch(done, (isDone) => {
-  if (!isDone || logoGoneId !== null) return
+// the logo leaves WITH the backdrop, not before it: alone, the backdrop is a blank screen
+watch(backdropHidden, (hidden) => {
+  if (!hidden || logoGoneId !== null) return
   logoGoneId = window.setTimeout(() => { logoGone.value = true }, LOGO_FADE_MS + 80)
 })
 watch(backdropHidden, (hidden) => {
@@ -167,12 +176,16 @@ onMounted(() => {
 
   // Hard fallback so the splash always clears, even if the asset loader never reports 100% (offline / blocked images / dropped
   // requests). The level's art is now part of the load, so this waits long enough for a slow connection to finish it.
+  // assets stuck: give up at 7 s. Assets in but the scene still parsing (a slow
+  // device): keep the logo up, never longer than 20 s.
   settleFallbackId = window.setTimeout(() => {
-    if (!done.value) done.value = true
+    if (done.value) return
+    if (progress.value < 100) done.value = true
+    else settleFallbackId = window.setTimeout(() => { done.value = true }, 13000)
   }, 7000)
   stuckHintId = window.setTimeout(() => {
     if (!done.value) showStuckHint.value = true
-  }, 5000)
+  }, 8000)
 })
 onUnmounted(() => {
   window.removeEventListener('resize', onResize)
@@ -193,8 +206,8 @@ const sizeStyle = computed(() => ({
 // the watcher is set up. Without it, an asset loader that already reports
 // 100% (instant boots, especially on localhost) never trips the watcher
 // and the splash sits around for the full 4s `settleFallbackId` window.
-watch(progress, (val) => {
-  if (val >= 100 && !done.value) {
+watch([progress, sceneReady], ([val, ready]) => {
+  if (val >= 100 && ready && !done.value) {
     setTimeout(() => { done.value = true }, 100)
   }
 }, { immediate: true })
@@ -341,6 +354,7 @@ watch(done, (isDone) => {
     const clearedAtMs = performance.now() // since navigation start: HTML, bundle and level art all count
     setTimeout(() => {
       backdropHidden.value = true
+      markLoaderGone() // background art and sounds may start now
       signalGameReadyToCG()
       signalGameReadyToPlaygama()
       signalGameReadyToGamepix()
@@ -402,7 +416,7 @@ watch(done, (isDone) => {
   position: fixed
   inset: 0
   z-index: 150
-  background-color: #070b16
+  background-color: #0e101c
   background-repeat: repeat
   background-position: center
   background-size: 400px 400px

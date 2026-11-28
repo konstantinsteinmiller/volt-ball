@@ -7,6 +7,9 @@
 //   sky strike     level.strikes [{x,w,period,phase?}]     a telegraphed lightning column: the
 //                  first surface from the sky takes it, so a ledge ABOVE you is shelter; it
 //                  also fries enemies standing in it (lure them in)
+//   grid tap       level.grids [{x, y}]   a live power pylon on the floor (y = floor top): touching
+//                  it makes it your checkpoint (and re-arms a respawn); standing in its glow
+//                  charges you up to 75 %, every time, never beyond
 //   blackout chase level.chase {x0,trigger,speed,end,drain?}  past `trigger` a storm wall sweeps
 //                  in from the left at `speed`; inside it the Volt drains fast. Keep moving.
 //
@@ -20,6 +23,7 @@ const HT = TUNING;
 export const loadHazards = (world, level) => {
   world.updrafts = (level.updrafts || []).map((u) => ({ lift: HT.updraftLift, max: HT.updraftMax, ...u }));
   world.strikes = (level.strikes || []).map((s) => ({ phase: 0, ...s, t: s.phase || 0, hitDone: false, groundY: null }));
+  world.grids = (level.grids || []).map((t) => ({ ...t, on: false, charging: false }));
   world.chase = level.chase ? { drain: HT.chaseDrain, ...level.chase, x: level.chase.x0, on: false, done: false } : null;
 };
 
@@ -98,6 +102,25 @@ export const updateHazards = (g, dt) => {
         J?.hit?.(p.cx, p.cy); A?.hit?.(); if (g.stats) g.stats.hits++; g.ui?.hurt?.();
       }
       for (const e of w.enemies) if (e.alive && aabbOverlap(e, col)) w.damageEnemy(e, HT.strikeEnemyDmg, 'strike');
+    }
+  }
+
+  // grid taps: checkpoint + recharge to 75 %
+  for (const t of w.grids) {
+    t.charging = false;
+    if (!p.alive) continue;
+    const zone = { x: t.x - HT.gridReach, y: t.y - 150, w: HT.gridReach * 2, h: 150 };
+    if (!aabbOverlap(p.box, zone)) continue;
+    if (!t.on) {
+      for (const o of w.grids) if (o !== t) o.last = false;
+      t.on = true; t.last = true;
+      if (g.cp !== undefined) g.cp = { x: t.x - p.w / 2, y: t.y - p.h }; // respawn here
+      g.cpUsed = false;                                                  // ...and a fresh respawn
+      J?.gridOn?.(t.x, t.y - 80); A?.switchOn?.();
+    }
+    if (p.volt < HT.gridMin) {
+      p.volt = Math.min(HT.gridMin, p.volt + HT.gridRate * dt); t.charging = true;
+      t.hum = (t.hum || 0) - dt; if (t.hum <= 0) { t.hum = 0.22; A?.gridHum?.(p.volt / HT.gridMin); }
     }
   }
 

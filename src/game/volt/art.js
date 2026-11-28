@@ -33,12 +33,17 @@ try { ART.base = import.meta.env?.BASE_URL || '/'; } catch { /* plain node */ }
 
 const cache = new Map();
 
+// A URL handed to CSS must be absolute: portal builds use a relative base ('./'),
+// and a relative url() inside a custom property resolves against the STYLESHEET's
+// folder (assets/), so every painted UI piece 404'd on those builds.
+export const fromPage = (path, base = globalThis.document?.baseURI) => (base ? new URL(path, base).href : path);
+
 /**
  * The painted sprite for `key` ('hero/idle', 'enemy/patrol', …) once it has
  * loaded, else null (the caller draws its procedural fallback). The first call
  * starts the load; nothing is ever requested for a key the index does not list.
  */
-export const sprite = (key) => {
+const request = (key) => {
   if (!ART.on) return null;
   const meta = INDEX[key];
   if (!meta) return null;
@@ -51,13 +56,56 @@ export const sprite = (key) => {
     e.img.src = `${ART.base}images/art/${key}.webp`;
     cache.set(key, e);
   }
-  return e.ok ? e : null;
+  return e;
 };
 
-/** Start loading every sprite of a kind (or all), so the first frame of a stage has its art. */
-export const preloadArt = (kinds) => {
-  if (!ART.on) return;
-  for (const key of Object.keys(INDEX)) if (!kinds || kinds.includes(key.split('/')[0])) sprite(key);
+/** Keys a draw asked for before their painting was in (a pop-in); read by __art.status(). */
+const misses = new Set();
+
+/**
+ * The painted sprite for `key` once it has loaded, else null (the caller draws its
+ * procedural fallback). Asking starts the load.
+ */
+export const sprite = (key) => {
+  const e = request(key);
+  if (!e) return null;
+  if (e.ok) return e;
+  misses.add(key);
+  return null;
+};
+
+/** The URL of a shipped painted sprite (for DOM use: cards, portraits), or null. */
+export const artUrl = (key) => (ART.on && INDEX[key] ? fromPage(`${ART.base}images/art/${key}.webp`) : null);
+
+export const artKeys = () => Object.keys(INDEX);
+
+/** Resolves once `key` is in and drawable (or has failed: the procedural drawing stands in). */
+const loaded = (key) => {
+  const e = request(key);
+  if (!e || e.ok) return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = e.img;
+    const done = () => { if (img.naturalWidth) e.ok = true; resolve(); };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', () => resolve(), { once: true });
+    if (img.complete) done();
+  });
+};
+
+/**
+ * Load `keys`, `width` at a time (all at once starves the stage that is waiting),
+ * reporting how many of them are in. Resolves when every one is in or has failed.
+ */
+export const loadArt = async (keys, onProgress, width = 8) => {
+  let next = 0, done = 0;
+  const total = keys.length;
+  const worker = async () => {
+    while (next < total) {
+      await loaded(keys[next++]);
+      onProgress?.(++done, total);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(width, total) }, worker));
 };
 
 /**
@@ -97,13 +145,14 @@ export const applyArtUi = () => {
   const root = document.documentElement;
   const has = ART.on && UI_PIECES.every((k) => INDEX[`ui/${k}`]);
   root.classList.toggle('art-ui', has);
-  if (has) for (const k of UI_PIECES) root.style.setProperty(`--art-${k}`, `url("${ART.base}images/art/ui/${k}.webp")`);
+  if (has) for (const k of UI_PIECES) root.style.setProperty(`--art-${k}`, `url("${fromPage(`${ART.base}images/art/ui/${k}.webp`)}")`);
 };
 
 if (typeof window !== 'undefined') {
   window.__art = {
     on: () => { ART.on = true; try { localStorage.setItem(KEY, 'on'); } catch { /* ignore */ } applyArtUi(); },
     off: () => { ART.on = false; try { localStorage.setItem(KEY, 'off'); } catch { /* ignore */ } applyArtUi(); },
-    status: () => ({ on: ART.on, sprites: Object.keys(INDEX).length, loaded: [...cache.values()].filter((e) => e.ok).length })
+    status: () => ({ on: ART.on, sprites: Object.keys(INDEX).length, loaded: [...cache.values()].filter((e) => e.ok).length, misses: [...misses] }),
+    clearMisses: () => misses.clear()
   };
 }

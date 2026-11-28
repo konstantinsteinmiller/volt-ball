@@ -16,7 +16,8 @@ import FButton from '@/components/atoms/FButton.vue'
 import { screens, voltGame } from '@/game/volt/host'
 import { playResultInterstitial } from '@/use/useBreakInterstitial'
 import { LEVELS, PAR } from '@/game/volt/levels.js'
-import { medalsFor } from '@/game/volt/progress'
+import { loadVoltBests, medalsFor } from '@/game/volt/progress'
+import { prependBaseUrl } from '@/utils/function'
 
 const { t } = useI18n()
 const r = computed(() => screens.result)
@@ -34,6 +35,21 @@ const medals = computed(() => {
 })
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
 
+// the last stage has no Next: its card is the campaign's ending, with the medal tally to come back for
+const finale = computed(() => {
+  if (!r.value || r.value.hasNext || r.value.rush) return null
+  const bests = loadVoltBests()
+  const list = LEVELS as { id: number }[]
+  let got = 0
+  for (const lv of list) {
+    const m = medalsFor(bests[String(lv.id)], (PAR as Record<number, number>)[lv.id] ?? 999)
+    got += Number(m.speed) + Number(m.power) + Number(m.untouched)
+  }
+  return { n: list.length, got, total: list.length * 3 }
+})
+const title = computed(() => !r.value ? '' : r.value.rush ? t('volt.rush.title') : t(finale.value ? 'volt.result.finaleTitle' : r.value.boss ? 'volt.result.bossDown' : 'volt.result.extracted'))
+const logo = prependBaseUrl('images/brand/volt-logo.webp')
+
 let leaving = false
 const leave = async (next: () => void): Promise<void> => {
   if (leaving) return
@@ -47,13 +63,17 @@ const leave = async (next: () => void): Promise<void> => {
   }
 }
 const go = (level: number): void => { void leave(() => voltGame.value?.loadLevel(level)) }
+const rush = (): void => { void leave(() => voltGame.value?.startRush()) }
 const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
 </script>
 
 <template lang="pug">
-  FModal(:model-value="open" :is-closable="false" :title="r ? t(r.boss ? 'volt.result.bossDown' : 'volt.result.extracted') : ''")
+  FModal(:model-value="open" :is-closable="false" :title="title")
     .result(v-if="r")
-      .sub {{ t(r.boss ? 'volt.result.systemPurged' : 'volt.result.stageClear') }}
+      img.finale-logo(v-if="finale" :src="logo" alt="Volt Ball" draggable="false")
+      .sub {{ finale ? t('volt.result.finaleStages', { n: finale.n }) : t(r.boss ? 'volt.result.systemPurged' : 'volt.result.stageClear') }}
+      .finale-medals(v-if="finale") {{ t('volt.result.finaleMedals', { got: finale.got, total: finale.total }) }}
+      .finale-medals(v-if="r.rushBest") {{ t('volt.result.best') }} {{ clock(r.rushBest.best) }}
       .stats
         .stat(:class="{ 'is-best': r.best?.improved.time }")
           .v {{ clock(r.time) }}
@@ -67,7 +87,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
           .v {{ r.hits }}
           .l {{ t('volt.result.hits') }}
           .b(v-if="r.best && !r.best.first") {{ t('volt.result.best') }} {{ r.best.best.hits }}
-      .medals(v-if="medals" role="list" :aria-label="t('volt.medal.title')")
+      .medals(v-if="medals && !r.rush" role="list" :aria-label="t('volt.medal.title')")
         .medal(v-for="m in medals" :key="m.k" role="listitem" :class="[`is-${m.k}`, { 'is-lit': m.lit, 'is-fresh': m.fresh }]")
           span.gem
           span.ml {{ t(`volt.medal.${m.k}`) }}
@@ -80,7 +100,8 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
           span {{ t('volt.hud.weapon') }}
       .acts
         FButton(v-if="r.hasNext" type="warning" size="lg" icon="skip-forward" :label="t('volt.result.next')" @click="go(r.level + 1)")
-        FButton(type="secondary" icon="replay" :label="t('volt.result.replay')" @click="go(r.level)")
+        FButton(v-if="finale" type="warning" size="lg" :label="t('volt.rush.title')" @click="rush()")
+        FButton(type="secondary" icon="replay" :label="t('volt.result.replay')" @click="r.rush ? rush() : go(r.level)")
         FButton(type="secondary" icon="menu" :label="t('volt.result.stages')" @click="stages()")
 </template>
 
@@ -93,6 +114,17 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
   align-items: center
   gap: 1.6vmin
   min-width: min(84vw, 26rem)
+
+.finale-logo
+  width: min(60vw, 16rem, 34vh)
+  height: auto
+
+.finale-medals
+  font-size: clamp(0.8rem, 2.8vmin, 1.15rem)
+  letter-spacing: 0.12em
+  text-transform: uppercase
+  color: var(--ui-gold-hi)
+  text-shadow: var(--ui-text-outline)
 
 .sub
   font-size: clamp(0.7rem, 2.4vmin, 1rem)

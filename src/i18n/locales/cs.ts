@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Nový rekord!",
       'newWeapon': "Nová zbraň",
+      'finaleTitle': "Síť obnovena",
+      'finaleStages': "Všechny úrovně dokončeny: {n}",
+      'finaleMedals': "Medaile {got} / {total}",
       'stages': "Úrovně"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Vyšplhej vysoko. Pancíř prorazí jen plné nabití.",
       'relays': "Nejdřív znič reléové uzly: štít padne s nimi.",
-      'finale': "Drž plné nabití a pusť, až bude v tvé výšce."
+      'finale': "Uhni jeho výpadu. Vypusť plný náboj, když visí na stěně."
     },
     'down': {
       'title': "Došla energie",
       'continue': "Pokračovat tady",
-      'restart': "Restartovat úroveň"
+      'restart': "Restartovat úroveň",
+      'beacon': "Zpět k majáku"
     },
     'medal': {
       'speed': "Rychlost",
       'power': "Energie",
       'untouched': "Bez zásahu",
       'title': "Medaile"
+    },
+    'tip': {
+      'beacon': "Majáky uloží tvé místo",
+      'spring': "Skoč na pružinu a leť",
+      'crumble': "Popraskané desky padají",
+      'switch': "Střel do spínače",
+      'weapon': "Přepni zbraň",
+      'threshold': "Pevné, jen když máš náboj",
+      'surge': "Utrať Volt a projdi",
+      'over': "Přetížení! Vraz do nich",
+      'updraft': "Nech se nést větrem",
+      'strike': "Blesk! Schovej se",
+      'chase': "Uteč výpadku!",
+      'tank': "Použij nádrž energie",
+      'relay': "Nejdřív znič relé",
+      'wall': "Zasáhni ho na stěně"
+    },
+    'rush': {
+      'title': "Souboj bossů"
     },
     'weapon': {
       'buster': "Volt Buster",

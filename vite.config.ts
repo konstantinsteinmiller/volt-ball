@@ -101,11 +101,12 @@ const warmGameplayChunks = (): Plugin => {
       // with the entry chunk or the splash first paint. The entry chunk is
       // excluded (already loading via <script type="module">). Deduped so a
       // chunk shared by App and GameScene is hinted once.
-      const gameScene = chunkByName('GameScene')
-      const prefetch = new Set<string>([
-        ...(app ? app.imports : []),
-        ...(gameScene ? [gameScene.fileName] : [])
-      ])
+      // the game scene is the whole game: fetched (and compiled) alongside the
+      // entry, not after the SDK and save chain has finished
+      const scene = chunkByName('VoltScene')
+      if (scene) tags.push({ tag: 'link', injectTo: 'head', attrs: { rel: 'modulepreload', href: href(scene.fileName) } })
+      const prefetch = new Set<string>([...(app ? app.imports : [])])
+      prefetch.delete(scene?.fileName ?? '')
       prefetch.delete(app?.fileName ?? '')
       if (entryFile) prefetch.delete(entryFile)
       for (const f of prefetch) {

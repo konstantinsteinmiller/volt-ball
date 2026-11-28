@@ -6,7 +6,7 @@
  *   • Continue here: a rewarded video, then back at the last ground touched
  *     with full Volt. Once per run, and only offered while an ad is ready
  *     (the engine asks `isRewardedReady` before it ever opens the card).
- *   • Restart stage: the normal second-death outcome.
+ *   • Restart stage (or Back to the beacon, once one is lit): the normal second-death outcome.
  *
  * A video that is skipped, fails or no-fills grants nothing and restarts the
  * stage, so the card can never strand the player. Boss arenas never offer it:
@@ -44,7 +44,7 @@ const restart = (): void => { if (!busy.value) voltGame.value?.restartRun() }
         span.lbl
           RewardAdBadge
           | {{ t('volt.down.continue') }}
-      FButton(type="secondary" icon="replay" :is-disabled="busy" :label="t('volt.down.restart')" @click="restart()")
+      FButton(type="secondary" icon="replay" :is-disabled="busy" :label="t(screens.downBeacon ? 'volt.down.beacon' : 'volt.down.restart')" @click="restart()")
 </template>
 
 <style scoped lang="sass">

@@ -67,6 +67,9 @@ export default {
       'best': "最佳",
       'newBest': "新紀錄！",
       'newWeapon': "新武器",
+      'finaleTitle': "電網恢復",
+      'finaleStages': "全部 {n} 關已通過",
+      'finaleMedals': "獎章 {got} / {total}",
       'stages': "關卡"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "爬到高處。只有滿蓄力才能擊碎它的裝甲。",
       'relays': "先摧毀中繼節點：護盾隨之消失。",
-      'finale': "保持滿蓄力，等它來到你的高度再釋放。"
+      'finale': "閃開它的衝撞。趁它貼在牆上時釋放滿蓄力。"
     },
     'down': {
       'title': "能量耗盡",
       'continue': "在此繼續",
-      'restart': "重新開始本關"
+      'restart': "重新開始本關",
+      'beacon': "返回信標"
     },
     'medal': {
       'speed': "速度",
       'power': "能量",
       'untouched': "無傷",
       'title': "獎章"
+    },
+    'tip': {
+      'beacon': "信標會記錄你的位置",
+      'spring': "踩上彈簧彈起來",
+      'crumble': "龜裂的石板會掉落",
+      'switch': "射擊開關",
+      'weapon': "切換武器",
+      'threshold': "電量充足時才踩得住",
+      'surge': "消耗電量才能通過",
+      'over': "超載狀態！撞過去",
+      'updraft': "乘風而上",
+      'strike': "雷擊！快躲開",
+      'chase': "快逃離停電！",
+      'tank': "使用能量罐",
+      'relay': "先打掉繼電器",
+      'wall': "趁它貼牆時攻擊"
+    },
+    'rush': {
+      'title': "首領連戰"
     },
     'weapon': {
       'buster': "Volt Buster",

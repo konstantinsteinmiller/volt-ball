@@ -3,16 +3,95 @@
 //   front layer (over everything): the strike bolts, the blackout storm wall
 import { strokeBolt, frameSeed, INK_LINE, RC_REF } from './render.js';
 import { strikePhase } from './hazards.js';
+import { sprite, drawSprite } from './art.js';
 
 const TAU = Math.PI * 2;
 
-export const drawHazardsBack = (ctx, world, time) => {
+// a grid tap: an inked lattice pylon with a cream insulator and a crossarm; a live
+// cable droops to a socket lamp — slate while dormant, a pulsing sulfur-teal heart once
+// tapped — and while it charges you, lightning runs from the lamp to the hero
+// the painted beacon (prop/grid-*): `ax` is the base centre in sprite pixels, so
+// the three states stand on the same spot although their flags and sparks differ
+const GRID_ART = { off: ['prop/grid-off', 106], on: ['prop/grid-on', 121], charge: ['prop/grid-charge', 112] };
+
+const drawGridPainted = (ctx, t, time, player) => {
+  const [key, ax] = GRID_ART[t.charging ? 'charge' : t.on ? 'on' : 'off'];
+  const e = sprite(key);
+  // ask for all three, so the first touch never flashes the code pylon
+  for (const [k] of Object.values(GRID_ART)) sprite(k);
+  if (!e) return false;
+  const H = 150, s = H / e.meta.h, lx = t.x, ly = t.y - H * 0.8;
+  if (t.on) {
+    const pulse = 0.7 + 0.3 * Math.sin(time * (t.charging ? 18 : 5));
+    const gr = ctx.createRadialGradient(lx, ly, 4, lx, ly, 78);
+    gr.addColorStop(0, `rgba(255,210,58,${0.5 * pulse})`); gr.addColorStop(1, 'rgba(31,179,166,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lx, ly, 78, 0, TAU); ctx.fill();
+  }
+  drawSprite(ctx, e, t.x + (e.meta.w / 2 - ax) * s, t.y, s, 1, 'feet');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (!t.on && ((time * 1.3) % 1) < 0.12) strokeBolt(ctx, lx + 12, ly, lx + 30, ly + 18, frameSeed(time, (t.x | 0) + 3), { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+  if (t.charging && player) { // the tap feeding the hero
+    for (let k = 0; k < 2; k++) strokeBolt(ctx, lx, ly, player.cx, player.cy, frameSeed(time, (t.x | 0) + 40 + k), { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
+  }
+  ctx.restore();
+  return true;
+};
+
+const drawGrid = (ctx, t, time, player) => {
+  if (drawGridPainted(ctx, t, time, player)) return;
+  const x = t.x, y = t.y, H = 150, on = t.on;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // the mast
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x - 6, y - H); ctx.moveTo(x + 22, y); ctx.lineTo(x + 6, y - H); ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = y - (k / 5) * H, b = y - ((k + 1) / 5) * H, wa = 22 - (k / 5) * 16, wb = 22 - ((k + 1) / 5) * 16; ctx.moveTo(x - wa, a); ctx.lineTo(x + wb, b); ctx.moveTo(x + wa, a); ctx.lineTo(x - wb, b); } ctx.stroke();
+  ctx.strokeStyle = '#3a4566'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x - 6, y - H); ctx.moveTo(x + 22, y); ctx.lineTo(x + 6, y - H); ctx.stroke();
+  // crossarm + insulator
+  ctx.fillStyle = INK_LINE; ctx.fillRect(x - 34, y - H - 4, 68, 10);
+  ctx.fillStyle = '#e8dcc0'; ctx.fillRect(x - 31, y - H - 2, 62, 5);
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(x, y - H - 14, 9, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.ellipse(x, y - H - 14, 6, 9, 0, 0, TAU); ctx.fill();
+  // the drooping cable to the socket lamp
+  const lx = x + 30, ly = y - 78;
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x + 30, y - H); ctx.quadraticCurveTo(x + 44, y - 110, lx, ly - 12); ctx.stroke();
+  const pulse = on ? 0.7 + 0.3 * Math.sin(time * (t.charging ? 18 : 5)) : 0;
+  if (on) { // the glow
+    const gr = ctx.createRadialGradient(lx, ly, 2, lx, ly, 46);
+    gr.addColorStop(0, `rgba(255,210,58,${0.55 * pulse})`); gr.addColorStop(1, 'rgba(31,179,166,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lx, ly, 46, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(lx, ly, 13, 0, TAU); ctx.fill();
+  ctx.fillStyle = on ? (t.charging ? '#fffdf2' : '#ffd23a') : '#4a5470'; ctx.beginPath(); ctx.arc(lx, ly, 9, 0, TAU); ctx.fill();
+  if (on) { ctx.fillStyle = '#5ff0e0'; ctx.beginPath(); ctx.arc(lx - 3, ly - 3, 3, 0, TAU); ctx.fill(); }
+  else if (((time * 1.3) % 1) < 0.12) { // dormant: an idle spark now and then says "live"
+    ctx.globalCompositeOperation = 'lighter';
+    strokeBolt(ctx, lx, ly, lx + 14, ly + 16, frameSeed(time, (x | 0) + 3), { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+  }
+  ctx.restore();
+  if (t.charging && player) { // the tap feeding the hero
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 2; k++) strokeBolt(ctx, lx, ly, player.cx, player.cy, frameSeed(time, (x | 0) + 40 + k), { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
+    ctx.restore();
+  }
+};
+
+export const drawHazardsBack = (ctx, world, time, player) => {
+  for (const t of world.grids || []) drawGrid(ctx, t, time, player);
   // updrafts: teal wind ribbons rising in a soft column, chevrons climbing
   for (const u of world.updrafts || []) {
     ctx.save();
     const g = ctx.createLinearGradient(0, u.y + u.h, 0, u.y);
     g.addColorStop(0, 'rgba(31,179,166,0.22)'); g.addColorStop(1, 'rgba(31,179,166,0)');
     ctx.fillStyle = g; ctx.fillRect(u.x, u.y, u.w, u.h);
+    // a column that rises from a floor stands on a painted fan vent
+    const vent = sprite('prop/vent');
+    if (vent) {
+      const base = world.platforms.find((q) => !q.wall && q.x < u.x + u.w && q.x + q.w > u.x && q.y > u.y && q.y <= u.y + u.h);
+      if (base) drawSprite(ctx, vent, u.x + u.w / 2, base.y + 5, Math.min(u.w, 120) / vent.meta.w, 1, 'feet');
+    }
     ctx.lineCap = 'round';
     const n = Math.max(2, Math.round(u.w / 34));
     for (let i = 0; i < n; i++) {

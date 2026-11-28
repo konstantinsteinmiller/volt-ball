@@ -67,6 +67,9 @@ export default {
       'best': "Récord",
       'newBest': "¡Nuevo récord!",
       'newWeapon': "Nueva arma",
+      'finaleTitle': "Red restaurada",
+      'finaleStages': "Los {n} niveles superados",
+      'finaleMedals': "Medallas {got} / {total}",
       'stages': "Niveles"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Sube alto. Solo una carga completa rompe su blindaje.",
       'relays': "Destruye primero los relés: el escudo cae con ellos.",
-      'finale': "Mantén una carga completa y suéltala cuando llegue a tu altura."
+      'finale': "Esquiva su embestida. Suelta la carga completa cuando se aferre a la pared."
     },
     'down': {
       'title': "Energía perdida",
       'continue': "Continuar aquí",
-      'restart': "Reiniciar fase"
+      'restart': "Reiniciar fase",
+      'beacon': "Volver a la baliza"
     },
     'medal': {
       'speed': "Velocidad",
       'power': "Energía",
       'untouched': "Sin golpes",
       'title': "Medallas"
+    },
+    'tip': {
+      'beacon': "Las balizas guardan tu sitio",
+      'spring': "Cae en el muelle y sal volando",
+      'crumble': "Las losas agrietadas caen",
+      'switch': "Dispara al interruptor",
+      'weapon': "Cambia de arma",
+      'threshold': "Sólido solo con carga",
+      'surge': "Gasta Volt para pasar",
+      'over': "¡Superpoder! Embístelos",
+      'updraft': "Sube con el viento",
+      'strike': "¡Rayo! Cúbrete",
+      'chase': "¡Escapa del apagón!",
+      'tank': "Usa un tanque de energía",
+      'relay': "Rompe antes los relés",
+      'wall': "Dale en la pared"
+    },
+    'rush': {
+      'title': "Desfile de jefes"
     },
     'weapon': {
       'buster': "Volt Buster",

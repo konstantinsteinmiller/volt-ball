@@ -24,6 +24,7 @@ export class World {
     this.projectiles = [];  // {x,y,vx,vy,r,dmg,from,life,alive}
     this.blasts = [];       // mortar bursts this step → engine effects (weapons.js)
     this.impacts = [];      // enemy shells that burst on a wall this step → engine effects
+    this.pulverised = [];   // hostile shots a full charge destroyed this step → engine effects
     this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
     this.boss = null;
     this.exit = null;
@@ -84,7 +85,7 @@ export class World {
         phaseT: 0, fireT: 1, telegraph: 0, childT: 2.5, hitFlash: 0,
         alive: true, dead: false, sway: 0,
         // archetype state machine (movement phases): lazily initialised by the brain
-        state: null, stateT: 0, diveY: null, diveDir: 1, side: -1, wall: -1, sparkT: 0, ragT: 0,
+        state: null, stateT: 0, diveY: null, diveDir: 1, side: -1, wall: b.wall || -1, sparkT: 0, ragT: 0,
         // tier ≥ 3: a shield held up by relay stations — destroy them all first.
         shielded: !!(b.relays && b.relays.length)
       };

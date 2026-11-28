@@ -67,6 +67,9 @@ export default {
       'best': "Recorde",
       'newBest': "Novo recorde!",
       'newWeapon': "Nova arma",
+      'finaleTitle': "Rede restaurada",
+      'finaleStages': "Todos os {n} níveis concluídos",
+      'finaleMedals': "Medalhas {got} / {total}",
       'stages': "Níveis"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Sobe bem alto. Só uma carga completa parte a blindagem.",
       'relays': "Destrói primeiro os relés: o escudo cai com eles.",
-      'finale': "Mantém uma carga completa e larga quando ele chegar à tua altura."
+      'finale': "Esquiva-te da investida. Solta a carga máxima enquanto ele está na parede."
     },
     'down': {
       'title': "Energia perdida",
       'continue': "Continuar aqui",
-      'restart': "Recomeçar nível"
+      'restart': "Recomeçar nível",
+      'beacon': "Voltar ao farol"
     },
     'medal': {
       'speed': "Velocidade",
       'power': "Energia",
       'untouched': "Sem dano",
       'title': "Medalhas"
+    },
+    'tip': {
+      'beacon': "Os faróis guardam o teu lugar",
+      'spring': "Cai na mola e voa",
+      'crumble': "As lajes rachadas caem",
+      'switch': "Dispara no interruptor",
+      'weapon': "Muda de arma",
+      'threshold': "Sólido só com carga",
+      'surge': "Gasta Volt para passar",
+      'over': "Superpoder! Atropela-os",
+      'updraft': "Sobe com o vento",
+      'strike': "Raio! Abriga-te",
+      'chase': "Foge do apagão!",
+      'tank': "Usa um tanque de energia",
+      'relay': "Parte primeiro os relés",
+      'wall': "Acerta-lhe na parede"
+    },
+    'rush': {
+      'title': "Corrida de chefes"
     },
     'weapon': {
       'buster': "Volt Buster",

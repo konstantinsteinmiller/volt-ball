@@ -10,7 +10,18 @@ import FModal from '@/components/molecules/FModal.vue'
 import { computed } from 'vue'
 import { LEVELS, PAR } from '@/game/volt/levels.js'
 import { screens, voltGame } from '@/game/volt/host'
-import { loadVoltBests, medalsFor } from '@/game/volt/progress'
+import { loadVoltBests, loadVoltProgress, medalsFor } from '@/game/volt/progress'
+import FButton from '@/components/atoms/FButton.vue'
+import { artUrl } from '@/game/volt/art.js'
+
+// the painted look of a card: its stage's backdrop as a preview, a boss's portrait
+const BOSS_PORTRAIT: Record<string, string> = { gunner: 'rig/gunner-ufo', diver: 'rig/diver-body', warden: 'rig/warden-body', overlord: 'rig/overlord-body' }
+type CardLevel = { id: number, backdrop?: string, boss?: { archetype?: string } }
+const cardBg = (lv: CardLevel): Record<string, string> => {
+  const u = artUrl(`bg/${lv.backdrop || 'storm'}`)
+  return u ? { '--card-bg': `url("${u}")` } : {}
+}
+const portrait = (lv: CardLevel): string | null => (lv.boss?.archetype ? artUrl(BOSS_PORTRAIT[lv.boss.archetype] ?? '') : null)
 
 const { t } = useI18n()
 // medals per stage, read from the bests each time the select opens
@@ -24,6 +35,14 @@ const medals = computed(() => {
   }
   return out
 })
+// each platforming stage hides one energy tank: the card shows it dim until found
+const found = computed(() => new Set(screens.stageSelect ? (loadVoltProgress()?.found ?? []) : []))
+const tankIcon = artUrl('pickup/tank')
+const secret = (lv: { tanks?: { id: string }[] }): 'found' | 'hidden' | null => (lv.tanks?.[0] ? (found.value.has(lv.tanks[0].id) ? 'found' : 'hidden') : null)
+
+// the boss rush opens once the last boss has fallen
+const rushOpen = computed(() => screens.stageSelect && !!loadVoltBests()[String((LEVELS as { id: number }[])[LEVELS.length - 1]!.id)])
+const rush = (): void => { screens.stageSelect = false; voltGame.value?.startRush() }
 const close = (): void => { screens.stageSelect = false }
 const pick = (i: number): void => {
   if (i >= screens.unlocked) return
@@ -41,17 +60,25 @@ const pick = (i: number): void => {
         :class="{ 'is-boss': !!lv.boss, 'is-current': i === screens.current, 'is-locked': i >= screens.unlocked }"
         :disabled="i >= screens.unlocked"
         :aria-label="`${i + 1} · ${t(`volt.level.${lv.id}`)}`"
+        :style="cardBg(lv)"
         @click="pick(i)"
       )
+        img.portrait(v-if="portrait(lv)" :src="portrait(lv)" alt="" aria-hidden="true" draggable="false")
         span.n {{ i + 1 }}
         span.nm {{ t(`volt.level.${lv.id}`) }}
         span.tag(v-if="lv.boss") {{ t('volt.select.boss') }}
+        img.secret(v-if="tankIcon && i < screens.unlocked && secret(lv)" :src="tankIcon" :class="`is-${secret(lv)}`" alt="" aria-hidden="true" draggable="false")
         span.medals(v-if="i < screens.unlocked && medals[lv.id]?.some(Boolean)" :aria-label="t('volt.medal.title')")
           i(v-for="(on, k) in medals[lv.id]" :key="k" :class="[['is-speed', 'is-power', 'is-untouched'][k], { 'is-on': on }]")
+    .rush(v-if="rushOpen")
+      FButton(type="danger" size="sm" :label="t('volt.rush.title')" @click="rush()")
 </template>
 
 <style scoped lang="sass">
 @use '@/assets/css/tech' as *
+
+.portrait
+  display: none // shown by the painted skin (art-ui.sass)
 
 .grid
   display: grid
@@ -105,6 +132,19 @@ const pick = (i: number): void => {
     opacity: 0.4
     filter: grayscale(0.8)
     cursor: default
+
+.secret
+  position: absolute
+  right: 0.35em
+  bottom: 0.3em
+  height: 26%
+  &.is-hidden
+    filter: brightness(0) opacity(0.55)
+
+.rush
+  display: flex
+  justify-content: center
+  padding-top: 0.8vmin
 
 .n
   font-size: clamp(1.1rem, 4.6vmin, 2rem)

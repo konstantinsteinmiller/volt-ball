@@ -121,6 +121,14 @@ export const floorCharger = (g) => {
   return { move: 0, beam: !full }
 }
 
+/** The same first-timer, but facing the boss (a step turns the sprite) — for the finale, which holds either wall. */
+export const floorFacer = (g) => {
+  const c = floorCharger(g), p = g.player, b = g.world.boss
+  if (!b || c.move) return c
+  const face = Math.sign(b.x + b.w / 2 - p.cx) || 1
+  return p.facing !== face ? { ...c, move: face } : c
+}
+
 /** A first-timer who spams short shots while running back and forth on the floor. */
 export const floorSpammer = (g, st) => {
   const p = g.player

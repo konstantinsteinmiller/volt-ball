@@ -31,7 +31,26 @@ export const KEYS = [
   'tut.life',
   'tut.ammo',
   'tut.skip',
-  'tut.replay'
+  'tut.replay',
+  'down.beacon',
+  'result.finaleTitle',
+  'result.finaleStages',
+  'result.finaleMedals',
+  'tip.beacon',
+  'tip.spring',
+  'tip.crumble',
+  'tip.switch',
+  'tip.weapon',
+  'tip.threshold',
+  'tip.surge',
+  'tip.over',
+  'tip.updraft',
+  'tip.strike',
+  'tip.chase',
+  'tip.tank',
+  'tip.relay',
+  'tip.wall',
+  'rush.title'
 ]
 
 /** Keys whose value is the same in every language (names / brand terms). */
@@ -68,8 +87,8 @@ export const T = {
     'Best', 'New best!',
     'Switch weapon', 'New weapon',
     'Speed', 'Power', 'No hits', 'Medals',
-    'Destroy the relay nodes first: the shield falls with them.', 'Hold a full charge and release when it comes to your height.',
-    'Use energy tank', 'ENERGY TANK', 'FULL POWER', 'WALL JUMP', 'LAST STAND', 'Life', 'Ammo', 'Skip tutorial', 'Replay tutorial'
+    'Destroy the relay nodes first: the shield falls with them.', 'Dodge its charge. Release a full charge while it clings to a wall.',
+    'Use energy tank', 'ENERGY TANK', 'FULL POWER', 'WALL JUMP', 'LAST STAND', 'Life', 'Ammo', 'Skip tutorial', 'Replay tutorial', 'Back to the beacon', 'Grid restored', 'All {n} stages cleared', 'Medals {got} / {total}', 'Beacons save your spot', 'Land on springs to launch', 'Cracked slabs fall', 'Shoot the switch', 'Switch weapons', 'Solid only while charged', 'Spend Volt to pass', 'Overpowered! Ram them', 'Ride the wind', 'Lightning! Take cover', 'Outrun the blackout!', 'Drink an energy tank', 'Break the relays first', 'Hit it on the wall', 'Boss rush'
   ],
   de: ['Funke', 'Leiter', 'Schwelle', 'Versiegelter Tresor', 'Kondensatorlauf', 'Umspannwerk', 'Kaskade', 'Kernschmelze',
     'Warnung', 'Artilleriekern', 'Sturmtaucher', 'Relaiswächter', 'Netzherrscher',
@@ -88,8 +107,8 @@ export const T = {
     'Bestwert', 'Neuer Rekord!',
     'Waffe wechseln', 'Neue Waffe',
     'Tempo', 'Energie', 'Ohne Treffer', 'Medaillen',
-    'Zerstöre zuerst die Relaisknoten: Mit ihnen fällt der Schild.', 'Halte einen vollen Ladeschuss und lass los, wenn er auf deine Höhe kommt.',
-    'Energietank nutzen', 'ENERGIETANK', 'VOLLE ENERGIE', 'WANDSPRUNG', 'LETZTE RETTUNG', 'Leben', 'Munition', 'Tutorial überspringen', 'Tutorial wiederholen'
+    'Zerstöre zuerst die Relaisknoten: Mit ihnen fällt der Schild.', 'Weich seinem Ansturm aus. Entlade voll, solange es an der Wand hängt.',
+    'Energietank nutzen', 'ENERGIETANK', 'VOLLE ENERGIE', 'WANDSPRUNG', 'LETZTE RETTUNG', 'Leben', 'Munition', 'Tutorial überspringen', 'Tutorial wiederholen', 'Zurück zum Leuchtfeuer', 'Netz wiederhergestellt', 'Alle {n} Stufen geschafft', 'Medaillen {got} / {total}', 'Leuchtfeuer sichern deinen Platz', 'Auf Federn landen und abheben', 'Rissige Platten stürzen ab', 'Schieß auf den Schalter', 'Waffe wechseln', 'Fest nur mit genug Volt', 'Volt ausgeben, um durchzukommen', 'Übermächtig! Ramm sie', 'Reite den Wind', 'Blitz! Geh in Deckung', 'Entkomm dem Blackout!', 'Trink einen Energietank', 'Erst die Relais zerstören', 'Triff ihn an der Wand', 'Boss-Marathon'
   ],
   fr: ['Étincelle', 'Conducteur', 'Seuil', 'Coffre scellé', 'Course du condensateur', 'Sous-station', 'Cascade', 'Fusion imminente',
     'Alerte', 'Noyau d’artillerie', 'Plongeur des orages', 'Gardien relais', 'Seigneur du réseau',
@@ -108,8 +127,8 @@ export const T = {
     'Record', 'Nouveau record !',
     'Changer d’arme', 'Nouvelle arme',
     'Vitesse', 'Énergie', 'Intouchable', 'Médailles',
-    'Détruis d’abord les relais : le bouclier tombe avec eux.', 'Garde une charge complète et relâche quand il arrive à ta hauteur.',
-    'Utiliser un réservoir', 'RÉSERVOIR D’ÉNERGIE', 'PLEINE PUISSANCE', 'SAUT MURAL', 'DERNIER SURSAUT', 'Vie', 'Munitions', 'Passer le tutoriel', 'Rejouer le tutoriel'
+    'Détruis d’abord les relais : le bouclier tombe avec eux.', 'Esquive sa charge. Libère une charge pleine quand il s’accroche au mur.',
+    'Utiliser un réservoir', 'RÉSERVOIR D’ÉNERGIE', 'PLEINE PUISSANCE', 'SAUT MURAL', 'DERNIER SURSAUT', 'Vie', 'Munitions', 'Passer le tutoriel', 'Rejouer le tutoriel', 'Retour à la balise', 'Réseau rétabli', 'Les {n} niveaux terminés', 'Médailles {got} / {total}', 'Les balises gardent ta place', 'Saute sur les ressorts', 'Les dalles fissurées tombent', 'Tire sur l’interrupteur', 'Change d’arme', 'Solide seulement si chargé', 'Dépense du Volt pour passer', 'Surpuissant ! Fonce dedans', 'Monte avec le vent', 'La foudre ! À l’abri', 'Fuis la panne !', 'Bois un réservoir d’énergie', 'Détruis d’abord les relais', 'Frappe-le sur le mur', 'Ruée des boss'
   ],
   es: ['Chispa', 'Conductor', 'Umbral', 'Bóveda sellada', 'Carrera del condensador', 'Subestación', 'Cascada', 'Fusión inminente',
     'Alerta', 'Núcleo de artillería', 'Buceador de tormentas', 'Guardián de relés', 'Señor de la red',
@@ -128,8 +147,8 @@ export const T = {
     'Récord', '¡Nuevo récord!',
     'Cambiar arma', 'Nueva arma',
     'Velocidad', 'Energía', 'Sin golpes', 'Medallas',
-    'Destruye primero los relés: el escudo cae con ellos.', 'Mantén una carga completa y suéltala cuando llegue a tu altura.',
-    'Usar tanque de energía', 'TANQUE DE ENERGÍA', 'ENERGÍA AL MÁXIMO', 'SALTO DE PARED', 'ÚLTIMA DEFENSA', 'Vida', 'Munición', 'Saltar tutorial', 'Repetir tutorial'
+    'Destruye primero los relés: el escudo cae con ellos.', 'Esquiva su embestida. Suelta la carga completa cuando se aferre a la pared.',
+    'Usar tanque de energía', 'TANQUE DE ENERGÍA', 'ENERGÍA AL MÁXIMO', 'SALTO DE PARED', 'ÚLTIMA DEFENSA', 'Vida', 'Munición', 'Saltar tutorial', 'Repetir tutorial', 'Volver a la baliza', 'Red restaurada', 'Los {n} niveles superados', 'Medallas {got} / {total}', 'Las balizas guardan tu sitio', 'Cae en el muelle y sal volando', 'Las losas agrietadas caen', 'Dispara al interruptor', 'Cambia de arma', 'Sólido solo con carga', 'Gasta Volt para pasar', '¡Superpoder! Embístelos', 'Sube con el viento', '¡Rayo! Cúbrete', '¡Escapa del apagón!', 'Usa un tanque de energía', 'Rompe antes los relés', 'Dale en la pared', 'Desfile de jefes'
   ],
   it: ['Scintilla', 'Conduttore', 'Soglia', 'Caveau sigillato', 'Corsa del condensatore', 'Sottostazione', 'Cascata', 'Verso la fusione',
     'Allarme', 'Nucleo d’artiglieria', 'Tuffatore della tempesta', 'Guardiano dei relè', 'Signore della rete',
@@ -148,8 +167,8 @@ export const T = {
     'Record', 'Nuovo record!',
     'Cambia arma', 'Nuova arma',
     'Velocità', 'Energia', 'Illeso', 'Medaglie',
-    'Distruggi prima i nodi relè: lo scudo cade con loro.', 'Tieni una carica piena e rilascia quando arriva alla tua altezza.',
-    'Usa serbatoio di energia', 'SERBATOIO DI ENERGIA', 'ENERGIA PIENA', 'SALTO A MURO', 'ULTIMA RISORSA', 'Vita', 'Munizioni', 'Salta il tutorial', 'Rigioca il tutorial'
+    'Distruggi prima i nodi relè: lo scudo cade con loro.', 'Schiva la carica. Rilascia la carica piena mentre è aggrappato al muro.',
+    'Usa serbatoio di energia', 'SERBATOIO DI ENERGIA', 'ENERGIA PIENA', 'SALTO A MURO', 'ULTIMA RISORSA', 'Vita', 'Munizioni', 'Salta il tutorial', 'Rigioca il tutorial', 'Torna al faro', 'Rete ripristinata', 'Tutti i {n} livelli superati', 'Medaglie {got} / {total}', 'I fari salvano il tuo posto', 'Atterra sulle molle e vola', 'Le lastre crepate cadono', 'Spara all’interruttore', 'Cambia arma', 'Solido solo se sei carico', 'Spendi Volt per passare', 'Strapotente! Travolgili', 'Cavalca il vento', 'Fulmine! Riparati', 'Scappa dal blackout!', 'Usa un serbatoio d’energia', 'Distruggi prima i relè', 'Colpiscilo sul muro', 'Assalto ai boss'
   ],
   pt: ['Faísca', 'Condutor', 'Limiar', 'Cofre selado', 'Corrida do capacitor', 'Subestação', 'Cascata', 'Rumo ao colapso',
     'Alerta', 'Núcleo de artilharia', 'Mergulhador da tempestade', 'Guardião de relés', 'Senhor da rede',
@@ -168,8 +187,8 @@ export const T = {
     'Recorde', 'Novo recorde!',
     'Trocar arma', 'Nova arma',
     'Velocidade', 'Energia', 'Sem dano', 'Medalhas',
-    'Destrua os relés primeiro: o escudo cai com eles.', 'Segure uma carga completa e solte quando ele chegar à sua altura.',
-    'Usar tanque de energia', 'TANQUE DE ENERGIA', 'ENERGIA TOTAL', 'SALTO NA PAREDE', 'ÚLTIMO FÔLEGO', 'Vida', 'Munição', 'Pular tutorial', 'Jogar tutorial de novo'
+    'Destrua os relés primeiro: o escudo cai com eles.', 'Desvie da investida. Solte a carga máxima enquanto ele estiver na parede.',
+    'Usar tanque de energia', 'TANQUE DE ENERGIA', 'ENERGIA TOTAL', 'SALTO NA PAREDE', 'ÚLTIMO FÔLEGO', 'Vida', 'Munição', 'Pular tutorial', 'Jogar tutorial de novo', 'Voltar ao farol', 'Rede restaurada', 'Todas as {n} fases concluídas', 'Medalhas {got} / {total}', 'Faróis guardam seu lugar', 'Caia na mola e voe', 'Placas rachadas caem', 'Atire no interruptor', 'Troque de arma', 'Sólido só com carga', 'Gaste Volt para passar', 'Superpoder! Atropele-os', 'Suba com o vento', 'Raio! Proteja-se', 'Fuja do apagão!', 'Use um tanque de energia', 'Quebre os relés primeiro', 'Acerte-o na parede', 'Corrida de chefes'
   ],
   'pt-PT': ['Faísca', 'Condutor', 'Limiar', 'Cofre selado', 'Corrida do condensador', 'Subestação', 'Cascata', 'Rumo à fusão',
     'Alerta', 'Núcleo de artilharia', 'Mergulhador da tempestade', 'Guardião de relés', 'Senhor da rede',
@@ -188,8 +207,8 @@ export const T = {
     'Recorde', 'Novo recorde!',
     'Trocar arma', 'Nova arma',
     'Velocidade', 'Energia', 'Sem dano', 'Medalhas',
-    'Destrói primeiro os relés: o escudo cai com eles.', 'Mantém uma carga completa e larga quando ele chegar à tua altura.',
-    'Usar tanque de energia', 'TANQUE DE ENERGIA', 'ENERGIA TOTAL', 'SALTO NA PAREDE', 'ÚLTIMO FÔLEGO', 'Vida', 'Munições', 'Saltar tutorial', 'Repetir tutorial'
+    'Destrói primeiro os relés: o escudo cai com eles.', 'Esquiva-te da investida. Solta a carga máxima enquanto ele está na parede.',
+    'Usar tanque de energia', 'TANQUE DE ENERGIA', 'ENERGIA TOTAL', 'SALTO NA PAREDE', 'ÚLTIMO FÔLEGO', 'Vida', 'Munições', 'Saltar tutorial', 'Repetir tutorial', 'Voltar ao farol', 'Rede restaurada', 'Todos os {n} níveis concluídos', 'Medalhas {got} / {total}', 'Os faróis guardam o teu lugar', 'Cai na mola e voa', 'As lajes rachadas caem', 'Dispara no interruptor', 'Muda de arma', 'Sólido só com carga', 'Gasta Volt para passar', 'Superpoder! Atropela-os', 'Sobe com o vento', 'Raio! Abriga-te', 'Foge do apagão!', 'Usa um tanque de energia', 'Parte primeiro os relés', 'Acerta-lhe na parede', 'Corrida de chefes'
   ],
   nl: ['Vonk', 'Geleider', 'Drempel', 'Verzegelde kluis', 'Condensatorrun', 'Onderstation', 'Cascade', 'Naar de meltdown',
     'Waarschuwing', 'Artilleriekern', 'Stormduiker', 'Relaiswachter', 'Netheerser',
@@ -208,8 +227,8 @@ export const T = {
     'Record', 'Nieuw record!',
     'Wapen wisselen', 'Nieuw wapen',
     'Snelheid', 'Energie', 'Ongeraakt', 'Medailles',
-    'Vernietig eerst de relais: het schild valt met hen.', 'Houd een volle lading vast en laat los als hij op jouw hoogte komt.',
-    'Energietank gebruiken', 'ENERGIETANK', 'VOLLE KRACHT', 'MUURSPRONG', 'LAATSTE REDDING', 'Leven', 'Munitie', 'Tutorial overslaan', 'Tutorial opnieuw spelen'
+    'Vernietig eerst de relais: het schild valt met hen.', 'Ontwijk zijn stormloop. Laat een volle lading los terwijl hij aan de muur hangt.',
+    'Energietank gebruiken', 'ENERGIETANK', 'VOLLE KRACHT', 'MUURSPRONG', 'LAATSTE REDDING', 'Leven', 'Munitie', 'Tutorial overslaan', 'Tutorial opnieuw spelen', 'Terug naar het baken', 'Net hersteld', 'Alle {n} levels voltooid', 'Medailles {got} / {total}', 'Bakens bewaren je plek', 'Land op veren en schiet omhoog', 'Gebarsten platen vallen', 'Schiet op de schakelaar', 'Wissel van wapen', 'Alleen vast als je geladen bent', 'Verbruik Volt om erdoor te komen', 'Oppermachtig! Ram ze', 'Rij op de wind', 'Bliksem! Zoek dekking', 'Ontsnap aan de black-out!', 'Gebruik een energietank', 'Breek eerst de relais', 'Raak hem aan de muur', 'Baas-marathon'
   ],
   pl: ['Iskra', 'Przewodnik', 'Próg', 'Zapieczętowany skarbiec', 'Bieg kondensatora', 'Podstacja', 'Kaskada', 'Ku stopieniu',
     'Uwaga', 'Rdzeń artylerii', 'Burzowy nurek', 'Strażnik przekaźników', 'Władca sieci',
@@ -228,8 +247,8 @@ export const T = {
     'Rekord', 'Nowy rekord!',
     'Zmień broń', 'Nowa broń',
     'Szybkość', 'Energia', 'Bez trafień', 'Medale',
-    'Najpierw zniszcz przekaźniki: tarcza padnie razem z nimi.', 'Trzymaj pełny ładunek i puść, gdy zejdzie na twoją wysokość.',
-    'Użyj zbiornika energii', 'ZBIORNIK ENERGII', 'PEŁNA MOC', 'SKOK OD ŚCIANY', 'OSTATNIA SZANSA', 'Życie', 'Amunicja', 'Pomiń samouczek', 'Powtórz samouczek'
+    'Najpierw zniszcz przekaźniki: tarcza padnie razem z nimi.', 'Unikaj szarży. Wypuść pełny ładunek, gdy trzyma się ściany.',
+    'Użyj zbiornika energii', 'ZBIORNIK ENERGII', 'PEŁNA MOC', 'SKOK OD ŚCIANY', 'OSTATNIA SZANSA', 'Życie', 'Amunicja', 'Pomiń samouczek', 'Powtórz samouczek', 'Wróć do latarni', 'Sieć przywrócona', 'Wszystkie etapy ukończone: {n}', 'Medale {got} / {total}', 'Latarnie zapisują miejsce', 'Wskocz na sprężynę', 'Pęknięte płyty spadają', 'Strzel w przełącznik', 'Zmień broń', 'Stałe tylko przy ładunku', 'Zużyj Volt, by przejść', 'Przeładowanie! Taranuj', 'Leć z wiatrem', 'Piorun! Kryj się', 'Uciekaj przed blackoutem!', 'Użyj zbiornika energii', 'Najpierw zniszcz przekaźniki', 'Traf go na ścianie', 'Maraton bossów'
   ],
   ru: ['Искра', 'Проводник', 'Порог', 'Запечатанное хранилище', 'Бег конденсатора', 'Подстанция', 'Каскад', 'На грани расплава',
     'Внимание', 'Артиллерийское ядро', 'Грозовой ныряльщик', 'Страж реле', 'Владыка сети',
@@ -248,8 +267,8 @@ export const T = {
     'Рекорд', 'Новый рекорд!',
     'Сменить оружие', 'Новое оружие',
     'Скорость', 'Энергия', 'Без урона', 'Медали',
-    'Сначала уничтожь реле: с ними падёт и щит.', 'Держи полный заряд и отпускай, когда он окажется на твоей высоте.',
-    'Использовать энергобак', 'ЭНЕРГОБАК', 'ПОЛНЫЙ ЗАРЯД', 'ПРЫЖОК ОТ СТЕНЫ', 'ПОСЛЕДНИЙ ШАНС', 'Жизнь', 'Заряды', 'Пропустить обучение', 'Пройти обучение заново'
+    'Сначала уничтожь реле: с ними падёт и щит.', 'Уклоняйся от рывка. Выпускай полный заряд, пока он висит на стене.',
+    'Использовать энергобак', 'ЭНЕРГОБАК', 'ПОЛНЫЙ ЗАРЯД', 'ПРЫЖОК ОТ СТЕНЫ', 'ПОСЛЕДНИЙ ШАНС', 'Жизнь', 'Заряды', 'Пропустить обучение', 'Пройти обучение заново', 'Назад к маяку', 'Сеть восстановлена', 'Пройдены все уровни: {n}', 'Медали {got} / {total}', 'Маяки сохраняют место', 'Прыгай на пружину', 'Треснувшие плиты падают', 'Стреляй в рубильник', 'Смени оружие', 'Твёрдо только с зарядом', 'Потрать Volt, чтобы пройти', 'Перегрузка! Тарань', 'Лети на ветру', 'Молния! В укрытие', 'Беги от затмения!', 'Используй бак энергии', 'Сначала разбей реле', 'Бей, пока он у стены', 'Забег по боссам'
   ],
   uk: ['Іскра', 'Провідник', 'Поріг', 'Запечатане сховище', 'Біг конденсатора', 'Підстанція', 'Каскад', 'На межі розплаву',
     'Увага', 'Артилерійське ядро', 'Грозовий пірнальник', 'Вартовий реле', 'Володар мережі',
@@ -268,8 +287,8 @@ export const T = {
     'Рекорд', 'Новий рекорд!',
     'Змінити зброю', 'Нова зброя',
     'Швидкість', 'Енергія', 'Без шкоди', 'Медалі',
-    'Спершу знищ реле: разом із ними впаде щит.', 'Тримай повний заряд і відпускай, коли він буде на твоїй висоті.',
-    'Використати енергобак', 'ЕНЕРГОБАК', 'ПОВНИЙ ЗАРЯД', 'СТРИБОК ВІД СТІНИ', 'ОСТАННІЙ ШАНС', 'Життя', 'Заряди', 'Пропустити навчання', 'Пройти навчання знову'
+    'Спершу знищ реле: разом із ними впаде щит.', 'Ухиляйся від ривка. Випускай повний заряд, поки він висить на стіні.',
+    'Використати енергобак', 'ЕНЕРГОБАК', 'ПОВНИЙ ЗАРЯД', 'СТРИБОК ВІД СТІНИ', 'ОСТАННІЙ ШАНС', 'Життя', 'Заряди', 'Пропустити навчання', 'Пройти навчання знову', 'Назад до маяка', 'Мережу відновлено', 'Пройдено всі рівні: {n}', 'Медалі {got} / {total}', 'Маяки зберігають місце', 'Стрибай на пружину', 'Тріснуті плити падають', 'Стріляй у перемикач', 'Зміни зброю', 'Тверде лише із зарядом', 'Витрать Volt, щоб пройти', 'Перевантаження! Тарань', 'Лети на вітрі', 'Блискавка! В укриття', 'Тікай від блекауту!', 'Використай бак енергії', 'Спершу розбий реле', 'Бий, поки він біля стіни', 'Забіг по босах'
   ],
   tr: ['Kıvılcım', 'İletken', 'Eşik', 'Mühürlü Kasa', 'Kondansatör Koşusu', 'Trafo İstasyonu', 'Şelale', 'Erime Eşiği',
     'Uyarı', 'Topçu çekirdeği', 'Fırtına dalgıcı', 'Röle muhafızı', 'Şebeke hükümdarı',
@@ -288,8 +307,8 @@ export const T = {
     'Rekor', 'Yeni rekor!',
     'Silah değiştir', 'Yeni silah',
     'Hız', 'Enerji', 'Hasarsız', 'Madalyalar',
-    'Önce röle düğümlerini yok et: kalkan onlarla düşer.', 'Tam şarjı tut ve senin hizana geldiğinde bırak.',
-    'Enerji tankı kullan', 'ENERJİ TANKI', 'TAM GÜÇ', 'DUVAR ZIPLAMASI', 'SON ŞANS', 'Can', 'Cephane', 'Eğitimi atla', 'Eğitimi tekrar oyna'
+    'Önce röle düğümlerini yok et: kalkan onlarla düşer.', 'Hücumundan kaç. Duvara tutunurken tam şarjı bırak.',
+    'Enerji tankı kullan', 'ENERJİ TANKI', 'TAM GÜÇ', 'DUVAR ZIPLAMASI', 'SON ŞANS', 'Can', 'Cephane', 'Eğitimi atla', 'Eğitimi tekrar oyna', 'İşaret kulesine dön', 'Şebeke onarıldı', '{n} bölümün tamamı geçildi', 'Madalyalar {got} / {total}', 'İşaret kuleleri yerini kaydeder', 'Yaya bas ve fırla', 'Çatlak bloklar düşer', 'Şaltere ateş et', 'Silah değiştir', 'Sadece şarjlıyken katı', 'Geçmek için Volt harca', 'Aşırı güç! Üstlerine dal', 'Rüzgâra bin', 'Yıldırım! Siper al', 'Karartmadan kaç!', 'Enerji tankı kullan', 'Önce röleleri kır', 'Duvardayken vur', 'Boss maratonu'
   ],
   ar: ['شرارة', 'الموصل', 'العتبة', 'الخزنة المختومة', 'سباق المكثف', 'المحطة الفرعية', 'الشلال', 'نحو الانصهار',
     'تحذير', 'نواة المدفعية', 'غواص العاصفة', 'حارس المرحّلات', 'سيد الشبكة',
@@ -308,8 +327,8 @@ export const T = {
     'الأفضل', 'رقم قياسي جديد!',
     'تبديل السلاح', 'سلاح جديد',
     'السرعة', 'الطاقة', 'دون إصابة', 'الأوسمة',
-    'دمّر عُقد الترحيل أولاً: الدرع يسقط معها.', 'احتفظ بشحنة كاملة وأطلقها حين يصل إلى مستواك.',
-    'استخدم خزان الطاقة', 'خزان طاقة', 'طاقة كاملة', 'قفزة الجدار', 'الفرصة الأخيرة', 'الحياة', 'الذخيرة', 'تخطي الشرح', 'إعادة الشرح'
+    'دمّر عُقد الترحيل أولاً: الدرع يسقط معها.', 'تفادَ هجومه. أطلق شحنة كاملة وهو متشبث بالجدار.',
+    'استخدم خزان الطاقة', 'خزان طاقة', 'طاقة كاملة', 'قفزة الجدار', 'الفرصة الأخيرة', 'الحياة', 'الذخيرة', 'تخطي الشرح', 'إعادة الشرح', 'العودة إلى المنارة', 'عادت الشبكة للعمل', 'اكتملت كل المراحل: {n}', 'الأوسمة {got} / {total}', 'المنارات تحفظ مكانك', 'اقفز على النابض لتنطلق', 'الألواح المتشققة تسقط', 'أطلق على المفتاح', 'بدّل السلاح', 'صلبة فقط وأنت مشحون', 'أنفق الفولت لتمر', 'قوة خارقة! اصدمهم', 'اركب الريح', 'برق! احتمِ', 'اهرب من الظلام!', 'استخدم خزان طاقة', 'حطم المرحلات أولا', 'أصبه وهو على الجدار', 'تحدي الزعماء'
   ],
   hi: ['चिंगारी', 'कंडक्टर', 'दहलीज़', 'सील तिजोरी', 'कैपेसिटर दौड़', 'सबस्टेशन', 'झरना', 'मेल्टडाउन की ओर',
     'चेतावनी', 'तोपखाना कोर', 'तूफ़ानी गोताख़ोर', 'रिले रक्षक', 'ग्रिड अधिपति',
@@ -328,8 +347,8 @@ export const T = {
     'सर्वश्रेष्ठ', 'नया रिकॉर्ड!',
     'हथियार बदलें', 'नया हथियार',
     'गति', 'ऊर्जा', 'बिना चोट', 'पदक',
-    'पहले रिले नोड नष्ट करो: उनके साथ ढाल गिर जाती है।', 'पूरा चार्ज रोके रखो और जब वह तुम्हारी ऊँचाई पर आए तो छोड़ो।',
-    'ऊर्जा टैंक इस्तेमाल करें', 'ऊर्जा टैंक', 'पूरी ऊर्जा', 'दीवार कूद', 'आख़िरी मौका', 'जीवन', 'गोला-बारूद', 'ट्यूटोरियल छोड़ें', 'ट्यूटोरियल फिर से खेलें'
+    'पहले रिले नोड नष्ट करो: उनके साथ ढाल गिर जाती है।', 'उसके हमले से बचें। जब वह दीवार पर टिका हो, पूरा चार्ज छोड़ें।',
+    'ऊर्जा टैंक इस्तेमाल करें', 'ऊर्जा टैंक', 'पूरी ऊर्जा', 'दीवार कूद', 'आख़िरी मौका', 'जीवन', 'गोला-बारूद', 'ट्यूटोरियल छोड़ें', 'ट्यूटोरियल फिर से खेलें', 'बीकन पर लौटें', 'ग्रिड बहाल', 'सभी {n} स्तर पूरे', 'पदक {got} / {total}', 'बीकन आपकी जगह सहेजते हैं', 'स्प्रिंग पर उतरें और उछलें', 'दरारदार पट्टियाँ गिरती हैं', 'स्विच पर गोली चलाएँ', 'हथियार बदलें', 'चार्ज रहने पर ही ठोस', 'पार करने को Volt खर्च करें', 'महाशक्ति! टक्कर मारें', 'हवा पर सवार हों', 'बिजली! छिप जाएँ', 'ब्लैकआउट से भागें!', 'एनर्जी टैंक पिएँ', 'पहले रिले तोड़ें', 'दीवार पर होते ही मारें', 'बॉस रश'
   ],
   id: ['Percikan', 'Konduktor', 'Ambang', 'Brankas Tersegel', 'Lari Kapasitor', 'Gardu Induk', 'Kaskade', 'Menuju Lebur',
     'Peringatan', 'Inti artileri', 'Penyelam badai', 'Penjaga relai', 'Penguasa jaringan',
@@ -348,8 +367,8 @@ export const T = {
     'Terbaik', 'Rekor baru!',
     'Ganti senjata', 'Senjata baru',
     'Kecepatan', 'Energi', 'Tanpa kena', 'Medali',
-    'Hancurkan simpul relai dulu: perisai runtuh bersamanya.', 'Tahan isi penuh dan lepaskan saat ia sejajar denganmu.',
-    'Pakai tangki energi', 'TANGKI ENERGI', 'DAYA PENUH', 'LOMPAT DINDING', 'PENYELAMAT TERAKHIR', 'Nyawa', 'Amunisi', 'Lewati tutorial', 'Ulangi tutorial'
+    'Hancurkan simpul relai dulu: perisai runtuh bersamanya.', 'Hindari terjangannya. Lepaskan muatan penuh saat ia menempel di dinding.',
+    'Pakai tangki energi', 'TANGKI ENERGI', 'DAYA PENUH', 'LOMPAT DINDING', 'PENYELAMAT TERAKHIR', 'Nyawa', 'Amunisi', 'Lewati tutorial', 'Ulangi tutorial', 'Kembali ke suar', 'Jaringan pulih', 'Semua {n} level selesai', 'Medali {got} / {total}', 'Suar menyimpan posisimu', 'Mendarat di pegas dan melesat', 'Lempeng retak akan jatuh', 'Tembak sakelarnya', 'Ganti senjata', 'Padat hanya saat bermuatan', 'Pakai Volt agar bisa lewat', 'Super! Tabrak mereka', 'Naiki angin', 'Petir! Berlindung', 'Lari dari pemadaman!', 'Pakai tangki energi', 'Hancurkan relai dulu', 'Serang saat di dinding', 'Serbuan bos'
   ],
   ja: ['スパーク', 'コンダクター', 'しきい値', '封印の金庫', 'キャパシターラン', '変電所', 'カスケード', 'メルトダウン前夜',
     '警告', '砲撃コア', 'ストームダイバー', 'リレーの番人', 'グリッドの覇王',
@@ -368,8 +387,8 @@ export const T = {
     'ベスト', '新記録！',
     '武器を切り替え', '新しい武器',
     'スピード', 'パワー', 'ノーダメージ', 'メダル',
-    'まず中継ノードを壊せ。シールドも一緒に消える。', 'フルチャージを保ち、同じ高さに来たら放て。',
-    'Eタンクを使う', 'Eタンク', 'フルパワー', '壁ジャンプ', 'ラストスタンド', 'ライフ', '弾薬', 'チュートリアルをスキップ', 'チュートリアルをもう一度'
+    'まず中継ノードを壊せ。シールドも一緒に消える。', '突進をかわせ。壁に張りついている間にフルチャージを放て。',
+    'Eタンクを使う', 'Eタンク', 'フルパワー', '壁ジャンプ', 'ラストスタンド', 'ライフ', '弾薬', 'チュートリアルをスキップ', 'チュートリアルをもう一度', 'ビーコンに戻る', '送電網復旧', '全{n}ステージクリア', 'メダル {got} / {total}', 'ビーコンで復帰地点を保存', 'バネに乗って跳べ', 'ひび割れた床は崩れる', 'スイッチを撃て', '武器を切り替える', '充電中だけ足場になる', 'Voltを使って通り抜けろ', 'オーバーパワー！体当たりだ', '風に乗れ', '落雷！隠れろ', '停電から逃げろ！', 'エネルギータンクを使う', '先にリレーを壊せ', '壁にいる時に撃て', 'ボスラッシュ'
   ],
   ko: ['스파크', '컨덕터', '임계점', '봉인된 금고', '축전기 질주', '변전소', '캐스케이드', '멜트다운 직전',
     '경고', '포격 코어', '폭풍 다이버', '릴레이 수호자', '그리드 군주',
@@ -388,8 +407,8 @@ export const T = {
     '최고 기록', '신기록!',
     '무기 교체', '새 무기',
     '스피드', '파워', '노 히트', '메달',
-    '먼저 중계 노드를 부숴라. 방패도 함께 사라진다.', '풀 차지를 유지하다가 같은 높이에 오면 쏴라.',
-    'E탱크 사용', 'E탱크', '풀 파워', '벽 점프', '최후의 버팀', '생명', '탄약', '튜토리얼 건너뛰기', '튜토리얼 다시 하기'
+    '먼저 중계 노드를 부숴라. 방패도 함께 사라진다.', '돌진을 피하세요. 벽에 붙어 있을 때 완전 충전을 발사하세요.',
+    'E탱크 사용', 'E탱크', '풀 파워', '벽 점프', '최후의 버팀', '생명', '탄약', '튜토리얼 건너뛰기', '튜토리얼 다시 하기', '비콘으로 돌아가기', '전력망 복구', '{n}개 스테이지 모두 클리어', '메달 {got} / {total}', '비콘이 위치를 저장해요', '스프링을 밟고 날아올라요', '금 간 발판은 무너져요', '스위치를 쏘세요', '무기 바꾸기', '충전돼 있을 때만 단단해요', 'Volt를 써서 통과하세요', '오버파워! 들이받아요', '바람을 타세요', '번개! 숨으세요', '정전에서 도망쳐요!', '에너지 탱크를 쓰세요', '먼저 릴레이를 부수세요', '벽에 붙었을 때 치세요', '보스 러시'
   ],
   zh: ['火花', '导体', '阈值', '封印金库', '电容疾驰', '变电站', '级联', '熔毁边缘',
     '警告', '炮击核心', '风暴俯冲者', '继电守卫', '电网霸主',
@@ -408,8 +427,8 @@ export const T = {
     '最佳', '新纪录！',
     '切换武器', '新武器',
     '速度', '能量', '无伤', '奖章',
-    '先摧毁中继节点：护盾随之消失。', '保持满蓄力，等它来到你的高度再释放。',
-    '使用能量罐', '能量罐', '能量全满', '蹬墙跳', '绝境求生', '生命', '弹药', '跳过教程', '重玩教程'
+    '先摧毁中继节点：护盾随之消失。', '躲开它的冲撞。趁它贴在墙上时释放满蓄力。',
+    '使用能量罐', '能量罐', '能量全满', '蹬墙跳', '绝境求生', '生命', '弹药', '跳过教程', '重玩教程', '返回信标', '电网恢复', '全部 {n} 关已通过', '奖章 {got} / {total}', '信标会记录你的位置', '踩上弹簧弹起来', '开裂的石板会掉落', '射击开关', '切换武器', '电量充足时才踩得住', '消耗电量才能通过', '超载状态！撞过去', '乘风而上', '雷击！快躲开', '快逃离停电！', '使用能量罐', '先打掉继电器', '趁它贴墙时攻击', '首领连战'
   ],
   'zh-TW': ['火花', '導體', '閾值', '封印金庫', '電容疾馳', '變電所', '級聯', '熔毀邊緣',
     '警告', '砲擊核心', '風暴俯衝者', '繼電守衛', '電網霸主',
@@ -428,8 +447,8 @@ export const T = {
     '最佳', '新紀錄！',
     '切換武器', '新武器',
     '速度', '能量', '無傷', '獎章',
-    '先摧毀中繼節點：護盾隨之消失。', '保持滿蓄力，等它來到你的高度再釋放。',
-    '使用能量罐', '能量罐', '能量全滿', '蹬牆跳', '絕境求生', '生命', '彈藥', '跳過教學', '重玩教學'
+    '先摧毀中繼節點：護盾隨之消失。', '閃開它的衝撞。趁它貼在牆上時釋放滿蓄力。',
+    '使用能量罐', '能量罐', '能量全滿', '蹬牆跳', '絕境求生', '生命', '彈藥', '跳過教學', '重玩教學', '返回信標', '電網恢復', '全部 {n} 關已通過', '獎章 {got} / {total}', '信標會記錄你的位置', '踩上彈簧彈起來', '龜裂的石板會掉落', '射擊開關', '切換武器', '電量充足時才踩得住', '消耗電量才能通過', '超載狀態！撞過去', '乘風而上', '雷擊！快躲開', '快逃離停電！', '使用能量罐', '先打掉繼電器', '趁它貼牆時攻擊', '首領連戰'
   ],
   th: ['ประกายไฟ', 'ตัวนำ', 'ขีดจำกัด', 'ห้องนิรภัยผนึก', 'วิ่งตัวเก็บประจุ', 'สถานีไฟฟ้าย่อย', 'น้ำตก', 'ใกล้หลอมละลาย',
     'คำเตือน', 'แกนปืนใหญ่', 'นักดำพายุ', 'ผู้พิทักษ์รีเลย์', 'จอมราชันกริด',
@@ -448,8 +467,8 @@ export const T = {
     'ดีที่สุด', 'สถิติใหม่!',
     'เปลี่ยนอาวุธ', 'อาวุธใหม่',
     'ความเร็ว', 'พลังงาน', 'ไม่โดนโจมตี', 'เหรียญ',
-    'ทำลายโหนดรีเลย์ก่อน: โล่จะหายไปพร้อมกัน', 'ชาร์จเต็มค้างไว้ แล้วปล่อยเมื่อมันลงมาระดับเดียวกับคุณ',
-    'ใช้ถังพลังงาน', 'ถังพลังงาน', 'พลังเต็ม', 'กระโดดเกาะกำแพง', 'โอกาสสุดท้าย', 'ชีวิต', 'กระสุน', 'ข้ามบทสอน', 'เล่นบทสอนอีกครั้ง'
+    'ทำลายโหนดรีเลย์ก่อน: โล่จะหายไปพร้อมกัน', 'หลบการพุ่งชน ปล่อยพลังเต็มขณะที่มันเกาะผนัง',
+    'ใช้ถังพลังงาน', 'ถังพลังงาน', 'พลังเต็ม', 'กระโดดเกาะกำแพง', 'โอกาสสุดท้าย', 'ชีวิต', 'กระสุน', 'ข้ามบทสอน', 'เล่นบทสอนอีกครั้ง', 'กลับไปที่สัญญาณไฟ', 'กู้โครงข่ายสำเร็จ', 'ผ่านครบทั้ง {n} ด่าน', 'เหรียญ {got} / {total}', 'สัญญาณไฟจะบันทึกตำแหน่ง', 'เหยียบสปริงเพื่อพุ่งขึ้น', 'แผ่นร้าวจะร่วง', 'ยิงสวิตช์', 'เปลี่ยนอาวุธ', 'เหยียบได้เมื่อมีพลังพอ', 'ใช้ Volt เพื่อผ่าน', 'พลังล้น! พุ่งชนเลย', 'ขี่ลมขึ้นไป', 'ฟ้าผ่า! หาที่กำบัง', 'หนีไฟดับ!', 'ใช้ถังพลังงาน', 'ทำลายรีเลย์ก่อน', 'โจมตีตอนมันเกาะผนัง', 'บอสรัช'
   ],
   vi: ['Tia lửa', 'Dây dẫn', 'Ngưỡng', 'Kho niêm phong', 'Chạy tụ điện', 'Trạm biến áp', 'Thác đổ', 'Cận nóng chảy',
     'Cảnh báo', 'Lõi pháo binh', 'Thợ lặn bão', 'Hộ vệ rơ-le', 'Bá chủ lưới điện',
@@ -468,8 +487,8 @@ export const T = {
     'Tốt nhất', 'Kỷ lục mới!',
     'Đổi vũ khí', 'Vũ khí mới',
     'Tốc độ', 'Năng lượng', 'Không trúng đòn', 'Huy chương',
-    'Phá các nút rơ-le trước: khiên sẽ sập theo.', 'Giữ phát nạp đầy và thả khi nó ngang tầm bạn.',
-    'Dùng bình năng lượng', 'BÌNH NĂNG LƯỢNG', 'ĐẦY NĂNG LƯỢNG', 'NHẢY TƯỜNG', 'CƠ HỘI CUỐI', 'Mạng', 'Đạn', 'Bỏ qua hướng dẫn', 'Chơi lại hướng dẫn'
+    'Phá các nút rơ-le trước: khiên sẽ sập theo.', 'Né cú lao của nó. Phóng đòn tích đầy khi nó đang bám tường.',
+    'Dùng bình năng lượng', 'BÌNH NĂNG LƯỢNG', 'ĐẦY NĂNG LƯỢNG', 'NHẢY TƯỜNG', 'CƠ HỘI CUỐI', 'Mạng', 'Đạn', 'Bỏ qua hướng dẫn', 'Chơi lại hướng dẫn', 'Về trạm đèn hiệu', 'Lưới điện đã khôi phục', 'Đã qua cả {n} màn', 'Huy chương {got} / {total}', 'Trạm đèn lưu vị trí của bạn', 'Đáp lên lò xo để bật cao', 'Phiến nứt sẽ rơi', 'Bắn vào công tắc', 'Đổi vũ khí', 'Chỉ đứng được khi đủ điện', 'Tiêu Volt để đi qua', 'Quá tải! Húc chúng đi', 'Cưỡi gió bay lên', 'Sét! Tìm chỗ nấp', 'Chạy khỏi vùng mất điện!', 'Dùng bình năng lượng', 'Phá rơ-le trước', 'Đánh khi nó bám tường', 'Đại chiến trùm'
   ],
   sv: ['Gnista', 'Ledare', 'Tröskel', 'Förseglat valv', 'Kondensatorlopp', 'Ställverk', 'Kaskad', 'Mot härdsmälta',
     'Varning', 'Artillerikärna', 'Stormdykare', 'Reläväktare', 'Nätets härskare',
@@ -488,8 +507,8 @@ export const T = {
     'Rekord', 'Nytt rekord!',
     'Byt vapen', 'Nytt vapen',
     'Fart', 'Energi', 'Oträffad', 'Medaljer',
-    'Förstör reläerna först: skölden faller med dem.', 'Håll en full laddning och släpp när den kommer i din höjd.',
-    'Använd energitank', 'ENERGITANK', 'FULL KRAFT', 'VÄGGHOPP', 'SISTA CHANSEN', 'Liv', 'Ammunition', 'Hoppa över guiden', 'Spela guiden igen'
+    'Förstör reläerna först: skölden faller med dem.', 'Undvik rusningen. Släpp full laddning medan den hänger på väggen.',
+    'Använd energitank', 'ENERGITANK', 'FULL KRAFT', 'VÄGGHOPP', 'SISTA CHANSEN', 'Liv', 'Ammunition', 'Hoppa över guiden', 'Spela guiden igen', 'Tillbaka till fyren', 'Elnätet återställt', 'Alla {n} banor klarade', 'Medaljer {got} / {total}', 'Fyrar sparar din plats', 'Landa på fjädern och flyg', 'Spruckna plattor faller', 'Skjut på strömbrytaren', 'Byt vapen', 'Fast bara när du är laddad', 'Bränn Volt för att passera', 'Överladdad! Ramma dem', 'Rid på vinden', 'Blixt! Ta skydd', 'Spring ifrån strömavbrottet!', 'Använd en energitank', 'Krossa reläerna först', 'Träffa den på väggen', 'Bossrusning'
   ],
   da: ['Gnist', 'Leder', 'Tærskel', 'Forseglet boks', 'Kondensatorløb', 'Transformerstation', 'Kaskade', 'Mod nedsmeltning',
     'Advarsel', 'Artillerikerne', 'Stormdykker', 'Relævogter', 'Nettets hersker',
@@ -508,8 +527,8 @@ export const T = {
     'Rekord', 'Ny rekord!',
     'Skift våben', 'Nyt våben',
     'Fart', 'Energi', 'Uskadt', 'Medaljer',
-    'Ødelæg relæerne først: skjoldet falder med dem.', 'Hold en fuld ladning og slip, når den kommer i din højde.',
-    'Brug energitank', 'ENERGITANK', 'FULD KRAFT', 'VÆGHOP', 'SIDSTE CHANCE', 'Liv', 'Ammunition', 'Spring vejledningen over', 'Spil vejledningen igen'
+    'Ødelæg relæerne først: skjoldet falder med dem.', 'Undvig angrebet. Slip fuld ladning, mens den hænger på væggen.',
+    'Brug energitank', 'ENERGITANK', 'FULD KRAFT', 'VÆGHOP', 'SIDSTE CHANCE', 'Liv', 'Ammunition', 'Spring vejledningen over', 'Spil vejledningen igen', 'Tilbage til fyret', 'Elnettet genoprettet', 'Alle {n} baner klaret', 'Medaljer {got} / {total}', 'Fyr gemmer din plads', 'Land på fjederen og flyv', 'Revnede plader falder', 'Skyd på kontakten', 'Skift våben', 'Kun fast, når du er ladet', 'Brug Volt for at komme forbi', 'Overladet! Vædr dem', 'Rid på vinden', 'Lyn! Søg dækning', 'Løb fra strømsvigtet!', 'Brug en energitank', 'Knus relæerne først', 'Ram den på væggen', 'Boss-ræs'
   ],
   nb: ['Gnist', 'Leder', 'Terskel', 'Forseglet hvelv', 'Kondensatorløp', 'Transformatorstasjon', 'Kaskade', 'Mot nedsmelting',
     'Advarsel', 'Artillerikjerne', 'Stormdykker', 'Reléverge', 'Nettets hersker',
@@ -528,8 +547,8 @@ export const T = {
     'Rekord', 'Ny rekord!',
     'Bytt våpen', 'Nytt våpen',
     'Fart', 'Energi', 'Uskadd', 'Medaljer',
-    'Ødelegg reléene først: skjoldet faller med dem.', 'Hold en full lading og slipp når den kommer i din høyde.',
-    'Bruk energitank', 'ENERGITANK', 'FULL KRAFT', 'VEGGHOPP', 'SISTE SJANSE', 'Liv', 'Ammunisjon', 'Hopp over opplæringen', 'Spill opplæringen på nytt'
+    'Ødelegg reléene først: skjoldet faller med dem.', 'Unngå stormangrepet. Slipp full ladning mens den henger på veggen.',
+    'Bruk energitank', 'ENERGITANK', 'FULL KRAFT', 'VEGGHOPP', 'SISTE SJANSE', 'Liv', 'Ammunisjon', 'Hopp over opplæringen', 'Spill opplæringen på nytt', 'Tilbake til fyret', 'Strømnettet gjenopprettet', 'Alle {n} brett klart', 'Medaljer {got} / {total}', 'Fyrene lagrer plassen din', 'Land på fjæra og fly', 'Sprukne plater faller', 'Skyt på bryteren', 'Bytt våpen', 'Fast bare når du er ladet', 'Bruk Volt for å komme forbi', 'Overladet! Ram dem', 'Ri på vinden', 'Lyn! Søk dekning', 'Løp fra strømbruddet!', 'Bruk en energitank', 'Knus reléene først', 'Treff den på veggen', 'Bossrush'
   ],
   fi: ['Kipinä', 'Johdin', 'Kynnys', 'Sinetöity holvi', 'Kondensaattorijuoksu', 'Sähköasema', 'Kaskadi', 'Kohti sulamista',
     'Varoitus', 'Tykistöydin', 'Myrskysukeltaja', 'Releen vartija', 'Verkon valtias',
@@ -548,8 +567,8 @@ export const T = {
     'Ennätys', 'Uusi ennätys!',
     'Vaihda asetta', 'Uusi ase',
     'Nopeus', 'Energia', 'Osumaton', 'Mitalit',
-    'Tuhoa välityssolmut ensin: kilpi kaatuu niiden mukana.', 'Pidä täysi lataus ja laukaise, kun se tulee korkeudellesi.',
-    'Käytä energiasäiliö', 'ENERGIASÄILIÖ', 'TÄYSI TEHO', 'SEINÄHYPPY', 'VIIMEINEN MAHDOLLISUUS', 'Elämä', 'Ammukset', 'Ohita opetus', 'Pelaa opetus uudelleen'
+    'Tuhoa välityssolmut ensin: kilpi kaatuu niiden mukana.', 'Väistä rynnäkkö. Laukaise täysi lataus, kun se roikkuu seinällä.',
+    'Käytä energiasäiliö', 'ENERGIASÄILIÖ', 'TÄYSI TEHO', 'SEINÄHYPPY', 'VIIMEINEN MAHDOLLISUUS', 'Elämä', 'Ammukset', 'Ohita opetus', 'Pelaa opetus uudelleen', 'Takaisin majakalle', 'Verkko palautettu', 'Kaikki {n} kenttää läpäisty', 'Mitalit {got} / {total}', 'Majakat tallentavat paikkasi', 'Laskeudu jouselle ja lennä', 'Haljenneet laatat putoavat', 'Ammu kytkintä', 'Vaihda asetta', 'Kiinteä vain ladattuna', 'Kuluta Volttia päästäksesi läpi', 'Ylilataus! Jyrää ne', 'Ratsasta tuulella', 'Salama! Suojaudu', 'Pakene pimennystä!', 'Käytä energiasäiliö', 'Riko ensin releet', 'Osu, kun se on seinällä', 'Pomojen putki'
   ],
   cs: ['Jiskra', 'Vodič', 'Práh', 'Zapečetěný trezor', 'Běh kondenzátoru', 'Rozvodna', 'Kaskáda', 'Těsně před tavením',
     'Varování', 'Dělostřelecké jádro', 'Bouřný potápěč', 'Strážce relé', 'Vládce sítě',
@@ -568,8 +587,8 @@ export const T = {
     'Rekord', 'Nový rekord!',
     'Změnit zbraň', 'Nová zbraň',
     'Rychlost', 'Energie', 'Bez zásahu', 'Medaile',
-    'Nejdřív znič reléové uzly: štít padne s nimi.', 'Drž plné nabití a pusť, až bude v tvé výšce.',
-    'Použít energetickou nádrž', 'ENERGETICKÁ NÁDRŽ', 'PLNÁ SÍLA', 'SKOK ODE ZDI', 'POSLEDNÍ ŠANCE', 'Život', 'Munice', 'Přeskočit výuku', 'Zahrát výuku znovu'
+    'Nejdřív znič reléové uzly: štít padne s nimi.', 'Uhni jeho výpadu. Vypusť plný náboj, když visí na stěně.',
+    'Použít energetickou nádrž', 'ENERGETICKÁ NÁDRŽ', 'PLNÁ SÍLA', 'SKOK ODE ZDI', 'POSLEDNÍ ŠANCE', 'Život', 'Munice', 'Přeskočit výuku', 'Zahrát výuku znovu', 'Zpět k majáku', 'Síť obnovena', 'Všechny úrovně dokončeny: {n}', 'Medaile {got} / {total}', 'Majáky uloží tvé místo', 'Skoč na pružinu a leť', 'Popraskané desky padají', 'Střel do spínače', 'Přepni zbraň', 'Pevné, jen když máš náboj', 'Utrať Volt a projdi', 'Přetížení! Vraz do nich', 'Nech se nést větrem', 'Blesk! Schovej se', 'Uteč výpadku!', 'Použij nádrž energie', 'Nejdřív znič relé', 'Zasáhni ho na stěně', 'Souboj bossů'
   ],
   hu: ['Szikra', 'Vezető', 'Küszöb', 'Lepecsételt páncélterem', 'Kondenzátorfutam', 'Alállomás', 'Kaszkád', 'Az olvadás szélén',
     'Figyelem', 'Tüzérségi mag', 'Viharbúvár', 'Reléőr', 'A hálózat ura',
@@ -588,8 +607,8 @@ export const T = {
     'Rekord', 'Új rekord!',
     'Fegyverváltás', 'Új fegyver',
     'Sebesség', 'Energia', 'Sérülés nélkül', 'Érmek',
-    'Előbb a relécsomópontokat pusztítsd el: velük együtt hull a pajzs.', 'Tartsd a teljes töltést, és engedd el, amikor a magasságodba ér.',
-    'Energiatartály használata', 'ENERGIATARTÁLY', 'TELJES ERŐ', 'FALUGRÁS', 'UTOLSÓ ESÉLY', 'Élet', 'Lőszer', 'Oktatás kihagyása', 'Oktatás újrajátszása'
+    'Előbb a relécsomópontokat pusztítsd el: velük együtt hull a pajzs.', 'Térj ki a rohama elől. Engedd el a teli töltést, amíg a falon kapaszkodik.',
+    'Energiatartály használata', 'ENERGIATARTÁLY', 'TELJES ERŐ', 'FALUGRÁS', 'UTOLSÓ ESÉLY', 'Élet', 'Lőszer', 'Oktatás kihagyása', 'Oktatás újrajátszása', 'Vissza a jelzőfényhez', 'Hálózat helyreállítva', 'Mind a(z) {n} pálya teljesítve', 'Érmek {got} / {total}', 'A jelzőfény megjegyzi a helyed', 'Ugorj a rugóra és repülj', 'A repedt lapok leszakadnak', 'Lőj a kapcsolóra', 'Fegyverváltás', 'Csak feltöltve tart meg', 'Költs Voltot az átjutáshoz', 'Túltöltve! Gázold el őket', 'Lovagold meg a szelet', 'Villám! Keress fedezéket', 'Menekülj az áramszünet elől!', 'Használj energiatartályt', 'Előbb törd szét a reléket', 'A falon találd el', 'Főellenség-roham'
   ],
   ro: ['Scânteie', 'Conductor', 'Prag', 'Seif sigilat', 'Cursa condensatorului', 'Substație', 'Cascadă', 'Spre topire',
     'Avertisment', 'Nucleu de artilerie', 'Scufundător de furtună', 'Paznicul releelor', 'Stăpânul rețelei',
@@ -608,8 +627,8 @@ export const T = {
     'Record', 'Record nou!',
     'Schimbă arma', 'Armă nouă',
     'Viteză', 'Energie', 'Fără lovituri', 'Medalii',
-    'Distruge mai întâi releele: scutul cade odată cu ele.', 'Ține o încărcare completă și elibereaz-o când ajunge la înălțimea ta.',
-    'Folosește rezervorul de energie', 'REZERVOR DE ENERGIE', 'PUTERE MAXIMĂ', 'SALT DE PE PERETE', 'ULTIMA ȘANSĂ', 'Viață', 'Muniție', 'Sari peste tutorial', 'Rejoacă tutorialul'
+    'Distruge mai întâi releele: scutul cade odată cu ele.', 'Evită șarja. Eliberează încărcarea plină cât stă agățat de perete.',
+    'Folosește rezervorul de energie', 'REZERVOR DE ENERGIE', 'PUTERE MAXIMĂ', 'SALT DE PE PERETE', 'ULTIMA ȘANSĂ', 'Viață', 'Muniție', 'Sari peste tutorial', 'Rejoacă tutorialul', 'Înapoi la baliză', 'Rețea restabilită', 'Toate cele {n} niveluri terminate', 'Medalii {got} / {total}', 'Balizele îți salvează locul', 'Aterizează pe arc și zboară', 'Plăcile crăpate cad', 'Trage în întrerupător', 'Schimbă arma', 'Solid doar când ești încărcat', 'Consumă Volt ca să treci', 'Supraîncărcat! Izbește-i', 'Urcă odată cu vântul', 'Fulger! Adăpostește-te', 'Fugi de pană!', 'Folosește un rezervor de energie', 'Sparge întâi releele', 'Lovește-l când e pe perete', 'Maraton de boși'
   ],
   bg: ['Искра', 'Проводник', 'Праг', 'Запечатан трезор', 'Бяг на кондензатора', 'Подстанция', 'Каскада', 'На ръба на стопяване',
     'Внимание', 'Артилерийско ядро', 'Бурен гмуркач', 'Пазач на релетата', 'Владетел на мрежата',
@@ -628,8 +647,8 @@ export const T = {
     'Рекорд', 'Нов рекорд!',
     'Смяна на оръжие', 'Ново оръжие',
     'Скорост', 'Енергия', 'Без удари', 'Медали',
-    'Първо унищожи релейните възли: щитът пада с тях.', 'Задръж пълен заряд и пусни, когато дойде на твоята височина.',
-    'Използвай енергиен резервоар', 'ЕНЕРГИЕН РЕЗЕРВОАР', 'ПЪЛНА МОЩ', 'СКОК ОТ СТЕНА', 'ПОСЛЕДЕН ШАНС', 'Живот', 'Муниции', 'Пропусни обучението', 'Изиграй обучението отново'
+    'Първо унищожи релейните възли: щитът пада с тях.', 'Избегни атаката. Пусни пълен заряд, докато виси на стената.',
+    'Използвай енергиен резервоар', 'ЕНЕРГИЕН РЕЗЕРВОАР', 'ПЪЛНА МОЩ', 'СКОК ОТ СТЕНА', 'ПОСЛЕДЕН ШАНС', 'Живот', 'Муниции', 'Пропусни обучението', 'Изиграй обучението отново', 'Назад към маяка', 'Мрежата е възстановена', 'Всички нива преминати: {n}', 'Медали {got} / {total}', 'Маяците пазят мястото ти', 'Скочи на пружината и летни', 'Напуканите плочи падат', 'Стреляй по ключа', 'Смени оръжието', 'Твърдо само със заряд', 'Изразходвай Volt, за да минеш', 'Свръхзаряд! Блъсни ги', 'Яхни вятъра', 'Мълния! Прикрий се', 'Бягай от затъмнението!', 'Използвай енергиен резервоар', 'Първо счупи релетата', 'Удари го на стената', 'Маратон с босове'
   ],
   el: ['Σπίθα', 'Αγωγός', 'Κατώφλι', 'Σφραγισμένο θησαυροφυλάκιο', 'Δρόμος πυκνωτή', 'Υποσταθμός', 'Καταρράκτης', 'Προς την τήξη',
     'Προειδοποίηση', 'Πυρήνας πυροβολικού', 'Δύτης της καταιγίδας', 'Φύλακας ρελέ', 'Άρχοντας του δικτύου',
@@ -648,8 +667,8 @@ export const T = {
     'Ρεκόρ', 'Νέο ρεκόρ!',
     'Αλλαγή όπλου', 'Νέο όπλο',
     'Ταχύτητα', 'Ενέργεια', 'Χωρίς χτυπήματα', 'Μετάλλια',
-    'Κατέστρεψε πρώτα τους κόμβους αναμετάδοσης: η ασπίδα πέφτει μαζί τους.', 'Κράτα πλήρη φόρτιση και άφησέ την όταν έρθει στο ύψος σου.',
-    'Χρήση δεξαμενής ενέργειας', 'ΔΕΞΑΜΕΝΗ ΕΝΕΡΓΕΙΑΣ', 'ΠΛΗΡΗΣ ΙΣΧΥΣ', 'ΆΛΜΑ ΑΠΟ ΤΟΙΧΟ', 'ΤΕΛΕΥΤΑΙΑ ΕΥΚΑΙΡΙΑ', 'Ζωή', 'Πυρομαχικά', 'Παράλειψη εκμάθησης', 'Επανάληψη εκμάθησης'
+    'Κατέστρεψε πρώτα τους κόμβους αναμετάδοσης: η ασπίδα πέφτει μαζί τους.', 'Απόφυγε την έφοδο. Εκτόξευσε πλήρη φόρτιση όσο κρατιέται στον τοίχο.',
+    'Χρήση δεξαμενής ενέργειας', 'ΔΕΞΑΜΕΝΗ ΕΝΕΡΓΕΙΑΣ', 'ΠΛΗΡΗΣ ΙΣΧΥΣ', 'ΆΛΜΑ ΑΠΟ ΤΟΙΧΟ', 'ΤΕΛΕΥΤΑΙΑ ΕΥΚΑΙΡΙΑ', 'Ζωή', 'Πυρομαχικά', 'Παράλειψη εκμάθησης', 'Επανάληψη εκμάθησης', 'Πίσω στον φάρο', 'Το δίκτυο αποκαταστάθηκε', 'Ολοκληρώθηκαν και οι {n} πίστες', 'Μετάλλια {got} / {total}', 'Οι φάροι κρατούν τη θέση σου', 'Πάτα το ελατήριο και εκτοξεύσου', 'Οι ραγισμένες πλάκες πέφτουν', 'Πυροβόλησε τον διακόπτη', 'Άλλαξε όπλο', 'Στερεό μόνο όσο έχεις φορτίο', 'Ξόδεψε Volt για να περάσεις', 'Υπερφόρτιση! Εμβόλισέ τους', 'Καβάλα τον άνεμο', 'Κεραυνός! Καλύψου', 'Ξέφυγε από το μπλακάουτ!', 'Χρησιμοποίησε δοχείο ενέργειας', 'Σπάσε πρώτα τους ρελέ', 'Χτύπα τον στον τοίχο', 'Μαραθώνιος αρχηγών'
   ],
   hr: ['Iskra', 'Vodič', 'Prag', 'Zapečaćeni trezor', 'Utrka kondenzatora', 'Trafostanica', 'Kaskada', 'Pred taljenjem',
     'Upozorenje', 'Topnička jezgra', 'Olujni ronilac', 'Čuvar releja', 'Gospodar mreže',
@@ -668,8 +687,8 @@ export const T = {
     'Rekord', 'Novi rekord!',
     'Promijeni oružje', 'Novo oružje',
     'Brzina', 'Energija', 'Bez pogodaka', 'Medalje',
-    'Najprije uništi relejne čvorove: štit pada s njima.', 'Drži puno punjenje i pusti kad dođe u tvoju visinu.',
-    'Iskoristi spremnik energije', 'SPREMNIK ENERGIJE', 'PUNA SNAGA', 'SKOK OD ZIDA', 'POSLJEDNJA ŠANSA', 'Život', 'Streljivo', 'Preskoči vodič', 'Ponovi vodič'
+    'Najprije uništi relejne čvorove: štit pada s njima.', 'Izbjegni nalet. Ispusti puni naboj dok visi na zidu.',
+    'Iskoristi spremnik energije', 'SPREMNIK ENERGIJE', 'PUNA SNAGA', 'SKOK OD ZIDA', 'POSLJEDNJA ŠANSA', 'Život', 'Streljivo', 'Preskoči vodič', 'Ponovi vodič', 'Natrag na svjetionik', 'Mreža obnovljena', 'Sve razine prijeđene: {n}', 'Medalje {got} / {total}', 'Svjetionici čuvaju tvoje mjesto', 'Skoči na oprugu i poleti', 'Napukle ploče padaju', 'Pucaj u prekidač', 'Promijeni oružje', 'Čvrsto samo dok imaš naboj', 'Potroši Volt da prođeš', 'Prenapon! Zaleti se u njih', 'Zajaši vjetar', 'Munja! Sakrij se', 'Pobjegni mraku!', 'Upotrijebi spremnik energije', 'Najprije razbij releje', 'Pogodi ga na zidu', 'Juriš na šefove'
   ],
   lt: ['Kibirkštis', 'Laidininkas', 'Slenkstis', 'Užantspauduota saugykla', 'Kondensatoriaus bėgimas', 'Pastotė', 'Kaskada', 'Prie lydymosi ribos',
     'Įspėjimas', 'Artilerijos branduolys', 'Audros naras', 'Relių sargas', 'Tinklo valdovas',
@@ -688,8 +707,8 @@ export const T = {
     'Rekordas', 'Naujas rekordas!',
     'Keisti ginklą', 'Naujas ginklas',
     'Greitis', 'Energija', 'Be smūgių', 'Medaliai',
-    'Pirma sunaikink relės mazgus: skydas krenta kartu su jais.', 'Laikyk pilną užtaisą ir paleisk, kai jis atsidurs tavo aukštyje.',
-    'Naudoti energijos baką', 'ENERGIJOS BAKAS', 'PILNA GALIA', 'ŠUOLIS NUO SIENOS', 'PASKUTINIS ŠANSAS', 'Gyvybė', 'Šoviniai', 'Praleisti mokymą', 'Kartoti mokymą'
+    'Pirma sunaikink relės mazgus: skydas krenta kartu su jais.', 'Išvenk puolimo. Paleisk pilną užtaisą, kol jis kabo ant sienos.',
+    'Naudoti energijos baką', 'ENERGIJOS BAKAS', 'PILNA GALIA', 'ŠUOLIS NUO SIENOS', 'PASKUTINIS ŠANSAS', 'Gyvybė', 'Šoviniai', 'Praleisti mokymą', 'Kartoti mokymą', 'Grįžti prie švyturio', 'Tinklas atkurtas', 'Įveikti visi lygiai: {n}', 'Medaliai {got} / {total}', 'Švyturiai įsimena tavo vietą', 'Šok ant spyruoklės ir skrisk', 'Įtrūkusios plokštės krenta', 'Šauk į jungiklį', 'Keisk ginklą', 'Tvirta tik kol turi krūvį', 'Eikvok Volt, kad praeitum', 'Perkrova! Taranuok juos', 'Joki vėju', 'Žaibas! Slėpkis', 'Bėk nuo tamsos!', 'Panaudok energijos baką', 'Pirma sudaužyk reles', 'Pataikyk, kai jis ant sienos', 'Bosų maratonas'
   ],
   lv: ['Dzirkstele', 'Vadītājs', 'Slieksnis', 'Aizzīmogotā glabātava', 'Kondensatora skrējiens', 'Apakšstacija', 'Kaskāde', 'Pie kušanas robežas',
     'Brīdinājums', 'Artilērijas kodols', 'Vētras nirējs', 'Releju sargs', 'Tīkla valdnieks',
@@ -708,8 +727,8 @@ export const T = {
     'Rekords', 'Jauns rekords!',
     'Mainīt ieroci', 'Jauns ierocis',
     'Ātrums', 'Enerģija', 'Bez trāpījumiem', 'Medaļas',
-    'Vispirms iznīcini releju mezglus: vairogs krīt līdz ar tiem.', 'Turi pilnu lādiņu un atlaid, kad tas ir tavā augstumā.',
-    'Izmantot enerģijas tvertni', 'ENERĢIJAS TVERTNE', 'PILNA JAUDA', 'LĒCIENS NO SIENAS', 'PĒDĒJĀ IESPĒJA', 'Dzīvība', 'Munīcija', 'Izlaist apmācību', 'Atkārtot apmācību'
+    'Vispirms iznīcini releju mezglus: vairogs krīt līdz ar tiem.', 'Izvairies no trieciena. Izšauj pilnu lādiņu, kamēr tas turas pie sienas.',
+    'Izmantot enerģijas tvertni', 'ENERĢIJAS TVERTNE', 'PILNA JAUDA', 'LĒCIENS NO SIENAS', 'PĒDĒJĀ IESPĒJA', 'Dzīvība', 'Munīcija', 'Izlaist apmācību', 'Atkārtot apmācību', 'Atpakaļ pie bākas', 'Tīkls atjaunots', 'Pabeigti visi līmeņi: {n}', 'Medaļas {got} / {total}', 'Bākas saglabā tavu vietu', 'Lec uz atsperes un lido', 'Ieplaisājušas plātnes krīt', 'Šauj slēdzī', 'Maini ieroci', 'Ciets tikai ar lādiņu', 'Tērē Volt, lai tiktu cauri', 'Pārlāde! Triecies virsū', 'Jāj ar vēju', 'Zibens! Slēpies', 'Bēdz no tumsas!', 'Izmanto enerģijas tvertni', 'Vispirms sadauzi relejus', 'Trāpi, kad tas ir pie sienas', 'Bosu maratons'
   ],
   ca: ['Espurna', 'Conductor', 'Llindar', 'Cambra segellada', 'Cursa del condensador', 'Subestació', 'Cascada', 'Cap a la fusió',
     'Alerta', 'Nucli d’artilleria', 'Cabussador de tempestes', 'Guardià de relés', 'Senyor de la xarxa',
@@ -728,8 +747,8 @@ export const T = {
     'Rècord', 'Nou rècord!',
     'Canvia d’arma', 'Arma nova',
     'Velocitat', 'Energia', 'Sense cops', 'Medalles',
-    'Destrueix primer els relés: l’escut cau amb ells.', 'Mantén una càrrega completa i deixa-la anar quan arribi a la teva alçada.',
-    'Fes servir el dipòsit d’energia', 'DIPÒSIT D’ENERGIA', 'ENERGIA AL MÀXIM', 'SALT DE PARET', 'ÚLTIMA OPORTUNITAT', 'Vida', 'Munició', 'Omet el tutorial', 'Torna a jugar el tutorial'
+    'Destrueix primer els relés: l’escut cau amb ells.', 'Esquiva l’envestida. Deixa anar la càrrega completa mentre s’aferra a la paret.',
+    'Fes servir el dipòsit d’energia', 'DIPÒSIT D’ENERGIA', 'ENERGIA AL MÀXIM', 'SALT DE PARET', 'ÚLTIMA OPORTUNITAT', 'Vida', 'Munició', 'Omet el tutorial', 'Torna a jugar el tutorial', 'Torna a la balisa', 'Xarxa restaurada', 'Els {n} nivells superats', 'Medalles {got} / {total}', 'Les balises guarden el teu lloc', 'Cau a la molla i vola', 'Les lloses esquerdades cauen', 'Dispara a l’interruptor', 'Canvia d’arma', 'Sòlid només amb càrrega', 'Gasta Volt per passar', 'Superpoder! Envesteix-los', 'Puja amb el vent', 'Llamp! Posa’t a cobert', 'Fuig de l’apagada!', 'Fes servir un dipòsit d’energia', 'Trenca primer els relés', 'Toca’l quan és a la paret', 'Marató de caps'
   ],
   gl: ['Faísca', 'Condutor', 'Limiar', 'Cofre selado', 'Carreira do condensador', 'Subestación', 'Fervenza', 'Cara á fusión',
     'Alerta', 'Núcleo de artillaría', 'Mergullador da tormenta', 'Gardián de relés', 'Señor da rede',
@@ -748,8 +767,8 @@ export const T = {
     'Récord', 'Novo récord!',
     'Cambiar de arma', 'Arma nova',
     'Velocidade', 'Enerxía', 'Sen golpes', 'Medallas',
-    'Destrúe primeiro os relés: o escudo cae con eles.', 'Mantén unha carga completa e sóltaa cando chegue á túa altura.',
-    'Usar tanque de enerxía', 'TANQUE DE ENERXÍA', 'ENERXÍA AO MÁXIMO', 'SALTO NA PAREDE', 'ÚLTIMA OPORTUNIDADE', 'Vida', 'Munición', 'Saltar o titorial', 'Repetir o titorial'
+    'Destrúe primeiro os relés: o escudo cae con eles.', 'Esquiva a investida. Solta a carga completa mentres se agarra á parede.',
+    'Usar tanque de enerxía', 'TANQUE DE ENERXÍA', 'ENERXÍA AO MÁXIMO', 'SALTO NA PAREDE', 'ÚLTIMA OPORTUNIDADE', 'Vida', 'Munición', 'Saltar o titorial', 'Repetir o titorial', 'Volver á baliza', 'Rede restaurada', 'Os {n} niveis superados', 'Medallas {got} / {total}', 'As balizas gardan o teu sitio', 'Cae no resorte e voa', 'As lousas fendidas caen', 'Dispara ao interruptor', 'Cambia de arma', 'Sólido só con carga', 'Gasta Volt para pasar', 'Superpoder! Empótraos', 'Sobe co vento', 'Raio! Protéxete', 'Escapa do apagón!', 'Usa un tanque de enerxía', 'Rompe antes os relés', 'Dálle na parede', 'Maratón de xefes'
   ],
   eo: ['Fajrero', 'Konduktilo', 'Sojlo', 'Sigelita trezorejo', 'Kondensila kuro', 'Transformejo', 'Kaskado', 'Antaŭ la fandiĝo',
     'Averto', 'Artileria kerno', 'Ŝtorma plonĝanto', 'Relejgardisto', 'Reta reganto',
@@ -768,8 +787,8 @@ export const T = {
     'Rekordo', 'Nova rekordo!',
     'Ŝanĝi armilon', 'Nova armilo',
     'Rapido', 'Energio', 'Sen trafoj', 'Medaloj',
-    'Detruu unue la relajsnodojn: la ŝildo falas kun ili.', 'Tenu plenan ŝargon kaj liberigu ĝin, kiam ĝi venas al via alto.',
-    'Uzi energiujon', 'ENERGIUJO', 'PLENA POVO', 'MURSALTO', 'LASTA ŜANCO', 'Vivo', 'Municio', 'Preterlasi la lernilon', 'Reludi la lernilon'
+    'Detruu unue la relajsnodojn: la ŝildo falas kun ili.', 'Evitu lian atakegon. Lasu plenan ŝargon dum li tenas la muron.',
+    'Uzi energiujon', 'ENERGIUJO', 'PLENA POVO', 'MURSALTO', 'LASTA ŜANCO', 'Vivo', 'Municio', 'Preterlasi la lernilon', 'Reludi la lernilon', 'Reen al la signalfajro', 'Reto restarigita', 'Ĉiuj {n} niveloj finitaj', 'Medaloj {got} / {total}', 'Signalfajroj konservas vian lokon', 'Surteriĝu sur risorton kaj flugu', 'Fenditaj platoj falas', 'Pafu la ŝaltilon', 'Ŝanĝu armilon', 'Solida nur kun ŝargo', 'Elspezu Volt por trapasi', 'Superŝargo! Frapu ilin', 'Rajdu la venton', 'Fulmo! Ŝirmu vin', 'Fuĝu de la mallumo!', 'Uzu energiujon', 'Unue rompu la relajsojn', 'Trafu ĝin sur la muro', 'Ĉefkontraŭula maratono'
   ],
   az: ['Qığılcım', 'Keçirici', 'Hədd', 'Möhürlü seyf', 'Kondensator qaçışı', 'Yarımstansiya', 'Kaskad', 'Ərimə həddində',
     'Xəbərdarlıq', 'Artilleriya nüvəsi', 'Fırtına dalğıcı', 'Rele keşikçisi', 'Şəbəkə hökmdarı',
@@ -788,8 +807,8 @@ export const T = {
     'Rekord', 'Yeni rekord!',
     'Silahı dəyiş', 'Yeni silah',
     'Sürət', 'Enerji', 'Zərbəsiz', 'Medallar',
-    'Əvvəlcə rele düyünlərini məhv et: qalxan onlarla birgə düşür.', 'Tam yükü saxla və sənin hündürlüyünə gələndə burax.',
-    'Enerji çənindən istifadə et', 'ENERJİ ÇƏNİ', 'TAM GÜC', 'DİVARDAN TULLANMA', 'SON ŞANS', 'Can', 'Sursat', 'Təlimi ötür', 'Təlimi yenidən oyna'
+    'Əvvəlcə rele düyünlərini məhv et: qalxan onlarla birgə düşür.', 'Hücumundan yayın. Divardan asılı olanda tam yükü burax.',
+    'Enerji çənindən istifadə et', 'ENERJİ ÇƏNİ', 'TAM GÜC', 'DİVARDAN TULLANMA', 'SON ŞANS', 'Can', 'Sursat', 'Təlimi ötür', 'Təlimi yenidən oyna', 'Mayaka qayıt', 'Şəbəkə bərpa edildi', 'Bütün {n} mərhələ keçildi', 'Medallar {got} / {total}', 'Mayaklar yerini yadda saxlayır', 'Yaya en və uç', 'Çatlaq plitələr düşür', 'Açara atəş aç', 'Silahı dəyiş', 'Yalnız yüklü olanda bərkdir', 'Keçmək üçün Volt xərclə', 'Həddən artıq güc! Çırp', 'Küləyə min', 'İldırım! Gizlən', 'Qaranlıqdan qaç!', 'Enerji çənindən istifadə et', 'Əvvəlcə releləri sındır', 'Divarda olanda vur', 'Boss marafonu'
   ],
   kk: ['Ұшқын', 'Өткізгіш', 'Шек', 'Мөрленген қойма', 'Конденсатор жүгірісі', 'Қосалқы станса', 'Каскад', 'Балқу шегінде',
     'Ескерту', 'Артиллерия өзегі', 'Дауыл сүңгуірі', 'Реле күзетшісі', 'Желі әміршісі',
@@ -808,8 +827,8 @@ export const T = {
     'Рекорд', 'Жаңа рекорд!',
     'Қаруды ауыстыру', 'Жаңа қару',
     'Жылдамдық', 'Энергия', 'Соққысыз', 'Медальдар',
-    'Алдымен реле түйіндерін жой: қалқан солармен бірге құлайды.', 'Толық зарядты ұстап тұр да, ол сенің биіктігіңе келгенде жібер.',
-    'Энергия багын қолдану', 'ЭНЕРГИЯ БАГЫ', 'ТОЛЫҚ ҚУАТ', 'ҚАБЫРҒАДАН СЕКІРУ', 'СОҢҒЫ МҮМКІНДІК', 'Өмір', 'Оқ-дәрі', 'Оқулықты өткізу', 'Оқулықты қайта ойнау'
+    'Алдымен реле түйіндерін жой: қалқан солармен бірге құлайды.', 'Соққысынан жалтар. Қабырғаға ілінгенде толық зарядты жібер.',
+    'Энергия багын қолдану', 'ЭНЕРГИЯ БАГЫ', 'ТОЛЫҚ ҚУАТ', 'ҚАБЫРҒАДАН СЕКІРУ', 'СОҢҒЫ МҮМКІНДІК', 'Өмір', 'Оқ-дәрі', 'Оқулықты өткізу', 'Оқулықты қайта ойнау', 'Шамшыраққа оралу', 'Желі қалпына келді', 'Барлық {n} деңгей өтілді', 'Медальдар {got} / {total}', 'Шамшырақ орныңды сақтайды', 'Серіппеге қонып, ұш', 'Жарылған тақталар құлайды', 'Ажыратқышқа ат', 'Қаруды ауыстыр', 'Заряд барда ғана берік', 'Өту үшін Volt жұмса', 'Асқын қуат! Соғып өт', 'Желмен көтеріл', 'Найзағай! Тығыл', 'Қараңғыдан қаш!', 'Энергия багын пайдалан', 'Алдымен релелерді сындыр', 'Қабырғада тұрғанда ұр', 'Босс марафоны'
   ],
   uz: ['Uchqun', 'O‘tkazgich', 'Ostona', 'Muhrlangan xazina', 'Kondensator yugurishi', 'Podstansiya', 'Kaskad', 'Erish arafasida',
     'Ogohlantirish', 'Artilleriya yadrosi', 'Bo‘ron g‘avvosi', 'Rele qo‘riqchisi', 'Tarmoq hukmdori',
@@ -828,7 +847,7 @@ export const T = {
     'Rekord', 'Yangi rekord!',
     'Qurolni almashtirish', 'Yangi qurol',
     'Tezlik', 'Energiya', 'Zarbasiz', 'Medallar',
-    'Avval rele tugunlarini yo‘q qil: qalqon ular bilan birga quladi.', 'To‘liq zaryadni ushlab tur va u sening balandligingga kelganda qo‘yib yubor.',
-    'Energiya bakini ishlatish', 'ENERGIYA BAKI', 'TO‘LIQ QUVVAT', 'DEVORDAN SAKRASH', 'SO\'NGGI IMKONIYAT', 'Hayot', 'O‘q-dori', 'Qo‘llanmani o‘tkazib yuborish', 'Qo‘llanmani qayta o‘ynash'
+    'Avval rele tugunlarini yo‘q qil: qalqon ular bilan birga quladi.', 'Hujumidan qoching. Devorga yopishganida to‘liq zaryadni qo‘yib yuboring.',
+    'Energiya bakini ishlatish', 'ENERGIYA BAKI', 'TO‘LIQ QUVVAT', 'DEVORDAN SAKRASH', 'SO\'NGGI IMKONIYAT', 'Hayot', 'O‘q-dori', 'Qo‘llanmani o‘tkazib yuborish', 'Qo‘llanmani qayta o‘ynash', 'Mayoqqa qaytish', 'Tarmoq tiklandi', 'Barcha {n} bosqich o‘tildi', 'Medallar {got} / {total}', 'Mayoqlar joyingizni saqlaydi', 'Prujinaga tushib uching', 'Yorilgan plitalar qulaydi', 'Kalitga oʻq uzing', 'Qurolni almashtiring', 'Faqat zaryad borligida qattiq', 'Oʻtish uchun Volt sarflang', 'Oʻta quvvat! Urib oʻting', 'Shamolda koʻtariling', 'Chaqmoq! Yashirining', 'Zulmatdan qoching!', 'Energiya bakini ishlating', 'Avval relelarni sindiring', 'Devordaligida uring', 'Boss marafoni'
   ]
 }

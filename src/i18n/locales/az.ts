@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Yeni rekord!",
       'newWeapon': "Yeni silah",
+      'finaleTitle': "Şəbəkə bərpa edildi",
+      'finaleStages': "Bütün {n} mərhələ keçildi",
+      'finaleMedals': "Medallar {got} / {total}",
       'stages': "Mərhələlər"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Yuxarı dırman. Zirehi yalnız tam yük qırır.",
       'relays': "Əvvəlcə rele düyünlərini məhv et: qalxan onlarla birgə düşür.",
-      'finale': "Tam yükü saxla və sənin hündürlüyünə gələndə burax."
+      'finale': "Hücumundan yayın. Divardan asılı olanda tam yükü burax."
     },
     'down': {
       'title': "Enerji bitdi",
       'continue': "Buradan davam et",
-      'restart': "Mərhələni yenidən başlat"
+      'restart': "Mərhələni yenidən başlat",
+      'beacon': "Mayaka qayıt"
     },
     'medal': {
       'speed': "Sürət",
       'power': "Enerji",
       'untouched': "Zərbəsiz",
       'title': "Medallar"
+    },
+    'tip': {
+      'beacon': "Mayaklar yerini yadda saxlayır",
+      'spring': "Yaya en və uç",
+      'crumble': "Çatlaq plitələr düşür",
+      'switch': "Açara atəş aç",
+      'weapon': "Silahı dəyiş",
+      'threshold': "Yalnız yüklü olanda bərkdir",
+      'surge': "Keçmək üçün Volt xərclə",
+      'over': "Həddən artıq güc! Çırp",
+      'updraft': "Küləyə min",
+      'strike': "İldırım! Gizlən",
+      'chase': "Qaranlıqdan qaç!",
+      'tank': "Enerji çənindən istifadə et",
+      'relay': "Əvvəlcə releləri sındır",
+      'wall': "Divarda olanda vur"
+    },
+    'rush': {
+      'title': "Boss marafonu"
     },
     'weapon': {
       'buster': "Volt Buster",

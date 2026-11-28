@@ -67,6 +67,9 @@ export default {
       'best': "ベスト",
       'newBest': "新記録！",
       'newWeapon': "新しい武器",
+      'finaleTitle': "送電網復旧",
+      'finaleStages': "全{n}ステージクリア",
+      'finaleMedals': "メダル {got} / {total}",
       'stages': "ステージ"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "高所へ登れ。装甲を砕けるのはフルチャージだけ。",
       'relays': "まず中継ノードを壊せ。シールドも一緒に消える。",
-      'finale': "フルチャージを保ち、同じ高さに来たら放て。"
+      'finale': "突進をかわせ。壁に張りついている間にフルチャージを放て。"
     },
     'down': {
       'title': "エネルギー切れ",
       'continue': "ここから再開",
-      'restart': "ステージをやり直す"
+      'restart': "ステージをやり直す",
+      'beacon': "ビーコンに戻る"
     },
     'medal': {
       'speed': "スピード",
       'power': "パワー",
       'untouched': "ノーダメージ",
       'title': "メダル"
+    },
+    'tip': {
+      'beacon': "ビーコンで復帰地点を保存",
+      'spring': "バネに乗って跳べ",
+      'crumble': "ひび割れた床は崩れる",
+      'switch': "スイッチを撃て",
+      'weapon': "武器を切り替える",
+      'threshold': "充電中だけ足場になる",
+      'surge': "Voltを使って通り抜けろ",
+      'over': "オーバーパワー！体当たりだ",
+      'updraft': "風に乗れ",
+      'strike': "落雷！隠れろ",
+      'chase': "停電から逃げろ！",
+      'tank': "エネルギータンクを使う",
+      'relay': "先にリレーを壊せ",
+      'wall': "壁にいる時に撃て"
+    },
+    'rush': {
+      'title': "ボスラッシュ"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -64,7 +64,10 @@ export const TUNING = {
   strikeDrain: 16,       // Volt a strike takes
   strikeEnemyDmg: 400,   // a strike fries what stands in it (lure enemies in)
   chaseDrain: 60,        // Volt per second inside the blackout wall
-  chaseRespawnGap: 700,  // after a respawn the wall restarts this far behind you
+  chaseRespawnGap: 700,
+  gridMin: 75,           // a grid tap charges you up to this (never beyond)
+  gridRate: 45,          // ...at this many % per second
+  gridReach: 60,         // half-width of a tap's glow  // after a respawn the wall restarts this far behind you
   wallSlideSpeed: 220,
   wallJumpVX: 520,
   wallJumpVY: 820,
@@ -114,6 +117,7 @@ export const TUNING = {
   chargerSpeed: 380,
   chargerAggro: 560,     // horizontal aggro range
   chargerWindup: 0.45,   // crouch + drill rev before a rush (the telegraph)
+  turretRange: 760,         // a turret wakes only this close (about a screen): none fires from off the map
   turretBurst: 3,        // the pedestal gatling fires this many cannonballs per volley
   turretBurstGap: 0.16,
   turretBurstInterval: 2.1,
@@ -160,6 +164,13 @@ export const TUNING = {
   bossDeathTime: 1.6,       // chain-explosion spectacle before the result card (D3)
   // ── boss archetypes (distinct MMX-style brains, not just tiers) ──
   //   gunner (L3) · diver (L6) · warden (L9, relay-shield) · overlord (L12)
+  // the finale (L12, Overlord): its pressure, tuned by sim so a death is a mistake, not a toll
+  overlordDashDrain: 26,    // its wall-dash body: the one thing the fight asks you to dodge
+  overlordCling: 2.1,       // seconds on a wall before it winds up the dash
+  overlordSwarmMax: 2,      // gun drones alive at once
+  overlordSwarmEvery: 3.8,  // seconds between drones
+  overlordFireEvery: 0.95,  // aimed fan while it holds a wall
+  overlordSparkEvery: 0.16, // ceiling sparks shed while it dashes
   bossDiveWind: 0.7,        // wind-up before a diver/overlord charge (locks the lane)
   bossDiveSpeed: 760,       // horizontal charge speed across the arena
   bossBoomerangTurn: 2.4,   // rad/s the warden's boomerangs curve (out + back)

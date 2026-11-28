@@ -1,3 +1,6 @@
+import { FIRST_SFX } from './assetPlan.js';
+import MUSIC from './music.json';
+const MUSIC_GAIN = 0.55; // the loops are mastered at -15 LUFS; the effects sit on top of them
 // audio.js — fully procedural WebAudio (no asset files). One-shot electric SFX
 // for movement + both skills + combat. Lazily created on first gesture.
 
@@ -20,7 +23,11 @@ let SFX_BASE = '/';
 try { SFX_BASE = import.meta.env?.BASE_URL || '/'; } catch { /* plain node */ }
 
 export class Audio2 {
-  constructor() { this.ctx = null; this.master = null; this.muted = false; }
+  constructor() {
+    this.ctx = null; this.master = null; this.muted = false;
+    /** Set by the host: resolves when fetching recordings can no longer slow the start. */
+    this.whenIdle = /** @type {null | (() => Promise<void>)} */ (null);
+  }
   _ensure() {
     if (this.ctx) return true;
     try {
@@ -28,12 +35,16 @@ export class Audio2 {
       this.ctx = new AC(); this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination); this._apply();
       this._loadSfx();
+      this._musicInit();
     } catch { return false; } return true;
   }
   // The host drives three inputs: the player's effects volume (0..1), the
   // shell's audio gate (ads, hidden tab, platform pause — nothing may sound
   // under an ad), and resume-on-gesture. The master gain is their product.
-  resume() { if (this.ctx && this.ctx.state === 'suspended' && !this.gated) this.ctx.resume(); }
+  resume() {
+    this._ensure(); // the first key or tap brings the soundtrack in
+    if (this.ctx && this.ctx.state === 'suspended' && !this.gated) this.ctx.resume();
+  }
   setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this.muted = this.volume <= 0; this._apply(); }
   setGated(g) {
     this.gated = !!g; this._apply();
@@ -42,19 +53,68 @@ export class Audio2 {
     else if (!this.gated && this.ctx.state === 'suspended') this.ctx.resume();
   }
   setMuted(m) { this.muted = m; this._apply(); }
-  _apply() { if (this.master) this.master.gain.value = (this.muted || this.gated) ? 0 : 0.5 * (this.volume ?? 1); }
+  _apply() { this._musicApply(); if (this.master) this.master.gain.value = (this.muted || this.gated) ? 0 : 0.5 * (this.volume ?? 1); }
   dispose() { try { this.ctx && this.ctx.close(); } catch { /* already closed */ } this.ctx = null; this.master = null; this._loops = null; this._nbuf = null; }
 
-  /** Fetch + decode every picked recording once (in the background). */
+  // ── Music (roadmap #sound-1) ──────────────────────────────────────────────
+  // Two seamless loops, 'run' for stages and 'boss' for arenas, composed offline (scripts/music/volt).
+  // Each plays as an AudioBufferSource loop (gapless: <audio loop> leaves a gap at the wrap) through its own
+  // gain into the master, so the effects volume, mute and the ad / pause gate silence it like every sfx.
+  // A change of stage crossfades; a result card or a death ducks it.
+  _musicInit() {
+    this._mus = { buf: {}, loading: {}, cur: null, want: this._musWant ?? null, duck: 1 };
+    this.musicBus = this.ctx.createGain(); this.musicBus.gain.value = 0; this.musicBus.connect(this.master);
+    this._musicApply();
+    if (this._mus.want) this.music(this._mus.want);
+  }
+  _musicApply() { if (this.musicBus) this.musicBus.gain.setTargetAtTime(this.muted ? 0 : MUSIC_GAIN * (this._mus?.duck ?? 1), this.ctx.currentTime, 0.25); }
+  /** Which loop should be playing: 'run' | 'boss' | null (silence). Safe before the first gesture. */
+  music(kind) {
+    if (!this._mus) { this._musWant = kind; return; }
+    this._mus.want = kind;
+    if (!this.ctx || this._mus.cur?.kind === kind) return;
+    if (!kind) { this._musicStop(1.2); return; }
+    const go = (buf) => {
+      if (this._mus.want !== kind || !this.ctx) return;
+      this._musicStop(1.0);
+      const m = MUSIC[kind];
+      const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = Math.min(buf.duration, m.seconds);
+      const g = this.ctx.createGain(); g.gain.value = 0; src.connect(g).connect(this.musicBus);
+      src.start(); g.gain.setTargetAtTime(1, this.ctx.currentTime, 0.3);
+      this._mus.cur = { kind, src, g };
+    };
+    if (this._mus.buf[kind]) { go(this._mus.buf[kind]); return; }
+    if (this._mus.loading[kind] || typeof fetch === 'undefined') return;
+    const start = () => fetch(`${SFX_BASE}audio/music/${MUSIC[kind].file}`).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((b) => (b && this.ctx ? this.ctx.decodeAudioData(b) : null))
+      .then((buf) => { if (buf) { this._mus.buf[kind] = buf; if (this._mus.want === kind) go(buf); } })
+      .catch(() => { /* no music: the game plays on */ });
+    this._mus.loading[kind] = true;
+    if (this.whenIdle) this.whenIdle().then(start); else start();
+  }
+  _musicStop(fade) {
+    const c = this._mus?.cur; if (!c || !this.ctx) return;
+    try { c.g.gain.setTargetAtTime(0, this.ctx.currentTime, fade / 4); c.src.stop(this.ctx.currentTime + fade * 1.6); } catch { /* already stopped */ }
+    this._mus.cur = null;
+  }
+  /** Quieter while a card is up or the hero is down (1 = full). */
+  musicDuck(k) { if (this._mus) { this._mus.duck = k; this._musicApply(); } }
+
+  /**
+   * Fetch + decode every picked recording once, never in the startup's way
+   * (roadmap #hot-1): after the loader has gone, the first seconds' cues first,
+   * then the others one by one. Until a file is in, that cue is synthesised.
+   */
   _loadSfx() {
     this._sfx = {};
     if (typeof fetch === 'undefined') return;
-    for (const name of SFX) {
-      fetch(`${SFX_BASE}audio/sfx/${name}.ogg`).then((r) => (r.ok ? r.arrayBuffer() : null))
-        .then((b) => (b && this.ctx ? this.ctx.decodeAudioData(b) : null))
-        .then((buf) => { if (buf && this._sfx) this._sfx[name] = buf; })
-        .catch(() => { /* this cue keeps its synthesis */ });
-    }
+    const one = (name) => fetch(`${SFX_BASE}audio/sfx/${name}.ogg`).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((b) => (b && this.ctx ? this.ctx.decodeAudioData(b) : null))
+      .then((buf) => { if (buf && this._sfx) this._sfx[name] = buf; })
+      .catch(() => { /* this cue keeps its synthesis */ });
+    const first = SFX.filter((n) => FIRST_SFX.includes(n)), later = SFX.filter((n) => !FIRST_SFX.includes(n));
+    const go = () => Promise.all(first.map(one)).then(() => later.reduce((chain, n) => chain.then(() => one(n)), Promise.resolve()));
+    if (this.whenIdle) this.whenIdle().then(go); else go();
   }
   /**
    * Play recording `name` (gain × its balance, playback `rate` for pitch steps).
@@ -184,6 +244,7 @@ export class Audio2 {
   crumble() { if (this._play('shatter', 0.45, 0.7)) return; this._noise(0.3, 0.16, 400, 0.6); }
   strike() { if (this._play('arrive', 0.9, 1.08)) return; this.beamFire(true); }
   chase() { if (this._play('boss-warning', 0.8, 0.9)) return; this.bossIntro(); }
+  gridHum(k = 0.5) { if (this._play('capsule', 0.35, 0.8 + k * 0.5)) return; this._tone(220 + k * 220, 0.12, 'triangle', 0.05); } // the tap's rising charge ticks
   arrive() { if (this._play('arrive')) return; this.beamFire(true); }
   wallJump() { if (this._play('walljump')) return; this.jump(); }
   turretFire() { if (this._play('turret-fire')) return; this._tone(300, 0.08, 'square', 0.06, 180); }

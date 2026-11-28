@@ -22,6 +22,13 @@ export const lint = (lv) => {
   const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / 400)) // a longer stage earns more (one per ~400 units)
   if (!lv.boss && (lv.capsules || []).length > budget) out.push(`${lv.capsules.length} capsules (budget ${budget})`)
   if (!lv.boss && !lv.exit) out.push('no extraction gate')
+  // no pickup may sit inside a wall or a slab (a capsule half-buried in a pillar reads as a bug)
+  const sol = [...(lv.platforms || []), ...(lv.blockers || []), ...(lv.breakables || [])]
+  const items = [...(lv.capsules || []).map((c) => ({ ...c, k: 'capsule', w: c.big ? 30 : 22, h: c.big ? 30 : 22 })), ...(lv.tanks || []).map((t) => ({ ...t, k: 'tank', w: 26, h: 34 }))]
+  for (const it of items) {
+    const b = { x: it.x - it.w / 2, y: it.y - it.h / 2, w: it.w, h: it.h }
+    for (const s of sol) if (b.x < s.x + s.w && b.x + b.w > s.x && b.y < s.y + s.h && b.y + b.h > s.y) out.push(`${it.k} at ${it.x},${it.y} overlaps a solid at ${s.x},${s.y}`)
+  }
   return out
 }
 

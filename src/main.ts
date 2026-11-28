@@ -352,6 +352,9 @@ const bootstrap = async () => {
   // `reloadMawState()` defensively, so this is the early-flush companion, not
   // a replacement.
   reloadGameState()
+  // the save says which stage is next: its paintings start downloading now, alongside
+  // the app shell instead of after it (roadmap #hot-1)
+  void import('@/game/volt/bootArt').then((m) => m.primeStageArt()).catch(() => { /* the scene asks again */ })
 
   // ─── Background / close flush — critical for mobile webviews ───────────
   //

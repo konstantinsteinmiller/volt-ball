@@ -54,6 +54,20 @@ const logo = (design) => [
   `OUTPUT: one landscape 16:9 image, the logo centred and filling about 80% of the width, on flat pure magenta #FF00FF. PNG if you can.`
 ].join('\n\n')
 
+/** A parallax MID layer: a horizontal band of silhouettes on magenta, mirrored and tiled by the game. */
+const parallax = (design) => [
+  `Generate ONE image now (not a description): a PARALLAX MID-GROUND LAYER for a 2D side-scrolling game backdrop, in the art style described below.`,
+  GAME,
+  `THE LAYER: ${design}`,
+  `COMPOSITION: one wide landscape 16:9 image. The scenery stands on the BOTTOM edge of the image and rises to roughly 75% of the image height at its tallest; the silhouettes touch the bottom edge along its whole width. EVERYTHING above and between them is flat pure #FF00FF magenta (the game shows its sky through it). It will be tiled sideways by mirroring, so keep the left and right edges calm: the same low height, nothing important touching either side.`,
+  `LOOK: dark storm-slate and deep teal masses with thick black ink outlines, halftone shading, a few small warm sulfur-yellow lit windows or lamps and a thin cream rim light on the top edges. Distant and moody: LESS contrast than a foreground object, nothing glowing brighter than a lamp. NO characters, NO ground texture, NO sky.`,
+  `THE VIEW: flat 2D side view, square on, no perspective.`,
+  STYLE,
+  MAGENTA,
+  NO_TEXT,
+  `OUTPUT: one landscape 16:9 image: the scenery band on flat pure magenta #FF00FF. PNG if you can.`
+].join('\n\n')
+
 /** Every production job. `out` = art-sheets/painted/<id>.(png|jpg). */
 export const JOBS = [
   { id: 'bg-conductor', prompt: backdrop('a storm-lashed power plant at night: rows of transformer yards, insulator stacks and cooling stacks fading into rain, thick black cables sagging between pylons, sulfur-yellow lightning forking over the plant along the top edge.') },
@@ -201,5 +215,170 @@ export const JOBS = [
     })
   },
   { id: 'logo-a', prompt: logo('ONE horizontal wordmark that reads exactly VOLT BALL on one line. The letter O in VOLT is the HERO himself: a round glowing ball of lightning, cream-white core shading to a sulfur-yellow rim, a thick black ink outline, a short sulfur lightning fork across it, two big round teal eyes with white highlights and a small happy smile. The other letters are fat chunky rounded comic block letters, sulfur-yellow with a cream highlight on top, a deep teal drop-shadow extrusion below and a thick black ink outline around everything. Little ink lightning sparks crackle off the letters.') },
-  { id: 'logo-b', prompt: logo('ONE logo with the words stacked: VOLT on the top line and BALL on the line below, both in fat chunky rounded comic block letters, sulfur-yellow with cream highlights, a rust-orange inner bevel and a thick black ink outline. A jagged lightning bolt slashes diagonally between the two lines. The HERO peeks from the right side of the logo: a round glowing ball of lightning with a black ink outline, two big round teal eyes and a cheeky grin, small lightning arcs reaching from him to the letters.') }
+  { id: 'logo-b', prompt: logo('ONE logo with the words stacked: VOLT on the top line and BALL on the line below, both in fat chunky rounded comic block letters, sulfur-yellow with cream highlights, a rust-orange inner bevel and a thick black ink outline. A jagged lightning bolt slashes diagonally between the two lines. The HERO peeks from the right side of the logo: a round glowing ball of lightning with a black ink outline, two big round teal eyes and a cheeky grin, small lightning arcs reaching from him to the letters.') },
+  {
+    id: 'checkpoint', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of ONE CHECKPOINT OBJECT, a "grid tap" charging beacon, in 3 states',
+      cols: 3, rows: 1,
+      cells: [
+        'DORMANT: a cute chunky charging beacon standing on the ground, like a toy power post: a sturdy storm-slate base with rivets and a cable plugged into the ground, a tall rounded body like a big battery with three empty slate charge bars on its front, and on top a big round glass lamp with a sulfur-yellow lightning-bolt emblem inside, DARK and unlit; a small furled slate pennant on a short mast at its side. Clearly an object you would run to.',
+        'ACTIVE: the SAME beacon, same shape and size: the round lamp on top now GLOWS bright sulfur-yellow and cream, the lightning-bolt emblem blazing white, the three charge bars on its body lit teal, the pennant unfurled and flying, a few small jagged sparks around the lamp.',
+        'CHARGING: the SAME beacon, same shape and size: everything lit as ACTIVE plus thick sulfur lightning arcs crackling out of the lamp to the right, the charge bars pulsing bright white-teal.'
+      ],
+      consistency: 'All 3 drawings are the SAME object in the same pose and size; only the light changes. Cute, chunky, toy-like proportions matching the game\'s cute robots: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow and teal. It must read at a glance, even small, as "a checkpoint / charging station". Standing upright on its base, front view slightly from the side, NO ground drawn, NO shadow.',
+      scale: 'SIZE: each beacon fills about 80% of its cell\'s height, all three exactly the same size, taller than wide (about 1:2).'
+    })
+  },
+  {
+    id: 'setpieces', grid: { cols: 4, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of 4 separate LEVEL GADGETS for a side-view 2D platformer, each seen straight from the side',
+      cols: 4, rows: 1,
+      cells: [
+        'SPRING PAD, READY: a cute chunky toy launch spring: a flat storm-slate base plate with two rivets at the bottom, a thick teal coil spring with three fat round windings standing on it, and on top a wide rounded sulfur-yellow bounce cap with a cream highlight and a small black lightning-bolt emblem. As wide as it is tall.',
+        'SPRING PAD, SQUASHED: the SAME spring, same base plate and same cap, but the coil is pressed flat so the whole gadget is only about half as tall.',
+        'WIND VENT: a low wide floor fan grate: a squat storm-slate housing with rivets, a row of slats across the top, a teal fan glowing between the slats. About four times as wide as it is tall. NO wind drawn.',
+        'CRUMBLING SLAB: a wide thin cracked stone-and-rust platform slab, a flat level top edge, deep zigzag cracks through it, rust-orange hazard patches, a few chips missing from the underside. About five times as wide as it is tall.'
+      ],
+      consistency: 'All 4 share one hand: cute, chunky, toy-like, thick black ink outline, halftone shading, storm slate, cream, sulfur yellow, teal and rust orange. Each drawing alone, fully separate, NO ground drawn, NO shadow, NO motion lines.',
+      scale: 'SIZE: each drawing fills about 80% of its cell WIDTH and sits at the vertical middle of its cell.'
+    })
+  },
+  {
+    id: 'cover-wide',
+    prompt: 'Paint ONE wide landscape 16:9 picture, game cover key art. In the lower left foreground, very large and filling about half the picture height, the HERO: a round ball of living lightning with NO arms and NO legs, cream-white core shading to a sulfur-yellow rim, a thick black ink outline, TWO BIG round teal eyes with white highlights, a fierce excited grin, crackling lightning arcs around him, charging up and leaping toward the upper right, firing a thick white-yellow lightning beam from his side. In the upper right, the VILLAIN: a cute but angry flying-saucer robot boss like a toy UFO, a wide teal disk hull with cream trim and round sulfur-yellow lights, a glass dome with a grumpy robot face with two big eyes and heavy brows, a stubby cannon under its belly, recoiling as the beam hits its hull with a burst of sparks. Keep the top left corner calm and dark (the title is added there later). Style: bold hand-inked comic game key art, thick black ink outlines, halftone shading, flat punchy colours (sulfur yellow, teal, rust orange, cream) against a dark storm-blue sky with huge lightning bolts over a city of power pylons. Very high contrast, the hero is by far the brightest thing. Full-bleed painting, NO text, NO letters, NO logo, NO frame, NO border, NO UI.'
+  },
+  {
+    id: 'cover-tall',
+    prompt: 'Paint ONE tall portrait 2:3 picture, game cover key art. In the lower half, huge and close to the viewer, filling most of the width, the HERO: a round ball of living lightning with NO arms and NO legs, cream-white core shading to a sulfur-yellow rim, a thick black ink outline, TWO BIG round teal eyes with white highlights, a fierce excited grin, crackling lightning arcs around him, leaping straight up and firing a thick white-yellow lightning beam upward. Above him in the upper middle, the VILLAIN: a cute but angry flying-saucer robot boss like a toy UFO, a wide teal disk hull with cream trim and round sulfur-yellow lights, a glass dome with a grumpy robot face with two big eyes and heavy brows, a stubby cannon under its belly, hit by the beam with a burst of sparks. Keep the very top quarter fairly calm and dark (the title is added there later). Style: bold hand-inked comic game key art, thick black ink outlines, halftone shading, flat punchy colours (sulfur yellow, teal, rust orange, cream) against a dark storm-blue sky with huge lightning bolts over a city of power pylons. Very high contrast, the hero is by far the brightest thing. Full-bleed painting, NO text, NO letters, NO logo, NO frame, NO border, NO UI.'
+  },
+  { id: 'cover-square', prompt: "Paint ONE SQUARE 1:1 picture, game cover key art. In the lower left, huge and close to the viewer, the HERO: a round ball of living lightning with NO arms and NO legs, cream-white core shading to a sulfur-yellow rim, a thick black ink outline, TWO BIG round teal eyes with white highlights, a fierce excited grin, crackling lightning arcs around him, firing a thick white-yellow lightning beam diagonally up to the right. In the upper right, the VILLAIN: a cute but angry flying-saucer robot boss like a toy UFO, a wide teal disk hull with cream trim and round sulfur-yellow lights, a glass dome with a grumpy robot face with two big eyes and heavy brows, a stubby cannon under its belly, hit by the beam with a burst of sparks. Keep the bottom right corner and the top left corner calm and dark (the title is added later). Style: bold hand-inked comic game key art, thick black ink outlines, halftone shading, flat punchy colours (sulfur yellow, teal, rust orange, cream) against a dark storm-blue sky with huge lightning bolts over a city of power pylons. Very high contrast, the hero is by far the brightest thing. Full-bleed painting, NO text, NO letters, NO logo, NO frame, NO border, NO UI." },
+  {
+    id: 'flight', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a CUT-OUT ANIMATION PARTS sheet: 3 separate FLIGHT GEAR pieces for cute robot bosses (the game attaches them itself, like a paper puppet)',
+      cols: 3, rows: 1,
+      cells: [
+        'ROCKET JETPACK: one big chunky toy rocket backpack seen from the side: TWO fat rust-orange rocket boosters side by side with cream nose caps and sulfur-yellow bands, joined by a storm-slate harness plate with rivets, a wide dark round nozzle at the BOTTOM of each booster. Upright. NO flames, NO robot wearing it.',
+        'BEETLE WING: ONE single long rounded insect wing on its own, translucent pale teal with thick dark veins and a thick black ink outline, a round bolt at its LEFT-bottom end, spreading up and to the RIGHT.',
+        'BOOSTER FLAME: one single rocket exhaust flame pointing straight DOWN: an opaque long teardrop, cream-white core, then teal, then sulfur-yellow edge, thick black ink outline. Much taller than wide.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky toy proportions, smooth glossy plating, thick black ink outline, halftone shading, rust-orange, teal, cream, sulfur yellow and storm slate, matching a cute 16-bit action-platformer boss cast. Each piece drawn ALONE, fully separate, never assembled. NO motion lines, NO shadow, NO ground.',
+      scale: 'SIZE: each piece fills about 75% of its cell height.'
+    })
+  },
+  {
+    id: 'weapon-icons', grid: { cols: 4, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 4 GAME UI WEAPON ICONS for a cute action platformer, each a single bold emblem that reads at 32 pixels',
+      cols: 4, rows: 1,
+      cells: [
+        'VOLT BUSTER ICON: a round glowing orb of lightning, cream core with a sulfur-yellow rim, with one short fat lightning bolt shooting out of it to the RIGHT.',
+        'ARC MORTAR ICON: one fat round bomb shell, rust orange with a cream band and a sulfur-yellow electric spark crackling on its fuse, tilted up to the right.',
+        'STORM FEATHER ICON: one single big sharp feather like a throwing dart, teal with cream tip and a white quill, angled up to the right, one tiny spark.',
+        'BOOMER COIL ICON: a curved boomerang made of a coiled spring wire, lilac purple and cream, with two small round sulfur caps at its ends.'
+      ],
+      consistency: 'All 4 icons share one hand: chunky, simple, very thick black ink outline, flat colours with a little halftone shading, centred, same visual size. Each icon drawn ALONE. NO frame, NO circle background, NO badge, NO text, NO shadow.',
+      scale: 'SIZE: each icon fills about 75% of its cell.'
+    })
+  },
+  {
+    id: 'hero-v1', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE yet very ELECTRIC ball of living lightning, design "PLASMA GLOBE", in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a round glass-like orb of plasma: a bright cream core, and many thin sulfur and teal lightning filaments reaching from the core to the rim like a plasma globe, tiny sparks dancing just outside the thick black ink outline. Warm, friendly, toy-like and cute, but unmistakably made of electricity. NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME ball and design, same outline and same structure, but all light drained to pale grey and slate grey, dull and almost dead. NO face.',
+        'VOLT, OVERCHARGED: the SAME ball and design, now blazing white-gold and much more crackling, with extra bright sparks. NO face.',
+        'VOLT, HIT: the SAME ball and design, flashing near-white with rust-red accents, the outline slightly jagged as if shaken. NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size, outline weight and design; only colours and glow change. Storm Ink hand-inked comic style: thick black ink outline, halftone shading used SPARINGLY and evenly. THIS BALL WILL ROTATE IN THE GAME, so it must be lit EVENLY all round: NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face (the game draws the face on top). Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  },
+  {
+    id: 'hero-v2', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE yet very ELECTRIC ball of living lightning, design "SPARK FLUFF", in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a round fluffy ball of static: the rim is a ring of many short chunky zigzag lightning tufts all around (like a cute dandelion puff made of tiny bolts), cream core, sulfur-yellow tufts, thick black ink outline around the whole shape. Warm, friendly, toy-like and cute, but unmistakably made of electricity. NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME ball and design, same outline and same structure, but all light drained to pale grey and slate grey, dull and almost dead. NO face.',
+        'VOLT, OVERCHARGED: the SAME ball and design, now blazing white-gold and much more crackling, with extra bright sparks. NO face.',
+        'VOLT, HIT: the SAME ball and design, flashing near-white with rust-red accents, the outline slightly jagged as if shaken. NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size, outline weight and design; only colours and glow change. Storm Ink hand-inked comic style: thick black ink outline, halftone shading used SPARINGLY and evenly. THIS BALL WILL ROTATE IN THE GAME, so it must be lit EVENLY all round: NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face (the game draws the face on top). Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  },
+  {
+    id: 'hero-v3', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE yet very ELECTRIC ball of living lightning, design "SWIRL BOLT", in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a round ball with ONE thick spiral lightning bolt swirling from the centre out to the rim like a cute galaxy swirl, cream core, sulfur and teal swirl, a few tiny sparks, thick black ink outline. Warm, friendly, toy-like and cute, but unmistakably made of electricity. NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME ball and design, same outline and same structure, but all light drained to pale grey and slate grey, dull and almost dead. NO face.',
+        'VOLT, OVERCHARGED: the SAME ball and design, now blazing white-gold and much more crackling, with extra bright sparks. NO face.',
+        'VOLT, HIT: the SAME ball and design, flashing near-white with rust-red accents, the outline slightly jagged as if shaken. NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size, outline weight and design; only colours and glow change. Storm Ink hand-inked comic style: thick black ink outline, halftone shading used SPARINGLY and evenly. THIS BALL WILL ROTATE IN THE GAME, so it must be lit EVENLY all round: NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face (the game draws the face on top). Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  },
+  {
+    id: 'hero-v4', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE yet very ELECTRIC ball of living lightning, design "TEAL CROWN", in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a round ball with a cream-white core, a sulfur-yellow ring and an outer ring of SHORT teal electric arcs jumping off the surface all around (chunky, cute, evenly spaced), thick black ink outline. Warm, friendly, toy-like and cute, but unmistakably made of electricity. NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME ball and design, same outline and same structure, but all light drained to pale grey and slate grey, dull and almost dead. NO face.',
+        'VOLT, OVERCHARGED: the SAME ball and design, now blazing white-gold and much more crackling, with extra bright sparks. NO face.',
+        'VOLT, HIT: the SAME ball and design, flashing near-white with rust-red accents, the outline slightly jagged as if shaken. NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size, outline weight and design; only colours and glow change. Storm Ink hand-inked comic style: thick black ink outline, halftone shading used SPARINGLY and evenly. THIS BALL WILL ROTATE IN THE GAME, so it must be lit EVENLY all round: NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face (the game draws the face on top). Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  },
+  {
+    id: 'hero-v5', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE yet very ELECTRIC ball of living lightning, design "BOLT COIL", in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a round ball made of a coiled glowing wire: concentric loops of sulfur-yellow lightning wrapped around a bright cream core like a tesla coil ball, a ring of tiny round teal sparks orbiting just outside, thick black ink outline. Warm, friendly, toy-like and cute, but unmistakably made of electricity. NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME ball and design, same outline and same structure, but all light drained to pale grey and slate grey, dull and almost dead. NO face.',
+        'VOLT, OVERCHARGED: the SAME ball and design, now blazing white-gold and much more crackling, with extra bright sparks. NO face.',
+        'VOLT, HIT: the SAME ball and design, flashing near-white with rust-red accents, the outline slightly jagged as if shaken. NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size, outline weight and design; only colours and glow change. Storm Ink hand-inked comic style: thick black ink outline, halftone shading used SPARINGLY and evenly. THIS BALL WILL ROTATE IN THE GAME, so it must be lit EVENLY all round: NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face (the game draws the face on top). Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  },
+  { id: 'par-storm', prompt: parallax('a ruined storm-struck city skyline: stacked factory blocks, chimneys, water towers, a few pylons and sagging cables, broken roofs.') },
+  { id: 'par-conductor', prompt: parallax('a power-plant yard: rows of transformers, insulator stacks, cooling stacks and gantries, pipework and thick cables between pylons.') },
+  { id: 'par-threshold', prompt: parallax('a ridge of tall lattice high-voltage pylons of different heights marching sideways, cables looping between them, low rocky hills at the bottom.') },
+  { id: 'par-vault', prompt: parallax('the inside of a sealed vault: riveted steel pillars and wall panels of different heights, conduit bundles, caged lamps hanging low, round bulkhead doors.') },
+  { id: 'par-sky', prompt: parallax('towering stormy cloud banks like a mountain range of anvil clouds with wind-torn edges, a few broken pylon tips poking out of them.') },
+  { id: 'par-bastion', prompt: parallax('a fortress wall line: crenellated armoured walls, tall shield-relay towers with teal beacon rings, cable banners and searchlight posts.') },
+  { id: 'par-reactor', prompt: parallax('reactor pipework and catwalk silhouettes: big coolant pipes, vertical stacks, gantry walkways with railings, valve wheels, steam wisps.') },
+  { id: 'par-throne', prompt: parallax('a gothic machine-cathedral: tall pointed pillars of cables and gears, arches, hanging chains and a few hanging lamps, rubble at the bottom.') },
+  {
+    id: 'hero-fluff', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a sprite sheet of the HERO, VOLT, a CUTE round ball of static-electric fluff, in 4 power states',
+      cols: 2, rows: 2,
+      cells: [
+        'VOLT, NORMAL: a perfectly round, soft, fluffy ball like a dandelion puff or a pom-pom: a bright cream-white fluffy core and a ring of many short soft fluffy fur tufts around the rim in warm sulfur-yellow, a thin black ink outline following the fluffy silhouette. It is ONLY fluff: NO lightning bolts, NO sparks, NO zigzags anywhere (the game animates the lightning separately). NO face, NO eyes, NO mouth.',
+        'VOLT, DRAINED: the SAME fluffy ball, same silhouette and tufts, but all colour drained to pale grey and slate grey, limp and dull. NO lightning, NO face.',
+        'VOLT, OVERCHARGED: the SAME fluffy ball, same silhouette, now blazing white-gold, the tufts standing up a little more, brighter and puffier. NO lightning, NO face.',
+        'VOLT, HIT: the SAME fluffy ball, same silhouette, flashing near-white with rust-red tinted tuft tips, the tufts blown slightly flatter on one side. NO lightning, NO face.'
+      ],
+      consistency: 'All 4 drawings are ONE character: exactly the same circle size and fluffy silhouette; only colours and puffiness change. Storm Ink hand-inked comic style, warm and cuddly. THIS BALL WILL ROTATE IN THE GAME: lit EVENLY all round, NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face, and absolutely NO lightning bolts or zigzag shapes: only soft fluff. Flat 2D.',
+      scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
+    })
+  }
 ]

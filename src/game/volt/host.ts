@@ -12,11 +12,11 @@
 import { reactive, shallowRef } from 'vue'
 import type { Game } from './game.js'
 import { LEVELS } from './levels.js'
-import { recordVoltBest, type BestResult } from './progress'
+import { recordRushBest, recordVoltBest, type BestResult } from './progress'
 
 export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; shielded: boolean; alive: boolean }
-export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult }
+export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
 export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial'
 export type ActiveMap = Record<'left' | 'right' | 'jump' | 'dash' | 'beam' | 'radial', boolean>
@@ -55,6 +55,7 @@ export const screens = reactive({
   hint: null as string | null,
   /** The rewarded-continue card after a second death on a normal stage. */
   down: false,
+  downBeacon: false, // the decline button leads back to a lit beacon, not to the stage start
   unlocked: 1,
   current: 0
 })
@@ -77,6 +78,9 @@ export const tutor = reactive({
   badge: null as null | 'both' | 'life' | 'ammo'
 })
 export type TutorPatch = Partial<typeof tutor>
+
+/** The one-time mechanic tip on screen (tips.js), or null. */
+export const tipState = reactive({ id: null as string | null, frozen: false })
 
 /** The running engine, for components that send input or commands. */
 export const voltGame = shallowRef<Game | null>(null)
@@ -117,18 +121,21 @@ export const createUiBridge = () => ({
     }
   },
   showResult(r: ResultInfo): void {
+    // a boss rush has its own record: it must not rewrite the finale's personal bests
+    if (r.rush) { screens.result = { ...r, rushBest: recordRushBest(r.time) }; screens.legend = null; return }
     const id = (LEVELS as { id: number }[])[r.level]?.id ?? r.level + 1
     screens.result = { ...r, best: recordVoltBest(id, { time: r.time, volt: r.volt, hits: r.hits }) }
     screens.legend = null
   },
   hideMessage(): void { screens.result = null },
   showHint(key: string): void { screens.hint = key },
-  showDown(): void { screens.down = true },
+  showDown(beacon = false): void { screens.downBeacon = beacon; screens.down = true },
   hideDown(): void { screens.down = false },
   hideHint(): void { screens.hint = null },
   openModal(_levels: unknown, unlocked: number, current: number): void {
     screens.unlocked = unlocked; screens.current = current; screens.stageSelect = true
   },
+  tip(v: { id: string, frozen: boolean } | null): void { tipState.id = v?.id ?? null; tipState.frozen = !!v?.frozen },
   tutor(patch: TutorPatch): void {
     const t = tutor as Record<string, unknown>
     for (const [k, v] of Object.entries(patch)) {
@@ -145,5 +152,6 @@ export const createUiBridge = () => ({
 export const resetScreens = (): void => {
   screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.stageSelect = false; screens.hint = null; screens.down = false
   hud.cost = null; hud.boss = null
+  tipState.id = null; tipState.frozen = false
   tutor.active = false; tutor.lesson = null; tutor.coach = null; tutor.bar = 'shown'; tutor.badge = null
 }

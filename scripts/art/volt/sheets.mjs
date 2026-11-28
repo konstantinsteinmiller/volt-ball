@@ -25,7 +25,7 @@ export const ART_SHEETS = [
   // The hero is no longer painted: it is a drawn Storm Ink lightning ball (render.js
   // drawInkBall), so every frame is the same character. B-player.jpg stays as reference.
   {
-    id: 'hero-ball', source: 'art-sheets/painted/hero-ball', kind: 'hero', mode: 'grid', faces: 'front', captions: false,
+    id: 'hero-ball', source: 'art-sheets/painted/hero-fluff', kind: 'hero', mode: 'grid', faces: 'front', captions: false,
     rows: [['ball', 'ball-drained'], ['ball-over', 'ball-hit']]
   },
   // cut-out rigs: every animated enemy is separate parts the renderer moves (render.js RIGS)
@@ -55,6 +55,10 @@ export const ART_SHEETS = [
   },
   // the game logo (logo-a won over logo-b): sparks float free, so the whole cell is the logo
   { id: 'logo-a', source: 'art-sheets/painted/logo-a', kind: 'brand', mode: 'grid', faces: 'front', captions: false, maxH: 420, rows: [['logo']] },
+  { id: 'checkpoint', source: 'art-sheets/painted/checkpoint', kind: 'prop', mode: 'grid', faces: 'front', rows: [['grid-off', 'grid-on', 'grid-charge']] },
+  { id: 'flight', source: 'art-sheets/painted/flight', kind: 'rig', mode: 'grid', faces: 'front', captions: false, rows: [['jetpack', 'beetle-wing', 'booster-flame']] },
+  { id: 'weapon-icons', source: 'art-sheets/painted/weapon-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 128, rows: [['wpn-buster', 'wpn-mortar', 'wpn-feather', 'wpn-coil']] },
+  { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },
   {
     id: 'enemies', source: 'art-styles/painted/B-enemies.jpg', kind: 'enemy', mode: 'grid',
     faces: { patrol: 'right', float: 'right', charger: 'right', shielded: 'right', shooter: 'right', tank: 'right', relay: 'front', bubble: 'front' },
@@ -93,6 +97,14 @@ export const ART_SHEETS = [
   { id: 'bg-bastion', source: 'art-sheets/painted/bg-bastion', kind: 'bg', mode: 'opaque', name: 'bastion', maxW: 1920, rows: [] },
   { id: 'bg-reactor', source: 'art-sheets/painted/bg-reactor', kind: 'bg', mode: 'opaque', name: 'reactor', maxW: 1920, rows: [] },
   { id: 'bg-throne', source: 'art-sheets/painted/bg-throne', kind: 'bg', mode: 'opaque', name: 'throne', maxW: 1920, rows: [] },
+  { id: 'par-storm', source: 'art-sheets/painted/par-storm', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-storm']] },
+  { id: 'par-conductor', source: 'art-sheets/painted/par-conductor', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-conductor']] },
+  { id: 'par-threshold', source: 'art-sheets/painted/par-threshold', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-threshold']] },
+  { id: 'par-vault', source: 'art-sheets/painted/par-vault', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-vault']] },
+  { id: 'par-sky', source: 'art-sheets/painted/par-sky', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-sky']] },
+  { id: 'par-bastion', source: 'art-sheets/painted/par-bastion', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-bastion']] },
+  { id: 'par-reactor', source: 'art-sheets/painted/par-reactor', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-reactor']] },
+  { id: 'par-throne', source: 'art-sheets/painted/par-throne', kind: 'bg', mode: 'grid', faces: 'front', captions: false, maxH: 768, rows: [['par-throne']] },
   {
     id: 'fx-bursts', source: 'art-sheets/painted/fx-bursts', kind: 'fx', mode: 'grid', faces: 'front', captions: false, // no text was painted: a line of sparks is not a caption
     rows: [

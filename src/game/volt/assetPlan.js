@@ -1,0 +1,88 @@
+// assetPlan.js — which paintings and sounds are needed WHEN (roadmap #hot-1).
+//
+// Three tiers, decided by the player's own progress:
+//   critical  everything the stage being entered can put on screen — decoded BEFORE
+//             the loader clears, so nothing pops in;
+//   next      the following stage, then the ones after it — fetched in the
+//             background once the player is already playing;
+//   rest      what is left (menus, earlier stages), last.
+// Pure data in, key lists out: tested against the level data, so a new foe or set
+// piece cannot be forgotten silently (tests/volt/assetPlan.test.ts).
+
+/** Painted rig parts per enemy type (render.js RIGS), plus what that foe fires or wears. */
+const FOE_ART = {
+  patrol: ['rig/walker-body', 'rig/walker-leg', 'enemy/patrol'],
+  float: ['rig/drone-body', 'rig/drone-rotor', 'enemy/float'],
+  shooter: ['rig/turret-base', 'rig/turret-gun', 'rig/shell', 'enemy/shooter', 'pickup/bullet'],
+  tank: ['rig/tank-hull', 'rig/tank-turret', 'rig/tank-shell', 'enemy/tank'],
+  charger: ['rig/charger-body', 'rig/charger-leg', 'rig/charger-drill', 'enemy/charger'],
+  // a popped shield is drawn with the walker's painting
+  shielded: ['rig/guard-body', 'rig/guard-arm', 'rig/guard-leg', 'enemy/shielded', 'enemy/bubble', 'enemy/patrol'],
+  relay: ['enemy/relay']
+};
+
+const BOSS_ART = {
+  gunner: ['rig/gunner-ufo', 'rig/gunner-cannon', 'rig/ufo-flame'],
+  diver: ['rig/diver-body', 'rig/diver-wing', 'pickup/feather'],
+  warden: ['rig/warden-body', 'rig/warden-pincer', 'rig/beetle-wing', 'pickup/boomerang'],
+  // the overlord's swarm are flying gun drones
+  overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet']
+};
+const ARCHETYPES = ['gunner', 'diver', 'warden', 'overlord'];
+
+/** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
+const CORE = [
+  'hero/ball', 'hero/ball-drained', 'hero/ball-over', 'hero/ball-hit',
+  'fx/charge-ring', 'fx/charge-cell', 'fx/charge-cell-hot', 'fx/spark', 'fx/charge-orb', 'fx/charge-crown',
+  'fx/hit-1', 'fx/hit-2', 'fx/hit-3', 'fx/hit-4', 'fx/death-1', 'fx/death-2', 'fx/death-3', 'fx/death-4',
+  'pickup/capsule', 'pickup/capsule-big',
+  'ui/socket', 'ui/bar', 'ui/gem', 'ui/btn-primary', 'ui/btn-secondary'
+];
+
+/** The art a stage needs. `ctx.weapons` = how many weapons are unlocked, `ctx.tanks` = tanks carried. */
+export const stageArt = (level, ctx = {}) => {
+  const out = new Set(CORE);
+  out.add(`bg/${level.backdrop || 'storm'}`);
+  out.add(`bg/par-${level.backdrop || 'storm'}`);
+  for (const e of level.enemies || []) for (const k of FOE_ART[e.type] || []) out.add(k);
+  if (level.boss) {
+    const a = level.boss.archetype || ARCHETYPES[(level.boss.tier || 1) - 1] || 'gunner';
+    for (const k of BOSS_ART[a] || []) out.add(k);
+    for (const k of [`boss/${a}`, `boss/${a}-cracked`, 'pickup/boss-bullet', 'fx/crack-1', 'fx/crack-2', 'fx/crack-3', 'fx/crack-4', 'ui/plaque']) out.add(k);
+    if (level.boss.relays?.length) out.add('enemy/relay');
+  }
+  const add = (cond, ...keys) => { if (cond) for (const k of keys) out.add(k); };
+  const plats = level.platforms || [];
+  add(level.exit, 'pickup/gate');
+  add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
+  add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
+  add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
+  add(level.updrafts?.length, 'prop/vent');
+  add(plats.some((p) => p.spring), 'prop/spring', 'prop/spring-squash');
+  add(plats.some((p) => p.crumble), 'prop/slab');
+  add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');
+  if (ctx.weapons > 1) {
+    out.add('ui/wpn-buster');
+    for (const [i, id] of ['mortar', 'feather', 'coil'].entries()) if (ctx.weapons > i + 1) out.add(`ui/wpn-${id}`);
+    out.add('pickup/feather'); out.add('pickup/boomerang');
+  }
+  return [...out];
+};
+
+/**
+ * The background queue once the current stage is in: the next stages in play order,
+ * then the earlier ones (stage select), then anything else the index holds
+ * (menu art). Never repeats a key, never includes what is already critical.
+ */
+export const backgroundArt = (levels, current, allKeys, ctx = {}) => {
+  const seen = new Set(stageArt(levels[current], ctx));
+  const out = [];
+  const push = (keys) => { for (const k of keys) if (!seen.has(k)) { seen.add(k); out.push(k); } };
+  for (let i = current + 1; i < levels.length; i++) push(stageArt(levels[i], ctx));
+  for (let i = current - 1; i >= 0; i--) push(stageArt(levels[i], ctx));
+  push(allKeys);
+  return out;
+};
+
+/** Sounds heard in the first seconds of any stage: fetched first, once the loader has cleared. */
+export const FIRST_SFX = ['jump', 'land', 'roll', 'dash', 'shot', 'charge', 'charge-full', 'capsule', 'capsule-big', 'hurt', 'arrive', 'enemy-hit', 'enemy-die', 'fizz', 'shot-max'];

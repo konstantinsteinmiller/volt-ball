@@ -67,6 +67,9 @@ export default {
       'best': "Tốt nhất",
       'newBest': "Kỷ lục mới!",
       'newWeapon': "Vũ khí mới",
+      'finaleTitle': "Lưới điện đã khôi phục",
+      'finaleStages': "Đã qua cả {n} màn",
+      'finaleMedals': "Huy chương {got} / {total}",
       'stages': "Màn"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Leo lên cao. Chỉ phát nạp đầy mới phá được giáp.",
       'relays': "Phá các nút rơ-le trước: khiên sẽ sập theo.",
-      'finale': "Giữ phát nạp đầy và thả khi nó ngang tầm bạn."
+      'finale': "Né cú lao của nó. Phóng đòn tích đầy khi nó đang bám tường."
     },
     'down': {
       'title': "Mất năng lượng",
       'continue': "Chơi tiếp tại đây",
-      'restart': "Chơi lại màn"
+      'restart': "Chơi lại màn",
+      'beacon': "Về trạm đèn hiệu"
     },
     'medal': {
       'speed': "Tốc độ",
       'power': "Năng lượng",
       'untouched': "Không trúng đòn",
       'title': "Huy chương"
+    },
+    'tip': {
+      'beacon': "Trạm đèn lưu vị trí của bạn",
+      'spring': "Đáp lên lò xo để bật cao",
+      'crumble': "Phiến nứt sẽ rơi",
+      'switch': "Bắn vào công tắc",
+      'weapon': "Đổi vũ khí",
+      'threshold': "Chỉ đứng được khi đủ điện",
+      'surge': "Tiêu Volt để đi qua",
+      'over': "Quá tải! Húc chúng đi",
+      'updraft': "Cưỡi gió bay lên",
+      'strike': "Sét! Tìm chỗ nấp",
+      'chase': "Chạy khỏi vùng mất điện!",
+      'tank': "Dùng bình năng lượng",
+      'relay': "Phá rơ-le trước",
+      'wall': "Đánh khi nó bám tường"
+    },
+    'rush': {
+      'title': "Đại chiến trùm"
     },
     'weapon': {
       'buster': "Volt Buster",

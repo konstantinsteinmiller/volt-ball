@@ -67,6 +67,9 @@ export default {
       'best': "Rècord",
       'newBest': "Nou rècord!",
       'newWeapon': "Arma nova",
+      'finaleTitle': "Xarxa restaurada",
+      'finaleStages': "Els {n} nivells superats",
+      'finaleMedals': "Medalles {got} / {total}",
       'stages': "Nivells"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Puja ben amunt. Només una càrrega completa trenca el blindatge.",
       'relays': "Destrueix primer els relés: l’escut cau amb ells.",
-      'finale': "Mantén una càrrega completa i deixa-la anar quan arribi a la teva alçada."
+      'finale': "Esquiva l’envestida. Deixa anar la càrrega completa mentre s’aferra a la paret."
     },
     'down': {
       'title': "Energia esgotada",
       'continue': "Continua aquí",
-      'restart': "Reinicia el nivell"
+      'restart': "Reinicia el nivell",
+      'beacon': "Torna a la balisa"
     },
     'medal': {
       'speed': "Velocitat",
       'power': "Energia",
       'untouched': "Sense cops",
       'title': "Medalles"
+    },
+    'tip': {
+      'beacon': "Les balises guarden el teu lloc",
+      'spring': "Cau a la molla i vola",
+      'crumble': "Les lloses esquerdades cauen",
+      'switch': "Dispara a l’interruptor",
+      'weapon': "Canvia d’arma",
+      'threshold': "Sòlid només amb càrrega",
+      'surge': "Gasta Volt per passar",
+      'over': "Superpoder! Envesteix-los",
+      'updraft': "Puja amb el vent",
+      'strike': "Llamp! Posa’t a cobert",
+      'chase': "Fuig de l’apagada!",
+      'tank': "Fes servir un dipòsit d’energia",
+      'relay': "Trenca primer els relés",
+      'wall': "Toca’l quan és a la paret"
+    },
+    'rush': {
+      'title': "Marató de caps"
     },
     'weapon': {
       'buster': "Volt Buster",

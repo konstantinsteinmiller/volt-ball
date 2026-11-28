@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Yangi rekord!",
       'newWeapon': "Yangi qurol",
+      'finaleTitle': "Tarmoq tiklandi",
+      'finaleStages': "Barcha {n} bosqich o‘tildi",
+      'finaleMedals': "Medallar {got} / {total}",
       'stages': "Bosqichlar"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Balandga chiq. Zirhni faqat to‘liq zaryad yoradi.",
       'relays': "Avval rele tugunlarini yo‘q qil: qalqon ular bilan birga quladi.",
-      'finale': "To‘liq zaryadni ushlab tur va u sening balandligingga kelganda qo‘yib yubor."
+      'finale': "Hujumidan qoching. Devorga yopishganida to‘liq zaryadni qo‘yib yuboring."
     },
     'down': {
       'title': "Energiya tugadi",
       'continue': "Shu yerdan davom etish",
-      'restart': "Bosqichni qayta boshlash"
+      'restart': "Bosqichni qayta boshlash",
+      'beacon': "Mayoqqa qaytish"
     },
     'medal': {
       'speed': "Tezlik",
       'power': "Energiya",
       'untouched': "Zarbasiz",
       'title': "Medallar"
+    },
+    'tip': {
+      'beacon': "Mayoqlar joyingizni saqlaydi",
+      'spring': "Prujinaga tushib uching",
+      'crumble': "Yorilgan plitalar qulaydi",
+      'switch': "Kalitga oʻq uzing",
+      'weapon': "Qurolni almashtiring",
+      'threshold': "Faqat zaryad borligida qattiq",
+      'surge': "Oʻtish uchun Volt sarflang",
+      'over': "Oʻta quvvat! Urib oʻting",
+      'updraft': "Shamolda koʻtariling",
+      'strike': "Chaqmoq! Yashirining",
+      'chase': "Zulmatdan qoching!",
+      'tank': "Energiya bakini ishlating",
+      'relay': "Avval relelarni sindiring",
+      'wall': "Devordaligida uring"
+    },
+    'rush': {
+      'title': "Boss marafoni"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -21,7 +21,7 @@ import { TUNING } from './tuning.js';
 import { clamp, aabbOverlap } from './core.js';
 import { World } from './world.js';
 import { Player } from './player.js';
-import { Skills, updateRadial, updateBeamBlast } from './skills.js';
+import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss } from './enemies.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -30,6 +30,7 @@ import { drawScene } from './render.js';
 import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
+import { Tips } from './tips.js';
 
 const FIXED = 1 / 120;
 
@@ -45,7 +46,8 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
-   *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void } }} host
+   *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
+   *           tips?: { load: () => string[], save: (r: string[]) => void } }} host
    */
   constructor(canvas, host) {
     this.host = host; this.ui = host.ui;
@@ -73,7 +75,12 @@ export class Game {
     this.prism_state = this._load();
     this.arsenal = new Arsenal();   // boss weapons (roadmap Phase 4)
     this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
+    /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
+    this.held = /** @type {null | 'all' | 'sim'} */ (null);
+    this.tips = new Tips(this, host.tips);        // one-time lessons for the later mechanics
   }
+
+  weaponCount() { return unlockedWeapons(this.prism_state.unlockedCount).length; }
 
   /** Q / LB / the HUD chip: next unlocked weapon. A charging buster shot is dropped, never fired. */
   cycleWeapon() {
@@ -197,7 +204,7 @@ export class Game {
     this.audio.resume();
     if (this.phase !== 'playing') return;
     this.player.tryJump();
-    this.tut.press('jump');
+    this.tut.press('jump'); this.tips.press('jump');
     this.jumpFlash = this.time;
   }
 
@@ -205,7 +212,7 @@ export class Game {
     this.audio.resume();
     if (this.phase !== 'playing') return;
     this.player.tryDash();
-    this.tut.press('dash');
+    this.tut.press('dash'); this.tips.press('dash');
     this.dashFlash = this.time;
   }
 
@@ -236,7 +243,8 @@ export class Game {
     P.prevJump = jump; P.prevDash = dash; P.prevStart = start;
   }
 
-  loadLevel(i) {
+  loadLevel(i, keepRush = false) {
+    if (!keepRush) this.rush = null; // any other way into a stage ends a boss rush
     i = clamp(i | 0, 0, LEVELS.length - 1);
     this.prism_state.currentLevel = i;
     this.world.load((this.host.editor && loadLevelOverride(i)) || LEVELS[i]); // editor overrides: dev only // editor override if present (#19)
@@ -250,7 +258,7 @@ export class Game {
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
-    this.stats = { hits: 0 }; this.lookX = null;
+    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -264,7 +272,9 @@ export class Game {
     if (this.world.boss) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else this.ui.hideBoss();
     if (!this.world.boss) this._arrive();
-    this.tut.onLevel(i);
+    this.tut.onLevel(i); this.tips.onLevel(i);
+    this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
+    this.audio.music(this.world.boss ? 'boss' : 'run'); this.audio.musicDuck(1);
     this._save(); this._hud();
   }
 
@@ -274,6 +284,28 @@ export class Game {
     p.squash = 1;
     this.juice.arrive(p.cx, p.y + p.h);
     this.audio.arrive?.();
+  }
+
+  /** Boss rush: every boss back to back on one clock. A death retries that boss; the clock keeps running. */
+  startRush() {
+    const order = LEVELS.map((l, i) => (l.boss ? i : -1)).filter((i) => i >= 0);
+    this.rush = { order, i: 0, time: 0, hits: 0 };
+    this.loadLevel(order[0], true);
+    this.juice.combo(this.player.cx, this.player.y - 60, `1 / ${order.length}`);
+  }
+
+  /** A rush boss fell: on to the next (true), or the run is complete (false). */
+  _rushOn() {
+    const r = this.rush;
+    r.time += this.time; r.hits += this.stats.hits;
+    if (r.i >= r.order.length - 1) return false;
+    const volt = Math.min(100, Math.max(60, this.player.volt)); // never start the next one on fumes
+    r.i++;
+    this.audio.win(); this.host.onHappy?.();
+    this.loadLevel(r.order[r.i], true);
+    this.player.volt = volt;
+    this.juice.combo(this.player.cx, this.player.y - 60, `${r.i + 1} / ${r.order.length}`);
+    return true;
   }
 
   openLevels() { this.releaseHolds(); this.ui.openModal(LEVELS, this.prism_state.unlockedCount, this.prism_state.currentLevel); }
@@ -299,14 +331,18 @@ export class Game {
     if (!this.running) return;
     let dt = (t - this.last) / 1000; this.last = t; dt = Math.min(dt, 0.05);
     this._pollPad();
-    const active = !this.host.isPaused() && !this.editor.enabled; // shell pause gate (ads · tab · menus) + editor
+    // behind the loading screen (roadmap #hot-1): nothing is drawn until the stage's art is
+    // in ('all'), and nothing moves until the player can see it ('sim')
+    if (this.held === 'all') { requestAnimationFrame((t2) => this._frame(t2)); return; }
+    const active = !this.host.isPaused() && !this.editor.enabled && !this.held; // shell pause gate (ads · tab · menus) + editor
     // Hitstop (roadmap #5): brief full-freeze. Slow-mo (roadmap #10): time scale.
     const j = this.juice;
     if (j.freezeT > 0) j.freezeT -= dt;
     // the coach runs on REAL time (a lesson freeze keeps it animating) and may slow or still the sim
     if (active && this.phase === 'playing') this.tut.frame(dt);
     else if (this.phase !== 'playing') this.tut.timeScale = 1;
-    let gdt = dt * (active && this.phase === 'playing' ? this.tut.timeScale : 1);
+    if (active && this.phase === 'playing') this.tips.frame(dt);
+    let gdt = dt * (active && this.phase === 'playing' ? this.tut.timeScale * this.tips.timeScale : 1);
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     this.acc += gdt;
@@ -343,12 +379,23 @@ export class Game {
     // a portrait phone sees at least 720 world units across (playtest: at 560 the turret
     // ahead was off-screen), and the camera leads the hero in the way it faces
     const portrait = this.cssH > this.cssW * 1.1;
-    const scale = Math.min(this.cssH / GT.viewH, this.cssW / (portrait ? 720 : 560));
+    let scale = Math.min(this.cssH / GT.viewH, this.cssW / (portrait ? 720 : 560));
+    // a boss room is shown whole, floor to ceiling: the bosses live along the top,
+    // and a camera that follows the hero pushed them up under the HUD
+    if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
+    // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss
+    const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
+    if (b) scale = Math.min(scale, this.cssW / 840);
     const visW = this.cssW / scale, visH = this.cssH / scale;
     const p = this.player;
     const lead = (p.facing || 1) * visW * (portrait ? 0.16 : 0.1);
     this.lookX = this.lookX == null ? lead : this.lookX + (lead - this.lookX) * 0.04;
     let camX = clamp(p.cx + this.lookX - visW / 2, 0, Math.max(0, this.world.w - visW));
+    if (b) { // the middle of the two, but the hero never closer than a thumb's width to an edge
+      const want = clamp(clamp((p.cx + b.x + b.w / 2) / 2 - visW / 2, p.cx - visW + 90, p.cx - 90), 0, Math.max(0, this.world.w - visW));
+      this.bossCam = this.bossCam == null ? want : this.bossCam + (want - this.bossCam) * 0.08;
+      camX = this.bossCam;
+    }
     let camY = clamp(p.cy - visH / 2, 0, Math.max(0, this.world.h - visH));
     if (this.world.w < visW) camX = (this.world.w - visW) / 2;
     if (this.world.h < visH) camY = (this.world.h - visH) / 2;
@@ -466,6 +513,11 @@ export class Game {
     updateRadial(this.world, this.juice);
     updateBeamBlast(this.world, dt);
     // mortar bursts → effects
+    if (this.world.pulverised?.length) { // hostile shots a full charge destroyed
+      for (const q of this.world.pulverised) { this.juice.pulverise(q.x, q.y, q.big); }
+      this.audio.enemyHit?.();
+      this.world.pulverised.length = 0;
+    }
     if (this.world.impacts.length) { // an enemy shell bursting on a wall: a puff, sparks and a thud
       for (const b of this.world.impacts) { this.juice.puff(HIT_FX, b.x, b.y, b.big ? 90 : 46, 0.3); this.audio.shellImpact?.(b.big); if (b.big) this.juice.kick(3); }
       this.world.impacts.length = 0;
@@ -484,7 +536,7 @@ export class Game {
     if (heldWorld) this.player.invuln = 99;
     this._collide();
     if (heldWorld) this.player.invuln = inv;
-    this.tut.postStep();
+    this.tut.postStep(); this.tips.postStep();
 
     // VOLT DEBT (feature #4): below 0 you run on borrowed power; a grace timer
     // counts down to flatline. Climb back to ≥0 (capsules) to reset it.
@@ -527,8 +579,8 @@ export class Game {
   }
 
   _beamSwitches() {
-    const b = this.world.beamBlast;
-    for (const sw of this.world.switches) if (!sw.on && aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, b)) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
+    const b = this.world.beamBlast, rects = beamRects(b);
+    for (const sw of this.world.switches) if (!sw.on && rects.some((r) => aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, r))) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
   }
 
   _collide() {
@@ -599,7 +651,7 @@ export class Game {
     }
     // boss body contact (immune while OVERPOWERED)
     // a diving / dashing boss body hits harder than a bump: its lane was telegraphed, so standing in it is the mistake
-    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash') ? GT.bossDiveDrain : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash') ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
     // dead enemies → chain-lightning from the player to the corpse + burst (once)
     // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
     for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {
@@ -616,6 +668,8 @@ export class Game {
       this.juice.chainBolt(p.cx, p.cy, ex, ey);
       this.killCombo = this.time - this.lastKillAt < GT.comboWindow ? this.killCombo + 1 : 0; this.lastKillAt = this.time;
       this.juice.enemyDie(ex, ey, e.type, e.h); this.audio.enemyDie(this.killCombo); this._dropCapsules(e);
+      // a CHAIN (another kill inside the window) pays at once: its count, and a capsule that flies to you
+      if (this.killCombo > 0) { this.juice.combo(ex, ey - 30, this.killCombo + 1); w.dropCapsule(ex, ey - 24, false).homeT = 0.3; }
       this.juice.hitstop(GT.hitstopKill); // every kill lands with a beat (plan B5)
     }
     // shattered breakables → crystal shards (once)
@@ -637,6 +691,21 @@ export class Game {
   // CHECKPOINT RESPAWN (roadmap #3): instead of a full restart, flicker back to
   // the last ground touched at 40% Volt — level progress (dead enemies, opened
   // gates) is kept, so death costs momentum, not the whole run.
+  /** The last grid tap lit on this run, or null. Once one is lit the stage never restarts before it. */
+  _beacon() { return this.world.boss ? null : this.world.grids?.find((t) => t.last) || null; }
+
+  /** Back at a lit beacon: world progress kept, charged as a tap charges, the quick respawn re-armed. */
+  _toBeacon(tap) {
+    const p = this.player, x = tap.x - p.w / 2, y = tap.y - p.h;
+    this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
+    p.reset(x, y, this.world.facing); resetChase(this.world, x);
+    p.volt = GT.gridMin; p.invuln = 1.5;
+    this.cp = { x, y }; this.cpUsed = false;
+    this.phase = 'playing'; this.host.onPhase?.('playing');
+    this._arrive();
+    this.juice.spawnLabel('volt.fx.respawn', tap.x, y - 10, '#7fd8ff', 26);
+  }
+
   _die() {
     if (this.phase !== 'playing') return;
     const p = this.player;
@@ -653,12 +722,15 @@ export class Game {
     if (!this.world.boss && this.cpUsed && !this.continued && this.host.canContinue?.()) {
       this.juice.death(dx, dy);
       this.phase = 'down'; this.host.onPhase?.('down');
-      this.ui.showDown?.();
+      this.ui.showDown?.(!!this._beacon());
       return;
     }
+    const tap = this.cpUsed && this._beacon();
+    if (tap) { this.juice.death(dx, dy); this._toBeacon(tap); return; }
     if (this.world.boss || this.cpUsed) {
       this.deathsHere = (this.deathsHere | 0) + 1;
-      this.loadLevel(this.prism_state.currentLevel);
+      if (this.rush) { this.rush.time += this.time; this.rush.hits += this.stats.hits; }
+      this.loadLevel(this.prism_state.currentLevel, !!this.rush);
       // coaching after the second death in the same boss arena: what actually works
       if (this.world.boss && this.deathsHere >= GT.bossHintDeaths) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
       this.juice.death(dx, dy);
@@ -691,18 +763,28 @@ export class Game {
     this.ui.hideDown?.();
     this.juice.spawnLabel('volt.fx.respawn', cp.x + p.w / 2, cp.y - 10, '#7fd8ff', 26);
   }
-  /** Declined (or the ad failed): the normal second-death outcome, a fresh stage. */
+  /** Declined (or the ad failed): the normal second-death outcome, the lit beacon or a fresh stage. */
   restartRun() {
     if (this.phase !== 'down') return;
     this.ui.hideDown?.();
+    const tap = this._beacon();
+    if (tap) { this._toBeacon(tap); return; }
     this.loadLevel(this.prism_state.currentLevel);
     this.player.invuln = 1.0;
   }
 
   _win(boss) {
     if (this.phase !== 'playing') return;
-    this.phase = 'won'; this.host.onPhase?.('won'); this.deathsHere = 0;
-    this.tut.onWin(this.prism_state.currentLevel);
+    if (this.rush) {
+      if (this._rushOn()) return;
+      const r = this.rush; this.rush = null;
+      this.phase = 'won'; this.host.onPhase?.('won'); this.host.onHappy?.();
+      this.juice.win(this.player.cx, this.player.cy); this.audio.win();
+      this.ui.showResult({ boss: true, rush: true, level: this.prism_state.currentLevel, hasNext: false, time: r.time | 0, volt: Math.max(0, Math.round(this.player.volt)), hits: r.hits, newWeapon: null });
+      return;
+    }
+    this.phase = 'won'; this.host.onPhase?.('won'); this.deathsHere = 0; this.audio.musicDuck(0.35);
+    this.tut.onWin(this.prism_state.currentLevel); this.tips.onLevel(-1);
     if (boss) this.host.onHappy?.(); // a boss kill is the game's happy moment (CrazyGames happytime, GamePix happyMoment)
     this.juice.win(this.player.cx, this.player.cy); this.audio.win();
     const i = this.prism_state.currentLevel;
@@ -743,7 +825,7 @@ export class Game {
       tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(),
       skipIntro: () => { self.introT = 0; self.ui.hideBossIntro(); },
       addVolt: (d) => self.player.addVolt(d), setVolt: (v) => { self.player.volt = v; },
-      win: () => self._win(!!self.world.boss), die: () => { self.player.volt = 0; self.player.alive = false; }
+      win: () => self._win(!!self.world.boss), rush: () => self.startRush(), die: () => { self.player.volt = 0; self.player.alive = false; }
     };
     return window.__prism;
   }

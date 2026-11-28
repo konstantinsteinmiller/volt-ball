@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Ny rekord!",
       'newWeapon': "Nyt våben",
+      'finaleTitle': "Elnettet genoprettet",
+      'finaleStages': "Alle {n} baner klaret",
+      'finaleMedals': "Medaljer {got} / {total}",
       'stages': "Baner"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Klatr højt op. Kun en fuld ladning knækker panseret.",
       'relays': "Ødelæg relæerne først: skjoldet falder med dem.",
-      'finale': "Hold en fuld ladning og slip, når den kommer i din højde."
+      'finale': "Undvig angrebet. Slip fuld ladning, mens den hænger på væggen."
     },
     'down': {
       'title': "Strømmen er væk",
       'continue': "Fortsæt her",
-      'restart': "Genstart banen"
+      'restart': "Genstart banen",
+      'beacon': "Tilbage til fyret"
     },
     'medal': {
       'speed': "Fart",
       'power': "Energi",
       'untouched': "Uskadt",
       'title': "Medaljer"
+    },
+    'tip': {
+      'beacon': "Fyr gemmer din plads",
+      'spring': "Land på fjederen og flyv",
+      'crumble': "Revnede plader falder",
+      'switch': "Skyd på kontakten",
+      'weapon': "Skift våben",
+      'threshold': "Kun fast, når du er ladet",
+      'surge': "Brug Volt for at komme forbi",
+      'over': "Overladet! Vædr dem",
+      'updraft': "Rid på vinden",
+      'strike': "Lyn! Søg dækning",
+      'chase': "Løb fra strømsvigtet!",
+      'tank': "Brug en energitank",
+      'relay': "Knus relæerne først",
+      'wall': "Ram den på væggen"
+    },
+    'rush': {
+      'title': "Boss-ræs"
     },
     'weapon': {
       'buster': "Volt Buster",

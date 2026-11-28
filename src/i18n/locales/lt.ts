@@ -67,6 +67,9 @@ export default {
       'best': "Rekordas",
       'newBest': "Naujas rekordas!",
       'newWeapon': "Naujas ginklas",
+      'finaleTitle': "Tinklas atkurtas",
+      'finaleStages': "Įveikti visi lygiai: {n}",
+      'finaleMedals': "Medaliai {got} / {total}",
       'stages': "Lygiai"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Užlipk aukštai. Šarvą pramuša tik pilnas užtaisas.",
       'relays': "Pirma sunaikink relės mazgus: skydas krenta kartu su jais.",
-      'finale': "Laikyk pilną užtaisą ir paleisk, kai jis atsidurs tavo aukštyje."
+      'finale': "Išvenk puolimo. Paleisk pilną užtaisą, kol jis kabo ant sienos."
     },
     'down': {
       'title': "Energija baigėsi",
       'continue': "Tęsti čia",
-      'restart': "Pradėti lygį iš naujo"
+      'restart': "Pradėti lygį iš naujo",
+      'beacon': "Grįžti prie švyturio"
     },
     'medal': {
       'speed': "Greitis",
       'power': "Energija",
       'untouched': "Be smūgių",
       'title': "Medaliai"
+    },
+    'tip': {
+      'beacon': "Švyturiai įsimena tavo vietą",
+      'spring': "Šok ant spyruoklės ir skrisk",
+      'crumble': "Įtrūkusios plokštės krenta",
+      'switch': "Šauk į jungiklį",
+      'weapon': "Keisk ginklą",
+      'threshold': "Tvirta tik kol turi krūvį",
+      'surge': "Eikvok Volt, kad praeitum",
+      'over': "Perkrova! Taranuok juos",
+      'updraft': "Joki vėju",
+      'strike': "Žaibas! Slėpkis",
+      'chase': "Bėk nuo tamsos!",
+      'tank': "Panaudok energijos baką",
+      'relay': "Pirma sudaužyk reles",
+      'wall': "Pataikyk, kai jis ant sienos"
+    },
+    'rush': {
+      'title': "Bosų maratonas"
     },
     'weapon': {
       'buster': "Volt Buster",

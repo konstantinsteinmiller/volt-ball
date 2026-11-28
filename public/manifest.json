@@ -9,8 +9,8 @@
   "orientation": "any",
   "start_url": "./",
   "scope": "./",
-  "theme_color": "#070b16",
-  "background_color": "#070b16",
+  "theme_color": "#0e101c",
+  "background_color": "#0e101c",
   "icons": [
     {
       "src": "images/brand/icon-192.png",

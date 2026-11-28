@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Nowy rekord!",
       'newWeapon': "Nowa broń",
+      'finaleTitle': "Sieć przywrócona",
+      'finaleStages': "Wszystkie etapy ukończone: {n}",
+      'finaleMedals': "Medale {got} / {total}",
       'stages': "Etapy"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Wespnij się wysoko. Tylko pełny ładunek kruszy pancerz.",
       'relays': "Najpierw zniszcz przekaźniki: tarcza padnie razem z nimi.",
-      'finale': "Trzymaj pełny ładunek i puść, gdy zejdzie na twoją wysokość."
+      'finale': "Unikaj szarży. Wypuść pełny ładunek, gdy trzyma się ściany."
     },
     'down': {
       'title': "Brak energii",
       'continue': "Kontynuuj tutaj",
-      'restart': "Zacznij etap od nowa"
+      'restart': "Zacznij etap od nowa",
+      'beacon': "Wróć do latarni"
     },
     'medal': {
       'speed': "Szybkość",
       'power': "Energia",
       'untouched': "Bez trafień",
       'title': "Medale"
+    },
+    'tip': {
+      'beacon': "Latarnie zapisują miejsce",
+      'spring': "Wskocz na sprężynę",
+      'crumble': "Pęknięte płyty spadają",
+      'switch': "Strzel w przełącznik",
+      'weapon': "Zmień broń",
+      'threshold': "Stałe tylko przy ładunku",
+      'surge': "Zużyj Volt, by przejść",
+      'over': "Przeładowanie! Taranuj",
+      'updraft': "Leć z wiatrem",
+      'strike': "Piorun! Kryj się",
+      'chase': "Uciekaj przed blackoutem!",
+      'tank': "Użyj zbiornika energii",
+      'relay': "Najpierw zniszcz przekaźniki",
+      'wall': "Traf go na ścianie"
+    },
+    'rush': {
+      'title': "Maraton bossów"
     },
     'weapon': {
       'buster': "Volt Buster",

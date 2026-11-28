@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Novi rekord!",
       'newWeapon': "Novo oružje",
+      'finaleTitle': "Mreža obnovljena",
+      'finaleStages': "Sve razine prijeđene: {n}",
+      'finaleMedals': "Medalje {got} / {total}",
       'stages': "Razine"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Popni se visoko. Oklop probija samo puno punjenje.",
       'relays': "Najprije uništi relejne čvorove: štit pada s njima.",
-      'finale': "Drži puno punjenje i pusti kad dođe u tvoju visinu."
+      'finale': "Izbjegni nalet. Ispusti puni naboj dok visi na zidu."
     },
     'down': {
       'title': "Energija nestala",
       'continue': "Nastavi ovdje",
-      'restart': "Ponovi razinu"
+      'restart': "Ponovi razinu",
+      'beacon': "Natrag na svjetionik"
     },
     'medal': {
       'speed': "Brzina",
       'power': "Energija",
       'untouched': "Bez pogodaka",
       'title': "Medalje"
+    },
+    'tip': {
+      'beacon': "Svjetionici čuvaju tvoje mjesto",
+      'spring': "Skoči na oprugu i poleti",
+      'crumble': "Napukle ploče padaju",
+      'switch': "Pucaj u prekidač",
+      'weapon': "Promijeni oružje",
+      'threshold': "Čvrsto samo dok imaš naboj",
+      'surge': "Potroši Volt da prođeš",
+      'over': "Prenapon! Zaleti se u njih",
+      'updraft': "Zajaši vjetar",
+      'strike': "Munja! Sakrij se",
+      'chase': "Pobjegni mraku!",
+      'tank': "Upotrijebi spremnik energije",
+      'relay': "Najprije razbij releje",
+      'wall': "Pogodi ga na zidu"
+    },
+    'rush': {
+      'title': "Juriš na šefove"
     },
     'weapon': {
       'buster': "Volt Buster",

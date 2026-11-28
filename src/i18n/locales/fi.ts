@@ -67,6 +67,9 @@ export default {
       'best': "Ennätys",
       'newBest': "Uusi ennätys!",
       'newWeapon': "Uusi ase",
+      'finaleTitle': "Verkko palautettu",
+      'finaleStages': "Kaikki {n} kenttää läpäisty",
+      'finaleMedals': "Mitalit {got} / {total}",
       'stages': "Tasot"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Kiipeä korkealle. Vain täysi lataus murtaa panssarin.",
       'relays': "Tuhoa välityssolmut ensin: kilpi kaatuu niiden mukana.",
-      'finale': "Pidä täysi lataus ja laukaise, kun se tulee korkeudellesi."
+      'finale': "Väistä rynnäkkö. Laukaise täysi lataus, kun se roikkuu seinällä."
     },
     'down': {
       'title': "Virta loppui",
       'continue': "Jatka tästä",
-      'restart': "Aloita taso alusta"
+      'restart': "Aloita taso alusta",
+      'beacon': "Takaisin majakalle"
     },
     'medal': {
       'speed': "Nopeus",
       'power': "Energia",
       'untouched': "Osumaton",
       'title': "Mitalit"
+    },
+    'tip': {
+      'beacon': "Majakat tallentavat paikkasi",
+      'spring': "Laskeudu jouselle ja lennä",
+      'crumble': "Haljenneet laatat putoavat",
+      'switch': "Ammu kytkintä",
+      'weapon': "Vaihda asetta",
+      'threshold': "Kiinteä vain ladattuna",
+      'surge': "Kuluta Volttia päästäksesi läpi",
+      'over': "Ylilataus! Jyrää ne",
+      'updraft': "Ratsasta tuulella",
+      'strike': "Salama! Suojaudu",
+      'chase': "Pakene pimennystä!",
+      'tank': "Käytä energiasäiliö",
+      'relay': "Riko ensin releet",
+      'wall': "Osu, kun se on seinällä"
+    },
+    'rush': {
+      'title': "Pomojen putki"
     },
     'weapon': {
       'buster': "Volt Buster",

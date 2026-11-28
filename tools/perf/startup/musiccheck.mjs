@@ -1,0 +1,11 @@
+import { launch, sleep } from './h.mjs'
+const b = await launch({})
+await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'd', code: 'KeyD', windowsVirtualKeyCode: 68 }); await sleep(300); await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'd', code: 'KeyD', windowsVirtualKeyCode: 68 })
+await sleep(3500)
+const st = () => b.ev(`(() => { const a = __prism.engine.audio; return { ctx: a.ctx?.state, kind: a._mus?.cur?.kind ?? null, bus: a.musicBus?.gain.value, buf: Object.keys(a._mus?.buf || {}) } })()`)
+console.log('stage 1', JSON.stringify(await st()))
+await b.ev(`__prism.tut.retire(); __prism.loadLevel(2)`); await sleep(3500)
+console.log('boss', JSON.stringify(await st()))
+await b.ev(`__prism.win()`); await sleep(1500)
+console.log('duck', JSON.stringify(await st()), JSON.stringify(b.logs.slice(0, 4)))
+b.close(); process.exit(0)

@@ -67,6 +67,9 @@ export default {
       'best': "Terbaik",
       'newBest': "Rekor baru!",
       'newWeapon': "Senjata baru",
+      'finaleTitle': "Jaringan pulih",
+      'finaleStages': "Semua {n} level selesai",
+      'finaleMedals': "Medali {got} / {total}",
       'stages': "Tahap"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Panjat ke atas. Hanya isi penuh yang memecah zirahnya.",
       'relays': "Hancurkan simpul relai dulu: perisai runtuh bersamanya.",
-      'finale': "Tahan isi penuh dan lepaskan saat ia sejajar denganmu."
+      'finale': "Hindari terjangannya. Lepaskan muatan penuh saat ia menempel di dinding."
     },
     'down': {
       'title': "Daya habis",
       'continue': "Lanjut di sini",
-      'restart': "Ulangi tahap"
+      'restart': "Ulangi tahap",
+      'beacon': "Kembali ke suar"
     },
     'medal': {
       'speed': "Kecepatan",
       'power': "Energi",
       'untouched': "Tanpa kena",
       'title': "Medali"
+    },
+    'tip': {
+      'beacon': "Suar menyimpan posisimu",
+      'spring': "Mendarat di pegas dan melesat",
+      'crumble': "Lempeng retak akan jatuh",
+      'switch': "Tembak sakelarnya",
+      'weapon': "Ganti senjata",
+      'threshold': "Padat hanya saat bermuatan",
+      'surge': "Pakai Volt agar bisa lewat",
+      'over': "Super! Tabrak mereka",
+      'updraft': "Naiki angin",
+      'strike': "Petir! Berlindung",
+      'chase': "Lari dari pemadaman!",
+      'tank': "Pakai tangki energi",
+      'relay': "Hancurkan relai dulu",
+      'wall': "Serang saat di dinding"
+    },
+    'rush': {
+      'title': "Serbuan bos"
     },
     'weapon': {
       'buster': "Volt Buster",

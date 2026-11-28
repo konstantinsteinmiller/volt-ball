@@ -132,6 +132,23 @@ export const strokeBolt = (ctx, x0, y0, x1, y1, seed, o) => {
 export const frameSeed = (time, k) => ((time * 24) | 0) * 7919 + k * 104729;
 
 // view: { scale, camX, camY, w, h } computed by game.js
+// a boss beyond the edge of the screen (a narrow phone in a wide room) is pointed at,
+// at its height, so a charge is never aimed blind
+const drawBossPointer = (ctx, world, view, time) => {
+  const b = world.boss; if (!b || !b.alive) return;
+  const cx = b.x + b.w / 2;
+  const side = cx < view.camX - 20 ? -1 : cx > view.camX + view.w + 20 ? 1 : 0;
+  if (!side) return;
+  const x = side < 0 ? view.camX + 34 : view.camX + view.w - 34;
+  const y = clamp(b.y + b.h / 2, view.camY + 60, view.camY + view.h - 60);
+  const k = 1 + 0.12 * Math.sin(time * 8);
+  ctx.save(); ctx.translate(x, y); ctx.scale(side * k, k);
+  ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -22); ctx.lineTo(-4, 0); ctx.lineTo(-12, 22); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 8; ctx.stroke();
+  ctx.fillStyle = '#e8562a'; ctx.fill();
+  ctx.restore();
+};
+
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;
   const off = juice.offset();
@@ -145,7 +162,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.translate(-view.camX, -view.camY);
 
   drawWires(ctx, world, time);
-  drawHazardsBack(ctx, world, time); // updrafts, strike warnings (hazards.js)
+  drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
   drawPlatforms(ctx, world, view, time);
   drawBreakables(ctx, world, time);
   drawDoors(ctx, world, time);
@@ -157,6 +174,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player);
   drawBoss(ctx, world, time, player);
+  drawBossPointer(ctx, world, view, time);
   drawDebris(ctx, juice);
   drawProjectiles(ctx, world);
   drawRadial(ctx, world, time);
@@ -223,7 +241,7 @@ const bakedPlate = (bgs) => {
   const c = document.createElement('canvas');
   c.width = bgs.meta.w; c.height = bgs.meta.h;
   const x = c.getContext('2d');
-  try { x.filter = 'blur(1.5px) saturate(0.75) brightness(0.58)'; } catch { /* no canvas filter: the wash below still applies */ }
+  try { x.filter = 'saturate(0.8) brightness(0.62)'; } catch { /* no canvas filter: the wash below still applies */ }
   x.drawImage(bgs.img, 0, 0, c.width, c.height);
   x.filter = 'none';
   x.fillStyle = 'rgba(16,20,36,0.28)'; x.fillRect(0, 0, c.width, c.height);
@@ -231,18 +249,50 @@ const bakedPlate = (bgs) => {
   return c;
 };
 
+// The mid layer: a painted band of silhouettes that scrolls faster than the sky and slower than the
+// play field. Mirrored copies tile it sideways without a seam, so any level length works.
+const _mids = new Map();
+const midPlate = (e) => {
+  const hit = _mids.get(e.img); if (hit) return hit;
+  const c = document.createElement('canvas'); c.width = e.meta.w; c.height = e.meta.h;
+  const x = c.getContext('2d');
+  try { x.filter = 'brightness(0.78) saturate(0.9)'; } catch { /* the wash below still applies */ }
+  x.drawImage(e.img, 0, 0);
+  _mids.set(e.img, c);
+  return c;
+};
+const drawMidLayer = (ctx, W, H, world, view) => {
+  const e = sprite(`bg/par-${world.level?.backdrop || 'storm'}`);
+  if (!e) return; // not in yet (or not painted): the far plate alone
+  const m = midPlate(e);
+  const layerH = H * 0.74, s = layerH / e.meta.h, tw = e.meta.w * s;
+  const sc = view.scale;
+  const scroll = view.camX * 0.32 * sc;
+  // the layer rises a little as the camera climbs, never leaving a gap under it
+  const rise = clamp(view.camY * 0.12 * sc, 0, H * 0.14);
+  const bottom = H * 1.14 - rise;
+  const i0 = Math.floor(scroll / tw);
+  for (let i = i0; -scroll + i * tw < W; i++) {
+    const x = -scroll + i * tw;
+    if (i & 1) { ctx.save(); ctx.translate(x + tw, 0); ctx.scale(-1, 1); ctx.drawImage(m, 0, bottom - layerH, tw, layerH); ctx.restore(); }
+    else ctx.drawImage(m, x, bottom - layerH, tw, layerH);
+  }
+};
+
 const drawBackdrop = (ctx, W, H, world, view, time) => {
   // the painted Storm Ink plate: it covers the view with a little overscan and
   // drifts with the camera (far parallax), pushed back under a storm-slate wash
   // so the gameplay layer in front of it always reads first
-  const bgs = sprite(`bg/${world.level?.backdrop || 'storm'}`) || sprite('bg/storm');
+  const bgs = sprite(`bg/${world.level?.backdrop || 'storm'}`); // not in yet: the drawn sky, never another stage's plate
   if (bgs) {
     const plate = bakedPlate(bgs);
     const iw = bgs.meta.w, ih = bgs.meta.h;
-    const s0 = Math.max(W / iw, H / ih) * 1.12;
+    // far layer: the whole level's travel is spread over 28 % overscan, so it visibly drifts
+    const s0 = Math.max(W / iw, H / ih) * 1.28;
     const dw = iw * s0, dh = ih * s0;
     const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp(view.camY / Math.max(1, world.h - view.h), 0, 1);
     ctx.drawImage(plate, -(dw - W) * fx, -(dh - H) * fy, dw, dh);
+    drawMidLayer(ctx, W, H, world, view);
     return;
   }
   if (_bdLevel !== world.level?.id) { _bdLevel = world.level?.id; _bd = buildBackdrop(world); }
@@ -377,6 +427,15 @@ const drawCrumbleMarks = (ctx, p) => {
 // a spring coil: an inked zig-zag spring under a sulfur cap, squashing when it fires
 const drawSpringCoil = (ctx, p, time) => {
   const k = p.bounceT || 0, cx = p.x + p.w / 2, w = Math.min(p.w * 0.7, 70);
+  // the painted pad, squashed for the beat after it fires (both asked for up front,
+  // so the first bounce never flashes the code coil)
+  const ready = sprite('prop/spring'), flat = sprite('prop/spring-squash');
+  if (ready && flat) {
+    const e = k > 0.45 ? flat : ready;
+    drawSprite(ctx, e, cx, p.y + 4, Math.min(w, 56) / e.meta.w, 1, 'feet');
+    if (k > 0.2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; strokeBolt(ctx, cx - w / 2, p.y - 24, cx + w / 2, p.y - 24, frameSeed(time, (p.x | 0) + 9), { amp: 6, w: 1.5, col: RC.arc, core: '#fff', alpha: k, seg: 6, thin: true }); ctx.restore(); }
+    return;
+  }
   const h = 22 * (1 - 0.5 * k) + (k > 0.6 ? 0 : 6 * k), top = p.y - h;
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath(); for (let i = 0; i <= 6; i++) { const x = cx + (i % 2 ? w / 2 : -w / 2) * 0.8, y = p.y - (i / 6) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(cx, p.y); }
@@ -400,11 +459,14 @@ const drawPlatforms = (ctx, world, view, time) => {
     }
     const shake = p.crumble && p.shakeT > 0 ? (Math.random() - 0.5) * 6 * (p.shakeT / TUNING.crumbleDelay) : 0;
     if (shake) { ctx.save(); ctx.translate(shake, Math.abs(shake) * 0.4); }
-    if (INK) drawInkSlab(ctx, p, world, view, time);
-    if (p.crumble) drawCrumbleMarks(ctx, p);
+    // a crumbling slab is its own painting (cracked all through, so it reads before it is touched)
+    const slab = p.crumble ? sprite('prop/slab') : null;
+    if (slab) ctx.drawImage(slab.img, p.x - 2, p.y - 5, p.w + 4, p.h + 14);
+    else if (INK) drawInkSlab(ctx, p, world, view, time);
+    if (p.crumble && !slab) drawCrumbleMarks(ctx, p);
     if (p.spring) drawSpringCoil(ctx, p, time);
     if (shake) ctx.restore();
-    if (INK) continue;
+    if (INK || slab) continue;
     const thin = p.h <= 26;
     ctx.fillStyle = thin ? RC.platform : RC.ground;
     ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -509,11 +571,32 @@ const drawDoors = (ctx, world, time) => {
     if (k <= 0) continue;
     const h = d.h * k;
     ctx.save();
-    ctx.fillStyle = 'rgba(154,107,255,0.22)'; ctx.fillRect(d.x, d.y, d.w, h);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(190,150,255,0.55)';
-    for (let y = (time * 60) % 10; y < h; y += 10) ctx.fillRect(d.x + 2, d.y + y, d.w - 4, 2);
-    ctx.fillStyle = RC.doorEdge; ctx.fillRect(d.x - 2, d.y - 4, d.w + 4, 5); ctx.fillRect(d.x - 2, d.y + d.h - 1, d.w + 4, 5);
+    // an inked storm shutter: slate slats with a hazard bottom bar and a sulfur lock
+    // lamp; opened, it rolls up into its lintel
+    ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 2, d.y, d.w + 4, h);
+    ctx.fillStyle = '#4a5470'; ctx.fillRect(d.x + 1, d.y, d.w - 2, h - 2);
+    for (let y = h - 14; y > 0; y -= 12) {
+      ctx.fillStyle = INK_LINE; ctx.fillRect(d.x, d.y + y, d.w, 3);
+      ctx.fillStyle = 'rgba(232,220,192,0.28)'; ctx.fillRect(d.x + 2, d.y + y + 3, d.w - 4, 2);
+    }
+    if (h > 18) { // the hazard bar rides the shutter's lower edge
+      const top = d.y + h - 12;
+      ctx.save(); ctx.beginPath(); ctx.rect(d.x + 1, top, d.w - 2, 10); ctx.clip();
+      ctx.fillStyle = '#ffd23a'; ctx.fillRect(d.x, top, d.w, 10);
+      ctx.fillStyle = INK_LINE;
+      for (let x = d.x - 10; x < d.x + d.w; x += 12) { ctx.beginPath(); ctx.moveTo(x, top + 10); ctx.lineTo(x + 6, top + 10); ctx.lineTo(x + 16, top); ctx.lineTo(x + 10, top); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+    if (h > 50) {
+      const ly = d.y + h / 2;
+      ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(d.x + d.w / 2, ly, 9, 0, TAU); ctx.fill();
+      ctx.fillStyle = d.open ? '#5ff0e0' : '#e8562a'; ctx.beginPath(); ctx.arc(d.x + d.w / 2, ly, 5.5, 0, TAU); ctx.fill();
+    }
+    // the lintel and sill
+    for (const y of [d.y - 6, d.y + d.h - 3]) {
+      ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 7, y, d.w + 14, 9);
+      ctx.fillStyle = '#e8dcc0'; ctx.fillRect(d.x - 5, y + 2, d.w + 10, 3);
+    }
     ctx.restore();
   }
 };
@@ -611,7 +694,12 @@ const drawSwitches = (ctx, world, time) => {
     // painted: a conductor node for what it powers, a lever for a door
     const ss = sprite(s.power ? (s.on ? 'prop/node-on' : 'prop/node') : (s.on ? 'prop/switch-on' : 'prop/switch'));
     if (ss) {
-      drawSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 40) / ss.meta.h);
+      if (!s.on) { // a sulfur halo: the thing to shoot must stand out from the dark backdrop
+        const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 46);
+        g.addColorStop(0, 'rgba(255,210,58,0.45)'); g.addColorStop(1, 'rgba(255,210,58,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 46, 0, TAU); ctx.fill();
+      }
+      drawSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 54) / ss.meta.h);
       if (!s.on) { const pr = (time * 0.9) % 1; ctx.save(); ctx.strokeStyle = `rgba(255,226,58,${0.55 * (1 - pr)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, 18 + pr * 24, 0, TAU); ctx.stroke(); ctx.restore(); }
       continue;
     }
@@ -715,7 +803,7 @@ const drawScorches = (ctx, juice) => {
 const PART_PIVOT = {
   'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
   'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
-  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.85, 0.85], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1]
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.85, 0.85], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06]
 };
 let RIG_FLASH = 0;
 /** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
@@ -1049,14 +1137,15 @@ const drawBossGauge = (ctx, b, cx, top, time) => {
 };
 const BOSS_RIGS = {
   gunner: ['gunner-ufo', 'gunner-cannon', 'ufo-flame'], diver: ['diver-body', 'diver-wing'],
-  warden: ['warden-body', 'warden-pincer'], overlord: ['overlord-body']
+  warden: ['warden-body', 'warden-pincer', 'beetle-wing'], overlord: ['overlord-body', 'jetpack', 'booster-flame']
 };
 const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   b._arenaH = arenaH;
   const parts = BOSS_RIGS[b.archetype];
   if (!parts || !has(...parts)) return false;
   const H = b.h * (b.archetype === 'gunner' ? 1.05 : 1.45); // the gunner's saucer is wide: its height stays clear of the HUD // the gunner hangs from the ceiling: kept clear of the HUD
-  const face = b.archetype === 'diver' && b.state === 'dive' ? (b.diveDir || 1) : (player && player.cx < cx ? -1 : 1);
+  const charging = (b.archetype === 'diver' && b.state === 'dive') || (b.archetype === 'overlord' && b.state === 'dash');
+  const face = charging ? (b.diveDir || 1) : (player && player.cx < cx ? -1 : 1);
   // the shot leaves as the telegraph ends: kick the attacking part back
   if ((b._tel || 0) > 0 && !(b.telegraph > 0)) b._kick = 1;
   b._tel = b.telegraph || 0; b._kick = Math.max(0, (b._kick || 0) - 1 / 30);
@@ -1094,16 +1183,35 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     part(ctx, partK, -H * 0.1, -H * 0.08, H * 0.55, flap - 0.5);
   } else if (b.archetype === 'warden') {
     const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
+    // what holds a beetle up: two buzzing wings behind the shell, blurred by their own beat
+    const beat = Math.sin(time * 42);
+    ctx.save(); ctx.globalAlpha = 0.9;
+    part(ctx, 'beetle-wing', -H * 0.02, -H * 0.24, H * 0.62, -0.1 - beat * 0.3, -1, 1, true);
+    part(ctx, 'beetle-wing', -H * 0.16, -H * 0.18, H * 0.7, 0.35 + beat * 0.38, -1, 1);
+    ctx.restore();
     part(ctx, partK, H * 0.4, H * 0.06, H * 0.42, snap - 0.15, 1, 1, true); // the upper pincer, behind
     part(ctx, bodyK, 0, 0, H);
     part(ctx, partK, H * 0.42, H * 0.14, H * 0.42, -snap * 0.6 + 0.2, 1, -1); // the lower pincer, mirrored
   } else {
-    // the overlord's arms are part of its body: the whole gorilla winds up (rears back,
-    // rises), then LUNGES on the strike; idle, it bobs on its knuckles, faster in rage
-    const rear = tw * 0.22, lunge = b._kick * 0.18;
-    const bob = Math.abs(Math.sin(time * (3 + anger * 4))) * H * 0.03;
-    ctx.save(); ctx.translate(lunge * H * 0.6, H * 0.5 - bob - tw * H * 0.06); ctx.rotate(-rear + lunge);
+    // the overlord flies on a rocket pack: the boosters burn downward while it holds a wall,
+    // swell in the wind-up, and swing back to throw it across the room in the dash. Its arms
+    // are part of its body, so the whole gorilla rears back, then LUNGES.
+    const dashing = b.state === 'dash';
+    const rear = tw * 0.22, lunge = b._kick * 0.18 + (dashing ? 0.22 : 0);
+    const bob = Math.sin(time * (3 + anger * 4)) * H * 0.03;
+    // always visibly airborne: even at floor height there is a gap with fire in it (drawing only)
+    const foot = Math.min(b.h * 0.5 - H * 0.08, (arenaH - 80 - H * 0.3) - cy);
+    ctx.save(); ctx.translate(lunge * H * 0.3, foot - bob - tw * H * 0.06); ctx.rotate(-rear + lunge);
+    const px = -H * 0.38, py = -H * 0.68, ph = H * 0.82;
+    const len = H * (dashing ? 0.66 : 0.46 + tw * 0.2);
+    for (const k of [-1, 1]) {
+      const fl = 0.85 + 0.25 * Math.abs(Math.sin(time * 33 + k * 2));
+      part(ctx, 'booster-flame', px + k * ph * 0.2, py + ph * 0.46, len * fl, dashing ? 1.15 : k * 0.08);
+    }
+    part(ctx, 'jetpack', px, py, ph);
     part(ctx, bodyK, 0, -H * 0.5, H);
+    // small thrusters in the feet: the fire a player sees under it, whatever hides the pack
+    for (const fx of [-H * 0.2, H * 0.14]) part(ctx, 'booster-flame', fx, -H * 0.03, H * (dashing ? 0.2 : 0.3) * (0.85 + 0.25 * Math.abs(Math.sin(time * 37 + fx))), dashing ? 1.15 : 0);
     ctx.restore();
   }
   RIG_FLASH = 0;
@@ -1114,7 +1222,10 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   }
   ctx.restore();
   // the gauge rides under a boss in the upper half of the arena, over one in the lower half (always on screen)
-  drawBossGauge(ctx, b, cx, cy < b._arenaH * 0.45 ? cy + H * (b.archetype === 'gunner' ? 0.98 : 0.72) : cy - H * 0.55, time);
+  let gaugeAt = cy < b._arenaH * 0.45 ? cy + H * (b.archetype === 'gunner' ? 0.98 : 0.72) : cy - H * 0.55;
+  // the overlord is drawn lifted off the floor: its gauge rides above the crown as drawn
+  if (b.archetype === 'overlord' && cy >= b._arenaH * 0.45) gaugeAt = cy + Math.min(b.h * 0.5 - H * 0.08, (b._arenaH - 80 - H * 0.3) - cy) - H * 1.04;
+  drawBossGauge(ctx, b, cx, gaugeAt, time);
   return true;
 };
 
@@ -1279,6 +1390,11 @@ const drawBeam = (ctx, world, time) => {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   // the damage band as a faint ionised sheath that fades to its edges (keeps
   // the hit area readable without drawing a hard box)
+  // every slice ends at its own wall: the whole beam is clipped to that skyline
+  if (b.rows) { // (plus the rounded muzzle cap the beam always started with)
+    ctx.beginPath(); for (const r of b.rows) ctx.rect(b.dir > 0 ? b.x0 : b.x0 - r.len, r.y, r.len, r.h);
+    const cr = b.h * (b.max ? 0.62 : 0.55) * 0.5 + 4; ctx.moveTo(b.x0 + cr, b.yC); ctx.arc(b.x0, b.yC, cr, 0, TAU); ctx.clip();
+  }
   const sg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
   const sa = a * (b.max ? 0.2 : 0.12);
   sg.addColorStop(0, 'rgba(159,232,255,0)'); sg.addColorStop(0.5, `rgba(159,232,255,${sa})`); sg.addColorStop(1, 'rgba(159,232,255,0)');
@@ -1313,7 +1429,7 @@ const drawBeam = (ctx, world, time) => {
     for (const h of b.hits || []) {
       if (n++ > 8) break;
       const hx = h.x;
-      strokeBolt(ctx, hx - b.dir * 30, yC, h.x, h.y, seed + 90 + n, { amp: 16, w: 2.6, col: RC.beam, core: '#ffffff', alpha: a, branches: 2, seg: 10 });
+      strokeBolt(ctx, hx - b.dir * 30, clamp(h.y, b.y + 6, b.y + b.h - 6), h.x, h.y, seed + 90 + n, { amp: 16, w: 2.6, col: RC.beam, core: '#ffffff', alpha: a, branches: 2, seg: 10 });
     }
   }
   const w = INK ? (b.max ? 4 : 2 + f * 2) : (b.max ? 9 : 2.5 + f * 5);
@@ -1451,6 +1567,81 @@ const drawChargeRing = (ctx, R, cf, full, time, skills) => {
   ctx.restore();
 };
 
+// The hero's own lightning: arcs that jump off the fluff. Slot k re-rolls its angle and length ~14 times a
+// second, so the crackle never repeats and never turns with the roll. More Volt, more arcs; drained, a few
+// weak grey ones; hit, they all flare white.
+const hash1 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
+  const n = lowV ? 3 : 5 + Math.round(clamp(vf, 0, 1.5) * 3) + (p.over ? 3 : 0) + (flash ? 3 : 0);
+  const core = flash ? '#ffffff' : lowV ? '#b8bccb' : p.over ? '#fffdf2' : '#ffe680';
+  const rim = flash ? '#ff9b7a' : lowV ? '#7a7f90' : '#ffb000';
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (let k = 0; k < n; k++) {
+    const tick = Math.floor(time * (lowV ? 6 : 14) + k * 3.7);
+    if (hash1(tick * 7 + k) < (lowV ? 0.5 : 0.18)) continue; // gaps: it crackles, it does not glow evenly
+    const a = (k / n) * TAU + (hash1(tick + k * 13) - 0.5) * (TAU / n) * 1.3;
+    const len = R * (0.35 + hash1(tick * 3 + k) * (p.over ? 0.8 : 0.55));
+    const segs = 3;
+    const pts = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs, r = R * 0.9 + len * t, j = i === 0 ? 0 : (hash1(tick + k * 31 + i * 5) - 0.5) * R * 0.6;
+      const px = Math.cos(a) * r - Math.sin(a) * j, py = Math.sin(a) * r + Math.cos(a) * j;
+      pts.push(px, py);
+    }
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(4, R * 0.15); ctx.stroke();
+    ctx.strokeStyle = rim; ctx.lineWidth = Math.max(2.4, R * 0.085); ctx.stroke();
+    ctx.strokeStyle = core; ctx.lineWidth = Math.max(1.2, R * 0.035); ctx.stroke();
+  }
+  ctx.restore();
+};
+
+// The hero's body: a ball of static-electric FLUFF, drawn in code so it can breathe. Two rings of soft inked tufts
+// around a cream core; the tufts sway and puff on their own clocks, stand up when overcharged, go limp and grey
+// when drained, and flatten on a hit. The ring turns with the roll; the lightning arcs and the face do not.
+const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash) => {
+  const over = !!p.over;
+  const puff = lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2;
+  const rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
+  const midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
+  const tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
+  const rings = [{ n: 17, base: 0.84, len: 0.2, off: 0.5, ph: 0 }, { n: 15, base: 0.8, len: 0.26, off: 0, ph: 2.1 }];
+  const shapes = [];
+  for (const g of rings) for (let i = 0; i < g.n; i++) {
+    const h = hash1(i * 9.7 + g.ph), a = ((i + g.off) / g.n) * TAU + roll;
+    const sway = Math.sin(time * (2.2 + h * 1.6) + i * 1.7 + g.ph) * 0.14;
+    const len = R * g.len * (0.7 + h * 0.6) * puff * (1 + 0.12 * Math.sin(time * 3.1 + i));
+    shapes.push({ a: a + sway * 0.4, bw: (TAU / g.n) * 0.62, r0: R * g.base, r1: R * g.base + len, bend: sway });
+  }
+  const path = (s) => {
+    const ax = Math.cos(s.a - s.bw / 2) * s.r0, ay = Math.sin(s.a - s.bw / 2) * s.r0;
+    const bx = Math.cos(s.a + s.bw / 2) * s.r0, by = Math.sin(s.a + s.bw / 2) * s.r0;
+    const tx = Math.cos(s.a + s.bend) * s.r1, ty = Math.sin(s.a + s.bend) * s.r1;
+    const mx = Math.cos(s.a) * (s.r0 + (s.r1 - s.r0) * 0.55), my = Math.sin(s.a) * (s.r0 + (s.r1 - s.r0) * 0.55);
+    const nx = -Math.sin(s.a), ny = Math.cos(s.a), w = (s.r1 - s.r0) * 0.36;
+    ctx.beginPath(); ctx.moveTo(ax, ay);
+    ctx.quadraticCurveTo(mx + nx * (-w), my + ny * (-w), tx, ty);
+    ctx.quadraticCurveTo(mx + nx * w, my + ny * w, bx, by); ctx.closePath();
+  };
+  ctx.lineJoin = 'round';
+  // pass 1: the ink silhouette (every tuft and the core, stroked heavy)
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(4, R * 0.13);
+  for (const s of shapes) { path(s); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.stroke();
+  // pass 2: the fills, back to front, so the inner strokes disappear and only the contour stays
+  for (const s of shapes) {
+    const g = ctx.createRadialGradient(0, 0, s.r0 * 0.9, 0, 0, s.r1);
+    g.addColorStop(0, midC); g.addColorStop(1, tipC);
+    ctx.fillStyle = g; path(s); ctx.fill();
+  }
+  const cg = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.92);
+  cg.addColorStop(0, flash ? '#ffffff' : lowV ? '#eceae2' : '#fffdf2'); cg.addColorStop(0.62, midC); cg.addColorStop(1, rimC);
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.fill();
+  // a few ink fur-flicks on the core, turning with the roll
+  ctx.strokeStyle = 'rgba(120,80,10,0.35)'; ctx.lineWidth = Math.max(1.5, R * 0.04); ctx.lineCap = 'round';
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + roll * 1.0 + 0.4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62); ctx.lineTo(Math.cos(a + 0.12) * R * 0.8, Math.sin(a + 0.12) * R * 0.8); ctx.stroke(); }
+};
+
 const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   const R = p.h * HERO_R;
   const floorY = p.y + p.h;
@@ -1509,16 +1700,17 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   else if (lowV) { bg.addColorStop(0, '#e6e2d6'); bg.addColorStop(1, '#7a7f90'); }
   else { bg.addColorStop(0, '#fffdf2'); bg.addColorStop(0.55, '#fff3b0'); bg.addColorStop(1, p.over ? '#ffe680' : '#ffcb2e'); }
   // the PAINTED body (Art Desk, hero-ball sheet): one drawing per power state, turned by the roll
-  const painted = sprite(flash ? 'hero/ball-hit' : lowV ? 'hero/ball-drained' : p.over ? 'hero/ball-over' : 'hero/ball') || sprite('hero/ball');
+  const painted = null; // (the painted discs are retired: the fluff below is drawn live so it can breathe)
+  fluffBody(ctx, R, HERO.roll, time, vf, p, lowV, flash);
   if (painted) {
     const d = R * 2.08 / painted.meta.h; // every state at the same ball size (sparks may spill past it)
     ctx.save(); ctx.rotate(HERO.roll); ctx.drawImage(painted.img, -painted.meta.w * d / 2, -painted.meta.h * d / 2, painted.meta.w * d, painted.meta.h * d); ctx.restore();
-  } else { ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); }
+  }
 
   ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.clip();
   // the ink lightning inside, turning with the roll (drawn only without the painting)
   ctx.save(); ctx.rotate(HERO.roll);
-  if (!painted)
+  if (false)
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * TAU;
     strokeBolt(ctx, Math.cos(a) * R * 0.12, Math.sin(a) * R * 0.12, Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05, BALL_SEEDS[i],
@@ -1533,41 +1725,54 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   // rim light (fixed to the light: it never rolls) and the brush contour
   ctx.strokeStyle = '#fffdf2'; ctx.globalAlpha = 0.85; ctx.lineWidth = R * 0.1;
   ctx.beginPath(); ctx.arc(0, 0, R * 0.8, Math.PI * 1.08, Math.PI * 1.45); ctx.stroke();
-  if (!painted) {
+  if (false) {
     ctx.globalAlpha = 1; ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(2.5, R * 0.12);
     ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
   }
   ctx.globalAlpha = 1;
+
+  // the living lightning: short inked arcs that crackle off the fluff, re-rolled many times a second and
+  // never turned by the roll, so the ball reads as a creature that is itself electric
+  drawBallArcs(ctx, R, time, vf, p, lowV, flash);
 
   // the face: upright, looking where it goes
   const f = p.facing || 1;
   const lx = clamp(p.vx / 900, -1, 1) * R * 0.12 + f * R * 0.1, ly = clamp(p.vy / 1600, -1, 1) * R * 0.1;
   const blinking = (time % 3.7) < 0.12 || ((time + 1.3) % 9.1) < 0.1; // two blink rhythms, never in step
   ctx.lineCap = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(2, R * 0.08);
+  // big wet toy eyes set low and wide: a teal iris, two highlights, a lid, soft cheeks
+  const cheek = flash || lowV ? null : p.over ? 'rgba(255,200,90,0.55)' : 'rgba(255,128,96,0.42)';
+  if (cheek) for (const s of [-1, 1]) { ctx.fillStyle = cheek; ctx.beginPath(); ctx.ellipse(s * R * 0.5 + lx * 0.6, R * 0.26 + ly * 0.5, R * 0.13, R * 0.075, 0, 0, TAU); ctx.fill(); }
   for (const s of [-1, 1]) {
-    const ex = s * R * 0.3 + lx, ey = -R * 0.12 + ly;
+    const ex = s * R * 0.3 + lx, ey = R * 0.0 + ly;
     if (flash) { // squeezed shut: > <
-      ctx.lineWidth = Math.max(2.5, R * 0.11); ctx.beginPath(); ctx.moveTo(ex - s * R * 0.1, ey - R * 0.1); ctx.lineTo(ex + s * R * 0.06, ey); ctx.lineTo(ex - s * R * 0.1, ey + R * 0.1); ctx.stroke();
+      ctx.lineWidth = Math.max(2.5, R * 0.11); ctx.beginPath(); ctx.moveTo(ex - s * R * 0.12, ey - R * 0.12); ctx.lineTo(ex + s * R * 0.08, ey); ctx.lineTo(ex - s * R * 0.12, ey + R * 0.12); ctx.stroke();
       continue;
     }
-    if (blinking) { ctx.beginPath(); ctx.moveTo(ex - R * 0.1, ey); ctx.lineTo(ex + R * 0.1, ey); ctx.stroke(); continue; }
-    const eh = R * (lowV ? 0.16 : 0.26), ew = R * 0.17;
-    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(ex, ey, ew + 1.5, eh + 1.5, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = p.over ? '#5ff0e0' : '#1fb3a6'; ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - ew * 0.3 + f * ew * 0.15, ey - eh * 0.4, ew * 0.38, 0, TAU); ctx.fill();
-    if (cf > 0.2 || lowV) { // brows: a frown while charging, a heavy lid when drained
-      ctx.beginPath();
-      if (lowV) { ctx.moveTo(ex - ew * 1.2, ey - eh * 0.6); ctx.lineTo(ex + ew * 1.2, ey - eh * 0.6); }
-      else { ctx.moveTo(ex - s * ew * 1.3, ey - eh * 1.5); ctx.lineTo(ex + s * ew * 0.9, ey - eh * 1.05); }
+    if (blinking) { ctx.beginPath(); ctx.arc(ex, ey + R * 0.02, R * 0.13, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); continue; }
+    const eh = R * (lowV ? 0.2 : 0.33), ew = R * (lowV ? 0.2 : 0.24);
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(ex, ey, ew + 2, eh + 2, 0, 0, TAU); ctx.fill();
+    const ig = ctx.createLinearGradient(0, ey - eh, 0, ey + eh);
+    if (p.over) { ig.addColorStop(0, '#9ffff0'); ig.addColorStop(1, '#27d6c2'); } else { ig.addColorStop(0, '#2fc8b8'); ig.addColorStop(1, '#0f7f86'); }
+    ctx.fillStyle = ig; ctx.beginPath(); ctx.ellipse(ex, ey, ew, eh, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(ex + f * ew * 0.1, ey + eh * 0.05, ew * 0.52, eh * 0.52, 0, 0, TAU); ctx.fill(); // the pupil
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(ex - ew * 0.32 + f * ew * 0.12, ey - eh * 0.38, ew * 0.36, eh * 0.28, -0.3, 0, TAU); ctx.fill();      // the big catch-light
+    ctx.beginPath(); ctx.arc(ex + ew * 0.38 + f * ew * 0.08, ey + eh * 0.42, ew * 0.15, 0, TAU); ctx.fill();                          // the small one
+    if (cf > 0.2 || lowV) { // brows: a determined frown while charging, a heavy lid when drained
+      ctx.lineWidth = Math.max(2, R * 0.08); ctx.beginPath();
+      if (lowV) { ctx.moveTo(ex - ew * 1.2, ey - eh * 0.55); ctx.lineTo(ex + ew * 1.2, ey - eh * 0.55); }
+      else { ctx.moveTo(ex - s * ew * 1.3, ey - eh * 1.45); ctx.lineTo(ex + s * ew * 0.9, ey - eh * 1.05); }
       ctx.stroke();
     }
   }
-  // mouth: a smile, an O in a big jump, a gritted line while charging
-  const mx = lx * 1.2, my = R * 0.3 + ly;
+  // mouth: a tiny cat smile, an O in a big jump, a gritted line while charging
+  ctx.lineWidth = Math.max(2, R * 0.07);
+  const mx = lx * 1.1, my = R * 0.36 + ly;
   ctx.beginPath();
-  if (flash || cf > 0.2) { ctx.moveTo(mx - R * 0.12, my); ctx.lineTo(mx + R * 0.12, my); ctx.stroke(); }
+  if (flash || cf > 0.2) { ctx.moveTo(mx - R * 0.1, my); ctx.lineTo(mx + R * 0.1, my); ctx.stroke(); }
   else if (!p.onGround && p.vy < -500) { ctx.fillStyle = INK_LINE; ctx.ellipse(mx, my, R * 0.07, R * 0.1, 0, 0, TAU); ctx.fill(); }
-  else { ctx.arc(mx, my - R * 0.08, R * 0.12, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke(); }
+  else { const w = R * 0.085; ctx.moveTo(mx - w * 2, my - R * 0.02); ctx.arc(mx - w, my - R * 0.02, w, Math.PI, Math.PI * 0.1, true); ctx.moveTo(mx, my - R * 0.02 + w * 0.4); ctx.arc(mx + w, my - R * 0.02, w, Math.PI * 0.9, 0, true); ctx.stroke(); }
 
   ctx.restore();
 };

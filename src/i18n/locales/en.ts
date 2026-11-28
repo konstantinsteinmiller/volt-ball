@@ -71,6 +71,9 @@ export default {
       'best': "Best",
       'newBest': "New best!",
       'newWeapon': "New weapon",
+      'finaleTitle': "Grid restored",
+      'finaleStages': "All {n} stages cleared",
+      'finaleMedals': "Medals {got} / {total}",
       'stages': "Stages"
     },
     'select': {
@@ -102,18 +105,38 @@ export default {
     'hint': {
       'boss': "Climb high. Only a full charge cracks its armor.",
       'relays': "Destroy the relay nodes first: the shield falls with them.",
-      'finale': "Hold a full charge and release when it comes to your height."
+      'finale': "Dodge its charge. Release a full charge while it clings to a wall."
     },
     'down': {
       'title': "Power lost",
       'continue': "Continue here",
-      'restart': "Restart stage"
+      'restart': "Restart stage",
+      'beacon': "Back to the beacon"
     },
     'medal': {
       'speed': "Speed",
       'power': "Power",
       'untouched': "No hits",
       'title': "Medals"
+    },
+    'tip': {
+      'beacon': "Beacons save your spot",
+      'spring': "Land on springs to launch",
+      'crumble': "Cracked slabs fall",
+      'switch': "Shoot the switch",
+      'weapon': "Switch weapons",
+      'threshold': "Solid only while charged",
+      'surge': "Spend Volt to pass",
+      'over': "Overpowered! Ram them",
+      'updraft': "Ride the wind",
+      'strike': "Lightning! Take cover",
+      'chase': "Outrun the blackout!",
+      'tank': "Drink an energy tank",
+      'relay': "Break the relays first",
+      'wall': "Hit it on the wall"
+    },
+    'rush': {
+      'title': "Boss rush"
     },
     'weapon': {
       'buster': "Volt Buster",

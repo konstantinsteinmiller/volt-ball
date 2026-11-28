@@ -77,6 +77,20 @@ export const recordVoltBest = (levelId: number, run: StageRun): BestResult => {
   return { best, improved, first: !prev }
 }
 
+// ─── Boss rush: one best time ────────────────────────────────────────────────
+export const RUSH_KEY = 'volt_rush'
+export const loadRushBest = (): number | null => {
+  const v = getState<unknown>(RUSH_KEY, null)
+  return isStat(v) ? v : null
+}
+/** Record a finished rush; returns the best after it and whether it beat an earlier one. */
+export const recordRushBest = (time: number): { best: number, improved: boolean } => {
+  const prev = loadRushBest()
+  const best = prev == null ? time : Math.min(prev, time)
+  setState(RUSH_KEY, best)
+  return { best, improved: prev != null && time < prev }
+}
+
 // ─── Medals (roadmap Phase 5) ────────────────────────────────────────────────
 // Derived from the bests, so they need no save field of their own and can never
 // be lost: SPEED (best time at or under par), POWER (60 %+ Volt left at the gate),
@@ -92,6 +106,8 @@ export const medalsFor = (run: StageRun | undefined | null, par: number): Medals
 export const resetVoltProgress = (): void => {
   removeState(PROGRESS_KEY)
   removeState(BEST_KEY)
+  removeState(RUSH_KEY)
+  removeState('volt_tips')
   removeState('volt_tutorial') // tutorialSave.TUTORIAL_KEY: a fresh start is coached again
   flushPersist()
 }

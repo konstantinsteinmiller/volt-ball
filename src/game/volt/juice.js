@@ -124,6 +124,18 @@ export class Juice {
     }
     this.particles.burst(s.x + s.w / 2, s.y + s.h / 2, 12, { color: '#e8dcc0', speedMin: 40, speedMax: 180, grav: 700, lifeMin: 0.3, lifeMax: 0.7, sizeMin: 2, sizeMax: 4, drag: 1 });
   }
+  // a hostile shot caught in a full charge: it bursts into sulfur sparks and a puff
+  pulverise(x, y, big) {
+    this.puff(HIT_FX, x, y, big ? 70 : 44, 0.26);
+    this.rings.push({ x, y, r0: 4, r1: big ? 60 : 36, life: 0.2, maxLife: 0.2, col: JC.arc, w: 3 });
+    this.particles.burst(x, y, big ? 16 : 9, { color: JC.beamHot, speedMin: 90, speedMax: 340, lifeMin: 0.15, lifeMax: 0.4, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.6 });
+  }
+  gridOn(x, y) {
+    this.kick(3);
+    this.rings.push({ x, y, r0: 10, r1: 150, life: 0.5, maxLife: 0.5, col: JC.radial, w: 5 });
+    this.rings.push({ x, y, r0: 10, r1: 90, life: 0.35, maxLife: 0.35, col: JC.arc, w: 4 });
+    this.particles.burst(x, y, 24, { color: JC.arc, speedMin: 80, speedMax: 340, lifeMin: 0.3, lifeMax: 0.8, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.4 });
+  }
   crumbleBack(s) { this.particles.burst(s.x + s.w / 2, s.y, 8, { color: JC.arc, speedMin: 30, speedMax: 120, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 3, additive: true, drag: 2 }); }
   strike(x, y) {
     this.kick(7); this.flashScreen('#fff8dc', 0.35);
@@ -162,6 +174,11 @@ export class Juice {
 
   // Floating wobble-rise-fade labels (damage-number style) — used for OVERPOWERED.
   // `key` is an i18n key (volt.fx.*); the host injects `tr` (vue-i18n t).
+  /** A chain count or a rush progress mark: digits, so no translation. */
+  combo(x, y, n) {
+    this.labels.push({ text: typeof n === 'number' ? `×${n}` : n, x, y, vy: -52, life: 1.1, maxLife: 1.1, wob: 0, size: typeof n === 'number' ? Math.min(46, 26 + n * 4) : 34, color: '#5ff0e0' });
+  }
+
   spawnLabel(key, x, y, color = '#ffe23a', size = 34) {
     const text = this.tr ? this.tr(key) : key;
     this.labels.push({ text, x, y, vy: -46, life: 1.3, maxLife: 1.3, wob: Math.random() * TAU, size, color });

@@ -17,11 +17,11 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { tutor, voltGame } from '@/game/volt/host'
+import { tipState, tutor, voltGame } from '@/game/volt/host'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
 import {
-  COL, drawArrow, drawCheck, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawTag, easeOutBack, inkBolt,
+  COL, drawArrow, drawCheck, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -29,11 +29,12 @@ const { t } = useI18n()
 const cv = ref<HTMLCanvasElement | null>(null)
 const badgeBox = ref<HTMLElement | null>(null)
 const skipBox = ref<HTMLElement | null>(null)
+const cardBox = ref<HTMLElement | null>(null)
 
 let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
 let mode: InputMode = 'keys'
 let touchShown = false, touchCheckT = 0, keysSeen = false
-const keyText: Record<string, string> = { right: 'D', beam: 'J', dash: 'E' }
+const keyText: Record<string, string> = { right: 'D', beam: 'J', dash: 'E', weapon: 'Q', tank: 'T' }
 
 interface Flight { kind: string; t0: number; amount: number; from?: { x: number; y: number } }
 const flights: Flight[] = []
@@ -78,6 +79,7 @@ const frame = (now: number): void => {
   const T = g?.tut, v = g?._view
   placeDom()
   if (!g || !T || !v) return
+  const tip = g.tips?.render
   const R = T.render
   const font = CANVAS_FONT.stack
   const calm = prefs.reduceMotion
@@ -212,6 +214,32 @@ const frame = (now: number): void => {
   }
 
   if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawArrow(ctx, ball.x, ball.y, q.x, q.y, calm ? 0 : clock) }
+  if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
+}
+
+/** A mechanic tip (tips.js): the lightbox on the thing, its drawn marks, and the chip or button that answers it. */
+const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }, m: InputMode, font: string, time: number): void => {
+  const chip = tip.coach === 'weapon' ? rectOf('.weapon-chip') : tip.coach === 'tank' ? rectOf('.tank-chip') : null
+  const btn = tip.coach === 'beam' && m === 'touch' ? rectOf('.touch-controls [data-coach="beam"]') : chip
+  if (tip.frozen) {
+    const holes: (Hole | RectHole)[] = tip.spots.map((s: { x: number; y: number; r: number }) => {
+      const q = S(s.x, s.y); return { kind: 'circle' as const, x: q.x, y: q.y, r: Math.max(40, s.r * v.scale) }
+    })
+    if (chip) holes.push({ kind: 'rect', x: chip.left - 6, y: chip.top - 6, w: chip.width + 12, h: chip.height + 12 })
+    drawDim(ctx, W, H, Math.min(0.55, tip.t * 5), holes, time)
+    for (const k of tip.marks) {
+      const a = S(k.x, k.y), b = k.x2 == null ? a : S(k.x2, k.y2)
+      drawMark(ctx, k.k, a, b, (k.lift || 0) * v.scale, time)
+    }
+    if (tip.tag) { const q = S(tip.tag.x, tip.tag.y); drawTag(ctx, tip.tag.text, q.x, q.y, COL.SULFUR, font, 18) }
+  }
+  if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
+    drawFinger(ctx, chip, time, false, 0)
+    if (m !== 'touch') drawGlyph(ctx, m, tip.coach, chip.left + chip.width / 2, chip.bottom + 34, 20, true, glyphText(), font)
+  } else if (tip.coach === 'beam') {
+    drawGlyph(ctx, m, 'beam', ball.x, ball.y - 90, 20, true, glyphText(), font)
+    if (btn) drawFinger(ctx, btn, time, false, 0)
+  }
 }
 
 /**
@@ -253,11 +281,13 @@ const placeDom = (): void => {
     const bar = rectOf('.volt-track')
     if (bar) { b.style.left = `${Math.round(bar.left + bar.width / 2)}px`; b.style.top = `${Math.round(bar.bottom + 10)}px` }
   }
+  const c = cardBox.value
+  if (c) { const hud = rectOf('.volt-hud'); c.style.top = `${Math.round((hud?.bottom ?? 0) + 14)}px` }
   const s = skipBox.value
   if (s) { const hud = rectOf('.volt-hud'); s.style.top = `${Math.round((hud?.bottom ?? 0) + 8)}px` }
 }
 
-const skipAll = (): void => { (voltGame.value as any)?.tut?.retire() }
+const skipAll = (): void => { const g = voltGame.value as any; if (tipState.id) g?.tips?.retire(); else g?.tut?.retire() }
 
 onMounted(() => {
   resize()
@@ -292,8 +322,9 @@ onBeforeUnmount(() => {
         svg(viewBox="0 0 24 24" aria-hidden="true")
           path(d="M13.5 1.5 4 13.5h6.2L9 22.5l10-12.6h-6.4z")
         span.word {{ t('volt.tut.ammo') }}
+    .tip-card(v-if="tipState.id" ref="cardBox" :key="tipState.id" role="status") {{ t(`volt.tip.${tipState.id}`) }}
     button.tut-skip(
-      v-if="tutor.active && tutor.lesson"
+      v-if="(tutor.active && tutor.lesson) || (tipState.id && tipState.frozen)"
       ref="skipBox"
       type="button"
       :aria-label="t('volt.tut.skip')"
@@ -376,6 +407,25 @@ $rust: #e8562a
   40%
     transform: scale(1.3)
 
+// a mechanic tip's few words: the same stamped ink caption as the badge
+.tip-card
+  position: fixed
+  left: 50%
+  transform: translateX(-50%) rotate(-1.5deg)
+  width: max-content
+  max-width: min(74vw, 30rem)
+  padding: 0.45em 1em
+  background: $cream
+  color: $ink
+  border: 3px solid $ink
+  box-shadow: 4px 4px 0 $ink
+  font-size: clamp(0.85rem, 2.9vmin, 1.3rem)
+  line-height: 1.25
+  text-align: center
+  text-transform: uppercase
+  letter-spacing: 0.04em
+  animation: stamp 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both
+
 .tut-skip
   position: fixed
   right: calc(1.8vmin + env(safe-area-inset-right))
@@ -400,6 +450,6 @@ $rust: #e8562a
     box-shadow: 1px 1px 0 $ink
 
 @media (prefers-reduced-motion: reduce)
-  .tut-badge, .tut-badge svg
+  .tut-badge, .tut-badge svg, .tip-card
     animation: none !important
 </style>

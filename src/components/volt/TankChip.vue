@@ -6,8 +6,10 @@
  */
 import { useI18n } from 'vue-i18n'
 import { hud, voltGame } from '@/game/volt/host'
+import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+const icon = artUrl('pickup/tank')
 </script>
 
 <template lang="pug">
@@ -17,7 +19,8 @@ const { t } = useI18n()
     :aria-label="`${t('volt.hud.tank')} (${hud.tanks})`"
     @click="voltGame?.useTank()"
   )
-    span.can E
+    img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
+    span.can(v-else) E
     span.count ×{{ hud.tanks }}
     kbd.key T
 </template>
@@ -51,6 +54,11 @@ const { t } = useI18n()
   color: #ffffff
   font-size: 0.8em
   text-shadow: var(--ui-text-outline)
+
+.icon
+  width: 1.7em
+  height: 2em
+  object-fit: contain
 
 .count
   color: #bff6ff

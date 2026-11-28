@@ -67,6 +67,9 @@ export default {
       'best': "Record",
       'newBest': "Nieuw record!",
       'newWeapon': "Nieuw wapen",
+      'finaleTitle': "Net hersteld",
+      'finaleStages': "Alle {n} levels voltooid",
+      'finaleMedals': "Medailles {got} / {total}",
       'stages': "Levels"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Klim omhoog. Alleen een volle lading kraakt het pantser.",
       'relays': "Vernietig eerst de relais: het schild valt met hen.",
-      'finale': "Houd een volle lading vast en laat los als hij op jouw hoogte komt."
+      'finale': "Ontwijk zijn stormloop. Laat een volle lading los terwijl hij aan de muur hangt."
     },
     'down': {
       'title': "Stroom kwijt",
       'continue': "Hier verdergaan",
-      'restart': "Level opnieuw"
+      'restart': "Level opnieuw",
+      'beacon': "Terug naar het baken"
     },
     'medal': {
       'speed': "Snelheid",
       'power': "Energie",
       'untouched': "Ongeraakt",
       'title': "Medailles"
+    },
+    'tip': {
+      'beacon': "Bakens bewaren je plek",
+      'spring': "Land op veren en schiet omhoog",
+      'crumble': "Gebarsten platen vallen",
+      'switch': "Schiet op de schakelaar",
+      'weapon': "Wissel van wapen",
+      'threshold': "Alleen vast als je geladen bent",
+      'surge': "Verbruik Volt om erdoor te komen",
+      'over': "Oppermachtig! Ram ze",
+      'updraft': "Rij op de wind",
+      'strike': "Bliksem! Zoek dekking",
+      'chase': "Ontsnap aan de black-out!",
+      'tank': "Gebruik een energietank",
+      'relay': "Breek eerst de relais",
+      'wall': "Raak hem aan de muur"
+    },
+    'rush': {
+      'title': "Baas-marathon"
     },
     'weapon': {
       'buster': "Volt Buster",

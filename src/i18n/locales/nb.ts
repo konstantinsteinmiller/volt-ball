@@ -67,6 +67,9 @@ export default {
       'best': "Rekord",
       'newBest': "Ny rekord!",
       'newWeapon': "Nytt våpen",
+      'finaleTitle': "Strømnettet gjenopprettet",
+      'finaleStages': "Alle {n} brett klart",
+      'finaleMedals': "Medaljer {got} / {total}",
       'stages': "Brett"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Klatre høyt. Bare full lading knekker panseret.",
       'relays': "Ødelegg reléene først: skjoldet faller med dem.",
-      'finale': "Hold en full lading og slipp når den kommer i din høyde."
+      'finale': "Unngå stormangrepet. Slipp full ladning mens den henger på veggen."
     },
     'down': {
       'title': "Strømmen er borte",
       'continue': "Fortsett her",
-      'restart': "Start brettet på nytt"
+      'restart': "Start brettet på nytt",
+      'beacon': "Tilbake til fyret"
     },
     'medal': {
       'speed': "Fart",
       'power': "Energi",
       'untouched': "Uskadd",
       'title': "Medaljer"
+    },
+    'tip': {
+      'beacon': "Fyrene lagrer plassen din",
+      'spring': "Land på fjæra og fly",
+      'crumble': "Sprukne plater faller",
+      'switch': "Skyt på bryteren",
+      'weapon': "Bytt våpen",
+      'threshold': "Fast bare når du er ladet",
+      'surge': "Bruk Volt for å komme forbi",
+      'over': "Overladet! Ram dem",
+      'updraft': "Ri på vinden",
+      'strike': "Lyn! Søk dekning",
+      'chase': "Løp fra strømbruddet!",
+      'tank': "Bruk en energitank",
+      'relay': "Knus reléene først",
+      'wall': "Treff den på veggen"
+    },
+    'rush': {
+      'title': "Bossrush"
     },
     'weapon': {
       'buster': "Volt Buster",

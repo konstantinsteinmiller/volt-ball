@@ -254,6 +254,9 @@ const runBackgroundWarmup = (): void => {
     // first tap or window can come any second), then the late kit pieces and the gameplay SFX.
     try {
       // Off the hot path: the UI sounds (the first tap or window can come any second). Gameplay sound is synthesised by the engine.
+      // never in the startup's way (roadmap #hot-1): this runs after the loader has gone
+      const { whenLoaderGone } = await import('@/use/useSceneReady')
+      await whenLoaderGone()
       const sp = await import('@/use/useSoundPreload')
       await sp.preloadUiSounds()
     } catch { /* non-critical */ }

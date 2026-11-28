@@ -101,3 +101,108 @@ describe('stage 5 acts II–IV: shaft, storm roof, alarm', () => {
     expect(r.ok, at(r)).toBe(true)
   })
 })
+
+// a hop off a crumbling slab once it starts to go
+const offSlab = (p, after = 0.1) => !!(p._ground && p._ground.crumble && p._ground.shakeT > after)
+const inX = (p, x0, x1) => p.onGround && p.x > x0 && p.x < x1
+
+describe('stage 7 acts II–IV: slabs, the strike island, spring, updraft', () => {
+  it('TEACH: running over the slabs crosses the safe pit', () => {
+    const r = drive(6, 3700, 718, () => ({ move: 1 }), landedOn(4300, 4620, 760))
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('TEACH: the safe pit is escapable', () => {
+    const r = drive(6, 4100, 808, (p, t) => ({ move: 1, jump: p.onGround && t > 0.2 }), landedOn(4300, 4620, 760))
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('DEVELOP: two slabs over the void to the strike island', () => {
+    const r = drive(6, 4480, 718, (p) => ({ move: 1, jump: inX(p, 4570, 4600) || offSlab(p, 0.02) }), (p) => p.onGround && p.x > 5200, 6)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('TWIST: the mover carries you to the spring island', () => {
+    const r = drive(6, 5500, 698, (p, t, g) => {
+      const m = g.world.platforms.find((q) => q.move && q.x > 5500 && q.x < 5900)
+      if (p._ground === m) return { move: m.x > 5770 ? 1 : 0, jump: m.x > 5770 && p.x + p.w > m.x + m.w - 20 }
+      if (p.x > 5700) return { move: 1 } // airborne off the mover, over to the island
+      // wait at the island edge until the mover is near
+      return { move: p.x + p.w < 5555 ? 1 : (m.x < 5680 ? 1 : 0), jump: p.onGround && p.x + p.w >= 5545 && m.x < 5680 }
+    }, landedOn(5990, 6250, 760), 10)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('TWIST: the floor spring carries you to the high ledge', () => {
+    const r = drive(6, 6120, 718, () => ({ move: 1 }), landedOn(6480, 6660, 520))
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('TEST: updraft to L2, then the two falling slabs to the storm floor', () => {
+    const a = drive(6, 6620, 478, (p) => ({ move: p.y < 220 || p.x < 6760 ? 1 : 0 }), landedOn(6900, 7090, 280), 6)
+    expect(a.ok, at(a)).toBe(true)
+    const b = drive(6, 6940, 238, (p) => ({ move: 1, jump: offSlab(p, 0.05) }), (p) => p.onGround && p.x > 7520, 6)
+    expect(b.ok, at(b)).toBe(true)
+  })
+})
+
+describe('stage 8 acts II–III: the second gate, the strike yard, the relay roof', () => {
+  it('the crumble bridge carries you over the void', () => {
+    const r = drive(7, 3600, 718, (p) => ({ move: 1, jump: inX(p, 3655, 3690) || offSlab(p, 0.02) }), (p) => p.onGround && p.x > 4200, 6)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('the second gate holds until its switch, thrown from the spring ledge', () => {
+    const blocked = drive(7, 4520, 718, () => ({ move: 1 }), (p) => p.x > 4740, 2)
+    expect(blocked.ok).toBe(false)
+    // ride the spring to the ledge, then a Discharge tap throws the switch there
+    let landed = 0
+    const r = drive(7, 4250, 718, (p, t, g) => {
+      if (p.onGround && p.y + p.h < 530) landed++
+      g.dbgHold.radial = landed > 2 && landed < 20
+      return { move: landed ? 0 : 1 }
+    }, (p, g) => g.world.doors[1].open, 6)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('the updraft lifts you over the pit to the relay roof, then drops to the exit', () => {
+    const r = drive(7, 5530, 718, (p) => ({ move: p.y < 240 || p.x < 5780 ? 1 : 0, jump: inX(p, 5550, 5580) }), landedOn(5990, 6210, 300), 8)
+    expect(r.ok, at(r)).toBe(true)
+    const out = drive(7, 6150, 258, () => ({ move: 1 }), (p, g) => g.phase === 'won' || p.x + p.w > 7000, 5)
+    expect(out.ok || out.p.x > 6900, at(out)).toBe(true)
+  })
+})
+
+describe('stage 10 act IV: the storm gantry', () => {
+  it('the slabs carry you to the strike deck', () => {
+    const r = drive(9, 3100, 398, (p) => ({ move: 1, jump: inX(p, 3150, 3180) || offSlab(p, 0.02) }), (p) => p.onGround && p.x > 3710, 6)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('the spring reaches the high ledge', () => {
+    const r = drive(9, 4150, 398, () => ({ move: 1 }), landedOn(4470, 4660, 190))
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('a fall into the great updraft is forgiven and lifts you on', () => {
+    const r = drive(9, 4810, 900, (p) => ({ move: p.y < 150 ? 1 : 0 }), landedOn(5040, 5240, 210), 10)
+    expect(r.ok, at(r)).toBe(true)
+    const out = drive(9, 5180, 168, () => ({ move: 1 }), (p) => p.onGround && p.x > 5340, 5)
+    expect(out.ok, at(out)).toBe(true)
+  })
+})
+
+describe('stage 11 summit: slabs, strike deck, updraft, the core floor', () => {
+  it('the slabs carry you from the tower to the strike deck', () => {
+    const r = drive(10, 2100, 1098, (p) => ({ move: 1, jump: inX(p, 2150, 2185) || offSlab(p, 0.02) }), (p) => p.onGround && p.x > 2700, 6)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('the updraft lifts you to the high ledge', () => {
+    const r = drive(10, 3180, 1098, (p) => ({ move: p.y < 780 || p.x < 3380 ? 1 : 0, jump: inX(p, 3190, 3225) }), landedOn(3580, 3790, 840), 8)
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('two falling slabs reach the core floor', () => {
+    const r = drive(10, 3720, 798, (p) => ({ move: 1, jump: offSlab(p, 0.05) && p.x < 4000 }), (p, g) => g.phase === 'won', 8)
+    // the run carries on into the core gate: drive() reports a won stage as 'died'
+    expect(r.p.x > 4440 && r.why !== 'died (respawned)', at(r)).toBe(true)
+  })
+})
+
+describe('stage 9 arena pads', () => {
+  it('a corner pad bounces you level with the side relay', () => {
+    let top = 999
+    const r = drive(8, 200, 638, (p) => { top = Math.min(top, p.y); return { move: p.onGround && p.x > 60 ? -1 : 0 } }, () => top < 470, 3)
+    expect(r.ok, at(r)).toBe(true)
+  })
+})

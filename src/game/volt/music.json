@@ -1,0 +1,14 @@
+{
+ "run": {
+  "file": "run.ogg",
+  "seconds": 60,
+  "from": "run-3",
+  "name": "Rainline"
+ },
+ "boss": {
+  "file": "boss.ogg",
+  "seconds": 60,
+  "from": "boss-1",
+  "name": "Overload"
+ }
+}

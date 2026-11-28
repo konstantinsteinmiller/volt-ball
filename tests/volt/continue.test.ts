@@ -60,3 +60,34 @@ describe('the boss hint names what works against THIS boss', () => {
   it('Warden, while shielded: the relays first', () => { expect(hintAfterTwoDeaths(8)).toBe('volt.hint.relays') })
   it('Overlord: it comes to your height', () => { expect(hintAfterTwoDeaths(11)).toBe('volt.hint.finale') })
 })
+
+describe('a lit beacon holds: the stage never restarts before it', () => {
+  const lightFirst = (g) => {
+    const t = g.world.grids[0]
+    g.world.enemies = []
+    g.player.reset(t.x - g.player.w / 2, t.y - g.player.h, 1)
+    g._step(1 / 120)
+    expect(t.on).toBe(true)
+    return t
+  }
+  it('second death goes back to the beacon, third is a quick respawn again', () => {
+    const g = makeGame(9)
+    const t = lightFirst(g)
+    g.player.x += 600
+    kill(g); expect(g.cpUsed).toBe(true)
+    kill(g)
+    expect(g.phase).toBe('playing'); expect(g.cpUsed).toBe(false)
+    expect(g.player.cx).toBeCloseTo(t.x, 0)
+    expect(g.player.volt).toBe(75)
+    expect(g.world.grids[0].on).toBe(true)
+  })
+  it('declining the continue offer leads to the beacon too', () => {
+    const g = makeGame(9, 1, undefined, { canContinue: () => true })
+    let beacon = null; g.ui.showDown = (b) => { beacon = b }
+    const t = lightFirst(g)
+    kill(g); kill(g)
+    expect(beacon).toBe(true)
+    g.restartRun()
+    expect(g.player.cx).toBeCloseTo(t.x, 0)
+  })
+})

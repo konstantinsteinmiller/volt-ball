@@ -92,32 +92,38 @@ export class Skills {
     const x0 = player.cx, yC = player.cy;
     const reach = isMax ? view.w : lerp(300, view.w, frac);
 
-    // stop at first solid wall in the beam's path
-    let len = reach;
-    for (const s of world.solids()) {
-      const t = rayRect(x0, yC, dir, 0, s, reach);
-      if (t < len) len = t;
-    }
-    const band = { x: dir > 0 ? x0 : x0 - len, y: yC - thick / 2, w: len, h: thick };
+    // the beam is a FAT band: each slice of it runs until ITS OWN first wall, so the top of
+    // the beam passes over a low obstacle and keeps hitting what lies beyond it
+    const solids = world.solids();
+    const wallAt = (y) => { let t = reach; for (const s of solids) { const d = rayRect(x0, y, dir, 0, s, reach); if (d < t) t = d; } return t; };
+    const n = Math.max(1, Math.min(24, Math.round(thick / 14)));
+    const rows = [];
+    for (let i = 0; i < n; i++) { const y = yC - thick / 2 + (i * thick) / n, h = thick / n; rows.push({ y, h, len: wallAt(y + h / 2) }); }
+    const len = wallAt(yC); // the centre line: the bolt, the muzzle and the scorch
+    const reachLen = Math.max(...rows.map((r) => r.len));
+    const band = { x: dir > 0 ? x0 : x0 - reachLen, y: yC - thick / 2, w: reachLen, h: thick };
     // damage band is slightly TALLER than the visible beam so its full width
     // connects (overpowered feel) — not just the bright core.
     const pad = ST.beamDmgPad;
-    const dband = { x: band.x, y: yC - thick / 2 - pad, w: len, h: thick + pad * 2 };
+    const dband = { x: band.x, y: yC - thick / 2 - pad, w: reachLen, h: thick + pad * 2 };
+    const rects = beamRects({ rows, dir, x0 }, pad);
+    const touches = (o) => rects.some((r) => aabbOverlap(r, o));
     // apply damage. Enemies aren't solid → the band overlaps them directly. A
     // breakable IS solid, so it STOPS the beam and the band ends exactly at its
     // face (no overlap) — damage it by ray-distance instead: the wall the beam
     // hit sits at t ≈ len.
     let killed = false;
     const hits = []; // the renderer arcs lightning from the beam to every foe it struck
-    for (const e of world.enemies) if (e.alive && aabbOverlap(dband, e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, 'beam')) killed = true; }
-    for (const b of world.breakables) { if (!b.alive) continue; const tb = rayRect(x0, yC, dir, 0, b, reach); if (tb <= len + 1) world.damageBreakable(b, dmg); }
-    if (isMax && world.boss && aabbOverlap(dband, world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeMaxHit(world, juice, audio); }
+    for (const e of world.enemies) if (e.alive && touches(e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, 'beam')) killed = true; }
+    for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) world.damageBreakable(b, dmg); }
+    if (isMax && world.boss && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeMaxHit(world, juice, audio, player); }
     if (killed && isMax) juice?.hitstop(ST.hitstopKill); // hitstop on a Max Power kill (roadmap #5)
 
     // spend AFTER firing: an unaffordable shot is fatal (GDD warning), unless the last stand catches it once
     player.spend(this._pay(player, cost, juice, audio));
     player.fireT = 0.2;
-    world.beamBlast = { x: band.x, y: band.y, w: band.w, h: band.h, dir, x0, yC, len, hits, frac: isMax ? 1 : frac, life: isMax ? ST.beamMaxDuration : 0.18, maxLife: isMax ? ST.beamMaxDuration : 0.18, max: isMax };
+    world.beamBlast = { x: band.x, y: band.y, w: band.w, h: band.h, dir, x0, yC, len, rows, hits, frac: isMax ? 1 : frac, life: isMax ? ST.beamMaxDuration : 0.18, maxLife: isMax ? ST.beamMaxDuration : 0.18, max: isMax };
+    pulverise(world); // the shots already in the band die with the release
     // scorch + impact sparks where the beam stopped against a wall (plan B3)
     if (len < reach - 1) juice?.scorch(dir > 0 ? x0 + len : x0 - len, yC, dir, isMax ? 1 : 0.35 + frac * 0.5);
     // RECOIL DRIVE (feature #3): the shot blasts the player backward (opposite
@@ -172,8 +178,40 @@ export const updateRadial = (world, juice) => {
 };
 
 // Tick down the beam blast visual.
+/**
+ * A FULL charge pulverises hostile shots (fireballs, cannonballs, shells, feathers,
+ * boomerangs) anywhere in its band, for as long as the band stands — the shot that
+ * was coming for you is gone. Partial charges do not. Each one is listed in
+ * world.pulverised for the engine's effects.
+ */
+export const pulverise = (world) => {
+  const b = world.beamBlast;
+  if (!b || !b.max) return 0;
+  const rects = beamRects(b, ST.beamDmgPad);
+  let n = 0;
+  for (const pr of world.projectiles) {
+    if (pr.from === 'player' || !pr.alive || pr.life <= 0) continue;
+    const box = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
+    if (!rects.some((r) => aabbOverlap(r, box))) continue;
+    pr.life = 0; // the world removes it this step, with no impact burst
+    (world.pulverised ||= []).push({ x: pr.x, y: pr.y, big: pr.skin === 'tank-shell' || pr.from === 'boss' });
+    n++;
+  }
+  return n;
+};
+
+/** The beam's hit area as rectangles, one per slice (each ends at its own wall); the outer slices grow by `pad`. */
+export const beamRects = (b, pad = 0) => {
+  const rows = b.rows || [{ y: b.y, h: b.h, len: b.w }];
+  return rows.map((r, i) => {
+    const up = i === 0 ? pad : 0, down = i === rows.length - 1 ? pad : 0;
+    return { x: b.dir > 0 ? b.x0 : b.x0 - r.len, y: r.y - up, w: r.len, h: r.h + up + down };
+  });
+};
+
 export const updateBeamBlast = (world, dt) => {
   if (!world.beamBlast) return;
+  pulverise(world);
   world.beamBlast.life -= dt;
   if (world.beamBlast.life <= 0) world.beamBlast = null;
 };

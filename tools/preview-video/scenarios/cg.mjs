@@ -5,9 +5,9 @@
  * screens or bars, and the static cover as the opening frame. The game runs at 1x throughout.
  *
  * BEAT SHEET (seconds of video)
- *   0.0   the portal cover, when one exists (public/images/promotion/cover_<W>x<H>.jpg). Until the art direction
- *         is picked there is none, and the clip opens straight on the fight.
- *   0.5   the perch fight: five Max Power cracks, the volleys tightening
+ *   0.0   the portal cover (art/covers/volt-ball-<W>x<H>.png, served by the dev server only; it never ships in a
+ *         build). Without one the clip opens straight on the fight.
+ *   0.5   the perch fight: four Max Power cracks, the volleys tightening
  *   ~14   the kill, the white wash
  *   ~16   the result card: medals and the ARC MORTAR banner
  */
@@ -22,10 +22,10 @@ export default {
 
   async setup(ctx) {
     await g.boot(ctx)
-    await g.toGunnerPerch(ctx, 5)
+    await g.toGunnerPerch(ctx, 4)
     const { width, height } = ctx.page.viewportSize()
     const ratio = width / height
-    const cover = ratio > 1 ? '1920x1080' : ratio > 0.6 ? '1080x1620' : '1080x1920'
+    const cover = ratio > 1 ? '1920x1080' : '800x1200' // 9:16 crops the 2:3 cover's sides
     ctx.hasCover = await ctx.evaluate(async (src) => {
       const img = new Image()
       img.id = 'cg-cover'
@@ -34,7 +34,7 @@ export default {
       try { await img.decode() } catch { return false }
       document.body.appendChild(img)
       return true
-    }, `/images/promotion/cover_${cover}.jpg`)
+    }, `/art/covers/volt-ball-${cover}.png`)
     ctx.log.info(`cover ${ctx.hasCover ? cover : 'none yet'}, opening state: ${JSON.stringify(await g.state(ctx))}`)
   },
 
@@ -43,7 +43,7 @@ export default {
       await ctx.wait(COVER_S * 1000)
       await ctx.evaluate(() => document.getElementById('cg-cover')?.remove())
     }
-    for (let k = 1; k <= 5; k++) {
+    for (let k = 1; k <= 7; k++) { // spare shots: a take where one misses still ends in the kill
       await g.maxShot(ctx)
       ctx.log.info(`crack ${k}: ${JSON.stringify(await g.state(ctx))}`)
       await ctx.wait(200)

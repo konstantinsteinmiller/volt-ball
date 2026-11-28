@@ -67,6 +67,9 @@ export default {
       'best': "Bestwert",
       'newBest': "Neuer Rekord!",
       'newWeapon': "Neue Waffe",
+      'finaleTitle': "Netz wiederhergestellt",
+      'finaleStages': "Alle {n} Stufen geschafft",
+      'finaleMedals': "Medaillen {got} / {total}",
       'stages': "Level"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Klettere nach oben. Nur ein voller Ladeschuss knackt die Panzerung.",
       'relays': "Zerstöre zuerst die Relaisknoten: Mit ihnen fällt der Schild.",
-      'finale': "Halte einen vollen Ladeschuss und lass los, wenn er auf deine Höhe kommt."
+      'finale': "Weich seinem Ansturm aus. Entlade voll, solange es an der Wand hängt."
     },
     'down': {
       'title': "Energie verloren",
       'continue': "Hier weitermachen",
-      'restart': "Level neu starten"
+      'restart': "Level neu starten",
+      'beacon': "Zurück zum Leuchtfeuer"
     },
     'medal': {
       'speed': "Tempo",
       'power': "Energie",
       'untouched': "Ohne Treffer",
       'title': "Medaillen"
+    },
+    'tip': {
+      'beacon': "Leuchtfeuer sichern deinen Platz",
+      'spring': "Auf Federn landen und abheben",
+      'crumble': "Rissige Platten stürzen ab",
+      'switch': "Schieß auf den Schalter",
+      'weapon': "Waffe wechseln",
+      'threshold': "Fest nur mit genug Volt",
+      'surge': "Volt ausgeben, um durchzukommen",
+      'over': "Übermächtig! Ramm sie",
+      'updraft': "Reite den Wind",
+      'strike': "Blitz! Geh in Deckung",
+      'chase': "Entkomm dem Blackout!",
+      'tank': "Trink einen Energietank",
+      'relay': "Erst die Relais zerstören",
+      'wall': "Triff ihn an der Wand"
+    },
+    'rush': {
+      'title': "Boss-Marathon"
     },
     'weapon': {
       'buster': "Volt Buster",

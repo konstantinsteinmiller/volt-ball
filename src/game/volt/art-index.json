@@ -216,50 +216,50 @@
   "from": "pickups"
  },
  "bg/storm": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-storm"
  },
  "bg/conductor": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-conductor"
  },
  "bg/threshold": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-threshold"
  },
  "bg/vault": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-vault"
  },
  "bg/sky": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-sky"
  },
  "bg/bastion": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-bastion"
  },
  "bg/reactor": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-reactor"
  },
  "bg/throne": {
-  "w": 1376,
-  "h": 768,
+  "w": 1920,
+  "h": 1072,
   "faces": "front",
   "from": "bg-throne"
  },
@@ -546,7 +546,7 @@
   "from": "rig-bosses"
  },
  "rig/diver-wing": {
-  "w": 241,
+  "w": 238,
   "h": 256,
   "faces": "right",
   "from": "rig-bosses"
@@ -564,13 +564,13 @@
   "from": "rig-bosses"
  },
  "rig/overlord-body": {
-  "w": 241,
+  "w": 271,
   "h": 256,
   "faces": "right",
   "from": "rig-bosses"
  },
  "rig/overlord-arm": {
-  "w": 204,
+  "w": 124,
   "h": 256,
   "faces": "right",
   "from": "rig-bosses"
@@ -628,5 +628,137 @@
   "h": 420,
   "faces": "front",
   "from": "logo-a"
+ },
+ "prop/grid-off": {
+  "w": 165,
+  "h": 256,
+  "faces": "front",
+  "from": "checkpoint"
+ },
+ "prop/grid-on": {
+  "w": 186,
+  "h": 256,
+  "faces": "front",
+  "from": "checkpoint"
+ },
+ "prop/grid-charge": {
+  "w": 215,
+  "h": 256,
+  "faces": "front",
+  "from": "checkpoint"
+ },
+ "prop/spring": {
+  "w": 231,
+  "h": 256,
+  "faces": "front",
+  "from": "setpieces"
+ },
+ "prop/spring-squash": {
+  "w": 285,
+  "h": 199,
+  "faces": "front",
+  "from": "setpieces"
+ },
+ "prop/vent": {
+  "w": 607,
+  "h": 190,
+  "faces": "front",
+  "from": "setpieces"
+ },
+ "prop/slab": {
+  "w": 648,
+  "h": 188,
+  "faces": "front",
+  "from": "setpieces"
+ },
+ "rig/jetpack": {
+  "w": 188,
+  "h": 256,
+  "faces": "front",
+  "from": "flight"
+ },
+ "rig/beetle-wing": {
+  "w": 200,
+  "h": 256,
+  "faces": "front",
+  "from": "flight"
+ },
+ "rig/booster-flame": {
+  "w": 95,
+  "h": 256,
+  "faces": "front",
+  "from": "flight"
+ },
+ "ui/wpn-buster": {
+  "w": 113,
+  "h": 128,
+  "faces": "front",
+  "from": "weapon-icons"
+ },
+ "ui/wpn-mortar": {
+  "w": 113,
+  "h": 128,
+  "faces": "front",
+  "from": "weapon-icons"
+ },
+ "ui/wpn-feather": {
+  "w": 75,
+  "h": 128,
+  "faces": "front",
+  "from": "weapon-icons"
+ },
+ "ui/wpn-coil": {
+  "w": 85,
+  "h": 128,
+  "faces": "front",
+  "from": "weapon-icons"
+ },
+ "bg/par-storm": {
+  "w": 1376,
+  "h": 520,
+  "faces": "front",
+  "from": "par-storm"
+ },
+ "bg/par-conductor": {
+  "w": 1376,
+  "h": 556,
+  "faces": "front",
+  "from": "par-conductor"
+ },
+ "bg/par-threshold": {
+  "w": 1376,
+  "h": 711,
+  "faces": "front",
+  "from": "par-threshold"
+ },
+ "bg/par-vault": {
+  "w": 1376,
+  "h": 542,
+  "faces": "front",
+  "from": "par-vault"
+ },
+ "bg/par-sky": {
+  "w": 1376,
+  "h": 677,
+  "faces": "front",
+  "from": "par-sky"
+ },
+ "bg/par-bastion": {
+  "w": 1376,
+  "h": 584,
+  "faces": "front",
+  "from": "par-bastion"
+ },
+ "bg/par-reactor": {
+  "w": 1376,
+  "h": 768,
+  "faces": "front",
+  "from": "par-reactor"
+ },
+ "bg/par-throne": {
+  "w": 1376,
+  "h": 684,
+  "faces": "front",
+  "from": "par-throne"
  }
 }

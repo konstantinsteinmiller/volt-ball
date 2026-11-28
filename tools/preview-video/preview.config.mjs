@@ -45,7 +45,7 @@ export default {
         landscape: { width: 1280, height: 720, dpr: 2, isMobile: true, hasTouch: true }
       }
     },
-    // A different story, not a longer one: the whole first boss at its shipping armor, to the result card.
+    // A different story, not a longer one: the whole first boss at its shipping 4 plates, to the result card.
     '30s': {
       durationMs: 30_000,
       urlParams: { tier: 'high', watch: '0' },

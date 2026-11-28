@@ -1,0 +1,9 @@
+{
+  "name": "volt-ball-music",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline composer + renderer for the Volt Ball soundtrack (never shipped; the game only ships the encoded .ogg files).",
+  "type": "module",
+  "scripts": { "compose": "node compose.mjs", "render": "node render.mjs", "report": "node report.mjs" },
+  "dependencies": { "spessasynth_core": "4.3.22" }
+}

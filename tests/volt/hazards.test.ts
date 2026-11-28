@@ -65,4 +65,21 @@ describe('stage set pieces', () => {
     run(runner, 2.5)
     expect(runner.player.volt).toBeGreaterThan(v - 5)
   })
+
+  it('a grid tap becomes the checkpoint, re-arms a respawn and charges to 75 %, never beyond, every time', () => {
+    const g = boot({ grids: [{ x: 130, y: 700 }] })
+    g.cpUsed = true; g.player.volt = 20
+    run(g, 0.1)
+    expect(g.world.grids[0].on).toBe(true)
+    expect(g.cpUsed).toBe(false)
+    run(g, 2)
+    expect(g.player.volt).toBeGreaterThan(TUNING.gridMin - 2)
+    expect(g.player.volt).toBeLessThanOrEqual(TUNING.gridMin)
+    g.player.volt = 30 // a second visit charges again
+    run(g, 2)
+    expect(g.player.volt).toBeGreaterThan(TUNING.gridMin - 2)
+    g.player.volt = 95 // above the line it takes nothing away
+    run(g, 0.5)
+    expect(g.player.volt).toBeGreaterThan(90)
+  })
 })

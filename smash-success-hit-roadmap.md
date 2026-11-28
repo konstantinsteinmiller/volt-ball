@@ -354,3 +354,31 @@ all route checks passed, 17 checks)
   - **Stage 5** gained the updraft shaft, the storm roof and the alarm chase. Length 3000 → 6200.
   - **Stage 6:** the diver arena has two updraft escape columns.
   - Every new act is route-tested through the real engine (`tests/volt/acts.test.ts`), and the boss sims still pass.
+- 2026-11-27 (handoff session): polish pass and the level redesign.
+  - UI: painted stage select, options (slider, switch, select), boss name plate, armor bar
+    and hint, ink splash and loading screens. Fixed a style-order error that had stopped the
+    game scene from loading.
+  - Art: painted grid-tap beacon, spring pad, fan vent and crumbling slab; inked gates; bigger
+    switches. The boss sheet is re-cut from its raw, so the gorilla fist and the wing tip are whole.
+  - Boss rooms are shown whole in landscape; the Overlord stands on the floor.
+  - Stages 7, 8, 10 and 11 extended with new acts (route-tested). Warden arena got corner
+    launch pads, the Overlord arena two sky strikes. Pars updated for 2, 4, 5, 7, 8, 10, 11.
+- 2026-11-28: rebalance of 10–12 and a playtest pass.
+  - A lit beacon now holds: a second death returns to it (progress kept) instead of
+    restarting the stage. Beacons per layer on 10 and 11, and new ones on 1, 4, 7, 8.
+  - Stages 10 and 11: three crowded foes removed, chargers moved off the layer entrances.
+  - Finale: 5 plates, longer wall time, opens on the far wall (the old opening flew
+    through the spawn), plates crack only while it clings, counter-dash per crack.
+    It flies on a painted rocket pack; the Warden got beetle wings.
+  - Off-screen turrets no longer fire. A campaign ending card with the medal tally.
+  - Engine explorer: all non-boss stages finishable, no soft locks (doors forced open,
+    foes and strikes removed).
+- 2026-11-28 (later): onboarding, replay and phone pass.
+  - One-time tips for the later mechanics (`src/game/volt/tips.js`): beacon, spring, crumble,
+    switch, weapon, threshold, surge wall, overpowered, updraft, strike, chase, tank, relays,
+    finale wall. Painted weapon and tank chips.
+  - Chain kills show their count and send a capsule. A hidden energy tank on 7, 8, 10, 11;
+    the stage cards show found / not found.
+  - **Boss rush** (Phase 5) after the finale, with its own best time.
+  - Portrait boss rooms frame hero and boss; an arrow points at an off-screen boss.
+  - The loader holds the logo until the game is drawn (a slow device saw a blank screen).

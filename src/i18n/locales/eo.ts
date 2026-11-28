@@ -67,6 +67,9 @@ export default {
       'best': "Rekordo",
       'newBest': "Nova rekordo!",
       'newWeapon': "Nova armilo",
+      'finaleTitle': "Reto restarigita",
+      'finaleStages': "Ĉiuj {n} niveloj finitaj",
+      'finaleMedals': "Medaloj {got} / {total}",
       'stages': "Niveloj"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Grimpu alten. Nur plena ŝargo rompas ĝian kirason.",
       'relays': "Detruu unue la relajsnodojn: la ŝildo falas kun ili.",
-      'finale': "Tenu plenan ŝargon kaj liberigu ĝin, kiam ĝi venas al via alto."
+      'finale': "Evitu lian atakegon. Lasu plenan ŝargon dum li tenas la muron."
     },
     'down': {
       'title': "Energio perdita",
       'continue': "Daŭrigi ĉi tie",
-      'restart': "Rekomenci la nivelon"
+      'restart': "Rekomenci la nivelon",
+      'beacon': "Reen al la signalfajro"
     },
     'medal': {
       'speed': "Rapido",
       'power': "Energio",
       'untouched': "Sen trafoj",
       'title': "Medaloj"
+    },
+    'tip': {
+      'beacon': "Signalfajroj konservas vian lokon",
+      'spring': "Surteriĝu sur risorton kaj flugu",
+      'crumble': "Fenditaj platoj falas",
+      'switch': "Pafu la ŝaltilon",
+      'weapon': "Ŝanĝu armilon",
+      'threshold': "Solida nur kun ŝargo",
+      'surge': "Elspezu Volt por trapasi",
+      'over': "Superŝargo! Frapu ilin",
+      'updraft': "Rajdu la venton",
+      'strike': "Fulmo! Ŝirmu vin",
+      'chase': "Fuĝu de la mallumo!",
+      'tank': "Uzu energiujon",
+      'relay': "Unue rompu la relajsojn",
+      'wall': "Trafu ĝin sur la muro"
+    },
+    'rush': {
+      'title': "Ĉefkontraŭula maratono"
     },
     'weapon': {
       'buster': "Volt Buster",

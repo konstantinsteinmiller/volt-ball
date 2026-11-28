@@ -67,6 +67,9 @@ export default {
       'best': "Rekor",
       'newBest': "Yeni rekor!",
       'newWeapon': "Yeni silah",
+      'finaleTitle': "Şebeke onarıldı",
+      'finaleStages': "{n} bölümün tamamı geçildi",
+      'finaleMedals': "Madalyalar {got} / {total}",
       'stages': "Bölümler"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Yükseğe tırman. Zırhı yalnızca tam şarj kırar.",
       'relays': "Önce röle düğümlerini yok et: kalkan onlarla düşer.",
-      'finale': "Tam şarjı tut ve senin hizana geldiğinde bırak."
+      'finale': "Hücumundan kaç. Duvara tutunurken tam şarjı bırak."
     },
     'down': {
       'title': "Enerji tükendi",
       'continue': "Buradan devam et",
-      'restart': "Bölümü yeniden başlat"
+      'restart': "Bölümü yeniden başlat",
+      'beacon': "İşaret kulesine dön"
     },
     'medal': {
       'speed': "Hız",
       'power': "Enerji",
       'untouched': "Hasarsız",
       'title': "Madalyalar"
+    },
+    'tip': {
+      'beacon': "İşaret kuleleri yerini kaydeder",
+      'spring': "Yaya bas ve fırla",
+      'crumble': "Çatlak bloklar düşer",
+      'switch': "Şaltere ateş et",
+      'weapon': "Silah değiştir",
+      'threshold': "Sadece şarjlıyken katı",
+      'surge': "Geçmek için Volt harca",
+      'over': "Aşırı güç! Üstlerine dal",
+      'updraft': "Rüzgâra bin",
+      'strike': "Yıldırım! Siper al",
+      'chase': "Karartmadan kaç!",
+      'tank': "Enerji tankı kullan",
+      'relay': "Önce röleleri kır",
+      'wall': "Duvardayken vur"
+    },
+    'rush': {
+      'title': "Boss maratonu"
     },
     'weapon': {
       'buster': "Volt Buster",

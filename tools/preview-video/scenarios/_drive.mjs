@@ -16,14 +16,14 @@ export const boot = async (ctx) => {
 
 /**
  * The Gunner arena with the player on the left perch, facing the boss, full Volt, `armor` plates
- * (fewer than the shipping 6 so a short clip reaches the kill). The intro plate is skipped: the
+ * (the game ships 4; a short clip may stage fewer to reach the kill). The intro plate is skipped: the
  * clip opens on the fight. The boss's first volley is held back a beat so the opening frame is clean.
  */
 export const toGunnerPerch = async (ctx, armor) => {
   await ctx.evaluate((armor) => {
     const P = window.__prism
     P.engine.prism_state.unlockedCount = 3 // the kill unlocks the Arc Mortar: the result card shows the banner
-    P.loadLevel(2); P.skipIntro()
+    P.tut.retire(); P.loadLevel(2); P.skipIntro() // no first-timer lesson in a promo clip
     const b = P.world.boss; b.armor = b.maxArmor = armor; b.fireT = 1.4
     P.pin(400, 238); P.player.facing = 1; P.setVolt(100)
   }, armor)

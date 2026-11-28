@@ -46,6 +46,9 @@ export const updateEnemies = (world, dt, player) => {
         e.aim = e.aim == null ? want : e.aim + Math.atan2(Math.sin(want - e.aim), Math.cos(want - e.aim)) * Math.min(1, dt * 5);
       }
       // a pedestal turret is a little gatling: it fires a BURST of cannonballs (a boss's drone fires one)
+      // asleep while the player is a screen away (its clock holds just short of the telegraph)
+      const near = e.child || (player && Math.abs(player.cx - gx) < ET.turretRange);
+      if (!near) e.shootT = Math.max(e.shootT, 0.6);
       if (e.shootT <= 0 && player && player.alive) {
         e.shootT = e.child ? ET.shooterFireInterval : ET.turretBurstInterval;
         e.burst = e.child ? 1 : ET.turretBurst; e.burstT = 0;
@@ -226,15 +229,15 @@ const fireBoomerang = (world, b, player) => {
 // height firing aimed shots, then WALL-DASHES across raining ceiling sparks —
 // plus a harasser swarm and, at low armor, a radial enrage. The everything-fight.
 const bossOverlord = (world, b, dt, player) => {
-  spawnChildren(world, b, dt, player, 4, 2.4);
-  if (!b.state) { b.state = 'cling'; b.stateT = 1.5; }
+  spawnChildren(world, b, dt, player, ET.overlordSwarmMax, ET.overlordSwarmEvery);
+  if (!b.state) { b.state = 'cling'; b.stateT = ET.overlordCling + 0.8; } // a longer look before the first dash
   b.stateT -= dt;
   if (b.state === 'cling') {
     const wx = b.wall < 0 ? 24 : world.w - 24 - b.w;
     b.x += (wx - b.x) * Math.min(1, dt * 4);
     b.y = clamp(player.cy - b.h / 2 + Math.sin(b.phaseT * 2) * 18, 90, world.h - 220);
     b.fireT -= dt;
-    if (b.fireT <= 0 && player.alive) { b.fireT = 0.7; fireSpread(world, b, player, false); }
+    if (b.fireT <= 0 && player.alive) { b.fireT = ET.overlordFireEvery; fireSpread(world, b, player, false); }
     if (b.stateT <= 0) { b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 90, world.h - 220); }
   } else if (b.state === 'wind') {
     if (b.stateT <= 0) { b.state = 'dash'; b.diveDir = b.wall < 0 ? 1 : -1; }
@@ -242,9 +245,9 @@ const bossOverlord = (world, b, dt, player) => {
     b.y += (b.diveY - b.y) * Math.min(1, dt * 9);
     b.x += b.diveDir * ET.bossDiveSpeed * 1.15 * dt;
     b.sparkT -= dt;
-    if (b.sparkT <= 0) { b.sparkT = 0.11; shoot(world, b.x + b.w / 2, b.y, Math.PI / 2, ET.bossBulletSpeed * 0.9, ET.bossBulletDmg); }
+    if (b.sparkT <= 0) { b.sparkT = ET.overlordSparkEvery; shoot(world, b.x + b.w / 2, b.y, Math.PI / 2, ET.bossBulletSpeed * 0.9, ET.bossBulletDmg); }
     if ((b.diveDir > 0 && b.x + b.w >= world.w - 24) || (b.diveDir < 0 && b.x <= 24)) {
-      b.state = 'cling'; b.stateT = 1.3; b.wall = -b.wall; b.diveY = null;
+      b.state = 'cling'; b.stateT = ET.overlordCling; b.wall = -b.wall; b.diveY = null;
     }
   }
   // enrage: radial bursts over the last third of its armor (share-based, so it
@@ -268,13 +271,18 @@ export const updateBoss = (world, dt, player) => {
 };
 
 // A fully-charged Max Power shot connects with the boss.
-export const bossTakeMaxHit = (world, juice, audio) => {
+export const bossTakeMaxHit = (world, juice, audio, player) => {
   const b = world.boss;
   if (!b || !b.alive) return;
   // Shield up (relays alive) → the hit is deflected; destroy the relays first.
   if (b.shielded) { b.hitFlash = 0.5; juice?.spawnLabel('volt.fx.shielded', b.x + b.w / 2, b.y, '#7fd8ff', 28); audio?.bossHit(); return; }
+  // ...and an Overlord mid-charge shrugs the beam off the same way: its plates only crack while it holds a wall
+  if (b.archetype === 'overlord' && (b.state === 'wind' || b.state === 'dash')) { b.hitFlash = 0.5; juice?.spawnLabel('volt.fx.shielded', b.x + b.w / 2, b.y, '#ffd23a', 28); audio?.bossHit(); return; }
   b.armor = Math.max(0, b.armor - 1);
   b.hitFlash = 1;
+  // the finale hits back: a cracked Overlord winds up at once and dashes your lane (telegraphed),
+  // so every plate has to be earned twice — land the shot, then get out of the way
+  if (b.archetype === 'overlord' && b.armor > 0 && b.state === 'cling') { b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player ? player.cy - b.h / 2 : b.y, 90, world.h - 220); }
   juice?.bossCrack(b.x + b.w / 2, b.y + b.h / 2);
   juice?.armorDebris(b.x + b.w / 2, b.y + b.h * 0.2, b.armor > b.maxArmor / 2 ? '#3f5aa8' : '#a83a5a'); // the plate tears off (plan D3)
   audio?.armorCrack?.();

@@ -67,6 +67,9 @@ export default {
       'best': "Record",
       'newBest': "Record nou!",
       'newWeapon': "Armă nouă",
+      'finaleTitle': "Rețea restabilită",
+      'finaleStages': "Toate cele {n} niveluri terminate",
+      'finaleMedals': "Medalii {got} / {total}",
       'stages': "Niveluri"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "Urcă sus. Doar o încărcare completă îi sparge armura.",
       'relays': "Distruge mai întâi releele: scutul cade odată cu ele.",
-      'finale': "Ține o încărcare completă și elibereaz-o când ajunge la înălțimea ta."
+      'finale': "Evită șarja. Eliberează încărcarea plină cât stă agățat de perete."
     },
     'down': {
       'title': "Energie pierdută",
       'continue': "Continuă de aici",
-      'restart': "Reia nivelul"
+      'restart': "Reia nivelul",
+      'beacon': "Înapoi la baliză"
     },
     'medal': {
       'speed': "Viteză",
       'power': "Energie",
       'untouched': "Fără lovituri",
       'title': "Medalii"
+    },
+    'tip': {
+      'beacon': "Balizele îți salvează locul",
+      'spring': "Aterizează pe arc și zboară",
+      'crumble': "Plăcile crăpate cad",
+      'switch': "Trage în întrerupător",
+      'weapon': "Schimbă arma",
+      'threshold': "Solid doar când ești încărcat",
+      'surge': "Consumă Volt ca să treci",
+      'over': "Supraîncărcat! Izbește-i",
+      'updraft': "Urcă odată cu vântul",
+      'strike': "Fulger! Adăpostește-te",
+      'chase': "Fugi de pană!",
+      'tank': "Folosește un rezervor de energie",
+      'relay': "Sparge întâi releele",
+      'wall': "Lovește-l când e pe perete"
+    },
+    'rush': {
+      'title': "Maraton de boși"
     },
     'weapon': {
       'buster': "Volt Buster",

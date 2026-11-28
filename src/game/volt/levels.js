@@ -16,7 +16,7 @@
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 9;
+export const LEVELS_REV = 13;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -116,6 +116,7 @@ export const LEVELS = [
       { x: 3185, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
       { x: 3500, y: 680, type: 'charger', x1: 3330, x2: 3680 }     // TEST: rusher at the plug
     ],
+    grids: [{ x: 2010, y: 720 }],   // one beacon, past the first third: a fall near the end never costs the lesson twice
     exit: { x: 4150, y: 600, w: 56, h: 120 },
     tutorial: [{ x: 2780, y: 330, skill: 'beam' }, { x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
   }),
@@ -170,6 +171,7 @@ export const LEVELS = [
       { x: 5530, y: 1000, w: 446, h: 100 }               // gate floor (T1000)
     ],
     tanks: [{ id: 's2', x: 1838, y: 216 }],
+    grids: [{ x: 1820, y: 1000 }, { x: 3760, y: 1000 }],               // grid taps: right after the lift, at the act III gate
     switches: [
       { x: 1765, y: 950, power: 'lift' },                // tight behind the wall → RADIAL only (in tap range from x≥1600)
       { x: 2470, y: 950, power: 'bridge' }
@@ -265,7 +267,8 @@ export const LEVELS = [
       { x: 7150, y: 760, w: 426, h: 240 },                               // F3
       { x: 7150, y: 560, w: 200, h: 200 }                                // the last block (T560)
     ],
-    tanks: [{ id: 's4', x: 2395, y: 466 }],                              // top of the detour
+    tanks: [{ id: 's4', x: 2395, y: 466 }],
+    grids: [{ x: 1960, y: 760 }, { x: 3665, y: 760 }, { x: 5780, y: 760 }],                  // grid taps: after the plugs, after the tower (before the chase)                              // top of the detour
     breakables: [
       { x: 1180, y: 600, w: 30, h: 160, hp: 600 },                       // plug 1 — Max Power only
       { x: 1330, y: 600, w: 30, h: 160, hp: 600 }                        // plug 2
@@ -347,7 +350,8 @@ export const LEVELS = [
       { x: 5700, y: 780, w: 160, h: 260 },              // the last block (T780)
       { x: 2600, y: 0, w: 120, h: 960, bound: true }    // TEST seal (top → just above floor)
     ],
-    tanks: [{ id: 's5', x: 1585, y: 386 }],            // the top landing's far end
+    tanks: [{ id: 's5', x: 1500, y: 386 }],
+    grids: [{ x: 2800, y: 1040 }, { x: 4640, y: 1040 }],              // grid taps: past the seal, before the alarm            // the top landing, clear of the climb wall that pokes through it
     // the seals: non-breakable, non-boundary plugs at body height. bound:false →
     // only the OVERPOWERED dash phases them; nothing gets over or under.
     blockers: [
@@ -402,12 +406,18 @@ export const LEVELS = [
   })(),
 
   // ── 7 ── Capacitor Run (island-hop over death-pits; movers + perched turrets) ─
-  // MMX "ride the platforms" stage: chain jumps and three moving platforms across
+  // MMX "ride the platforms" stage: chain jumps and moving platforms across
   // bottomless pits, dodging floaters in the gaps and turrets on high perches.
+  //  ACT I    the movers (the original run).
+  //  ACT II   crumbling slabs, taught over a SAFE pit, then over the void.
+  //  ACT III  an island under a sky strike (the girder is the shelter), a mover,
+  //           and a floor spring to a high ledge.
+  //  ACT IV   the updraft column, two falling slabs, and the storm floor.
   mk({
-    id: 7, name: 'Capacitor Run', w: 3600, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
+    id: 7, name: 'Capacitor Run', w: 8200, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
     platforms: [
-      ...bounds(3600, 900, 760),
+      ...bounds(8200, 900, 760),
+      { x: 2790, y: 320, w: 120, h: 22 },   // SECRET: above the mover-3 ledge, off the route
       { x: 0, y: 760, w: 560, h: 140 },                 // start island (T760)
       { x: 760, y: 700, w: 260, h: 200 },               // island 2 (T700)
       { x: 1060, y: 660, w: 150, h: 24, move: { x2: 1200, y2: 660, period: 2.6 } }, // mover 1
@@ -417,16 +427,39 @@ export const LEVELS = [
       { x: 2060, y: 560, w: 160, h: 22 },               // turret perch (T560)
       { x: 2300, y: 640, w: 150, h: 24, move: { x2: 2460, y2: 640, period: 2.4 } }, // mover 3
       { x: 2520, y: 760, w: 360, h: 140 },              // island 5 (T760)
-      { x: 3120, y: 760, w: 480, h: 140 },              // final floor (T760)
+      { x: 3120, y: 760, w: 680, h: 140 },              // floor F1 (grid tap)
+      // act II: TEACH slabs over a safe pit, then DEVELOP over the void
+      { x: 3800, y: 850, w: 500, h: 50 },               // the safe pit floor
+      { x: 3810, y: 760, w: 150, h: 22, crumble: true },
+      { x: 3975, y: 760, w: 150, h: 22, crumble: true },
+      { x: 4140, y: 760, w: 145, h: 22, crumble: true },
+      { x: 4300, y: 760, w: 320, h: 140 },              // F2
+      { x: 4740, y: 730, w: 120, h: 22, crumble: true },
+      { x: 4980, y: 700, w: 120, h: 22, crumble: true },
+      // act III: the strike island, a mover, the spring
+      { x: 5220, y: 740, w: 340, h: 160 },              // strike island
+      { x: 5230, y: 580, w: 130, h: 22 },               // its shelter girder
+      { x: 5640, y: 740, w: 150, h: 24, move: { x2: 5800, y2: 740, period: 2.6 } },
+      { x: 5990, y: 760, w: 260, h: 140 },              // spring island (grid tap)
+      { x: 6250, y: 760, w: 80, h: 140, spring: 1250 },
+      { x: 6480, y: 520, w: 180, h: 22 },               // L1: land coming DOWN
+      // act IV: the updraft column, the descent, the storm floor
+      { x: 6900, y: 280, w: 190, h: 22 },               // L2
+      { x: 7180, y: 390, w: 120, h: 22, crumble: true },
+      { x: 7360, y: 500, w: 120, h: 22, crumble: true },
+      { x: 7520, y: 760, w: 680, h: 140 },              // final floor
       { x: 1300, y: 580, w: 160, h: 22 },               // high-ledge cap
       { x: 2600, y: 580, w: 160, h: 22 }
     ],
+    tanks: [{ id: 's7', x: 2850, y: 292 }],
     capsules: [
       { x: 880, y: 660 }, { x: 1130, y: 620 },
       { x: 1380, y: 540 },
       { x: 2000, y: 660 }, { x: 2080, y: 520 },
       { x: 2680, y: 540 }, { x: 2700, y: 720 },
-      { x: 2600, y: 520, big: true }, { x: 3400, y: 720, big: true }
+      { x: 2600, y: 520, big: true }, { x: 3400, y: 720, big: true },
+      { x: 4050, y: 720 }, { x: 4920, y: 640 }, { x: 5295, y: 540 },
+      { x: 6570, y: 480 }, { x: 6990, y: 240, big: true }, { x: 7660, y: 720 }
     ],
     enemies: [
       // (the start island and pit 1 are enemy-free: the first hop is the lesson)
@@ -436,9 +469,22 @@ export const LEVELS = [
       { x: 2000, y: 620, type: 'shielded', x1: 1920, x2: 2200 },  // island-4 drifter
       { x: 2700, y: 720, type: 'charger', x1: 2540, x2: 2860 },   // island 5
       { x: 3000, y: 640, type: 'float', x1: 2900, x2: 3100 },     // floater over final pit
-      { x: 3350, y: 720, type: 'charger', x1: 3180, x2: 3520 }    // final floor
+      { x: 3350, y: 720, type: 'charger', x1: 3180, x2: 3520 },   // F1
+      { x: 4900, y: 580, type: 'float', x1: 4820, x2: 5000 },      // over the void slabs
+      { x: 5440, y: 700, type: 'patrol', x1: 5380, x2: 5530 },     // lure it into the strike
+      { x: 6580, y: 380, type: 'float', x1: 6520, x2: 6700 },
+      { x: 7760, y: 720, type: 'patrol', x1: 7660, x2: 7880 },
+      { x: 7960, y: 664, type: 'tank', hp: 600, w: 96, h: 96 },
+      { x: 8100, y: 720, type: 'charger', x1: 7900, x2: 8150 }
     ],
-    exit: { x: 3500, y: 640, w: 56, h: 120 },
+    grids: [{ x: 1960, y: 700 }, { x: 3250, y: 760 }, { x: 4420, y: 760 }, { x: 6070, y: 760 }],
+    updrafts: [{ x: 6720, y: 160, w: 140, h: 740 }],
+    strikes: [
+      { x: 5240, w: 110, period: 2.4 },                            // the girder takes it: shelter, shown safely
+      { x: 5400, w: 130, period: 2.4, phase: 1.2 },                // the open half: time it
+      { x: 7680, w: 140, period: 2.2 }
+    ],
+    exit: { x: 8080, y: 640, w: 56, h: 120 },
     tutorial: []
   }),
 
@@ -447,13 +493,30 @@ export const LEVELS = [
   // a left wall-climb (with a breakable-wall big-cap VAULT off the top), one up a
   // vertical mover-lift. Then cross the pit to the exit. Turrets + a drifter +
   // a timed spike strip keep the route honest.
+  //  ACT II   slabs over the void, then a SECOND gate: a floor spring throws you
+  //           to the ledge that holds its switch.
+  //  ACT III  the strike yard (a girder to learn under, an open column to time),
+  //           then an updraft over the last pit to the relay roof and the exit.
   mk({
-    id: 8, name: 'Substation', w: 3600, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
+    id: 8, name: 'Substation', w: 7100, h: 900, spawn: { x: 120, y: 640 }, facing: 1,
     platforms: [
-      ...bounds(3600, 900, 760),
+      ...bounds(7100, 900, 760),
+      { x: 280, y: 190, w: 120, h: 22 },   // SECRET: high over the breakable vault
       { x: 0, y: 760, w: 2080, h: 140 },                // floor 1 (up to the gate)
       { x: 2108, y: 760, w: 800, h: 140 },              // floor 2 (past the gate)
-      { x: 3200, y: 760, w: 400, h: 140 },              // end floor (pit 2908..3200)
+      { x: 3200, y: 760, w: 500, h: 140 },              // F3 (pit 2908..3200, grid tap)
+      // act II: the crumble bridge and the second gate
+      { x: 3790, y: 760, w: 140, h: 22, crumble: true },
+      { x: 4010, y: 760, w: 190, h: 22, crumble: true },
+      { x: 4200, y: 760, w: 180, h: 140 },
+      { x: 4380, y: 760, w: 80, h: 140, spring: 1250 },  // flush spring to switch 3
+      { x: 4460, y: 760, w: 1140, h: 140 },             // floor: ledge, gate, strike yard
+      { x: 4540, y: 520, w: 130, h: 22 },               // switch-3 ledge
+      { x: 4700, y: 0, w: 28, h: 640, wall: true, bound: true }, // second gate pillar
+      // act III: the strike yard, the updraft, the relay roof
+      { x: 4880, y: 580, w: 170, h: 22 },               // shelter girder
+      { x: 5990, y: 300, w: 220, h: 22 },               // relay roof ledge
+      { x: 6300, y: 760, w: 800, h: 140 },              // exit floor
       { x: 2080, y: 0, w: 28, h: 640, wall: true, bound: true }, // gate pillar (door fills 640..760)
       { x: 480, y: 400, w: 216, h: 22 },                // VAULT cap-nook ledge (behind breakable)
       { x: 720, y: 400, w: 220, h: 22 },                // switch-1 platform
@@ -465,15 +528,18 @@ export const LEVELS = [
       { x: 2950, y: 560, w: 180, h: 22 }                // high perch (big-cap reward)
     ],
     breakables: [{ x: 696, y: 280, w: 20, h: 120 }],    // shoot it to open the vault nook
-    doors: [{ id: 'g1', x: 2080, y: 640, w: 28, h: 120 }],
-    switches: [{ x: 800, y: 380, door: 'g1' }, { x: 1780, y: 340, door: 'g1' }],
+    doors: [{ id: 'g1', x: 2080, y: 640, w: 28, h: 120 }, { id: 'g2', x: 4700, y: 640, w: 28, h: 120 }],
+    switches: [{ x: 800, y: 380, door: 'g1' }, { x: 1780, y: 340, door: 'g1' }, { x: 4652, y: 500, door: 'g2' }],
     traps: [{ x: 1450, y: 740, w: 180, h: 20, period: 2.0, phase: 0.3 }],
+    tanks: [{ id: 's8', x: 340, y: 162 }],
     capsules: [
       { x: 780, y: 600 }, { x: 900, y: 480 },
       { x: 540, y: 360, big: true }, { x: 620, y: 360, big: true }, // vault reward
       { x: 1780, y: 320 }, { x: 1500, y: 560 },
       { x: 2300, y: 720 }, { x: 2700, y: 720 },
-      { x: 2950, y: 520, big: true }, { x: 3450, y: 720, big: true }
+      { x: 2950, y: 520, big: true }, { x: 3450, y: 720, big: true },
+      { x: 4060, y: 720 }, { x: 4965, y: 540 }, { x: 5805, y: 420 },
+      { x: 6100, y: 260, big: true }, { x: 6450, y: 720 }
     ],
     enemies: [
       { x: 1200, y: 720, type: 'charger', x1: 1120, x2: 1420 },  // floor 1 (T760), past the climb — not at spawn
@@ -482,14 +548,37 @@ export const LEVELS = [
       { x: 2400, y: 720, type: 'charger', x1: 2200, x2: 2620 },  // floor 2
       { x: 2700, y: 700, type: 'shooter', hp: 1800, w: 54, h: 60 },
       { x: 3050, y: 640, type: 'float', x1: 2960, x2: 3140 },    // floater over end pit
-      { x: 3350, y: 720, type: 'charger', x1: 3220, x2: 3520 }   // end floor
+      { x: 3350, y: 720, type: 'charger', x1: 3220, x2: 3520 },  // F3
+      { x: 4000, y: 620, type: 'float', x1: 3880, x2: 4120 },
+      { x: 4900, y: 720, type: 'patrol', x1: 4820, x2: 5040 },
+      { x: 5300, y: 720, type: 'shielded', x1: 5180, x2: 5460 },
+      { x: 5520, y: 696, type: 'shooter', hp: 900, w: 50, h: 64 },
+      { x: 6600, y: 720, type: 'charger', x1: 6450, x2: 6800 },
+      { x: 6850, y: 664, type: 'tank', hp: 600, w: 96, h: 96 }
     ],
-    exit: { x: 3500, y: 640, w: 56, h: 120 },
+    grids: [{ x: 2160, y: 760 }, { x: 3420, y: 760 }, { x: 5480, y: 760 }],
+    updrafts: [{ x: 5730, y: 180, w: 150, h: 720 }],
+    strikes: [
+      { x: 4900, w: 130, period: 2.4 },                            // the girder takes it
+      { x: 5160, w: 140, period: 2.4, phase: 1.2 }                 // the open column
+    ],
+    exit: { x: 7000, y: 640, w: 56, h: 120 },
     tutorial: []
   }),
 
   // ── 9 ── BOSS III: Bastion Flicker (warden — blinks + boomerangs, relay shield) ─
-  bossArena(9, 'Bastion Flicker', 3, 'warden', [{ x: 200, y: 470 }, { x: 1160, y: 470 }, { x: 670, y: 250 }]),
+  // Two bastion launch pads in the corners, flush with the floor: a bounce
+  // carries you level with the side relays, and out from under a boomerang.
+  (() => {
+    const l = bossArena(9, 'Bastion Flicker', 3, 'warden', [{ x: 200, y: 470 }, { x: 1160, y: 470 }, { x: 670, y: 250 }]);
+    l.platforms.splice(0, 1,
+      { x: 0, y: 680, w: 30, h: 80, wall: false },
+      { x: 30, y: 680, w: 80, h: 80, spring: 1250, wall: false },
+      { x: 110, y: 680, w: 1180, h: 80, wall: false },
+      { x: 1290, y: 680, w: 80, h: 80, spring: 1250, wall: false },
+      { x: 1370, y: 680, w: 30, h: 80, wall: false });
+    return l;
+  })(),
 
   // ── 10 ── Cascade (3-layer serpentine — climb each layer by WALL-JUMP) ─────
   // A complex stack: traverse the BOTTOM right, WALL-JUMP up Shaft A to the MID
@@ -497,10 +586,15 @@ export const LEVELS = [
   // switch and open the door), WALL-JUMP up Shaft B to the TOP, traverse right
   // over a mover + a DASH-gap to the exit. Beam-breakable secret vault on the
   // bottom; dense chargers/turrets/shielded/tank/float throughout.
+  //  ACT IV  the storm gantry past the top layer: slabs over the drop, the
+  //          strike deck, a spring to a high ledge, and one updraft that runs
+  //          the whole height (a fall into it is forgiven).
   mk({
-    id: 10, name: 'Cascade', w: 3000, h: 1700, spawn: { x: 120, y: 1560 }, facing: 1,
+    id: 10, name: 'Cascade', w: 5800, h: 1700, spawn: { x: 120, y: 1560 }, facing: 1,
     platforms: [
-      ...bounds(3000, 1700, 1640),
+      ...bounds(5800, 1700, 1640),
+      { x: 60, y: 1330, w: 130, h: 22 },   // SECRET: back over the bottom vault, behind the start
+      { x: 2976, y: 500, w: 24, h: 1200, wall: true, bound: true }, // closes the lower layers off
       // ===== BOTTOM layer (go right) T1640 =====
       { x: 0, y: 1640, w: 820, h: 60 },                 // B1
       { x: 1060, y: 1640, w: 760, h: 60 },              // B2 (pit 820..1060 → mover m1)
@@ -518,9 +612,18 @@ export const LEVELS = [
       // ===== TOP layer (go right) T440 =====
       { x: 210, y: 440, w: 550, h: 60 },                // T1 (Shaft B tops out beside it, open top)
       { x: 1020, y: 440, w: 680, h: 60 },               // T2 (pit 760..1020 → mover tm1)
-      { x: 1960, y: 440, w: 1016, h: 60 },              // T3 (DASH-gap 1700..1960 → exit)
+      { x: 1960, y: 440, w: 1240, h: 60 },              // T3 (DASH-gap 1700..1960 → the gantry)
       { x: 800, y: 380, w: 150, h: 24, move: { x2: 940, y2: 380, period: 2.6 } }, // tm1
-      { x: 1300, y: 300, w: 160, h: 22 }                // top cap perch
+      { x: 1300, y: 300, w: 160, h: 22 },               // top cap perch
+      // ===== the storm gantry =====
+      { x: 3290, y: 440, w: 140, h: 22, crumble: true },
+      { x: 3500, y: 440, w: 190, h: 22, crumble: true },
+      { x: 3710, y: 440, w: 590, h: 60 },               // strike deck
+      { x: 3890, y: 290, w: 170, h: 22 },               // its shelter
+      { x: 4300, y: 440, w: 80, h: 60, spring: 1250 },
+      { x: 4470, y: 190, w: 190, h: 22 },               // high ledge
+      { x: 5040, y: 210, w: 200, h: 22 },               // beyond the updraft
+      { x: 5340, y: 440, w: 436, h: 60 }                // exit deck
     ],
     breakables: [{ x: 480, y: 1380, w: 20, h: 120 }],   // beam through it to open the bottom vault
     doors: [{ id: 'gd1', x: 1240, y: 940, w: 28, h: 100 }],
@@ -529,31 +632,42 @@ export const LEVELS = [
       { x: 1340, y: 1620, w: 160, h: 20, period: 1.8, phase: 0 },   // bottom
       { x: 1200, y: 420, w: 160, h: 20, period: 1.8, phase: 0.5 }   // top
     ],
+    tanks: [{ id: 's10', x: 108, y: 1302 }],
     capsules: [
       { x: 1380, y: 1460 }, { x: 1620, y: 1360 },
       { x: 580, y: 1460, big: true }, { x: 650, y: 1460, big: true }, // vault reward
       { x: 2500, y: 1000 }, { x: 1900, y: 960 }, { x: 1700, y: 520 },
       { x: 1380, y: 260 }, { x: 1800, y: 300 },
-      { x: 2880, y: 400, big: true }
+      { x: 2880, y: 400, big: true },
+      { x: 3570, y: 400 }, { x: 3975, y: 250 }, { x: 4565, y: 150 },
+      { x: 5140, y: 170, big: true }, { x: 5420, y: 400 }
     ],
     enemies: [
       // BOTTOM (B1 is enemy-free: no damage near spawn)
       { x: 1300, y: 1600, type: 'patrol', x1: 1100, x2: 1760 },
       { x: 1400, y: 1576, type: 'shooter', hp: 900, w: 50, h: 64 },
-      { x: 1500, y: 1560, type: 'shielded', x1: 1400, x2: 1700 },
-      { x: 2300, y: 1600, type: 'charger', x1: 2100, x2: 2600 },
+      { x: 2500, y: 1600, type: 'charger', x1: 2380, x2: 2640 },
       { x: 2700, y: 1544, type: 'tank', hp: 600, w: 96, h: 96 },
-      { x: 2400, y: 1000, type: 'charger', x1: 2320, x2: 2740 },       // MID
+      { x: 2400, y: 1000, type: 'charger', x1: 2200, x2: 2520 },       // MID
       { x: 1900, y: 976, type: 'shooter', hp: 900, w: 50, h: 64 },
       { x: 1500, y: 960, type: 'shielded', x1: 1320, x2: 1700 },
       { x: 600, y: 1000, type: 'charger', x1: 300, x2: 1000 },
-      { x: 300, y: 400, type: 'charger', x1: 220, x2: 700 },           // TOP
+      { x: 620, y: 400, type: 'charger', x1: 520, x2: 720 },           // TOP
       { x: 1300, y: 376, type: 'shooter', hp: 900, w: 50, h: 64 },
-      { x: 1400, y: 360, type: 'shielded', x1: 1320, x2: 1600 },
       { x: 2300, y: 400, type: 'charger', x1: 2000, x2: 2700 },
-      { x: 1800, y: 300, type: 'float', x1: 1700, x2: 1960 }
+      { x: 1800, y: 300, type: 'float', x1: 1700, x2: 1960 },
+      { x: 3500, y: 300, type: 'float', x1: 3380, x2: 3640 },
+      { x: 4160, y: 400, type: 'patrol', x1: 4080, x2: 4260 },
+      { x: 5560, y: 400, type: 'charger', x1: 5460, x2: 5700 }
     ],
-    exit: { x: 2880, y: 320, w: 56, h: 120 },
+    // a beacon at the head of every layer: a fall or a second death costs that layer, never the climb
+    grids: [{ x: 2140, y: 1640 }, { x: 2740, y: 1040 }, { x: 300, y: 440 }, { x: 3080, y: 440 }, { x: 3760, y: 440 }],
+    updrafts: [{ x: 4770, y: 80, w: 150, h: 1620 }],
+    strikes: [
+      { x: 3920, w: 120, period: 2.4 },
+      { x: 4100, w: 140, period: 2.4, phase: 1.2 }
+    ],
+    exit: { x: 5690, y: 320, w: 56, h: 120 },
     tutorial: []
   }),
 
@@ -563,10 +677,14 @@ export const LEVELS = [
   // WALL-JUMP up Shaft 2 to the TOP tier, then clear a DASH-gap to the summit
   // exit. Every tier is packed (chargers/turrets/shielded/tank/float) over a long
   // fall — the climb itself is the gate, so there's no "jump up and leave".
+  //  SUMMIT  the gantry out to the core: slabs over the drop, the strike deck,
+  //          one great updraft, two falling slabs and the core floor.
   mk({
-    id: 11, name: 'Meltdown Approach', w: 2000, h: 2200, spawn: { x: 150, y: 2040 }, facing: 1,
+    id: 11, name: 'Meltdown Approach', w: 4600, h: 2200, spawn: { x: 150, y: 2040 }, facing: 1,
     platforms: [
-      ...bounds(2000, 2200, 2140),
+      ...bounds(4600, 2200, 2140),
+      { x: 400, y: 1790, w: 110, h: 22 },   // SECRET: back over the base tier detour
+      { x: 1976, y: 1200, w: 24, h: 1000, wall: true, bound: true }, // closes the tower off
       // ===== BASE tier (T2140) =====
       { x: 0, y: 2140, w: 2000, h: 60 },
       { x: 600, y: 2020, w: 180, h: 22 }, { x: 900, y: 1920, w: 180, h: 22 }, // detours/caps
@@ -579,8 +697,17 @@ export const LEVELS = [
       { x: 200, y: 1140, w: 24, h: 440, wall: true },   // SHAFT 2 right wall (bottom gap 1580..1640)
       // ===== TOP tier (T1140, go right) =====
       { x: 230, y: 1140, w: 710, h: 60 },               // T-left (Shaft 2 tops out beside it, open top)
-      { x: 1160, y: 1140, w: 816, h: 60 },              // T-right (DASH-gap 940..1160 → exit)
-      { x: 500, y: 1020, w: 160, h: 22 }, { x: 1500, y: 1020, w: 160, h: 22 } // top caps
+      { x: 1160, y: 1140, w: 1040, h: 60 },             // T-right (DASH-gap 940..1160 → the summit)
+      { x: 500, y: 1020, w: 160, h: 22 }, { x: 1500, y: 1020, w: 160, h: 22 }, // top caps
+      // ===== the summit gantry =====
+      { x: 2290, y: 1140, w: 130, h: 22, crumble: true },
+      { x: 2490, y: 1100, w: 180, h: 22, crumble: true },
+      { x: 2700, y: 1140, w: 540, h: 60 },              // strike deck
+      { x: 2850, y: 990, w: 170, h: 22 },               // its shelter
+      { x: 3580, y: 840, w: 210, h: 22 },               // beyond the updraft
+      { x: 3870, y: 940, w: 120, h: 22, crumble: true },
+      { x: 4060, y: 1040, w: 120, h: 22, crumble: true },
+      { x: 4220, y: 1140, w: 356, h: 60 }               // the core floor
     ],
     breakables: [{ x: 900, y: 1520, w: 24, h: 120 }],   // MID: beam through it to keep going left
     doors: [{ id: 'g1', x: 1240, y: 1540, w: 28, h: 100 }],
@@ -589,26 +716,36 @@ export const LEVELS = [
       { x: 1000, y: 2120, w: 160, h: 20, period: 1.8, phase: 0 },   // base
       { x: 600, y: 1620, w: 160, h: 20, period: 2.0, phase: 0.5 }   // mid
     ],
+    tanks: [{ id: 's11', x: 455, y: 1762 }],
     capsules: [
       { x: 660, y: 1980 }, { x: 1840, y: 1980 }, { x: 1500, y: 1600 },
       { x: 300, y: 1100 }, { x: 560, y: 980 }, { x: 1560, y: 980 }, { x: 1700, y: 1100 },
-      { x: 960, y: 1880, big: true }, { x: 820, y: 1440, big: true }, { x: 1840, y: 1020, big: true }
+      { x: 960, y: 1880, big: true }, { x: 820, y: 1440, big: true }, { x: 1840, y: 1020, big: true },
+      { x: 2935, y: 950 }, { x: 3685, y: 800, big: true }
     ],
     enemies: [
       { x: 900, y: 2100, type: 'charger', x1: 800, x2: 1200 },          // BASE (the spawn end is enemy-free)
       { x: 1200, y: 2044, type: 'tank', hp: 600, w: 96, h: 96 },
       { x: 1500, y: 2076, type: 'shooter', hp: 900, w: 50, h: 64 },
-      { x: 1500, y: 1600, type: 'charger', x1: 1300, x2: 1700 },       // MID (right of gate)
-      { x: 1500, y: 1560, type: 'shielded', x1: 1320, x2: 1700 },
+      { x: 1420, y: 1600, type: 'charger', x1: 1300, x2: 1520 },       // MID (right of gate)
       { x: 1000, y: 1576, type: 'shooter', hp: 900, w: 50, h: 64 },    // MID (left of gate)
       { x: 600, y: 1600, type: 'charger', x1: 300, x2: 1000 },
-      { x: 300, y: 1100, type: 'charger', x1: 240, x2: 880 },          // TOP
-      { x: 600, y: 1060, type: 'shielded', x1: 520, x2: 880 },
+      { x: 760, y: 1100, type: 'charger', x1: 620, x2: 880 },          // TOP
       { x: 1500, y: 1076, type: 'shooter', hp: 1800, w: 54, h: 60 },
       { x: 1060, y: 1000, type: 'float', x1: 960, x2: 1180 },          // floater over the dash-gap
-      { x: 1700, y: 1100, type: 'charger', x1: 1500, x2: 1900 }
+      { x: 1700, y: 1100, type: 'charger', x1: 1500, x2: 1900 },
+      { x: 2480, y: 980, type: 'float', x1: 2360, x2: 2640 },
+      { x: 3140, y: 1100, type: 'shielded', x1: 3040, x2: 3200 },
+      { x: 4420, y: 1100, type: 'charger', x1: 4300, x2: 4520 }
     ],
-    exit: { x: 1820, y: 1020, w: 56, h: 120 },
+    // a beacon at the head of every tier and of the summit gantry
+    grids: [{ x: 1660, y: 2140 }, { x: 1700, y: 1640 }, { x: 300, y: 1140 }, { x: 2080, y: 1140 }, { x: 2750, y: 1140 }],
+    updrafts: [{ x: 3330, y: 720, w: 150, h: 1480 }],
+    strikes: [
+      { x: 2880, w: 120, period: 2.2 },
+      { x: 3060, w: 140, period: 2.2, phase: 1.1 }
+    ],
+    exit: { x: 4500, y: 1020, w: 56, h: 120 },
     tutorial: []
   }),
 
@@ -616,7 +753,15 @@ export const LEVELS = [
   // The finale at its tier-default 6 plates, enrage over the last third. It clings
   // at YOUR height, so every verb works here. Sim: a floor charger that never
   // dodges wins half its runs in ~60 s with ~6 deaths — the hardest fight.
-  bossArena(12, 'The Final Flicker', 4, 'overlord')
+  // The throne hall's two storm rods strike in turn: they fry the swarm (lure it
+  // in) and they will take you too. The perches are the shelter.
+  (() => {
+    const l = bossArena(12, 'The Final Flicker', 4, 'overlord');
+    l.boss.armor = 5; // six was a grind: each death restarts the whole fight
+    l.boss.wall = 1;  // it opens on the FAR wall: the left one is a flight straight through the spawn
+    l.strikes = [{ x: 360, w: 120, period: 4.4 }, { x: 920, w: 120, period: 4.4, phase: 2.2 }];
+    return l;
+  })()
 ];
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
@@ -631,4 +776,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 75, 2: 90, 3: 60, 4: 100, 5: 75, 6: 60, 7: 90, 8: 120, 9: 70, 10: 150, 11: 150, 12: 120 };
+export const PAR = { 1: 75, 2: 150, 3: 60, 4: 180, 5: 150, 6: 60, 7: 170, 8: 200, 9: 70, 10: 230, 11: 230, 12: 120 };

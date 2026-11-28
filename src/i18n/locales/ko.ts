@@ -67,6 +67,9 @@ export default {
       'best': "최고 기록",
       'newBest': "신기록!",
       'newWeapon': "새 무기",
+      'finaleTitle': "전력망 복구",
+      'finaleStages': "{n}개 스테이지 모두 클리어",
+      'finaleMedals': "메달 {got} / {total}",
       'stages': "스테이지"
     },
     'select': {
@@ -98,18 +101,38 @@ export default {
     'hint': {
       'boss': "높이 올라가라. 장갑은 풀 차지만 깰 수 있다.",
       'relays': "먼저 중계 노드를 부숴라. 방패도 함께 사라진다.",
-      'finale': "풀 차지를 유지하다가 같은 높이에 오면 쏴라."
+      'finale': "돌진을 피하세요. 벽에 붙어 있을 때 완전 충전을 발사하세요."
     },
     'down': {
       'title': "에너지 소진",
       'continue': "여기서 계속",
-      'restart': "스테이지 다시 시작"
+      'restart': "스테이지 다시 시작",
+      'beacon': "비콘으로 돌아가기"
     },
     'medal': {
       'speed': "스피드",
       'power': "파워",
       'untouched': "노 히트",
       'title': "메달"
+    },
+    'tip': {
+      'beacon': "비콘이 위치를 저장해요",
+      'spring': "스프링을 밟고 날아올라요",
+      'crumble': "금 간 발판은 무너져요",
+      'switch': "스위치를 쏘세요",
+      'weapon': "무기 바꾸기",
+      'threshold': "충전돼 있을 때만 단단해요",
+      'surge': "Volt를 써서 통과하세요",
+      'over': "오버파워! 들이받아요",
+      'updraft': "바람을 타세요",
+      'strike': "번개! 숨으세요",
+      'chase': "정전에서 도망쳐요!",
+      'tank': "에너지 탱크를 쓰세요",
+      'relay': "먼저 릴레이를 부수세요",
+      'wall': "벽에 붙었을 때 치세요"
+    },
+    'rush': {
+      'title': "보스 러시"
     },
     'weapon': {
       'buster': "Volt Buster",
