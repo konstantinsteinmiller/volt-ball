@@ -401,6 +401,21 @@ const stonePattern = (ctx) => {
   } catch { _stone = false; }
   return _stone;
 };
+// A painted segment repeated along a long piece (walls downwards, beams sideways), clipped to the piece and to the view.
+// false until the sheet is in: the code drawing stands in.
+const tilePainted = (ctx, key, p, view) => {
+  const s = sprite(key);
+  if (!s) return false;
+  const tall = p.h > p.w, tw = tall ? p.w : p.h * 1.15 * (s.meta.w / s.meta.h), th = tall ? p.w * (s.meta.h / s.meta.w) : p.h * 1.15;
+  ctx.save(); ctx.beginPath(); ctx.rect(p.x - 1, p.y - 1, p.w + 2, p.h + (tall ? 2 : p.h * 0.2)); ctx.clip();
+  if (tall) {
+    const from = view ? Math.max(0, Math.floor((view.camY - 40 - p.y) / th)) : 0;
+    for (let y = p.y + from * th; y < p.y + p.h && (!view || y < view.camY + view.h + 40); y += th) ctx.drawImage(s.img, p.x, y, tw, th + 0.5);
+  } else for (let x = p.x; x < p.x + p.w; x += tw) ctx.drawImage(s.img, x, p.y, tw + 0.5, th);
+  ctx.restore();
+  return true;
+};
+
 // A smooth steel casing: no ledge, no rivets, long glints. It says "you cannot cling here" next to the studded stone that can.
 const drawSlickWall = (ctx, p, h, view) => {
   const y0 = Math.max(p.y, view.camY - 40), y1 = Math.min(p.y + h, view.camY + view.h + 40);
@@ -418,7 +433,9 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   // the ground runs on below the screen: never a strip of sky under the floor
   const bottom = !thin && p.y + p.h >= world.h - 4 ? Math.max(p.y + p.h, view.camY + view.h + 40) : p.y + p.h;
   const h = bottom - p.y;
-  if (p.slick && p.w <= 48) { drawSlickWall(ctx, p, h, view); return; }
+  if (p.slick && p.w <= 48) { if (!tilePainted(ctx, 'prop/wall-smooth', p, view)) drawSlickWall(ctx, p, h, view); return; }
+  if (p.wall && p.w <= 28 && p.h >= 100 && tilePainted(ctx, 'prop/wall-climb', p, view)) return;
+  if (thin && !p.move && !p.crumble && p.w >= 60 && tilePainted(ctx, 'prop/girder', p, view)) return;
   if (thin) { // a girder: slate beam with an inked truss and a cream cap
     ctx.fillStyle = '#2a3350'; ctx.fillRect(p.x, p.y, p.w, h);
     ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath();
@@ -585,7 +602,9 @@ const drawThreshold = (ctx, p, world, time) => {
   const near = !p.off && world.voltLevel < p.minVolt + 8;
   const a = p.off ? 0.32 : near ? 0.55 + 0.45 * Math.abs(Math.sin(time * 18)) : 1;
   ctx.save();
-  if (p.off) {
+  let painted = false;
+  if (!p.off && p.h < 60) { ctx.globalAlpha = a; painted = tilePainted(ctx, 'prop/power-floor', p, null); }
+  if (painted) { /* the painted bar says it; the number below still names the line */ } else if (p.off) {
     ctx.globalAlpha = a; ctx.strokeStyle = RC.voltHi; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
     ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2); ctx.setLineDash([]);
   } else {
@@ -615,6 +634,8 @@ const drawThreshold = (ctx, p, world, time) => {
 // A floor hatch (a tower's ceiling): a hazard-striped steel leaf with a lock lamp, sliding away sideways once opened.
 const drawHatch = (ctx, d, k, time) => {
   const w = d.w * k;
+  const art = sprite('prop/hatch');
+  if (art) { ctx.drawImage(art.img, 0, 0, art.img.width * k, art.img.height, d.x, d.y - 3, w, d.h + 6); return; }
   ctx.save();
   ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 2, d.y - 2, w + 4, d.h + 4);
   ctx.fillStyle = '#ffd23a'; ctx.fillRect(d.x, d.y, w, d.h);
@@ -751,8 +772,26 @@ const drawWires = (ctx, world, time) => {
   }
   ctx.restore();
 };
+// A switch never hangs in the air: where a floor lies just under it, it stands on a post.
+const drawSwitchStand = (ctx, world, s) => {
+  if (s._floor === undefined) {
+    let top = null;
+    for (const p of world.platforms) if (!p.move && p.x <= s.x && p.x + p.w >= s.x && p.y >= s.y + 8 && p.y - s.y <= 100 && (top == null || p.y < top)) top = p.y;
+    s._floor = top;
+  }
+  if (s._floor == null) return;
+  const h = s._floor - s.y, art = sprite('prop/switch-post');
+  if (art) { const w = (h + 14) * (art.meta.w / art.meta.h); ctx.drawImage(art.img, s.x - w / 2, s.y - 14, w, h + 14); return; }
+  ctx.save(); ctx.lineJoin = 'round';
+  ctx.fillStyle = INK_LINE; ctx.fillRect(s.x - 10, s.y, 20, h); ctx.fillRect(s.x - 25, s._floor - 13, 50, 13); ctx.fillRect(s.x - 24, s.y - 22, 48, 44);
+  ctx.fillStyle = '#5a6384'; ctx.fillRect(s.x - 6, s.y, 12, h - 12); ctx.fillStyle = '#434d70'; ctx.fillRect(s.x - 21, s._floor - 10, 42, 9); ctx.fillRect(s.x - 20, s.y - 18, 40, 36);
+  ctx.strokeStyle = '#2fe6c8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(s.x - 6, s.y + 24); ctx.quadraticCurveTo(s.x + 15, s.y + h * 0.55, s.x - 4, s._floor - 12); ctx.stroke();
+  ctx.fillStyle = '#e8dcc0'; for (const dx of [-17, 17]) { ctx.beginPath(); ctx.arc(s.x + dx, s._floor - 5, 2.2, 0, TAU); ctx.fill(); }
+  ctx.restore();
+};
 const drawSwitches = (ctx, world, time) => {
   for (const s of world.switches) {
+    drawSwitchStand(ctx, world, s);
     if (s.shotOnly && !s.on) { // a rust target ring: aim here, the burst will not do it
       ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(time * 0.8);
       for (const [col, lw] of [[INK_LINE, 7], ['#ff7a4c', 3]]) {
@@ -846,6 +885,8 @@ const drawGateLock = (ctx, world, e, time) => {
 
 // A tower's doorway: three chevrons climbing, one after another. Up there.
 const drawClimbSign = (ctx, x, y, time) => {
+  const art = sprite('prop/sign-climb');
+  if (art) { drawSprite(ctx, art, x, y, 128 / art.meta.h, 1, 'feet'); return; }
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.fillStyle = INK_LINE; ctx.fillRect(x - 7, y - 40, 14, 40);
   ctx.fillStyle = '#5a6384'; ctx.fillRect(x - 4, y - 38, 8, 36);

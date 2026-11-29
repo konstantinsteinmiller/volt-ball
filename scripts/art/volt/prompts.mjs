@@ -70,6 +70,27 @@ const parallax = (design) => [
 
 /** Every production job. `out` = art-sheets/painted/<id>.(png|jpg). */
 export const JOBS = [
+  { id: 'tower-tiles', prompt: sheet({
+    intro: 'a sheet of four building pieces for the climbing towers of a platformer level', cols: 4, rows: 1,
+    cells: [
+      'SMOOTH CASING WALL: one tall narrow column segment of polished dark storm-slate steel, about four times as tall as it is wide: perfectly smooth, no ledges, no rivets to grab, two long diagonal cream glints, a thick black ink outline on both long sides. It is a repeating segment: the top and bottom ends are cut flat and look identical so copies stack seamlessly. It must read as slippery.',
+      'CLIMBING WALL: one tall narrow column segment of rough riveted storm-slate masonry, same proportions as drawing 1: chunky blocks with deep mortar joints, jutting grip studs and warm cream edges down both sides. Repeating segment with flat identical top and bottom. It must read as easy to cling to.',
+      'CLIMB SIGNPOST: a short riveted steel post with a squared board, thick cream rim and dark navy face. On the face, three bold chevrons pointing straight UP, stacked, the top one sulfur yellow and glowing. No letters. The foot of the post is at the very bottom of the drawing.',
+      'SWITCH STAND: a squat sturdy pedestal that holds a wall switch up from the floor: a wide riveted foot plate, a thick short steel post with a teal cable wound round it, and a flat square mounting plate on top. Seen straight from the front. The foot is at the very bottom of the drawing. NO switch and NO lever on it.'
+    ],
+    consistency: 'All four share one material language: storm-slate steel, cream edges, small teal and sulfur accents, thick ink.',
+    scale: 'Drawings 1 and 2 are the same size, filling most of the cell height; drawings 3 and 4 are shorter.'
+  }) },
+  { id: 'tower-beams', prompt: sheet({
+    intro: 'a sheet of three long horizontal platform pieces for a platformer level', cols: 1, rows: 3,
+    cells: [
+      'STEEL GIRDER: one long thin walkway beam segment, about ten times as wide as it is tall: a flat cream walking lip along the top, below it an inked slate steel truss of zig-zag braces. It is a repeating segment: the left and right ends are cut flat and look identical so copies join seamlessly.',
+      'FLOOR HATCH: one wide trap-door leaf, about six times as wide as it is tall: heavy steel plate painted with bold sulfur-yellow and black diagonal hazard stripes, riveted ends, a round rust-red lock lamp exactly in the middle.',
+      'POWER PLATFORM: one long thin energy walkway segment, same proportions as drawing 1: two slim steel rails with ceramic insulators holding a solid glowing sulfur-yellow energy bar between them, a few tiny sparks, flat bright top edge. Repeating segment with flat identical left and right ends. It must read as a floor made of electricity that could switch off.'
+    ],
+    consistency: 'Thick black ink outlines and the same storm-slate steel across all three.',
+    scale: 'Each piece spans nearly the whole picture width, centred in its row with clear magenta above and below.'
+  }) },
   { id: 'extractor', prompt: sheet({
     intro: 'a sheet of the same big extraction machine of a platformer level in three states', cols: 3, rows: 1,
     cells: [

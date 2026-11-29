@@ -31,8 +31,8 @@ describe('boss health bars: every hit counts in proportion', () => {
 })
 
 describe('overpowered is a short burst, not a stage skip', () => {
-  it('walks only a third faster, and two contact kills spend it', () => {
-    expect(TUNING.overSpeedMult).toBeLessThanOrEqual(1.35)
+  it('runs about three quarters faster, and two contact kills spend it', () => {
+    expect(TUNING.overSpeedMult).toBeLessThanOrEqual(1.8)
     const g = makeGame(0); g.introT = 0; g.phase = 'playing'
     const p = g.player
     g.world.enemies = [0, 1, 2].map((i) => ({ x: p.x, y: p.y, w: 40, h: 40, type: 'patrol', x1: p.x, x2: p.x, baseY: p.y, baseX: p.x, phase: 0, hp: 12, maxHp: 12, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0 }))

@@ -1,5 +1,5 @@
 - [ ] #art-2 **Paint once the Gemini limit resets** (2026-11-29, still limited after signing in again): extraction unit, double-jump sign + wall-jump arrows, checkpoint.
-  One command, through worker-budget: node scripts/art/volt/paint.mjs extractor hint-arrows checkpoint
+  One command, through worker-budget: node scripts/art/volt/paint.mjs extractor hint-arrows checkpoint tower-tiles tower-beams (scheduled for 04:13 on 2026-11-29)
   then node scripts/art/volt/slice.mjs <id> for each, and add the new keys (prop/extractor-off|on|full, ui/sign-double, ui/hint-arrow, ui/hint-arrow-lit) to src/game/volt/assetPlan.js.
   The game draws all of them in code until then and switches over by itself (the checkpoint keeps the current, cut-off painting).
 - [ ] #art-3 **Checkpoint sparks are cut off**: art-sheets/painted/checkpoint.jpg itself runs the right-hand bolts off the canvas, so it needs the repaint above (prompt already fixed).
