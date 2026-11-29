@@ -20,14 +20,15 @@ const drawGridPainted = (ctx, t, time, player) => {
   // ask for all three, so the first touch never flashes the code pylon
   for (const [k] of Object.values(GRID_ART)) sprite(k);
   if (!e) return false;
-  const H = 150, s = H / e.meta.h, lx = t.x, ly = t.y - H * 0.8;
+  // the painted base is seen slightly from above (its corners sit higher than its front lip): set it down onto the floor plate's lip
+  const H = 150, SINK = 7, s = H / e.meta.h, lx = t.x, ly = t.y + SINK - H * 0.8;
   if (t.on) {
     const pulse = 0.7 + 0.3 * Math.sin(time * (t.charging ? 18 : 5));
     const gr = ctx.createRadialGradient(lx, ly, 4, lx, ly, 78);
     gr.addColorStop(0, `rgba(255,210,58,${0.5 * pulse})`); gr.addColorStop(1, 'rgba(31,179,166,0)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lx, ly, 78, 0, TAU); ctx.fill();
   }
-  drawSprite(ctx, e, t.x + (e.meta.w / 2 - ax) * s, t.y, s, 1, 'feet');
+  drawSprite(ctx, e, t.x + (e.meta.w / 2 - ax) * s, t.y + SINK, s, 1, 'feet');
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (!t.on && ((time * 1.3) % 1) < 0.12) strokeBolt(ctx, lx + 12, ly, lx + 30, ly + 18, frameSeed(time, (t.x | 0) + 3), { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
   if (t.charging && player) { // the tap feeding the hero
@@ -78,8 +79,10 @@ const drawGrid = (ctx, t, time, player) => {
   }
 };
 
+/** The beacons stand ON the floor plate, so they are drawn after the platforms (behind them, their foot was sliced off or hung). */
+export const drawBeacons = (ctx, world, time, player) => { for (const t of world.grids || []) drawGrid(ctx, t, time, player); };
+
 export const drawHazardsBack = (ctx, world, time, player) => {
-  for (const t of world.grids || []) drawGrid(ctx, t, time, player);
   // updrafts: teal wind ribbons rising in a soft column, chevrons climbing
   for (const u of world.updrafts || []) {
     ctx.save();

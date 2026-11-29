@@ -10,7 +10,7 @@
 import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite } from './art.js';
-import { drawHazardsBack, drawHazardsFront } from './hazardsRender.js';
+import { drawHazardsBack, drawHazardsFront, drawBeacons } from './hazardsRender.js';
 import { radialReach, radialTargets } from './skills.js';
 import { drawDynamo, drawAura, drawExtractFront } from './extractRender.js';
 
@@ -166,6 +166,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawWires(ctx, world, time);
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
   drawPlatforms(ctx, world, view, time);
+  drawBeacons(ctx, world, time, player);
   drawBreakables(ctx, world, time);
   drawDoors(ctx, world, time);
   drawTraps(ctx, world, time);
