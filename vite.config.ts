@@ -433,22 +433,15 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { downlevelColorsPlugin } from './tools/downlevelColors'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
-import javascriptObfuscator from 'vite-plugin-javascript-obfuscator'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { buildCsp } from './src/platforms/csp'
 import playgamaBridge from '@playgama/bridge/vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode, command }) => {
+export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
   // The third parameter '' loads all env vars regardless of VITE_ prefix.
   const env = loadEnv(mode, process.cwd(), '')
-
-  // Only obfuscate during a real production build — never during dev,
-  // where the obfuscator rewrites dynamic import strings into lookups
-  // Vite can no longer transform, breaking module specifiers at runtime.
-  const isProduction = (mode === 'production' || env.VITE_NODE_ENV === 'production') && command === 'build'
-  const shouldObfuscate = env.VITE_ENABLE_OBFUSCATION === 'true'
 
   // Initialize plugins array
   const plugins = []
@@ -467,167 +460,6 @@ export default defineConfig(({ mode, command }) => {
 
   // Art bench export endpoint — dev server only (`apply: 'serve'`).
   plugins.push(artBenchPlugin())
-
-  // Only push the obfuscator if both conditions are met
-  if (isProduction && shouldObfuscate) {
-    console.log('--- 🛡️  Obfuscating Production Build ---')
-    plugins.push(
-      javascriptObfuscator({
-        // Exclude files with dynamic imports — the obfuscator's stringArray
-        // rewrites import paths into array lookups that Vite can no longer
-        // resolve, which breaks code splitting.
-        exclude: [
-          // FIRST, and not optional: passing ANY `exclude` REPLACES the
-          // plugin's default of `[/node_modules/, /\.nuxt/]` — it does not
-          // add to it. Without this line every vendor library (Vue, vue-i18n,
-          // the portal SDK glue…) goes through the stringArray pass: a bigger,
-          // slower bundle for zero protection, since it is public code.
-          /node_modules/,
-          /router\/index\.ts$/,
-          /main\.ts$/,
-          // i18n loader uses `import.meta.glob` for per-locale code
-          // splitting — the obfuscator's stringArray rewrites those
-          // dynamic paths so rollup can no longer produce separate
-          // chunks (every locale ends up inlined in index.js).
-          /i18n[\\/]index\.ts$/,
-          // resolveSaveStrategy uses `await import('@/...')` inside
-          // `import.meta.env.VITE_APP_*`-gated branches so Rollup can
-          // tree-shake unused platform plugins. Obfuscation would
-          // mangle the dynamic-import literals and break runtime
-          // module resolution. (resolveAdProvider stays static-import
-          // sync, so it doesn't need an exclude.)
-          /platforms[\\/]resolveSaveStrategy\.ts$/,
-          // useCrazyGames is the CrazyGames save-strategy delegate that
-          // resolveSaveStrategy hands off to. It lazy-loads
-          // `@/utils/save/CrazyGamesStrategy` via dynamic import. Without
-          // this exclude the obfuscator's stringArray rewrite mangles the
-          // literal, Vite can't resolve the `@/` alias, and the browser
-          // surfaces `Failed to resolve module specifier
-          // '@/utils/save/CrazyGamesStrategy'` at runtime (CG QA flagged
-          // it 2026-05-20).
-          /use[\\/]useCrazyGames\.ts$/,
-          // GameDistributionProvider lazy-loads the heavy
-          // `@/utils/gameDistributionPlugin` (~500 LOC) via dynamic
-          // import so non-GD builds don't ship the GD SDK code.
-          // Same obfuscator-vs-dynamic-import constraint as above.
-          /use[\\/]ads[\\/]GameDistributionProvider\.ts$/,
-          // PlaygamaProvider lazy-loads `@/utils/playgamaPlugin` for the
-          // same reason — keeps the ~280 LOC bridge module off non-Playgama
-          // builds. The obfuscator would mangle the dynamic-import literal.
-          /use[\\/]ads[\\/]PlaygamaProvider\.ts$/,
-          // `playgamaBridgeLoader.ts` is the ONE place `@playgama/bridge`
-          // enters the module graph, behind an `import.meta.env`-gated
-          // dynamic import. Same constraint: the `stringArray` transform
-          // would rewrite the bare specifier into a lookup Vite can no
-          // longer resolve. The loader is ~30 lines, which is exactly why
-          // the import lives there rather than in the ~500-line plugin —
-          // only this leaf file loses obfuscation.
-          /utils[\\/]playgamaBridgeLoader\.ts$/,
-          // usePortalGameplay dynamic-imports `@/utils/playgamaPlugin` to
-          // fire the gameplay_started / gameplay_stopped bracket. Same
-          // obfuscator-vs-dynamic-import constraint as FLogoProgress.
-          /use[\\/]usePortalGameplay\.ts$/,
-          // GamepixProvider lazy-loads `@/utils/gamepixPlugin` so the
-          // GamePix SDK glue only ships on GamePix builds. Same
-          // obfuscator-vs-dynamic-import constraint as the others.
-          /use[\\/]ads[\\/]GamepixProvider\.ts$/,
-          // FLogoProgress dynamic-imports `@/utils/playgamaPlugin` and
-          // `@/utils/gamepixPlugin` to fire the certification-mandatory
-          // `game_ready` / `gameLoaded` edges. Without this exclude the
-          // obfuscator wraps the string literal in a stringArray-decoder
-          // call expression — Rollup can't statically analyse it for
-          // alias resolution, so `@/utils/...` survives into the chunk
-          // and the browser surfaces `Failed to resolve module specifier
-          // '@/utils/gamepixPlugin'` at runtime.
-          //
-          // NOTE: no `$` end-anchor — Vue SFCs are presented to the
-          // obfuscator's transform hook as virtual paths like
-          // `FLogoProgress.vue?vue&type=script&setup=true&lang.ts`,
-          // which an anchored regex would miss. Match anywhere on the
-          // path so both the raw `.vue` file AND the script-block
-          // virtual module are excluded.
-          /components[\\/]atoms[\\/]FLogoProgress\.vue/,
-          // useMawCampaign lazy-loads the heavy `useStageBuilder`
-          // chunk via `await import('@/use/useStageBuilder')` so all
-          // 20 stage builds stay off the boot critical path. The
-          // obfuscator's stringArray rewrite would inline the chunk
-          // back into the parent, undoing the split.
-          /use[\\/]useMawCampaign\.ts$/,
-          // useAssets.preloadAssets dynamic-imports the campaign module
-          // so the gameplay shared-chunk loads in parallel with the
-          // splash render instead of blocking the entry parse. Same
-          // obfuscator-vs-dynamic-import constraint as above.
-          /use[\\/]useAssets\.ts$/,
-          // the loadout's table / dice-finish pickers load on demand through this tiny leaf (see components/duel/loadCosmetics.ts)
-          /components[\\/]duel[\\/]loadCosmetics\.ts$/,
-          // capabilities.ts has per-platform URL-detector helpers (with
-          // hostname literals like `'crazygames'`, `'wavedash'`, `'glitch.fun'`,
-          // ...) gated by env-literal IFs so Rollup can tree-shake the dead
-          // branches per build. The obfuscator's `stringArray` transform runs
-          // BEFORE esbuild's constant folding can fold `import.meta.env.X === 'true'`,
-          // baking every hostname into the indirection table regardless of
-          // which build is active. Excluding capabilities.ts keeps the
-          // constant-fold + tree-shake path intact so on a Yandex build the
-          // bundle contains no non-Yandex hostnames — required by Yandex's
-          // moderator ("Service storage URL detected").
-          /platforms[\\/]capabilities\.ts$/,
-          // plattformText.ts is the per-build "available on <hostname>" string
-          // mapping. Same obfuscator-vs-stringArray issue as capabilities.ts —
-          // the ladder needs env-literal DCE to keep non-active hostnames out
-          // of the bundle. The file is intentionally tiny so excluding it
-          // doesn't meaningfully reduce obfuscation coverage of App.vue (which
-          // still gets obfuscated normally and just imports from this helper).
-          /platforms[\\/]plattformText\.ts$/,
-          // pokiFunnel.ts holds the first-session funnel's `import('@/utils/pokiPlugin')`. The same constraint as every entry above: GolfScene.vue
-          // held it itself, the obfuscator moved the specifier into its string table, and the Poki builds since 4 Nov 2026 threw "Failed to resolve
-          // module specifier '@/utils/pokiPlugin'" on 388 game loads on 8 Nov 2026 (P4D Errors). A leaf this small is the cheap place to exclude.
-          /utils[\\/]pokiFunnel\.ts$/
-        ],
-        // ─── Obfuscation profile (tuned 2026-04-30) ─────────────────────
-        // The previous profile enabled every aggressive transform the
-        // plugin offers — `controlFlowFlattening`, `numbersToExpressions`,
-        // `splitStrings`, `unicodeEscapeSequence`. Combined they were
-        // inflating the bundle by ~3.4× over the unobfuscated baseline
-        // (e.g. 217KB → 768KB on the entry chunk for the CrazyGames
-        // build flagged by CG QA on 2026-04-30).
-        //
-        // The transforms removed below all have the same trade-off:
-        // huge bundle / runtime cost for protection that any
-        // off-the-shelf deobfuscator strips in seconds. Keeping them on
-        // costs real users real download time without preventing a
-        // motivated reverse-engineer for more than a coffee break.
-        //
-        // What stays (cheap, useful):
-        //   • compact            — single-line output
-        //   • simplify           — CFG simplification
-        //   • stringArray        — string indirection table
-        //   • stringArrayThreshold 0.6 — moderate coverage
-        //
-        // What was removed (expensive, low-value):
-        //   • unicodeEscapeSequence — every `"foo"` → `"foo"`
-        //     ~doubles strings on the wire. Trivially reversed.
-        //   • splitStrings          — splits every string into 2-char
-        //     pieces concatenated at runtime. Triples string size,
-        //     interpretable by any human in <1 minute.
-        //   • controlFlowFlattening — wraps every block in a switch
-        //     dispatcher. ~30% bundle inflation, ~10% runtime perf hit.
-        //   • numbersToExpressions  — every literal `5` becomes
-        //     `0x4 + 0x1` etc. Bloats math-heavy modules (the canvas
-        //     game loop is full of these).
-        //
-        // If a tighter profile is needed later, prefer enabling
-        // `controlFlowFlattening` selectively on a small allowlist of
-        // sensitive files (anti-cheat hot paths, license checks) rather
-        // than blanket-enabling everywhere.
-        options: {
-          compact: true,
-          simplify: true,
-          stringArray: true,
-          stringArrayThreshold: 0.6
-        }
-      } as any)
-    )
-  }
 
   // ─── CSP generation ────────────────────────────────────────────────
   // The whole per-platform CSP shape lives in `src/platforms/csp.ts`
@@ -1174,23 +1006,11 @@ export default defineConfig(({ mode, command }) => {
     },
     build: {
       minify: 'esbuild',
-      // Source maps ride along on any build that is NOT obfuscated (there is
-      // no point mapping a bundle whose identifiers were rewritten), EXCEPT
-      // the Playgama one.
-      //
-      // That build deliberately turns obfuscation off — it is the YouTube
-      // Playables submission as well, both portals review by hand, and a
-      // rejection arrives as a stack trace that an obfuscated bundle cannot
-      // map back to a source line. But maps are the opposite mistake: the ZIP
-      // is served from a public URL, so shipping them publishes the entire
-      // original source next to it. Minified-but-readable is the sweet spot —
-      // QA still gets a greppable file+line, which is all the last rejection
-      // was missing.
-      //
-      // The same holds for EVERY production portal build, not just Playgama:
-      // the unobfuscated GamePix ZIP was carrying a 4.2 MB map of the whole
-      // source (found 2026-10-05). Maps stay for local, non-production builds.
-      sourcemap: !shouldObfuscate && !isPlaygama && !isProduction
+      // No source maps in any build: a portal serves the ZIP from a public URL, so a map would publish the whole
+      // source next to it (the unobfuscated GamePix ZIP once carried 4.2 MB of it, found 2026-10-05). The code is
+      // minified by esbuild only. The obfuscator was removed (2026-11-29): its string-table indirection slowed
+      // the canvas render loop.
+      sourcemap: false
     }
   }
 })
