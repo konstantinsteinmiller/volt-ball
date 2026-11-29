@@ -1,85 +1,520 @@
 {
- "tester": { "model": "Claude Sonnet 5.5 (automated, third pass, 2026-11-29 morning)", "effort": "medium", "blind": false, "minutesPlayed": "0 human", "duelsPlayed": "384 boss bot fights (4 bosses x 3 play styles x 4 difficulties x 8 seeds), 8 stages explored, 36 frame-rate runs, old-against-new frame and load comparisons", "reached": "all 12 stages and 4 bosses by script, not by hand", "devices": ["Chrome desktop 1280x720", "phone portrait 390x844 @3x", "phone landscape 844x390 @3x", "CPU 4x slowdown"] },
+ "tester": {
+  "model": "Claude Sonnet 5.5 (automated, fourth pass, 2026-11-29 evening)",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": "0 human",
+  "duelsPlayed": "384 boss bot fights (4 bosses x 3 play styles x 4 difficulties x 8 seeds), 8 stages explored, 96 frame-rate runs per build, 22 load runs, the last report’s build rebuilt and measured alongside",
+  "reached": "all 12 stages, 4 bosses and 3 robot rides by script, not by hand",
+  "devices": [
+   "Chrome desktop 1280x720",
+   "phone portrait 390x844 @3x",
+   "CPU 4x slowdown",
+   "software graphics (GPU off) as a weak-device stand-in",
+   "500 KB/s network"
+  ]
+ },
  "scores": {
-  "funFactor": { "score": 7.5, "why": "Much more to do and see (climbs, extraction charge-up, comic callouts, a readable burst). Held at 7.5: no person has played this build, and a script cannot judge fun." },
-  "guidance": { "score": 8.5, "why": "Climb signs, burst aim marks, secrets map and shorter lesson freezes. Frozen or dimmed share of the first 12 seconds fell from 58% to 35%." },
-  "controls": { "score": 9, "why": "The burst now shows exactly what it will hit. Overcharged speed was raised on request and is untested by hand." },
-  "visualsAndJuice": { "score": 9, "why": "Everything new is painted: extraction dynamo, tower walls, girders, hatches, 50% floor, signs, arrows, checkpoint. Comic callouts add character." },
-  "firstMinute": { "score": 7.5, "why": "Fewer stops, but the first load is about 3.7 s unthrottled and 11-12 s on a slow link with a slow CPU (measured on a busy machine)." },
-  "overallSmashHitReadiness": { "score": 8, "why": "A fuller, more distinctive game. Still blocked from higher by weak-device frame rate and zero player data." }
+  "funFactor": {
+   "score": 7.5,
+   "why": "Unchanged on purpose. The ride-in robot adds a power beat in three stages, but a script cannot judge fun and no person has played it."
+  },
+  "guidance": {
+   "score": 8.5,
+   "why": "The robot has a painted sign, bouncing arrows, two one-time tips and a key legend that changes aboard. Untested on a new player."
+  },
+  "controls": {
+   "score": 9,
+   "why": "Every click now fires and the camera keeps a falling hero. Both were real faults the last report missed at this same score."
+  },
+  "visualsAndJuice": {
+   "score": 9,
+   "why": "Painted robot and barricade, solid skylines, arms back in their sockets. All screenshots probe sharp on desktop."
+  },
+  "firstMinute": {
+   "score": 7.5,
+   "why": "Playable about 0.5 s later than the last report’s build (masonry art, voice, more code), after one waste was fixed in this pass."
+  },
+  "overallSmashHitReadiness": {
+   "score": 8,
+   "why": "Weak-device frame rate, the biggest measured risk, improved a lot. The score does not move further without player data."
+  }
  },
  "keyTimes": [
-  { "metric": "Playable, no throttle", "before": "4.8 s", "now": "3.7 s", "note": "production build, cache off" },
-  { "metric": "Playable, 500 KB/s + 4x CPU", "before": "11.9 s (last night's build, re-measured)", "now": "11.5 s", "note": "same machine, alternating runs: no regression. The 7.7 s in the last report came from a quieter machine" },
-  { "metric": "First 12 s frozen or dimmed", "before": "58%", "now": "35%", "note": "same script" },
-  { "metric": "Frame time, desktop, no throttle", "before": "16.6 ms", "now": "16.6-17.6 ms (60 fps)", "note": "entry hitches of 100-200 ms on some stages" },
-  { "metric": "Frame time, desktop, 4x CPU", "before": "30-125 ms", "now": "45-110 ms", "note": "machine carried about 55% load from other programs: treat as rough" },
-  { "metric": "Frame time, phone, 4x CPU", "before": "17-97 ms", "now": "42-93 ms", "note": "stage 8 is the worst; its tall tower costs about 15 ms" },
-  { "metric": "Stage finishable, no soft locks", "before": "8 of 8", "now": "8 of 8", "note": "two odd spots on stage 2 under a lift, from the explorer powering every lift at once" }
+  {
+   "metric": "Frame time, phone, 4x CPU (12-stage average)",
+   "before": "49 ms",
+   "now": "35 ms",
+   "note": "the new build switches to reduced effects by itself"
+  },
+  {
+   "metric": "Frame time, desktop, 4x CPU (12-stage average)",
+   "before": "54 ms",
+   "now": "43 ms",
+   "note": "same"
+  },
+  {
+   "metric": "Frame time, phone with software graphics, 4x CPU",
+   "before": "756 ms (1.3 fps)",
+   "now": "135 ms (7 fps)",
+   "note": "reduced effects and a 2x canvas; stage 9 is the worst at 277 ms"
+  },
+  {
+   "metric": "Frame time, desktop, no throttle",
+   "before": "16.7 ms",
+   "now": "16.7 ms",
+   "note": "60 fps on both"
+  },
+  {
+   "metric": "Playable, no throttle",
+   "before": "4.3 s",
+   "now": "4.9 s",
+   "note": "median of 5, alternating builds"
+  },
+  {
+   "metric": "Playable, 500 KB/s + 4x CPU",
+   "before": "9.6 s",
+   "now": "10.1 s",
+   "note": "median of 6. It was 10.9 s until this pass: far-off art was downloading with the must-haves"
+  },
+  {
+   "metric": "Stage finishable, no soft locks",
+   "before": "8 of 8",
+   "now": "8 of 8",
+   "note": "robot passages checked by their own tests; the same two odd spots on stage 2 under a lift"
+  },
+  {
+   "metric": "Time aboard the robot",
+   "before": "-",
+   "now": "6-7 s",
+   "note": "scripted runs in stages 1, 4, 7; a person will take longer"
+  }
  ],
  "scoresExtra": [
-  { "label": "Fun", "score": 7.5, "before": 7.5, "why": "Cannot be certified without people." },
-  { "label": "Controls clarity", "score": 9, "before": 8.5, "why": "Burst aim." },
-  { "label": "Onboarding", "score": 8.5, "before": 8, "why": "1.5 s freezes, triple-click skip." },
-  { "label": "Visual polish", "score": 9, "before": 8.5, "why": "Painted set pieces, callouts." },
-  { "label": "Level design and variety", "score": 8, "before": 6.5, "why": "Climbs in six stages with hatches, lifts, locks and secrets. Not yet judged by a person." },
-  { "label": "Boss design", "score": 8, "before": 7, "why": "No more free standing spot; the boomerang bug is gone." },
-  { "label": "Performance", "score": 5.5, "before": 6, "why": "Not solved, and the towers added work." },
-  { "label": "Audio", "score": 8.5, "before": 8, "why": "Separate music volume." },
-  { "label": "Retention and replay", "score": 6.5, "before": 6, "why": "Secrets map and a second secret per climb; no new retention loop yet." },
-  { "label": "Release readiness", "score": 8, "before": 8, "why": "9 of 9 portal builds clean (about 8.9 MB). No telemetry, live ads untested." }
+  {
+   "label": "Fun",
+   "score": 7.5,
+   "before": 7.5,
+   "why": "Cannot be certified without people."
+  },
+  {
+   "label": "Controls clarity",
+   "score": 9,
+   "before": 9,
+   "why": "All 10 instant clicks registered in a real browser; two that landed inside one stalled frame made one shot."
+  },
+  {
+   "label": "Onboarding",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Robot sign and tips added; nothing re-tested with a person."
+  },
+  {
+   "label": "Visual polish",
+   "score": 9,
+   "before": 9,
+   "why": "New art holds the style; two rig faults found by the owner and fixed."
+  },
+  {
+   "label": "Level design and variety",
+   "score": 8.5,
+   "before": 8,
+   "why": "Robot passages with barricades and high blocks in stages 1, 4 and 7. Charger now rams instead of hiding under the ball. Judgement, not measurement."
+  },
+  {
+   "label": "Boss design",
+   "score": 8,
+   "before": 8,
+   "why": "Unchanged; bot results match."
+  },
+  {
+   "label": "Performance",
+   "score": 6.5,
+   "before": 5.5,
+   "why": "Measured: slowed phone and desktop frame times down 20-30%, software graphics from about 1 fps to 7 fps. Still not smooth on a weak machine."
+  },
+  {
+   "label": "Audio",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Callout voices in three languages and quieter music. A script cannot hear them."
+  },
+  {
+   "label": "Retention and replay",
+   "score": 7,
+   "before": 6.5,
+   "why": "A best-run ghost was added. Still no reason to come back tomorrow."
+  },
+  {
+   "label": "Release readiness",
+   "score": 7.5,
+   "before": 8,
+   "why": "All 9 portal builds pass the audit, but all 9 are now over the 9 MB budget (9.3-9.7 MB). No telemetry, live ads untested."
+  }
  ],
  "platforms": {
-  "crazygames": { "readiness": 7.5, "verdict": "Closest. Do the weak-device performance work before a Basic Launch.", "blockers": ["Frame rate under 4x CPU slowdown", "Live ad SDK flow untested", "No human playtest"] },
-  "poki": { "readiness": 7, "verdict": "Better first minute and portrait play than before; phone frame rate and load time are the risks.", "blockers": ["Phone frame rate", "Load time on slow links", "No human playtest"] },
-  "youtubePlayables": { "readiness": 5.5, "verdict": "Weak fit for a precision platformer; not re-verified.", "blockers": ["Not re-verified", "Phone frame rate"] }
+  "crazygames": {
+   "readiness": 8,
+   "verdict": "Closest. Frame rate on weak machines is much better; test one real low-end laptop and run a Basic Launch.",
+   "blockers": [
+    "No human playtest",
+    "Live ad SDK flow untested"
+   ]
+  },
+  "poki": {
+   "readiness": 7.5,
+   "verdict": "Phones gain the most from the reduced tier. Load time and the 9 MB overage are the risks.",
+   "blockers": [
+    "Load time on slow links",
+    "Real low-end phone untested",
+    "No human playtest"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 5.5,
+   "verdict": "Weak fit for a precision platformer; not re-verified.",
+   "blockers": [
+    "Not re-verified"
+   ]
+  }
  },
  "newFeaturesTitle": "Added since the last report: checked",
  "newFeatures": [
-  { "label": "Tower climbs", "text": "Stages 1, 2, 4, 5, 7, 8. Every spot can be climbed out of (explorer). Now with painted walls, girders and hatches." },
-  { "label": "Extraction", "text": "The door is gone: the hero rolls into the Storm Dynamo and charges for 3 s, faster when mashing. No extra frame cost measured on a throttled phone." },
-  { "label": "Secrets", "text": "A tank at the top of each climb, and a small map on the result screen that marks the missed ones." },
-  { "label": "Burst aim", "text": "Reach ring, lock-on brackets, full-charge cue." },
-  { "label": "Comic callouts", "text": "CRANKED!, OUCH!, YUM! and more in a bundled comic font, 39 languages. Translations are not native-reviewed." },
-  { "label": "Bosses", "text": "Camping is punished. Standing still now loses to all four; a moving player beats the finale 8 of 8 on easy and medium." },
-  { "label": "What a 10/10 still needs", "text": "Performance work on weak devices, five blind human sessions, telemetry, and the retention features in top-tier-features.md." }
+  {
+   "label": "Ride-in robot",
+   "text": "Stages 1, 4 and 7: punches, about 30% higher double jump, armor instead of Volt. Every passage can be ridden to its end; on foot its barricades and high blocks hold; no way to get stranded."
+  },
+  {
+   "label": "Weak-device mode",
+   "text": "Reduced effects switch on by themselves; below 20 fps the canvas drops from 3x to 2x. Off-screen enemies are not drawn."
+  },
+  {
+   "label": "Every click fires",
+   "text": "A press shorter than one game step now gives the weakest bolt or burst."
+  },
+  {
+   "label": "Charger",
+   "text": "Moves with weight, keeps to one side of an airborne ball, rams it on landing, bounces off a hit."
+  },
+  {
+   "label": "Voices and music",
+   "text": "Comic callouts spoken in English, German and Spanish. Music starts at 7%."
+  },
+  {
+   "label": "Window sizes, ghost",
+   "text": "The view scales with the window. A pale ghost of your best run can be raced."
+  },
+  {
+   "label": "What a 10/10 still needs",
+   "text": "Five blind human sessions, a real low-end phone and laptop, telemetry, a smaller build and a reason to return."
+  }
  ],
- "wouldQuitAt": "Likely spots, none observed in a person: a stuttering later stage on a weak machine; a long first load on a slow connection; a boss lost repeatedly now that the safe spot is gone.",
- "estimatedRealMinutes": "15-30",
+ "wouldQuitAt": "Likely spots, none observed in a person: a stuttering later stage on a weak machine; the wait on a slow connection; the robot’s high block if the double jump is timed badly; a boss lost repeatedly.",
+ "estimatedRealMinutes": "15-35",
  "timeline": [
-  { "t": "First 12 s", "feeling": "neutral", "what": "One lesson freeze, shorter; menus, death, burst and result screens.", "shot": "n2-flows.png" },
-  { "t": "All stages, desktop", "feeling": "fun", "what": "Climbs, painted set pieces and callouts on every stage type.", "shot": "n2-desktop.png" },
-  { "t": "All stages, portrait", "feeling": "fun", "what": "More structure fills the upper screen; one-row HUD.", "shot": "n2-portrait.png" },
-  { "t": "All stages, landscape", "feeling": "neutral", "what": "Readable; touch buttons sit over play space.", "shot": "n2-landscape.png" },
-  { "t": "A tower climb", "feeling": "fun", "what": "Rooms with a gauntlet, hatch, lift, locks, wind and summit.", "shot": "n2-towers.png" },
-  { "t": "Extraction", "feeling": "fun", "what": "Roll in, charge up, launch, result card.", "shot": "n2-extraction.png" },
-  { "t": "New paintings", "feeling": "fun", "what": "Signs, walls, hatch, power floor, arrows, beacon, switch, dynamo.", "shot": "n2-art.png" },
-  { "t": "Overcharged", "feeling": "fun", "what": "The comic callout.", "shot": "n2-callout.png" }
+  {
+   "t": "All stages, desktop",
+   "feeling": "fun",
+   "what": "All 12 stages, solid skylines, no console errors.",
+   "shot": "n3-desktop.png"
+  },
+  {
+   "t": "All stages, portrait",
+   "feeling": "neutral",
+   "what": "Readable; much empty height on tall screens; the last boss is cut by the right edge.",
+   "shot": "n3-portrait.png"
+  },
+  {
+   "t": "Stage 1 robot",
+   "feeling": "fun",
+   "what": "Sign, hop in, two walkers, barricade down in two punches.",
+   "shot": "n3-robot.png"
+  },
+  {
+   "t": "Stage 4 robot",
+   "feeling": "confused",
+   "what": "A charger from the stage rams the ball at the signpost, before it reaches the suit.",
+   "shot": "n3-robot-4-parked.png"
+  },
+  {
+   "t": "Stage 7 robot",
+   "feeling": "fun",
+   "what": "Spike bed, tank, two-step climb.",
+   "shot": "n3-robot-7-punch.png"
+  }
  ],
  "findings": [
-  { "severity": "blocker", "category": "performance", "title": "[OPEN] Weak machines would run at 10-25 fps", "what": "At 4x CPU slowdown, desktop stages average 45-110 ms per frame, phone 42-93 ms.", "why": "A platformer is unplayable at that rate.", "suggestion": "Sleep off-screen enemies and collisions (stage 8's tower), bake static layers to bitmaps, cap particles on slow frames, then test on a real low-end laptop and phone.", "check": "Fixed this pass: off-screen switch wires cost about 23 ms on stage 8 and are now clipped to the view. Readings are noisy: the machine had other work running.", "platforms": ["crazygames", "poki"], "evidence": "n2-desktop.png" },
-  { "severity": "major", "category": "release", "title": "[OPEN] No player data and no human playtest", "what": "No funnel is recorded; every score here is a script's estimate. Towers, extraction, bosses and overcharged speed have never been played by hand.", "why": "Difficulty and quit points are unknown.", "suggestion": "Play it yourself first, then five blind sessions; pick a telemetry destination.", "platforms": ["crazygames", "poki"] },
-  { "severity": "major", "category": "performance", "title": "[OPEN] First load is long on slow connections", "what": "About 2.1 MB before play (art 1.4 MB, audio 0.16 MB, code 0.29 MB); 11-12 s at 500 KB/s with a slow CPU.", "why": "Poki grades load-to-play.", "suggestion": "Move end-of-stage art (dynamo, tower pieces, strike effects) to a second tier after the loader.", "check": "Today's art adds about 240 KB; load time against last night's build is unchanged.", "platforms": ["poki", "crazygames"] },
-  { "severity": "minor", "category": "balance", "title": "[PARTLY] A perfect dodger still beats the first boss from its perch", "what": "The perch bot wins Gunner 8 of 8 on every difficulty.", "why": "A solved first boss for very skilled players.", "suggestion": "Fine for a first boss; add a crumbling perch on challenger if wanted.", "check": "Warden on challenger is 0 of 8 for the bot, which may be too hard: please try it.", "platforms": ["crazygames"] },
-  { "severity": "minor", "category": "retention", "title": "[OPEN] No loop that brings players back tomorrow", "what": "Medals and secrets only.", "why": "Retention is the stated target.", "suggestion": "Ghost time trials and overcharge cards from top-tier-features.md.", "platforms": ["crazygames"] },
-  { "severity": "minor", "category": "layout", "title": "[OPEN] A boss can be half off screen in portrait", "what": "Gunner and Bastion Flicker are cut by the right edge at times.", "why": "Hard to aim at what you cannot see.", "suggestion": "Pull the portrait boss camera back a little more.", "platforms": ["poki"], "evidence": "n2-portrait.png" },
-  { "severity": "polish", "category": "text", "title": "[OPEN] Callout translations are not native-reviewed", "what": "12 comic words in 39 languages written by the assistant.", "why": "Comic slang is easy to get wrong.", "suggestion": "A native check for the main markets.", "platforms": ["poki", "crazygames"] },
-  { "severity": "major", "category": "level design", "title": "[FIXED] Levels were flat", "what": "Climbs added and painted.", "why": "Variety.", "suggestion": "Play them.", "platforms": ["crazygames", "poki"], "evidence": "n2-towers.png" },
-  { "severity": "major", "category": "balance", "title": "[FIXED] Standing still beat the finale; boomerang and energy exploits", "what": "Camping is punished; one hit per boomerang pass; only the charged shot earns energy back.", "why": "Fair fights.", "suggestion": "Done.", "platforms": ["crazygames"] },
-  { "severity": "major", "category": "juice", "title": "[FIXED] The burst was hard to read", "what": "Reach ring and lock-ons.", "why": "Players use what they understand.", "suggestion": "Done.", "platforms": ["crazygames", "poki"], "evidence": "n2-burst.png" },
-  { "severity": "minor", "category": "retention", "title": "[FIXED] The win screen barely rewarded", "what": "Medal targets and a secrets map.", "why": "A reason to replay.", "suggestion": "Done.", "platforms": ["crazygames"], "evidence": "n2-win.png" },
-  { "severity": "polish", "category": "visuals", "title": "[FIXED] Cut-off checkpoint sparks, hanging beacon and switch, code-drawn pieces", "what": "All painted and seated on the floor.", "why": "Consistency.", "suggestion": "Done.", "platforms": ["crazygames"], "evidence": "n2-art.png" }
+  {
+   "severity": "major",
+   "category": "performance",
+   "title": "[PARTLY] Weak machines are still not smooth",
+   "what": "A 4x slowed phone averages 35 ms a frame (about 29 fps) and software graphics 135 ms (7 fps). It was 49 ms and 756 ms.",
+   "why": "A platformer needs a steady rate.",
+   "suggestion": "Measure one real low-end phone and Chromebook before tuning further.",
+   "check": "Was the blocker of the last report.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "release",
+   "title": "[OPEN] No player data and no human playtest",
+   "what": "Every score here is a script’s estimate. The robot, weak-device mode, ghost and voices have never been played or heard in play by a tester.",
+   "why": "Difficulty, feel and quit points are unknown.",
+   "suggestion": "Play it yourself, then five blind sessions; pick a telemetry destination.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "performance",
+   "title": "[OPEN] First load is long on slow connections",
+   "what": "About 2.25 MB finished before play; 10.1 s at 500 KB/s with a slow CPU, 0.5 s more than the last report’s build.",
+   "why": "Poki grades load-to-play.",
+   "suggestion": "Shrink the 226 KB backdrop and the 84 KB masonry tile; defer the 60 KB icon that is fetched three times.",
+   "check": "Fixed this pass: the far-off art was primed with the must-haves (10.9 s before).",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "release",
+   "title": "[OPEN] All nine builds are over the 9 MB budget",
+   "what": "9.3 to 9.7 MB; three were slightly over before the voices and the robot art.",
+   "why": "Some portals weigh or cap the size.",
+   "suggestion": "Re-encode the largest paintings.",
+   "check": "Measured by the build audit after the robot was added.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "level design",
+   "title": "[OPEN] A charger waits at the stage 4 robot signpost",
+   "what": "The stage’s own charger patrols right up to the sign, so the ball can be rammed while meeting the robot.",
+   "why": "The first look at a new toy should be calm.",
+   "suggestion": "End that charger’s patrol further left, or move the passage.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n3-robot-4-parked.png"
+  },
+  {
+   "severity": "minor",
+   "category": "controls",
+   "title": "[OPEN] The robot’s high block needs a timed second jump",
+   "what": "The block is 320 tall; the suit reaches 388, so the second jump has a window of about 0.4 s. The suit cannot wall-jump.",
+   "why": "A child may bounce off it several times.",
+   "suggestion": "Watch a first player; lower the block to about 290 if they struggle (a bare ball reaches 298, so no lower).",
+   "check": "The scripted rides clear it.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "balance",
+   "title": "[PARTLY] A perfect dodger still beats the first boss from its perch",
+   "what": "The perch bot wins Gunner 8 of 8 on every difficulty.",
+   "why": "A solved first boss for very skilled players.",
+   "suggestion": "Fine for a first boss; add a crumbling perch on challenger if wanted.",
+   "check": "Warden and Final Flicker on challenger are 0 of 8 for the bots, which may be too hard: please try them.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "retention",
+   "title": "[PARTLY] Little that brings players back tomorrow",
+   "what": "Medals, secrets and now a best-run ghost.",
+   "why": "Retention is the stated target.",
+   "suggestion": "Overcharge cards or daily time trials from top-tier-features.md.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "layout",
+   "title": "[PARTLY] A boss can be half off screen in portrait",
+   "what": "The portrait boss view now pulls back with the distance, but the Final Flicker was still cut by the right edge right after the stage loaded.",
+   "why": "Hard to aim at what you cannot see.",
+   "suggestion": "Start the portrait boss camera already framed on both.",
+   "platforms": [
+    "poki"
+   ],
+   "evidence": "n3-portrait.png"
+  },
+  {
+   "severity": "polish",
+   "category": "text",
+   "title": "[OPEN] A mouse hint sits on top of the HUD on stage 1",
+   "what": "The in-world HOLD hint of the charge lesson can be drawn over the top-right buttons as the view passes.",
+   "why": "Looks like a glitch.",
+   "suggestion": "Fade it when it enters the HUD band.",
+   "check": "Seen in a 1280x720 screenshot during this pass.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "audio",
+   "title": "[OPEN] The hero says OUCH while the robot takes the hit",
+   "what": "The ball is not hurt aboard; the callout and voice still play.",
+   "why": "Muddles what armor means.",
+   "suggestion": "Use a clank without the callout while riding.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "text",
+   "title": "[OPEN] Translations are not native-reviewed",
+   "what": "Callouts, the robot tips and its two button words in 39 languages were written by the assistant.",
+   "why": "Comic and button slang is easy to get wrong.",
+   "suggestion": "A native check for the main markets.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "controls",
+   "title": "[FIXED] Short clicks did nothing",
+   "what": "Presses under 0.1 s, or shorter than one frame, fired nothing.",
+   "why": "The game felt unresponsive.",
+   "suggestion": "Done: every release fires.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "layout",
+   "title": "[FIXED] The camera lost a falling hero",
+   "what": "It trailed by up to about 400 units, and a lesson freeze held the hero at the screen edge.",
+   "why": "Blind landings.",
+   "suggestion": "Done: faster on falls and clamped to the frame; robot tips wait for the ground.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "balance",
+   "title": "[FIXED] The charger hid under the ball",
+   "what": "After the first hit it tracked directly beneath, which read as clipping.",
+   "why": "Annoying and unfair-looking.",
+   "suggestion": "Done: weight, a stand-off, a ram on landing, a bounce on contact.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "visuals",
+   "title": "[FIXED] See-through skylines; robot arm out of its socket",
+   "what": "A fade made buildings transparent; the robot’s arms drifted from the shoulders and one stayed bright on a parked suit.",
+   "why": "Looked broken.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "level design",
+   "title": "[FIXED] Levels were flat",
+   "what": "Climbs added and painted.",
+   "why": "Variety.",
+   "suggestion": "Play them.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n2-towers.png"
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[FIXED] Standing still beat the finale; boomerang and energy exploits",
+   "what": "Camping is punished; one hit per boomerang pass; only the charged shot earns energy back.",
+   "why": "Fair fights.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "juice",
+   "title": "[FIXED] The burst was hard to read",
+   "what": "Reach ring and lock-ons.",
+   "why": "Players use what they understand.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n2-burst.png"
+  },
+  {
+   "severity": "minor",
+   "category": "retention",
+   "title": "[FIXED] The win screen barely rewarded",
+   "what": "Medal targets and a secrets map.",
+   "why": "A reason to replay.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n2-win.png"
+  },
+  {
+   "severity": "polish",
+   "category": "visuals",
+   "title": "[FIXED] Cut-off checkpoint sparks, hanging beacon and switch, code-drawn pieces",
+   "what": "All painted and seated on the floor.",
+   "why": "Consistency.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n2-art.png"
+  }
  ],
  "praise": [
-  "All 8 explored stages can be finished from every reachable spot, towers included.",
-  "9 of 9 portal builds pass the audit; 826 tests pass.",
-  "Every probed screenshot is sharp.",
-  "The painted look now covers the new content."
+  "All 8 explored stages can be finished from every reachable spot.",
+  "All three robot passages can be ridden through and cannot strand the player.",
+  "9 of 9 portal builds pass the audit.",
+  "Every desktop screenshot and report sheet probes sharp; no console errors in the browser runs.",
+  "Bosses still punish standing still, and a moving player beats the finale on easy and medium."
  ],
  "harnessLimits": [
-  "A script cannot judge fun, feel, music, comedy or fairness. Scores are estimates.",
-  "Boss bots follow fixed tactics: they show exploits and walls, not human win rates.",
-  "Frame and load times come from headless Chrome with throttling, on a machine that had other programs running; compare within this pass, not across reports.",
-  "Playtime of 15-30 minutes is a guess from stage sizes, not a measurement."
+  "A script cannot judge fun, feel, music, comedy or fairness. Judgement scores are estimates.",
+  "The last report’s version was rebuilt from its commit without the code obfuscator (removed since), so the comparison shows game changes only.",
+  "Frame and load times come from headless Chrome with throttling on one machine; software graphics is only a stand-in for a weak device.",
+  "Phone gameplay screenshots can rate SOFT: the painted sky behind them is soft by nature.",
+  "The share of the first 12 seconds spent in lessons was not re-measured: the earlier script is gone and the new probe gave inconsistent readings.",
+  "Playtime of 15-35 minutes is a guess from stage sizes."
  ]
 }
