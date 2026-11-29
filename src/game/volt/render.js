@@ -305,6 +305,7 @@ const drawBackdrop = (ctx, W, H, world, view, time) => {
     const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp((view.camY - top) / Math.max(1, world.h - top - view.h), 0, 1);
     ctx.drawImage(plate, -(dw - W) * fx, -(dh - H) * fy, dw, dh);
     drawMidLayer(ctx, W, H, world, view);
+    if (world.level?.tint) { ctx.fillStyle = world.level.tint; ctx.fillRect(0, 0, W, H); }
     return;
   }
   if (_bdLevel !== world.level?.id) { _bdLevel = world.level?.id; _bd = buildBackdrop(world); }
@@ -2365,7 +2366,7 @@ const drawTutorial = (ctx, world, time) => {
       }
       ctx.globalAlpha = 0.7 + pulse * 0.3; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
       ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
-      ctx.strokeText(TUT_TEXT.walljump, 0, 34); ctx.fillText(TUT_TEXT.walljump, 0, 34);
+      const ly = -(tut.h || 260) - 20; ctx.strokeText(TUT_TEXT.walljump, 0, ly); ctx.fillText(TUT_TEXT.walljump, 0, ly);
       ctx.restore();
       continue;
     }

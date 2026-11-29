@@ -33,7 +33,7 @@ export class Audio2 {
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       this.ctx = new AC(); this.master = this.ctx.createGain();
-      this.master.connect(this.ctx.destination); this._apply();
+      this.master.connect(this.ctx.destination); this.sfx = this.ctx.createGain(); this.sfx.connect(this.master); this._apply();
       this._loadSfx();
       this._musicInit();
     } catch { return false; } return true;
@@ -53,7 +53,10 @@ export class Audio2 {
     else if (!this.gated && this.ctx.state === 'suspended') this.ctx.resume();
   }
   setMuted(m) { this.muted = m; this._apply(); }
-  _apply() { this._musicApply(); if (this.master) this.master.gain.value = (this.muted || this.gated) ? 0 : 0.5 * (this.volume ?? 1); }
+  /** The music slider (0..1), scaled so its default sits where the music always sat under the default effects volume. */
+  setMusicVolume(v) { this.musicScale = Math.max(0, Math.min(1, v)) * 2; this._apply(); }
+  // master = the gate (ads, pause); under it the effects bus and the music bus each follow their own slider
+  _apply() { this._musicApply(); if (this.master) this.master.gain.value = this.gated ? 0 : 0.5; if (this.sfx) this.sfx.gain.value = this.muted ? 0 : (this.volume ?? 1); }
   dispose() { try { this.ctx && this.ctx.close(); } catch { /* already closed */ } this.ctx = null; this.master = null; this._loops = null; this._nbuf = null; }
 
   // ── Music (roadmap #sound-1) ──────────────────────────────────────────────
@@ -67,7 +70,7 @@ export class Audio2 {
     this._musicApply();
     if (this._mus.want) this.music(this._mus.want);
   }
-  _musicApply() { if (this.musicBus) this.musicBus.gain.setTargetAtTime(this.muted ? 0 : MUSIC_GAIN * (this._mus?.duck ?? 1), this.ctx.currentTime, 0.25); }
+  _musicApply() { if (this.musicBus) this.musicBus.gain.setTargetAtTime(MUSIC_GAIN * (this.musicScale ?? 0.7) * (this._mus?.duck ?? 1), this.ctx.currentTime, 0.25); }
   /** Which loop should be playing: 'run' | 'boss' | null (silence). Safe before the first gesture. */
   music(kind) {
     if (!this._mus) { this._musWant = kind; return; }
@@ -128,7 +131,7 @@ export class Audio2 {
     const buf = this._sfx[name]; if (!buf) return null;
     const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = loop; src.playbackRate.value = rate;
     const g = this.ctx.createGain(); g.gain.value = gain * (SFX_GAIN[name] ?? 0.8);
-    src.connect(g).connect(this.master); src.start();
+    src.connect(g).connect(this.sfx); src.start();
     return { src, g };
   }
   _stopSfx(h, fade = 0.04) {
@@ -156,7 +159,7 @@ export class Audio2 {
   _loopsReady() {
     if (this._loops) return true;
     if (!this._ensure()) return false;
-    const c = this.ctx, mk = (node) => { const g = c.createGain(); g.gain.value = 0; node.connect(g).connect(this.master); return g; };
+    const c = this.ctx, mk = (node) => { const g = c.createGain(); g.gain.value = 0; node.connect(g).connect(this.sfx); return g; };
     const charge = c.createOscillator(); charge.type = 'sawtooth'; charge.frequency.value = 160;
     const chargeF = c.createBiquadFilter(); chargeF.type = 'lowpass'; chargeF.frequency.value = 1400;
     charge.connect(chargeF); const chargeG = mk(chargeF);
@@ -165,7 +168,7 @@ export class Audio2 {
     slide.connect(slideF); const slideG = mk(slideF);
     const d1 = c.createOscillator(); d1.type = 'sine'; d1.frequency.value = 55;
     const d2 = c.createOscillator(); d2.type = 'triangle'; d2.frequency.value = 58.5;
-    const droneG = c.createGain(); droneG.gain.value = 0; d1.connect(droneG); d2.connect(droneG); droneG.connect(this.master);
+    const droneG = c.createGain(); droneG.gain.value = 0; d1.connect(droneG); d2.connect(droneG); droneG.connect(this.sfx);
     charge.start(); slide.start(); d1.start(); d2.start();
     this._loops = { charge, chargeG, slideG, slideF, droneG, chargeOn: 0, slideOn: 0, drone: 0 };
     return true;
@@ -213,7 +216,7 @@ export class Audio2 {
     if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g).connect(this.sfx); o.start(t); o.stop(t + dur + 0.02);
   }
   _noise(dur, gain = 0.2, freq = 1200, q = 1) {
     if (this.muted || this.gated || !this._ensure()) return;
@@ -221,7 +224,7 @@ export class Audio2 {
     const src = this.ctx.createBufferSource(); src.buffer = buf;
     const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
     const g = this.ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.sfx);
     src.start(t, Math.random() * Math.max(0, buf.duration - dur - 0.01), dur);
   }
 

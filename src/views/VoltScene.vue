@@ -48,7 +48,7 @@ import { applyDifficulty } from '@/game/volt/difficulty.js'
 import useUser from '@/use/useUser'
 
 const { t, locale } = useI18n()
-const { userSoundVolume } = useUser()
+const { userSoundVolume, userMusicVolume } = useUser()
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const showOptions = ref(false)
@@ -97,6 +97,7 @@ onMounted(() => {
     watch(isGamePaused, (paused) => { if (paused) game.releaseAll?.() }),
     watch(isAudioPaused, (gated) => game.audio.setGated(gated), { immediate: true }),
     watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),
+    watch(userMusicVolume, (v) => game.audio.setMusicVolume(Number(v)), { immediate: true }),
     watch(() => prefs.reduceMotion, (r) => { game.juice.reduced = r }, { immediate: true }),
     // a cloud save that lands after boot may carry more unlocks than the local one
     watch(saveDataVersion, () => {

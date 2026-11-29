@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Options: effects volume, reduced motion, language, and restarting the save
+ * Options: effects and music volume, reduced motion, language, and restarting the save
  * (asks first). Volume and language reuse the shared `options.*` strings.
  * Reduced motion calms the engine's shake, flashes and hit-stop.
  */
@@ -27,7 +27,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { t, locale }: any = useI18n({ useScope: 'global' })
 const appI18n: any = (window as any).__i18n
-const { setSettingValue, userLanguage, userSoundVolume } = useUser()
+const { setSettingValue, userLanguage, userSoundVolume, userMusicVolume } = useUser()
 
 const confirmReset = ref(false)
 /** Stage 1 again with the first-play coach, every lesson fresh (VoltScene restarts it). */
@@ -57,6 +57,7 @@ const languagesList = computed(() =>
 FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="emit('close')")
   .opt-grid
     FSlider(:model-value="userSoundVolume" :label="t('options.soundEffects')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('sound', $event)")
+    FSlider(:model-value="userMusicVolume" :label="t('options.music')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('music', $event)")
     FSwitch(:model-value="prefs.reduceMotion" @update:modelValue="setPref('reduceMotion', $event)") {{ t('volt.options.reduceMotion') }}
     .opt-field
       FSelect(:label="t('volt.options.difficulty')" :options="difficultyList" :model-value="prefs.difficulty" @update:model-value="setPref('difficulty', $event)")

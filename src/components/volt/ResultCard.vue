@@ -31,7 +31,8 @@ const medals = computed(() => {
   const par = (PAR as Record<number, number>)[id] ?? 999
   const now = medalsFor(res, par)
   const best = medalsFor(res.best?.best ?? res, par)
-  return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k] }))
+  const target = { speed: `≤ ${clock(par)}`, power: '≥ 60%', untouched: `${t('volt.result.hits')} 0` }
+  return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k], target: target[k] }))
 })
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
 
@@ -91,6 +92,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
         .medal(v-for="m in medals" :key="m.k" role="listitem" :class="[`is-${m.k}`, { 'is-lit': m.lit, 'is-fresh': m.fresh }]")
           span.gem
           span.ml {{ t(`volt.medal.${m.k}`) }}
+          span.mt {{ m.target }}
       .new-best(v-if="newBest" role="status") {{ t('volt.result.newBest') }}
       .new-weapon(v-if="r.newWeapon" role="status")
         .nw-title {{ t('volt.result.newWeapon') }}
@@ -178,11 +180,14 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
   font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
   letter-spacing: 0.06em
   text-transform: uppercase
-  opacity: 0.55
+  opacity: 0.7
   .gem
     +tech-hex(rgba(255, 255, 255, 0.5), rgba(143, 163, 199, 0.35))
     width: 1.3em
     aspect-ratio: 1.1547
+  .mt
+    opacity: 0.75
+    letter-spacing: 0.02em
   &.is-lit
     opacity: 1
     color: var(--ui-text)

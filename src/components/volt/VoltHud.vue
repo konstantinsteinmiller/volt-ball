@@ -94,7 +94,7 @@ const isDev = import.meta.env.DEV
     flex-wrap: wrap
     row-gap: 1vmin
   .stage-plate
-    flex: 1 1 auto
+    flex: 1 1 0
   .volt-row
     order: 10
     flex: 1 1 100%
