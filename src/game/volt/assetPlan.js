@@ -53,7 +53,14 @@ export const stageArt = (level, ctx = {}) => {
   }
   const add = (cond, ...keys) => { if (cond) for (const k of keys) out.add(k); };
   const plats = level.platforms || [];
-  add(level.exit, 'pickup/gate');
+  add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
+  add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
+  add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');
+  add(plats.some((p) => p.wall && p.w <= 28 && p.h >= 100), 'prop/wall-climb');
+  add(plats.some((p) => p.h <= 26 && !p.move && !p.crumble && !p.minVolt && p.w >= 60), 'prop/girder');
+  add(plats.some((p) => p.minVolt), 'prop/power-floor');
+  add(level.switches?.length, 'prop/switch-post');
+  add(level.tutorial?.some((t) => t.skill === 'walljump'), 'ui/hint-arrow', 'ui/hint-arrow-lit');
   add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');

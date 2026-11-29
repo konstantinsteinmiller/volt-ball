@@ -1,8 +1,5 @@
-- [ ] #art-2 **Paint once the Gemini limit resets** (2026-11-29, still limited after signing in again): extraction unit, double-jump sign + wall-jump arrows, checkpoint.
-  One command, through worker-budget: node scripts/art/volt/paint.mjs extractor hint-arrows checkpoint tower-tiles tower-beams (or scripts/art/volt/paint-retry.mjs <ids>, which retries hourly; running since 2026-11-29)
-  then node scripts/art/volt/slice.mjs <id> for each, and add the new keys (prop/extractor-off|on|full, ui/sign-double, ui/hint-arrow, ui/hint-arrow-lit) to src/game/volt/assetPlan.js.
-  The game draws all of them in code until then and switches over by itself (the checkpoint keeps the current, cut-off painting).
-- [ ] #art-3 **Checkpoint sparks are cut off**: art-sheets/painted/checkpoint.jpg itself runs the right-hand bolts off the canvas, so it needs the repaint above (prompt already fixed).
+- [x] #art-2 Extraction dynamo, double-jump sign, jump arrows, tower walls, climb sign, switch stand, girder, hatch and 50% floor painted and wired (2026-11-29).
+- [x] #art-3 Checkpoint repainted: the sparks are no longer cut off.
 - [] #1 add a robot to jump in like in MegaMan X
 - [x] #hot-1 let's do another round of optimizing hot-path loading during start up, postponing non-critical assets to lazy loading after all critical assets were loaded for the current scene based on player progress and level position.  
   That should make the game startup faster and happier players (should not create asset pop-ins)

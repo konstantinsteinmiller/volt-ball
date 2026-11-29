@@ -7,7 +7,9 @@ import { EXTRACT, dynamoAt } from './extract.js';
 
 const INK = '#0a0812';
 const TAU = Math.PI * 2;
-const H = 210; // the dynamo's height in world units
+const H = 260; // the dynamo's height in world units
+// where the lightning leaves the pylons: the painting's insulator balls, or the code drawing's
+const tips = () => (sprite('prop/extractor-on') ? { x: 31, y: 236, low: 52, lowY: 120 } : { x: 66, y: 180, low: 92, lowY: 40 });
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 let _glow = null;
@@ -70,7 +72,7 @@ export const drawDynamo = (ctx, world, x, time) => {
   if (!x && !world.exitLocked) { // "get in": three chevrons dropping into the cradle
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) {
-      const y = d.y - 190 + i * 26, on = ((time * 4) | 0) % 3 === i;
+      const y = d.y - H - 40 + i * 26, on = ((time * 4) | 0) % 3 === i;
       for (const [c, w] of [[INK, 11], [on ? '#ffd23a' : '#e8dcc0', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(d.x - 18, y); ctx.lineTo(d.x, y + 14); ctx.lineTo(d.x + 18, y); ctx.stroke(); }
     }
     ctx.restore();
@@ -120,10 +122,10 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
     ctx.fillStyle = i % 3 ? '#ffd23a' : '#e8dcc0'; ctx.fillRect(px - s / 2, py - s / 2, s, s);
   }
   // the pylons feed it
-  const tick = Math.floor(time * 16);
+  const tick = Math.floor(time * 16), tip = tips();
   for (const side of [-1, 1]) {
-    bolt(ctx, d.x + side * 66, d.y - 180, cx + side * 10, cy - 6, tick * 3 + side, 18 + 26 * p);
-    if (p > 0.4) bolt(ctx, d.x + side * 92, d.y - 40, cx + side * 8, cy + 10, tick * 5 + side * 9, 14 + 20 * p);
+    bolt(ctx, d.x + side * tip.x, d.y - tip.y, cx + side * 10, cy - 6, tick * 3 + side, 18 + 26 * p);
+    if (p > 0.4) bolt(ctx, d.x + side * tip.low, d.y - tip.lowY, cx + side * 8, cy + 10, tick * 5 + side * 9, 14 + 20 * p);
   }
   // crackle thrown off the ball
   const arcs = reduced ? 2 : 2 + Math.round(p * 4);

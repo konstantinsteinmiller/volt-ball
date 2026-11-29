@@ -414,7 +414,15 @@ const tilePainted = (ctx, key, p, view) => {
   if (tall) {
     const from = view ? Math.max(0, Math.floor((view.camY - 40 - p.y) / th)) : 0;
     for (let y = p.y + from * th; y < p.y + p.h && (!view || y < view.camY + view.h + 40); y += th) ctx.drawImage(s.img, p.x, y, tw, th + 0.5);
-  } else for (let x = p.x; x < p.x + p.w; x += tw) ctx.drawImage(s.img, x, p.y, tw + 0.5, th);
+  } else {
+    // three slices: the painting's end posts stand only at the two ends, its middle repeats between them
+    const sw = s.img.width, sh = s.img.height, cap = Math.round(sw * 0.085), k = th / sh, cw = Math.min(cap * k, p.w / 2), mw = (sw - cap * 2) * k;
+    ctx.save(); ctx.beginPath(); ctx.rect(p.x + cw, p.y - 1, p.w - cw * 2, th + 2); ctx.clip();
+    for (let x = p.x + cw; x < p.x + p.w - cw; x += mw) ctx.drawImage(s.img, cap, 0, sw - cap * 2, sh, x, p.y, mw + 0.5, th);
+    ctx.restore();
+    ctx.drawImage(s.img, 0, 0, cap, sh, p.x, p.y, cw, th);
+    ctx.drawImage(s.img, sw - cap, 0, cap, sh, p.x + p.w - cw, p.y, cw, th);
+  }
   ctx.restore();
   return true;
 };

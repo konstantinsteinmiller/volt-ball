@@ -12,7 +12,7 @@ const TAU = Math.PI * 2;
 // tapped — and while it charges you, lightning runs from the lamp to the hero
 // the painted beacon (prop/grid-*): `ax` is the base centre in sprite pixels, so
 // the three states stand on the same spot although their flags and sparks differ
-const GRID_ART = { off: ['prop/grid-off', 106], on: ['prop/grid-on', 121], charge: ['prop/grid-charge', 112] };
+const GRID_ART = { off: ['prop/grid-off', 87], on: ['prop/grid-on', 99], charge: ['prop/grid-charge', 91] };
 
 const drawGridPainted = (ctx, t, time, player) => {
   const [key, ax] = GRID_ART[t.charging ? 'charge' : t.on ? 'on' : 'off'];

@@ -630,19 +630,19 @@
   "from": "logo-a"
  },
  "prop/grid-off": {
-  "w": 165,
+  "w": 163,
   "h": 256,
   "faces": "front",
   "from": "checkpoint"
  },
  "prop/grid-on": {
-  "w": 186,
+  "w": 175,
   "h": 256,
   "faces": "front",
   "from": "checkpoint"
  },
  "prop/grid-charge": {
-  "w": 215,
+  "w": 171,
   "h": 256,
   "faces": "front",
   "from": "checkpoint"
@@ -850,5 +850,83 @@
   "h": 300,
   "faces": "front",
   "from": "strike-fx"
+ },
+ "prop/extractor-off": {
+  "w": 280,
+  "h": 420,
+  "faces": "front",
+  "from": "extractor"
+ },
+ "prop/extractor-on": {
+  "w": 280,
+  "h": 420,
+  "faces": "front",
+  "from": "extractor"
+ },
+ "prop/extractor-full": {
+  "w": 268,
+  "h": 420,
+  "faces": "front",
+  "from": "extractor"
+ },
+ "ui/sign-double": {
+  "w": 189,
+  "h": 260,
+  "faces": "front",
+  "from": "hint-arrows"
+ },
+ "ui/hint-arrow": {
+  "w": 681,
+  "h": 255,
+  "faces": "front",
+  "from": "hint-arrows"
+ },
+ "ui/hint-arrow-lit": {
+  "w": 616,
+  "h": 260,
+  "faces": "front",
+  "from": "hint-arrows"
+ },
+ "prop/wall-smooth": {
+  "w": 99,
+  "h": 420,
+  "faces": "front",
+  "from": "tower-tiles"
+ },
+ "prop/wall-climb": {
+  "w": 129,
+  "h": 420,
+  "faces": "front",
+  "from": "tower-tiles"
+ },
+ "prop/sign-climb": {
+  "w": 225,
+  "h": 412,
+  "faces": "front",
+  "from": "tower-tiles"
+ },
+ "prop/switch-post": {
+  "w": 202,
+  "h": 308,
+  "faces": "front",
+  "from": "tower-tiles"
+ },
+ "prop/girder": {
+  "w": 672,
+  "h": 90,
+  "faces": "front",
+  "from": "tower-beams"
+ },
+ "prop/hatch": {
+  "w": 519,
+  "h": 90,
+  "faces": "front",
+  "from": "tower-beams"
+ },
+ "prop/power-floor": {
+  "w": 749,
+  "h": 90,
+  "faces": "front",
+  "from": "tower-beams"
  }
 }
