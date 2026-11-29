@@ -112,7 +112,7 @@ export const drawHazardsBack = (ctx, world, time, player) => {
   }
   // strike warnings: the painted ground-seal blinks faster as it nears, a faint curtain marks the column, and its two edges
   // tighten (the hit area is exactly the column). The cloud and the bolt are drawn in the front layer.
-  const rune = sprite('fx/strike-rune');
+  const rune = world.strikes?.length ? sprite('fx/strike-rune') : null; // asking is loading: only where one can fall
   for (const s of world.strikes || []) {
     const ph = strikePhase(s);
     if (ph.state !== 'warn') continue;
