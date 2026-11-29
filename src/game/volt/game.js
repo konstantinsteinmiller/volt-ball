@@ -267,7 +267,7 @@ export class Game {
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
     this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null; this._cam = null;
     this.bossDeathT = 0;
-    this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false;
+    this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
     this.audio.quietLoops();
     const lv = LEVELS[i];
@@ -520,6 +520,10 @@ export class Game {
       this.chargeLocked = locked;
       this.audio.setCharge((sk.beamCharge - GT.beamDeadzone) / (GT.beamMaxHold - GT.beamDeadzone), locked);
     } else { this.chargeLocked = false; this.audio.setCharge(-1); }
+    // the burst says when it is full, like the shot does
+    const burstFull = sk.radialActive && sk.radialCharge >= GT.radialMaxHold - 0.01;
+    if (burstFull && !this.burstLocked) this.audio.chargeLock();
+    this.burstLocked = burstFull;
     // charged beam band → trigger switches it reaches (LOS, blocked by walls)
     if (this.world.beamBlast) this._beamSwitches();
 

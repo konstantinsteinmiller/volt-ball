@@ -181,7 +181,9 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
   // the reward on the way down the chute, and the beacon at the door
   const chuteX = atX + IN + ROOM_W + 40 + 80;
   add('capsules', { x: chuteX, y: floorY - lip * 0.4, big: false });
-  add('grids', { x: atX + 60, y: floorY });
+  // a beacon at the door, unless the stage already has one a few steps away
+  if (!(level.grids || []).some((g) => Math.abs(g.x - atX) < 400)) add('grids', { x: atX + 60, y: floorY });
+  add('signs', { x: atX + 62, y: floorY, kind: 'climb' });
 
   level.top = Math.min(level.top || 0, floorY - roof - 80);
   (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof });

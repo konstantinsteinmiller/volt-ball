@@ -11,6 +11,7 @@ import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite } from './art.js';
 import { drawHazardsBack, drawHazardsFront } from './hazardsRender.js';
+import { radialReach, radialTargets } from './skills.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
 // With the art layer on, everything the code still draws (lightning, platforms,
@@ -179,6 +180,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawDebris(ctx, juice);
   drawProjectiles(ctx, world);
   drawRadial(ctx, world, time, view);
+  drawBurstAim(ctx, world, skills, player, time);
   drawBeam(ctx, world, time);
   drawTutorial(ctx, world, time);
   drawPlayer(ctx, player, skills, world, time);
@@ -398,10 +400,10 @@ const stonePattern = (ctx) => {
 const drawSlickWall = (ctx, p, h, view) => {
   const y0 = Math.max(p.y, view.camY - 40), y1 = Math.min(p.y + h, view.camY + view.h + 40);
   if (y1 <= y0) return;
-  ctx.fillStyle = '#7d86a6'; ctx.fillRect(p.x, y0, p.w, y1 - y0);
-  ctx.fillStyle = '#a9b1cc'; ctx.fillRect(p.x + p.w * 0.18, y0, p.w * 0.16, y1 - y0);
+  ctx.fillStyle = '#434d70'; ctx.fillRect(p.x, y0, p.w, y1 - y0);
+  ctx.fillStyle = '#626d93'; ctx.fillRect(p.x + p.w * 0.18, y0, p.w * 0.14, y1 - y0);
   ctx.fillStyle = 'rgba(10,8,18,0.28)'; ctx.fillRect(p.x + p.w * 0.62, y0, p.w * 0.38, y1 - y0);
-  ctx.strokeStyle = 'rgba(255,253,242,0.55)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,253,242,0.3)'; ctx.lineWidth = 3;
   for (let y = p.y + 60; y < y1; y += 190) { if (y + 50 < y0) continue; ctx.beginPath(); ctx.moveTo(p.x + 6, y + 44); ctx.lineTo(p.x + p.w - 8, y); ctx.stroke(); }
   ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2);
   ctx.fillStyle = '#ffd23a'; ctx.fillRect(p.x, p.y, p.w, 7);
@@ -830,9 +832,25 @@ const drawGateLock = (ctx, world, e, time) => {
   ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top + h * 0.45, 4, 0, TAU); ctx.fill(); ctx.fillRect(cx - 1.5, top + h * 0.45, 3, 9);
   // the tether to the guardian
   const g = world.enemies.find((o) => o.guardian && o.alive);
-  if (g) {
+  if (g && Math.hypot(g.x + g.w / 2 - cx, g.y + g.h / 2 - cy) < 700) {
     ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 40; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,122,76,${0.35 + 0.25 * pulse})`;
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(g.x + g.w / 2, g.y + g.h / 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+};
+
+// A tower's doorway: three chevrons climbing, one after another. Up there.
+const drawClimbSign = (ctx, x, y, time) => {
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.fillStyle = INK_LINE; ctx.fillRect(x - 7, y - 40, 14, 40);
+  ctx.fillStyle = '#5a6384'; ctx.fillRect(x - 4, y - 38, 8, 36);
+  ctx.fillStyle = INK_LINE; roundRect(ctx, x - 30, y - 122, 60, 86, 11); ctx.fill();
+  ctx.fillStyle = '#e8dcc0'; roundRect(ctx, x - 26, y - 118, 52, 78, 8); ctx.fill();
+  ctx.fillStyle = '#26304a'; roundRect(ctx, x - 22, y - 114, 44, 70, 6); ctx.fill();
+  const on = ((time * 3) | 0) % 3;
+  for (let i = 0; i < 3; i++) {
+    const cy = y - 58 - i * 20;
+    for (const [c, w] of [[INK_LINE, 10], [on === i ? '#ffd23a' : '#e8dcc0', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 13, cy + 6); ctx.lineTo(x, cy - 7); ctx.lineTo(x + 13, cy + 6); ctx.stroke(); }
   }
   ctx.restore();
 };
@@ -843,6 +861,7 @@ const drawSigns = (ctx, world, time) => {
     const x = sg.x, y = sg.y, bob = Math.sin(time * 2.4) * 1.5;
     const painted = sprite('ui/sign-' + sg.kind);
     if (painted) { drawSprite(ctx, painted, x, y, 128 / painted.meta.h, 1, 'feet'); continue; }
+    if (sg.kind === 'climb') { drawClimbSign(ctx, x, y, time); continue; }
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     // post
     ctx.fillStyle = INK_LINE; ctx.fillRect(x - 7, y - 58, 14, 58);
@@ -1592,6 +1611,57 @@ const drawBeam = (ctx, world, time) => {
     const g = ctx.createRadialGradient(x, yC, 0, x, yC, r * (b.max ? 2.2 : 1));
     g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(159,232,255,0)');
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yC, r * (b.max ? 2.2 : 1), 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+};
+
+// ── The burst, aimed: where it will reach and what it will hit ───────────────────────────────────────────
+// While the discharge is held, the world shows the answer before the release: a ring at the exact reach (it jumps out
+// the moment a tap becomes a wave, and snaps white and pulsing when full), and a lock-on bracket on every foe, switch,
+// trap, crystal or boss inside it, tied to the hero by a live dashed line.
+const _lockAt = new WeakMap(); // target -> when its bracket snapped on
+let _reachShown = 0;
+const drawBurstAim = (ctx, world, skills, player, time) => {
+  if (!skills || !skills.radialActive || !player.alive) { _reachShown = 0; return; }
+  const charge = skills.radialCharge, rf = clamp(charge / TUNING.radialMaxHold, 0, 1);
+  const big = rf > 0.25, full = rf >= 0.99;
+  const reach = radialReach(charge);
+  _reachShown = _reachShown ? _reachShown + (reach - _reachShown) * 0.3 : reach * 0.6; // it springs out, never snaps
+  const R = _reachShown * (full ? 1 + 0.012 * Math.sin(time * 22) : 1);
+  const x = player.cx, y = player.cy;
+  const col = full ? '#e9fff9' : big ? '#2fe6c8' : '#ffd23a';
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // the ground it covers
+  const g = ctx.createRadialGradient(x, y, R * 0.55, x, y, R);
+  g.addColorStop(0, 'rgba(47,230,200,0)'); g.addColorStop(1, big ? `rgba(47,230,200,${full ? 0.2 : 0.13})` : 'rgba(255,210,58,0.14)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+  // the edge: marching ink dashes
+  const dash = full ? [34, 12] : [22, 16];
+  ctx.setLineDash(dash); ctx.lineDashOffset = -time * (full ? 190 : 80);
+  for (const [c, w] of [[INK_LINE, full ? 13 : 10], [col, full ? 7 : 4.5]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // arrowheads pushing outward: this is a wave that LEAVES you
+  const n = full ? 12 : 8;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + time * (full ? 0.9 : 0.4), push = ((time * 2.2 + i / n) % 1) * 14;
+    ctx.save(); ctx.translate(x + Math.cos(a) * (R + 10 + push), y + Math.sin(a) * (R + 10 + push)); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-4, -10); ctx.lineTo(1, 0); ctx.lineTo(-4, 10); ctx.closePath();
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = col; ctx.fill();
+    ctx.restore();
+  }
+  // lock-ons
+  for (const t of radialTargets(world, x, y, charge)) {
+    if (!_lockAt.has(t.o) || time - _lockAt.get(t.o).seen > 0.1) _lockAt.set(t.o, { at: time, seen: time });
+    const k = _lockAt.get(t.o); k.seen = time;
+    const snap = clamp((time - k.at) / 0.16, 0, 1), s = (t.r + 12) * (1.9 - 0.9 * snap), arm = s * 0.55;
+    ctx.setLineDash([6, 10]); ctx.lineDashOffset = -time * 120; ctx.strokeStyle = 'rgba(47,230,200,0.6)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate((1 - snap) * 0.8 + Math.sin(time * 6) * 0.04);
+    for (const [c, w] of [[INK_LINE, 8], [full ? '#ffffff' : '#2fe6c8', 3.5]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(sx * s, sy * (s - arm)); ctx.lineTo(sx * s, sy * s); ctx.lineTo(sx * (s - arm), sy * s); ctx.stroke(); }
+    }
+    ctx.restore();
   }
   ctx.restore();
 };

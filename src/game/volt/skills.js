@@ -156,14 +156,33 @@ export class Skills {
     // the player straight up — a discharge-jump for reaching height.
     if (isBig) player.vy -= ST.recoilRadial * frac;
     juice?.kick(isBig ? ST.shakeBeamMax : ST.shakeBeamTap);
+    // the release lands: a beat of freeze and a teal flash for a charged wave
+    if (isBig) { juice?.hitstop(0.05 + 0.05 * frac); juice?.flashScreen('#8ffbe6', 0.18 + 0.2 * frac); }
     audio?.radial(isBig);
   }
 }
 
+/**
+ * Everything a burst released now would reach: foes, switches, armed traps (a charged one), crystals and the boss, each as
+ * { o, x, y, r }. The aim marks draw exactly this list.
+ */
+export const radialTargets = (world, x, y, charge) => {
+  const R = radialReach(charge), big = charge / ST.radialMaxHold > 0.25;
+  const out = [];
+  const add = (o, cx, cy, r) => { if (Math.hypot(cx - x, cy - y) <= R) out.push({ o, x: cx, y: cy, r }); };
+  const box = (o) => add(o, o.x + (o.w || 0) / 2, o.y + (o.h || 0) / 2, Math.max(o.w || 30, o.h || 30) / 2);
+  for (const e of world.enemies) if (e.alive) box(e);
+  for (const sw of world.switches) if (!sw.on && !sw.shotOnly) add(sw, sw.x, sw.y, 22);
+  if (big) for (const t of world.traps) if (t.armed) box(t);
+  for (const b of world.breakables) if (b.alive) box(b);
+  if (world.boss && world.boss.alive) box(world.boss);
+  return out;
+};
+
 /** How far the burst will reach if released now (the aim ring draws exactly this). */
 export const radialReach = (charge) => {
   const frac = clamp(charge / ST.radialMaxHold, 0, 1);
-  return frac > 0.25 ? lerp(ST.radialTapRadius * 2, ST.radialMaxRadius, frac) : ST.radialTapRadius;
+  return frac > 0.25 ? lerp(ST.radialTapRadius * 1.7, ST.radialMaxRadius, frac) : ST.radialTapRadius;
 };
 
 // Grow + resolve the active radial pulse each frame (passes through walls).
@@ -179,7 +198,7 @@ export const updateRadial = (world, juice) => {
   };
   for (const sw of world.switches) if (!sw.on && !sw.shotOnly && within({ x: sw.x, y: sw.y })) { world.triggerSwitch(sw); juice?.switchSpark(sw.x, sw.y); }
   for (const t of world.traps) if (r.big && t.armed && within(t)) { t.armed = false; juice?.trapDetonate(t.x + t.w / 2, t.y + t.h / 2); }
-  for (const e of world.enemies) if (e.alive && !r.hit.has(e) && within(e)) { r.hit.add(e); if (e.shield) e.shield = false; world.damageEnemy(e, r.dmg, 'radial'); }
+  for (const e of world.enemies) if (e.alive && !r.hit.has(e) && within(e)) { r.hit.add(e); if (e.shield) e.shield = false; world.damageEnemy(e, r.dmg, 'radial'); juice?.switchSpark(e.x + e.w / 2, e.y + e.h / 2); }
   for (const b of world.breakables) if (b.alive && !r.hit.has(b) && within(b)) { r.hit.add(b); world.damageBreakable(b, r.dmg); }
   // the burst reaches the boss too: a sliver for a tap, a real bite for a charged wave
   const bs = world.boss;

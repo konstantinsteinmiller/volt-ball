@@ -100,7 +100,7 @@ export const TUNING = {
 
   // ── Skill 2: Radial Discharge ─────────────────────────────────────────
   radialTapRadius: 150,
-  radialMaxRadius: 700,  // a full burst: about a screen around you, never the whole stage
+  radialMaxRadius: 470,  // a full burst: most of the screen around you (its edge stays in view), never the whole stage
   radialBossTap: 0.04,   // share of one boss health bar: a tap...
   radialBossMin: 0.12,   // ...a charged wave from its weakest...
   radialBossMax: 0.35,   // ...to its fullest (it needs no aim and passes walls, so it stays well under the full shot's whole bar)
