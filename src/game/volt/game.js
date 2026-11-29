@@ -71,6 +71,8 @@ export class Game {
     // (mouse) never cancels another still held (gamepad) and vice versa.
     this.mouse = { beam: false, radial: false };
     this.uiHold = { beam: false, radial: false };
+    // a click can begin and end between two steps: every press is kept until one step has seen it
+    this.tapped = { beam: false, radial: false };
     this.dbgHold = { beam: false, radial: false };
     this.pad = { move: 0, beam: false, radial: false, prevJump: false, prevDash: false, prevStart: false, active: false };
     this.input = { beamHeld: false, radialHeld: false, moveDir: 0 };
@@ -124,7 +126,8 @@ export class Game {
 
   // Host-facing controls (touch pad, HUD buttons) — the Vue side calls these.
   setTouchMove(d) { this.uiMove = d; }
-  setTouchHold(which, v) { if (which === 'beam') this.uiHold.beam = v; else this.uiHold.radial = v; this.audio.resume(); }
+  setTouchHold(which, v) { if (which === 'beam') this.uiHold.beam = v; else this.uiHold.radial = v; if (v) this._tap(which); this.audio.resume(); }
+  _tap(which) { if (this.phase === 'playing' && !this.host.isPaused()) this.tapped[which] = true; }
   touchJump() { this._jumpInput(); }
   touchDash() { this._dashInput(); }
   toggleEditor() { if (this.host.editor) this.editor.toggle(); }
@@ -203,8 +206,8 @@ export class Game {
       else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = true;
       else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) { if (!e.repeat) this._jumpInput(); }
       else if (['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'].includes(k)) { if (!e.repeat) this._dashInput(); }
-      else if (k === 'KeyJ') { this.keys.beam = true; this.audio.resume(); }
-      else if (k === 'KeyK') { this.keys.radial = true; this.audio.resume(); }
+      else if (k === 'KeyJ') { this.keys.beam = true; if (!e.repeat) this._tap('beam'); this.audio.resume(); }
+      else if (k === 'KeyK') { this.keys.radial = true; if (!e.repeat) this._tap('radial'); this.audio.resume(); }
       else if (['Escape', 'KeyP'].includes(k)) { if (!e.repeat) this.openLevels(); }
       else if (k === 'KeyQ') { if (!e.repeat) this.cycleWeapon(); }
       else if (k === 'KeyT') { if (!e.repeat) this.useTank(); }
@@ -223,6 +226,7 @@ export class Game {
     const releaseAll = () => {
       this.keys.left = this.keys.right = this.keys.beam = this.keys.radial = false;
       this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false;
+      this.tapped.beam = this.tapped.radial = false;
     };
     // (tab-hide is NOT read here: the shell's pause gate owns the Page Visibility
     // API — the Playgama/Playables build may not touch it — and the host calls
@@ -236,8 +240,8 @@ export class Game {
       if (this.editor.enabled) return; // editor handles canvas clicks
       this.audio.resume();
       if (this.extraction && (e.button === 0 || e.button === 2)) this._pump('attack');
-      if (e.button === 0) this.mouse.beam = true;
-      else if (e.button === 2) this.mouse.radial = true;
+      if (e.button === 0) { this.mouse.beam = true; this._tap('beam'); }
+      else if (e.button === 2) { this.mouse.radial = true; this._tap('radial'); }
       e.preventDefault();
     }, opt);
     window.addEventListener('mouseup', (e) => {
@@ -402,7 +406,7 @@ export class Game {
   }
 
   openLevels() { this.releaseHolds(); this.ui.openModal(LEVELS, this.prism_state.unlockedCount, this.prism_state.currentLevel); }
-  releaseHolds() { this.keys.beam = this.keys.radial = false; this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false; }
+  releaseHolds() { this.keys.beam = this.keys.radial = false; this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false; this.tapped.beam = this.tapped.radial = false; }
 
   _hud() {
     const lv = LEVELS[this.prism_state.currentLevel];
@@ -448,6 +452,8 @@ export class Game {
     else if (this.phase !== 'playing') this.tut.timeScale = 1;
     if (active && this.phase === 'playing') this.tips.frame(dt);
     let gdt = dt * (active && this.phase === 'playing' ? this.tut.timeScale * this.tips.timeScale : 1);
+    // the click that answers a frozen lesson (or lands on a paused game) is not also a shot
+    if (!active || this.tut.timeScale * this.tips.timeScale === 0) this.tapped.beam = this.tapped.radial = false;
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     this.acc += gdt;
@@ -555,8 +561,10 @@ export class Game {
     if (this.extraction) { this._stepExtraction(dt); return; }
     const view = this.computeView();
     const K = this.keys, M = this.mouse, U = this.uiHold, P = this.pad, D = this.dbgHold;
-    this.input.beamHeld = K.beam || M.beam || U.beam || P.beam || D.beam;
-    this.input.radialHeld = K.radial || M.radial || U.radial || P.radial || D.radial;
+    const T = this.tapped;
+    this.input.beamHeld = K.beam || M.beam || U.beam || P.beam || D.beam || T.beam;
+    this.input.radialHeld = K.radial || M.radial || U.radial || P.radial || D.radial || T.radial;
+    T.beam = T.radial = false;
     this.input.moveDir = this._moveDir();
     // Boss intro: the arena is shown, the name plate slides in, and control is
     // locked for a beat so the first volley never lands before the player reads it.

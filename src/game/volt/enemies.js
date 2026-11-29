@@ -3,7 +3,7 @@
 // All functions operate on the World passed in (no engine state of their own).
 
 import { TUNING } from './tuning.js';
-import { TAU, rrange, clamp, rng } from './core.js';
+import { TAU, rrange, clamp, rng, approach, aabbOverlap } from './core.js';
 
 const ET = TUNING;
 
@@ -15,6 +15,49 @@ const enemyHitsWall = (walls, e, x) => {
     if (s.x < x + e.w && s.x + s.w > x && s.y < e.y + e.h - 2 && s.y + s.h > e.y + 2) return true;
   }
   return false;
+};
+
+/**
+ * The charger: spots the ball, WINDS UP (crouch + drill rev, a fair telegraph), then rushes with weight — it speeds up and
+ * turns with a delay. While the ball is in the air it follows off to one side (parked under it, it looked like clipping);
+ * the moment the ball lands, a short rev and it RAMS straight through. A hit bounces it away. Returns where it wants to be.
+ */
+const chargerStep = (e, dt, player) => {
+  const cx = e.x + e.w / 2;
+  const inRange = player && player.alive && Math.abs(player.cx - cx) < ET.chargerAggro;
+  if (inRange && !(e.windup > 0) && !e.rushing) { e.windup = ET.chargerWindup; e.dir = player.cx > cx ? 1 : -1; }
+  if (!inRange) { e.rushing = false; e.ramT = 0; e.wasUp = false; }
+  if (e.windup > 0) {
+    e.windup -= dt; if (e.windup <= 0) { e.windup = 0; e.rushing = true; }
+    e.cvx = approach(e.cvx || 0, 0, ET.chargerAccel * 3 * dt);
+    return e.x + e.cvx * dt;
+  }
+  if (!e.rushing) { e.cvx = 0; return e.baseX + Math.sin(e.phase * 1.2) * Math.max(1, (e.x2 - e.x1) / 2); }
+
+  const toward = player.cx > cx ? 1 : -1;
+  const up = player.y + player.h < e.y + 8; // clear over its head, or standing higher
+  e.bounceT = Math.max(0, (e.bounceT || 0) - dt);
+  e.ramT = Math.max(0, (e.ramT || 0) - dt);
+  if (up) { e.wasUp = true; e.ramT = 0; }
+  else if (e.wasUp && player.onGround) { // it has landed: rev, then ram
+    e.wasUp = false; e.ramDir = toward; e.ramT = ET.chargerRamTime; e.windup = ET.chargerRamWindup; e.rushing = false;
+    e.dir = toward;
+    return e.x;
+  }
+  let want = toward * ET.chargerSpeed, accel = ET.chargerAccel;
+  // having struck (or been landed on), it springs back instead of grinding underneath
+  if (player.invuln > 0 && e.bounceT <= 0 && player.box && aabbOverlap(e, player.box)) { e.cvx = -toward * 280; e.bounceT = 0.45; e.ramT = 0; }
+  if (e.bounceT > 0) want = 0;
+  else if (e.ramT > 0) {
+    want = e.ramDir * ET.chargerSpeed * ET.chargerRam; accel *= 2.4;
+    if ((cx - player.cx) * e.ramDir > 120) e.ramT = 0; // well past: it comes round again
+  } else if (up) {
+    const stand = player.cx - toward * ET.chargerStandOff; // on its own side of the ball
+    want = clamp((stand - cx) * 3, -ET.chargerSpeed * 0.7, ET.chargerSpeed * 0.7);
+  }
+  e.cvx = approach(e.cvx || 0, want, accel * dt);
+  if (Math.abs(e.cvx) > 40 && !up) e.dir = e.cvx > 0 ? 1 : -1; else if (up) e.dir = toward;
+  return e.x + e.cvx * dt;
 };
 
 export const updateEnemies = (world, dt, player) => {
@@ -65,21 +108,10 @@ export const updateEnemies = (world, dt, player) => {
         }
       }
     } else if (e.type === 'charger') {
-      // rusher: spots the player, WINDS UP (crouch + drill rev, a fair telegraph), then sprints
-      let nx = e.x;
-      const inRange = player && player.alive && Math.abs(player.cx - (e.x + e.w / 2)) < ET.chargerAggro;
-      if (inRange && !(e.windup > 0) && !e.rushing) { e.windup = ET.chargerWindup; e.dir = player.cx > e.x + e.w / 2 ? 1 : -1; }
-      if (!inRange) e.rushing = false;
-      if (e.windup > 0) {
-        e.windup -= dt; if (e.windup <= 0) { e.windup = 0; e.rushing = true; }
-      } else if (e.rushing) {
-        e.dir = player.cx > e.x + e.w / 2 ? 1 : -1;
-        nx = e.x + e.dir * ET.chargerSpeed * dt;
-      } else {
-        nx = e.baseX + Math.sin(e.phase * 1.2) * Math.max(1, (e.x2 - e.x1) / 2);
-      }
-      if (e.x1 !== e.x2) nx = Math.max(Math.min(nx, e.x2), e.x1);
-      if (!enemyHitsWall(walls, e, nx)) e.x = nx; // never barrel through a wall
+      const nx = chargerStep(e, dt, player);
+      const to = e.x1 !== e.x2 ? Math.max(Math.min(nx, e.x2), e.x1) : nx;
+      if (!enemyHitsWall(walls, e, to)) e.x = to; else e.cvx = 0; // never barrel through a wall
+      if (to !== nx) e.cvx = 0; // the end of its beat stops it dead
     } else if (e.type === 'shielded') {
       // drifts like a float foe; beam-proof until a Radial pops its shield
       const span = Math.max(1, e.x2 - e.x1);

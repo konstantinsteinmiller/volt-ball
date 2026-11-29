@@ -1,0 +1,101 @@
+// @ts-nocheck — drives engine internals
+// Owner's feel notes (roadmap, 2026-11-29): any click fires, the charger rams instead of hiding under the ball, and the
+// middle skyline is only dissolved where its painting is really cut off.
+import { describe, expect, it } from 'vitest'
+import { TUNING as T } from '@/game/volt/tuning.js'
+import { cutRuns } from '@/game/volt/render.js'
+import { DEFAULT_MUSIC_VOLUME } from '@/use/useUser'
+import { DT, makeGame } from './bossBot'
+
+/** An empty, level floor: nothing for a foe or a bolt to run into. */
+const flat = () => {
+  const g = makeGame(0); g.introT = 0
+  g.world.enemies = []; g.world.traps = []; g.world.breakables = []
+  g.world.platforms = [{ x: 0, y: 720, w: 6000, h: 200 }]
+  g.player.reset(900, 678, 1)
+  for (let i = 0; i < 120; i++) g._step(DT)
+  return g
+}
+const steps = (g, n) => { for (let i = 0; i < n; i++) { g.player.volt = Math.max(g.player.volt, 90); g._step(DT) } }
+
+describe('the shortest click fires', () => {
+  it('a press and release between two steps still shoots a weak bolt', () => {
+    const g = flat(), volt = g.player.volt
+    g.setTouchHold('beam', true); g.setTouchHold('beam', false) // down and up before any step ran
+    g._step(DT); g._step(DT)
+    expect(g.world.beamBlast).toBeTruthy()
+    expect(g.world.beamBlast.frac).toBe(0)
+    expect(volt - g.player.volt).toBeCloseTo(T.costBeamTap, 0)
+  })
+  it('the same for the burst', () => {
+    const g = flat()
+    g.setTouchHold('radial', true); g.setTouchHold('radial', false)
+    g._step(DT); g._step(DT)
+    expect(g.world.radial).toBeTruthy()
+    expect(g.world.radial.big).toBe(false)
+  })
+  it('one click is one shot', () => {
+    const g = flat()
+    g.setTouchHold('beam', true); g.setTouchHold('beam', false)
+    steps(g, 2); g.world.beamBlast = null
+    steps(g, 60)
+    expect(g.world.beamBlast).toBeNull()
+  })
+  it('a click while the game is paused is not saved up', () => {
+    const g = makeGame(0, 1, undefined, { isPaused: () => true })
+    g.setTouchHold('beam', true); g.setTouchHold('beam', false)
+    expect(g.tapped.beam).toBe(false)
+  })
+})
+
+describe('the charger', () => {
+  const setup = () => {
+    const g = flat(), p = g.player
+    const floor = p.y + p.h
+    const e = { x: p.x + 300, y: floor - 40, w: 40, h: 40, type: 'charger', x1: p.x - 500, x2: p.x + 600, baseX: p.x + 300, baseY: floor - 40, phase: 0, hp: 50, maxHp: 50, shield: false, dir: -1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0 }
+    g.world.enemies = [e]
+    return { g, p, e, floor }
+  }
+  const hover = (g, p, floor, x) => { p.x = x; p.y = floor - 260; p.vx = 0; p.vy = 0; p.onGround = false }
+  it('never parks underneath a ball in the air', () => {
+    const { g, p, e, floor } = setup()
+    const x = p.x
+    for (let i = 0; i < 360; i++) { hover(g, p, floor, x); p.volt = 100; g._step(DT) }
+    expect(Math.abs(e.x + e.w / 2 - p.cx), 'it follows').toBeLessThan(150)
+    expect(Math.abs(e.x + e.w / 2 - p.cx)).toBeGreaterThan(50)
+  })
+  it('turns with weight instead of snapping to the ball', () => {
+    const { g, p, e } = setup()
+    for (let i = 0; i < 90; i++) { p.invuln = 0; g._step(DT) }
+    const before = e.cvx
+    p.x = e.x + 200
+    p.invuln = 99; g._step(DT)
+    expect(Math.abs(e.cvx - before)).toBeLessThanOrEqual(T.chargerAccel * 2.4 * DT + 1e-6)
+  })
+  it('revs and rams through the moment the ball lands', () => {
+    const { g, p, e, floor } = setup()
+    const x = p.x
+    for (let i = 0; i < 240; i++) { hover(g, p, floor, x); p.volt = 100; g._step(DT) }
+    let revved = false, top = 0, hit = false
+    p.y = floor - p.h - 2; p.vy = 200
+    for (let i = 0; i < 150; i++) {
+      p.volt = 100; g._step(DT)
+      revved ||= e.windup > 0
+      top = Math.max(top, Math.abs(e.cvx || 0))
+      hit ||= p.invuln > 0
+    }
+    expect(revved).toBe(true)
+    expect(hit).toBe(true)
+    expect(top).toBeGreaterThan(T.chargerSpeed * 0.6)
+  })
+})
+
+describe('the middle skyline', () => {
+  it('only a wide run along the top edge counts as cut off; pointed tips do not', () => {
+    const a = new Uint8Array(200)
+    a.fill(255, 20, 23) // a spire's tip
+    a.fill(255, 80, 130) // a chimney sliced by the edge
+    expect(cutRuns(a, 6)).toEqual([[80, 130]])
+  })
+  it('music starts quiet', () => { expect(DEFAULT_MUSIC_VOLUME).toBe(0.07) })
+})

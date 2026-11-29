@@ -266,20 +266,38 @@ const bakedPlate = (bgs) => {
 // The mid layer: a painted band of silhouettes that scrolls faster than the sky and slower than the
 // play field. Mirrored copies tile it sideways without a seam, so any level length works.
 const _mids = new Map();
+/** The runs of columns [from, to) that are painted right up to the top edge, from the alpha of one row near it. */
+export const cutRuns = (alpha, min = 6) => {
+  const out = [];
+  let from = -1;
+  for (let i = 0; i <= alpha.length; i++) {
+    const on = i < alpha.length && alpha[i] > 128;
+    if (on && from < 0) from = i;
+    else if (!on && from >= 0) { if (i - from >= min) out.push([from, i]); from = -1; } // a pointed tip is not a cut
+  }
+  return out;
+};
+const fadeCutColumns = (x, w, h) => {
+  const row = x.getImageData(0, 2, w, 1).data, alpha = new Uint8Array(w);
+  for (let i = 0; i < w; i++) alpha[i] = row[i * 4 + 3];
+  const runs = cutRuns(alpha, Math.max(6, w * 0.012));
+  if (!runs.length) return;
+  x.save(); x.globalCompositeOperation = 'destination-out';
+  const g = x.createLinearGradient(0, 0, 0, h * 0.24);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g;
+  for (const [a, b] of runs) x.fillRect(a - 3, 0, b - a + 6, h * 0.24);
+  x.restore();
+};
 const midPlate = (e) => {
   const hit = _mids.get(e.img); if (hit) return hit;
   const c = document.createElement('canvas'); c.width = e.meta.w; c.height = e.meta.h;
   const x = c.getContext('2d');
   try { x.filter = 'brightness(0.78) saturate(0.9)'; } catch { /* the wash below still applies */ }
   x.drawImage(e.img, 0, 0);
-  // the layer's top edge is a straight cut through whatever the painting reaches (towers, bolts): dissolve it into the far plate
-  // behind (a smooth ramp over the top third), so nothing is sliced off and no bolt starts out of nowhere
-  try {
-    x.filter = 'none'; x.globalCompositeOperation = 'destination-in';
-    const g = x.createLinearGradient(0, 0, 0, e.meta.h);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.06, 'rgba(0,0,0,0.08)'); g.addColorStop(0.2, 'rgba(0,0,0,0.55)'); g.addColorStop(0.36, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,1)');
-    x.fillStyle = g; x.fillRect(0, 0, e.meta.w, e.meta.h);
-  } catch { /* an old canvas: the hard edge stays */ }
+  // The skyline is SOLID: a fade over its top third let the far plate show through the buildings. Only where the painting
+  // itself is cut off by the top edge (a tower, a bolt) is that column dissolved, so nothing is sliced flat.
+  try { x.filter = 'none'; fadeCutColumns(x, e.meta.w, e.meta.h); } catch { /* an old canvas: the hard edge stays */ }
   _mids.set(e.img, c);
   return c;
 };

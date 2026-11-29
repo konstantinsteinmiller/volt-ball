@@ -80,7 +80,7 @@ export const TUNING = {
   hitInvuln: 0.9,        // i-frames after taking damage
 
   // ── Skill 1: Plasma Beam ──────────────────────────────────────────────
-  beamDeadzone: 0.1,     // press shorter than this fires nothing (ignore stray clicks)
+  beamDeadzone: 0.1,     // the charge starts to grow here: a shorter press is the weakest bolt
   beamMinHold: 0.5,      // legacy threshold (unused since beam is charge-scaled)
   beamMaxHold: 2.5,      // full Max Power
   beamTapSpeed: 1500,    // tap projectile speed (u/s)
@@ -128,6 +128,11 @@ export const TUNING = {
   chargerSpeed: 380,
   chargerAggro: 560,     // horizontal aggro range
   chargerWindup: 0.45,   // crouch + drill rev before a rush (the telegraph)
+  chargerAccel: 950,     // how fast it changes its mind: it overshoots and comes round again
+  chargerRamWindup: 0.22,// ...and the short rev before it rams a ball that has just landed
+  chargerRam: 1.25,      // ramming speed, as a share of its rush
+  chargerRamTime: 0.9,
+  chargerStandOff: 90,   // under a ball in the air it keeps this far to one side, never hidden beneath it
   turretRange: 760,         // a turret wakes only this close (about a screen): none fires from off the map
   turretBurst: 3,        // the pedestal gatling fires this many cannonballs per volley
   turretBurstGap: 0.16,

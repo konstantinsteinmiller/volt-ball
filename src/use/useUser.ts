@@ -199,8 +199,8 @@ const readString = <T extends string>(key: string, fallback: T): T => {
  *  (`useCrazyMuteSync`) can restore to the same levels when a user unmutes
  *  but there's no pre-mute snapshot to fall back to. */
 export const DEFAULT_SOUND_VOLUME = 0.7
-// 0.48: lowered 20 % from 0.6 (2026-10-06) — the default music sat too loud.
-export const DEFAULT_MUSIC_VOLUME = 0.35
+// 0.07: the owner's pick (2026-11-29); the music sat far too loud at 0.35.
+export const DEFAULT_MUSIC_VOLUME = 0.07
 
 const userSoundVolume: Ref<number> = ref(readNumber(SOUND_KEY, DEFAULT_SOUND_VOLUME))
 const userMusicVolume: Ref<number> = ref(readNumber(MUSIC_KEY, DEFAULT_MUSIC_VOLUME))

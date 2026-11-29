@@ -78,9 +78,8 @@ export class Skills {
   _fireBeam(ctx) {
     const { player, world, juice, audio, view } = ctx;
     const charge = this.beamCharge;
-    // Deadzone: a brief accidental click fires NOTHING. The beam only fires on
-    // release of a deliberate press; there is no separate traveling "tap bullet".
-    if (charge < ST.beamDeadzone) return;
+    // Every release fires, however short the press: a click that did nothing read as a dead game. Below `beamDeadzone`
+    // it is the weakest bolt (frac 0); the charge grows from there. There is no separate traveling "tap bullet".
     // single charge-scaled hitscan beam (fires on release only)
     const frac = clamp((charge - ST.beamDeadzone) / (ST.beamMaxHold - ST.beamDeadzone), 0, 1);
     const isMax = charge >= ST.beamMaxHold - 0.01;
