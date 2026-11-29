@@ -19,7 +19,8 @@ export const lint = (lv) => {
     if (ex < SAFE_RADIUS && Math.abs(e.y - sy) < 300) out.push(`enemy ${e.type} ${Math.round(ex)} from spawn`)
   }
   for (const t of lv.traps || []) if (Math.abs(t.x - sx) < SAFE_RADIUS && Math.abs(t.y - sy) < 300) out.push(`trap ${Math.round(Math.abs(t.x - sx))} from spawn`)
-  const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / 400)) // a longer stage earns more (one per ~400 units)
+  const climb = (lv.towers || []).reduce((a, t) => a + t.lip, 0) // a tower is travel too
+  const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / 400)) + Math.round(climb / 400) // a longer stage earns more (one per ~400 units)
   if (!lv.boss && (lv.capsules || []).length > budget) out.push(`${lv.capsules.length} capsules (budget ${budget})`)
   if (!lv.boss && !lv.exit) out.push('no extraction gate')
   // no pickup may sit inside a wall or a slab (a capsule half-buried in a pillar reads as a bug)

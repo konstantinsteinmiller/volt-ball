@@ -5,7 +5,7 @@
 // block (the dash pit without a dash, the conductor wall without power, the
 // crystal plug) really do block. Ported from the prototype's routes.sim.mjs.
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '@/game/volt/levels.js';
+import { FLAT_LEVELS as LEVELS } from '@/game/volt/levels.js';
 import { World } from '@/game/volt/world.js';
 import { Player } from '@/game/volt/player.js';
 

@@ -60,6 +60,8 @@ export class Arsenal {
     const { player, audio } = ctx;
     if (!player.alive) return;
     const w = this.weapon;
+    // the Boomer Coil is a boomerang: one in the air at a time (it comes back, then you throw again)
+    if (w.id === 'coil' && ctx.world.projectiles.some((q) => q.kind === 'coil' && q.alive)) return;
     if (player.volt <= 0) { if (press) audio?.fizz(); return; }
     this.repeatT = TUNING.mortarRepeat;
     if (w.id === 'mortar') fireMortar(ctx, w);
@@ -95,7 +97,7 @@ const fireFeathers = (ctx, w) => {
     world.projectiles.push({
       x: player.cx + dir * 12, y: player.cy - 4,
       vx: Math.cos(a) * dir * TUNING.featherSpeed, vy: Math.sin(a) * TUNING.featherSpeed,
-      r: 7, dmg: TUNING.featherDmg, chip: 0.05, from: 'player', kind: 'feather', pierce: true, hits: [], life: 0.9, alive: true, color: w.color
+      r: 7, dmg: TUNING.featherDmg, chip: TUNING.featherChip, from: 'player', kind: 'feather', pierce: true, hits: [], life: 0.9, alive: true, color: w.color
     });
   }
   juice?.muzzle(player.cx, player.cy, dir, 0.25);
@@ -112,7 +114,7 @@ const fireCoil = (ctx, w) => {
   world.projectiles.push({
     x: player.cx + dir * 14, y: player.cy - 6,
     vx: dir * TUNING.coilSpeed, vy: 0, turn: -dir * TUNING.coilTurn,
-    r: 11, dmg: TUNING.coilDmg, chip: 0.12, from: 'player', kind: 'coil', pierce: true, hits: [], life: TUNING.coilLife, alive: true, color: w.color
+    r: 11, dmg: TUNING.coilDmg, chip: TUNING.coilChip, from: 'player', kind: 'coil', pierce: true, hits: [], life: TUNING.coilLife, alive: true, color: w.color
   });
   audio?.coil?.();
 };
@@ -130,7 +132,7 @@ export const mortarBlast = (world, x, y) => {
   };
   for (const e of world.enemies) if (e.alive && inR(e)) world.damageEnemy(e, TUNING.mortarDmg, 'radial');
   for (const b of world.breakables) if (b.alive && inR(b)) world.damageBreakable(b, TUNING.mortarDmg);
-  for (const sw of world.switches) if (!sw.on && Math.hypot(sw.x - x, sw.y - y) <= R) world.triggerSwitch(sw);
-  if (world.boss && world.boss.alive && inR(world.boss)) (world.bossChips ||= []).push(0.10); // a shell's blast bites a boss for a tenth of a bar: from the FLOOR, no climb, no charge
+  for (const sw of world.switches) if (!sw.on && !sw.shotOnly && Math.hypot(sw.x - x, sw.y - y) <= R) world.triggerSwitch(sw);
+  if (world.boss && world.boss.alive && inR(world.boss)) (world.bossChips ||= []).push(TUNING.mortarChip); // a shell's blast bites a boss from the FLOOR: no climb, no charge
   (world.blasts || (world.blasts = [])).push({ x, y, r: R });
 };

@@ -397,11 +397,10 @@ export const updateBoss = (world, dt, player) => {
   (BOSS_BRAINS[b.archetype] || bossGunner)(world, b, dt, player);
 };
 
-// Energy a boss gives back per bar of its health you wear down. A full shot (35 Volt) returns 50, so a player who lands
-// their shots can always keep fighting; chip hits return their share as they land (small capsules first, big ones when it adds up).
-const BOSS_REFUND = 50;
-const dropRefund = (world, b, frac) => {
-  b.dropAcc = (b.dropAcc || 0) + frac * BOSS_REFUND;
+// Energy a boss gives back per bar of its health you wear down. A full shot (35 Volt) returns 45, so a player who lands
+// their shots can always keep fighting; the burst and the boss weapons return less than they cost (TUNING.bossRefundOther).
+const dropRefund = (world, b, frac, perBar) => {
+  b.dropAcc = (b.dropAcc || 0) + frac * perBar;
   let i = 0;
   while (b.dropAcc >= 10 && i < 3) {
     const big = b.dropAcc >= 30;
@@ -416,13 +415,13 @@ const dropRefund = (world, b, frac) => {
  * A shot connects with the boss. `frac` is how much of one health bar it takes: a full charge takes a whole bar, half a
  * charge takes half, a tap takes a sliver. When a bar runs out the plate tears off (spectacle, slow-mo).
  */
-export const bossTakeHit = (world, juice, audio, player, frac = 1) => {
+export const bossTakeHit = (world, juice, audio, player, frac = 1, refund = ET.bossRefundShot) => {
   const b = world.boss;
   if (!b || !b.alive) return;
   const f = clamp(frac, 0.02, 1);
   b.bar = (b.bar ?? 1) - f;
   b.hitFlash = 0.35 + 0.65 * f;
-  dropRefund(world, b, f);
+  dropRefund(world, b, f, refund);
   if (b.bar > 0) { // a chip: the boss flinches, the hit is felt but not a crack
     juice?.bossChip?.(b.x + b.w / 2, b.y + b.h / 2, f);
     audio?.bossHit();

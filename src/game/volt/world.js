@@ -13,6 +13,7 @@ export class World {
 
   reset() {
     this.w = 1280; this.h = 720;
+    this.top = 0;           // the highest y of the stage (negative where a tower climbs above the old ceiling)
     this.platforms = [];
     this.blockers = [];     // solid walls that hide switches (radial bypasses)
     this.breakables = [];   // solid walls destroyed by player shots → reveal loot
@@ -40,7 +41,7 @@ export class World {
   load(level) {
     this.reset();
     this.level = level;
-    this.w = level.w; this.h = level.h;
+    this.w = level.w; this.h = level.h; this.top = level.top || 0;
     this.spawn = { ...level.spawn };
     this.facing = level.facing || 1;
     this.platforms = level.platforms.map((p) => ({ ...p, _x0: p.x, _y0: p.y, dx: 0, dy: 0, off: false }));
@@ -152,16 +153,16 @@ export class World {
   // boss/enemy drops landing inside the level mesh and becoming uncollectable.
   dropCapsule(x, y, big = false) {
     const w = big ? 30 : 22, h = w;
-    const free = (px, py) => px >= w && py >= h && px <= this.w - w && py <= this.h - h &&
+    const free = (px, py) => px >= w && py >= this.top + h && px <= this.w - w && py <= this.h - h &&
       !this.solids().some((s) => aabbOverlap({ x: px - w / 2, y: py - h / 2, w, h }, s));
-    let fx = clamp(x, w, this.w - w), fy = clamp(y, h, this.h - h);
+    let fx = clamp(x, w, this.w - w), fy = clamp(y, this.top + h, this.h - h);
     if (!free(fx, fy)) {
       // ring-search outward for the nearest open spot, preferring up then sideways
       const dirs = [[0, -1], [-1, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];
       let found = null;
       for (let r = 24; r <= 600 && !found; r += 24)
         for (const [dx, dy] of dirs) { if (free(x + dx * r, y + dy * r)) { found = [x + dx * r, y + dy * r]; break; } }
-      if (found) { fx = found[0]; fy = found[1]; } else fy = h;
+      if (found) { fx = found[0]; fy = found[1]; } else fy = this.top + h;
     }
     const c = { x: fx, y: fy, w, h, big, taken: false, bob: Math.random() * 6 };
     this.capsules.push(c);
@@ -209,7 +210,7 @@ export class World {
       if (p.grav) p.vy += p.grav * dt; // lobbed shells (Arc Mortar)
       p.x += p.vx * dt; p.y += p.vy * dt;
       let dead = p.life <= 0;
-      if (!dead && p.x < 0 || p.x > this.w || p.y < -50 || p.y > this.h + 50) dead = true;
+      if (!dead && p.x < 0 || p.x > this.w || p.y < this.top - 50 || p.y > this.h + 50) dead = true;
       if (!dead) {
         const box = { x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 };
         if (p.from === 'player') {
@@ -223,7 +224,7 @@ export class World {
           if (!dead && this.boss && this.boss.alive && aabbOverlap(box, this.boss)) {
             this.boss.hitFlash = 0.15;
             if (p.pierce) { if (!p.hits.includes(this.boss)) { p.hits.push(this.boss); (this.bossChips ||= []).push(p.chip ?? 0.03); } } // darts and coils go on through, wearing it each pass
-            else { (this.bossChips ||= []).push(p.chip ?? 0.03); dead = true; }
+            else { if ((p.chip ?? 0.03) > 0) (this.bossChips ||= []).push(p.chip ?? 0.03); dead = true; } // a mortar shell bites with its blast, not twice
           }
           // the Storm Feather's darts shoot hostile bullets out of the air as they fly through them
           if (!dead && p.kind === 'feather') for (const q of this.projectiles) {
@@ -232,9 +233,9 @@ export class World {
           }
           // the Boomer Coil comes home: caught on the way back, it refunds most of its cost
           if (!dead && p.kind === 'coil' && this.player) {
-            if (p.life < TUNING.coilLife * 0.55 && p.hits.length) p.hits.length = 0; // the return pass may hit again
+            if (p.life < TUNING.coilLife * 0.55 && !p.returned) { p.returned = true; p.hits.length = 0; } // the return pass may hit again: ONCE (clearing every step let one throw strip three bars)
             if (p.life < TUNING.coilLife * 0.75 && Math.hypot(p.x - this.player.cx, p.y - this.player.cy) < 46) {
-              this.player.addVolt?.(TUNING.coilCost * 0.75); dead = true; p.caught = true;
+              this.player.addVolt?.(TUNING.coilCost * TUNING.coilCatchRefund); dead = true; p.caught = true;
               this.coilCatches = (this.coilCatches || 0) + 1;
             }
           }

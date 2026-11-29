@@ -4,6 +4,7 @@
 // place of the player's hands. Shared by the boss test and the death-heatmap sim.
 import { Game } from '@/game/volt/game.js'
 import { rngSeed } from '@/game/volt/core.js'
+import { LEVELS, FLAT_LEVELS } from '@/game/volt/levels.js'
 
 const noop = () => {}
 // a per-game UI sink: every bridge call is a no-op unless a test assigns it
@@ -25,6 +26,13 @@ export const makeGame = (level: number, seed = 1, armor?: number, hostExtra: Rec
  * Run `policy(game, st)` → { move, jump, beam } each fixed step until the stage
  * is won or `maxT` seconds pass. Returns the outcome plus every death position.
  */
+/** The stage as authored, without its tower: for tests that walk the original sections by their own numbers. */
+export const makeFlatGame = (level: number, seed = 1, armor?: number, hostExtra: Record<string, unknown> = {}) => {
+  const keep = LEVELS[level]
+  LEVELS[level] = FLAT_LEVELS![level]
+  try { return makeGame(level, seed, armor, hostExtra) } finally { LEVELS[level] = keep }
+}
+
 export const fight = (g, policy, maxT = 120) => {
   const st = { t: 0, prevJump: false, deaths: [] as { x: number; y: number; t: number; armor: number }[] }
   const die = g._die.bind(g)

@@ -3,7 +3,7 @@
 // nothing else does. Driven on the real engine step (capsules, OVERPOWERED
 // entry and drain, the dash) so the economy is tested with the geometry.
 import { describe, expect, it } from 'vitest'
-import { climb, makeGame } from './bossBot'
+import { climb, makeFlatGame } from './bossBot'
 
 const DT = 1 / 120
 const drive = (g, policy, done, maxT = 8) => {
@@ -20,7 +20,7 @@ const drive = (g, policy, done, maxT = 8) => {
   }
   return { ok: false, x: Math.round(g.player.x), y: Math.round(g.player.y), volt: Math.round(g.player.volt), over: g.player.over }
 }
-const stage = () => { const g = makeGame(4); g.introT = 0; return g }
+const stage = () => { const g = makeFlatGame(4); g.introT = 0; return g }
 const at = (g, x, y, volt) => { const p = g.player; p.x = x; p.y = y; p.vx = p.vy = 0; if (volt != null) p.volt = volt }
 
 describe('stage 5 Sealed Vault', () => {

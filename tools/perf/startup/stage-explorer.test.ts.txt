@@ -7,13 +7,15 @@ import { makeGame } from './bossBot'
 import { LEVELS } from '@/game/volt/levels.js'
 
 const DT = 1 / 60
-const STAGES = (process.env.STAGES || '1,2,4,5,7,8,10,11').split(',').map(Number)
+const STAGES = (process.env.STAGES || '1,2,4,5,7,8').split(',').map(Number)
 
 const macros = []
 for (const dir of [-1, 1]) for (const j1 of [null, 0, 0.18, 0.4]) for (const j2 of j1 == null ? [null] : [null, 0.22, 0.45]) for (const rel of [9, 0.3, 0.75]) for (const dash of [null, 0.25]) macros.push({ dir, j1, j2, rel, dash, T: 2.6 })
 // wall climbs and shaft climbs: keep pressing jump while pushing a side; long rides for updrafts and movers
 for (const dir of [-1, 1]) for (const every of [0.16, 0.24, 0.34]) for (const flip of [false, true]) macros.push({ dir, climb: every, flip, T: 4 })
 for (const dir of [-1, 1]) for (const wait of [0.8, 1.6, 2.6]) macros.push({ dir, wait, T: 6 })
+
+for (const dir of [-1, 1]) for (const hop of [null, -1, 1]) for (const off of [0.9, 1.4, 1.9, 2.4, 3.2]) macros.push({ ride: off, hop, dir, T: off + 1.6 })
 
 const explore = (id) => {
   const lvl = LEVELS.findIndex((l) => l.id === id)
@@ -22,10 +24,11 @@ const explore = (id) => {
   g._die = () => { g.__dead = true }
   const reset = (x, y, phase, volt) => {
     g.__dead = false; g.phase = 'playing'; g.introT = 0
+    for (const sw of w.switches) if (sw.power) w.powered[sw.power] = true
     w.enemies = []; w.strikes = []; w.chase = null; w.projectiles = []; w.traps = []; w.grids = []
     for (const d of w.doors) d.open = true
     for (const b of w.breakables) b.alive = false
-    for (const p of w.platforms) { if (p.crumble) { p.off = false; p.shakeT = 0 } }
+    for (const p of w.platforms) { p._pt = 0; if (p.crumble) p.crumble = false; if (p.crumble) { p.off = false; p.shakeT = 0 } }
     g.time = w.time = phase
     g.player.reset(x, y, 1); g.player.volt = volt; g.player.onGround = true
   }
@@ -52,7 +55,12 @@ const explore = (id) => {
       for (; t < m.T; t += DT) {
         const p = g.player
         let move = dir
-        if (m.climb) {
+        if (m.ride != null) {
+          if (m.hop != null && t < 0.01) { g._jumpInput() }
+          move = t < 0.35 && m.hop != null ? m.hop : t >= m.ride ? m.dir : 0
+          if (t >= m.ride && !j1) { g._jumpInput(); j1 = true }
+          if (j1 && t >= m.ride + 0.3 && !j2) { g._jumpInput(); j2 = true }
+        } else if (m.climb) {
           if (t >= nextJ) { g._jumpInput(); nextJ = t + m.climb; if (m.flip && p.wallDir) dir = -dir }
         } else if (m.wait != null) {
           move = t < m.wait ? 0 : m.dir
@@ -87,7 +95,7 @@ const explore = (id) => {
   for (let grew = true; grew;) { grew = false; for (const [k, out] of edges) if (!good.has(k)) for (const n of out) if (good.has(n)) { good.add(k); grew = true; break } }
   const stuck = [...nodes].filter(([k]) => edges.has(k) && !good.has(k)).map(([, v]) => `(${v.x | 0},${v.y + 42 | 0})`)
   const far = [...nodes.values()].reduce((a, v) => Math.max(a, v.x), 0)
-  console.log(`STAGE ${id}: spots ${nodes.size}, sims ${sims}, gate ${reach.size ? 'REACHED' : 'NOT reached'}, spawn can finish: ${good.has(key(s0.x, s0.y))}, furthest x ${far | 0}/${w.w}, stuck spots ${stuck.length}: ${stuck.slice(0, 24).join(' ')}`)
+  console.log(`STAGE ${id}: spots ${nodes.size}, sims ${sims}, gate ${reach.size ? 'REACHED' : 'NOT reached'}, spawn can finish: ${good.has(key(s0.x, s0.y))}, furthest x ${far | 0}/${w.w}, highest y ${Math.round(Math.min(...[...nodes.values()].map((v) => v.y)))} of lip ${w.level?.towers?.[0] ? w.level.towers[0].floorY - w.level.towers[0].lip : 0}, stuck spots ${stuck.length}: ${stuck.slice(0, 24).join(' ')}`)
 }
 
 for (const id of STAGES) it(`stage ${id}`, () => explore(id), 1_200_000)

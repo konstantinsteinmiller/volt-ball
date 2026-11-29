@@ -5,6 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { makeGame } from './bossBot'
 import { FIND, TIP_IDS } from '@/game/volt/tips.js'
 import en from '@/i18n/locales/en'
+import { LEVELS } from '@/game/volt/levels.js'
+import { TOWER_W } from '@/game/volt/towers.js'
+
+/** A spot given in the stage's authored numbers, moved past the tower cut where there is one. */
+const past = (lv, x) => { const t = LEVELS[lv].towers?.[0]; return t && x >= t.x - 120 ? x + TOWER_W : x }
 
 const tipGame = (level, seen = []) => {
   const box = { seen }
@@ -58,7 +63,7 @@ describe('mechanic tips', () => {
   for (const [id, lv, x, y] of MET) {
     it(`${id}: arms where it is first met`, () => {
       const { g } = tipGame(lv, TIP_IDS.filter((t) => t !== id))
-      put(g, x, y); step(g, 2)
+      put(g, past(lv, x), y); step(g, 2)
       expect(g.tips.render?.id).toBe(id)
       expect(g.tips.render.spots.length).toBeGreaterThan(0)
     })
@@ -81,7 +86,7 @@ describe('mechanic tips', () => {
     const gd = g.world.enemies.find((e) => e.guardian)
     expect(gd).toBeTruthy()
     expect(g.world.exitLocked).toBe(true)
-    put(g, 3900, 678); step(g, 2)
+    put(g, past(0, 3900), 678); step(g, 2)
     expect(g.tips.render?.id).toBe('guardian')
     gd.alive = false
     expect(g.world.exitLocked).toBe(false)

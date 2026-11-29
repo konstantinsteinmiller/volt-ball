@@ -13,10 +13,12 @@
 //   warden  (L9) — Boomer Kuwanger: teleport-blinks + boomerangs, relay shield
 //   overlord(L12)— Spark Mandrill finale: wall-dashes + sparks + swarm + enrage
 
+import { addTower } from './towers.js';
+
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 13;
+export const LEVELS_REV = 14;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -779,6 +781,22 @@ export const LEVELS = [
   })()
 ];
 
+// ── THE CLIMBS ────────────────────────────────────────────────────────────
+// Every traversal stage goes UP somewhere (towers.js). Stage 2 has the first real tower, stages 5 and 8 longer and harder ones
+// that reuse its rooms and add the lift, the two locks, the thin wall and the storm wind; stages 1, 4 and 7 a short climb.
+// Cut at a spot where no patrol, door or moving platform straddles the line.
+const TOWERS = [
+  [1, { id: 't1', atX: 3660, floorY: 720, rooms: ['chimney', 'summit'] }],
+  [2, { id: 't2', atX: 3880, floorY: 1000, rooms: ['chimney', 'gauntlet', 'hatch', 'crumble', 'summit'] }],
+  [4, { id: 't4', atX: 2000, floorY: 760, rooms: ['chimney', 'crumble', 'summit'] }],
+  [5, { id: 't5', atX: 2880, floorY: 1040, rooms: ['chimney', 'gauntlet', 'lift', 'hatch', 'locks', 'crumble', 'summit'] }],
+  [7, { id: 't7', atX: 3560, floorY: 760, rooms: ['chimney', 'gauntlet', 'summit'] }],
+  [8, { id: 't8', atX: 5600, floorY: 760, rooms: ['chimney', 'gauntlet', 'lift', 'thin', 'hatch', 'wind', 'locks', 'crumble', 'summit'] }]
+];
+/** The stages as authored, before the towers are cut in: the route tests walk the original sections by their own numbers. */
+export const FLAT_LEVELS = import.meta.env?.VITEST ? structuredClone(LEVELS) : null;
+for (const [id, spec] of TOWERS) addTower(LEVELS[id - 1], spec);
+
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
 const BACKDROPS = { 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
@@ -791,4 +809,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 75, 2: 150, 3: 60, 4: 180, 5: 150, 6: 60, 7: 170, 8: 200, 9: 70, 10: 230, 11: 230, 12: 120 };
+export const PAR = { 1: 105, 2: 240, 3: 60, 4: 230, 5: 290, 6: 60, 7: 220, 8: 390, 9: 70, 10: 230, 11: 230, 12: 120 };

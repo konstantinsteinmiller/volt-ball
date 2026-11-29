@@ -1,0 +1,189 @@
+// towers.js — the climbs. A tower is cut INTO a stage: the stage is split open at `atX`, everything past it moves right, and an
+// enclosed stack of rooms goes up above the old ceiling (the level gets a negative `top`). You walk in through a doorway on the
+// ground, climb room by room (each one has its own problem), step over the far wall at the summit and drop down the chute back
+// to the route. The outer walls are SLICK (no clinging), so no room can be skipped from outside or in.
+//
+// Rooms are written once, "enter through the floor on the RIGHT, leave through the ceiling on the LEFT", in their own frame:
+// u = 0..ROOM_W from the left inner wall, v = height above the room's floor. Every other room is mirrored, so the climb
+// zig-zags by itself.
+
+export const TOWER_W = 960;   // the whole cut: doorway lane 120 · wall 40 · rooms 600 · wall 40 · chute 160
+export const ROOM_W = 600;
+const IN = 160;               // where the rooms start, from atX
+const HOLE = 140;             // the hatch in a ceiling
+const SLAB = 24;
+
+/**
+ * The room kit. Each gets `k`, the builder for its own frame, and returns nothing; `h` is its height. `mid` rooms get a ceiling
+ * with the exit hatch from the builder itself.
+ */
+export const ROOMS = {
+  // WALL KICK: a narrow shaft between a panel and a pillar; walk under the pillar, kick up
+  chimney: { h: 380, build: (k) => {
+    k.wall(0, 0, 380, 18);
+    k.wall(HOLE, 100, 380, 24);
+    k.capsule(79, 220);
+  } },
+  // THE GAUNTLET: a zig-zag of ledges under a turret, with a spike strip that comes and goes
+  gauntlet: { h: 400, build: (k) => {
+    k.slab(300, 130, 130);
+    k.slab(160, 260, 130);
+    k.slab(20, 300, 90);
+    k.slab(540, 200, 60);
+    k.enemy({ type: 'shooter', hp: 600, w: 50, h: 64 }, 545, 264);
+    k.trap(345, 144, 50, 14, 2.0, 0.4);
+    k.capsule(225, 300);
+  } },
+  // THE HATCH: foes on the floor, a beacon, and a shut hatch whose switch sits in a sealed box: only the burst reaches it
+  hatch: { h: 380, build: (k, id) => {
+    k.beacon(430);
+    k.slab(330, 130, 130);
+    k.slab(20, 270, 90);
+    k.box(524, 190, 76, 80);
+    k.door(`${id}-a`, 0, 380, HOLE, SLAB);
+    k.switch({ door: `${id}-a`, burst: true }, 566, 230);
+    k.enemy({ type: 'patrol', x1: 150, x2: 300 }, 220, 40);
+    k.enemy({ type: 'shielded', x1: 120, x2: 300 }, 200, 170);
+  } },
+  // THE LIFT: power it from the floor switch, ride it up past a drone
+  lift: { h: 440, build: (k, id) => {
+    k.switch({ power: `${id}-lift` }, 60, 40);
+    k.mover(230, 24, 100, { top2: 320, period: 3.6, power: `${id}-lift` });
+    k.slab(20, 340, 90);
+    k.enemy({ type: 'float', x1: 100, x2: 440 }, 380, 250);
+    k.capsule(280, 380);
+  } },
+  // CRUMBLE: slabs that will not wait, a drone in the way
+  crumble: { h: 440, build: (k) => {
+    k.slab(330, 130, 110, 20, { crumble: true });
+    k.slab(180, 250, 110, 20, { crumble: true });
+    k.slab(20, 340, 90);
+    k.enemy({ type: 'float', x1: 80, x2: 460 }, 300, 190);
+    k.capsule(235, 300);
+  } },
+  // TWO LOCKS: one switch in a sealed box (burst), one a bare contact high on the far wall that ONLY a shot reaches
+  // (cling to the climbing panel and fire back across the room)
+  locks: { h: 420, build: (k, id) => {
+    k.wall(582, 60, 300, 18);
+    k.slab(240, 140, 120);
+    k.slab(20, 300, 90);
+    k.box(0, 60, 76, 80, 'right');
+    k.door(`${id}-b`, 0, 420, HOLE, SLAB);
+    k.switch({ door: `${id}-b`, burst: true }, 34, 100);
+    k.switch({ door: `${id}-b`, shotOnly: true }, 16, 230);
+    k.enemy({ type: 'shooter', hp: 900, w: 50, h: 64 }, 420, 64);
+    k.capsule(300, 200, true);
+  } },
+  // THE THIN WALL: it splits the room floor to ceiling; any dash goes through it, into a charger's lane
+  thin: { h: 360, build: (k) => {
+    k.thinWall(262, 0, 360 - SLAB);
+    k.slab(140, 130, 100);
+    k.slab(20, 250, 90);
+    k.enemy({ type: 'charger', x1: 20, x2: 220 }, 120, 40);
+    k.capsule(420, 120);
+  } },
+  // STORM WIND: cross a spiked floor into the wind column and steer past the drones on the way up
+  wind: { h: 480, build: (k) => {
+    k.trap(260, 14, 90, 14, 1.8, 0);
+    k.updraft(16, 0, 110, 520);
+    k.slab(300, 250, 90);
+    k.enemy({ type: 'float', x1: 30, x2: 300 }, 180, 300);
+    k.enemy({ type: 'float', x1: 40, x2: 280 }, 120, 180);
+    k.capsule(345, 290, true);
+  } },
+  // THE SUMMIT (always last): a spring, a refill, a secret above it, and the lip of the far wall
+  summit: { h: 360, summit: true, build: (k) => {
+    k.beacon(150);
+    k.slab(220, 6, 70, 6, { spring: 1250 });
+    k.slab(430, 270, 140);
+    k.slab(40, 440, 100);
+    k.capsule(90, 480, true);
+    k.capsule(500, 320);
+  } }
+};
+
+/** Shift (and, where a floor spans the cut, split) everything at or past `atX` by TOWER_W. */
+const openStage = (level, atX) => {
+  const W = TOWER_W;
+  const move = (o, keys) => { for (const key of keys) if (o[key] != null && o[key] >= atX) o[key] += W; };
+  const platforms = [];
+  for (const p of level.platforms) {
+    if (p.x < atX && p.x + p.w > atX && !p.move) { // a floor across the cut: two pieces, the tower brings its own floor
+      platforms.push({ ...p, w: atX - p.x }, { ...p, x: atX + W, w: p.x + p.w - atX });
+      continue;
+    }
+    if (p.x >= atX) { p.x += W; if (p.move) p.move = { ...p.move, x2: p.move.x2 + W }; }
+    platforms.push(p);
+  }
+  level.platforms = platforms;
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const e of level.enemies || []) move(e, ['x', 'x1', 'x2']);
+  if (level.exit) move(level.exit, ['x']);
+  if (level.chase) move(level.chase, ['x0', 'trigger', 'end']);
+  level.w += W;
+};
+
+/**
+ * Cut a tower into `level` at `atX`, whose ground there is at `floorY`. `rooms` are ROOMS keys, bottom to top, ending with
+ * 'summit'. Returns the level.
+ */
+export const addTower = (level, { id, atX, floorY, rooms }) => {
+  openStage(level, atX);
+  const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
+  const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
+
+  let base = 0; // height of the current room's floor above the ground
+  rooms.forEach((key, i) => {
+    const room = ROOMS[key], mirrored = i % 2 === 0; // the first room climbs on the right
+    const rid = `${id}-${i}`, b = base;
+    const X = (u, w = 0) => atX + IN + (mirrored ? ROOM_W - u - w : u);
+    const Y = (v) => floorY - (b + v);
+    const k = {
+      slab: (u, top, w, h = 16, extra) => plat({ x: X(u, w), y: Y(top), w, h, ...extra }),
+      wall: (u, v0, v1, w) => plat({ x: X(u, w), y: Y(v1), w, h: v1 - v0, wall: true }),
+      mover: (u, top, w, m) => plat({ x: X(u, w), y: Y(top), w, h: 18, move: { x2: X(u, w), y2: Y(m.top2), period: m.period }, power: m.power }),
+      // a sealed switch box against one side wall: lid, sill and the one open face walled up
+      box: (u, v0, w, h, face = 'left') => {
+        plat({ x: X(u, w), y: Y(v0 + h), w, h: 14 });
+        plat({ x: X(u, w), y: Y(v0 + 14), w, h: 14 });
+        plat({ x: X(face === 'left' ? u : u + w - 14, 14), y: Y(v0 + h), w: 14, h, wall: true });
+      },
+      thinWall: (u, v0, v1) => add('blockers', { x: X(u, 30), y: Y(v1), w: 30, h: v1 - v0, bound: false }),
+      door: (did, u, top, w, h) => add('doors', { id: did, x: X(u, w), y: Y(top), w, h, open: false }),
+      switch: (o, u, v) => add('switches', { on: false, ...o, x: X(u), y: Y(v) }),
+      trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase }),
+      capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
+      beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
+      updraft: (u, v0, w, h) => add('updrafts', { x: X(u, w), y: Y(v0 + h), w, h }),
+      // (u, top): the enemy's left edge and the height of its TOP
+      enemy: (e, u, top) => {
+        const w = e.w || 40;
+        const o = { ...e, x: X(u, w), y: Y(top) };
+        if (e.x1 != null) { const a = X(e.x1, w), z = X(e.x2, w); o.x1 = Math.min(a, z); o.x2 = Math.max(a, z); }
+        add('enemies', o);
+      }
+    };
+    room.build(k, rid);
+    if (!room.summit) {
+      // the ceiling (the next room's floor) with the hatch on the exit side
+      plat({ x: X(HOLE, ROOM_W - HOLE), y: Y(room.h), w: ROOM_W - HOLE, h: SLAB });
+      base += room.h;
+    }
+  });
+
+  const summit = base; // the summit room's floor
+  const lip = summit + ROOMS.summit.h; // the far wall's top: hop it
+  const roof = summit + 880;           // the near wall: out of reach from anywhere inside
+  // the ground under the whole cut, and the two outer walls
+  plat({ x: atX, y: floorY, w: TOWER_W, h: level.h - floorY });
+  plat({ x: atX + IN - 40, y: floorY - roof, w: 40, h: roof - 110, wall: true, slick: true });
+  plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip, wall: true, slick: true });
+  // the reward on the way down the chute, and the beacon at the door
+  const chuteX = atX + IN + ROOM_W + 40 + 80;
+  add('capsules', { x: chuteX, y: floorY - lip * 0.4, big: false });
+  add('grids', { x: atX + 60, y: floorY });
+
+  level.top = Math.min(level.top || 0, floorY - roof - 80);
+  (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof });
+  return level;
+};

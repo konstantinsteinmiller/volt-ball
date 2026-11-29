@@ -424,9 +424,10 @@ export class Game {
       camX = this.bossCam;
     }
     // portrait: the hero sits at 62% of the height (the touch pads own the bottom), so more sky shows above
-    let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), 0, Math.max(0, this.world.h - visH));
+    const top = this.world.top || 0; // a tower climbs above y = 0
+    let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), top, Math.max(top, this.world.h - visH));
     if (this.world.w < visW) camX = (this.world.w - visW) / 2;
-    if (this.world.h < visH) camY = (this.world.h - visH) / 2;
+    if (this.world.h - top < visH) camY = (this.world.h - visH) / 2;
     return { scale, camX, camY, w: visW, h: visH };
   }
 
@@ -538,7 +539,7 @@ export class Game {
       }
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       if (this.world.slam) { const sl = this.world.slam; this.world.slam = null; this.juice.kick(GT.shakeCap); this.juice.hitstop?.(0.05); this.juice.puff?.(HIT_FX, sl.x, sl.y - 20, 90, 0.4); this.audio.hit?.(); }
-      if (this.world.bossChips && this.world.bossChips.length) { for (const f of this.world.bossChips.splice(0)) bossTakeHit(this.world, this.juice, this.audio, this.player, f); } // blasts and shots that wore it down
+      if (this.world.bossChips && this.world.bossChips.length) { for (const f of this.world.bossChips.splice(0)) bossTakeHit(this.world, this.juice, this.audio, this.player, f, GT.bossRefundOther); } // blasts and shots that wore it down
     }
     updateRadial(this.world, this.juice);
     updateBeamBlast(this.world, dt);

@@ -62,7 +62,7 @@ describe('L9 Bastion Flicker (Warden): no shield, more health', () => {
       expect(r.won, JSON.stringify(r)).toBe(true)
     })
   }
-  it('floor play never reaches it', () => { expect(fight(makeGame(8, 5), floorCharger, 40).armor).toBe(8) })
+  it('floor play does not beat it (its floor rush can be punished, that is all)', () => { for (const seed of [5, 17]) expect(fight(makeGame(8, seed), floorCharger, 60).won).toBe(false) })
 })
 
 describe('L12 The Final Flicker (Overlord): the hardest fight', () => {

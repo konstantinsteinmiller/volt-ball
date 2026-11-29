@@ -22,6 +22,7 @@ export const skyDrones = (world) => {
   let k = 0;
   for (let x = 900; x < world.w - 500; x += 620, k++) {
     if (Math.abs(x - spawnX) < 500 || Math.abs(x - exitX) < 400) continue;
+    if (world.level?.towers?.some((t) => x > t.x - 200 && x < t.x + t.w + 200)) continue; // a tower brings its own foes
     if (world.enemies.some((e) => Math.abs(e.x - x) < 300 && e.y < 560)) { /* an existing foe nearby: keep the sky readable */ if (world.enemies.some((e) => Math.abs(e.x - x) < 260 && e.type === 'float')) continue; }
     const surf = surfaceAt(solids, x);
     if (surf == null) continue;

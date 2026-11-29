@@ -4,12 +4,12 @@
 // set piece of hazards.js is live: each mandatory hop is clearable by a plain
 // scripted input, and the forgiving parts forgive.
 import { describe, expect, it } from 'vitest'
-import { makeGame } from './bossBot'
+import { makeFlatGame } from './bossBot'
 
 const DT = 1 / 120
 /** Drive the game from (x, y) with bot(p, t) → { move, jump }; done(p) ends with success. */
 const drive = (lvl, x, y, bot, done, maxT = 8, prep) => {
-  const g = makeGame(lvl, 1)
+  const g = makeFlatGame(lvl, 1)
   g.introT = 0; g.world.enemies = []; g.world.strikes = []
   if (prep) prep(g)
   g.player.reset(x, y, 1); g.player.volt = 100

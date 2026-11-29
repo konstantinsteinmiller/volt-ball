@@ -299,7 +299,8 @@ const drawBackdrop = (ctx, W, H, world, view, time) => {
     // far layer: the whole level's travel is spread over 28 % overscan, so it visibly drifts
     const s0 = Math.max(W / iw, H / ih) * 1.28;
     const dw = iw * s0, dh = ih * s0;
-    const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp(view.camY / Math.max(1, world.h - view.h), 0, 1);
+    const top = world.top || 0;
+    const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp((view.camY - top) / Math.max(1, world.h - top - view.h), 0, 1);
     ctx.drawImage(plate, -(dw - W) * fx, -(dh - H) * fy, dw, dh);
     drawMidLayer(ctx, W, H, world, view);
     return;
@@ -393,11 +394,24 @@ const stonePattern = (ctx) => {
   } catch { _stone = false; }
   return _stone;
 };
+// A smooth steel casing: no ledge, no rivets, long glints. It says "you cannot cling here" next to the studded stone that can.
+const drawSlickWall = (ctx, p, h, view) => {
+  const y0 = Math.max(p.y, view.camY - 40), y1 = Math.min(p.y + h, view.camY + view.h + 40);
+  if (y1 <= y0) return;
+  ctx.fillStyle = '#7d86a6'; ctx.fillRect(p.x, y0, p.w, y1 - y0);
+  ctx.fillStyle = '#a9b1cc'; ctx.fillRect(p.x + p.w * 0.18, y0, p.w * 0.16, y1 - y0);
+  ctx.fillStyle = 'rgba(10,8,18,0.28)'; ctx.fillRect(p.x + p.w * 0.62, y0, p.w * 0.38, y1 - y0);
+  ctx.strokeStyle = 'rgba(255,253,242,0.55)'; ctx.lineWidth = 3;
+  for (let y = p.y + 60; y < y1; y += 190) { if (y + 50 < y0) continue; ctx.beginPath(); ctx.moveTo(p.x + 6, y + 44); ctx.lineTo(p.x + p.w - 8, y); ctx.stroke(); }
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2);
+  ctx.fillStyle = '#ffd23a'; ctx.fillRect(p.x, p.y, p.w, 7);
+};
 const drawInkSlab = (ctx, p, world, view, time) => {
   const thin = p.h <= 26;
   // the ground runs on below the screen: never a strip of sky under the floor
   const bottom = !thin && p.y + p.h >= world.h - 4 ? Math.max(p.y + p.h, view.camY + view.h + 40) : p.y + p.h;
   const h = bottom - p.y;
+  if (p.slick && p.w <= 48) { drawSlickWall(ctx, p, h, view); return; }
   if (thin) { // a girder: slate beam with an inked truss and a cream cap
     ctx.fillStyle = '#2a3350'; ctx.fillRect(p.x, p.y, p.w, h);
     ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath();
@@ -591,11 +605,25 @@ const drawThreshold = (ctx, p, world, time) => {
 };
 
 // ── Doors: violet forcefields that dissolve upward when opened ───────────────
+// A floor hatch (a tower's ceiling): a hazard-striped steel leaf with a lock lamp, sliding away sideways once opened.
+const drawHatch = (ctx, d, k, time) => {
+  const w = d.w * k;
+  ctx.save();
+  ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 2, d.y - 2, w + 4, d.h + 4);
+  ctx.fillStyle = '#ffd23a'; ctx.fillRect(d.x, d.y, w, d.h);
+  ctx.beginPath(); ctx.rect(d.x, d.y, w, d.h); ctx.clip();
+  ctx.fillStyle = INK_LINE;
+  for (let x = d.x - d.h; x < d.x + w; x += 22) { ctx.beginPath(); ctx.moveTo(x, d.y + d.h); ctx.lineTo(x + 10, d.y + d.h); ctx.lineTo(x + 10 + d.h, d.y); ctx.lineTo(x + d.h, d.y); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(d.x + w / 2, d.y + d.h / 2, 9, 0, TAU); ctx.fill();
+  ctx.fillStyle = d.open ? '#5ff0e0' : Math.sin(time * 6) > 0 ? '#ff7a4c' : '#e8562a'; ctx.beginPath(); ctx.arc(d.x + w / 2, d.y + d.h / 2, 5.5, 0, TAU); ctx.fill();
+  ctx.restore();
+};
 const drawDoors = (ctx, world, time) => {
   for (const d of world.doors) {
     if (d.open) { d._openAt ??= time; }
     const k = d.open ? clamp(1 - (time - d._openAt) / 0.45, 0, 1) : 1;
     if (k <= 0) continue;
+    if (d.w > d.h) { drawHatch(ctx, d, k, time); continue; }
     const h = d.h * k;
     ctx.save();
     // an inked storm shutter: slate slats with a hazard bottom bar and a sulfur lock
@@ -718,6 +746,14 @@ const drawWires = (ctx, world, time) => {
 };
 const drawSwitches = (ctx, world, time) => {
   for (const s of world.switches) {
+    if (s.shotOnly && !s.on) { // a rust target ring: aim here, the burst will not do it
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(time * 0.8);
+      for (const [col, lw] of [[INK_LINE, 7], ['#ff7a4c', 3]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(0, 0, 36, 0, TAU); ctx.stroke();
+        for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 27, Math.sin(a) * 27); ctx.lineTo(Math.cos(a) * 49, Math.sin(a) * 49); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
     // painted: a conductor node for what it powers, a lever for a door
     const ss = sprite(s.power ? (s.on ? 'prop/node-on' : 'prop/node') : (s.on ? 'prop/switch-on' : 'prop/switch'));
     if (ss) {

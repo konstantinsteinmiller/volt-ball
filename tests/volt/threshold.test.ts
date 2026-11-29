@@ -3,7 +3,7 @@
 // driven on the real engine step (capsules, breakables, collisions), so the
 // economy that makes the gimmick work is tested together with the geometry.
 import { describe, expect, it } from 'vitest'
-import { makeGame } from './bossBot'
+import { makeFlatGame } from './bossBot'
 
 const DT = 1 / 120
 /** Drive `g` with `policy(p, st)` → { move, jump } until `done(p, g)` or `maxT`. */
@@ -22,7 +22,7 @@ const drive = (g, policy, done, maxT = 8) => {
   return { ok: false, x: Math.round(g.player.x), y: Math.round(g.player.y), volt: Math.round(g.player.volt) }
 }
 const stage = (volt = 100) => {
-  const g = makeGame(3)
+  const g = makeFlatGame(3)
   g.world.enemies = []
   g.player.volt = volt
   return g
@@ -112,7 +112,7 @@ describe('stage 4 Threshold', () => {
     expect(g.cp.x < 3000 || g.cp.x > 3640).toBe(true)
   })
   it('FINALE: the overcharge cache tips you OVERPOWERED before the gate turret', () => {
-    const g = makeGame(3); g.player.volt = 90; at(g, 3650, 718)
+    const g = makeFlatGame(3); g.player.volt = 90; at(g, 3650, 718)
     drive(g, () => ({ move: 1 }), (p) => p.over, 3)
     expect(g.player.over).toBe(true)
   })

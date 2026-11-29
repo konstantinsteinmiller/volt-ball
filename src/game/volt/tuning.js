@@ -100,6 +100,10 @@ export const TUNING = {
 
   // ── Skill 2: Radial Discharge ─────────────────────────────────────────
   radialTapRadius: 150,
+  radialMaxRadius: 700,  // a full burst: about a screen around you, never the whole stage
+  radialBossTap: 0.04,   // share of one boss health bar: a tap...
+  radialBossMin: 0.12,   // ...a charged wave from its weakest...
+  radialBossMax: 0.35,   // ...to its fullest (it needs no aim and passes walls, so it stays well under the full shot's whole bar)
   radialTapDmg: 14,
   radialMinHold: 0.0,
   radialMaxHold: 1.6,
@@ -144,6 +148,14 @@ export const TUNING = {
   // Storm Feather (Diver's weapon)
   featherCost: 5,
   featherSpeed: 900, featherSpread: 0.32, // radians off level for the upper / lower dart
+  featherChip: 0.03,     // boss bar share per dart (all three can land: 0.09 a volley)
+  mortarChip: 0.09,      // boss bar share per shell blast
+  coilChip: 0.12,        // boss bar share per pass (out, and back: 0.24 a throw)
+  coilCatchRefund: 0.5,  // catching the coil gives back half its cost
+  // Volt a boss gives back per BAR of damage. The full shot is the earner; everything else pays back less than it costs,
+  // so no attack can feed itself.
+  bossRefundShot: 45,
+  bossRefundOther: 14,
   featherDmg: 20,        // per dart per enemy (pierces)
   // Boomer Coil (Warden's weapon): a loop of radius speed/turn ≈ 230 units
   coilCost: 6,
