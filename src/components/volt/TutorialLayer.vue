@@ -74,14 +74,20 @@ const frame = (now: number): void => {
   const c = cv.value, ctx = c?.getContext('2d')
   if (!c || !ctx) return
   if (c.width !== Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1, 3))) resize()
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, W, H)
   const g = voltGame.value as any
   const T = g?.tut, v = g?._view
   placeDom()
-  if (!g || !T || !v) return
-  const tip = g.tips?.render
-  const R = T.render
+  const tip = g?.tips?.render
+  const R = T?.render
+  // nothing to show: the overlay leaves the compositor (a full-screen transparent layer costs a weak device real time)
+  const idle = !g || !T || !v || (!tip && !(R.dim > 0) && !(R.cd > 0) && !R.ghost && !R.coach && !R.charge && !R.arrow && !R.demo && !R.bar && !R.pips && !R.spots?.length && !pops.length && !flights.length && !T.fx.length)
+  if (idle) {
+    if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden'
+    return
+  }
+  if (c.style.visibility === 'hidden') c.style.visibility = ''
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, W, H)
   const font = CANVAS_FONT.stack
   const calm = prefs.reduceMotion
   const S = (x: number, y: number): { x: number; y: number } => ({ x: (x - v.camX) * v.scale, y: (y - v.camY) * v.scale })

@@ -24,6 +24,7 @@ import { World } from './world.js';
 import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
+import { createFrameWatch } from './frameWatch.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
@@ -336,7 +337,9 @@ export class Game {
 
   _frame(t) {
     if (!this.running) return;
-    let dt = (t - this.last) / 1000; this.last = t; dt = Math.min(dt, 0.05);
+    let dt = (t - this.last) / 1000; this.last = t;
+    if (!this.held && this.phase === 'playing' && !this.host.isPaused() && (this.frameWatch ||= createFrameWatch()).frame(dt)) GT.bloom = false; // a slow device: drop the full-screen glow
+    dt = Math.min(dt, 0.05);
     this._pollPad();
     // behind the loading screen (roadmap #hot-1): nothing is drawn until the stage's art is
     // in ('all'), and nothing moves until the player can see it ('sim')
