@@ -1,0 +1,63 @@
+{
+ "mochiVoiceId": "oYBLgwgVW0zEGnM0rJRC",
+ "de-mochi": {
+  "voiceId": "oYBLgwgVW0zEGnM0rJRC",
+  "model": "eleven_v4",
+  "chars": 135
+ },
+ "de-hopsi": {
+  "voiceId": "ygoBNrnmTEdu5NtDTmAY",
+  "model": "eleven_v4",
+  "chars": 255
+ },
+ "de-lumi": {
+  "voiceId": "zndmYEEoWWxRYyEL2ZZY",
+  "model": "eleven_v4",
+  "chars": 255
+ },
+ "de-kunibert": {
+  "voiceId": "eRExbYUuATnn9e2um0J1",
+  "model": "eleven_v4",
+  "chars": 255
+ },
+ "de-axel": {
+  "voiceId": "0bzVcjKKcXOd30njKFbJ",
+  "model": "eleven_v4",
+  "chars": 255
+ },
+ "de-knurps": {
+  "voiceId": "2HDQZbLZn0MJCgru92h7",
+  "model": "eleven_v4",
+  "chars": 255
+ },
+ "es-mochi": {
+  "voiceId": "oYBLgwgVW0zEGnM0rJRC",
+  "model": "eleven_v4",
+  "chars": 120
+ },
+ "es-lulu": {
+  "voiceId": "CPv3Zr3CQCqE4ZzuCgBP",
+  "model": "eleven_v4",
+  "chars": 240
+ },
+ "es-fruna": {
+  "voiceId": "2CGcaXd1E04jesxY7nfq",
+  "model": "eleven_v4",
+  "chars": 240
+ },
+ "es-blackie": {
+  "voiceId": "iFhPOZcajR7W3sDL39qJ",
+  "model": "eleven_v4",
+  "chars": 240
+ },
+ "es-betty": {
+  "voiceId": "iV6xDQ4wcM3ZcXDx30GB",
+  "model": "eleven_v4",
+  "chars": 240
+ },
+ "es-thorthugo": {
+  "voiceId": "WOY6pnQ1WCg0mrOZ54lM",
+  "model": "eleven_v4",
+  "chars": 240
+ }
+}
