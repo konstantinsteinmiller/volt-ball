@@ -75,8 +75,9 @@ onMounted(() => {
     onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
     editor: import.meta.env.DEV,
     // the graphics tier: the player's setting, what was learnt about this device, and the page class the HUD styles read
-    quality: () => ({ setting: prefs.graphics, autoLite: prefs.autoLite }),
+    quality: () => ({ setting: prefs.graphics, autoLite: prefs.autoLite, autoLowRes: prefs.autoLowRes }),
     onSlow: () => setPref('autoLite', true),
+    onTooSlow: () => setPref('autoLowRes', true),
     onLite: (on: boolean) => document.documentElement.classList.toggle('volt-lite', on),
     ghostOn: () => prefs.ghost
   })
@@ -105,7 +106,10 @@ onMounted(() => {
     watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),
     watch(userMusicVolume, (v) => game.audio.setMusicVolume(Number(v)), { immediate: true }),
     // picking a tier applies at once; picking Auto also forgets an earlier slow verdict, so the device is judged afresh
-    watch(() => prefs.graphics, (g) => { if (g === 'auto' && prefs.autoLite) setPref('autoLite', false); game.setQuality() }),
+    watch(() => prefs.graphics, (g) => {
+      if (g === 'auto') { if (prefs.autoLite) setPref('autoLite', false); if (prefs.autoLowRes) setPref('autoLowRes', false) }
+      game.setQuality()
+    }),
     watch(() => prefs.reduceMotion, (r) => { game.juice.reduced = r }, { immediate: true }),
     // a cloud save that lands after boot may carry more unlocks than the local one
     watch(saveDataVersion, () => {

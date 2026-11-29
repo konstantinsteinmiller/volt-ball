@@ -25,7 +25,7 @@ import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
-import { createSlowWatch, forcedTier, startsLite } from './quality.js';
+import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_W, fitScale } from './viewport.js';
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
@@ -51,7 +51,7 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
-   *           quality?: () => { setting?: string, autoLite?: boolean }, onSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean,
+   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean,
    *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
    *           tips?: { load: () => string[], save: (r: string[]) => void } }} host
    */
@@ -158,8 +158,16 @@ export class Game {
     const q = this.host.quality?.();
     // a tier forced by the address stays: the slow-device watch must not overrule it
     this.setting = q && forcedTier(window.location.search) !== null ? 'forced' : q?.setting || 'auto';
-    this.slowWatch = null;
+    this.slowWatch = null; this.tooSlowWatch = null;
     this.setLite(q ? startsLite({ ...q, search: window.location.search }) : false);
+    // a device already found too slow starts at the lower resolution (never under Full)
+    this.setLowRes(GT.lite && this.setting !== 'full' && !!q?.autoLowRes);
+  }
+  /** At most 2 canvas pixels per CSS pixel (quality.js): only a device under 20 fps with reduced effects on. */
+  setLowRes(on) {
+    if (this.lowRes === !!on) return;
+    this.lowRes = !!on;
+    if (this.cssW) this.resize();
   }
   setLite(on) {
     GT.lite = !!on; this.juice.particles.thin = !!on;
@@ -167,9 +175,9 @@ export class Game {
   }
 
   resize() {
-    // Never draw below the display's own pixel ratio (a 2-cap blurred 3× phones);
-    // 3 bounds the fill cost, and bloom renders at its own fixed fraction anyway.
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    // The screen's own pixel ratio (3 bounds the fill cost; a 2-cap for everyone blurred 3x phones). Only a device
+    // too slow even with reduced effects is capped at 2 (quality.js).
+    const dpr = canvasDpr(window.devicePixelRatio, this.lowRes);
     const w = window.innerWidth, h = window.innerHeight;
     this.dpr = dpr; this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
@@ -418,6 +426,11 @@ export class Game {
     // ...and one that stays under 25 fps gets the whole reduced tier, remembered for next time (setting Auto only)
     if (!GT.lite && !this.held && this.setting === 'auto' && this.host.quality && this.phase === 'playing' && !this.host.isPaused() && (this.slowWatch ||= createSlowWatch()).frame(dt)) {
       this.setLite(true); this.host.onSlow?.();
+    }
+    // still under 20 fps with reduced effects: a screen denser than 2x is then drawn at 2x
+    if (GT.lite && !this.lowRes && !this.held && (this.setting === 'auto' || this.setting === 'lite') && this.host.quality && window.devicePixelRatio > 2
+      && this.phase === 'playing' && !this.host.isPaused() && (this.tooSlowWatch ||= createSlowWatch(TOO_SLOW)).frame(dt)) {
+      this.setLowRes(true); this.host.onTooSlow?.();
     }
     dt = Math.min(dt, 0.05);
     this._pollPad();

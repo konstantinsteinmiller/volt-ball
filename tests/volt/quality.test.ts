@@ -1,7 +1,8 @@
 // @ts-nocheck
 // The reduced-effects tier: who gets it, and what never changes with it.
 import { describe, expect, it } from 'vitest'
-import { createSlowWatch, startsLite, weakReason } from '@/game/volt/quality.js'
+import { TOO_SLOW, canvasDpr, createSlowWatch, startsLite, weakReason } from '@/game/volt/quality.js'
+import { makeGame } from './bossBot'
 
 const run = (ms, secs, watch = createSlowWatch()) => {
   for (let t = 0; t < secs * 1000; t += ms) if (watch.frame(ms / 1000)) return (t + ms) / 1000
@@ -39,6 +40,27 @@ describe('slow play', () => {
     const w = createSlowWatch()
     for (let i = 0; i < 1200; i++) expect(w.frame(i % 60 === 59 ? 0.4 : 1 / 60)).toBe(false)
     expect(w.frame(60)).toBe(false)
+  })
+})
+
+describe('the lower resolution is only for the too slow', () => {
+  it('needs under 20 fps: 22 fps keeps the screen resolution', () => {
+    expect(run(45, 20, createSlowWatch(TOO_SLOW))).toBeNull()
+    expect(run(60, 20, createSlowWatch(TOO_SLOW))).toBeLessThanOrEqual(5)
+  })
+  it('caps at 2x and never touches a screen of 2x or less', () => {
+    expect(canvasDpr(3, false)).toBe(3)
+    expect(canvasDpr(3, true)).toBe(2)
+    expect(canvasDpr(4, false)).toBe(3)
+    for (const d of [1, 1.5, 2]) expect(canvasDpr(d, true)).toBe(d)
+  })
+  it('only follows reduced effects, never the Full setting', () => {
+    const was = globalThis.window.location.search
+    const at = (setting) => makeGame(0, 1, undefined, { quality: () => ({ setting, autoLite: true, autoLowRes: true }) }).lowRes
+    expect(was).not.toContain('lite=')
+    expect(at('auto')).toBe(true)
+    expect(at('lite')).toBe(true)
+    expect(at('full')).toBe(false)
   })
 })
 

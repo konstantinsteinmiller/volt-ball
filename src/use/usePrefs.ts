@@ -18,6 +18,8 @@ export interface Prefs {
   graphics: 'auto' | 'full' | 'lite'
   /** Set when this device measured slow under Auto. */
   autoLite: boolean
+  /** Set when it was still under 20 fps with reduced effects: the canvas is then capped at 2x. */
+  autoLowRes: boolean
   /** Race the pale hero of your fastest clear. */
   ghost: boolean
 }
@@ -39,6 +41,7 @@ export const sanitizePrefs = (raw: unknown): Prefs => {
     difficulty: r.difficulty === 'medium' || r.difficulty === 'hard' || r.difficulty === 'challenger' ? r.difficulty : 'easy',
     graphics: r.graphics === 'full' || r.graphics === 'lite' ? r.graphics : 'auto',
     autoLite: r.autoLite === true,
+    autoLowRes: r.autoLowRes === true,
     ghost: r.ghost !== false
   }
 }

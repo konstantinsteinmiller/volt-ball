@@ -1,6 +1,9 @@
 // quality.js — the "reduced effects" tier for weak devices. The full look stays exactly as it is; the low tier draws
-// less (no blur glow, a still background, a simpler ball glow, half the sparks) and plays identically. It never lowers
-// the canvas resolution below the display's own.
+// less (no blur glow, a still background, a simpler ball glow, half the sparks) and plays identically.
+//
+// Resolution (owner's decision, 2026-11-29): a device that still runs under 20 fps WITH reduced effects may also drop
+// to 2 canvas pixels per CSS pixel. That is the only case: never lower than 2, never under the Full setting, and a
+// screen of 2x or less is always drawn at its own resolution.
 //
 // Who gets it, when the setting is Auto:
 //   at boot   a device whose graphics are known to be weak: a software renderer, an old or entry-level GPU,
@@ -63,12 +66,18 @@ export const readDevice = () => {
 };
 
 export const WATCH = { warmMs: 1500, windowMs: 1500, minFrames: 3, stallMs: 3000, slowMs: 40, verySlowMs: 80 };
+/** The second step: under 20 fps with reduced effects already on. */
+export const TOO_SLOW = { slowMs: 50, verySlowMs: 100 };
+/** Canvas pixels per CSS pixel: the screen's own up to 3, or capped at 2 on a device that is too slow. */
+export const FULL_DPR = 3;
+export const SLOW_DPR = 2;
+export const canvasDpr = (device, lowRes) => Math.min(device || 1, lowRes ? SLOW_DPR : FULL_DPR);
 
 /**
  * Judges live play by the median of each window (a page-build hitch is one long frame, not a slow device).
- * `frame(dtSeconds)` returns true exactly once: two windows in a row under 25 fps, or one far under it.
+ * `frame(dtSeconds)` returns true exactly once: two windows in a row over the limit, or one far over it.
  */
-export const createSlowWatch = () => {
+export const createSlowWatch = (limits = WATCH) => {
   const buf = new Float32Array(256);
   let warm = 0, ms = 0, n = 0, strikes = 0, done = false;
   return {
@@ -83,8 +92,8 @@ export const createSlowWatch = () => {
       if (ms < WATCH.windowMs || n < WATCH.minFrames) return false;
       const median = buf.subarray(0, n).sort()[n >> 1];
       ms = 0; n = 0;
-      strikes = median > WATCH.slowMs ? strikes + 1 : 0;
-      done = strikes >= 2 || median > WATCH.verySlowMs;
+      strikes = median > limits.slowMs ? strikes + 1 : 0;
+      done = strikes >= 2 || median > limits.verySlowMs;
       return done;
     }
   };
