@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "光束",
       'burst': "爆發",
+      'punch': "出拳",
+      'eject': "跳出",
       'dash': "衝刺",
       'jump': "跳躍"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "衝刺穿過薄牆",
       'burst': "按住爆發：可穿牆",
       'burst2': "再次穿牆爆發",
-      'guardian': "大門已封印：擊敗守衛"
+      'guardian': "大門已封印：擊敗守衛",
+      'mech': "跳進機器人！",
+      'punch': "鐵拳能砸穿鋼板"
     },
     'rush': {
       'title': "首領連戰"

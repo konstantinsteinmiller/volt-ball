@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "ビーム",
       'burst': "バースト",
+      'punch': "パンチ",
+      'eject': "降りる",
       'dash': "ダッシュ",
       'jump': "ジャンプ"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "薄い壁はダッシュで突き抜けろ",
       'burst': "バーストを長押し: 壁を貫通する",
       'burst2': "もう一度、壁越しにバースト",
-      'guardian': "ゲートは封印中: 守護者を倒せ"
+      'guardian': "ゲートは封印中: 守護者を倒せ",
+      'mech': "ロボに乗りこめ！",
+      'punch': "こぶしで鋼鉄をぶち破れ"
     },
     'rush': {
       'title': "ボスラッシュ"

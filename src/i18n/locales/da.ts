@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Stråle",
       'burst': "Stød",
+      'punch': "Slag",
+      'eject': "Ud",
       'dash': "Spurt",
       'jump': "Hop"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash gennem tynde vægge",
       'burst': "Hold burst: den går gennem vægge",
       'burst2': "Burst gennem væggen igen",
-      'guardian': "Porten er forseglet: slå dens vogter"
+      'guardian': "Porten er forseglet: slå dens vogter",
+      'mech': "Hop ind i robotten!",
+      'punch': "Næverne knuser stål"
     },
     'rush': {
       'title': "Boss-ræs"

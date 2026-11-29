@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Nur",
       'burst': "To‘lqin",
+      'punch': "Zarba",
+      'eject': "Chiqish",
       'dash': "Otilish",
       'jump': "Sakrash"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Yupqa devorlar orqali dash qiling",
       'burst': "Burstni ushlab turing: devordan o'tadi",
       'burst2': "Devor orqali yana burst",
-      'guardian': "Darvoza muhrlangan: qo'riqchini yeng"
+      'guardian': "Darvoza muhrlangan: qo'riqchini yeng",
+      'mech': "Robot ichiga sakra!",
+      'punch': "Mushtlari po‘latni sindiradi"
     },
     'rush': {
       'title': "Boss marafoni"

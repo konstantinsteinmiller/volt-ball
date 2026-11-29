@@ -29,6 +29,8 @@ const BOSS_ART = {
   overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet']
 };
 const ARCHETYPES = ['gunner', 'diver', 'warden', 'overlord'];
+/** The ride-in robot, its signpost and the barricade only its fists break (mech.js). */
+const MECH_ART = ['rig/mech-body', 'rig/mech-arm', 'rig/mech-leg', 'ui/sign-mech', 'prop/mech-gate', 'prop/mech-gate-dented'];
 
 /** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
 const CORE = [
@@ -55,6 +57,7 @@ export const stageArt = (level, ctx = {}) => {
   const plats = level.platforms || [];
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
+  add(level.mechs?.length, ...MECH_ART);
   add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');
   add(plats.some((p) => p.wall && p.w <= 40 && p.h >= 100), 'prop/wall-climb');
   add(true, 'tile/stone', 'prop/girder'); // the masonry and its cream lip are in every stage
@@ -85,6 +88,7 @@ export const FAR = 1600; // world units: more than two screens
 export const lateArt = (level) => {
   const sx = level.spawn?.x ?? 0, far = (x) => Math.abs(x - sx) > FAR;
   const out = [];
+  if (level.mechs?.length && level.mechs.every((m) => far(m.x))) out.push(...MECH_ART);
   if (level.exit && far(level.exit.x)) out.push('prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
   if (level.strikes?.length && !level.boss && level.strikes.every((s) => far(s.x))) out.push('fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst');
   return out;

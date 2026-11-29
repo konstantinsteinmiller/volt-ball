@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Stråle",
       'burst': "Støt",
+      'punch': "Slag",
+      'eject': "Ut",
       'dash': "Rush",
       'jump': "Hopp"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash gjennom tynne vegger",
       'burst': "Hold burst: den går gjennom vegger",
       'burst2': "Burst gjennom veggen igjen",
-      'guardian': "Porten er forseglet: slå vokteren"
+      'guardian': "Porten er forseglet: slå vokteren",
+      'mech': "Hopp inn i roboten!",
+      'punch': "Nevene knuser stål"
     },
     'rush': {
       'title': "Bossrush"

@@ -17,7 +17,7 @@
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { tipState, tutor, voltGame } from '@/game/volt/host'
+import { riding, tipState, tutor, voltGame } from '@/game/volt/host'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
@@ -64,7 +64,8 @@ const rectOf = (sel: string): DOMRect | null => {
 
 const glyphText = (): GlyphText => ({
   keys: keyText,
-  touch: { jump: t('volt.touch.jump'), beam: t('volt.touch.beam'), dash: t('volt.touch.dash'), radial: t('volt.touch.burst') },
+  // aboard the robot the two skill buttons carry its words (as the touch pad does)
+  touch: { jump: t('volt.touch.jump'), beam: t(riding.value ? 'volt.touch.punch' : 'volt.touch.beam'), dash: t('volt.touch.dash'), radial: t(riding.value ? 'volt.touch.eject' : 'volt.touch.burst') },
   hold: TUT_TEXT.hold
 })
 

@@ -6,6 +6,7 @@
 import { TUNING } from './tuning.js';
 import { mortarBlast } from './weapons.js';
 import { loadHazards } from './hazards.js';
+import { loadMechs } from './mech.js';
 import { aabbOverlap, TAU, clamp, rng } from './core.js';
 
 export class World {
@@ -28,6 +29,7 @@ export class World {
     this.pulverised = [];   // hostile shots a full charge destroyed this step → engine effects
     this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
     this.boss = null;
+    this.mechs = [];        // ride-in robots (mech.js)
     this.exit = null;
     this.signs = [];
     this.spawn = { x: 0, y: 0 };
@@ -56,7 +58,7 @@ export class World {
     this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
-      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel
     }));
     this.doors = level.doors.map((d) => ({ ...d, open: false }));
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
@@ -75,6 +77,7 @@ export class World {
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
     this.signs = (level.signs || []).map((t) => ({ ...t }));
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
+    loadMechs(this, level);
     if (level.boss) {
       const b = level.boss;
       const tier = b.tier || 1;
@@ -127,8 +130,9 @@ export class World {
     return s;
   }
 
-  damageBreakable(b, dmg) {
+  damageBreakable(b, dmg, kind) {
     if (!b.alive) return false;
+    if (b.steel && kind !== 'fist') { b.hitFlash = 0.08; return false; } // steel: only the robot's fists
     b.hp -= dmg; b.hitFlash = 0.15;
     if (b.hp <= 0) b.alive = false;
     return !b.alive;

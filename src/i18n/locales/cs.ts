@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Paprsek",
       'burst': "Vlna",
+      'punch': "Úder",
+      'eject': "Ven",
       'dash': "Výpad",
       'jump': "Skok"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Prorazit tenké zdi dashem",
       'burst': "Podrž výboj: projde zdmi",
       'burst2': "Znovu výboj skrz zeď",
-      'guardian': "Brána je zapečetěná: poraz strážce"
+      'guardian': "Brána je zapečetěná: poraz strážce",
+      'mech': "Skoč do robota!",
+      'punch': "Jeho pěsti drtí ocel"
     },
     'rush': {
       'title': "Souboj bossů"

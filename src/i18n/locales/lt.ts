@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Spindulys",
       'burst': "Banga",
+      'punch': "Smūgis",
+      'eject': "Išlipti",
       'dash': "Proveržis",
       'jump': "Šuolis"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Prasiverk pro plonas sienas šuoliu",
       'burst': "Laikyk sprogimą: jis eina pro sienas",
       'burst2': "Dar kartą sprogimas pro sieną",
-      'guardian': "Vartai užantspauduoti: nugalėk sargą"
+      'guardian': "Vartai užantspauduoti: nugalėk sargą",
+      'mech': "Šok į robotą!",
+      'punch': "Jo kumščiai daužo plieną"
     },
     'rush': {
       'title': "Bosų maratonas"

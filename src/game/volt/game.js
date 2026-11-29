@@ -17,6 +17,7 @@
 //   host.onHappy   a boss went down — the portals' "happy moment" signal
 
 import { updateHazards, resetChase } from './hazards.js';
+import { inPassage, resetMechs, updateMechs } from './mech.js';
 import { TUNING } from './tuning.js';
 import { skyDrones } from './portrait.js';
 import { clamp, aabbOverlap } from './core.js';
@@ -340,7 +341,7 @@ export class Game {
     if (this.isPortrait?.()) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
     this.world.player = this.player;
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
-    this.skills.reset(); this.juice.reset();
+    this.skills.reset(); this.juice.reset(); this.mechLatch = null; this.rideLegend = false;
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
     const found = this.prism_state.found || [];
     for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
@@ -409,6 +410,7 @@ export class Game {
     this.ui.update({
       levelNum: this.prism_state.currentLevel + 1, levelId: lv.id, volt: this.player.volt, over: this.player.over,
       threshold: this.world.thresholdLine ?? null,
+      riding: this.player.ride ? this.player.ride.armor : null,
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
@@ -588,6 +590,7 @@ export class Game {
     this.world.syncThreshold(this.player);
     this.player.update(dt, this.input, this.world);
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
+    updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
     if (pl.justJumped) { this.audio.jump(); this.juice.jumpPuff(pl.cx, pl.y + pl.h); }
     if (pl.justWallJumped) { this.audio.wallJump(); this.juice.wallSpark(pl.wallJumpX ?? pl.cx, pl.cy, 10); }
@@ -612,7 +615,14 @@ export class Game {
 
     // the shot button drives the buster's charge beam, or the selected boss weapon
     const sctx = { player: this.player, world: this.world, juice: this.juice, audio: this.audio, view };
-    if (this.arsenal.isBuster) this.skills.update(dt, this.input, sctx);
+    const latch = this.mechLatch;
+    if (this.player.ride) { /* the buttons work the robot */ } else if (latch?.beam || latch?.radial) {
+      // a button still held from the ride must be pressed again before it charges anything
+      const b = this.input.beamHeld, r = this.input.radialHeld;
+      this.input.beamHeld = b && !latch.beam; this.input.radialHeld = r && !latch.radial;
+      this.skills.update(dt, this.input, sctx);
+      this.input.beamHeld = b; this.input.radialHeld = r;
+    } else if (this.arsenal.isBuster) this.skills.update(dt, this.input, sctx);
     else {
       const held = this.input.beamHeld; this.input.beamHeld = false;
       this.skills.update(dt, this.input, sctx); // the radial stays on its own button
@@ -670,7 +680,7 @@ export class Game {
     }
 
     // passive Volt decay (may push into debt; not clamped at 0)
-    if (this.player.alive && !heldWorld) this.player.volt = Math.max(-GT.voltMax, this.player.volt - GT.voltDecayPerSec * dt);
+    if (this.player.alive && !heldWorld && !this.player.ride) this.player.volt = Math.max(-GT.voltMax, this.player.volt - GT.voltDecayPerSec * dt);
 
     // while a lesson holds the world nothing can touch the ball (shielded for the contact pass only:
     // a standing invuln would make the renderer blink the ball through the whole lesson)
@@ -704,7 +714,7 @@ export class Game {
     // OVERPOWERED (roadmap #20): overcharge >110% → a little faster, one-shot contact for TWO foes, no damage;
     // burns overDrain%/s until it drops below 100 % (or two kills spend it).
     if (p.alive) {
-      if (!p.over && p.volt > GT.overEnter) {
+      if (!p.over && !p.ride && p.volt > GT.overEnter) { // (a capsule picked up aboard waits for the hop out)
         p.over = true; p.overKills = 0;
         this.juice.say('cranked');
         this.juice.flashScreen('#fff2a0', 0.5); this.juice.kick(GT.shakeBeamMax);
@@ -715,7 +725,7 @@ export class Game {
 
     // checkpoint: remember the last ground touched (roadmap #3)
     // (never a Threshold slab or a mover: a respawn at 40 % would stand on nothing)
-    if (p.alive && p.onGround && !(p._ground && (p._ground.minVolt || p._ground.move || p._ground.crumble || p._ground.spring))) this.cp = { x: p.x, y: p.y };
+    if (p.alive && p.onGround && !p.ride && !inPassage(this.world, p.cx) && !(p._ground && (p._ground.minVolt || p._ground.move || p._ground.crumble || p._ground.spring))) this.cp = { x: p.x, y: p.y };
 
     this.juice.update(dt);
 
@@ -790,7 +800,7 @@ export class Game {
       this._save();
     }
     // traps
-    for (const t of w.traps) if (t.armed && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
+    for (const t of w.traps) if (t.armed && !p.ride && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
     // enemies (contact)
     for (const e of w.enemies) {
       if (!e.alive) continue;
@@ -858,7 +868,7 @@ export class Game {
   _toBeacon(tap) {
     const p = this.player, x = tap.x - p.w / 2, y = tap.y - p.h;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(x, y, this.world.facing); resetChase(this.world, x);
+    p.reset(x, y, this.world.facing); resetChase(this.world, x); resetMechs(this.world, x);
     p.volt = GT.gridMin; p.invuln = 1.5;
     this.cp = { x, y }; this.cpUsed = false;
     this.phase = 'playing'; this.host.onPhase?.('playing');
@@ -903,7 +913,7 @@ export class Game {
     this.cpUsed = true;
     const cp = this.cp || this.world.spawn;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x);
     p.volt = GT.checkpointVolt;
     p.invuln = 1.0; // brief mercy invuln on respawn
     this._arrive();
@@ -916,7 +926,7 @@ export class Game {
     const p = this.player, cp = this.cp || this.world.spawn;
     this.continued = true;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x);
     p.volt = GT.voltMax; p.invuln = 1.5;
     this.phase = 'playing'; this.host.onPhase?.('playing');
     this._arrive();

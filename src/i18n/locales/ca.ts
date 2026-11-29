@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Raig",
       'burst': "Ona",
+      'punch': "Puny",
+      'eject': "Surt",
       'dash': "Esprint",
       'jump': "Saltar"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Fes un dash a través de parets fines",
       'burst': "Mantén la ràfega: travessa parets",
       'burst2': "Ràfega a través de la paret, una altra vegada",
-      'guardian': "La porta està segellada: venç el guardià"
+      'guardian': "La porta està segellada: venç el guardià",
+      'mech': "Salta dins del robot!",
+      'punch': "Els seus punys trenquen l’acer"
     },
     'rush': {
       'title': "Marató de caps"

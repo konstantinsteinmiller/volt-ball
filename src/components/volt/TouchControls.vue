@@ -6,7 +6,7 @@
  * that slides off a button still releases it. Hidden on fine-pointer devices.
  */
 import { useI18n } from 'vue-i18n'
-import { tutor, voltGame } from '@/game/volt/host'
+import { riding, tutor, voltGame } from '@/game/volt/host'
 
 const { t } = useI18n()
 const held = { left: false, right: false }
@@ -50,8 +50,8 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
         @pointerdown="pad('right', true, $event)" @pointerup="pad('right', false, $event)" @pointercancel="pad('right', false, $event)"
       ) ▶
     .actions
-      button.act.is-beam(data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ t('volt.touch.beam') }}
-      button.act.is-burst(data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ t('volt.touch.burst') }}
+      button.act.is-beam(data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
+      button.act.is-burst(data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
       button.act.is-dash(data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
       button.act.is-jump(data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="tap('jump', $event)") {{ t('volt.touch.jump') }}
 </template>

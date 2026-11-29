@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Promień",
       'burst': "Fala",
+      'punch': "Cios",
+      'eject': "Wyjdź",
       'dash': "Zryw",
       'jump': "Skok"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dashuj przez cienkie ściany",
       'burst': "Przytrzymaj wyładowanie: przenika ściany",
       'burst2': "Wyładowanie przez ścianę jeszcze raz",
-      'guardian': "Brama jest zapieczętowana: pokonaj strażnika"
+      'guardian': "Brama jest zapieczętowana: pokonaj strażnika",
+      'mech': "Wskocz do robota!",
+      'punch': "Jego pięści kruszą stal"
     },
     'rush': {
       'title': "Maraton bossów"

@@ -18,9 +18,9 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['mech', 'punch', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
+const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
 const burstTip = (g, second) => {
   const t = g.tips, p = g.player;
@@ -37,6 +37,19 @@ const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
  * units. marks: { k: 'arc'|'arrow'|'check'|'cross', x, y, x2?, y2?, lift? }
  */
 export const FIND = {
+  // an empty robot: hop in
+  mech: (g) => {
+    const p = g.player, m = g.world.mechs?.find((q) => q.state === 'parked' && !p.ride && q.x - p.cx > 40 && q.x - p.cx < 300 && Math.abs(q.y + q.h - (p.y + p.h)) < 90);
+    if (!m) return null;
+    const x = m.x + m.w / 2;
+    return { spots: [{ x, y: m.y + m.h / 2, r: 100 }, ball(p)], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: m.y + 30, lift: 150 }, { k: 'check', x, y: m.y - 46 }] };
+  },
+  // aboard: the shot button is the fist
+  punch: (g) => {
+    const p = g.player;
+    if (!p.ride) return null;
+    return { spots: [{ x: p.cx, y: p.cy, r: 130 }], marks: [{ k: 'arrow', x: p.cx + p.facing * 50, y: p.cy, x2: p.cx + p.facing * 200, y2: p.cy }] };
+  },
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
     return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }] };
@@ -197,7 +210,7 @@ export class Tips {
       }
       return;
     }
-    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || (c.id === 'switch' && edges.includes('beam')) || (c.id === 'phase' && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2') && edges.includes('radial'));
+    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || ((c.id === 'switch' || c.id === 'punch') && edges.includes('beam')) || (c.id === 'phase' && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2') && edges.includes('radial'));
     if (used || c.t > LIVE_MAX) this._end();
   }
 }

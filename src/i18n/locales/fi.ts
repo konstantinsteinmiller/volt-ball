@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Säde",
       'burst': "Isku",
+      'punch': "Isku",
+      'eject': "Ulos",
       'dash': "Syöksy",
       'jump': "Hyppää"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Syöksy ohuiden seinien läpi",
       'burst': "Pidä purkaus: se läpäisee seinät",
       'burst2': "Purkaus seinän läpi uudelleen",
-      'guardian': "Portti on sinetöity: voita sen vartija"
+      'guardian': "Portti on sinetöity: voita sen vartija",
+      'mech': "Hyppää robottiin!",
+      'punch': "Sen nyrkit murskaavat teräksen"
     },
     'rush': {
       'title': "Pomojen putki"

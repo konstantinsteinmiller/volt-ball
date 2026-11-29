@@ -3,6 +3,7 @@
 // ammo). Movement is free; dash and skills cost Volt; 0% = death.
 
 import { TUNING } from './tuning.js';
+import { MECH } from './mech.js';
 import { clamp, approach, aabbOverlap } from './core.js';
 
 const PT = TUNING;
@@ -11,6 +12,7 @@ export class Player {
   constructor() { this.w = 34; this.h = 42; this.reset(0, 0, 1); }
 
   reset(x, y, facing = 1) {
+    this.ride = null; this.mechHit = false; this.w = 34; this.h = 42; // out of any robot (mech.js)
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
     this.facing = facing; this.lastStand = true; // armed on every (re)spawn
     this.onGround = false; this.wallDir = 0; this.sliding = false;
@@ -45,6 +47,8 @@ export class Player {
 
   hit(amount) {
     if (!this.alive || this.invuln > 0 || this.dashing) return false;
+    // in the robot a hit wears its armor, never the ball (mech.js answers it: false = the ball was not hurt)
+    if (this.ride) { this.ride.armor--; this.invuln = MECH.hitInvuln; this.mechHit = true; return false; }
     this.volt = Math.max(this.volt - amount, -PT.voltMax);
     this.invuln = PT.hitInvuln; this.hitFlash = 1;
     return true; // death is decided by the debt grace timer in game._step
@@ -70,30 +74,31 @@ export class Player {
     if (dir !== 0 && !this.dashing) this.facing = dir;
 
     const solids = world.solids();
+    const M = this.ride ? MECH : PT; // the robot has its own legs
 
     // ── dash ────────────────────────────────────────────────────────────
     if (this.dashQueued) {
       this.dashQueued = false;
-      if (!this.dashing && this.dashCd <= 0 && this.canSpend(PT.costDash)) {
-        this.dashing = true; this.dashTimer = PT.dashTime; this.dashDir = this.facing;
-        this.spend(PT.costDash); this.justDashed = true; this.invuln = Math.max(this.invuln, PT.dashTime + 0.02);
+      if (!this.dashing && this.dashCd <= 0 && (this.ride || this.canSpend(PT.costDash))) {
+        this.dashing = true; this.dashTimer = M.dashTime; this.dashDir = this.facing;
+        if (!this.ride) this.spend(PT.costDash); this.justDashed = true; this.invuln = Math.max(this.invuln, M.dashTime + 0.02);
         this.vy = 0;
       }
     }
     if (this.dashing) {
-      this.vx = this.dashDir * PT.dashSpeed; this.vy = 0;
+      this.vx = this.dashDir * M.dashSpeed; this.vy = 0;
       this.dashTimer -= dt;
-      this.trail.push({ x: this.cx, y: this.cy, a: 1 });
-      if (this.dashTimer <= 0) { this.dashing = false; this.dashCd = PT.dashCooldown; this.vx *= 0.4; }
+      if (!this.ride) this.trail.push({ x: this.cx, y: this.cy, a: 1 });
+      if (this.dashTimer <= 0) { this.dashing = false; this.dashCd = M.dashCooldown; this.vx *= 0.4; }
     } else {
       // ── horizontal (3× while OVERPOWERED — roadmap #20) ──
-      const target = dir * PT.runSpeed * (this.over ? PT.overSpeedMult : 1);
-      const accel = (this.onGround ? (dir !== 0 ? PT.runAccel : PT.runDecel) : PT.airAccel) * (this.over ? PT.overSpeedMult : 1) * dt;
+      const target = dir * M.runSpeed * (this.over ? PT.overSpeedMult : 1);
+      const accel = (this.onGround ? (dir !== 0 ? M.runAccel : M.runDecel) : M.airAccel) * (this.over ? PT.overSpeedMult : 1) * dt;
       this.vx = approach(this.vx, target, accel);
       // ── gravity / wall slide ──
       this.vy += PT.gravity * dt;
       this.sliding = false;
-      if (!this.onGround && this.wallDir !== 0 && dir === this.wallDir && this.vy > 0) {
+      if (!this.ride && !this.onGround && this.wallDir !== 0 && dir === this.wallDir && this.vy > 0) {
         this.vy = Math.min(this.vy, PT.wallSlideSpeed); this.sliding = true;
         this.facing = -this.wallDir; // Mega Man X: cling facing OUT, so shots go away from the wall (up the shaft's other side)
       }
@@ -101,14 +106,14 @@ export class Player {
       // ── jump / double / wall ──
       if (this.jumpBuffer > 0) {
         if (this.onGround || this.coyote > 0) {
-          this.vy = -PT.jumpVel; this.jumpBuffer = 0; this.coyote = 0; this.airJumps = PT.maxAirJumps; this.justJumped = true;
-        } else if (this.wallDir !== 0) {
+          this.vy = -M.jumpVel; this.jumpBuffer = 0; this.coyote = 0; this.airJumps = M.maxAirJumps; this.justJumped = true;
+        } else if (this.wallDir !== 0 && !this.ride) {
           this.wallJumpX = this.wallDir > 0 ? this.x + this.w : this.x;
           this.vy = -PT.wallJumpVY; this.vx = -this.wallDir * PT.wallJumpVX;
           this.facing = -this.wallDir; this.jumpBuffer = 0; this.airJumps = PT.maxAirJumps;
           this.justWallJumped = true; this.wallDir = 0;
         } else if (this.airJumps > 0) {
-          this.vy = -PT.jumpVel; this.airJumps--; this.jumpBuffer = 0; this.justJumped = true;
+          this.vy = -M.jumpVel; this.airJumps--; this.jumpBuffer = 0; this.justJumped = true;
         }
       }
     }
@@ -124,7 +129,7 @@ export class Player {
     this.y += this.vy * dt;
     this._resolve(solids, 'y');
     this.wallDir = (!this.onGround && wall !== 0) ? wall : 0;
-    if (this.onGround) { this.airJumps = PT.maxAirJumps; this.coyote = PT.coyoteTime; }
+    if (this.onGround) { this.airJumps = M.maxAirJumps; this.coyote = PT.coyoteTime; }
     else if (wasGround) { this.coyote = PT.coyoteTime; }
 
     // bounds
@@ -142,7 +147,7 @@ export class Player {
     const phasing = false; // (overpowered no longer skips walls: only thin phase-walls give way, to every dash)
     for (const s of solids) {
       if (phasing && !s.bound) continue;
-      if (s.phase && this.dashing) continue; // a thin phase-wall: any dash passes it (no overcharge needed)
+      if (s.phase && this.dashing && !this.ride) continue; // a thin phase-wall: any dash passes it (no overcharge needed)
       if (!aabbOverlap(me, s)) continue;
       if (axis === 'x') {
         const fromLeft = (me.x + me.w / 2) < (s.x + s.w / 2);

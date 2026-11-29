@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Rayon",
       'burst': "Onde",
+      'punch': "Poing",
+      'eject': "Sortir",
       'dash': "Ruée",
       'jump': "Sauter"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Fonce à travers les murs fins",
       'burst': "Maintiens la rafale : elle traverse les murs",
       'burst2': "Rafale à travers le mur, encore",
-      'guardian': "La porte est scellée : bats son gardien"
+      'guardian': "La porte est scellée : bats son gardien",
+      'mech': "Saute dans le robot !",
+      'punch': "Ses poings brisent l’acier"
     },
     'rush': {
       'title': "Ruée des boss"

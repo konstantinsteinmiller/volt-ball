@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Raio",
       'burst': "Onda",
+      'punch': "Puñada",
+      'eject': "Saír",
       'dash': "Arrancada",
       'jump': "Saltar"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Fai dash a través de muros finos",
       'burst': "Mantén a ráfaga: atravesa muros",
       'burst2': "Ráfaga a través do muro outra vez",
-      'guardian': "A porta está selada: vence o seu garda"
+      'guardian': "A porta está selada: vence o seu garda",
+      'mech': "Salta dentro do robot!",
+      'punch': "Os seus puños rompen o aceiro"
     },
     'rush': {
       'title': "Maratón de xefes"

@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Işın",
       'burst': "Dalga",
+      'punch': "Yumruk",
+      'eject': "Çık",
       'dash': "Atıl",
       'jump': "Zıpla"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "İnce duvarlardan atılarak geç",
       'burst': "Patlamayı basılı tut: duvarlardan geçer",
       'burst2': "Duvardan yine patlat",
-      'guardian': "Kapı mühürlü: koruyucuyu yen"
+      'guardian': "Kapı mühürlü: koruyucuyu yen",
+      'mech': "Robota atla!",
+      'punch': "Yumrukları çeliği kırar"
     },
     'rush': {
       'title': "Boss maratonu"

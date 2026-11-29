@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Straal",
       'burst': "Stoot",
+      'punch': "Vuist",
+      'eject': "Eruit",
       'dash': "Sprint",
       'jump': "Springen"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash dwars door dunne muren",
       'burst': "Houd burst vast: gaat door muren",
       'burst2': "Nogmaals burst door de muur",
-      'guardian': "De poort is verzegeld: versla de bewaker"
+      'guardian': "De poort is verzegeld: versla de bewaker",
+      'mech': "Spring in de robot!",
+      'punch': "Zijn vuisten breken staal"
     },
     'rush': {
       'title': "Baas-marathon"

@@ -11,13 +11,16 @@ import { screens, tutor, type LegendId } from '@/game/volt/host'
 
 const { t } = useI18n()
 
-interface Entry { id: LegendId; keys: [string, keyof typeof screens.active][]; alt?: [string, keyof typeof screens.active][]; hold?: boolean }
+interface Entry { id: LegendId; keys: [string, keyof typeof screens.active][]; alt?: [string, keyof typeof screens.active][]; hold?: boolean; text?: string }
 const LEGEND: Record<LegendId, Entry> = {
   move: { id: 'move', keys: [['A', 'left'], ['D', 'right']] },
   jump: { id: 'jump', keys: [['Space', 'jump']] },
   dash: { id: 'dash', keys: [['E', 'dash']], alt: [['Shift', 'dash']] },
   beam: { id: 'beam', keys: [['J', 'beam']], alt: [['LMB', 'beam']], hold: true },
-  radial: { id: 'radial', keys: [['K', 'radial']], alt: [['RMB', 'radial']], hold: true }
+  radial: { id: 'radial', keys: [['K', 'radial']], alt: [['RMB', 'radial']], hold: true },
+  // aboard the ride-in robot the two skill buttons do its things
+  punch: { id: 'punch', keys: [['J', 'beam']], alt: [['LMB', 'beam']], text: 'volt.touch.punch' },
+  eject: { id: 'eject', keys: [['K', 'radial']], alt: [['RMB', 'radial']], text: 'volt.touch.eject' }
 }
 
 const used = ref<Partial<Record<LegendId, boolean>>>({})
@@ -38,7 +41,7 @@ watch(() => screens.legend, () => {
 watch(() => ({ ...screens.active }), (a) => {
   const legend = screens.legend
   if (!legend) return
-  const act: Record<LegendId, boolean> = { move: a.left || a.right, jump: a.jump, dash: a.dash, beam: a.beam, radial: a.radial }
+  const act: Record<LegendId, boolean> = { move: a.left || a.right, jump: a.jump, dash: a.dash, beam: a.beam, radial: a.radial, punch: a.beam, eject: a.radial }
   for (const id of legend) if (act[id] && !used.value[id]) used.value = { ...used.value, [id]: true }
   if (!hideTimer && legend.every((id) => used.value[id])) hideTimer = setTimeout(() => { hidden.value = true }, 1800)
 })
@@ -52,7 +55,7 @@ watch(() => ({ ...screens.active }), (a) => {
         template(v-if="e.alt")
           span.or /
           span.cap(v-for="k in e.alt" :key="k[0]" :class="{ 'is-on': screens.active[k[1]] }") {{ k[0] }}
-      .label {{ t(`volt.legend.${e.id}`) }}{{ e.hold ? ` (${t('volt.legend.hold')})` : '' }}
+      .label {{ t(e.text ?? `volt.legend.${e.id}`) }}{{ e.hold ? ` (${t('volt.legend.hold')})` : '' }}
 </template>
 
 <style scoped lang="sass">

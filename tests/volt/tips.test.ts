@@ -8,8 +8,12 @@ import en from '@/i18n/locales/en'
 import { LEVELS } from '@/game/volt/levels.js'
 import { TOWER_W } from '@/game/volt/towers.js'
 
-/** A spot given in the stage's authored numbers, moved past the tower cut where there is one. */
-const past = (lv, x) => { const t = LEVELS[lv].towers?.[0]; return t && x >= t.x - 120 ? x + TOWER_W : x }
+/** A spot given in the stage's authored numbers, moved past the tower cut and the robot passage where there are any. */
+const past = (lv, x) => {
+  const t = LEVELS[lv].towers?.[0], p = LEVELS[lv].passages?.[0]
+  const y = t && x >= t.x - 120 ? x + TOWER_W : x
+  return p && y >= p.x ? y + p.w : y
+}
 
 const tipGame = (level, seen = []) => {
   const box = { seen }
@@ -78,6 +82,18 @@ describe('mechanic tips', () => {
       expect(g.tips.render.spots.length).toBeGreaterThan(0)
     })
   }
+  it('the robot tips: hop in beside the empty suit, then the fist once aboard', () => {
+    const { g } = tipGame(0, TIP_IDS.filter((t) => t !== 'mech' && t !== 'punch'))
+    const m = g.world.mechs[0]
+    put(g, m.x - 160, m.y + m.h - 42); step(g, 2)
+    expect(g.tips.render?.id).toBe('mech')
+    step(g, 60 * 13)
+    put(g, m.x + 20, m.y + m.h - 42); g.tips.wait = 0
+    for (let i = 0; i < 90 && !g.tips.render; i++) step(g, 1)
+    expect(g.player.ride).toBe(m)
+    expect(g.tips.render?.id).toBe('punch')
+    expect(g.tips.render.coach).toBe('beam')
+  })
   it('there is no relay tip any more: bosses have health bars, not shields', () => { expect(TIP_IDS).not.toContain('relay') })
   it('the weapon tip stays as a pointer until the weapon is switched', () => {
     const { g } = tipGame(3, TIP_IDS.filter((t) => t !== 'weapon'))
@@ -96,7 +112,7 @@ describe('mechanic tips', () => {
     const gd = g.world.enemies.find((e) => e.guardian)
     expect(gd).toBeTruthy()
     expect(g.world.exitLocked).toBe(true)
-    put(g, past(0, 3900), 678); step(g, 2)
+    put(g, g.world.exit.x - 250, 678); step(g, 2)
     expect(g.tips.render?.id).toBe('guardian')
     gd.alive = false
     expect(g.world.exitLocked).toBe(false)

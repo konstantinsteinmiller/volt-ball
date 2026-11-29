@@ -55,6 +55,8 @@ export default {
     'touch': {
       'beam': "Beam",
       'burst': "Burst",
+      'punch': "Punch",
+      'eject': "Hop out",
       'dash': "Dash",
       'jump': "Jump"
     },
@@ -141,7 +143,9 @@ export default {
       'phase': "Dash through thin walls",
       'burst': "Hold burst: it passes through walls",
       'burst2': "Burst through the wall again",
-      'guardian': "The gate is sealed: beat its guardian"
+      'guardian': "The gate is sealed: beat its guardian",
+      'mech': "Hop into the robot!",
+      'punch': "Its fists smash steel"
     },
     'rush': {
       'title': "Boss rush"

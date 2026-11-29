@@ -14,11 +14,12 @@
 //   overlord(L12)— Spark Mandrill finale: wall-dashes + sparks + swarm + enrage
 
 import { addTower } from './towers.js';
+import { addMechPassage } from './mechPassages.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 14;
+export const LEVELS_REV = 15;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -796,6 +797,8 @@ const TOWERS = [
 /** The stages as authored, before the towers are cut in: the route tests walk the original sections by their own numbers. */
 export const FLAT_LEVELS = import.meta.env?.VITEST ? structuredClone(LEVELS) : null;
 for (const [id, spec] of TOWERS) addTower(LEVELS[id - 1], spec);
+// ...and some have a stretch built for the ride-in robot (mechPassages.js), cut in after the climbs
+for (const l of LEVELS) addMechPassage(l.id, l);
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
@@ -811,4 +814,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 105, 2: 240, 3: 60, 4: 230, 5: 290, 6: 60, 7: 220, 8: 390, 9: 70, 10: 230, 11: 230, 12: 120 };
+export const PAR = { 1: 120, 2: 240, 3: 60, 4: 252, 5: 290, 6: 60, 7: 245, 8: 390, 9: 70, 10: 230, 11: 230, 12: 120 };

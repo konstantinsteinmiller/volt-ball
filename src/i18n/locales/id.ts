@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Sinar",
       'burst': "Ledak",
+      'punch': "Tinju",
+      'eject': "Keluar",
       'dash': "Melesat",
       'jump': "Lompat"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash menembus dinding tipis",
       'burst': "Tahan burst: menembus dinding",
       'burst2': "Burst menembus dinding lagi",
-      'guardian': "Gerbang tersegel: kalahkan penjaganya"
+      'guardian': "Gerbang tersegel: kalahkan penjaganya",
+      'mech': "Lompat ke dalam robot!",
+      'punch': "Tinjunya menghancurkan baja"
     },
     'rush': {
       'title': "Serbuan bos"

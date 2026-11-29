@@ -1,0 +1,202 @@
+// @ts-nocheck — the bot drives engine internals the JS modules do not type
+// The ride-in robot (roadmap #1), driven through the REAL Game step: every passage can be ridden to its dock, needs
+// the robot to be passed, and cannot strand anyone.
+import { describe, expect, it } from 'vitest'
+import { LEVELS } from '@/game/volt/levels.js'
+import { MECH } from '@/game/volt/mech.js'
+import { TUNING } from '@/game/volt/tuning.js'
+import { DT, makeGame } from './bossBot'
+
+const STAGES = [0, 3, 6]
+
+const enter = (i) => {
+  const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages[0]
+  const m = g.world.mechs[0], p = g.player
+  p.x = m.x - 120; p.y = pas.floorY - p.h; p.vx = p.vy = 0
+  g.introT = 0
+  return { g, p, m, pas }
+}
+const step = (g, st, c) => {
+  g.uiMove = c.move || 0
+  g.dbgHold.beam = !!c.beam; g.dbgHold.radial = !!c.radial
+  if (c.jump && !st.prevJump) g._jumpInput()
+  st.prevJump = !!c.jump
+  g._step(DT)
+}
+/** Drive right, swinging; jump whatever stands in the way, and again at the top of the first jump. */
+const driver = (g, st) => {
+  const p = g.player, feet = p.y + p.h
+  const ahead = g.world.platforms.filter((q) => !q.off && q.x >= p.x + p.w - 4 && q.x < p.x + p.w + 90 && q.y < feet - 8 && q.y + q.h > p.y + 8)
+  const top = ahead.length ? Math.min(...ahead.map((q) => q.y)) : null
+  if (top != null) st.goal = top
+  if (p.onGround) { st.dj = false; return { move: 1, beam: true, jump: top != null && !st.prevJump } }
+  const dj = !st.dj && st.goal != null && feet > st.goal - 6 && p.vy > -140 && !st.prevJump
+  if (dj) st.dj = true
+  return { move: 1, beam: true, jump: dj }
+}
+const ride = (i) => {
+  const e = enter(i), { g, p, m } = e
+  const st = { prevJump: false }
+  let t = 0, boarded = null, deaths = 0
+  const die = g._die.bind(g); g._die = () => { deaths++; die() }
+  for (; t < 60 && m.state !== 'spent'; t += DT) {
+    step(g, st, p.ride ? driver(g, st) : { move: 1 })
+    if (p.ride && boarded == null) boarded = t
+  }
+  return { ...e, boarded, seconds: t - boarded, deaths }
+}
+
+describe('the passages', () => {
+  it('stages 1, 4 and 7 each have one', () => {
+    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([1, 4, 7].includes(l.id))
+  })
+  for (const i of STAGES) {
+    it(`stage ${i + 1}: walking in boards it, and it can be ridden to the dock`, () => {
+      const r = ride(i)
+      expect(r.boarded, 'boarded').not.toBeNull()
+      expect(r.deaths).toBe(0)
+      expect(r.m.state, `x=${r.p.x.toFixed(0)} y=${r.p.y.toFixed(0)} dock=${r.m.dock} armor=${r.m.armor}`).toBe('spent')
+      expect(r.p.ride).toBeNull()
+      expect([r.p.w, r.p.h]).toEqual([34, 42])
+      expect(r.g.world.breakables.filter((b) => b.alive && b.x > r.pas.x && b.x < r.pas.x + r.pas.w)).toHaveLength(0)
+      console.log(`stage ${i + 1}: ${r.seconds.toFixed(1)} s aboard, armor left ${r.m.armor}/${MECH.armor}`)
+    })
+    it(`stage ${i + 1}: on foot the steel does not give, not even to a full charge`, () => {
+      const { g, p, pas } = enter(i)
+      g.world.mechs = []; g.world.enemies = []; g.world.traps = []
+      const gate = g.world.breakables.find((b) => b.steel && b.x > pas.x)
+      p.x = gate.x - 200; p.y = pas.floorY - p.h
+      const st = { prevJump: false }
+      for (let t = 0; t < 8; t += DT) { p.volt = 100; step(g, st, { move: 1, jump: t % 0.5 < 0.05, beam: t % 3 < 2.7 }) }
+      expect(gate.alive).toBe(true)
+      expect(gate.hp).toBe(gate.maxHp)
+      expect(p.x).toBeLessThan(gate.x)
+    })
+  }
+  it('stage 1: the first ride is short, about eight to ten seconds', () => {
+    const r = ride(0)
+    expect(r.seconds).toBeGreaterThan(5)
+    expect(r.seconds).toBeLessThan(11)
+  })
+})
+
+describe('the crags need the robot, and never strand the ball', () => {
+  const crag = (i) => {
+    const e = enter(i)
+    e.g.world.mechs = []; e.g.world.enemies = []; e.g.world.breakables = []; e.g.world.traps = []
+    return { ...e, c: e.g.world.platforms.find((q) => q.slick && q.h === 320 && q.x > e.pas.x && q.x < e.pas.x + e.pas.w) }
+  }
+  for (const i of STAGES) {
+    it(`stage ${i + 1}: a double jump of the ball falls short`, () => {
+      const { g, p, c, pas } = crag(i)
+      p.x = c.x - 150; p.y = pas.floorY - p.h
+      const st = { prevJump: false }
+      let air = false, topped = false
+      for (let t = 0; t < 6; t += DT) {
+        p.volt = 100
+        const again = !p.onGround && p.vy > -40 && !air
+        if (again) air = true
+        if (p.onGround) air = false
+        step(g, st, { move: 1, jump: (p.onGround && t % 0.2 < 0.1) || again })
+        if (p.onGround && p.y + p.h <= c.y + 1) topped = true
+      }
+      expect(topped).toBe(false)
+    })
+    it(`stage ${i + 1}: from the far side the ball climbs back on its own`, () => {
+      const { g, p, c, pas } = crag(i)
+      const crags = g.world.platforms.filter((q) => q.x > pas.x && q.x < pas.x + pas.w && q.y < pas.floorY - 100 && !q.wall || (q.slick && q.h >= 320 && q.h < 700 && q.x > pas.x && q.x < pas.x + pas.w))
+      const right = Math.max(...crags.map((q) => q.x + q.w))
+      p.x = right + 120; p.y = pas.floorY - p.h
+      const st = { prevJump: false }
+      let air = false
+      for (let t = 0; t < 20 && p.x > c.x - 60; t += DT) {
+        p.volt = 100
+        const feet = p.y + p.h
+        const ahead = g.world.platforms.some((q) => q.x + q.w <= p.x + 4 && q.x + q.w > p.x - 40 && q.y < feet - 8 && q.y > feet - 300)
+        const above = g.world.platforms.some((q) => q.y < feet - 8 && q.y > feet - 300 && q.x + q.w <= p.x + 4 && q.x + q.w > p.x - 80)
+        const again = !p.onGround && p.vy > -40 && !air
+        if (again) air = true
+        if (p.onGround) air = false
+        step(g, st, { move: -1, jump: (p.onGround && (ahead || above)) || again })
+      }
+      expect(p.x, `stuck at x=${p.x.toFixed(0)} y=${p.y.toFixed(0)}`).toBeLessThanOrEqual(c.x - 60)
+    })
+  }
+})
+
+describe('riding', () => {
+  const aboard = () => {
+    const e = enter(0), st = { prevJump: false }
+    for (let t = 0; t < 3 && !e.p.ride; t += DT) step(e.g, st, { move: 1 })
+    expect(e.p.ride).toBe(e.m)
+    e.g.world.enemies = []
+    for (let t = 0; t < 0.5; t += DT) step(e.g, st, {})
+    return { ...e, st }
+  }
+  const apex = (p, g, st) => {
+    const y0 = p.y
+    let best = y0, again = false
+    step(g, st, { jump: true })
+    for (let t = 0; t < 2; t += DT) {
+      const dj = !again && p.vy > -10
+      if (dj) again = true
+      step(g, st, { jump: dj })
+      best = Math.min(best, p.y)
+    }
+    return y0 - best
+  }
+  it('jumps about 30 % higher than the ball, with a double jump', () => {
+    const a = aboard()
+    const suit = apex(a.p, a.g, a.st)
+    const b = makeGame(0); b.world.enemies = []
+    const st = { prevJump: false }
+    for (let t = 0; t < 1; t += DT) step(b, st, {})
+    const ball = apex(b.player, b, st)
+    expect(suit / ball).toBeGreaterThan(1.22)
+    expect(suit / ball).toBeLessThan(1.38)
+  })
+  it('a hit wears the armor, never the Volt', () => {
+    const { g, p, m } = aboard()
+    const volt = p.volt
+    p.invuln = 0
+    expect(p.hit(TUNING.trapDrain)).toBe(false)
+    expect(m.armor).toBe(MECH.armor - 1)
+    expect(p.volt).toBe(volt)
+    expect(g.stats.hits).toBe(0)
+  })
+  it('the burst button hops out; the suit waits and takes the ball back', () => {
+    const { g, p, m, st } = aboard()
+    step(g, st, { radial: true })
+    expect(p.ride).toBeNull()
+    expect(m.state).toBe('parked')
+    // the held button does not charge a burst
+    for (let t = 0; t < 0.4; t += DT) step(g, st, { radial: true })
+    expect(g.skills.radialActive).toBeFalsy()
+    // it comes down in the suit again only after leaving it
+    for (let t = 0; t < 0.6; t += DT) step(g, st, { move: -1 })
+    for (let t = 0; t < 1.5 && !p.ride; t += DT) step(g, st, { move: 1 })
+    expect(p.ride).toBe(m)
+  })
+  it('a wrecked suit throws the ball out and comes back where it stood', () => {
+    const { g, p, m, st } = aboard()
+    for (let k = 0; k < MECH.armor; k++) { p.invuln = 0; p.dashing = false; p.hit(5) }
+    step(g, st, {})
+    expect(p.ride).toBeNull()
+    expect(m.state).toBe('broken')
+    p.x = m.home.x - 400
+    for (let t = 0; t < MECH.reboot + 0.2; t += DT) step(g, st, {})
+    expect(m.state).toBe('parked')
+    expect([m.x, m.armor]).toEqual([m.home.x, MECH.armor])
+  })
+  it('no checkpoint inside the passage, and a respawn puts the suit back', () => {
+    const { g, p, m, st } = aboard()
+    const cp = { ...g.cp }
+    for (let t = 0; t < 1; t += DT) step(g, st, { move: 1 })
+    expect(g.cp).toEqual(cp)
+    g._die()
+    expect(p.ride).toBeNull()
+    expect([p.w, p.h]).toEqual([34, 42])
+    expect(m.state).toBe('parked')
+    expect(m.x).toBe(m.home.x)
+  })
+})

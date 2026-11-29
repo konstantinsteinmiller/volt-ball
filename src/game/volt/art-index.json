@@ -952,5 +952,41 @@
   "h": 160,
   "faces": "front",
   "from": "secrets-kit"
+ },
+ "rig/mech-body": {
+  "w": 430,
+  "h": 360,
+  "faces": "right",
+  "from": "rig-mech-body"
+ },
+ "rig/mech-arm": {
+  "w": 468,
+  "h": 200,
+  "faces": "right",
+  "from": "rig-mech-arm"
+ },
+ "rig/mech-leg": {
+  "w": 163,
+  "h": 240,
+  "faces": "right",
+  "from": "rig-mech-leg"
+ },
+ "ui/sign-mech": {
+  "w": 183,
+  "h": 260,
+  "faces": "front",
+  "from": "rig-mech-sign"
+ },
+ "prop/mech-gate": {
+  "w": 192,
+  "h": 380,
+  "faces": "front",
+  "from": "mech-gate"
+ },
+ "prop/mech-gate-dented": {
+  "w": 195,
+  "h": 380,
+  "faces": "front",
+  "from": "mech-gate"
  }
 }

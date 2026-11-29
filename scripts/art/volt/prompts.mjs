@@ -509,5 +509,34 @@ export const JOBS = [
       consistency: 'All 4 drawings are ONE character: exactly the same circle size and fluffy silhouette; only colours and puffiness change. Storm Ink hand-inked comic style, warm and cuddly. THIS BALL WILL ROTATE IN THE GAME: lit EVENLY all round, NO highlight spot, NO one-sided shading, NO shadow under it, NO legs, arms, ears or tail, NO face, and absolutely NO lightning bolts or zigzag shapes: only soft fluff. Flat 2D.',
       scale: 'SIZE: each ball fills about 70% of its cell height, all four exactly the same size.'
     })
+  },
+  {
+    // the ride-in robot (roadmap #1): a cut-out rig the game moves itself, plus the signpost that explains it
+    id: 'rig-mech', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a CUT-OUT ANIMATION PARTS sheet for ONE friendly RIDE-IN ROBOT SUIT (an empty walking exoskeleton the small round hero hops into and drives, in the spirit of the ride armour of 16-bit action platformers), three separate pieces, plus one signpost',
+      cols: 2, rows: 2,
+      cells: [
+        'ROBOT SUIT TORSO: a big chunky rounded walking-machine torso seen from the side, facing RIGHT: sulfur-yellow armour plating with teal panels and cream trim, broad round shoulders, a round hip bolt underneath, a short exhaust pipe at the back. In its MIDDLE a LARGE ROUND OPEN COCKPIT: a perfectly circular dark navy hole with a thick cream rim, completely EMPTY, big enough to be about half the torso height: the hero will sit in it. NO head, NO face, NO eyes, NO pilot, NO arms, NO legs.',
+        'ROBOT SUIT ARM: ONE single powerful arm on its own, held horizontal and pointing exactly RIGHT: a round shoulder bolt at the LEFT end, a short thick teal upper arm, then a GIANT sulfur-yellow boxing fist with big rounded knuckles and cream bands at the RIGHT end. The fist is as thick as the whole arm is long divided by two. Just the one arm.',
+        'ROBOT SUIT LEG: ONE single short sturdy leg standing vertical: a round hip bolt at the TOP, a thick teal shin with a cream piston, and a very big flat rust-orange boot at the BOTTOM pointing RIGHT. Just the one leg.',
+        'HOP-IN SIGNPOST: a short riveted steel post carrying a squared board with a thick cream rim and a dark navy face. On the face, painted with NO letters: a small round fluffy yellow ball on the left with a bold curved sulfur-yellow arrow hopping from it into the round open cockpit of a little yellow robot suit on the right. The foot of the post is at the very bottom of the drawing.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, smooth glossy plating with few panel lines, never grim or military: a heroic, friendly machine that is clearly NOT an enemy (no face at all). All drawings share one hand with the game: thick black ink outlines, halftone shading, sulfur-yellow, teal, cream and rust-orange. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO shadow on the ground.',
+      scale: 'SIZE: the torso fills about 85% of its cell height; the arm about 80% of its cell width; the leg about 75% of its cell height; the signpost about 85% of its cell height.'
+    })
+  },
+  {
+    id: 'mech-gate', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of two states of ONE tall STEEL BARRICADE that blocks a corridor in a platformer level and can only be punched down by a robot fist',
+      cols: 2, rows: 1,
+      cells: [
+        'STEEL BARRICADE, WHOLE: one tall narrow solid slab of heavy riveted steel, about FOUR AND A HALF times as tall as it is wide, seen square from the front: dark blue-grey plates, thick rivets, two broad diagonal sulfur-yellow and black hazard-stripe bands (one near the top, one near the bottom), and in its middle a round cream badge carrying a PICTURE of a clenched black fist, seen from the front, knuckles up (a drawn icon only: never any letters or words). Flat top and bottom ends, thick black ink outline.',
+        'STEEL BARRICADE, DENTED: the SAME barricade, same size and shape, after one hard punch: a deep fist-shaped dent in the middle with cracks radiating from it, plates buckled, a few rivets popped, the stripes bent.'
+      ],
+      consistency: 'Both drawings are the SAME object at exactly the same size, only the damage differs. One hand with the game: thick black ink outlines, halftone shading, storm-slate blue, cream, sulfur-yellow. NO shadow, NO debris flying around, NO ground.',
+      scale: 'SIZE: each barricade fills about 90% of its cell height.'
+    })
   }
 ]

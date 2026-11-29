@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Rayo",
       'burst': "Onda",
+      'punch': "Puño",
+      'eject': "Salir",
       'dash': "Impulso",
       'jump': "Saltar"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Haz dash a través de muros finos",
       'burst': "Mantén la ráfaga: atraviesa muros",
       'burst2': "Ráfaga a través del muro otra vez",
-      'guardian': "La puerta está sellada: vence a su guardián"
+      'guardian': "La puerta está sellada: vence a su guardián",
+      'mech': "¡Súbete al robot!",
+      'punch': "Sus puños rompen el acero"
     },
     'rush': {
       'title': "Desfile de jefes"

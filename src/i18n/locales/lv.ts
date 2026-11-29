@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Stars",
       'burst': "Vilnis",
+      'punch': "Sitiens",
+      'eject': "Izkāpt",
       'dash': "Izrāviens",
       'jump': "Lēciens"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Izlaido cauri plānām sienām",
       'burst': "Tur sprādzienu: tas iet cauri sienām",
       'burst2': "Vēlreiz sprādziens cauri sienai",
-      'guardian': "Vārti aizzīmogoti: uzvari sargu"
+      'guardian': "Vārti aizzīmogoti: uzvari sargu",
+      'mech': "Lec robotā!",
+      'punch': "Tā dūres sagrauj tēraudu"
     },
     'rush': {
       'title': "Bosu maratons"

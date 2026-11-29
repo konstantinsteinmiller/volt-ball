@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Sugár",
       'burst': "Hullám",
+      'punch': "Ütés",
+      'eject': "Ki",
       'dash': "Roham",
       'jump': "Ugrás"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Száguldj át a vékony falakon",
       'burst': "Tartsd a burstöt: átmegy a falon",
       'burst2': "Burst a falon át újra",
-      'guardian': "A kapu le van zárva: győzd le az őrzőt"
+      'guardian': "A kapu le van zárva: győzd le az őrzőt",
+      'mech': "Ugorj a robotba!",
+      'punch': "Az ökle átüti az acélt"
     },
     'rush': {
       'title': "Főellenség-roham"

@@ -37,6 +37,7 @@ Volt Ball is a fast 2D action platformer in the spirit of the classic Mega Man g
 10. Springs launch you, cracked slabs drop away, storm updrafts lift you and lightning columns strike: a girder overhead is shelter.
 11. Pick your challenge in Options: Easy (the classic balance), Medium (a fair boss fight), Hard, or Challenger for veterans.
 12. Chain kills for bonus capsules. Stages hide energy tanks, with a second one at the top of each climb. Beat the last boss to unlock the Boss Rush.
+13. Hop into an empty robot suit: its fists smash steel barricades and tanks, and it jumps higher than you can. The shot button punches, the discharge button hops out.
 
 ## Categories and Tags
 

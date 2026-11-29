@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Şüa",
       'burst': "Dalğa",
+      'punch': "Yumruq",
+      'eject': "Çıx",
       'dash': "Atılış",
       'jump': "Tullan"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Nazik divarların arasından dash et",
       'burst': "Partlayışı saxla: divarlardan keçir",
       'burst2': "Divardan yenə partla",
-      'guardian': "Qapı bağlıdır: qoruyucunu məğlub et"
+      'guardian': "Qapı bağlıdır: qoruyucunu məğlub et",
+      'mech': "Robota tullan!",
+      'punch': "Yumruqları poladı sındırır"
     },
     'rush': {
       'title': "Boss marafonu"

@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Stråle",
       'burst': "Stöt",
+      'punch': "Slag",
+      'eject': "Ut",
       'dash': "Rusa",
       'jump': "Hoppa"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dasha genom tunna väggar",
       'burst': "Håll burst: den går genom väggar",
       'burst2': "Burst genom väggen igen",
-      'guardian': "Porten är förseglad: besegra väktaren"
+      'guardian': "Porten är förseglad: besegra väktaren",
+      'mech': "Hoppa in i roboten!",
+      'punch': "Nävarna krossar stål"
     },
     'rush': {
       'title': "Bossrusning"

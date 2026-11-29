@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Raggio",
       'burst': "Onda",
+      'punch': "Pugno",
+      'eject': "Esci",
       'dash': "Scatto",
       'jump': "Salta"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Scatta attraverso i muri sottili",
       'burst': "Tieni la raffica: attraversa i muri",
       'burst2': "Ancora una raffica attraverso il muro",
-      'guardian': "Il cancello è sigillato: sconfiggi il guardiano"
+      'guardian': "Il cancello è sigillato: sconfiggi il guardiano",
+      'mech': "Salta nel robot!",
+      'punch': "I suoi pugni sfondano l’acciaio"
     },
     'rush': {
       'title': "Assalto ai boss"

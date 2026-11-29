@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Rază",
       'burst': "Undă",
+      'punch': "Pumn",
+      'eject': "Ieși",
       'dash': "Avânt",
       'jump': "Săritură"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash prin pereții subțiri",
       'burst': "Ține explozia: trece prin pereți",
       'burst2': "Explozie prin perete din nou",
-      'guardian': "Poarta e sigilată: învinge paznicul"
+      'guardian': "Poarta e sigilată: învinge paznicul",
+      'mech': "Sari în robot!",
+      'punch': "Pumnii lui sparg oțelul"
     },
     'rush': {
       'title': "Maraton de boși"

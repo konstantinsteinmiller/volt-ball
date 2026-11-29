@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Zraka",
       'burst': "Val",
+      'punch': "Udarac",
+      'eject': "Izađi",
       'dash': "Juriš",
       'jump': "Skok"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dashaj kroz tanke zidove",
       'burst': "Drži burst: prolazi kroz zidove",
       'burst2': "Opet burst kroz zid",
-      'guardian': "Vrata su zapečaćena: pobijedi čuvara"
+      'guardian': "Vrata su zapečaćena: pobijedi čuvara",
+      'mech': "Uskoči u robota!",
+      'punch': "Njegove šake lome čelik"
     },
     'rush': {
       'title': "Juriš na šefove"

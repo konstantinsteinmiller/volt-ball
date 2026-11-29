@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Radio",
       'burst': "Ondo",
+      'punch': "Pugno",
+      'eject': "Eliri",
       'dash': "Ekkuro",
       'jump': "Salti"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Ŝoviĝu tra maldikaj muroj",
       'burst': "Tenu eksplodon: ĝi trairas murojn",
       'burst2': "Eksplodu denove tra la muro",
-      'guardian': "La pordego estas sigelita: venku ĝian gardiston"
+      'guardian': "La pordego estas sigelita: venku ĝian gardiston",
+      'mech': "Saltu en la roboton!",
+      'punch': "Ĝiaj pugnoj rompas ŝtalon"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

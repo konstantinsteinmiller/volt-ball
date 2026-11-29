@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Strahl",
       'burst': "Stoß",
+      'punch': "Faust",
+      'eject': "Raus",
       'dash': "Sprinten",
       'jump': "Springen"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dash durch dünne Wände",
       'burst': "Burst halten: geht durch Wände",
       'burst2': "Wieder per Burst durch die Wand",
-      'guardian': "Das Tor ist versiegelt: besiege den Wächter"
+      'guardian': "Das Tor ist versiegelt: besiege den Wächter",
+      'mech': "Spring in den Roboter!",
+      'punch': "Seine Fäuste knacken Stahl"
     },
     'rush': {
       'title': "Boss-Marathon"

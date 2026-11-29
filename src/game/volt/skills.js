@@ -175,7 +175,7 @@ export const radialTargets = (world, x, y, charge) => {
   for (const e of world.enemies) if (e.alive) box(e);
   for (const sw of world.switches) if (!sw.on && !sw.shotOnly) add(sw, sw.x, sw.y, 22);
   if (big) for (const t of world.traps) if (t.armed) box(t);
-  for (const b of world.breakables) if (b.alive) box(b);
+  for (const b of world.breakables) if (b.alive && !b.steel) box(b);
   if (world.boss && world.boss.alive) box(world.boss);
   return out;
 };

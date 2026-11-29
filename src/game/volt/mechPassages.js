@@ -1,0 +1,102 @@
+// mechPassages.js — the stretches built for the ride-in robot (roadmap #1). Like a tower (towers.js), a passage is cut
+// INTO a stage: the stage is split open at `atX`, everything past it moves right, and the passage is written in its own
+// frame (u = 0 at the cut). Heights are above the passage's floor.
+//
+// What only the suit can do here:
+//   gate    a steel barricade (or a crystal one) under a wall: fists only for steel
+//   crag    a smooth block 320 tall: past the ball's double jump (298), inside the suit's (388).
+//           Its far side has a half-way ledge, so a ball without the suit can always walk back.
+import { openStage } from './towers.js';
+
+const kit = (level, atX, floorY) => {
+  const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
+  const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
+  const X = (u) => atX + u;
+  const Y = (v) => floorY - v;
+  return {
+    floor: (w) => plat({ x: X(0), y: Y(0), w, h: level.h - floorY }),
+    sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
+    suit: (u, dockU) => add('mechs', { x: X(u), y: floorY, min: X(20), dock: X(dockU) }),
+    gate: (u, steel = true) => {
+      plat({ x: X(u), y: Y(720), w: 90, h: 720 - 170, wall: true, slick: true });
+      // the steel slab fills the corridor mouth (its painting is half as wide as it is tall); the crystal one is a plug
+      add('breakables', steel ? { x: X(u + 5), y: Y(170), w: 80, h: 170, hp: 1200, steel } : { x: X(u + 28), y: Y(170), w: 34, h: 170, hp: 600 });
+    },
+    crag: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: v, wall: true, slick: true }),
+    ledge: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18 }),
+    capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
+    trap: (u, w) => add('traps', { x: X(u), y: Y(20), w, h: 20, period: 0, phase: 0 }),
+    // (u, top): the foe's left edge and the height of its TOP
+    foe: (type, u, top, extra = {}) => {
+      const w = extra.w || 40;
+      const o = { type, ...extra, x: X(u), y: Y(top) };
+      if (extra.x1 != null) { o.x1 = X(extra.x1); o.x2 = X(extra.x2); } else { o.x1 = X(u); o.x2 = X(u + w); }
+      add('enemies', o);
+    }
+  };
+};
+
+const PASSAGES = {
+  // stage 1: a first ride of eight to ten seconds — punch two walkers, a barricade, one high crag, a last barricade
+  1: { atX: 4970, floorY: 720, w: 1950, build: (k) => {
+    k.sign(80);
+    k.suit(230, 1800);
+    k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
+    k.foe('patrol', 720, 40, { x1: 680, x2: 800 });
+    k.gate(860);
+    k.crag(1180, 320, 190);
+    k.ledge(1370, 170, 110);
+    k.capsule(1275, 380, true);
+    k.gate(1600);
+  } },
+  // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
+  4: { atX: 5560, floorY: 760, w: 2700, build: (k) => {
+    k.sign(80);
+    k.suit(230, 2520);
+    k.capsule(480, 40);
+    k.foe('charger', 700, 40, { x1: 560, x2: 800 });
+    k.foe('patrol', 780, 40, { x1: 740, x2: 840 });
+    k.gate(900);
+    k.crag(1170, 320, 220);
+    k.ledge(1390, 170, 110);
+    k.foe('shooter', 1300, 384, { hp: 900, w: 50, h: 64 });
+    k.capsule(1230, 380, true);
+    k.foe('shielded', 1660, 40, { x1: 1580, x2: 1760 });
+    k.foe('float', 1720, 150, { x1: 1620, x2: 1840 });
+    k.gate(1900, false);
+    k.gate(2060, false);
+    k.capsule(2200, 40);
+    k.gate(2330);
+  } },
+  // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
+  7: { atX: 5260, floorY: 760, w: 2900, build: (k) => {
+    k.sign(80);
+    k.suit(230, 2700);
+    k.trap(520, 330);
+    k.capsule(700, 150);
+    k.foe('tank', 990, 96, { hp: 600, w: 96, h: 96 });
+    k.gate(1180);
+    k.crag(1470, 320, 170);
+    k.crag(1640, 600, 170);
+    k.ledge(1810, 450, 100);
+    k.ledge(1940, 300, 100);
+    k.ledge(2070, 150, 100);
+    k.capsule(1725, 660, true);
+    k.foe('charger', 2160, 40, { x1: 2080, x2: 2280 });
+    k.foe('charger', 2300, 40, { x1: 2220, x2: 2400 });
+    k.capsule(2330, 150);
+    k.gate(2470);
+  } }
+};
+
+/** Cut the robot passage of stage `id` into `level`, if it has one. */
+export const addMechPassage = (id, level) => {
+  const s = PASSAGES[id];
+  if (!s) return level;
+  openStage(level, s.atX, s.w);
+  const k = kit(level, s.atX, s.floorY);
+  k.floor(s.w);
+  s.build(k);
+  (level.passages || (level.passages = [])).push({ x: s.atX, w: s.w, floorY: s.floorY });
+  return level;
+};

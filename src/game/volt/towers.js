@@ -102,9 +102,8 @@ export const ROOMS = {
   } }
 };
 
-/** Shift (and, where a floor spans the cut, split) everything at or past `atX` by TOWER_W. */
-const openStage = (level, atX) => {
-  const W = TOWER_W;
+/** Shift (and, where a floor spans the cut, split) everything at or past `atX` by `W` (a tower's width, or a passage's). */
+export const openStage = (level, atX, W = TOWER_W) => {
   const move = (o, keys) => { for (const key of keys) if (o[key] != null && o[key] >= atX) o[key] += W; };
   const platforms = [];
   for (const p of level.platforms) {
@@ -117,7 +116,11 @@ const openStage = (level, atX) => {
   }
   level.platforms = platforms;
   for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
-  for (const e of level.enemies || []) move(e, ['x', 'x1', 'x2']);
+  for (const e of level.enemies || []) {
+    if (e.x < atX && e.x2 > atX) e.x2 = atX; // a patrol that reached over the cut stays on its own side
+    move(e, ['x', 'x1', 'x2']);
+  }
+  for (const m of level.mechs || []) move(m, ['x', 'min', 'dock']);
   if (level.exit) move(level.exit, ['x']);
   if (level.chase) move(level.chase, ['x0', 'trigger', 'end']);
   level.w += W;

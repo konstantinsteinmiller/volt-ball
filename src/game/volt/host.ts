@@ -9,7 +9,7 @@
 // Writes are change-only: the engine calls `update()` / `setActive()` from its
 // fixed 120 Hz step, and an unchanged value must not wake Vue's scheduler.
 
-import { reactive, shallowRef } from 'vue'
+import { reactive, ref, shallowRef } from 'vue'
 import type { Game } from './game.js'
 import { LEVELS } from './levels.js'
 import { recordRushBest, recordVoltBest, type BestResult } from './progress'
@@ -18,7 +18,7 @@ export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
 export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; secrets?: { found: boolean; x: number; y: number }[]; climbs?: { x: number; w: number; h: number }[]; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
-export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial'
+export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial' | 'punch' | 'eject'
 export type ActiveMap = Record<'left' | 'right' | 'jump' | 'dash' | 'beam' | 'radial', boolean>
 
 /** The HUD: what the top bar and the boss bar draw. */
@@ -79,6 +79,9 @@ export const tutor = reactive({
 })
 export type TutorPatch = Partial<typeof tutor>
 
+/** The ball is aboard the ride-in robot (the touch buttons say what they do there). */
+export const riding = ref(false)
+
 /** The one-time mechanic tip on screen (tips.js), or null. */
 export const tipState = reactive({ id: null as string | null, frozen: false })
 
@@ -87,7 +90,9 @@ export const voltGame = shallowRef<Game | null>(null)
 
 /** The `host.ui` object the engine expects (see game.js header). */
 export const createUiBridge = () => ({
-  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number }): void {
+  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; riding?: number | null }): void {
+    const aboard = m.riding != null
+    if (riding.value !== aboard) riding.value = aboard
     if (m.tanks != null && hud.tanks !== m.tanks) hud.tanks = m.tanks
     const th = m.threshold ?? null
     if (hud.threshold !== th) hud.threshold = th

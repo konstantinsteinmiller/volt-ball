@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "빔",
       'burst': "버스트",
+      'punch': "펀치",
+      'eject': "내리기",
       'dash': "대시",
       'jump': "점프"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "얇은 벽은 대시로 통과하세요",
       'burst': "버스트를 길게: 벽을 통과합니다",
       'burst2': "벽 너머로 다시 버스트",
-      'guardian': "문이 봉인됨: 수호자를 쓰러뜨리세요"
+      'guardian': "문이 봉인됨: 수호자를 쓰러뜨리세요",
+      'mech': "로봇에 올라타!",
+      'punch': "주먹으로 강철을 부숴라"
     },
     'rush': {
       'title': "보스 러시"

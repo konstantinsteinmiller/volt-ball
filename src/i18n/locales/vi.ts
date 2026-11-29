@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Tia",
       'burst': "Nổ",
+      'punch': "Đấm",
+      'eject': "Thoát",
       'dash': "Lướt",
       'jump': "Nhảy"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Lao qua tường mỏng bằng dash",
       'burst': "Giữ burst: xuyên được tường",
       'burst2': "Burst xuyên tường lần nữa",
-      'guardian': "Cổng bị phong ấn: hạ người canh gác"
+      'guardian': "Cổng bị phong ấn: hạ người canh gác",
+      'mech': "Nhảy vào robot!",
+      'punch': "Nắm đấm phá được thép"
     },
     'rush': {
       'title': "Đại chiến trùm"

@@ -51,6 +51,8 @@ export default {
     'touch': {
       'beam': "Raio",
       'burst': "Onda",
+      'punch': "Soco",
+      'eject': "Sair",
       'dash': "Avanço",
       'jump': "Pular"
     },
@@ -137,7 +139,9 @@ export default {
       'phase': "Dê dash através de paredes finas",
       'burst': "Segure a rajada: atravessa paredes",
       'burst2': "Rajada através da parede de novo",
-      'guardian': "O portão está selado: derrote o guardião"
+      'guardian': "O portão está selado: derrote o guardião",
+      'mech': "Pule no robô!",
+      'punch': "Os punhos dele quebram aço"
     },
     'rush': {
       'title': "Corrida de chefes"

@@ -191,6 +191,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawAura(ctx, player, st.extraction, time);
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
   if (st.ghost) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
+  drawMechs(ctx, world, player, time, view, view.scale * dpr);
   drawPlayer(ctx, player, skills, world, time);
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
   drawBolts(ctx, juice);
@@ -765,10 +766,117 @@ const drawDoors = (ctx, world, time) => {
   }
 };
 
+// ── The ride-in robot (mech.js): the same cut-out method. Torso, two legs, two arms with big fists; the ball rides in
+// the round cockpit, painted by the hero's own code. Facing right in the local frame, origin at the feet centre.
+let COCKPIT_CV = null, _cockKey = '';
+const cockpitBall = (R, face, time, k) => {
+  const px = Math.round(R * k), key = `${px}|${face}|${Math.floor(time * 8)}`;
+  if (key !== _cockKey) {
+    if (!COCKPIT_CV) COCKPIT_CV = document.createElement('canvas');
+    heroGhostCanvas(px, face, time, false, COCKPIT_CV, false); _cockKey = key;
+  }
+  return { cv: COCKPIT_CV, w: COCKPIT_CV.width / k };
+};
+const MECH_BODY_H = 74, MECH_LEG_H = 52, MECH_ARM_H = 33;
+const drawMechRig = (ctx, m, p, time, k) => {
+  const ridden = !!p, spent = m.state === 'spent';
+  const moving = ridden && p.onGround && Math.abs(p.vx) > 20;
+  const air = ridden && !p.onGround;
+  const s = m.stride || 0, swing = moving ? Math.sin(s) * 0.5 : 0;
+  const sink = ridden ? 0 : 6; // an empty suit rests on bent legs
+  const hipY = -MECH_LEG_H * 0.85 * Math.cos(swing) + sink;
+  const bob = moving ? Math.abs(Math.cos(s)) * 2 : ridden && !air ? Math.sin(time * 3) * 0.8 : 0;
+  const top = hipY - MECH_BODY_H * 0.89 + 4 - bob;
+  const bodyW = partW('mech-body', MECH_BODY_H);
+  // a swing: the arm that is punching snaps straight out and forward, then comes back
+  const t = m.punch > 0 ? 1 - m.punch / 0.3 : 1;
+  const jab = t < 0.2 ? t / 0.2 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
+  const arm = (far) => {
+    const hits = (m.arm === 1) === far ? jab : 0;
+    const rest = (far ? 1.35 : 1.2) + (moving ? Math.sin(s + (far ? Math.PI : 0)) * 0.25 : air ? (far ? -0.6 : 0.15) : 0); // (the near arm stays clear of the cockpit)
+    const sx = far ? 28 : -26, sy = top + (far ? 22 : 24);
+    const x = sx + hits * (far ? 8 : 20), y = sy + hits * (far ? 8 : 22);
+    part(ctx, 'mech-arm', x, y, MECH_ARM_H * (1 + hits * 0.16), rest * (1 - hits), 1 + hits * 0.22, 1, far);
+    if (hits >= 1 && m.punchHit && t < 0.45) muzzleStar(ctx, x + partW('mech-arm', MECH_ARM_H * 1.16) * 1.12, y, 18, time * 20);
+  };
+  const tuck = air ? 0.45 : 0;
+  part(ctx, 'mech-leg', -12, hipY, MECH_LEG_H, -swing + tuck, 1, 1, true);
+  arm(true);
+  part(ctx, 'mech-leg', 8, hipY, MECH_LEG_H, swing - tuck * 0.4, 1, 1, spent);
+  part(ctx, 'mech-body', 0, top + MECH_BODY_H / 2, MECH_BODY_H, ridden && p.dashing ? 0.12 : 0, 1, 1, spent);
+  // the cockpit: its round window sits at (0.62, 0.43) of the torso painting
+  const cx = (0.62 - 0.5) * bodyW, cy = top + MECH_BODY_H * 0.43, r = MECH_BODY_H * 0.15;
+  if (ridden) {
+    const b = cockpitBall(r * 0.98, 1, time, k);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip();
+    ctx.drawImage(b.cv, cx - b.w / 2, cy - b.w / 2 + 1, b.w, b.w);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(190,240,255,0.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, -2.6, -1.7); ctx.stroke(); // a glint on the glass
+  }
+  arm(false);
+};
+/** Fallback while the painting is still on its way: an inked block robot in the same box. */
+const drawMechBlock = (ctx, m, p) => {
+  ctx.fillStyle = INK_LINE; roundRect(ctx, -38, -104, 76, 104, 16); ctx.fill();
+  ctx.fillStyle = m.state === 'spent' ? '#8a7a3a' : '#ffd23a'; roundRect(ctx, -34, -100, 68, 66, 14); ctx.fill();
+  ctx.fillStyle = '#1fb3a6'; roundRect(ctx, -28, -32, 20, 30, 5); ctx.fill(); roundRect(ctx, 8, -32, 20, 30, 5); ctx.fill();
+  ctx.fillStyle = '#14183a'; ctx.beginPath(); ctx.arc(8, -72, 15, 0, TAU); ctx.fill();
+  if (p) { ctx.fillStyle = '#fff2a0'; ctx.beginPath(); ctx.arc(8, -72, 10, 0, TAU); ctx.fill(); }
+  const out = m.punch > 0 ? 40 : 0;
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(24 + out, -48, 17, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(24 + out, -48, 13, 0, TAU); ctx.fill();
+};
+const drawMechs = (ctx, world, player, time, view, k) => {
+  for (const m of world.mechs || []) {
+    if (m.state === 'broken') continue;
+    const p = player.ride === m ? player : null;
+    const x = p ? p.x : m.x, y = p ? p.y : m.y;
+    if (!p && !inView(view, x, y, m.w, m.h)) continue;
+    const face = p ? p.facing : m.face, cx = x + m.w / 2;
+    ctx.save(); ctx.translate(cx, y + m.h); ctx.scale(face || 1, 1);
+    RIG_FLASH = (m.hitFlash || 0) * 0.9;
+    if (has('mech-body', 'mech-arm', 'mech-leg')) drawMechRig(ctx, m, p, time, k); else drawMechBlock(ctx, m, p);
+    RIG_FLASH = 0;
+    ctx.restore();
+    if (m.state === 'parked' && player.alive && !player.ride) { // "in here": chevrons bouncing over the open cockpit
+      const hop = Math.abs(Math.sin(time * 4)) * 9;
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (const [col, w] of [[INK_LINE, 10], ['#ffd23a', 5]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+        for (const dy of [0, 13]) { const yy = y - 34 - hop + dy; ctx.moveTo(cx - 13, yy); ctx.lineTo(cx, yy + 11); ctx.lineTo(cx + 13, yy); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (p && m.armor < 8) { // armor left, once it has been hit
+      const w = 7, gap = 2, total = 8 * (w + gap) - gap;
+      ctx.fillStyle = INK_LINE; ctx.fillRect(cx - total / 2 - 3, y - 18, total + 6, 11);
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = i < m.armor ? (m.armor > 3 ? '#1fb3a6' : '#e8562a') : '#2a3350'; ctx.fillRect(cx - total / 2 + i * (w + gap), y - 15, w, 5); }
+    }
+  }
+};
+
+// a steel barricade: only the robot's fists bring it down
+const drawSteelGate = (ctx, b) => {
+  const art = sprite(b.hp < b.maxHp ? 'prop/mech-gate-dented' : 'prop/mech-gate');
+  const shake = b.hitFlash > 0 ? Math.sin(b.hitFlash * 90) * 3 : 0;
+  if (art) { ctx.drawImage(art.img, b.x - 2 + shake, b.y - 2, b.w + 4, b.h + 2); return; }
+  ctx.save(); ctx.translate(shake, 0);
+  ctx.fillStyle = INK_LINE; ctx.fillRect(b.x - 3, b.y, b.w + 6, b.h);
+  ctx.fillStyle = '#4a5578'; ctx.fillRect(b.x, b.y + 3, b.w, b.h - 6);
+  ctx.beginPath(); ctx.rect(b.x, b.y + 3, b.w, b.h - 6); ctx.clip();
+  ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 7;
+  for (const y0 of [b.y + 22, b.y + b.h - 34]) for (let i = -1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(b.x + i * 18, y0 + 22); ctx.lineTo(b.x + i * 18 + 22, y0); ctx.stroke(); }
+  ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, 12, 0, TAU); ctx.fill();
+  if (b.hp < b.maxHp) { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h * 0.35); ctx.lineTo(b.x + b.w * 0.6, b.y + b.h * 0.5); ctx.lineTo(b.x + b.w, b.y + b.h * 0.7); ctx.stroke(); }
+  ctx.restore();
+};
+
 // ── Breakables: energy crystals that crack, then shatter (plan B6) ───────────
 const drawBreakables = (ctx, world, time, view) => {
   for (const b of world.breakables) {
     if (!b.alive || !inView(view, b.x, b.y, b.w, b.h)) continue;
+    if (b.steel) { drawSteelGate(ctx, b); continue; }
     const frac = 1 - b.hp / b.maxHp;
     const cx = b.x + b.w / 2, top = b.y, bot = b.y + b.h;
     const ks = sprite(frac > 0.4 ? 'prop/crystal-cracked' : 'prop/crystal');
@@ -1057,7 +1165,7 @@ const drawScorches = (ctx, juice) => {
 const PART_PIVOT = {
   'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
   'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
-  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06]
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06], 'mech-arm': [0.08, 0.47], 'mech-leg': [0.28, 0.15]
 };
 let RIG_FLASH = 0;
 /** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
@@ -2269,11 +2377,11 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
 // The tutorial's GHOST is the hero itself, drawn by the very same code (fluff, face, painted bolts), just paler and
 // see-through: it is rendered into a small canvas that the coach overlay then stamps along the demo's path.
 let GHOST_CV = null;
-export const heroGhostCanvas = (R, face, time, sliding = false) => {
+export const heroGhostCanvas = (R, face, time, sliding = false, into = null, wash = true) => {
   const size = Math.ceil(R * 6);
-  if (!GHOST_CV) GHOST_CV = document.createElement('canvas');
-  if (GHOST_CV.width !== size) { GHOST_CV.width = size; GHOST_CV.height = size; }
-  const c = GHOST_CV, x = c.getContext('2d');
+  const c = into || (GHOST_CV ||= document.createElement('canvas'));
+  if (c.width !== size) { c.width = size; c.height = size; }
+  const x = c.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, size, size);
   const saved = { roll: HERO.roll, x: HERO.x, t: HERO.t, form: HERO.form };
   HERO.form = 0;
@@ -2283,7 +2391,7 @@ export const heroGhostCanvas = (R, face, time, sliding = false) => {
   try { drawInkBall(x, p, null, time, 0, 1, 0, false); } catch { /* a missing painting: the canvas stays what was drawn */ }
   x.restore();
   // paler and see-through: a white wash over exactly the hero's pixels
-  x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.38)'; x.fillRect(0, 0, size, size); x.restore();
+  if (wash) { x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.38)'; x.fillRect(0, 0, size, size); x.restore(); }
   HERO.roll = saved.roll; HERO.x = saved.x; HERO.t = saved.t; HERO.form = saved.form;
   return c;
 };
@@ -2305,7 +2413,7 @@ const drawBestGhost = (ctx, g, time, view, dpr, h) => {
 };
 
 const drawPlayer = (ctx, p, skills, world, time) => {
-  if (!p.alive) return;
+  if (!p.alive || p.ride) return; // in the robot the ball is drawn by drawMechs
   const vf = p.voltFrac;
   const cf = skills && skills.beamActive ? clamp(skills.beamCharge / TUNING.beamMaxHold, 0, 1) : 0;
   const full = cf >= 0.99;
