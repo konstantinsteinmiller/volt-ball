@@ -2,7 +2,7 @@ import { FIRST_SFX } from './assetPlan.js';
 import MUSIC from './music.json';
 import { CALLOUTS } from './callouts.js';
 const VOICE_GAIN = 1.1; // the words sit just above the effects
-export const VOICE_LANGS = ['en', 'de']; // languages with clips in public/audio/voice/
+export const VOICE_LANGS = ['en', 'de', 'es']; // languages with clips in public/audio/voice/
 const MUSIC_GAIN = 0.55; // the loops are mastered at -15 LUFS; the effects sit on top of them
 // audio.js — fully procedural WebAudio (no asset files). One-shot electric SFX
 // for movement + both skills + combat. Lazily created on first gesture.
