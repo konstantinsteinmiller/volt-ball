@@ -98,6 +98,9 @@ const LEFT_ROUTE = [{ x: 120, y: 500, w: 200 }, { x: 340, y: 280, w: 160 }]
 
 /** The intended play: climb to the perch, face the boss, charge to Max Power, release. */
 export const perchCharger = (g, st) => {
+  // a marked strike on the spot: step out of its column (the charge stays held), as a player would
+  const mark = g.world.strikes.find((s) => s.once && g.player.cx > s.x - 14 && g.player.cx < s.x + s.w + 14)
+  if (mark) return { move: g.player.cx < mark.x + mark.w / 2 ? -1 : 1, beam: true }
   // The charge is HELD through everything — the climb, a dodge — the way a player
   // carries a full charge into position; it is released only on the perch,
   // facing the boss, at Max Power.
@@ -114,10 +117,11 @@ export const perchCharger = (g, st) => {
   const face = Math.sign(bx - p.cx) || 1
   if (p.facing !== face) return { move: face, beam: true } // one step turns the sprite
   // drift back to the perch middle (the recoil of every shot pushes you off it)
-  const mid = LEFT_ROUTE[1].x + LEFT_ROUTE[1].w / 2
+  // never the same spot twice: after each shot the stand shifts to the other end of the perch (the bosses punish camping)
+  const mid = LEFT_ROUTE[1].x + LEFT_ROUTE[1].w / 2 + ((st.shots || 0) % 2 ? 48 : -48)
   const move = Math.abs(p.cx - mid) > 30 ? Math.sign(mid - p.cx) : 0
   const full = g.skills.beamCharge >= 2.5 - 0.01
-  if (full && p.onGround) return { move: 0, beam: false } // release
+  if (full && p.onGround) { st.shots = (st.shots || 0) + 1; return { move: 0, beam: false } } // release
   return { move: move === -face ? 0 : move, beam: true }
 }
 
@@ -135,6 +139,26 @@ export const floorFacer = (g) => {
   if (!b || c.move) return c
   const face = Math.sign(b.x + b.w / 2 - p.cx) || 1
   return p.facing !== face ? { ...c, move: face } : c
+}
+
+/**
+ * The intended floor game: charge while on the move, face the boss, release at full, then take a new stand; step out of a
+ * marked strike, jump a shockwave.
+ */
+export const roamer = (g, st) => {
+  const p = g.player, b = g.world.boss
+  const jump = g.world.projectiles.some((q) => q.skin === 'shock' && Math.abs(q.x - p.cx) < 150 && Math.sign(p.cx - q.x) === Math.sign(q.vx))
+  const mark = g.world.strikes.find((s) => s.once && p.cx > s.x - 20 && p.cx < s.x + s.w + 20)
+  if (mark) return { move: p.cx < mark.x + mark.w / 2 ? -1 : 1, beam: true, jump }
+  const stands = [460, 700, 940, 700]
+  st.k ??= 0
+  const tx = stands[st.k % stands.length]
+  const full = g.skills.beamCharge >= 2.5 - 0.01
+  if (Math.abs(p.cx - tx) > 24 && !full) return { move: Math.sign(tx - p.cx), beam: true, jump }
+  const face = Math.sign((b ? b.x + b.w / 2 : 700) - p.cx) || 1
+  if (p.facing !== face) return { move: face, beam: true, jump }
+  if (full) { st.k++; return { move: 0, beam: false, jump } }
+  return { move: 0, beam: true, jump }
 }
 
 /** A first-timer who spams short shots while running back and forth on the floor. */

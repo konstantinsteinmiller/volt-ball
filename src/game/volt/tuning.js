@@ -155,6 +155,11 @@ export const TUNING = {
   // Volt a boss gives back per BAR of damage. The full shot is the earner; everything else pays back less than it costs,
   // so no attack can feed itself.
   bossRefundShot: 45,
+  // No free spot: hold within `bossCampRadius` of one place this long and the boss marks a sky strike on you (step out, or stand
+  // under a ledge). Harder settings wait less.
+  bossCampAfter: 3.0,    // one full charge (2.5 s) fits; a second one from the same spot does not
+  bossCampDrain: 22,
+  bossCampRadius: 70,
   bossRefundOther: 14,
   featherDmg: 20,        // per dart per enemy (pierces)
   // Boomer Coil (Warden's weapon): a loop of radius speed/turn ≈ 230 units

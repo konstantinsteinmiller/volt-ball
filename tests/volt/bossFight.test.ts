@@ -3,7 +3,7 @@
 // the intended verbs (climb, charge to Max Power, release), on the real engine
 // step, across several seeds, and NOT by standing on the floor.
 import { describe, expect, it } from 'vitest'
-import { fight, floorCharger, floorFacer, makeGame, perchCharger } from './bossBot'
+import { fight, floorCharger, floorFacer, makeGame, perchCharger, roamer } from './bossBot'
 
 describe('L3 Gunner: height plus charge wins, the floor does not', () => {
   for (const seed of [1, 7, 42]) {
@@ -67,8 +67,11 @@ describe('L9 Bastion Flicker (Warden): no shield, more health', () => {
 
 describe('L12 The Final Flicker (Overlord): the hardest fight', () => {
   it('9 health bars', () => { expect(makeGame(11).world.boss.maxArmor).toBe(9) })
-  it('it clings at your height, so standing your ground and charging can win it', () => {
-    const wins = [31, 62, 93, 124, 155, 186].filter((seed) => fight(makeGame(11, seed), floorFacer, 240).won).length
+  it('standing your ground no longer wins it: the finale comes down on a camper', () => {
+    for (const seed of [31, 62, 93]) expect(fight(makeGame(11, seed), floorFacer, 180).won, 'seed ' + seed).toBe(false)
+  })
+  it('a player who moves between shots can win it', () => {
+    const wins = [31, 62, 93, 124, 155, 186].filter((seed) => fight(makeGame(11, seed), roamer, 240).won).length
     expect(wins).toBeGreaterThanOrEqual(2)
   })
 })

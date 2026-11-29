@@ -389,11 +389,34 @@ const bossOverlord = (world, b, dt, player) => {
 
 const BOSS_BRAINS = { gunner: bossGunner, diver: bossDiver, warden: bossWarden, overlord: bossOverlord };
 
+/** Every boss answers a player who has found a spot and stays in it: a marked strike lands there (once per stay). */
+const punishCamping = (world, b, dt, player) => {
+  if (!player || !player.alive) { b.camp = null; return; }
+  const c = b.camp;
+  // hard and up: shuffling along one ledge is still the same spot
+  const radius = ET.bossCampRadius * (ET.bossRate < 0.8 ? 2.2 : 1);
+  if (!c || Math.hypot(player.cx - c.x, player.cy - c.y) > radius) { b.camp = { x: player.cx, y: player.cy, t: 0 }; return; }
+  c.t += dt;
+  const limit = ET.bossCampAfter * (0.5 + 0.5 * ET.bossRate);
+  if (c.t < limit || world.strikes.some((s) => s.once)) return;
+  // the finale does not send weather: it comes down on you itself (and so leaves the line you were lining up)
+  if (b.archetype === 'overlord') {
+    if (b.state !== 'cling' && b.state !== 'recover') return;
+    c.t = 0;
+    startPlunge(b, player, world);
+    return;
+  }
+  c.t = 0;
+  markStrike(world, clamp(player.cx, 70, world.w - 70), 110);
+  world.strikes[world.strikes.length - 1].drain = ET.bossCampDrain * (ET.bossBulletDrain / 7);
+};
+
 export const updateBoss = (world, dt, player) => {
   const b = world.boss;
   if (!b || !b.alive) return;
   b.hitFlash = Math.max(0, b.hitFlash - dt * 3);
   b.phaseT += dt;
+  punishCamping(world, b, dt, player);
   (BOSS_BRAINS[b.archetype] || bossGunner)(world, b, dt, player);
 };
 
