@@ -2,8 +2,8 @@
 // each one a short beat with ONE job:
 //
 //   move      the ball rolls a ghost of itself to the right; the ▶ input glows
-//   jump      a freeze-frame at the hop step; the ghost leaves the frozen ball and hops it
-//   double    bullet-time at the top of a jump; the ghost jumps again from there
+//   double    THE jump lesson (one, not a single and then a double): a freeze-frame before the hop step; the ghost
+//             jumps, jumps again in mid-air and lands on top of the gate
 //   energy    THE ONE BAR: the Volt bar is born out of the ball (it was hidden until now),
 //             stamps ♥ LIFE = ⚡ AMMO, and the first charge visibly pours out of that bar
 //             into the ball; the kill's capsules fly back into it
@@ -35,9 +35,9 @@ import { TUNING } from './tuning.js';
 import { Player } from './player.js';
 
 const T = TUNING;
-export const TUT_LESSONS = ['move', 'jump', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
+export const TUT_LESSONS = ['move', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
 /** The run is over once these are learned (the others are opportunistic beats). */
-export const TUT_CORE = ['move', 'jump', 'double', 'energy', 'walljump', 'dash', 'armor'];
+export const TUT_CORE = ['move', 'double', 'energy', 'walljump', 'dash', 'armor'];
 
 const STEP = 1 / 120;
 /** The least time (s) a freeze-frame lesson stays up before a press can dismiss it. */
@@ -87,14 +87,12 @@ export const recordGhost = (world, start, policy, goal, maxT = 3) => {
 const once = (st, k) => (st[k] ? false : (st[k] = true));
 export const DEMOS = {
   move: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true }, () => ({ move: 1 }), (q) => q.x > p.x + 230, 1.4),
-  // a running start into the hop step; the press comes at the lip
-  jump: (w, p) => recordGhost(w, { x: Math.min(p.x, 330), y: p.y, vx: 360, onGround: true },
-    (q, st) => ({ move: 1, jump: q.onGround && q.x + q.w > 370 && once(st, 'j') }), (q) => q.onGround && q.x > 560, 2),
-  // the gate: a block past one jump. Jump, and jump AGAIN at the top: the second press lifts it over (the real physics)
+  // the step and the gate behind it in one move: jump before the step, jump AGAIN at the top, land on the gate (a block
+  // past one jump; the real physics)
   double: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true, facing: 1 },
     (q, st) => {
       const out = { move: st.j2 && q.x + q.w / 2 > 622 && !q.onGround ? -1 : 1 }; // over the block: ease off so it LANDS on it
-      if (q.onGround && !st.j1 && st.t > 0.25) { st.j1 = true; out.jump = true; }
+      if (q.onGround && !st.j1 && q.x + q.w >= 400) { st.j1 = true; out.jump = true; }
       else if (st.j1 && !st.j2 && !q.onGround && q.vy > -140) { st.j2 = true; out.jump = true; }
       return out;
     }, (q) => q.onGround && q.y + q.h <= 492 && q.x > 600, 3),
@@ -116,9 +114,8 @@ export const DEMOS = {
 // where each lesson arms (pure: tested) — p = player, s = run state
 export const ARM = {
   move: (p, s) => s.time > 0.7,
-  jump: (p) => p.onGround && p.x + p.w > 318 && p.x < 420,
-  // at the foot of the gate (stage 1): standing, a double jump still in hand
-  double: (p, s) => p.onGround && p.airJumps > 0 && p.x + p.w > 508 && p.x + p.w < 600 && s.done.has('jump'),
+  // short of the hop step (stage 1), standing
+  double: (p) => p.onGround && p.x + p.w > 318 && p.x + p.w < 420,
   energy: (p, s) => (p.onGround && p.x > 875) || s.beam || s.hit || p.volt < 70,
   walljump: (p) => p.x > 1404 && p.x + p.w < 1500 && p.y > 560,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
@@ -129,7 +126,7 @@ export const ARM = {
   dash: (p) => p.onGround && p.x + p.w >= 880 && p.x + p.w < 900
 };
 /** The stage (level index) each lesson belongs to. */
-export const STAGE_OF = { move: 0, jump: 0, double: 0, energy: 0, walljump: 0, hurt: [0, 1], low: [0, 1], dash: 1, armor: 2 };
+export const STAGE_OF = { move: 0, double: 0, energy: 0, walljump: 0, hurt: [0, 1], low: [0, 1], dash: 1, armor: 2 };
 const inStage = (id, i) => { const s = STAGE_OF[id]; return Array.isArray(s) ? s.includes(i) : s === i; };
 
 const BLOCK_TOP = 380; // stage 1: the chimney's right block
@@ -250,8 +247,7 @@ export class Tutorial {
     const ball = () => ({ x: p.cx, y: p.cy, r: 78 });
     switch (id) {
       case 'move': return this._show('move', 'hint', { hold: 'world', dim: 0.32, coach: 'right', max: 99, spots: () => [ball()] });
-      case 'jump': return this._show('jump', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 480, y: 660, r: 110 }] });
-      case 'double': return this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 645, y: 600, r: 150 }] });
+      case 'double': return this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] });
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
@@ -328,8 +324,7 @@ export class Tutorial {
     const lv = this.level, has = (id) => this.done.has(id);
     if (lv === 0) {
       if (!has('move') && Math.abs(p.x - w.spawn.x) > 40) this._finish('move', !this.cur || this.cur.id !== 'move');
-      if (!has('jump') && E.jumped) this._finish('jump', !this.cur || this.cur.id !== 'jump');
-      if (!has('double') && E.air && has('jump')) this._finish('double', !this.cur || this.cur.id !== 'double');
+      if (!has('double') && E.air) this._finish('double', !this.cur || this.cur.id !== 'double');
       if (!has('walljump') && onBlock(p)) this._finish('walljump', !this.cur || this.cur.id !== 'walljump');
       if (!has('energy') && E.fired && this.cur && this.cur.id === 'energy') {
         this._finish('energy');
@@ -349,9 +344,8 @@ export class Tutorial {
     // the current lesson's own exits
     const c = this.cur;
     if (c) {
-      if (c.id === 'double' && c.phase === 'live' && (p.x > 780 || p.x < 380)) this._end(); // walked away from the gate: the coach rests
+      if (c.id === 'double' && c.phase === 'live' && (p.x > 780 || p.x < 200)) this._end(); // walked away from the gate: the coach rests
       else if (c.id === 'walljump' && c.phase === 'live' && (p.x < 1340 || p.x > 1560)) this._end(); // left the chimney: the coach rests until they come back
-      else if (c.id === 'jump' && c.phase === 'live' && p.x > 600) this._end();
       else if (c.id === 'dash' && c.phase === 'live' && p.x > 1200) this._end();
     }
 
