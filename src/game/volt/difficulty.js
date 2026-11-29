@@ -6,7 +6,7 @@ import { TUNING } from './tuning.js';
 export const DIFFICULTIES = ['easy', 'medium', 'hard', 'challenger'];
 
 // value × multiplier (dmg = what a hit drains, rate = firing intervals, speed = bullet / charge speeds)
-const DMG = ['bossDiveDrain', 'bossBulletDrain', 'enemyBulletDrain', 'enemyContactDrain', 'turretBallDrain', 'overlordDashDrain', 'trapDrain', 'strikeDrain'];
+const DMG = ['bombDrain', 'swarmDrain', 'bruteDrain', 'chickDrain', 'bossDiveDrain', 'bossBulletDrain', 'enemyBulletDrain', 'enemyContactDrain', 'turretBallDrain', 'overlordDashDrain', 'trapDrain', 'strikeDrain'];
 const RATE = ['shooterFireInterval', 'turretBurstInterval', 'tankFireInterval', 'overlordFireEvery', 'overlordSwarmEvery'];
 const SPEED = ['enemyBulletSpeed', 'bossBulletSpeed', 'bossDiveSpeed'];
 const WIND = ['bossTelegraph', 'bossDiveWind'];

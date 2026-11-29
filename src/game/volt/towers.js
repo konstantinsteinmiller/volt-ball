@@ -129,7 +129,11 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
   }
   for (const m of level.mechs || []) move(m, ['x', 'min', 'dock']);
   if (level.exit) move(level.exit, ['x']);
-  if (level.chase) move(level.chase, ['x0', 'trigger', 'end']);
+  if (level.chase) {
+    // a chase that would wake past the cut starts its wall past it too, or it arrives from a stretch away
+    if (level.chase.x0 < atX && level.chase.trigger >= atX) level.chase.x0 += W;
+    move(level.chase, ['x0', 'trigger', 'end']);
+  }
   level.w += W;
 };
 

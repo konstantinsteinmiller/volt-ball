@@ -38,6 +38,27 @@ export const TUNING = {
   trapDrain: 14,         // trap contact
   enemyContactDrain: 10, // generic enemy/hazard contact
   bossDiveDrain: 16,     // a boss's telegraphed dive / wall-dash body (diver, overlord)
+  slamMult: 1.35,        // a SLAM hurts this much more: its falling body and both shockwaves (owner, 2026-11-29)
+  slamGrounded: 1.7,     // ...and leaves the boss stuck on the floor this long: the floor fighter's opening
+  slamFloorForce: 5.5,   // a player who has stayed on the floor this long gets a slam next
+  rampageAt: 0.5,        // share of health gone that sets a boss off, once
+  rampageTime: 8,        // seconds it rages
+  chickDrain: 3,         // a boss's little helper: more nuisance than harm
+  chickSpeed: 165,
+  chickMax: 3,
+  chickEvery: 4.5,
+  // ── later-stage foes (levels 5+) ──
+  bomberHp: 24,
+  bomberInterval: 1.9,   // a bomb at most this often, and only when the ball is nearly under it
+  bombDrain: 11,
+  bombRadius: 72,
+  swarmHp: 24,           // three quick shots, two quick bursts, or one real charge
+  swarmSpeed: 175,       // the ball can outrun it for a while; it never gives up
+  swarmWake: 520,
+  swarmDrain: 6,         // % of Volt per tick...
+  swarmEvery: 1.0,       // ...once a second while it is on you
+  bruteHp: 1200,         // the foreman (stage 7 mini-boss): about 14 punches, or five full charges
+  bruteDrain: 14,
   bossBulletDrain: 7,
   enemyBulletDrain: 6,   // turret/shooter bullet
   capsuleMagnetR: 120,   // capsules within this range drift to the player (B5)

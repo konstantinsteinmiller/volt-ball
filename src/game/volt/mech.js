@@ -37,8 +37,8 @@ export const loadMechs = (world, level) => {
     const home = { x: m.x, y: m.y - MECH.h };
     return {
       x: home.x, y: home.y, w: MECH.w, h: MECH.h, home, vy: 0, face: 1,
-      min: m.min ?? 0, dock: m.dock ?? world.w,
-      state: 'parked', // 'parked' | 'ridden' | 'spent' (stands at its dock) | 'broken'
+      min: m.min ?? 0, dock: m.dock ?? world.w, noReboot: !!m.noReboot,
+      state: 'parked', // 'parked' | 'ridden' | 'spent' (stands at its dock) | 'broken' | 'wrecked' (stays a wreck)
       armor: MECH.armor, hitFlash: 0, near: 0, away: true, reboot: 0, punch: 0, punchHit: false, arm: 0, stride: 0
     };
   });
@@ -77,7 +77,8 @@ export const eject = (g, why = 'hop') => {
   const p = g.player, m = p.ride;
   if (!m) return;
   m.x = p.x; m.y = p.y; m.vy = 0; m.face = p.facing; m.punch = 0;
-  m.state = why === 'dock' ? 'spent' : why === 'broken' ? 'broken' : 'parked';
+  // in a fight that wrecks it for good the shell stays where it fell, powerless, and the ball fights on alone
+  m.state = why === 'dock' ? 'spent' : why === 'broken' ? (m.noReboot ? 'wrecked' : 'broken') : 'parked';
   m.reboot = why === 'broken' ? MECH.reboot : 0;
   m.away = false; m.near = 0; // it does not take the ball back until the ball has left it
   p.ride = null; p.w = BALL.w; p.h = BALL.h;

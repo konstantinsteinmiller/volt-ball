@@ -24,7 +24,7 @@ import { clamp, aabbOverlap } from './core.js';
 import { World } from './world.js';
 import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
-import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
+import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
 import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
@@ -675,6 +675,16 @@ export class Game {
         e._wind = e.windup || 0;
       }
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
+      updateMines(this.world, dt);
+      this._foeEvents();
+      // the Diver's gust shoves a ball that is not dashing
+      if (this.world.wind && !this.player.dashing && this.player.alive) this.player.x = clamp(this.player.x + this.world.wind.vx * dt, 24, this.world.w - 24 - this.player.w);
+      if (this.world.rampage) { // half its health gone: it says so before it goes wild
+        const r = this.world.rampage; this.world.rampage = null;
+        this.juice.flashScreen('#ff5a4a', 0.45); this.juice.kick(7); this.juice.hitstop(0.12);
+        this.juice.spawnLabel('volt.fx.rampage', r.x, r.y - 90, '#ff8a6a', 44);
+        this.audio.bossIntro();
+      }
       if (this.world.slam) { const sl = this.world.slam; this.world.slam = null; this.juice.kick(GT.shakeCap); this.juice.hitstop?.(0.05); this.juice.puff?.(HIT_FX, sl.x, sl.y - 20, 90, 0.4); this.audio.hit?.(); }
       if (this.world.bossChips && this.world.bossChips.length) { for (const f of this.world.bossChips.splice(0)) bossTakeHit(this.world, this.juice, this.audio, this.player, f, GT.bossRefundOther); } // blasts and shots that wore it down
     }
@@ -763,6 +773,22 @@ export class Game {
     for (const sw of this.world.switches) if (!sw.on && rects.some((r) => aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, r))) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
   }
 
+  /** What the later foes ask of the engine: swarm bites, bombs bursting, the foreman waking, a door giving way. */
+  _foeEvents() {
+    const w = this.world, p = this.player;
+    for (; w.swarmBites > 0; w.swarmBites--) { // a tick of drain, not a knock: a dash or the robot's shell shrugs it off
+      if (!p.alive || p.ride || p.over || p.dashing) continue;
+      p.volt = Math.max(-GT.voltMax, p.volt - GT.swarmDrain); p.hitFlash = 0.7;
+      this.stats.hits++; this.ui.hurt(); this.juice.wallSpark(p.cx, p.cy, 6); this.audio.hit();
+    }
+    for (const b of w.bombs.splice(0)) {
+      this.juice.puff(HIT_FX, b.x, b.y, 110, 0.35); this.juice.kick(3); this.audio.shellImpact?.(true);
+      if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < GT.bombRadius && p.hit(GT.bombDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+    }
+    if (w.bruteWoke) { w.bruteWoke = null; this.audio.bossIntro(); this.juice.kick(5); }
+    if (w.opened) { const d = w.opened; w.opened = null; this.juice.kick(4); this.juice.switchSpark(d.x + d.w / 2, d.y + d.h / 2); this.audio.switchOn?.(); }
+  }
+
   _collide() {
     const p = this.player, w = this.world;
     // enemy + boss projectiles vs player
@@ -819,17 +845,17 @@ export class Game {
     for (const t of w.traps) if (t.armed && !p.ride && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
     // enemies (contact)
     for (const e of w.enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || (e.noContact && !p.over)) continue;
       if (aabbOverlap(p.box, e)) {
         if (p.over) {
           // OVERPOWERED: one-shot enemies on contact, take no damage (roadmap #20)
           // (a guardian is not a pushover: the gate stays sealed). Two kills spend the charge: back to a normal 100 %.
-          if (e.guardian) { p.vx = -Math.sign(e.x + e.w / 2 - p.cx) * 300; }
+          if (e.guardian || e.type === 'brute') { p.vx = -Math.sign(e.x + e.w / 2 - p.cx) * 300; }
           else {
             e.alive = false; this.juice.kick(2); this.juice.enemyDie(e.x + e.w / 2, e.y + e.h / 2);
             if (++p.overKills >= GT.overKills) { p.over = false; p.volt = GT.voltMax; this.juice.flashScreen('#fff2a0', 0.35); this.audio.fizz?.(); }
           }
-        } else if (p.hit(GT.enemyContactDrain)) {
+        } else if (p.hit(e.contact ?? GT.enemyContactDrain)) {
           this.stats.hits++; this.ui.hurt();
           this.juice.hit(p.cx, p.cy); this.audio.hit(); const kn = Math.sign(p.cx - (e.x + e.w / 2)) || 1; p.vx = kn * GT.enemyContactKnock; p.vy = -260;
         }
@@ -837,7 +863,11 @@ export class Game {
     }
     // boss body contact (immune while OVERPOWERED)
     // a diving / dashing boss body hits harder than a bump: its lane was telegraphed, so standing in it is the mistake
-    if (w.boss && w.boss.alive && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit((w.boss.state === 'dive' || w.boss.state === 'dash' || w.boss.state === 'plunge' || w.boss.state === 'rush') ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) : GT.enemyContactDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    // (a boss stuck on the floor after its slam is not a hazard: that is the moment to get close)
+    const bs = w.boss && w.boss.alive ? w.boss.state : null;
+    const hard = bs === 'dive' || bs === 'dash' || bs === 'plunge' || bs === 'rush';
+    const drain = hard ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) * (bs === 'plunge' ? GT.slamMult : 1) : GT.enemyContactDrain;
+    if (w.boss && w.boss.alive && bs !== 'grounded' && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit(drain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
     // dead enemies → chain-lightning from the player to the corpse + burst (once)
     // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
     for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {
@@ -865,6 +895,7 @@ export class Game {
   // Dead enemies drop energy capsules — at least a small one; stronger enemies
   // (tanks/turrets) give big ones so killing them refuels the Volt they cost.
   _dropCapsules(e) {
+    if (e.noDrop) return; // a boss's helpers are no energy farm
     const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
     const bigs = e.maxHp >= 1500 ? 2 : e.maxHp >= 100 ? 1 : 0;
     const smalls = e.maxHp >= 100 ? 1 : 1; // everyone drops at least one small
@@ -884,7 +915,7 @@ export class Game {
   _toBeacon(tap) {
     const p = this.player, x = tap.x - p.w / 2, y = tap.y - p.h;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(x, y, this.world.facing); resetChase(this.world, x); resetMechs(this.world, x);
+    p.reset(x, y, this.world.facing); resetChase(this.world, x); resetMechs(this.world, x); resetFoes(this.world);
     p.volt = GT.gridMin; p.invuln = 1.5;
     this.cp = { x, y }; this.cpUsed = false;
     this.phase = 'playing'; this.host.onPhase?.('playing');
@@ -929,7 +960,7 @@ export class Game {
     this.cpUsed = true;
     const cp = this.cp || this.world.spawn;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
     p.volt = GT.checkpointVolt;
     p.invuln = 1.0; // brief mercy invuln on respawn
     this._arrive();
@@ -942,7 +973,7 @@ export class Game {
     const p = this.player, cp = this.cp || this.world.spawn;
     this.continued = true;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
     p.volt = GT.voltMax; p.invuln = 1.5;
     this.phase = 'playing'; this.host.onPhase?.('playing');
     this._arrive();

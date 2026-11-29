@@ -197,3 +197,37 @@ export const relayHunter = (g, st) => {
   if (g.skills.beamCharge >= 1.0) { st.charging = false; return { move: 0, beam: false } }
   return { move: 0, beam: true }
 }
+
+/**
+ * A player who never climbs but READS the boss: keeps a charge held, steps out of marked columns, jumps shockwaves and
+ * the charging body, and releases when the boss is low enough for a level shot (above all while it is stuck after a slam).
+ */
+export const floorFighter = (g, st) => {
+  const p = g.player, w = g.world, b = w.boss
+  if (!b) return { move: 0 }
+  const bx = b.x + b.w / 2, dx = bx - p.cx, face = Math.sign(dx) || 1
+  const charge = g.skills.beamCharge
+  st.air = p.onGround ? 0 : (st.air || 0) + 1
+  const jumpNow = () => {
+    if (p.onGround) return !st.prevJump
+    return st.air > 28 && p.vy > -160 && !st.prevJump // the second jump at the top
+  }
+  // marked columns and mines: get out
+  const mark = w.strikes.find((s) => s.once && p.cx > s.x - 26 && p.cx < s.x + s.w + 26)
+  const mine = (w.mines || []).find((m) => Math.abs(m.tx - p.cx) < 70)
+  const danger = mark ? mark.x + mark.w / 2 : mine ? mine.tx : null
+  // jump what runs at the floor: shockwaves, a rushing or diving body
+  const wave = w.projectiles.some((q) => (q.skin === 'shock' || q.skin === 'cross') && Math.abs(q.x - p.cx) < 150 && Math.sign(p.cx - q.x) === Math.sign(q.vx) && Math.abs(q.y - p.cy) < 60)
+  const body = (b.state === 'dive' || b.state === 'dash' || b.state === 'rush') && Math.abs(dx) < 330 && Math.sign(-dx) === Math.sign(b.diveDir) && b.y + b.h > p.y - 40
+  const jump = (wave || body) && jumpNow()
+  const level = b.y < p.cy - 4 && b.y + b.h > p.cy + 4
+  if (level && charge >= (b.state === 'grounded' ? 0.7 : 1.4) && danger == null) {
+    if (p.facing !== face) return { move: face, beam: true, jump }
+    return { move: 0, beam: false, jump } // release
+  }
+  if (danger != null) { const away = p.cx < danger ? -1 : 1; return { move: p.cx < 90 ? 1 : p.cx > w.w - 90 ? -1 : away, beam: true, jump } }
+  // otherwise keep a middle distance, never in the corner
+  const want = Math.abs(dx) < 220 ? -face : Math.abs(dx) > 420 ? face : 0
+  const cornered = (p.cx < 120 && want < 0) || (p.cx > w.w - 120 && want > 0)
+  return { move: cornered ? -want : want, beam: true, jump }
+}

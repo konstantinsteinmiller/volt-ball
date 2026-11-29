@@ -10,9 +10,10 @@ import { TOWER_W } from '@/game/volt/towers.js'
 
 /** A spot given in the stage's authored numbers, moved past the tower cut and the robot passage where there are any. */
 const past = (lv, x) => {
-  const t = LEVELS[lv].towers?.[0], p = LEVELS[lv].passages?.[0]
-  const y = t && x >= t.x - 120 ? x + TOWER_W : x
-  return p && y >= p.x ? y + p.w : y
+  const t = LEVELS[lv].towers?.[0]
+  let y = t && x >= t.x - 120 ? x + TOWER_W : x
+  for (const p of LEVELS[lv].passages || []) if (y >= p.x) y += p.w
+  return y
 }
 
 const tipGame = (level, seen = []) => {

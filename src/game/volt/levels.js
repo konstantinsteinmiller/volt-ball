@@ -19,7 +19,7 @@ import { addMechPassage } from './mechPassages.js';
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 15;
+export const LEVELS_REV = 16;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -814,4 +814,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 120, 2: 240, 3: 60, 4: 252, 5: 290, 6: 60, 7: 245, 8: 390, 9: 70, 10: 230, 11: 230, 12: 120 };
+export const PAR = { 1: 120, 2: 240, 3: 60, 4: 252, 5: 310, 6: 60, 7: 300, 8: 410, 9: 70, 10: 250, 11: 255, 12: 120 };

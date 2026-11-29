@@ -538,5 +538,77 @@ export const JOBS = [
       consistency: 'Both drawings are the SAME object at exactly the same size, only the damage differs. One hand with the game: thick black ink outlines, halftone shading, storm-slate blue, cream, sulfur-yellow. NO shadow, NO debris flying around, NO ground.',
       scale: 'SIZE: each barricade fills about 90% of its cell height.'
     })
+  },
+  {
+    id: 'rig-flyers', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a CUT-OUT ANIMATION PARTS sheet for three new CUTE flying enemy robots (each split into separate pieces the game moves itself, like a paper puppet)',
+      cols: 4, rows: 2,
+      cells: [
+        'BOMBER BODY: a round chubby little flying bomber robot like a toy blimp, teal belly and rust-orange back, TWO BIG round eyes under a cream pilot cap, an open round hatch underneath, a short mast on top. Side view facing RIGHT. NO propeller, NO bomb.',
+        'BOMBER PROPELLER: one flat two-bladed propeller seen from the side, perfectly horizontal, rust-orange blades with cream tips and a hub in the middle. Much wider than tall.',
+        'BOMB: one small round cartoon bomb, dark navy ball with a cream band and a short fuse with a sulfur spark on top.',
+        'SWARM BUG: one tiny round robot gnat, rust-orange body, one big cream eye, a little sulfur stinger at the back. Side view facing RIGHT. NO wings.',
+        'SWARM WING: one single small rounded insect wing of teal metal with a cream edge, pointing up, a round bolt at its bottom.',
+        'HATCHLING BODY: a very small round chubby robot chick like a baby toy eagle, rust-orange with a cream belly, a tiny yellow beak, TWO BIG cheeky eyes. Side view facing RIGHT. NO wings.',
+        'HATCHLING WING: one single tiny rounded teal wing with a cream tip, spread up and back to the LEFT, a round bolt at its right-bottom end.',
+        'BOMB BLAST: one round cartoon explosion burst, sulfur-yellow and rust-orange spikes with a white-hot centre and a thick black ink outline.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
+      scale: 'SIZE: each piece fills about 65% of its cell; the gnat, the hatchling and the bomb are small pieces.'
+    })
+  },
+  {
+    id: 'rig-brute', grid: { cols: 2, rows: 2 },
+    prompt: sheet({
+      intro: 'a CUT-OUT ANIMATION PARTS sheet for ONE big CUTE-but-grumpy mini-boss, a scrapyard foreman robot, plus one wrecked robot suit',
+      cols: 2, rows: 2,
+      cells: [
+        'FOREMAN BODY: a big round heavy robot torso-and-head like a toy digger, rust-orange armour with cream hazard trim, a sulfur-yellow hard hat, TWO BIG grumpy eyes with heavy brows, a round shoulder bolt and a round hip bolt. Side view facing RIGHT. NO arms, NO legs.',
+        'FOREMAN ARM: ONE single thick arm hanging straight DOWN: a round shoulder bolt at the TOP, a huge teal wrecking-claw hand at the BOTTOM. Just the one arm.',
+        'FOREMAN LEG: ONE single short very thick leg standing vertical: a round hip bolt at the TOP, a wide flat dark boot pointing right at the BOTTOM. Just the one leg.',
+        'WRECKED ROBOT SUIT: the same friendly sulfur-yellow and teal ride-in robot suit seen from the side facing RIGHT, BROKEN and powerless: slumped down on bent legs, arms hanging limp to the ground, cracked armour plates, scorch marks, a dent, loose cables sticking out, its round cockpit empty and dark with a cracked rim, a small puff of grey smoke on top. All parts attached in one drawing.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
+      scale: 'SIZE: each drawing fills about 80% of its cell.'
+    })
+  },
+  {
+    id: 'pitch-a', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a CONCEPT sheet of 8 different new enemy ideas for the game, one complete creature per drawing',
+      cols: 4, rows: 2,
+      cells: [
+        'MAGNET MOLE: a round mole robot half out of the ground with a big horseshoe magnet on its head.',
+        'MIRROR DRONE: a floating robot holding a round polished mirror shield in front of itself.',
+        'VOLT LEECH: a chubby leech robot with a round sucker mouth and a glowing belly tank.',
+        'CAPACITOR JELLY: a floating jellyfish robot whose dome is a glass capacitor with sulfur charge inside.',
+        'FUSE RUNNER: a little running barrel robot with a lit fuse on its head and a panicked face.',
+        'SHUTTER SNAIL: a snail robot with a roll-down steel shutter shell, peeking out shyly.',
+        'CABLE SPIDER: a round spider robot with cable legs, firing a plug on a cord.',
+        'POLARITY TWINS: two small round robots, one with a plus badge and one with a minus badge, joined by a crackling arc.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
+      scale: 'SIZE: each creature fills about 75% of its cell.'
+    })
+  },
+  {
+    id: 'pitch-b', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a CONCEPT sheet of 8 drawings of new enemy ideas for the game, one complete creature per drawing',
+      cols: 4, rows: 2,
+      cells: [
+        'PUMP CLOUD: a floating cloud-shaped robot with a hand pump, dripping raindrops.',
+        'THIEF MAGPIE: a robot magpie flying off with a glowing capsule in its beak.',
+        'PISTON STOMPER: a square cute block robot on a big piston, flat head, mid stomp.',
+        'MIMIC CAPSULE: a glowing energy capsule that has opened a toothy mouth and little feet.',
+        'GYRO WHEEL: a spiked wheel robot with a small face in its steady centre.',
+        'WELDER BEAVER: a beaver robot with a welding torch tail building a small steel slab.',
+        'BLACKOUT MOTH: a big soft moth robot with dark wings that swallow the light, two lamp eyes.',
+        'BLACKOUT MOTH FROM ABOVE: the same moth robot seen from above, wings spread.'
+      ],
+      consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
+      scale: 'SIZE: each creature fills about 75% of its cell.'
+    })
   }
 ]

@@ -29,6 +29,7 @@ export class World {
     this.pulverised = [];   // hostile shots a full charge destroyed this step → engine effects
     this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
     this.boss = null;
+    this.mines = []; this.wind = null; this.rampage = null; this.bombs = []; this.swarmBites = 0; this.opened = null;
     this.mechs = [];        // ride-in robots (mech.js)
     this.exit = null;
     this.signs = [];
@@ -65,12 +66,13 @@ export class World {
     this.traps = level.traps.map((t) => ({ ...t, armed: true }));
     this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
     this.enemies = level.enemies.map((e) => {
-      const defHp = e.hp ?? (e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
+      const defHp = e.hp ?? (e.type === 'bomber' ? TUNING.bomberHp : e.type === 'swarm' ? TUNING.swarmHp : e.type === 'brute' ? TUNING.bruteHp : e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
       return {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, id: e.id,
+        noContact: e.type === 'swarm' // a swarm bites on its own clock (enemies.js), never by touch
       };
     });
     this.exit = level.exit ? { ...level.exit } : null;
@@ -196,6 +198,8 @@ export class World {
         t.armed = ph < 0.6;
       }
     }
+    // a door that waits for a foe to fall (the stage 7 foreman)
+    for (const d of this.doors) if (d.openOnKill && !d.open && !this.enemies.some((e) => e.id === d.openOnKill && e.alive)) { d.open = true; this.opened = d; }
     // capsules bob
     for (const c of this.capsules) c.bob += dt;
     for (const t of this.tanks) t.bob += dt;
@@ -247,12 +251,14 @@ export class World {
         // any projectile dies on a solid wall (breakables included)
         if (!dead) for (const s of solids) { if (aabbOverlap(box, s)) { dead = true; break; } }
       }
-      if (dead) { p.alive = false; this.projectiles.splice(i, 1); if (p.kind === 'mortar') mortarBlast(this, p.x, p.y); else if (p.from !== 'player' && p.life > 0) this.impacts.push({ x: p.x, y: p.y, big: p.skin === 'tank-shell' }); }
+      if (dead) { p.alive = false; this.projectiles.splice(i, 1); if (p.kind === 'bomb') (this.bombs ||= []).push({ x: p.x, y: p.y }); else if (p.kind === 'mortar') mortarBlast(this, p.x, p.y); else if (p.from !== 'player' && p.life > 0) this.impacts.push({ x: p.x, y: p.y, big: p.skin === 'tank-shell' }); }
     }
   }
 
   damageEnemy(e, dmg, kind = 'beam') {
     if (!e.alive) return false;
+    // the foreman is armoured: fists bite best, a full charge takes a fifth, nothing takes it in one
+    if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
     // Shielded foes are beam/projectile-proof until a Radial pops the shield.
     if (e.shield && kind !== 'radial') { e.hitFlash = 0.1; return false; }
     e.hp -= dmg; e.hitFlash = 0.12;

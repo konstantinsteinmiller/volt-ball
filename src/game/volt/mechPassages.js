@@ -16,7 +16,7 @@ const kit = (level, atX, floorY) => {
   return {
     floor: (w) => plat({ x: X(0), y: Y(0), w, h: level.h - floorY }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
-    suit: (u, dockU) => add('mechs', { x: X(u), y: floorY, min: X(20), dock: X(dockU) }),
+    suit: (u, dockU, extra = {}) => add('mechs', { x: X(u), y: floorY, min: X(extra.minU ?? 20), dock: X(dockU), noReboot: !!extra.noReboot }),
     gate: (u, steel = true) => {
       plat({ x: X(u), y: Y(720), w: 90, h: 720 - 170, wall: true, slick: true });
       // the steel slab fills the corridor mouth (its painting is half as wide as it is tall); the crystal one is a plug
@@ -27,6 +27,9 @@ const kit = (level, atX, floorY) => {
     capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
     trap: (u, w) => add('traps', { x: X(u), y: Y(20), w, h: 20, period: 0, phase: 0 }),
     // (u, top): the foe's left edge and the height of its TOP
+    beacon: (u) => add('grids', { x: X(u), y: floorY }),
+    // a full-height door that gives way when the foe named `id` falls
+    door: (u, id) => add('doors', { id: `gate-${id}`, x: X(u), y: Y(720), w: 40, h: 720, openOnKill: id }),
     foe: (type, u, top, extra = {}) => {
       const w = extra.w || 40;
       const o = { type, ...extra, x: X(u), y: Y(top) };
@@ -39,9 +42,23 @@ const kit = (level, atX, floorY) => {
 /** Nothing that walks comes nearer than this to a passage: the ball meets the robot in peace. */
 const CALM = 320;
 
+/** Bombers overhead, girders to shelter under, and a swarm that follows: the later stages' stretches. */
+const airRaid = (atX, floorY, bombers, swarms) => ({
+  atX, floorY, w: 1700, kind: 'raid', build: (k) => {
+    k.ledge(420, 170, 150);
+    k.ledge(960, 170, 150);
+    k.ledge(1360, 170, 120);
+    k.capsule(495, 60);
+    k.capsule(1035, 215, true);
+    k.capsule(1560, 60);
+    for (let i = 0; i < bombers; i++) k.foe('bomber', 620 + i * 420, 330 + (i % 2) * 40, { x1: 460 + i * 420, x2: 900 + i * 420, w: 56, h: 40 });
+    for (let i = 0; i < swarms; i++) k.foe('swarm', 1150 + i * 220, 190 + i * 60, { x1: 1150 + i * 220, x2: 1150 + i * 220, w: 52, h: 40 });
+  }
+});
+
 const PASSAGES = {
   // stage 1: a first ride of eight to ten seconds — punch two walkers, a barricade, one high crag, a last barricade
-  1: { atX: 4970, floorY: 720, w: 1950, build: (k) => {
+  1: [{ atX: 4970, floorY: 720, w: 1950, build: (k) => {
     k.sign(80);
     k.suit(230, 1800);
     k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
@@ -51,9 +68,9 @@ const PASSAGES = {
     k.ledge(1370, 170, 110);
     k.capsule(1275, 380, true);
     k.gate(1600);
-  } },
+  } }],
   // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
-  4: { atX: 5560, floorY: 760, w: 2700, build: (k) => {
+  4: [{ atX: 5560, floorY: 760, w: 2700, build: (k) => {
     k.sign(80);
     k.suit(230, 2520);
     k.capsule(480, 40);
@@ -70,9 +87,13 @@ const PASSAGES = {
     k.gate(2060, false);
     k.capsule(2200, 40);
     k.gate(2330);
-  } },
+  } }],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
-  7: { atX: 5260, floorY: 760, w: 2900, build: (k) => {
+  5: [airRaid(5560, 1040, 1, 1)],
+  8: [airRaid(2108, 760, 2, 1)],
+  10: [airRaid(5340, 440, 2, 1)],
+  11: [airRaid(4220, 1140, 2, 2)],
+  7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {
     k.sign(80);
     k.suit(230, 2700);
     k.trap(520, 330);
@@ -89,17 +110,32 @@ const PASSAGES = {
     k.foe('charger', 2300, 40, { x1: 2220, x2: 2400 });
     k.capsule(2330, 150);
     k.gate(2470);
-  } }
+  } },
+  // the foreman's yard, straight after: a checkpoint, a fresh suit, the mini-boss, and a door that waits for its fall.
+  // Wreck the suit here and it stays a wreck: finish on foot (the foreman takes shots and bursts too)
+  { atX: 8160, floorY: 760, w: 2100, kind: 'boss', build: (k) => {
+    k.beacon(80);
+    k.sign(180);
+    k.suit(300, 1950, { minU: 230, noReboot: true });
+    k.capsule(520, 60, true);
+    k.ledge(760, 170, 140);
+    k.capsule(830, 215);
+    k.foe('brute', 1200, 140, { id: 'foreman', x1: 640, x2: 1560, w: 120, h: 140 });
+    k.ledge(1420, 170, 140);
+    k.capsule(1490, 215, true);
+    k.door(1720, 'foreman');
+  } }]
 };
 
 /** Cut the robot passage of stage `id` into `level`, if it has one. */
 export const addMechPassage = (id, level) => {
-  const s = PASSAGES[id];
-  if (!s) return level;
-  openStage(level, s.atX, s.w, CALM);
-  const k = kit(level, s.atX, s.floorY);
-  k.floor(s.w);
-  s.build(k);
-  (level.passages || (level.passages = [])).push({ x: s.atX, w: s.w, floorY: s.floorY });
+  // in order: each `atX` is measured on the stage as the ones before it left it
+  for (const s of PASSAGES[id] || []) {
+    openStage(level, s.atX, s.w, CALM);
+    const k = kit(level, s.atX, s.floorY);
+    k.floor(s.w);
+    s.build(k);
+    (level.passages || (level.passages = [])).push({ x: s.atX, w: s.w, floorY: s.floorY, kind: s.kind || 'mech' });
+  }
   return level;
 };
