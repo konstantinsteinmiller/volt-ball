@@ -49,11 +49,21 @@ describe('mechanic tips', () => {
     put(g, 1560, 958); step(g, 2)
     step(g, 45)
     g.tips.press('jump'); step(g, 1)
-    expect(g.tips.timeScale).toBe(0) // 0.75 s in: the 3-second countdown is still running
-    expect(g.tips.render.cd).toBeGreaterThan(2)
+    expect(g.tips.timeScale).toBe(0) // 0.75 s in: the 1.5-second countdown is still running
+    expect(g.tips.render.cd).toBeGreaterThan(0.5)
     step(g, 60 * 3)
     expect(g.tips.render.cd).toBe(0)
     g.tips.press('jump'); step(g, 1)
+    expect(g.tips.timeScale).toBe(1)
+  })
+  it('three clicks in a row dismiss a tip during its countdown; two, or slow ones, do not', () => {
+    const { g } = tipGame(1)
+    put(g, 1560, 958); step(g, 2)
+    g.tips.click(); step(g, 3); g.tips.click(); step(g, 3)
+    expect(g.tips.timeScale).toBe(0) // two are not enough
+    step(g, 45); g.tips.click(); step(g, 1) // 0.75 s later: the run starts again
+    expect(g.tips.timeScale).toBe(0)
+    g.tips.click(); g.tips.click(); step(g, 1)
     expect(g.tips.timeScale).toBe(1)
   })
   const MET = [

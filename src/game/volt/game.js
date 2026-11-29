@@ -191,6 +191,8 @@ export class Game {
     // releaseAll() whenever that gate closes.)
     window.addEventListener('blur', releaseAll, opt);
     this.releaseAll = releaseAll;
+    // every click or tap, wherever it lands: three in a row skip a lesson's countdown
+    window.addEventListener('pointerdown', () => { this.tut.click(); this.tips.click(); }, { ...opt, capture: true });
     // mouse hold = skills (bound to canvas so HUD clicks don't fire skills)
     this.canvas.addEventListener('mousedown', (e) => {
       if (this.editor.enabled) return; // editor handles canvas clicks

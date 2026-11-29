@@ -328,11 +328,11 @@
   {
    "severity": "major",
    "category": "onboarding",
-   "title": "[NOT CHANGED] The first seconds are stop-and-go",
+   "title": "[PARTLY] The first seconds are stop-and-go",
    "what": "Holding right with a jump now and then, 58% of samples in the first 12 s were frozen or dimmed.",
    "why": "Portals lose players who cannot move in the first half minute.",
    "suggestion": "Bullet time instead of a freeze for movement lessons; no countdown once the player performs the move.",
-   "check": "Kept the 3-second lesson freeze you asked for. Your call whether movement lessons should switch to slow motion. Before: 60 samples over 12 s on a fresh save. The 3 s minimum was added on request, against accidental skips.",
+   "check": "Lesson freeze shortened from 3 to 1.5 seconds, and three clicks or taps in a row skip it at once. Not re-measured. Before: 60 samples over 12 s on a fresh save. The 3 s minimum was added on request, against accidental skips.",
    "platforms": [
     "poki",
     "crazygames"

@@ -157,6 +157,19 @@ describe('first-play coach', () => {
     }
   })
 
+  it('three clicks in a row skip the countdown of a frozen lesson', () => {
+    const { g } = tutGame(0)
+    g.tut.done.add('move')
+    g.player.x = 330; g.player.y = 678; g.player.onGround = true
+    for (let i = 0; i < 30; i++) frame(g, {})
+    expect(g.tut.timeScale).toBeLessThan(0.01)
+    g.tut.click(); frame(g, {}); g.tut.click(); frame(g, {})
+    expect(g.tut.render.cd).toBeGreaterThan(0)
+    g.tut.click(); frame(g, {})
+    expect(g.tut.timeScale).toBe(1)
+    expect(g.tut.cur?.phase).toBe('live') // the hint stays until they jump
+  })
+
   it('any input of any kind ends a freeze (not only the taught one)', () => {
     const { g } = tutGame(0)
     g.tut.done.add('move')

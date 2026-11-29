@@ -41,7 +41,15 @@ export const TUT_CORE = ['move', 'jump', 'double', 'energy', 'walljump', 'dash',
 
 const STEP = 1 / 120;
 /** The least time (s) a freeze-frame lesson stays up before a press can dismiss it. */
-export const MIN_FREEZE = 3;
+export const MIN_FREEZE = 1.5;
+/** ...unless the player clearly means it: this many clicks or taps in a row, each within SKIP_GAP seconds of the last. */
+export const SKIP_CLICKS = 3, SKIP_GAP = 0.6;
+/** Count a click against a frozen lesson or tip `c`; true when it completes the run. */
+export const countClick = (c) => {
+  c.clicks = c.t - (c.clickT ?? -9) <= SKIP_GAP ? (c.clicks || 0) + 1 : 1;
+  c.clickT = c.t;
+  return c.clicks >= SKIP_CLICKS;
+};
 
 /**
  * Play a scripted policy through a fresh Player against `world`'s solids and record it.
@@ -179,6 +187,8 @@ export class Tutorial {
   onWin(i) { if (this.on && i >= 2) { this.on = false; this._save(); } this._end(); this._ui(); }
   /** A jump / dash press from any device (keys, touch, pad). */
   press(kind) { if (this.on) this._q.push(kind); }
+  /** A mouse click or a tap anywhere: three in a row end a freeze before its countdown has run out. */
+  click() { const c = this.cur; if (c && c.cdOn && c.phase !== 'live' && countClick(c)) { c.min = Math.min(c.min, c.t); c.act = true; } }
 
   // ── the reactive DOM side (skip button, bar birth, badge, touch-button glow) ──
   _ui() {

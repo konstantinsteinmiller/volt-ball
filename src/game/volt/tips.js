@@ -16,6 +16,8 @@
 //
 // This file decides; TutorialLayer.vue draws `render` (world coordinates).
 
+import { MIN_FREEZE, countClick } from './tutorial.js';
+
 export const TIP_IDS = ['beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
@@ -123,7 +125,7 @@ export const FIND = {
   }
 };
 
-const MIN = 3, MAX = 12, LIVE_MAX = 7, GAP = 2.5; // MIN: a tip cannot be clicked away by a stray press: a countdown runs first
+const MIN = MIN_FREEZE, MAX = 12, LIVE_MAX = 7, GAP = 2.5; // MIN: a stray press cannot dismiss a tip (three clicks in a row can)
 
 export class Tips {
   /** @param {any} g the Game · @param {{ load: () => any, save: (r: string[]) => void } | undefined} store */
@@ -143,6 +145,7 @@ export class Tips {
 
   onLevel() { this._end(); this.wait = 0.6; }
   press(kind) { if (this.cur) this._q.push(kind); }
+  click() { const c = this.cur; if (c && c.frozen && countClick(c)) c.skip = true; }
   /** The skip button: no more tips, ever. */
   retire() { for (const id of TIP_IDS) this.seen.add(id); this._end(); this._save(); }
   /** Options → replay tutorial. */
@@ -187,7 +190,7 @@ export class Tips {
     if (c.frozen) {
       if (edges.length && c.t >= MIN) c.act = true; // only presses after the countdown count
       c.cd = Math.max(0, MIN - c.t);
-      if ((c.t >= MIN && c.act) || c.t > MAX) {
+      if ((c.t >= MIN && c.act) || c.skip || c.t > MAX) {
         this.g.audio.tutRelease?.();
         if (!c.coach) { this._end(); return; }
         c.frozen = false; c.cd = 0; c.t = 0; this.timeScale = 1; this._ui(); // the pointer stays until it is used
