@@ -161,7 +161,7 @@ const run = async (name, srv) => {
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     executablePath: CHROME, headless: true, ...prof,
     // --gpu: the machine's real GPU (fps numbers like a player's); default: SwiftShader, which runs on any CI box
-    args: ['--autoplay-policy=no-user-gesture-required', ...(flag('gpu') ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--enable-unsafe-swiftshader'])]
+    args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', ...(flag('gpu') ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--enable-unsafe-swiftshader'])]
   })
   const result = { profile: name, ok: false, frames: [], sources: [], notes: [] }
   try {

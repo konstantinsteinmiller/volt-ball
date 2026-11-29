@@ -51,7 +51,7 @@ const profile = join(tmpdir(), 'perf-lab-' + Date.now())
 const browser = await chromium.launchPersistentContext(profile, {
   executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true,
   viewport: { width: vw, height: vh }, deviceScaleFactor: dpr,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 })
 const page = browser.pages()[0] || (await browser.newPage())
 page.on('pageerror', (e) => console.log('PAGEERR', e.message))

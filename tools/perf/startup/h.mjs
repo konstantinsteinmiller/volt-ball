@@ -13,7 +13,7 @@ export async function launch({ w = 1280, h = 720, dpr = 1, url = URL_, lang = 'e
   mkdirSync(OUT, { recursive: true })
   const port = 20000 + Math.floor(Math.random() * 20000)
   const ud = mkdtempSync(join(tmpdir(), 'vbchrome-'))
-  const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [`--remote-debugging-port=${port}`, '--headless=new', `--user-data-dir=${ud}`, `--window-size=${w},${h}`, `--lang=${lang}`, '--autoplay-policy=no-user-gesture-required', ...(process.env.VB_CHROME ? [process.env.VB_CHROME] : []), 'about:blank'], { stdio: 'ignore' })
+  const ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [`--remote-debugging-port=${port}`, '--headless=new', '--mute-audio', `--user-data-dir=${ud}`, `--window-size=${w},${h}`, `--lang=${lang}`, '--autoplay-policy=no-user-gesture-required', ...(process.env.VB_CHROME ? [process.env.VB_CHROME] : []), 'about:blank'], { stdio: 'ignore' })
   let list
   for (let i = 0; i < 60; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (list.some((t) => t.type === 'page')) break } catch {} await sleep(200) }
   const ws = new WebSocket(list.find((t) => t.type === 'page').webSocketDebuggerUrl)

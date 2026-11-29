@@ -15,7 +15,7 @@ const secs = Number(val('secs', 40))
 mkdirSync(join(here, 'out'), { recursive: true })
 const browser = await chromium.launchPersistentContext(join(tmpdir(), 'perf-tl-' + Date.now()), {
   executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, viewport: { width: vw, height: vh }, deviceScaleFactor: dpr,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 })
 const page = browser.pages()[0]
 await page.goto(`http://127.0.0.1:5791/?perf=1&${val('q', 'tier=high&aa=1&watch=0')}`)

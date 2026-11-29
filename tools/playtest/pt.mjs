@@ -82,7 +82,7 @@ async function serve(id, url, profile, lang, cpu) {
   const browser = await chromium.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--enable-unsafe-swiftshader']
+    args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--enable-unsafe-swiftshader']
   })
   const ctx = await browser.newContext({ ...PROFILES[profile], locale: lang || 'en-US' })
   await ctx.addInitScript(audioProbe)
