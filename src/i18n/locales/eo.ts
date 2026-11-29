@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Reto restarigita",
       'finaleStages': "Ĉiuj {n} niveloj finitaj",
       'finaleMedals': "Medaloj {got} / {total}",
+      'secrets': "Sekretoj {got}/{total}",
       'stages': "Niveloj"
     },
     'select': {

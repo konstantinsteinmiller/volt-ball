@@ -97,7 +97,7 @@ export const ROOMS = {
     k.slab(220, 6, 70, 6, { spring: 1250 });
     k.slab(430, 270, 140);
     k.slab(40, 440, 100);
-    k.capsule(90, 480, true);
+    k.tank(90, 480); // the climb's secret: off the spring, a double jump up and back
     k.capsule(500, 320);
   } }
 };
@@ -154,6 +154,7 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
       trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase }),
       capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
       beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
+      tank: (u, v) => add('tanks', { id: `${rid}-tank`, x: X(u), y: Y(v) }),
       updraft: (u, v0, w, h) => add('updrafts', { x: X(u, w), y: Y(v0 + h), w, h }),
       // (u, top): the enemy's left edge and the height of its TOP
       enemy: (e, u, top) => {

@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "전력망 복구",
       'finaleStages': "{n}개 스테이지 모두 클리어",
       'finaleMedals': "메달 {got} / {total}",
+      'secrets': "비밀 {got}/{total}",
       'stages': "스테이지"
     },
     'select': {

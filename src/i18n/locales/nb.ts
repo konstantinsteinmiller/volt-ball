@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Strømnettet gjenopprettet",
       'finaleStages': "Alle {n} brett klart",
       'finaleMedals': "Medaljer {got} / {total}",
+      'secrets': "Hemmeligheter {got}/{total}",
       'stages': "Brett"
     },
     'select': {

@@ -1,10 +1,8 @@
-- [ ] #art-3 **Checkpoint sparks are cut off** (reported 2026-11-29): `prop/grid-charge` (sparking state) has its right-hand bolts
-  chopped by a straight edge, the grid cell the slicer cut. First look at `art-sheets/painted/checkpoint.jpg`: if the whole spark is there, re-slice with a wider
-  cell or its own crop; if the painting itself is cut, repaint it with more room around each beacon (with #art-2). Check `grid-on` for the same.
-- [ ] #art-2 **Paint once the Gemini limit resets** (asked 2026-11-29): the double-jump sign and the wall-jump hint arrows.
-  Prompt and slicing are ready: `node scripts/art/volt/paint.mjs hint-arrows` (through worker-budget), then `node scripts/art/volt/slice.mjs hint-arrows`,
-  then add `ui/sign-double`, `ui/hint-arrow`, `ui/hint-arrow-lit` to `src/game/volt/assetPlan.js` and look at stage 1 (sign) and its chimney (arrows).
-  The game draws them in code until then and switches over by itself.
+- [ ] #art-2 **Paint once the Gemini limit resets** (2026-11-29, still limited after signing in again): extraction unit, double-jump sign + wall-jump arrows, checkpoint.
+  One command, through worker-budget: node scripts/art/volt/paint.mjs extractor hint-arrows checkpoint
+  then node scripts/art/volt/slice.mjs <id> for each, and add the new keys (prop/extractor-off|on|full, ui/sign-double, ui/hint-arrow, ui/hint-arrow-lit) to src/game/volt/assetPlan.js.
+  The game draws all of them in code until then and switches over by itself (the checkpoint keeps the current, cut-off painting).
+- [ ] #art-3 **Checkpoint sparks are cut off**: art-sheets/painted/checkpoint.jpg itself runs the right-hand bolts off the canvas, so it needs the repaint above (prompt already fixed).
 - [] #1 add a robot to jump in like in MegaMan X
 - [x] #hot-1 let's do another round of optimizing hot-path loading during start up, postponing non-critical assets to lazy loading after all critical assets were loaded for the current scene based on player progress and level position.  
   That should make the game startup faster and happier players (should not create asset pop-ins)

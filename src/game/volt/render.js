@@ -12,6 +12,7 @@ import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite } from './art.js';
 import { drawHazardsBack, drawHazardsFront } from './hazardsRender.js';
 import { radialReach, radialTargets } from './skills.js';
+import { drawDynamo, drawAura, drawExtractFront } from './extractRender.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
 // With the art layer on, everything the code still draws (lightning, platforms,
@@ -172,7 +173,8 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawCapsules(ctx, world, time);
   drawTanks(ctx, world, time);
   drawSigns(ctx, world, time);
-  drawExit(ctx, world, player, time);
+  drawDynamo(ctx, world, st.extraction, time);
+  if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player);
   drawBoss(ctx, world, time, player);
@@ -183,7 +185,9 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawBurstAim(ctx, world, skills, player, time);
   drawBeam(ctx, world, time);
   drawTutorial(ctx, world, time);
+  drawAura(ctx, player, st.extraction, time);
   drawPlayer(ctx, player, skills, world, time);
+  drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
   drawBolts(ctx, juice);
   drawRings(ctx, juice);
   drawPuffs(ctx, juice);
@@ -887,43 +891,6 @@ const drawSigns = (ctx, world, time) => {
     }
     ctx.restore();
   }
-};
-
-const drawExit = (ctx, world, player, time) => {
-  const e = world.exit; if (!e) return;
-  if (world.exitLocked) { drawExitBody(ctx, world, player, time, e, 0.55); drawGateLock(ctx, world, e, time); return; }
-  drawExitBody(ctx, world, player, time, e, 1);
-};
-const drawExitBody = (ctx, world, player, time, e, dim) => {
-  ctx.save(); ctx.globalAlpha = dim;
-  const d = Math.hypot(player.cx - (e.x + e.w / 2), player.cy - (e.y + e.h / 2));
-  const near = clamp(1 - d / 600, 0, 1);
-  const gs = sprite('pickup/gate');
-  if (gs) {
-    const k = (e.h * 1.3) / gs.meta.h;
-    drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet');
-    if (near > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = near * 0.35 * (0.7 + 0.3 * Math.sin(time * 6)); drawSprite(ctx, gs, e.x + e.w / 2, e.y + e.h, k, 1, 'feet'); ctx.restore(); }
-    ctx.restore();
-    return;
-  }
-  const lx = e.x - 4, rx = e.x + e.w + 4;
-  ctx.save();
-  ctx.fillStyle = '#16244c'; ctx.strokeStyle = RC.arc; ctx.lineWidth = 2;
-  for (const x of [lx - 8, rx]) { ctx.fillRect(x, e.y, 8, e.h); ctx.strokeRect(x, e.y, 8, e.h); }
-  ctx.fillStyle = RC.voltHi; ctx.fillRect(lx - 12, e.y - 6, 16, 6); ctx.fillRect(rx - 4, e.y - 6, 16, 6);
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createLinearGradient(lx, 0, rx, 0);
-  g.addColorStop(0, 'rgba(127,216,255,0)'); g.addColorStop(0.5, `rgba(127,216,255,${0.12 + near * 0.25})`); g.addColorStop(1, 'rgba(127,216,255,0)');
-  ctx.fillStyle = g; ctx.fillRect(lx, e.y, rx - lx, e.h);
-  const n = 2 + Math.round(near * 3);
-  for (let i = 0; i < n; i++) {
-    const y = e.y + 12 + ((e.h - 24) * (i + 0.5)) / n + Math.sin(time * 3 + i) * 6;
-    strokeBolt(ctx, lx, y, rx, y, frameSeed(time, i + 50), { amp: 8 + near * 8, w: 1.5 + near * 1.5, col: RC.arc, core: '#ffffff', alpha: 0.5 + near * 0.5, seg: 8 });
-  }
-  // chevrons pointing in
-  ctx.fillStyle = `rgba(255,226,58,${0.4 + 0.4 * Math.sin(time * 6)})`;
-  ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center'; ctx.fillText('▲', e.x + e.w / 2, e.y - 14);
-  ctx.restore(); ctx.restore();
 };
 
 const drawScorches = (ctx, juice) => {

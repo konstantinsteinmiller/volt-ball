@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Elnätet återställt",
       'finaleStages': "Alla {n} banor klarade",
       'finaleMedals': "Medaljer {got} / {total}",
+      'secrets': "Hemligheter {got}/{total}",
       'stages': "Banor"
     },
     'select': {

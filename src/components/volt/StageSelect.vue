@@ -35,10 +35,11 @@ const medals = computed(() => {
   }
   return out
 })
-// each platforming stage hides one energy tank: the card shows it dim until found
+// stages hide energy tanks (a second one at the top of a climb): the card shows the icon, dim until all are found
 const found = computed(() => new Set(screens.stageSelect ? (loadVoltProgress()?.found ?? []) : []))
 const tankIcon = artUrl('pickup/tank')
-const secret = (lv: { tanks?: { id: string }[] }): 'found' | 'hidden' | null => (lv.tanks?.[0] ? (found.value.has(lv.tanks[0].id) ? 'found' : 'hidden') : null)
+const secret = (lv: { tanks?: { id: string }[] }): 'found' | 'hidden' | null => (lv.tanks?.length ? (lv.tanks.every((k) => found.value.has(k.id)) ? 'found' : 'hidden') : null)
+const tally = (lv: { tanks?: { id: string }[] }): string => `${(lv.tanks ?? []).filter((k) => found.value.has(k.id)).length}/${lv.tanks?.length ?? 0}`
 
 // the boss rush opens once the last boss has fallen
 const rushOpen = computed(() => screens.stageSelect && !!loadVoltBests()[String((LEVELS as { id: number }[])[LEVELS.length - 1]!.id)])
@@ -68,6 +69,7 @@ const pick = (i: number): void => {
         span.nm {{ t(`volt.level.${lv.id}`) }}
         span.tag(v-if="lv.boss") {{ t('volt.select.boss') }}
         img.secret(v-if="tankIcon && i < screens.unlocked && secret(lv)" :src="tankIcon" :class="`is-${secret(lv)}`" alt="" aria-hidden="true" draggable="false")
+        span.tally(v-if="i < screens.unlocked && (lv.tanks?.length ?? 0) > 1" aria-hidden="true") {{ tally(lv) }}
         span.medals(v-if="i < screens.unlocked && medals[lv.id]?.some(Boolean)" :aria-label="t('volt.medal.title')")
           i(v-for="(on, k) in medals[lv.id]" :key="k" :class="[['is-speed', 'is-power', 'is-untouched'][k], { 'is-on': on }]")
     .rush(v-if="rushOpen")
@@ -132,6 +134,14 @@ const pick = (i: number): void => {
     opacity: 0.4
     filter: grayscale(0.8)
     cursor: default
+
+.tally
+  position: absolute
+  right: 0.4em
+  top: 62%
+  font-size: 0.55em
+  color: var(--ui-cyan-hi)
+  text-shadow: var(--ui-text-outline)
 
 .secret
   position: absolute

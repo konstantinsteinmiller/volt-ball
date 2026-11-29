@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "电网恢复",
       'finaleStages': "全部 {n} 关已通过",
       'finaleMedals': "奖章 {got} / {total}",
+      'secrets': "秘密 {got}/{total}",
       'stages': "关卡"
     },
     'select': {

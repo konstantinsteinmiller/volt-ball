@@ -80,7 +80,8 @@ const frame = (now: number): void => {
   const tip = g?.tips?.render
   const R = T?.render
   // nothing to show: the overlay leaves the compositor (a full-screen transparent layer costs a weak device real time)
-  const idle = !g || !T || !v || (!tip && !(R.dim > 0) && !(R.cd > 0) && !R.ghost && !R.coach && !R.charge && !R.arrow && !R.demo && !R.bar && !R.pips && !R.spots?.length && !pops.length && !flights.length && !T.fx.length)
+  const charging = g?.extraction?.phase === 'charge'
+  const idle = !g || !T || !v || (!charging && !tip && !(R.dim > 0) && !(R.cd > 0) && !R.ghost && !R.coach && !R.charge && !R.arrow && !R.demo && !R.bar && !R.pips && !R.spots?.length && !pops.length && !flights.length && !T.fx.length)
   if (idle) {
     if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden'
     return
@@ -107,6 +108,15 @@ const frame = (now: number): void => {
   const m: InputMode = mode === 'touch' && !touchShown ? 'keys' : mode
   const btn = R.coach && m === 'touch' ? rectOf(`.touch-controls [data-coach="${R.coach}"]`) : null
   const bar = rectOf('.volt-track')
+
+  // the extraction: the two inputs that pump it, alternately lit (and a finger on each touch button)
+  if (charging) {
+    const beat = ((clock * 7) | 0) % 2 === 0
+    const gy = Math.max(120, ball.y - 150 * v.scale), s = 22
+    drawGlyph(ctx, m, 'beam', ball.x - 78, gy, s, beat, glyphText(), font)
+    drawGlyph(ctx, m, 'radial', ball.x + 78, gy, s, !beat, glyphText(), font)
+    if (m === 'touch') for (const k of ['beam', 'radial']) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) drawFinger(ctx, b, clock * 2, false, 0) }
+  }
 
   // ── the lightbox ──
   const holes: (Hole | RectHole)[] = (R.spots || []).map((s: { x: number; y: number; r: number }) => {

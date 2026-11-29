@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Red restaurada",
       'finaleStages': "Los {n} niveles superados",
       'finaleMedals': "Medallas {got} / {total}",
+      'secrets': "Secretos {got}/{total}",
       'stages': "Niveles"
     },
     'select': {

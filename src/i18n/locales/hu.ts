@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Hálózat helyreállítva",
       'finaleStages': "Mind a(z) {n} pálya teljesítve",
       'finaleMedals': "Érmek {got} / {total}",
+      'secrets': "Titkok {got}/{total}",
       'stages': "Pályák"
     },
     'select': {

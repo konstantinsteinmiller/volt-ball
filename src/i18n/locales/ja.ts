@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "送電網復旧",
       'finaleStages': "全{n}ステージクリア",
       'finaleMedals': "メダル {got} / {total}",
+      'secrets': "かくし要素 {got}/{total}",
       'stages': "ステージ"
     },
     'select': {

@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Şəbəkə bərpa edildi",
       'finaleStages': "Bütün {n} mərhələ keçildi",
       'finaleMedals': "Medallar {got} / {total}",
+      'secrets': "Sirlər {got}/{total}",
       'stages': "Mərhələlər"
     },
     'select': {

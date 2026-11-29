@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Tinklas atkurtas",
       'finaleStages': "Įveikti visi lygiai: {n}",
       'finaleMedals': "Medaliai {got} / {total}",
+      'secrets': "Paslaptys {got}/{total}",
       'stages': "Lygiai"
     },
     'select': {

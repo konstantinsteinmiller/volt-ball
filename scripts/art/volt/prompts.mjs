@@ -70,6 +70,16 @@ const parallax = (design) => [
 
 /** Every production job. `out` = art-sheets/painted/<id>.(png|jpg). */
 export const JOBS = [
+  { id: 'extractor', prompt: sheet({
+    intro: 'a sheet of the same big extraction machine of a platformer level in three states', cols: 3, rows: 1,
+    cells: [
+      'THE STORM DYNAMO, dormant: a wide low round dais of riveted slate steel with a flat glowless teal disc set in its top. From the back of the dais rise two tall curved Tesla pylons, one at the far left and one at the far right, bending inward like the two halves of an open cradle, each wound with fat copper coil rings and tipped with a round dull glass insulator ball. Between them is a LARGE EMPTY open space where a hero will stand: nothing in the middle, no beam, no ring across it. Two small cable boxes at the foot. Dim, unlit lamps. Seen straight from the front.',
+      'THE SAME STORM DYNAMO, awake: identical shape, size and position. The teal disc glows, the two insulator balls shine pale yellow, three small lamps on the dais are lit, a few short sparks cling to the coils. The middle stays completely empty.',
+      'THE SAME STORM DYNAMO, overcharged: identical shape, size and position. The disc blazes white-yellow, both insulator balls are blinding gold with fat jagged lightning crawling down the coil rings, the coil rings glow orange hot. No lightning crosses the empty middle.'
+    ],
+    consistency: 'The three drawings are the SAME machine with the SAME silhouette, proportions and camera: only the light and the sparks change.',
+    scale: 'Each machine is a little wider than it is tall and fills most of its cell; the flat underside of the dais sits at the bottom.'
+  }) },
   { id: 'hint-arrows', prompt: sheet({
     intro: 'a sheet of three in-world hint drawings for a platformer: one instruction signpost and two jump arrows', cols: 3, rows: 1,
     cells: [
@@ -295,7 +305,7 @@ export const JOBS = [
       cells: [
         'DORMANT: a cute chunky charging beacon standing on the ground, like a toy power post: a sturdy storm-slate base with rivets and a cable plugged into the ground, a tall rounded body like a big battery with three empty slate charge bars on its front, and on top a big round glass lamp with a sulfur-yellow lightning-bolt emblem inside, DARK and unlit; a small furled slate pennant on a short mast at its side. Clearly an object you would run to.',
         'ACTIVE: the SAME beacon, same shape and size: the round lamp on top now GLOWS bright sulfur-yellow and cream, the lightning-bolt emblem blazing white, the three charge bars on its body lit teal, the pennant unfurled and flying, a few small jagged sparks around the lamp.',
-        'CHARGING: the SAME beacon, same shape and size: everything lit as ACTIVE plus thick sulfur lightning arcs crackling out of the lamp to the right, the charge bars pulsing bright white-teal.'
+        'CHARGING: the SAME beacon, same shape and size: everything lit as ACTIVE plus short thick sulfur lightning arcs crackling all around the lamp, every arc short and ending well INSIDE its own cell with a wide band of plain magenta beyond it (nothing may touch or cross the edge of the picture), the charge bars pulsing bright white-teal.'
       ],
       consistency: 'All 3 drawings are the SAME object in the same pose and size; only the light changes. Cute, chunky, toy-like proportions matching the game\'s cute robots: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow and teal. It must read at a glance, even small, as "a checkpoint / charging station". Standing upright on its base, front view slightly from the side, NO ground drawn, NO shadow.',
       scale: 'SIZE: each beacon fills about 80% of its cell\'s height, all three exactly the same size, taller than wide (about 1:2).'

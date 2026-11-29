@@ -18,6 +18,7 @@ import { playResultInterstitial } from '@/use/useBreakInterstitial'
 import { LEVELS, PAR } from '@/game/volt/levels.js'
 import { loadVoltBests, medalsFor } from '@/game/volt/progress'
 import { prependBaseUrl } from '@/utils/function'
+import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
 const r = computed(() => screens.result)
@@ -34,6 +35,19 @@ const medals = computed(() => {
   const target = { speed: `≤ ${clock(par)}`, power: '≥ 60%', untouched: '= 0' }
   return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k], target: target[k] }))
 })
+// the hidden tanks of the stage on a little map: found ones lit, missed ones marked where they hide (the hint)
+const secrets = computed(() => {
+  const list = r.value && !r.value.rush ? r.value.secrets ?? [] : []
+  if (!list.length) return null
+  const X = (x: number): number => 8 + x * 184, Y = (y: number): number => 52 - y * 42
+  return {
+    got: list.filter((s) => s.found).length,
+    total: list.length,
+    marks: list.map((s) => ({ found: s.found, x: X(s.x), y: Y(s.y) })),
+    climbs: (r.value!.climbs ?? []).map((k) => ({ x: X(k.x), y: Y(k.h), w: Math.max(6, k.w * 184), h: k.h * 42 }))
+  }
+})
+const tankIcon = artUrl('pickup/tank')
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
 
 // the last stage has no Next: its card is the campaign's ending, with the medal tally to come back for
@@ -93,6 +107,17 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
           span.gem
           span.ml {{ t(`volt.medal.${m.k}`) }}
           span.mt {{ m.target }}
+      .secrets(v-if="secrets")
+        .s-title {{ t('volt.result.secrets', { got: secrets.got, total: secrets.total }) }}
+        svg.s-map(viewBox="0 0 200 60" aria-hidden="true")
+          rect.s-ground(x="4" y="52" width="192" height="4" rx="2")
+          rect.s-climb(v-for="(k, i) in secrets.climbs" :key="`c${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h" rx="2")
+          circle.s-start(cx="8" cy="48" r="4")
+          path.s-gate(d="M188 52 v-10 q4 -6 8 0 v10")
+          g(v-for="(m, i) in secrets.marks" :key="`m${i}`" :transform="`translate(${m.x} ${m.y - 3})`")
+            circle(:class="m.found ? 's-found' : 's-missed'" r="7")
+            image(v-if="m.found && tankIcon" :href="tankIcon" x="-5" y="-6" width="10" height="12")
+            text(v-else-if="!m.found" y="3.5") ?
       .new-best(v-if="newBest" role="status") {{ t('volt.result.newBest') }}
       .new-weapon(v-if="r.newWeapon" role="status")
         .nw-title {{ t('volt.result.newWeapon') }}
@@ -201,6 +226,50 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
   &.is-lit.is-fresh
     animation: best-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both
 
+.secrets
+  width: 100%
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: 0.3vmin
+  .s-title
+    font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
+    letter-spacing: 0.14em
+    text-transform: uppercase
+    color: var(--ui-cyan-hi)
+  .s-map
+    width: min(100%, 28rem)
+    height: clamp(3.6rem, 13vmin, 6.6rem)
+  .s-ground
+    fill: #e8dcc0
+  .s-climb
+    fill: rgba(143, 163, 199, 0.35)
+    stroke: rgba(232, 220, 192, 0.6)
+    stroke-width: 1
+  .s-start
+    fill: var(--ui-gold)
+  .s-gate
+    fill: none
+    stroke: var(--ui-cyan-hi)
+    stroke-width: 2
+  .s-found
+    fill: rgba(255, 210, 60, 0.35)
+    stroke: var(--ui-gold-hi)
+    stroke-width: 1.5
+  .s-missed
+    fill: #0a0812
+    stroke: var(--ui-cyan-hi)
+    stroke-width: 1.5
+    animation: s-ping 1.2s ease-in-out infinite alternate
+  text
+    font-size: 10px
+    text-anchor: middle
+    fill: var(--ui-cyan-hi)
+
+@keyframes s-ping
+  to
+    stroke-width: 3.5
+
 .new-weapon
   +tech-plate(#ffb23a, tech-fill(#ffb23a, 22%), 0.5rem)
   display: grid
@@ -250,7 +319,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
     opacity: 0
 
 @media (prefers-reduced-motion: reduce)
-  .new-best, .new-weapon, .medal
+  .new-best, .new-weapon, .medal, .secrets .s-missed
     animation: none
 
 .acts

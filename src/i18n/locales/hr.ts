@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Mreža obnovljena",
       'finaleStages': "Sve razine prijeđene: {n}",
       'finaleMedals': "Medalje {got} / {total}",
+      'secrets': "Tajne {got}/{total}",
       'stages': "Razine"
     },
     'select': {

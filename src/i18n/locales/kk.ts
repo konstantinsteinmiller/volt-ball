@@ -70,6 +70,7 @@ export default {
       'finaleTitle': "Желі қалпына келді",
       'finaleStages': "Барлық {n} деңгей өтілді",
       'finaleMedals': "Медальдар {got} / {total}",
+      'secrets': "Құпиялар {got}/{total}",
       'stages': "Деңгейлер"
     },
     'select': {

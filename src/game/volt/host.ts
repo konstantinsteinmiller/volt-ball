@@ -16,7 +16,7 @@ import { recordRushBest, recordVoltBest, type BestResult } from './progress'
 
 export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
-export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
+export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; secrets?: { found: boolean; x: number; y: number }[]; climbs?: { x: number; w: number; h: number }[]; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
 export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial'
 export type ActiveMap = Record<'left' | 'right' | 'jump' | 'dash' | 'beam' | 'radial', boolean>

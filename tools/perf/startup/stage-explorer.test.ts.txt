@@ -23,7 +23,7 @@ const explore = (id) => {
   const w = g.world
   g._die = () => { g.__dead = true }
   const reset = (x, y, phase, volt) => {
-    g.__dead = false; g.phase = 'playing'; g.introT = 0
+    g.__dead = false; g.phase = 'playing'; g.introT = 0; g.extraction = null; g._nearT = 0
     for (const sw of w.switches) if (sw.power) w.powered[sw.power] = true
     w.enemies = []; w.strikes = []; w.chase = null; w.projectiles = []; w.traps = []; w.grids = []
     for (const d of w.doors) d.open = true
@@ -73,7 +73,7 @@ const explore = (id) => {
         }
         mv = move
         g._step(DT)
-        if (g.phase === 'won') { reach.add(k); break }
+        if (g.phase === 'won' || g.extraction) { reach.add(k); break }
         if (g.__dead || !g.player.alive) break
         g.player.volt = volt
         const q = g.player

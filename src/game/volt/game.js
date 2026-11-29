@@ -25,6 +25,7 @@ import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
+import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
@@ -157,6 +158,10 @@ export class Game {
       const k = e.code;
       if (k === 'F2' && this.host.editor) { this.editor.toggle(); e.preventDefault(); return; } // level editor (#19)
       if (this.editor.enabled) return; // editor open → ignore gameplay keys
+      if (this.extraction && !e.repeat) { // the charge-up: shot / burst keys pump hard, the movement keys a third as much
+        if (k === 'KeyJ' || k === 'KeyK') this._pump('attack');
+        else if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) { this._pump('move'); e.preventDefault(); }
+      }
       // Keymap (smash-hit plan A2). NO Ctrl binding any more: holding Ctrl for the
       // radial while pressing W to jump fired the browser's Ctrl+W and closed the
       // tab — a page cannot block that. Shift is now a dash alias (Shift+W/A/D
@@ -197,6 +202,7 @@ export class Game {
     this.canvas.addEventListener('mousedown', (e) => {
       if (this.editor.enabled) return; // editor handles canvas clicks
       this.audio.resume();
+      if (this.extraction && (e.button === 0 || e.button === 2)) this._pump('attack');
       if (e.button === 0) this.mouse.beam = true;
       else if (e.button === 2) this.mouse.radial = true;
       e.preventDefault();
@@ -208,9 +214,51 @@ export class Game {
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), opt);
   }
 
+  _pump(kind) {
+    if (!pump(this.extraction, kind)) return;
+    this.juice.kick(kind === 'attack' ? 2.5 : 1);
+    this.audio.capsule(false, Math.min(14, this.extraction.presses)); // each press climbs the scale
+  }
+
+  /** The guardian is down and the dynamo is in reach: control is taken and the charge-up begins. */
+  _beginExtraction() {
+    const w = this.world, p = this.player;
+    this.extraction = createExtraction(w, p, this.time);
+    this.extraction.held = { beam: this.uiHold.beam || this.pad.beam, radial: this.uiHold.radial || this.pad.radial, move: this._moveDir() };
+    p.invuln = 99; p.dashing = false; p.sliding = false; p.trail.length = 0;
+    this.skills.reset(); this.audio.quietLoops(); this.audio.musicDuck(0.6);
+    w.projectiles = w.projectiles.filter((q) => q.from === 'player'); w.strikes = []; w.radial = null;
+    if (w.chase) w.chase.done = true;
+    this.tut._end?.(); this.tips._end?.();
+    this.juice.kick(4); this.audio.dash?.();
+  }
+
+  _stepExtraction(dt) {
+    const x = this.extraction, p = this.player;
+    // touch buttons and gamepads have no key events: their presses are read as edges here
+    const now = { beam: this.uiHold.beam || this.pad.beam, radial: this.uiHold.radial || this.pad.radial, move: this.uiMove || this.pad.move };
+    if (now.beam && !x.held.beam) this._pump('attack');
+    if (now.radial && !x.held.radial) this._pump('attack');
+    if (now.move && now.move !== x.held.move) this._pump('move');
+    x.held = now;
+    const ev = stepExtraction(x, p, dt);
+    p.invuln = 99; p.squash = x.phase === 'charge' ? x.pulse * 0.5 : 0;
+    if (ev === 'charge') { p.over = true; this.juice.flashScreen('#fff2a0', 0.35); this.juice.kick(5); this.audio.beamFire(false); }
+    if (x.phase === 'charge') {
+      this.audio.setCharge(x.p, x.p > 0.98);
+      this.juice.kick(0.4 + x.p * 1.4 * dt * 60 * 0.25);
+    }
+    if (ev === 'launch') { this.audio.setCharge(-1); this.audio.chargeLock(); this.audio.beamFire(true); this.juice.flashScreen('#fffbe0', 0.7); this.juice.kick(9); this.juice.hitstop(0.09); }
+    this.world.update(dt);
+    this.juice.update(dt);
+    if (ev === 'done') this._win(false);
+    this._hud();
+  }
+
   _jumpInput() {
     this.audio.resume();
     if (this.phase !== 'playing') return;
+    if (this.extraction) return; // the dynamo has the ball
     this.player.tryJump();
     this.tut.press('jump'); this.tips.press('jump');
     this.jumpFlash = this.time;
@@ -218,7 +266,7 @@ export class Game {
 
   _dashInput() {
     this.audio.resume();
-    if (this.phase !== 'playing') return;
+    if (this.phase !== 'playing' || this.extraction) return;
     this.player.tryDash();
     this.tut.press('dash'); this.tips.press('dash');
     this.dashFlash = this.time;
@@ -268,7 +316,7 @@ export class Game {
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
-    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null; this._cam = null;
+    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -403,6 +451,10 @@ export class Game {
     // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss (never wider than 600 units)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
     if (b) scale = Math.min(scale, Math.max(this.cssW / 840 * PORTRAIT_ZOOM, this.cssW / 600));
+    if (this.extraction && !this.juice.reduced) { // lean in while it charges (a time-based ease: computeView runs twice a frame)
+      const k = this.extraction.phase === 'roll' ? Math.min(1, this.extraction.t / this.extraction.rollTime) : 1;
+      scale *= 1 + 0.22 * k * k * (3 - 2 * k);
+    }
     const visW = this.cssW / scale, visH = this.cssH / scale;
     const p = this.player;
     // A calm camera. It does not chase the hero: it holds still while the hero moves inside a box around the middle
@@ -419,7 +471,9 @@ export class Game {
     if (cam.fx == null || Math.abs(p.cx - cam.fx) > visW * 0.9 || Math.abs(p.cy - cam.fy) > visH * 0.9) { cam.fx = p.cx; cam.fy = p.cy; cam.sx = null; } // a respawn or teleport snaps
     if (p.cx > cam.fx + dzx) cam.fx = p.cx - dzx; else if (p.cx < cam.fx - dzx) cam.fx = p.cx + dzx;
     if (p.cy > cam.fy + dzy) cam.fy = p.cy - dzy; else if (p.cy < cam.fy - dzy) cam.fy = p.cy + dzy;
-    const wantX = cam.fx + this.lookX, wantY = cam.fy;
+    // during the extraction the view settles on the dynamo
+    const ex = this.extraction;
+    const wantX = ex ? ex.dynamo.x : cam.fx + this.lookX, wantY = ex ? ex.dynamo.y - 90 + visH * 0.02 : cam.fy;
     cam.sx = cam.sx == null ? wantX : cam.sx + (wantX - cam.sx) * ease(4.5);
     cam.sy = cam.sy == null ? wantY : cam.sy + (wantY - cam.sy) * ease(3.5);
     let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
@@ -443,12 +497,13 @@ export class Game {
     const sx = (p.cx - view.camX) / view.w, sy = (p.cy - view.camY) / view.h;
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
-    return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr };
+    return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction };
   }
 
   _step(dt) {
     this.time += dt;
     this.world._lastDt = dt;
+    if (this.extraction) { this._stepExtraction(dt); return; }
     const view = this.computeView();
     const K = this.keys, M = this.mouse, U = this.uiHold, P = this.pad, D = this.dbgHold;
     this.input.beamHeld = K.beam || M.beam || U.beam || P.beam || D.beam;
@@ -614,8 +669,11 @@ export class Game {
 
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
+    // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction
+    const near = inReach(this.world, this.player);
+    this._nearT = near ? (this._nearT || 0) + dt : 0;
+    if (near && (this._nearT >= EXTRACT.delay || aabbOverlap(this.player.box, this.world.exit))) { this._beginExtraction(); return; }
     if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) {
-      if (!this.world.exitLocked) { this._win(false); return; }
       // sealed by its guardian: the gate answers (a knock and a spark), once in a while
       if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); }
     }
@@ -844,7 +902,11 @@ export class Game {
     this._save();
     const hasNext = i + 1 < LEVELS.length;
     // the Vue result card owns its copy + buttons; the engine reports facts only
-    this.ui.showResult({ boss, level: i, hasNext, time: this.time | 0, volt: Math.max(0, Math.round(this.player.volt)), hits: this.stats.hits, newWeapon });
+    // the charge-up is not part of the stage time
+    const found = this.prism_state.found || [], lv = this.world.level, top = this.world.top || 0;
+    const secrets = (lv.tanks || []).map((k) => ({ found: found.includes(k.id), x: k.x / lv.w, y: (lv.h - k.y) / (lv.h - top) }));
+    const climbs = (lv.towers || []).map((k) => ({ x: k.x / lv.w, w: k.w / lv.w, h: k.lip / (lv.h - top) }));
+    this.ui.showResult({ boss, level: i, hasNext, time: (this.extraction?.stageTime ?? this.time) | 0, volt: Math.max(0, Math.min(100, Math.round(this.player.volt))), hits: this.stats.hits, newWeapon, secrets, climbs });
   }
 
   // ── verification API ──

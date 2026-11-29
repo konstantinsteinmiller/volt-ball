@@ -45,6 +45,7 @@ export const ART_SHEETS = [
     rows: [['gunner-body', 'gunner-cannon', null, null], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
   },
   { id: 'hero-bolts', source: 'art-sheets/painted/hero-bolts', kind: 'fx', mode: 'grid', faces: 'right', maxH: 160, rows: [['hero-bolt-1', 'hero-bolt-2', 'hero-bolt-3', 'hero-bolt-4'], ['hero-bolt-5', 'hero-bolt-6', 'hero-spark', 'hero-crackle']] },
+  { id: 'extractor', source: 'art-sheets/painted/extractor', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['extractor-off', 'extractor-on', 'extractor-full']] },
   { id: 'hint-arrows', source: 'art-sheets/painted/hint-arrows', kind: 'ui', mode: 'grid', faces: 'front', maxH: 260, rows: [['sign-double', 'hint-arrow', 'hint-arrow-lit']] },
   { id: 'loading-bar', source: 'art-sheets/painted/loading-bar', kind: 'ui', mode: 'grid', faces: 'front', maxH: 110, rows: [['loadbar-frame'], ['loadbar-fill'], ['loadbar-spark']] },
   { id: 'strike-fx', source: 'art-sheets/painted/strike-fx', kind: 'fx', mode: 'grid', faces: 'front', maxH: 300, rows: [['strike-rune', 'strike-bolt', 'strike-cloud'], [null, null, 'strike-burst']] },
