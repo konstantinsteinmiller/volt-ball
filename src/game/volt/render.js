@@ -164,7 +164,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.scale(view.scale, view.scale);
   ctx.translate(-view.camX, -view.camY);
 
-  drawWires(ctx, world, time);
+  drawWires(ctx, world, time, view);
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
   drawPlatforms(ctx, world, view, time);
   drawBeacons(ctx, world, time, player);
@@ -767,17 +767,33 @@ const switchTarget = (world, s) => {
   if (s.power) { const p = world.platforms.find((q) => q.power === s.power); if (p) return { x: p.x + p.w / 2, y: p.y + p.h / 2 }; }
   return null;
 };
-const drawWires = (ctx, world, time) => {
+// Only the part of a wire that is on screen is drawn: a long dashed line (a tower's switch and its hatch, a lever far from
+// its lift) cost a slow phone more than everything else about the switch, even when none of it was visible.
+export const clipToView = (x0, y0, x1, y1, view, pad = 40) => {
+  let a = 0, b = 1;
+  const dx = x1 - x0, dy = y1 - y0;
+  for (const [p, q] of [[-dx, x0 - (view.camX - pad)], [dx, view.camX + view.w + pad - x0], [-dy, y0 - (view.camY - pad)], [dy, view.camY + view.h + pad - y0]]) {
+    if (p === 0) { if (q < 0) return null; continue; }
+    const r = q / p;
+    if (p < 0) a = Math.max(a, r); else b = Math.min(b, r);
+    if (a > b) return null;
+  }
+  return [x0 + dx * a, y0 + dy * a, x0 + dx * b, y0 + dy * b];
+};
+const drawWires = (ctx, world, time, view) => {
   ctx.save();
   for (const s of world.switches) {
     const t = switchTarget(world, s); if (!t) continue;
+    const seg = view ? clipToView(s.x, s.y, t.x, t.y, view) : [s.x, s.y, t.x, t.y];
+    if (!seg) continue;
+    const [x0, y0, x1, y1] = seg;
     if (!s.on) { // dormant conduit: a faint dashed line shows cause → effect
       ctx.strokeStyle = 'rgba(91,107,134,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
     } else {
       ctx.globalCompositeOperation = 'lighter';
       const fresh = clamp(1 - (time - (s._seenAt ??= time)) / 0.6, 0, 1);
-      strokeBolt(ctx, s.x, s.y, t.x, t.y, frameSeed(time, s.x | 0), { amp: 10 + fresh * 22, w: 1.5 + fresh * 2.5, col: RC.switchOn, core: '#d8fff0', alpha: 0.35 + fresh * 0.6, seg: 18 });
+      strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, s.x | 0), { amp: 10 + fresh * 22, w: 1.5 + fresh * 2.5, col: RC.switchOn, core: '#d8fff0', alpha: 0.35 + fresh * 0.6, seg: 18 });
       ctx.globalCompositeOperation = 'source-over';
     }
   }

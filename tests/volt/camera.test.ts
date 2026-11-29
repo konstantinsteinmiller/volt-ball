@@ -20,3 +20,13 @@ describe('camera', () => {
     expect(Math.abs(xs[0] - start)).toBeLessThan(40)
   })
 })
+
+describe('switch wires', () => {
+  it('only the part of a wire that is on screen is drawn, and none of one that is off it', async () => {
+    const { clipToView } = await import('@/game/volt/render.js')
+    const view = { camX: 0, camY: 0, w: 1000, h: 600 }
+    expect(clipToView(100, 100, 300, 200, view)).toEqual([100, 100, 300, 200])
+    expect(clipToView(500, 300, 500, -5000, view, 0)).toEqual([500, 300, 500, 0])
+    expect(clipToView(5000, -900, 6000, -2000, view)).toBe(null)
+  })
+})
