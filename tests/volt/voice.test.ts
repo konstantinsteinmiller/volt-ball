@@ -39,6 +39,12 @@ describe('callout voice', () => {
       expect(log).toEqual([])
     }
   })
+  it('a German game speaks German', () => {
+    const { a, log } = rig()
+    a._voice.de = { boom: 'bumm' }
+    a.setVoiceLang('de-DE'); a.voice('boom')
+    expect(log).toEqual(['start bumm'])
+  })
   it('an ad cuts the word off', () => {
     const { a, log } = rig()
     a.voice('saved'); a.setGated(true)

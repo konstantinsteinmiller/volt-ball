@@ -70,7 +70,8 @@ const data = Object.entries(VOICES).map(([lang, voices]) => ({
     })
     console.log(stem, takes.map((t) => `${t.dry.segs.length}/${t.cute.segs.length}/${t.extra.segs.length}seg ${t.dry.secs}s`).join(' '))
     return { id, name, source, note, takes }
-  }).filter((v) => v.takes.length)
+  }).filter((v) => v.takes.length),
+  game: existsSync(join(root, 'public', 'audio', 'voice', lang))
 }))
 
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volt voices: German, Spanish, English</title>
@@ -93,6 +94,7 @@ button[aria-pressed=true]{background:var(--teal);color:#07211c}button.play{backg
 <div id="list"></div></main><div id="choice">Nothing picked yet</div>
 <script>
 const WORDS=__WORDS__, DATA=__DATA__;
+const KINDS=['cranked','boom','bye','oof','ouch','low','shiny','open','saved','pow','yum','whee'];
 const LANG={de:'Deutsch',es:'Español',en:'English'}, picks={};
 const LABEL={dry:'Dry',cute:'Cute',extra:'Extra cute'};
 const audio=new Audio(); let stopAt=null;
@@ -102,9 +104,10 @@ const el=(t,props={},...kids)=>{const e=Object.assign(document.createElement(t),
 const list=document.getElementById('list'), tabs=document.getElementById('tabs'), boxes={};
 const summary=()=>{document.getElementById('choice').textContent=['de','es'].map(l=>LANG[l]+': '+(picks[l]||'not picked yet')).join('  ·  ')};
 const show=(lang)=>{audio.pause();for(const [l,b] of Object.entries(boxes)){b.box.hidden=l!==lang;b.tab.setAttribute('aria-pressed',l===lang)}};
-for(const {lang,voices} of DATA){
+for(const {lang,voices,game} of DATA){
  const box=el('div'), tab=el('button',{textContent:LANG[lang],onclick:()=>show(lang)});
  boxes[lang]={box,tab}; tabs.append(tab); list.append(box);
+ if(game){const g=el('section');g.append(el('h2',{textContent:'In the game now'}),el('p',{textContent:'The clips the game plays.'}),el('div',{className:'row'},...WORDS[lang].slice(0,12).map((w,i)=>el('button',{className:'word',textContent:w,onclick:()=>play('../../public/audio/voice/'+lang+'/'+KINDS[i]+'.ogg')}))));box.append(g)}
  for(const v of voices){
   const st={take:0,fx:'cute'}; const s=el('section');
   const now=()=>v.takes[st.take][st.fx];
