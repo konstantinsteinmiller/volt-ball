@@ -3,6 +3,7 @@ installCanvasPolyfills() // before anything draws: older browsers lack CanvasRen
 import { createApp, watch } from 'vue'
 import router from '@/router'
 import '@fontsource/russo-one/400.css' // the tech-plate UI face, bundled: portals forbid font CDNs
+import '@fontsource/bangers/400.css' // the comic face of the hero's callouts (src/game/volt/callouts.js)
 import '@/assets/css/tailwind.css'
 import '@/assets/css/index.sass'
 import { createI18n } from 'vue-i18n'

@@ -48,6 +48,7 @@
     "preview:video:cg": "node tools/preview-video/record.mjs --formats crazygames"
   },
   "dependencies": {
+    "@fontsource/bangers": "^5.3.0",
     "@fontsource/russo-one": "^5.3.0",
     "@playgama/bridge": "^2.3.1",
     "@vueuse/core": "^14.2.1",

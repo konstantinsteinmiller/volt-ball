@@ -146,6 +146,20 @@ export default {
       'hard': "Vanskelig",
       'challenger': "Utfordrer"
     },
+    'say': {
+      'cranked': "HELT TENT!",
+      'boom': "PANG!",
+      'bye': "HA DET!",
+      'oof': "UFF!",
+      'ouch': "AU!",
+      'low': "LITE SAFT…",
+      'shiny': "GLITTER!",
+      'open': "KJØR!",
+      'saved': "LAGRET!",
+      'pow': "KABLAM!",
+      'yum': "NAM!",
+      'whee': "JIPPI!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

@@ -146,6 +146,20 @@ export default {
       'hard': "Malfacila",
       'challenger': "Defianto"
     },
+    'say': {
+      'cranked': "ŜARGITA!",
+      'boom': "BUM!",
+      'bye': "ĜIS!",
+      'oof': "UF!",
+      'ouch': "AJ!",
+      'low': "MALMULTA KURENTO…",
+      'shiny': "BRILAS!",
+      'open': "EK EK!",
+      'saved': "KONSERVITA!",
+      'pow': "PAF!",
+      'yum': "NJAM!",
+      'whee': "HURA!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

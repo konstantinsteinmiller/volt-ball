@@ -146,6 +146,20 @@ export default {
       'hard': "Difícil",
       'challenger': "Desafiante"
     },
+    'say': {
+      'cranked': "A TOPE!",
+      'boom': "BUM!",
+      'bye': "ABUR!",
+      'oof': "UF!",
+      'ouch': "AI!",
+      'low': "SEN PILAS…",
+      'shiny': "BRILA!",
+      'open': "IMOS!",
+      'saved': "GARDADO!",
+      'pow': "ZAS!",
+      'yum': "ÑAM!",
+      'whee': "IUPI!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

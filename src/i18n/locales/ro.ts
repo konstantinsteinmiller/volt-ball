@@ -146,6 +146,20 @@ export default {
       'hard': "Greu",
       'challenger': "Provocator"
     },
+    'say': {
+      'cranked': "PE VOLTAJ!",
+      'boom': "BUM!",
+      'bye': "PA PA!",
+      'oof': "UF!",
+      'ouch': "AU!",
+      'low': "FĂRĂ BATERIE…",
+      'shiny': "SCLIPEȘTE!",
+      'open': "HAI!",
+      'saved': "SALVAT!",
+      'pow': "POC!",
+      'yum': "NIAM!",
+      'whee': "IUHU!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

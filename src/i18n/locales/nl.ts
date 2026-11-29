@@ -146,6 +146,20 @@ export default {
       'hard': "Moeilijk",
       'challenger': "Uitdager"
     },
+    'say': {
+      'cranked': "OPGEFOKT!",
+      'boom': "BOEM!",
+      'bye': "DOEI!",
+      'oof': "OEF!",
+      'ouch': "AUW!",
+      'low': "BIJNA LEEG…",
+      'shiny': "GLIMT!",
+      'open': "GAAN!",
+      'saved': "BEWAARD!",
+      'pow': "KABAM!",
+      'yum': "MJAM!",
+      'whee': "JOEPIE!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

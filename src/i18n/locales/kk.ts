@@ -146,6 +146,20 @@ export default {
       'hard': "Қиын",
       'challenger': "Сынаушы"
     },
+    'say': {
+      'cranked': "ЗАРЯДТАЛДЫМ!",
+      'boom': "ГҮРС!",
+      'bye': "САУ БОЛ!",
+      'oof': "УҺ!",
+      'ouch': "АХ!",
+      'low': "ТОК АЗ…",
+      'shiny': "ЖАРҚ!",
+      'open': "АЛҒА!",
+      'saved': "САҚТАЛДЫ!",
+      'pow': "ТАРС!",
+      'yum': "МҺМ!",
+      'whee': "УРА!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

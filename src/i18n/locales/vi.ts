@@ -146,6 +146,20 @@ export default {
       'hard': "Khó",
       'challenger': "Thách đấu"
     },
+    'say': {
+      'cranked': "SUNG ĐIỆN!",
+      'boom': "BÙM!",
+      'bye': "BÁI BAI!",
+      'oof': "HỰ!",
+      'ouch': "ÁI!",
+      'low': "HẾT PIN…",
+      'shiny': "LẤP LÁNH!",
+      'open': "TIẾN LÊN!",
+      'saved': "ĐÃ LƯU!",
+      'pow': "BỤP!",
+      'yum': "NGON!",
+      'whee': "YEAH!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

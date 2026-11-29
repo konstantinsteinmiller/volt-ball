@@ -146,6 +146,20 @@ export default {
       'hard': "Zor",
       'challenger': "Meydan okuyan"
     },
+    'say': {
+      'cranked': "GAZLANDIM!",
+      'boom': "GÜM!",
+      'bye': "HADİ EYVALLAH!",
+      'oof': "OF!",
+      'ouch': "AH!",
+      'low': "ŞARJ AZ…",
+      'shiny': "PARLIYOR!",
+      'open': "HAYDİ!",
+      'saved': "KAYDEDİLDİ!",
+      'pow': "PAT!",
+      'yum': "NAM!",
+      'whee': "YUPPİ!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

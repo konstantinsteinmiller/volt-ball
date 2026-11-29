@@ -146,6 +146,20 @@ export default {
       'hard': "Difficile",
       'challenger': "Défi"
     },
+    'say': {
+      'cranked': "SURVOLTÉ !",
+      'boom': "BOUM !",
+      'bye': "SALUT !",
+      'oof': "OUF !",
+      'ouch': "AÏE !",
+      'low': "PLUS DE JUS…",
+      'shiny': "ÇA BRILLE !",
+      'open': "FONCE !",
+      'saved': "SAUVÉ !",
+      'pow': "PAF !",
+      'yum': "MIAM !",
+      'whee': "YOUPI !"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

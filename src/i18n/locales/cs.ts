@@ -146,6 +146,20 @@ export default {
       'hard': "Těžká",
       'challenger': "Vyzyvatel"
     },
+    'say': {
+      'cranked': "NABITÝ!",
+      'boom': "BUM!",
+      'bye': "ČAU!",
+      'oof': "UF!",
+      'ouch': "AU!",
+      'low': "MÁLO ŠŤÁVY…",
+      'shiny': "BLÝSKÁ!",
+      'open': "JEDEM!",
+      'saved': "ULOŽENO!",
+      'pow': "PRÁSK!",
+      'yum': "MŇAM!",
+      'whee': "JUCHŮ!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

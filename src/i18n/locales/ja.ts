@@ -146,6 +146,20 @@ export default {
       'hard': "ハード",
       'challenger': "チャレンジャー"
     },
+    'say': {
+      'cranked': "ビリビリ！",
+      'boom': "ドカン！",
+      'bye': "またね！",
+      'oof': "うっ！",
+      'ouch': "いたっ！",
+      'low': "電池ピンチ…",
+      'shiny': "キラリ！",
+      'open': "いくぞ！",
+      'saved': "セーブ！",
+      'pow': "ズドン！",
+      'yum': "うまっ！",
+      'whee': "わーい！"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

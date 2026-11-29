@@ -146,6 +146,20 @@ export default {
       'hard': "Svår",
       'challenger': "Utmanare"
     },
+    'say': {
+      'cranked': "UPPSKRUVAD!",
+      'boom': "PANG!",
+      'bye': "HEJ DÅ!",
+      'oof': "UFF!",
+      'ouch': "AJ!",
+      'low': "LITE SAFT…",
+      'shiny': "GLITTER!",
+      'open': "KÖR!",
+      'saved': "SPARAT!",
+      'pow': "KABLAM!",
+      'yum': "MUMS!",
+      'whee': "HIHO!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

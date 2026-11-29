@@ -158,6 +158,7 @@ export class Skills {
     juice?.kick(isBig ? ST.shakeBeamMax : ST.shakeBeamTap);
     // the release lands: a beat of freeze and a teal flash for a charged wave
     if (isBig) { juice?.hitstop(0.05 + 0.05 * frac); juice?.flashScreen('#8ffbe6', 0.18 + 0.2 * frac); }
+    if (isBig) juice?.say?.('boom');
     audio?.radial(isBig);
   }
 }

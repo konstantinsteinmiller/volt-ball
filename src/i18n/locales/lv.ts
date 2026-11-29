@@ -146,6 +146,20 @@ export default {
       'hard': "Grūti",
       'challenger': "Izaicinātājs"
     },
+    'say': {
+      'cranked': "UZLĀDĒTS!",
+      'boom': "BŪM!",
+      'bye': "ATĀ!",
+      'oof': "UH!",
+      'ouch': "AI!",
+      'low': "MAZ STRĀVAS…",
+      'shiny': "MIRDZ!",
+      'open': "AIZIET!",
+      'saved': "SAGLABĀTS!",
+      'pow': "BLĀKŠ!",
+      'yum': "ŅAM!",
+      'whee': "URĀ!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

@@ -146,6 +146,20 @@ export default {
       'hard': "Nehéz",
       'challenger': "Kihívó"
     },
+    'say': {
+      'cranked': "FELPÖRÖGTEM!",
+      'boom': "BUMM!",
+      'bye': "SZIA!",
+      'oof': "UFF!",
+      'ouch': "AÚ!",
+      'low': "KEVÉS A SZUFLA…",
+      'shiny': "CSILLOG!",
+      'open': "GYERÜNK!",
+      'saved': "MENTVE!",
+      'pow': "BUMSZ!",
+      'yum': "NYAMI!",
+      'whee': "JUHÚ!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

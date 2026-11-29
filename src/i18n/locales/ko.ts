@@ -146,6 +146,20 @@ export default {
       'hard': "어려움",
       'challenger': "챌린저"
     },
+    'say': {
+      'cranked': "풀충전!",
+      'boom': "펑!",
+      'bye': "안녕!",
+      'oof': "으윽!",
+      'ouch': "아야!",
+      'low': "배터리 부족…",
+      'shiny': "반짝!",
+      'open': "가자!",
+      'saved': "저장!",
+      'pow': "빠샤!",
+      'yum': "냠!",
+      'whee': "야호!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

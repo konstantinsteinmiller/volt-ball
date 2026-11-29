@@ -146,6 +146,20 @@ export default {
       'hard': "Sunki",
       'challenger': "Iššūkio"
     },
+    'say': {
+      'cranked': "ĮSIELEKTRINAU!",
+      'boom': "BUM!",
+      'bye': "IKI!",
+      'oof': "UF!",
+      'ouch': "AI!",
+      'low': "MAŽAI SROVĖS…",
+      'shiny': "BLIZGA!",
+      'open': "PIRMYN!",
+      'saved': "IŠSAUGOTA!",
+      'pow': "PAUKŠT!",
+      'yum': "NIAM!",
+      'whee': "VALIO!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

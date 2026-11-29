@@ -146,6 +146,20 @@ export default {
       'hard': "Çətin",
       'challenger': "Çağırışçı"
     },
+    'say': {
+      'cranked': "ŞARJDAYAM!",
+      'boom': "GUMP!",
+      'bye': "SAĞ OL!",
+      'oof': "UF!",
+      'ouch': "AY!",
+      'low': "CƏRƏYAN AZ…",
+      'shiny': "PARILTI!",
+      'open': "GEDƏK!",
+      'saved': "SAXLANDI!",
+      'pow': "TAPP!",
+      'yum': "NAM!",
+      'whee': "YAŞASIN!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

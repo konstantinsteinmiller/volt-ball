@@ -146,6 +146,20 @@ export default {
       'hard': "Qiyin",
       'challenger': "Sinovchi"
     },
+    'say': {
+      'cranked': "QUVVATDAMAN!",
+      'boom': "GUMBUR!",
+      'bye': "XAYR!",
+      'oof': "UF!",
+      'ouch': "VOY!",
+      'low': "QUVVAT KAM…",
+      'shiny': "YALTIRAR!",
+      'open': "KETDIK!",
+      'saved': "SAQLANDI!",
+      'pow': "TARS!",
+      'yum': "NAM!",
+      'whee': "URA!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

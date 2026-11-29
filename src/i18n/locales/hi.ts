@@ -146,6 +146,20 @@ export default {
       'hard': "कठिन",
       'challenger': "चैलेंजर"
     },
+    'say': {
+      'cranked': "फुल पावर!",
+      'boom': "धूम!",
+      'bye': "बाय!",
+      'oof': "उफ़!",
+      'ouch': "आउच!",
+      'low': "करंट कम…",
+      'shiny': "चमक!",
+      'open': "चलो!",
+      'saved': "सेव!",
+      'pow': "धड़ाम!",
+      'yum': "यम!",
+      'whee': "वाह!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

@@ -146,6 +146,20 @@ export default {
       'hard': "Сложная",
       'challenger': "Претендент"
     },
+    'say': {
+      'cranked': "НА ВЗВОДЕ!",
+      'boom': "БУМ!",
+      'bye': "ПОКА!",
+      'oof': "УФ!",
+      'ouch': "АЙ!",
+      'low': "ТОКА МАЛО…",
+      'shiny': "БЛЕСТЯШКА!",
+      'open': "ВПЕРЁД!",
+      'saved': "СОХРАНЕНО!",
+      'pow': "БАЦ!",
+      'yum': "НЯМ!",
+      'whee': "УРА!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

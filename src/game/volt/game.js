@@ -248,7 +248,7 @@ export class Game {
       this.audio.setCharge(x.p, x.p > 0.98);
       this.juice.kick(0.4 + x.p * 1.4 * dt * 60 * 0.25);
     }
-    if (ev === 'launch') { this.audio.setCharge(-1); this.audio.chargeLock(); this.audio.beamFire(true); this.juice.flashScreen('#fffbe0', 0.7); this.juice.kick(9); this.juice.hitstop(0.09); }
+    if (ev === 'launch') { this.juice.say('bye'); this.audio.setCharge(-1); this.audio.chargeLock(); this.audio.beamFire(true); this.juice.flashScreen('#fffbe0', 0.7); this.juice.kick(9); this.juice.hitstop(0.09); }
     this.world.update(dt);
     this.juice.update(dt);
     if (ev === 'done') this._win(false);
@@ -648,13 +648,18 @@ export class Game {
     } else this.heartT = 0;
     const vf = p.volt / GT.voltMax;
     this.audio.setTension(p.alive && vf < 0.25 ? clamp((0.25 - vf) / 0.25, 0, 1) : 0);
+    if (p.alive && vf < 0.25 && !this._wasLow) this.juice.say('low');
+    this._wasLow = vf < 0.25;
+    // the guardian just fell: the way out is open
+    if (this._wasLocked && this.world.exit && !this.world.exitLocked) this.juice.say('open');
+    this._wasLocked = !!(this.world.exit && this.world.exitLocked);
 
     // OVERPOWERED (roadmap #20): overcharge >110% → a little faster, one-shot contact for TWO foes, no damage;
     // burns overDrain%/s until it drops below 100 % (or two kills spend it).
     if (p.alive) {
       if (!p.over && p.volt > GT.overEnter) {
         p.over = true; p.overKills = 0;
-        this.juice.spawnLabel('volt.fx.overpowered', p.cx, p.cy - 46, '#ffe23a', 42);
+        this.juice.say('cranked');
         this.juice.flashScreen('#fff2a0', 0.5); this.juice.kick(GT.shakeBeamMax);
         this.audio.beamFire(true);
       }
@@ -720,6 +725,7 @@ export class Game {
         if (w.level && w.level.noOvercharge) p.volt = Math.min(p.volt + gain, Math.max(p.volt, GT.voltMax));
         else p.addVolt(gain);
         this.juice.capsule(c.x, c.y, c.big);
+        if (c.big) this.juice.say('yum');
         this.capCombo = this.time - this.lastCapAt < GT.comboWindow ? this.capCombo + 1 : 0; this.lastCapAt = this.time;
         this.audio.capsule(c.big, this.capCombo); // the arpeggio climbs within the combo window (plan B7)
       }
@@ -732,7 +738,7 @@ export class Game {
       s.found = [...new Set([...(s.found || []), t.id])];
       s.tanks = Math.min(GT.tankMax, (s.tanks | 0) + 1);
       this.juice.capsule(t.x, t.y, true); this.juice.flashScreen('#aef2ff', 0.3); this.juice.kick(2);
-      this.juice.spawnLabel('volt.fx.tank', t.x, t.y - 36, '#7fe9ff', 32); this.audio.tankFound?.();
+      this.juice.say('shiny'); this.audio.tankFound?.();
       this.audio.capsule(true, 2); this.audio.capsule(true, 4);
       this._save();
     }
@@ -810,7 +816,7 @@ export class Game {
     this.cp = { x, y }; this.cpUsed = false;
     this.phase = 'playing'; this.host.onPhase?.('playing');
     this._arrive();
-    this.juice.spawnLabel('volt.fx.respawn', tap.x, y - 10, '#7fd8ff', 26);
+    this.juice.say('oof');
   }
 
   _die() {
@@ -842,7 +848,7 @@ export class Game {
       if (this.world.boss && this.deathsHere >= GT.bossHintDeaths) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
       this.juice.death(dx, dy);
       this.player.invuln = 1.0; // brief mercy invuln on the fresh start
-      this.juice.spawnLabel('volt.fx.retry', this.world.spawn.x + p.w / 2, this.world.spawn.y - 10, '#ff5c7a', 26);
+      this.juice.say('oof');
       return;
     }
     // first death on a normal level → seamless checkpoint respawn
@@ -854,7 +860,7 @@ export class Game {
     p.volt = GT.checkpointVolt;
     p.invuln = 1.0; // brief mercy invuln on respawn
     this._arrive();
-    this.juice.spawnLabel('volt.fx.respawn', cp.x + p.w / 2, cp.y - 10, '#7fd8ff', 26);
+    this.juice.say('oof');
   }
 
   /** The rewarded video was watched: back at the last ground touched, full Volt, once per run. */
@@ -868,7 +874,7 @@ export class Game {
     this.phase = 'playing'; this.host.onPhase?.('playing');
     this._arrive();
     this.ui.hideDown?.();
-    this.juice.spawnLabel('volt.fx.respawn', cp.x + p.w / 2, cp.y - 10, '#7fd8ff', 26);
+    this.juice.say('oof');
   }
   /** Declined (or the ad failed): the normal second-death outcome, the lit beacon or a fresh stage. */
   restartRun() {

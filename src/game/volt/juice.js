@@ -2,6 +2,7 @@
 // "abnormally strong"; capped hard here). Electric, capsule, explosion and boss
 // bursts; a brief flash on big events. No constant tremble.
 
+import { createCallouts, say, updateCallouts, clearCallout, CALLOUT_FONT } from './callouts.js';
 import { TUNING } from './tuning.js';
 import { ParticlePool, rng, rrange, clamp, TAU } from './core.js';
 
@@ -28,10 +29,12 @@ export class Juice {
     this.reduced = false; // Options → reduced motion (set by the host)
     /** @type {((key: string) => string) | null} */
     this.tr = null;       // i18n for canvas labels (set by the host)
+    this.callouts = createCallouts(); // the comic voice over the hero's head
+    try { document.fonts?.load(`40px ${CALLOUT_FONT}`); } catch { /* the fallback face stands in */ }
     this.reset();
   }
   reset() {
-    this.shake = 0; this.flash = 0; this.flashCol = '#ffffff'; this.freezeT = 0; this.slowmoT = 0; this.slowmoScale = 1; this.labels = []; this.particles.clear();
+    this.shake = 0; this.flash = 0; this.flashCol = '#ffffff'; this.freezeT = 0; this.slowmoT = 0; this.slowmoScale = 1; this.labels = []; this.particles.clear(); if (this.callouts) clearCallout(this.callouts);
     this.bolts = [];   // transient world-space lightning bolts {x0,y0,x1,y1,life,maxLife,w,col,seed} (plan B5)
     this.scorches = []; // fading wall scorch marks where a beam stopped (plan B3)
     this.rings = [];    // expanding shock rings {x,y,r0,r1,life,maxLife,col,w} (muzzle recoil, plan B3)
@@ -112,6 +115,7 @@ export class Juice {
   }
   // ── stage set pieces (hazards.js) ──
   spring(x, y) {
+    this.say('whee');
     this.kick(2);
     this.rings.push({ x, y, r0: 6, r1: 70, life: 0.25, maxLife: 0.25, col: JC.arc, w: 4 });
     this.particles.burst(x, y, 14, { color: JC.beamHot, speedMin: 120, speedMax: 360, grav: 900, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.2 });
@@ -131,6 +135,7 @@ export class Juice {
     this.particles.burst(x, y, big ? 16 : 9, { color: JC.beamHot, speedMin: 90, speedMax: 340, lifeMin: 0.15, lifeMax: 0.4, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.6 });
   }
   gridOn(x, y) {
+    this.say('saved');
     this.kick(3);
     this.rings.push({ x, y, r0: 10, r1: 150, life: 0.5, maxLife: 0.5, col: JC.radial, w: 5 });
     this.rings.push({ x, y, r0: 10, r1: 90, life: 0.35, maxLife: 0.35, col: JC.arc, w: 4 });
@@ -191,7 +196,11 @@ export class Juice {
   hitstop(t) { this.freezeT = Math.max(this.freezeT, this.reduced ? t * 0.5 : t); }
   slowmo(t, scale) { if (this.reduced) return; this.slowmoT = Math.max(this.slowmoT, t); this.slowmoScale = scale; }
 
+  /** A comic callout over the hero (callouts.js); the engine and the effects both speak through here. */
+  say(kind) { return say(this.callouts, kind); }
+
   update(dt) {
+    updateCallouts(this.callouts, dt);
     this.shake = Math.max(0, this.shake - dt * 36);
     this.flash = Math.max(0, this.flash - dt * 2.4);
     for (let i = this.labels.length - 1; i >= 0; i--) {
@@ -233,6 +242,7 @@ export class Juice {
     this.particles.burst(x, y, big ? 22 : 12, { color: big ? JC.capsuleB : JC.capsuleS, speedMin: 60, speedMax: 280, lifeMin: 0.25, lifeMax: 0.7, sizeMin: 2, sizeMax: 5, additive: true, drag: 2 });
   }
   enemyDie(x, y, type, h = 40) {
+    this.say('pow');
     this.kick(1.5);
     // the robot bursts into its own painted rig parts (drawn only where painted)
     for (const [key, k] of RIG_DEBRIS[type] || []) {
@@ -244,6 +254,7 @@ export class Juice {
     this.particles.burst(x, y, 18, { color: (type === 'charger' || type === 'shooter') ? JC.enemy2 : JC.enemy, speedMin: 90, speedMax: 360, grav: 600, lifeMin: 0.3, lifeMax: 0.8, sizeMin: 2, sizeMax: 6, drag: 0.8 });
   }
   hit(x, y) {
+    this.say('ouch');
     this.kick(TUNING.shakeHit);
     this.flashScreen('#ff3b4e', 0.16);
     this.particles.burst(x, y, 16, { color: JC.trap, speedMin: 80, speedMax: 360, lifeMin: 0.2, lifeMax: 0.6, sizeMin: 2, sizeMax: 5, additive: true, drag: 1.5 });
@@ -259,6 +270,7 @@ export class Juice {
     this.particles.burst(x, y, 4 + Math.round(f * 10), { color: JC.beamHot, speedMin: 90, speedMax: 120 + f * 260, lifeMin: 0.15, lifeMax: 0.4, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.5 });
   }
   bossCrack(x, y) {
+    this.say('boom');
     this.kick(6);
     this.puff(CRACK_FX, x, y, 170, 0.5);
     this.particles.burst(x, y, 36, { color: '#ffffff', speedMin: 120, speedMax: 520, lifeMin: 0.3, lifeMax: 0.9, sizeMin: 2, sizeMax: 6, additive: true, drag: 1.2 });

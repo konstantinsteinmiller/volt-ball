@@ -146,6 +146,20 @@ export default {
       'hard': "Teško",
       'challenger': "Izazivač"
     },
+    'say': {
+      'cranked': "NABIJEN!",
+      'boom': "BUM!",
+      'bye': "BOK!",
+      'oof': "UF!",
+      'ouch': "JAO!",
+      'low': "MALO STRUJE…",
+      'shiny': "SJAJI!",
+      'open': "IDEMO!",
+      'saved': "SPREMLJENO!",
+      'pow': "TRAS!",
+      'yum': "NJAM!",
+      'whee': "JUHU!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

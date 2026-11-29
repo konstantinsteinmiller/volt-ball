@@ -146,6 +146,20 @@ export default {
       'hard': "Sulit",
       'challenger': "Penantang"
     },
+    'say': {
+      'cranked': "NGEGAS!",
+      'boom': "DUAR!",
+      'bye': "DADAH!",
+      'oof': "UH!",
+      'ouch': "ADUH!",
+      'low': "SETRUM TIPIS…",
+      'shiny': "KILAU!",
+      'open': "GAS GAS!",
+      'saved': "TERSIMPAN!",
+      'pow': "DOR!",
+      'yum': "NYAM!",
+      'whee': "ASYIK!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

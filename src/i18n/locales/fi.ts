@@ -146,6 +146,20 @@ export default {
       'hard': "Vaikea",
       'challenger': "Haastaja"
     },
+    'say': {
+      'cranked': "LATINGISSA!",
+      'boom': "PUM!",
+      'bye': "MOIKKA!",
+      'oof': "UH!",
+      'ouch': "AUTS!",
+      'low': "VIRTA VÄHISSÄ…",
+      'shiny': "KIMALLUS!",
+      'open': "MENOKSI!",
+      'saved': "TALLESSA!",
+      'pow': "PAM!",
+      'yum': "NAM!",
+      'whee': "JIPII!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

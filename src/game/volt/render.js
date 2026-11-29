@@ -13,6 +13,7 @@ import { ART, sprite, drawSprite, flashSprite } from './art.js';
 import { drawHazardsBack, drawHazardsFront, drawBeacons } from './hazardsRender.js';
 import { radialReach, radialTargets } from './skills.js';
 import { drawDynamo, drawAura, drawExtractFront } from './extractRender.js';
+import { drawCallout } from './callouts.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
 // With the art layer on, everything the code still draws (lightning, platforms,
@@ -195,6 +196,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawParticles(ctx, juice);
   drawHazardsFront(ctx, world, time, view); // strike bolts, the blackout wall
   drawLabels(ctx, juice, view);
+  drawCallout(ctx, juice.callouts, player, view, (k) => (juice.tr ? juice.tr(`volt.say.${k}`) : k), juice.reduced);
 
   ctx.restore();
 

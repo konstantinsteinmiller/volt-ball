@@ -146,6 +146,20 @@ export default {
       'hard': "ยาก",
       'challenger': "ผู้ท้าชิง"
     },
+    'say': {
+      'cranked': "ไฟแรง!",
+      'boom': "ตูม!",
+      'bye': "บาย!",
+      'oof': "อุ๊!",
+      'ouch': "โอ๊ย!",
+      'low': "ไฟอ่อน…",
+      'shiny': "วิบวับ!",
+      'open': "ลุย!",
+      'saved': "เซฟแล้ว!",
+      'pow': "เปรี้ยง!",
+      'yum': "ง่ำ!",
+      'whee': "เย้!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

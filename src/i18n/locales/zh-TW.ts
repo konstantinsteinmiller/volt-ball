@@ -146,6 +146,20 @@ export default {
       'hard': "困難",
       'challenger': "挑戰者"
     },
+    'say': {
+      'cranked': "超帶電！",
+      'boom': "轟！",
+      'bye': "掰掰！",
+      'oof': "呃！",
+      'ouch': "哎喲！",
+      'low': "沒電了…",
+      'shiny': "閃亮！",
+      'open': "衝呀！",
+      'saved': "已存！",
+      'pow': "啪！",
+      'yum': "好吃！",
+      'whee': "嗚呼！"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

@@ -146,6 +146,20 @@ export default {
       'hard': "صعب",
       'challenger': "التحدي"
     },
+    'say': {
+      'cranked': "مشحون!",
+      'boom': "بوم!",
+      'bye': "سلام!",
+      'oof': "أف!",
+      'ouch': "آخ!",
+      'low': "الطاقة قليلة…",
+      'shiny': "لامع!",
+      'open': "هيا!",
+      'saved': "حُفظ!",
+      'pow': "طاخ!",
+      'yum': "يم!",
+      'whee': "ياي!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

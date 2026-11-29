@@ -146,6 +146,20 @@ export default {
       'hard': "Difficile",
       'challenger': "Sfidante"
     },
+    'say': {
+      'cranked': "A MILLE!",
+      'boom': "BUM!",
+      'bye': "CIAO!",
+      'oof': "UFF!",
+      'ouch': "AHI!",
+      'low': "SCARICO…",
+      'shiny': "LUCCICA!",
+      'open': "VIA VIA!",
+      'saved': "SALVATO!",
+      'pow': "SBAM!",
+      'yum': "GNAM!",
+      'whee': "IUHU!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

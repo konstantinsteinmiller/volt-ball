@@ -146,6 +146,20 @@ export default {
       'hard': "Δύσκολο",
       'challenger': "Πρόκληση"
     },
+    'say': {
+      'cranked': "ΣΤΑ ΥΨΗ!",
+      'boom': "ΜΠΑΜ!",
+      'bye': "ΓΕΙΑ!",
+      'oof': "ΟΥΦ!",
+      'ouch': "ΑΟΥ!",
+      'low': "ΛΙΓΟ ΡΕΥΜΑ…",
+      'shiny': "ΛΑΜΠΕΙ!",
+      'open': "ΠΑΜΕ!",
+      'saved': "ΣΩΘΗΚΕ!",
+      'pow': "ΓΚΟΥΠ!",
+      'yum': "ΝΙΑΜ!",
+      'whee': "ΓΙΟΥΠΙ!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

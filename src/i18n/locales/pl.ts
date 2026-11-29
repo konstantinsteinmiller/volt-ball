@@ -146,6 +146,20 @@ export default {
       'hard': "Trudny",
       'challenger': "Pretendent"
     },
+    'say': {
+      'cranked': "NABUZOWANY!",
+      'boom': "BUM!",
+      'bye': "PA PA!",
+      'oof': "UFF!",
+      'ouch': "AUĆ!",
+      'low': "MAŁO PRĄDU…",
+      'shiny': "BŁYSZCZY!",
+      'open': "DAWAJ!",
+      'saved': "ZAPISANE!",
+      'pow': "ŁUP!",
+      'yum': "MNIAM!",
+      'whee': "JUHU!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",

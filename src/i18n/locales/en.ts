@@ -150,6 +150,20 @@ export default {
       'hard': "Hard",
       'challenger': "Challenger"
     },
+    'say': {
+      'cranked': "CRANKED!",
+      'boom': "BOOM!",
+      'bye': "SEE YA!",
+      'oof': "OOF!",
+      'ouch': "OUCH!",
+      'low': "LOW JUICE…",
+      'shiny': "SHINY!",
+      'open': "GO GO!",
+      'saved': "SAVED!",
+      'pow': "KAPOW!",
+      'yum': "YUM!",
+      'whee': "WHEE!"
+    },
     'weapon': {
       'buster': "Volt Buster",
       'mortar': "Arc Mortar",
