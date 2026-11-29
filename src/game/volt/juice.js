@@ -197,7 +197,7 @@ export class Juice {
   slowmo(t, scale) { if (this.reduced) return; this.slowmoT = Math.max(this.slowmoT, t); this.slowmoScale = scale; }
 
   /** A comic callout over the hero (callouts.js); the engine and the effects both speak through here. */
-  say(kind) { return say(this.callouts, kind); }
+  say(kind) { const took = say(this.callouts, kind); if (took) this.onSay?.(kind); return took; }
 
   update(dt) {
     updateCallouts(this.callouts, dt);

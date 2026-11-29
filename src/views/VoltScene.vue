@@ -88,6 +88,7 @@ onMounted(() => {
   const syncCanvasText = (): void => {
     TUT_TEXT.hold = t('volt.tut.hold'); TUT_TEXT.tap = t('volt.tut.tap'); TUT_TEXT.walljump = t('volt.tut.walljump')
     CANVAS_FONT.stack = fontStackFor(String(locale.value))
+    game.audio.setVoiceLang(locale.value) // the callout voice, where this language has one
   }
   syncCanvasText()
   stopWatchers.push(

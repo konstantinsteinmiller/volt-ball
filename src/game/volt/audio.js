@@ -1,5 +1,8 @@
 import { FIRST_SFX } from './assetPlan.js';
 import MUSIC from './music.json';
+import { CALLOUTS } from './callouts.js';
+const VOICE_GAIN = 1.1; // the words sit just above the effects
+export const VOICE_LANGS = ['en']; // languages with clips in public/audio/voice/
 const MUSIC_GAIN = 0.55; // the loops are mastered at -15 LUFS; the effects sit on top of them
 // audio.js — fully procedural WebAudio (no asset files). One-shot electric SFX
 // for movement + both skills + combat. Lazily created on first gesture.
@@ -35,6 +38,7 @@ export class Audio2 {
       this.ctx = new AC(); this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination); this.sfx = this.ctx.createGain(); this.sfx.connect(this.master); this._apply();
       this._loadSfx();
+      this._loadVoice();
       this._musicInit();
     } catch { return false; } return true;
   }
@@ -48,6 +52,7 @@ export class Audio2 {
   setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this.muted = this.volume <= 0; this._apply(); }
   setGated(g) {
     this.gated = !!g; this._apply();
+    if (this.gated) this._stopVoice(); // no half a word left over for after the ad
     if (!this.ctx) return;
     if (this.gated && this.ctx.state === 'running') this.ctx.suspend();
     else if (!this.gated && this.ctx.state === 'suspended') this.ctx.resume();
@@ -57,7 +62,7 @@ export class Audio2 {
   setMusicVolume(v) { this.musicScale = Math.max(0, Math.min(1, v)) * 2; this._apply(); }
   // master = the gate (ads, pause); under it the effects bus and the music bus each follow their own slider
   _apply() { this._musicApply(); if (this.master) this.master.gain.value = this.gated ? 0 : 0.5; if (this.sfx) this.sfx.gain.value = this.muted ? 0 : (this.volume ?? 1); }
-  dispose() { try { this.ctx && this.ctx.close(); } catch { /* already closed */ } this.ctx = null; this.master = null; this._loops = null; this._nbuf = null; }
+  dispose() { try { this.ctx && this.ctx.close(); } catch { /* already closed */ } this.ctx = null; this.master = null; this._loops = null; this._nbuf = null; this._voice = null; this._voiceNow = null; }
 
   // ── Music (roadmap #sound-1) ──────────────────────────────────────────────
   // Two seamless loops, 'run' for stages and 'boss' for arenas, composed offline (scripts/music/volt).
@@ -134,6 +139,43 @@ export class Audio2 {
     src.connect(g).connect(this.sfx); src.start();
     return { src, g };
   }
+  // ── The callout voice ─────────────────────────────────────────────────────
+  // public/audio/voice/<lang>/<callout>.ogg (tools/voice/cut.mjs). A game set to a language without
+  // a voice shows its callouts silently, and only the language in use is ever downloaded. One word
+  // at a time, on the effects bus, so the effects slider, mute and the ad gate cover it.
+  /** The host passes the game's locale; null voiceLang = this language has no voice. */
+  setVoiceLang(locale) {
+    const lang = String(locale).split('-')[0];
+    const next = VOICE_LANGS.includes(lang) ? lang : null;
+    if (next === this.voiceLang) return;
+    this._stopVoice(); this.voiceLang = next;
+    if (this.ctx) this._loadVoice();
+  }
+  _loadVoice() {
+    const lang = this.voiceLang;
+    if (!lang || typeof fetch === 'undefined') return;
+    const banks = (this._voice ||= {});
+    if (banks[lang]) return;
+    const bank = (banks[lang] = {});
+    const one = (kind) => fetch(`${SFX_BASE}audio/voice/${lang}/${kind}.ogg`).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((buf) => (buf && this.ctx ? this.ctx.decodeAudioData(buf) : null))
+      .then((buf) => { if (buf) bank[kind] = buf; })
+      .catch(() => { /* this word stays silent: its bubble still shows */ });
+    const go = () => Object.keys(CALLOUTS).reduce((chain, kind) => chain.then(() => one(kind)), Promise.resolve());
+    if (this.whenIdle) this.whenIdle().then(go); else go();
+  }
+  /** Speak a callout as it appears; the one before it gives way, like its bubble does. */
+  voice(kind) {
+    if (!this.voiceLang || this.muted || this.gated || !this.ctx) return;
+    const buf = this._voice?.[this.voiceLang]?.[kind]; if (!buf) return; // not in yet: never a late word
+    this._stopVoice();
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = VOICE_GAIN;
+    src.connect(g).connect(this.sfx); src.start();
+    this._voiceNow = { src, g };
+  }
+  _stopVoice() { this._stopSfx(this._voiceNow); this._voiceNow = null; }
+
   _stopSfx(h, fade = 0.04) {
     if (!h || !h.src) return;
     try { const t = this.ctx.currentTime; h.g.gain.setTargetAtTime(0, t, fade / 3); h.src.stop(t + fade * 2); } catch { /* already stopped */ }

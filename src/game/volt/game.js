@@ -57,6 +57,7 @@ export class Game {
     this._ac = new AbortController(); // every listener the engine adds dies with dispose()
     this.world = new World(); this.player = new Player(); this.skills = new Skills();
     this.juice = new Juice(); this.juice.tr = (k) => host.t(k); this.audio = new Audio2();
+    this.juice.onSay = (k) => this.audio.voice(k); // the callout is heard as it appears
     this.editor = new Editor(this);
     this.acc = 0; this.last = 0; this.running = false;
     this.keys = { left: false, right: false, beam: false, radial: false }; this.uiMove = 0;
