@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Giảm chuyển động",
       'resetBody': "Mọi màn đã mở khóa sẽ mất. Bắt đầu lại từ màn 1?",
-      'difficulty': "Độ khó"
+      'difficulty': "Độ khó",
+      'graphics': "Hiệu ứng",
+      'ghost': "Bóng ma kỷ lục"
     },
     'fx': {
       'overpowered': "QUÁ TẢI",
@@ -159,6 +161,11 @@ export default {
       'pow': "BỤP!",
       'yum': "NGON!",
       'whee': "YEAH!"
+    },
+    'graphics': {
+      'auto': "Tự động",
+      'full': "Đầy đủ",
+      'lite': "Giảm bớt"
     },
     'weapon': {
       'buster': "Volt Buster",

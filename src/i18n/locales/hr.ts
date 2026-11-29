@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Smanji pokrete",
       'resetBody': "Sve otključane razine bit će izgubljene. Početi ispočetka od razine 1?",
-      'difficulty': "Težina"
+      'difficulty': "Težina",
+      'graphics': "Efekti",
+      'ghost': "Duh rekorda"
     },
     'fx': {
       'overpowered': "PREOPTEREĆENJE",
@@ -159,6 +161,11 @@ export default {
       'pow': "TRAS!",
       'yum': "NJAM!",
       'whee': "JUHU!"
+    },
+    'graphics': {
+      'auto': "Automatski",
+      'full': "Puni",
+      'lite': "Smanjeni"
     },
     'weapon': {
       'buster': "Volt Buster",

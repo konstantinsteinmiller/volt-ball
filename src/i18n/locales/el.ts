@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Λιγότερη κίνηση",
       'resetBody': "Όλες οι ξεκλείδωτες πίστες θα χαθούν. Νέα αρχή από την πίστα 1;",
-      'difficulty': "Δυσκολία"
+      'difficulty': "Δυσκολία",
+      'graphics': "Εφέ",
+      'ghost': "Φάντασμα του ρεκόρ"
     },
     'fx': {
       'overpowered': "ΥΠΕΡΦΟΡΤΙΣΗ",
@@ -159,6 +161,11 @@ export default {
       'pow': "ΓΚΟΥΠ!",
       'yum': "ΝΙΑΜ!",
       'whee': "ΓΙΟΥΠΙ!"
+    },
+    'graphics': {
+      'auto': "Αυτόματα",
+      'full': "Πλήρη",
+      'lite': "Μειωμένα"
     },
     'weapon': {
       'buster': "Volt Buster",

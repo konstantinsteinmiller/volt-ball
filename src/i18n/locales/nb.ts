@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Reduser bevegelse",
       'resetBody': "Alle åpnede brett går tapt. Starte på nytt fra brett 1?",
-      'difficulty': "Vanskelighetsgrad"
+      'difficulty': "Vanskelighetsgrad",
+      'graphics': "Effekter",
+      'ghost': "Rekordspøkelse"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -159,6 +161,11 @@ export default {
       'pow': "KABLAM!",
       'yum': "NAM!",
       'whee': "JIPPI!"
+    },
+    'graphics': {
+      'auto': "Auto",
+      'full': "Fulle",
+      'lite': "Reduserte"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Minska rörelser",
       'resetBody': "Alla upplåsta banor försvinner. Börja om från bana 1?",
-      'difficulty': "Svårighetsgrad"
+      'difficulty': "Svårighetsgrad",
+      'graphics': "Effekter",
+      'ghost': "Rekordspöke"
     },
     'fx': {
       'overpowered': "ÖVERLADDAD",
@@ -159,6 +161,11 @@ export default {
       'pow': "KABLAM!",
       'yum': "MUMS!",
       'whee': "HIHO!"
+    },
+    'graphics': {
+      'auto': "Auto",
+      'full': "Fulla",
+      'lite': "Reducerade"
     },
     'weapon': {
       'buster': "Volt Buster",

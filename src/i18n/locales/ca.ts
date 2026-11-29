@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Redueix el moviment",
       'resetBody': "Es perdran tots els nivells desbloquejats. Vols tornar a començar pel nivell 1?",
-      'difficulty': "Dificultat"
+      'difficulty': "Dificultat",
+      'graphics': "Efectes",
+      'ghost': "Fantasma del rècord"
     },
     'fx': {
       'overpowered': "SOBRECARREGAT",
@@ -159,6 +161,11 @@ export default {
       'pow': "PAM!",
       'yum': "NYAM!",
       'whee': "IUPI!"
+    },
+    'graphics': {
+      'auto': "Automàtic",
+      'full': "Complets",
+      'lite': "Reduïts"
     },
     'weapon': {
       'buster': "Volt Buster",

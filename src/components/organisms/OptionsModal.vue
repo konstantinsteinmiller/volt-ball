@@ -48,6 +48,7 @@ watch(userLanguage, async (v: string) => {
 })
 
 const difficultyList = computed(() => DIFFICULTIES.map((d) => ({ value: d, label: t(`volt.difficulty.${d}`) })))
+const graphicsList = computed(() => (['auto', 'full', 'lite'] as const).map((g) => ({ value: g, label: t(`volt.graphics.${g}`) })))
 const languagesList = computed(() =>
   pickerOrder(LANGUAGES).map((l) => ({ value: l.code, label: LANGUAGE_AUTONYMS[l.code] ?? l.code, lang: l.bcp47, font: fontStackFor(l.code) }))
 )
@@ -59,8 +60,11 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
     FSlider(:model-value="userSoundVolume" :label="t('options.soundEffects')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('sound', $event)")
     FSlider(:model-value="userMusicVolume" :label="t('options.music')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('music', $event)")
     FSwitch(:model-value="prefs.reduceMotion" @update:modelValue="setPref('reduceMotion', $event)") {{ t('volt.options.reduceMotion') }}
+    FSwitch(:model-value="prefs.ghost" @update:modelValue="setPref('ghost', $event)") {{ t('volt.options.ghost') }}
     .opt-field
       FSelect(:label="t('volt.options.difficulty')" :options="difficultyList" :model-value="prefs.difficulty" @update:model-value="setPref('difficulty', $event)")
+    .opt-field
+      FSelect(:label="t('volt.options.graphics')" :options="graphicsList" :model-value="prefs.graphics" @update:model-value="setPref('graphics', $event)")
     .opt-field
       FSelect(:label="t('options.language')" :options="languagesList" :model-value="locale" @update:model-value="setSettingValue('language', $event)")
     .opt-actions

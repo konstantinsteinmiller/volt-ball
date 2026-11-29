@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "ลดการเคลื่อนไหว",
       'resetBody': "ด่านที่ปลดล็อกทั้งหมดจะหายไป เริ่มใหม่จากด่าน 1 ไหม?",
-      'difficulty': "ความยาก"
+      'difficulty': "ความยาก",
+      'graphics': "เอฟเฟกต์",
+      'ghost': "เงาสถิติดีที่สุด"
     },
     'fx': {
       'overpowered': "พลังล้น",
@@ -159,6 +161,11 @@ export default {
       'pow': "เปรี้ยง!",
       'yum': "ง่ำ!",
       'whee': "เย้!"
+    },
+    'graphics': {
+      'auto': "อัตโนมัติ",
+      'full': "เต็ม",
+      'lite': "ลดลง"
     },
     'weapon': {
       'buster': "Volt Buster",

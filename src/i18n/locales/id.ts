@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Kurangi gerakan",
       'resetBody': "Semua tahap yang terbuka akan hilang. Mulai lagi dari tahap 1?",
-      'difficulty': "Kesulitan"
+      'difficulty': "Kesulitan",
+      'graphics': "Efek",
+      'ghost': "Bayangan rekor"
     },
     'fx': {
       'overpowered': "KELEBIHAN DAYA",
@@ -159,6 +161,11 @@ export default {
       'pow': "DOR!",
       'yum': "NYAM!",
       'whee': "ASYIK!"
+    },
+    'graphics': {
+      'auto': "Otomatis",
+      'full': "Penuh",
+      'lite': "Dikurangi"
     },
     'weapon': {
       'buster': "Volt Buster",

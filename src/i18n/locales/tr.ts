@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Hareketi azalt",
       'resetBody': "Açılan tüm bölümler silinecek. 1. bölümden yeniden başlansın mı?",
-      'difficulty': "Zorluk"
+      'difficulty': "Zorluk",
+      'graphics': "Efektler",
+      'ghost': "Rekor hayaleti"
     },
     'fx': {
       'overpowered': "AŞIRI YÜKLÜ",
@@ -159,6 +161,11 @@ export default {
       'pow': "PAT!",
       'yum': "NAM!",
       'whee': "YUPPİ!"
+    },
+    'graphics': {
+      'auto': "Otomatik",
+      'full': "Tam",
+      'lite': "Azaltılmış"
     },
     'weapon': {
       'buster': "Volt Buster",

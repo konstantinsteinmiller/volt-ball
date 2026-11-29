@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "تقليل الحركة",
       'resetBody': "ستفقد كل المراحل المفتوحة. هل تبدأ من جديد من المرحلة 1؟",
-      'difficulty': "الصعوبة"
+      'difficulty': "الصعوبة",
+      'graphics': "المؤثرات",
+      'ghost': "شبح أفضل جولة"
     },
     'fx': {
       'overpowered': "شحن فائق",
@@ -159,6 +161,11 @@ export default {
       'pow': "طاخ!",
       'yum': "يم!",
       'whee': "ياي!"
+    },
+    'graphics': {
+      'auto': "تلقائي",
+      'full': "كاملة",
+      'lite': "مخففة"
     },
     'weapon': {
       'buster': "Volt Buster",

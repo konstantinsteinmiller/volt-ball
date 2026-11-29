@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Reduce mișcarea",
       'resetBody': "Toate nivelurile deblocate se vor pierde. Începi din nou de la nivelul 1?",
-      'difficulty': "Dificultate"
+      'difficulty': "Dificultate",
+      'graphics': "Efecte",
+      'ghost': "Fantoma recordului"
     },
     'fx': {
       'overpowered': "SUPRAÎNCĂRCAT",
@@ -159,6 +161,11 @@ export default {
       'pow': "POC!",
       'yum': "NIAM!",
       'whee': "IUHU!"
+    },
+    'graphics': {
+      'auto': "Automat",
+      'full': "Complete",
+      'lite': "Reduse"
     },
     'weapon': {
       'buster': "Volt Buster",

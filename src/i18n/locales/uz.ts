@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Harakatni kamaytirish",
       'resetBody': "Ochilgan barcha bosqichlar yo‘qoladi. 1-bosqichdan qayta boshlaysizmi?",
-      'difficulty': "Qiyinlik"
+      'difficulty': "Qiyinlik",
+      'graphics': "Effektlar",
+      'ghost': "Rekord sharpasi"
     },
     'fx': {
       'overpowered': "O‘TA QUVVAT",
@@ -159,6 +161,11 @@ export default {
       'pow': "TARS!",
       'yum': "NAM!",
       'whee': "URA!"
+    },
+    'graphics': {
+      'auto': "Avto",
+      'full': "To‘liq",
+      'lite': "Kamaytirilgan"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "По-малко движение",
       'resetBody': "Всички отключени нива ще бъдат загубени. Започване отначало от ниво 1?",
-      'difficulty': "Трудност"
+      'difficulty': "Трудност",
+      'graphics': "Ефекти",
+      'ghost': "Призрак на рекорда"
     },
     'fx': {
       'overpowered': "ПРЕТОВАРВАНЕ",
@@ -159,6 +161,11 @@ export default {
       'pow': "ТРЯС!",
       'yum': "НЯМ!",
       'whee': "УРА!"
+    },
+    'graphics': {
+      'auto': "Авто",
+      'full': "Пълни",
+      'lite': "Намалени"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -9,8 +9,9 @@
 export const VIEW_H = 640;
 export const VIEW_W = 1060;
 export const NARROW_W = 480;
-/** a portrait boss room pulls back this far, so the hero and the boss are both in frame */
+/** a portrait boss room pulls back at least this far, and up to the second when hero and boss stand far apart */
 export const PORTRAIT_BOSS_W = 620;
+export const PORTRAIT_BOSS_MAX = 860;
 const FROM = 0.65, TO = 1.35; // width / height
 
 export const wantedWidth = (cssW, cssH) => {

@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Minder beweging",
       'resetBody': "Alle vrijgespeelde levels gaan verloren. Opnieuw beginnen bij level 1?",
-      'difficulty': "Moeilijkheid"
+      'difficulty': "Moeilijkheid",
+      'graphics': "Effecten",
+      'ghost': "Spook van je record"
     },
     'fx': {
       'overpowered': "OVERLADEN",
@@ -159,6 +161,11 @@ export default {
       'pow': "KABAM!",
       'yum': "MJAM!",
       'whee': "JOEPIE!"
+    },
+    'graphics': {
+      'auto': "Automatisch",
+      'full': "Volledig",
+      'lite': "Beperkt"
     },
     'weapon': {
       'buster': "Volt Buster",

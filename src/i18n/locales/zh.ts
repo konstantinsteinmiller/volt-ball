@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "减少动态效果",
       'resetBody': "所有已解锁的关卡都将丢失。从第 1 关重新开始吗？",
-      'difficulty': "难度"
+      'difficulty': "难度",
+      'graphics': "特效",
+      'ghost': "最佳纪录幽灵"
     },
     'fx': {
       'overpowered': "超载",
@@ -159,6 +161,11 @@ export default {
       'pow': "啪！",
       'yum': "好吃！",
       'whee': "呜呼！"
+    },
+    'graphics': {
+      'auto': "自动",
+      'full': "完整",
+      'lite': "精简"
     },
     'weapon': {
       'buster': "Volt Buster",

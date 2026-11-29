@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Ogranicz ruch",
       'resetBody': "Wszystkie odblokowane etapy przepadną. Zacząć od etapu 1?",
-      'difficulty': "Poziom trudności"
+      'difficulty': "Poziom trudności",
+      'graphics': "Efekty",
+      'ghost': "Duch rekordu"
     },
     'fx': {
       'overpowered': "PRZECIĄŻENIE",
@@ -159,6 +161,11 @@ export default {
       'pow': "ŁUP!",
       'yum': "MNIAM!",
       'whee': "JUHU!"
+    },
+    'graphics': {
+      'auto': "Automatycznie",
+      'full': "Pełne",
+      'lite': "Ograniczone"
     },
     'weapon': {
       'buster': "Volt Buster",

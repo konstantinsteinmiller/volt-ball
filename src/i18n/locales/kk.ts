@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Қозғалысты азайту",
       'resetBody': "Ашылған барлық деңгейлер жоғалады. 1-деңгейден қайта бастау керек пе?",
-      'difficulty': "Күрделілік"
+      'difficulty': "Күрделілік",
+      'graphics': "Эффектілер",
+      'ghost': "Рекорд елесі"
     },
     'fx': {
       'overpowered': "АСА ҚУАТ",
@@ -159,6 +161,11 @@ export default {
       'pow': "ТАРС!",
       'yum': "МҺМ!",
       'whee': "УРА!"
+    },
+    'graphics': {
+      'auto': "Авто",
+      'full': "Толық",
+      'lite': "Азайтылған"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -10,14 +10,16 @@ const ET = TUNING;
 // True if the enemy's body at candidate x would overlap a solid WALL/platform
 // (the 2px vertical inset ignores the surface it stands on / a flush ceiling).
 // Keeps ground & drifting foes from sliding through walls and obstacles.
-const enemyHitsWall = (world, e, x) => {
-  for (const s of world.solids()) {
+const enemyHitsWall = (walls, e, x) => {
+  for (const s of walls) {
     if (s.x < x + e.w && s.x + s.w > x && s.y < e.y + e.h - 2 && s.y + s.h > e.y + 2) return true;
   }
   return false;
 };
 
 export const updateEnemies = (world, dt, player) => {
+  // one list for the whole step: it was rebuilt for every foe, a fifth of the simulation on a slow phone
+  const walls = world.solids();
   for (const e of world.enemies) {
     if (!e.alive) continue;
     e.hitFlash = Math.max(0, e.hitFlash - dt * 6);
@@ -29,11 +31,11 @@ export const updateEnemies = (world, dt, player) => {
       const span = Math.max(1, e.x2 - e.x1);
       const t = (Math.sin(e.phase * 1.4) * 0.5 + 0.5);
       const nx = e.x1 + t * span;
-      if (!enemyHitsWall(world, e, nx)) { e.dir = nx > e.x ? 1 : -1; e.x = nx; }
+      if (!enemyHitsWall(walls, e, nx)) { e.dir = nx > e.x ? 1 : -1; e.x = nx; }
     } else if (e.type === 'float') {
       const span = Math.max(1, e.x2 - e.x1);
       const nx = e.x1 + (Math.sin(e.phase * 1.1) * 0.5 + 0.5) * span;
-      if (!enemyHitsWall(world, e, nx)) e.x = nx;
+      if (!enemyHitsWall(walls, e, nx)) e.x = nx;
       e.y = e.baseY + Math.sin(e.phase * 2.2) * 26;
     } else if (e.type === 'shooter') {
       // armored turret on a pedestal: its gun tracks the player and fires a cannon
@@ -77,12 +79,12 @@ export const updateEnemies = (world, dt, player) => {
         nx = e.baseX + Math.sin(e.phase * 1.2) * Math.max(1, (e.x2 - e.x1) / 2);
       }
       if (e.x1 !== e.x2) nx = Math.max(Math.min(nx, e.x2), e.x1);
-      if (!enemyHitsWall(world, e, nx)) e.x = nx; // never barrel through a wall
+      if (!enemyHitsWall(walls, e, nx)) e.x = nx; // never barrel through a wall
     } else if (e.type === 'shielded') {
       // drifts like a float foe; beam-proof until a Radial pops its shield
       const span = Math.max(1, e.x2 - e.x1);
       const nx = e.x1 + (Math.sin(e.phase * 0.9) * 0.5 + 0.5) * span;
-      if (!enemyHitsWall(world, e, nx)) e.x = nx;
+      if (!enemyHitsWall(walls, e, nx)) e.x = nx;
       e.y = e.baseY + Math.sin(e.phase * 1.7) * 18;
     } else if (e.type === 'relay') {
       // shield-generator node: stationary, gently bobs; destroy all to drop the boss shield

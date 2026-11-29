@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Mažiau judesio",
       'resetBody': "Visi atrakinti lygiai bus prarasti. Pradėti iš naujo nuo 1 lygio?",
-      'difficulty': "Sudėtingumas"
+      'difficulty': "Sudėtingumas",
+      'graphics': "Efektai",
+      'ghost': "Rekordo šmėkla"
     },
     'fx': {
       'overpowered': "PERKROVA",
@@ -159,6 +161,11 @@ export default {
       'pow': "PAUKŠT!",
       'yum': "NIAM!",
       'whee': "VALIO!"
+    },
+    'graphics': {
+      'auto': "Automatiškai",
+      'full': "Visi",
+      'lite': "Sumažinti"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -84,7 +84,9 @@ export default {
     'options': {
       'reduceMotion': "Reduce motion",
       'resetBody': "All unlocked stages will be lost. Start again from stage 1?",
-      'difficulty': "Difficulty"
+      'difficulty': "Difficulty",
+      'graphics': "Effects",
+      'ghost': "Best-run ghost"
     },
     'fx': {
       'overpowered': "OVERPOWERED",
@@ -163,6 +165,11 @@ export default {
       'pow': "KAPOW!",
       'yum': "YUM!",
       'whee': "WHEE!"
+    },
+    'graphics': {
+      'auto': "Auto",
+      'full': "Full",
+      'lite': "Reduced"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -22,7 +22,7 @@ import KeyLegend from '@/components/volt/KeyLegend.vue'
 import TouchControls from '@/components/volt/TouchControls.vue'
 import TutorialLayer from '@/components/volt/TutorialLayer.vue'
 import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
-import { backgroundArt, stageArt } from '@/game/volt/assetPlan.js'
+import { backgroundArt, lateArt, stageArt } from '@/game/volt/assetPlan.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { unlockedWeapons } from '@/game/volt/weapons.js'
 import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
@@ -43,7 +43,7 @@ import { triggerHappytime } from '@/use/useCrazyGames'
 import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
 import DownCard from '@/components/volt/DownCard.vue'
 import { saveDataVersion } from '@/use/useSaveStatus'
-import { prefs } from '@/use/usePrefs'
+import { prefs, setPref } from '@/use/usePrefs'
 import { applyDifficulty } from '@/game/volt/difficulty.js'
 import useUser from '@/use/useUser'
 
@@ -73,7 +73,12 @@ onMounted(() => {
     onPlayTime: (dt: number) => tickBreakInterstitial(dt),
     canContinue: () => isRewardedReady.value,
     onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
-    editor: import.meta.env.DEV
+    editor: import.meta.env.DEV,
+    // the graphics tier: the player's setting, what was learnt about this device, and the page class the HUD styles read
+    quality: () => ({ setting: prefs.graphics, autoLite: prefs.autoLite }),
+    onSlow: () => setPref('autoLite', true),
+    onLite: (on: boolean) => document.documentElement.classList.toggle('volt-lite', on),
+    ghostOn: () => prefs.ghost
   })
   voltGame.value = game
   game.audio.whenIdle = whenLoaderGone // recordings never compete with the startup
@@ -99,6 +104,8 @@ onMounted(() => {
     watch(isAudioPaused, (gated) => game.audio.setGated(gated), { immediate: true }),
     watch(userSoundVolume, (v) => game.audio.setVolume(Number(v)), { immediate: true }),
     watch(userMusicVolume, (v) => game.audio.setMusicVolume(Number(v)), { immediate: true }),
+    // picking a tier applies at once; picking Auto also forgets an earlier slow verdict, so the device is judged afresh
+    watch(() => prefs.graphics, (g) => { if (g === 'auto' && prefs.autoLite) setPref('autoLite', false); game.setQuality() }),
     watch(() => prefs.reduceMotion, (r) => { game.juice.reduced = r }, { immediate: true }),
     // a cloud save that lands after boot may carry more unlocks than the local one
     watch(saveDataVersion, () => {
@@ -124,7 +131,8 @@ const loadStageFirst = (game: any): void => {
   const levels = LEVELS as unknown as Record<string, unknown>[]
   const at = (): number => game.prism_state.currentLevel
   const ctx = (): { weapons: number, tanks: number } => ({ weapons: unlockedWeapons(game.prism_state.unlockedCount).length, tanks: game.prism_state.tanks | 0 })
-  const critical = loadArt(stageArt(levels[at()], ctx()), (n: number, total: number) => { sceneProgress.value = Math.round((n / total) * 100) })
+  const late = new Set(lateArt(levels[at()]))
+  const critical = loadArt(stageArt(levels[at()], ctx()).filter((k) => !late.has(k)), (n: number, total: number) => { sceneProgress.value = Math.round((n / total) * 100) })
   void Promise.race([critical, new Promise((r) => setTimeout(r, 9000))]).then(() => {
     game.held = 'sim' // paint the stage under the loader, still frozen
     markSceneReady()
@@ -133,6 +141,8 @@ const loadStageFirst = (game: any): void => {
   void Promise.race([whenLoaderGone(), new Promise((r) => setTimeout(r, 22000))]).then(() => { game.held = null })
   // every later stage change asks for its own art first (cached in the normal run of play)
   game.onStage = (i: number): void => { void loadArt(stageArt(levels[i], ctx())) }
+  // this stage's far-off art, ahead of everything else in the background
+  void critical.then(() => loadArt([...late]))
   // (dev: __noBgArt switches the background tier off, to prove a stage's own list is complete)
   if (import.meta.env.DEV && (window as any).__noBgArt) return
   void Promise.all([critical, whenLoaderGone()]).then(() => loadArt(backgroundArt(levels, at(), artKeys(), ctx()), undefined, 3))

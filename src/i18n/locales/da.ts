@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Reducer bevægelse",
       'resetBody': "Alle låste op baner går tabt. Start forfra fra bane 1?",
-      'difficulty': "Sværhedsgrad"
+      'difficulty': "Sværhedsgrad",
+      'graphics': "Effekter",
+      'ghost': "Rekordspøgelse"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -159,6 +161,11 @@ export default {
       'pow': "KABANG!",
       'yum': "MUMS!",
       'whee': "JUHU!"
+    },
+    'graphics': {
+      'auto': "Auto",
+      'full': "Fulde",
+      'lite': "Reducerede"
     },
     'weapon': {
       'buster': "Volt Buster",

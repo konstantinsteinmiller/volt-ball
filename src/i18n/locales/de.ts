@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Bewegung reduzieren",
       'resetBody': "Alle freigeschalteten Level gehen verloren. Ab Level 1 neu starten?",
-      'difficulty': "Schwierigkeit"
+      'difficulty': "Schwierigkeit",
+      'graphics': "Effekte",
+      'ghost': "Geist der Bestzeit"
     },
     'fx': {
       'overpowered': "ÜBERLADEN",
@@ -159,6 +161,11 @@ export default {
       'pow': "KAWUMM!",
       'yum': "MJAM!",
       'whee': "HUI!"
+    },
+    'graphics': {
+      'auto': "Automatisch",
+      'full': "Voll",
+      'lite': "Reduziert"
     },
     'weapon': {
       'buster': "Volt Buster",

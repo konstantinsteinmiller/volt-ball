@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Omezit pohyb",
       'resetBody': "Všechny odemčené úrovně budou ztraceny. Začít znovu od úrovně 1?",
-      'difficulty': "Obtížnost"
+      'difficulty': "Obtížnost",
+      'graphics': "Efekty",
+      'ghost': "Duch rekordu"
     },
     'fx': {
       'overpowered': "PŘETÍŽENÍ",
@@ -159,6 +161,11 @@ export default {
       'pow': "PRÁSK!",
       'yum': "MŇAM!",
       'whee': "JUCHŮ!"
+    },
+    'graphics': {
+      'auto': "Automaticky",
+      'full': "Plné",
+      'lite': "Omezené"
     },
     'weapon': {
       'buster': "Volt Buster",

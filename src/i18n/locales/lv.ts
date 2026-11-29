@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Mazāk kustību",
       'resetBody': "Visi atbloķētie līmeņi tiks zaudēti. Sākt no jauna ar 1. līmeni?",
-      'difficulty': "Grūtības pakāpe"
+      'difficulty': "Grūtības pakāpe",
+      'graphics': "Efekti",
+      'ghost': "Rekorda spoks"
     },
     'fx': {
       'overpowered': "PĀRSLODZE",
@@ -159,6 +161,11 @@ export default {
       'pow': "BLĀKŠ!",
       'yum': "ŅAM!",
       'whee': "URĀ!"
+    },
+    'graphics': {
+      'auto': "Automātiski",
+      'full': "Pilni",
+      'lite': "Samazināti"
     },
     'weapon': {
       'buster': "Volt Buster",

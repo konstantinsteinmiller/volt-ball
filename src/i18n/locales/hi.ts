@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "कम एनिमेशन",
       'resetBody': "सभी खुले स्टेज मिट जाएंगे। स्टेज 1 से फिर शुरू करें?",
-      'difficulty': "कठिनाई"
+      'difficulty': "कठिनाई",
+      'graphics': "इफ़ेक्ट",
+      'ghost': "रिकॉर्ड का भूत"
     },
     'fx': {
       'overpowered': "ओवरपावर्ड",
@@ -159,6 +161,11 @@ export default {
       'pow': "धड़ाम!",
       'yum': "यम!",
       'whee': "वाह!"
+    },
+    'graphics': {
+      'auto': "ऑटो",
+      'full': "पूरे",
+      'lite': "कम"
     },
     'weapon': {
       'buster': "Volt Buster",

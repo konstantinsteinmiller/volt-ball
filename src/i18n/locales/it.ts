@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Riduci movimento",
       'resetBody': "Tutti i livelli sbloccati andranno persi. Ricominciare dal livello 1?",
-      'difficulty': "Difficoltà"
+      'difficulty': "Difficoltà",
+      'graphics': "Effetti",
+      'ghost': "Fantasma del record"
     },
     'fx': {
       'overpowered': "SOVRACCARICO",
@@ -159,6 +161,11 @@ export default {
       'pow': "SBAM!",
       'yum': "GNAM!",
       'whee': "IUHU!"
+    },
+    'graphics': {
+      'auto': "Automatico",
+      'full': "Completi",
+      'lite': "Ridotti"
     },
     'weapon': {
       'buster': "Volt Buster",

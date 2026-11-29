@@ -14,6 +14,12 @@ export interface Prefs {
   colourBlind: boolean
   /** How hard the stages hit back: easy (the shipped balance), medium, hard, challenger. */
   difficulty: 'easy' | 'medium' | 'hard' | 'challenger'
+  /** Effects: Auto picks by device and frame rate; the two others force a tier. */
+  graphics: 'auto' | 'full' | 'lite'
+  /** Set when this device measured slow under Auto. */
+  autoLite: boolean
+  /** Race the pale hero of your fastest clear. */
+  ghost: boolean
 }
 
 const osReducedMotion = (): boolean => {
@@ -30,7 +36,10 @@ export const sanitizePrefs = (raw: unknown): Prefs => {
     haptics: typeof r.haptics === 'boolean' ? r.haptics : true,
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : osReducedMotion(),
     colourBlind: typeof r.colourBlind === 'boolean' ? r.colourBlind : false,
-    difficulty: r.difficulty === 'medium' || r.difficulty === 'hard' || r.difficulty === 'challenger' ? r.difficulty : 'easy'
+    difficulty: r.difficulty === 'medium' || r.difficulty === 'hard' || r.difficulty === 'challenger' ? r.difficulty : 'easy',
+    graphics: r.graphics === 'full' || r.graphics === 'lite' ? r.graphics : 'auto',
+    autoLite: r.autoLite === true,
+    ghost: r.ghost !== false
   }
 }
 

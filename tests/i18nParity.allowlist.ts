@@ -29,29 +29,30 @@ export const PROPER_NOUN_KEY = /^volt\.level\.(3|6|9|12)$|^volt\.boss\.\d+\.name
  *   Info, Menu, Pause, Home — the words these languages' UIs use
  *   hold     — Danish / Norwegian for "hold"
  *   RESPAWN  — the gaming loanword in German and Dutch
+ *   Auto     — the short form of "automatic" these settings menus use (fr, sv, nb, da)
  *   Conductor (es, ca, ro) and Cascade (fr, nl) — the same word in that language
  */
 export const KEEP_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   az: ['volt.select.boss'],
   ca: ['ui.info', 'volt.level.2', 'options.general'],
   cs: ['ui.info', 'ui.menu', 'volt.select.boss'],
-  da: ['ui.info', 'ui.menu', 'ui.pause', 'volt.legend.hold', 'volt.tut.hold', 'volt.select.boss'],
+  da: ['ui.info', 'ui.menu', 'ui.pause', 'volt.legend.hold', 'volt.tut.hold', 'volt.select.boss', 'volt.graphics.auto'],
   de: ['ui.info', 'ui.pause', 'volt.fx.respawn', 'volt.select.boss', 'options.audio'],
   es: ['ui.info', 'volt.level.2', 'options.general', 'options.audio'],
-  fr: ['ui.menu', 'ui.pause', 'volt.level.10', 'volt.select.boss', 'options.title', 'options.audio'],
+  fr: ['ui.menu', 'ui.pause', 'volt.level.10', 'volt.select.boss', 'options.title', 'options.audio', 'volt.graphics.auto'],
   gl: ['ui.info'],
   hr: ['ui.info'],
   id: ['ui.info', 'ui.menu', 'options.audio'],
   it: ['ui.home', 'ui.info', 'ui.menu', 'volt.select.boss', 'options.audio'],
   ja: ['adsBlocked.gotIt'], // "OK"
   lv: ['ui.info', 'volt.select.boss'],
-  nb: ['ui.info', 'ui.pause', 'volt.legend.hold', 'volt.tut.hold', 'volt.select.boss'],
+  nb: ['ui.info', 'ui.pause', 'volt.legend.hold', 'volt.tut.hold', 'volt.select.boss', 'volt.graphics.auto'],
   nl: ['ui.info', 'ui.menu', 'volt.fx.respawn', 'volt.level.10', 'options.audio'],
   pl: ['ui.info', 'ui.menu', 'volt.select.boss'],
   'pt-PT': ['ui.info', 'ui.menu'],
   pt: ['ui.info', 'ui.menu'],
   ro: ['ui.info', 'volt.level.2', 'volt.select.boss'],
-  sv: ['ui.info', 'volt.select.boss'],
+  sv: ['ui.info', 'volt.select.boss', 'volt.graphics.auto'],
   tr: ['volt.select.boss'],
   uz: ['volt.select.boss', 'options.audio'],
   vi: ['ui.menu']

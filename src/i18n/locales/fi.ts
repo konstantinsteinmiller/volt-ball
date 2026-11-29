@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Vähennä liikettä",
       'resetBody': "Kaikki avatut tasot menetetään. Aloitetaanko uudelleen tasolta 1?",
-      'difficulty': "Vaikeustaso"
+      'difficulty': "Vaikeustaso",
+      'graphics': "Tehosteet",
+      'ghost': "Ennätyksen haamu"
     },
     'fx': {
       'overpowered': "YLIVOIMA",
@@ -159,6 +161,11 @@ export default {
       'pow': "PAM!",
       'yum': "NAM!",
       'whee': "JIPII!"
+    },
+    'graphics': {
+      'auto': "Automaattinen",
+      'full': "Täydet",
+      'lite': "Kevennetyt"
     },
     'weapon': {
       'buster': "Volt Buster",

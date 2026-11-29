@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "減少動態效果",
       'resetBody': "所有已解鎖的關卡都將遺失。要從第 1 關重新開始嗎？",
-      'difficulty': "難度"
+      'difficulty': "難度",
+      'graphics': "特效",
+      'ghost': "最佳紀錄幽靈"
     },
     'fx': {
       'overpowered': "超載",
@@ -159,6 +161,11 @@ export default {
       'pow': "啪！",
       'yum': "好吃！",
       'whee': "嗚呼！"
+    },
+    'graphics': {
+      'auto': "自動",
+      'full': "完整",
+      'lite': "精簡"
     },
     'weapon': {
       'buster': "Volt Buster",

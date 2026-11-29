@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Менше руху",
       'resetBody': "Усі відкриті рівні буде втрачено. Почати знову з рівня 1?",
-      'difficulty': "Складність"
+      'difficulty': "Складність",
+      'graphics': "Ефекти",
+      'ghost': "Привид рекорду"
     },
     'fx': {
       'overpowered': "ПЕРЕВАНТАЖЕННЯ",
@@ -159,6 +161,11 @@ export default {
       'pow': "БАЦ!",
       'yum': "НЯМ!",
       'whee': "УРА!"
+    },
+    'graphics': {
+      'auto': "Авто",
+      'full': "Повні",
+      'lite': "Спрощені"
     },
     'weapon': {
       'buster': "Volt Buster",

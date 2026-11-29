@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Hərəkəti azalt",
       'resetBody': "Açılmış bütün mərhələlər silinəcək. 1-ci mərhələdən yenidən başlansın?",
-      'difficulty': "Çətinlik"
+      'difficulty': "Çətinlik",
+      'graphics': "Effektlər",
+      'ghost': "Rekord kabusu"
     },
     'fx': {
       'overpowered': "İFRAT GÜC",
@@ -159,6 +161,11 @@ export default {
       'pow': "TAPP!",
       'yum': "NAM!",
       'whee': "YAŞASIN!"
+    },
+    'graphics': {
+      'auto': "Avtomatik",
+      'full': "Tam",
+      'lite': "Azaldılmış"
     },
     'weapon': {
       'buster': "Volt Buster",

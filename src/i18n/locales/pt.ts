@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Reduzir movimento",
       'resetBody': "Todas as fases desbloqueadas serão perdidas. Recomeçar da fase 1?",
-      'difficulty': "Dificuldade"
+      'difficulty': "Dificuldade",
+      'graphics': "Efeitos",
+      'ghost': "Fantasma do recorde"
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -159,6 +161,11 @@ export default {
       'pow': "POW!",
       'yum': "NHAM!",
       'whee': "UHUL!"
+    },
+    'graphics': {
+      'auto': "Automático",
+      'full': "Completos",
+      'lite': "Reduzidos"
     },
     'weapon': {
       'buster': "Volt Buster",

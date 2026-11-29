@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Меньше движения",
       'resetBody': "Все открытые уровни будут потеряны. Начать заново с уровня 1?",
-      'difficulty': "Сложность"
+      'difficulty': "Сложность",
+      'graphics': "Эффекты",
+      'ghost': "Призрак рекорда"
     },
     'fx': {
       'overpowered': "ПЕРЕГРУЗКА",
@@ -159,6 +161,11 @@ export default {
       'pow': "БАЦ!",
       'yum': "НЯМ!",
       'whee': "УРА!"
+    },
+    'graphics': {
+      'auto': "Авто",
+      'full': "Полные",
+      'lite': "Упрощённые"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Malpli da movado",
       'resetBody': "Ĉiuj malŝlositaj niveloj perdiĝos. Rekomenci de nivelo 1?",
-      'difficulty': "Malfacileco"
+      'difficulty': "Malfacileco",
+      'graphics': "Efektoj",
+      'ghost': "Fantomo de la rekordo"
     },
     'fx': {
       'overpowered': "SUPERŜARGITA",
@@ -159,6 +161,11 @@ export default {
       'pow': "PAF!",
       'yum': "NJAM!",
       'whee': "HURA!"
+    },
+    'graphics': {
+      'auto': "Aŭtomata",
+      'full': "Plenaj",
+      'lite': "Malpliigitaj"
     },
     'weapon': {
       'buster': "Volt Buster",

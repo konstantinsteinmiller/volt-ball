@@ -25,7 +25,9 @@ import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
-import { PORTRAIT_BOSS_W, fitScale } from './viewport.js';
+import { createSlowWatch, forcedTier, startsLite } from './quality.js';
+import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
+import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_W, fitScale } from './viewport.js';
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -49,6 +51,7 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
+   *           quality?: () => { setting?: string, autoLite?: boolean }, onSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean,
    *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
    *           tips?: { load: () => string[], save: (r: string[]) => void } }} host
    */
@@ -60,6 +63,7 @@ export class Game {
     this.juice = new Juice(); this.juice.tr = (k) => host.t(k); this.audio = new Audio2();
     this.juice.onSay = (k) => this.audio.voice(k); // the callout is heard as it appears
     this.editor = new Editor(this);
+    this.setQuality();
     this.acc = 0; this.last = 0; this.running = false;
     this.keys = { left: false, right: false, beam: false, radial: false }; this.uiMove = 0;
     // Every hold source is tracked apart and OR-ed each step, so releasing one
@@ -147,6 +151,19 @@ export class Game {
     this.stop(); this._ac.abort(); this.audio.dispose?.();
     if (this.editor.el) this.editor.el.remove();
     if (window.__prism && window.__prism.engine === this) delete window.__prism;
+  }
+
+  /** The graphics tier from the player's setting and the device (quality.js). Without a host answer: the full look. */
+  setQuality() {
+    const q = this.host.quality?.();
+    // a tier forced by the address stays: the slow-device watch must not overrule it
+    this.setting = q && forcedTier(window.location.search) !== null ? 'forced' : q?.setting || 'auto';
+    this.slowWatch = null;
+    this.setLite(q ? startsLite({ ...q, search: window.location.search }) : false);
+  }
+  setLite(on) {
+    GT.lite = !!on; this.juice.particles.thin = !!on;
+    this.host.onLite?.(GT.lite);
   }
 
   resize() {
@@ -324,7 +341,8 @@ export class Game {
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
-    this.stats = { hits: 0 }; this.lookX = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
+    this.run = createRecorder(); this.best = this.world.boss ? null : loadGhost(LEVELS[i].id, this.world);
+    this.stats = { hits: 0 }; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -397,6 +415,10 @@ export class Game {
     if (!this.running) return;
     let dt = (t - this.last) / 1000; this.last = t;
     if (!this.held && this.phase === 'playing' && !this.host.isPaused() && (this.frameWatch ||= createFrameWatch()).frame(dt)) GT.bloom = false; // a slow device: drop the full-screen glow
+    // ...and one that stays under 25 fps gets the whole reduced tier, remembered for next time (setting Auto only)
+    if (!GT.lite && !this.held && this.setting === 'auto' && this.host.quality && this.phase === 'playing' && !this.host.isPaused() && (this.slowWatch ||= createSlowWatch()).frame(dt)) {
+      this.setLite(true); this.host.onSlow?.();
+    }
     dt = Math.min(dt, 0.05);
     this._pollPad();
     // behind the loading screen (roadmap #hot-1): nothing is drawn until the stage's art is
@@ -455,7 +477,12 @@ export class Game {
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
     // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss (never wider than 600 units)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
-    if (b) scale = Math.min(scale, this.cssW / PORTRAIT_BOSS_W);
+    if (b) {
+      const need = clamp(Math.abs(this.player.cx - (b.x + b.w / 2)) + b.w + 140, PORTRAIT_BOSS_W, PORTRAIT_BOSS_MAX);
+      const dtw = this._bwT == null || this.bossW == null ? 1 : clamp(this.time - this._bwT, 0, 0.1); this._bwT = this.time;
+      this.bossW = this.bossW == null ? need : this.bossW + (need - this.bossW) * (1 - Math.exp(-dtw * 3));
+      scale = Math.min(scale, this.cssW / this.bossW);
+    }
     if (this.extraction && !this.juice.reduced) { // lean in while it charges (a time-based ease: computeView runs twice a frame)
       const k = this.extraction.phase === 'roll' ? Math.min(1, this.extraction.t / this.extraction.rollTime) : 1;
       scale *= 1 + 0.22 * k * k * (3 - 2 * k);
@@ -502,11 +529,13 @@ export class Game {
     const sx = (p.cx - view.camX) / view.w, sy = (p.cy - view.camY) / view.h;
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
-    return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction };
+    return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
+      ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
   }
 
   _step(dt) {
     this.time += dt;
+    if (this.run && !this.world.boss && !this.extraction && this.player.alive) this.run.add(this.time, this.player.cx, this.player.y + this.player.h, this.player.facing);
     this.world._lastDt = dt;
     if (this.extraction) { this._stepExtraction(dt); return; }
     const view = this.computeView();
@@ -911,6 +940,8 @@ export class Game {
     const nowW = unlockedWeapons(this.prism_state.unlockedCount);
     const newWeapon = nowW.length > had ? nowW[nowW.length - 1].id : null; // a boss's weapon joins the arsenal
     this._save();
+    // the fastest clear becomes the ghost of the next visit (never a run that was bought back with a video)
+    if (!boss && this.run && !this.continued) keepGhost(LEVELS[i].id, this.world, this.run.finish(this.extraction?.stageTime ?? this.time, this.world));
     const hasNext = i + 1 < LEVELS.length;
     // the Vue result card owns its copy + buttons; the engine reports facts only
     // the charge-up is not part of the stage time

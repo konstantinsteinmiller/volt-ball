@@ -41,8 +41,11 @@ const walk = (dir: string, out: string[] = []): string[] => {
 /** A dynamic import whose specifier is a string literal (a template or a variable is not rewritten the same way and is not what broke). */
 const LITERAL_IMPORT = /\bimport\(\s*(['"`])(@\/[^'"`$]+)\1\s*\)/g
 
-describe('dynamic imports of the @/ alias survive the obfuscator', () => {
-  const patterns = excludePatterns()
+// The obfuscator was taken out of every build (2026-11-29). The check wakes up again if it ever returns.
+const obfuscated = config.includes('javascriptObfuscator(')
+
+describe.skipIf(!obfuscated)('dynamic imports of the @/ alias survive the obfuscator', () => {
+  const patterns = obfuscated ? excludePatterns() : []
 
   it('the exclude list is read (sanity)', () => {
     expect(patterns.length).toBeGreaterThan(10)

@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "Kevesebb mozgás",
       'resetBody': "Minden feloldott pálya elvész. Kezded újra az 1. pályától?",
-      'difficulty': "Nehézség"
+      'difficulty': "Nehézség",
+      'graphics': "Effektek",
+      'ghost': "Rekordszellem"
     },
     'fx': {
       'overpowered': "TÚLTÖLTVE",
@@ -159,6 +161,11 @@ export default {
       'pow': "BUMSZ!",
       'yum': "NYAMI!",
       'whee': "JUHÚ!"
+    },
+    'graphics': {
+      'auto': "Automatikus",
+      'full': "Teljes",
+      'lite': "Csökkentett"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -55,7 +55,7 @@ let _bloomC = null, _bloomCtx = null;
 // Bloom (roadmap #8): downsample the frame, blur it, add it back so bright /
 // additive areas (arcs, beams, capsules) glow.
 const applyBloom = (ctx) => {
-  if (!TUNING.bloom) return;
+  if (!TUNING.bloom || TUNING.lite) return;
   const cw = ctx.canvas.width, ch = ctx.canvas.height;
   const ow = Math.max(1, Math.round(cw * TUNING.bloomScale)), oh = Math.max(1, Math.round(ch * TUNING.bloomScale));
   try {
@@ -169,17 +169,17 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
   drawPlatforms(ctx, world, view, time);
   drawBeacons(ctx, world, time, player);
-  drawBreakables(ctx, world, time);
+  drawBreakables(ctx, world, time, view);
   drawDoors(ctx, world, time);
-  drawTraps(ctx, world, time);
-  drawSwitches(ctx, world, time);
-  drawCapsules(ctx, world, time);
+  drawTraps(ctx, world, time, view);
+  drawSwitches(ctx, world, time, view);
+  drawCapsules(ctx, world, time, view);
   drawTanks(ctx, world, time);
   drawSigns(ctx, world, time);
   drawDynamo(ctx, world, st.extraction, time);
   if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
   drawScorches(ctx, juice);
-  drawEnemies(ctx, world, time, player);
+  drawEnemies(ctx, world, time, player, view);
   drawBoss(ctx, world, time, player);
   drawBossPointer(ctx, world, view, time);
   drawDebris(ctx, juice);
@@ -190,6 +190,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawTutorial(ctx, world, time);
   drawAura(ctx, player, st.extraction, time);
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
+  if (st.ghost) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
   drawPlayer(ctx, player, skills, world, time);
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
   drawBolts(ctx, juice);
@@ -299,6 +300,25 @@ const drawMidLayer = (ctx, W, H, world, view) => {
   }
 };
 
+// Reduced effects: the sky, the middle skyline and the tint are painted once into a picture the size of the screen and
+// copied 1:1 every frame. No parallax drift, but three stretched full-screen fills become one plain copy.
+let _still = null, _stillCtx = null, _stillKey = '';
+const stillBackdrop = (ctx, W, H, world, view, plate, meta) => {
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const key = `${world.level?.id}|${cw}x${ch}|${sprite(`bg/par-${world.level?.backdrop || 'storm'}`) ? 1 : 0}`;
+  if (key !== _stillKey) {
+    if (!_still) { _still = document.createElement('canvas'); _stillCtx = _still.getContext('2d'); }
+    _still.width = cw; _still.height = ch; _stillKey = key;
+    const x = _stillCtx;
+    x.setTransform(cw / W, 0, 0, ch / H, 0, 0);
+    const s0 = Math.max(W / meta.w, H / meta.h), dw = meta.w * s0, dh = meta.h * s0;
+    x.drawImage(plate, -(dw - W) / 2, -(dh - H) / 2, dw, dh);
+    drawMidLayer(x, W, H, world, { camX: 0, camY: 0, scale: view.scale });
+    if (world.level?.tint) { x.fillStyle = world.level.tint; x.fillRect(0, 0, W, H); }
+  }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_still, 0, 0); ctx.restore();
+};
+
 const drawBackdrop = (ctx, W, H, world, view, time) => {
   // the painted Storm Ink plate: it covers the view with a little overscan and
   // drifts with the camera (far parallax), pushed back under a storm-slate wash
@@ -307,6 +327,7 @@ const drawBackdrop = (ctx, W, H, world, view, time) => {
   if (bgs) {
     const plate = bakedPlate(bgs);
     const iw = bgs.meta.w, ih = bgs.meta.h;
+    if (TUNING.lite) { stillBackdrop(ctx, W, H, world, view, plate, bgs.meta); return; }
     // far layer: the whole level's travel is spread over 28 % overscan, so it visibly drifts
     const s0 = Math.max(W / iw, H / ih) * 1.28;
     const dw = iw * s0, dh = ih * s0;
@@ -745,9 +766,9 @@ const drawDoors = (ctx, world, time) => {
 };
 
 // ── Breakables: energy crystals that crack, then shatter (plan B6) ───────────
-const drawBreakables = (ctx, world, time) => {
+const drawBreakables = (ctx, world, time, view) => {
   for (const b of world.breakables) {
-    if (!b.alive) continue;
+    if (!b.alive || !inView(view, b.x, b.y, b.w, b.h)) continue;
     const frac = 1 - b.hp / b.maxHp;
     const cx = b.x + b.w / 2, top = b.y, bot = b.y + b.h;
     const ks = sprite(frac > 0.4 ? 'prop/crystal-cracked' : 'prop/crystal');
@@ -788,8 +809,9 @@ const drawBreakables = (ctx, world, time) => {
 };
 
 // ── Traps: arc-emitter strips with a visible charge-up before arming ─────────
-const drawTraps = (ctx, world, time) => {
+const drawTraps = (ctx, world, time, view) => {
   for (const t of world.traps) {
+    if (!inView(view, t.x, t.y, t.w, t.h)) continue;
     ctx.fillStyle = '#1a1020'; ctx.fillRect(t.x, t.y + t.h * 0.35, t.w, t.h * 0.65);
     const pods = Math.max(2, Math.round(t.w / 40));
     let warn = false;
@@ -865,8 +887,9 @@ const drawSwitchStand = (ctx, world, s) => {
   ctx.fillStyle = '#e8dcc0'; for (const dx of [-17, 17]) { ctx.beginPath(); ctx.arc(s.x + dx, s._floor - 5, 2.2, 0, TAU); ctx.fill(); }
   ctx.restore();
 };
-const drawSwitches = (ctx, world, time) => {
+const drawSwitches = (ctx, world, time, view) => {
   for (const s of world.switches) {
+    if (!inView(view, s.x, s.y)) continue;
     drawSwitchStand(ctx, world, s);
     if (s.shotOnly && !s.on) { // a rust target ring: aim here, the burst will not do it
       ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(time * 0.8);
@@ -909,9 +932,9 @@ const drawSwitches = (ctx, world, time) => {
   }
 };
 
-const drawCapsules = (ctx, world, time) => {
+const drawCapsules = (ctx, world, time, view) => {
   for (const c of world.capsules) {
-    if (c.taken) continue;
+    if (c.taken || !inView(view, c.x, c.y)) continue;
     const cx = c.x, cy = c.y + (c.pulled ? 0 : Math.sin(c.bob * 2.5) * 5);
     const cs = sprite(c.big ? 'pickup/capsule-big' : 'pickup/capsule');
     if (cs) { drawSprite(ctx, cs, cx, cy, ((c.big ? 44 : 32) * (1 + 0.04 * Math.sin(time * 5 + c.bob))) / cs.meta.h); continue; }
@@ -1233,9 +1256,17 @@ const drawRig = (ctx, e, time, player) => {
   return true;
 };
 
-const drawEnemies = (ctx, world, time, player) => {
+/** Foes further than this many screen pixels outside the view are not drawn (neither painted nor code-drawn). */
+const FOE_MARGIN_PX = 100;
+const foeMargin = (view) => FOE_MARGIN_PX / (view?.scale || 1);
+
+/** Is a thing within reach of the view? A generous margin: glows, rigs and health bars hang over their boxes. */
+export const inView = (view, x, y, w = 0, h = 0, m = 200) => !view || (x + w > view.camX - m && x < view.camX + view.w + m && y + h > view.camY - m && y < view.camY + view.h + m);
+
+const drawEnemies = (ctx, world, time, player, view) => {
   for (const e of world.enemies) {
     if (!e.alive) continue;
+    const seen = inView(view, e.x, e.y, e.w, e.h, foeMargin(view));
     const cx = e.x + e.w / 2 + (e.nudge || 0), cy = e.y + e.h / 2;
     // turret aim line: the last 0.4 s before a shot it draws where it will fire (plan B8)
     if (e.type === 'shooter' && player && player.alive && (e.shootT || 9) < 0.4) {
@@ -1245,6 +1276,7 @@ const drawEnemies = (ctx, world, time, player) => {
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(player.cx, player.cy); ctx.stroke();
       ctx.restore();
     }
+    if (!seen) continue; // its aim line above may still reach into the view
     if (drawRig(ctx, e, time, player)) { // the animated cut-out rig, when its parts are painted
       drawEnemyHp(ctx, e, time);
       continue;
@@ -1982,7 +2014,7 @@ const BOLT_NORMAL = ['fx/hero-bolt-1', 'fx/hero-bolt-5', 'fx/hero-bolt-1', 'fx/h
 const BOLT_HOT = ['fx/hero-bolt-6', 'fx/hero-bolt-1', 'fx/hero-bolt-6', 'fx/hero-spark', 'fx/hero-bolt-5'];
 const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
   const over = !!p.over, form = HERO.form || 0, tint = form ? FORMS[form].bolt : null;
-  const n = lowV ? 3 : form ? 3 + form * 2 : 4 + Math.round(clamp(vf, 0, 1.5) * 1.5) + (over ? 2 : 0) + (flash ? 2 : 0);
+  const n = lowV || (TUNING.lite && !form) ? 3 : form ? 3 + form * 2 : 4 + Math.round(clamp(vf, 0, 1.5) * 1.5) + (over ? 2 : 0) + (flash ? 2 : 0);
   const pool = (over || flash ? BOLT_HOT : BOLT_NORMAL).map((k) => ({ k, s: sprite(k) })).filter((e) => e.s);
   if (!pool.length) return drawBallArcsInk(ctx, R, time, vf, p, lowV, flash);
   const rate = lowV ? 5 : 8;
@@ -2055,7 +2087,9 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
     const q = clamp(rf, 0, 1), kr = q * q * (3 - 2 * q);
     if (kr > 0) { rimC = mix(rimC, '#5fe9cf', kr); midC = mix(midC, '#d2fff1', kr); tipC = mix(tipC, '#12b79c', kr); }
   }
-  const rings = [{ n: 17, base: 0.84, len: 0.2, off: 0.5, ph: 0 }, { n: 15, base: 0.8, len: 0.26, off: 0, ph: 2.1 }];
+  const lite = TUNING.lite && !form;
+  const rings = lite ? [{ n: 15, base: 0.82, len: 0.26, off: 0, ph: 2.1 }]
+    : [{ n: 17, base: 0.84, len: 0.2, off: 0.5, ph: 0 }, { n: 15, base: 0.8, len: 0.26, off: 0, ph: 2.1 }];
   const shapes = [];
   for (const g of rings) for (let i = 0; i < g.n; i++) {
     const h = hash1(i * 9.7 + g.ph), a = ((i + g.off) / g.n) * TAU + roll;
@@ -2081,9 +2115,14 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   for (const s of shapes) { path(s); ctx.stroke(); }
   ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.stroke();
   // pass 2: the fills, back to front, so the inner strokes disappear and only the contour stays
+  let shared = null; // reduced effects: one shading for all tufts instead of one built per tuft
   for (const s of shapes) {
-    const g = ctx.createRadialGradient(0, 0, s.r0 * 0.9, 0, 0, s.r1);
-    g.addColorStop(0, midC); g.addColorStop(1, tipC);
+    let g = shared;
+    if (!g) {
+      g = ctx.createRadialGradient(0, 0, s.r0 * 0.9, 0, 0, s.r1);
+      g.addColorStop(0, midC); g.addColorStop(1, tipC);
+      if (lite) shared = g;
+    }
     ctx.fillStyle = g; path(s); ctx.fill();
   }
   const cg = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.92);
@@ -2140,7 +2179,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   const halo = HERO.form ? FORMS[HERO.form].glow : '255,214,70';
   g.addColorStop(0, lowV ? 'rgba(160,170,200,0.25)' : `rgba(${halo},0.42)`); g.addColorStop(1, `rgba(${halo},0)`);
   ctx.globalAlpha = (0.45 + 0.55 * clamp(vf, 0, 1)) * (lowV ? 0.65 + 0.35 * Math.abs(Math.sin(time * 18)) : 1);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
+  if (!TUNING.lite || HERO.form) { ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill(); }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 
   // the body: a cream-white core shading to sulfur at the rim (slate when drained)
@@ -2168,7 +2207,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   }
   ctx.restore();
   // comic-print shading on the far side (fixed to the light, it does not roll)
-  const ht = halftone(ctx);
+  const ht = TUNING.lite ? null : halftone(ctx);
   if (ht) { ctx.globalAlpha = 0.55; ctx.fillStyle = ht; ctx.beginPath(); ctx.arc(R * 0.55, R * 0.6, R * 0.95, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   ctx.restore();
 
@@ -2247,6 +2286,22 @@ export const heroGhostCanvas = (R, face, time, sliding = false) => {
   x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.38)'; x.fillRect(0, 0, size, size); x.restore();
   HERO.roll = saved.roll; HERO.x = saved.x; HERO.t = saved.t; HERO.form = saved.form;
   return c;
+};
+
+// The best run's ghost: the pale hero of the tutorial, repainted eight times a second (it costs a whole hero) and
+// stamped where the kept run was at this moment. Painted at device pixels, so it is as sharp as the rest.
+let _gh = null, _ghKey = '';
+const drawBestGhost = (ctx, g, time, view, dpr, h) => {
+  const k = view.scale * dpr, R = Math.round(h * HERO_R * k);
+  const key = `${R}|${g.face}|${Math.floor(time * 8)}`;
+  if (key !== _ghKey) {
+    const src = heroGhostCanvas(R, g.face, time);
+    if (!_gh) _gh = document.createElement('canvas');
+    if (_gh.width !== src.width) { _gh.width = src.width; _gh.height = src.height; } else _gh.getContext('2d').clearRect(0, 0, _gh.width, _gh.height);
+    _gh.getContext('2d').drawImage(src, 0, 0); _ghKey = key;
+  }
+  const w = _gh.width / k;
+  ctx.save(); ctx.globalAlpha = 0.45; ctx.drawImage(_gh, g.x - w / 2, g.y - h * HERO_R - w / 2, w, w); ctx.restore();
 };
 
 const drawPlayer = (ctx, p, skills, world, time) => {

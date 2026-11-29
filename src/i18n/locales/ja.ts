@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "動きを減らす",
       'resetBody': "解放したステージがすべて失われます。ステージ1からやり直しますか？",
-      'difficulty': "難易度"
+      'difficulty': "難易度",
+      'graphics': "エフェクト",
+      'ghost': "ベストのゴースト"
     },
     'fx': {
       'overpowered': "オーバーパワー",
@@ -159,6 +161,11 @@ export default {
       'pow': "ズドン！",
       'yum': "うまっ！",
       'whee': "わーい！"
+    },
+    'graphics': {
+      'auto': "自動",
+      'full': "フル",
+      'lite': "軽量"
     },
     'weapon': {
       'buster': "Volt Buster",

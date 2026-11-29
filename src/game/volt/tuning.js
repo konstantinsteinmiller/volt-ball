@@ -179,6 +179,7 @@ export const TUNING = {
   bloomScale: 0.35,      // offscreen resolution fraction
   bloomBlur: 7,          // px blur on the downsampled copy
   bloomAlpha: 0.55,      // additive strength
+  lite: false,           // the reduced-effects tier of weak devices (quality.js)
   bossArmorShots: 3,     // fully-charged max-power hits to win
   bossBulletSpeed: 240,
   bossBulletDmg: 7,

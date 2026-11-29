@@ -78,6 +78,19 @@ export const stageArt = (level, ctx = {}) => {
 };
 
 /**
+ * Of a stage's art, what is first seen far from the spawn point (the extraction dynamo at the far end, sky strikes
+ * further on): fetched right after the loader clears, so the loader is shorter and nothing pops in.
+ */
+export const FAR = 1600; // world units: more than two screens
+export const lateArt = (level) => {
+  const sx = level.spawn?.x ?? 0, far = (x) => Math.abs(x - sx) > FAR;
+  const out = [];
+  if (level.exit && far(level.exit.x)) out.push('prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
+  if (level.strikes?.length && !level.boss && level.strikes.every((s) => far(s.x))) out.push('fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst');
+  return out;
+};
+
+/**
  * The background queue once the current stage is in: the next stages in play order,
  * then the earlier ones (stage select), then anything else the index holds
  * (menu art). Never repeats a key, never includes what is already critical.

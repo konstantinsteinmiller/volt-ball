@@ -80,7 +80,9 @@ export default {
     'options': {
       'reduceMotion': "움직임 줄이기",
       'resetBody': "해금한 모든 스테이지가 사라집니다. 스테이지 1부터 다시 시작할까요?",
-      'difficulty': "난이도"
+      'difficulty': "난이도",
+      'graphics': "효과",
+      'ghost': "최고 기록 고스트"
     },
     'fx': {
       'overpowered': "오버파워",
@@ -159,6 +161,11 @@ export default {
       'pow': "빠샤!",
       'yum': "냠!",
       'whee': "야호!"
+    },
+    'graphics': {
+      'auto': "자동",
+      'full': "전체",
+      'lite': "간소화"
     },
     'weapon': {
       'buster': "Volt Buster",
