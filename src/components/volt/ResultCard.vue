@@ -47,7 +47,10 @@ const secrets = computed(() => {
     climbs: (r.value!.climbs ?? []).map((k) => ({ x: X(k.x), y: Y(k.h), w: Math.max(6, k.w * 184), h: k.h * 42 }))
   }
 })
-const tankIcon = artUrl('pickup/tank')
+const art = {
+  tank: artUrl('pickup/tank'), found: artUrl('ui/map-found'), missed: artUrl('ui/map-missed'), hero: artUrl('ui/map-hero'),
+  dynamo: artUrl('prop/extractor-on'), girder: artUrl('prop/girder'), stone: artUrl('tile/stone')
+}
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
 
 // the last stage has no Next: its card is the campaign's ending, with the medal tally to come back for
@@ -109,15 +112,20 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
           span.mt {{ m.target }}
       .secrets(v-if="secrets")
         .s-title {{ t('volt.result.secrets', { got: secrets.got, total: secrets.total }) }}
-        svg.s-map(viewBox="0 0 200 60" aria-hidden="true")
-          rect.s-ground(x="4" y="52" width="192" height="4" rx="2")
-          rect.s-climb(v-for="(k, i) in secrets.climbs" :key="`c${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h" rx="2")
-          circle.s-start(cx="8" cy="48" r="4")
-          path.s-gate(d="M188 52 v-10 q4 -6 8 0 v10")
+        svg.s-map(viewBox="-6 -10 212 70" aria-hidden="true")
+          //- the stage as a painted miniature: its girder floor, its towers in masonry, Volt at the start, the dynamo at the end
+          svg(v-for="(k, i) in secrets.climbs" :key="`c${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h" overflow="hidden")
+            image(:href="art.stone" x="0" y="0" width="60" height="20.4" preserveAspectRatio="none")
+            image(:href="art.stone" x="0" y="20.4" width="60" height="20.4" preserveAspectRatio="none")
+            image(:href="art.stone" x="0" y="40.8" width="60" height="20.4" preserveAspectRatio="none")
+          rect.s-climb(v-for="(k, i) in secrets.climbs" :key="`r${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h")
+          image(v-for="i in 4" :key="`g${i}`" :href="art.girder" :x="4 + (i - 1) * 48" y="51" width="48" height="6.5" preserveAspectRatio="none")
+          image(:href="art.hero" x="-6" y="30" width="26" height="22")
+          image(:href="art.dynamo" x="174" y="25" width="32" height="28")
           g(v-for="(m, i) in secrets.marks" :key="`m${i}`" :transform="`translate(${m.x} ${m.y - 3})`")
-            circle(:class="m.found ? 's-found' : 's-missed'" r="7")
-            image(v-if="m.found && tankIcon" :href="tankIcon" x="-5" y="-6" width="10" height="12")
-            text(v-else-if="!m.found" y="3.5") ?
+            g(:class="{ 's-missed': !m.found }")
+              image(:href="m.found ? art.found : art.missed" x="-12" y="-12" width="24" height="24")
+            image(v-if="m.found" :href="art.tank" x="-6" y="-7.5" width="12" height="15")
       .new-best(v-if="newBest" role="status") {{ t('volt.result.newBest') }}
       .new-weapon(v-if="r.newWeapon" role="status")
         .nw-title {{ t('volt.result.newWeapon') }}
@@ -239,36 +247,21 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
     color: var(--ui-cyan-hi)
   .s-map
     width: min(100%, 28rem)
-    height: clamp(3.6rem, 13vmin, 6.6rem)
-  .s-ground
-    fill: #e8dcc0
+    height: clamp(4.2rem, 18vmin, 9.5rem)
+    overflow: visible
   .s-climb
-    fill: rgba(143, 163, 199, 0.35)
-    stroke: rgba(232, 220, 192, 0.6)
-    stroke-width: 1
-  .s-start
-    fill: var(--ui-gold)
-  .s-gate
     fill: none
-    stroke: var(--ui-cyan-hi)
-    stroke-width: 2
-  .s-found
-    fill: rgba(255, 210, 60, 0.35)
-    stroke: var(--ui-gold-hi)
-    stroke-width: 1.5
+    stroke: #0a0812
+    stroke-width: 1.2
+  // a missed tank calls: its socket breathes
   .s-missed
-    fill: #0a0812
-    stroke: var(--ui-cyan-hi)
-    stroke-width: 1.5
-    animation: s-ping 1.2s ease-in-out infinite alternate
-  text
-    font-size: 10px
-    text-anchor: middle
-    fill: var(--ui-cyan-hi)
+    transform-box: fill-box
+    transform-origin: center
+    animation: s-ping 0.8s ease-in-out infinite alternate
 
 @keyframes s-ping
   to
-    stroke-width: 3.5
+    transform: scale(1.22)
 
 .new-weapon
   +tech-plate(#ffb23a, tech-fill(#ffb23a, 22%), 0.5rem)

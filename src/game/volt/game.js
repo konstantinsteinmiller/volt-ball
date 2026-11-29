@@ -248,6 +248,7 @@ export class Game {
       this.audio.setCharge(x.p, x.p > 0.98);
       this.juice.kick(0.4 + x.p * 1.4 * dt * 60 * 0.25);
     }
+    if (ev === 'form') { this.juice.flashScreen(x.form === 2 ? '#bdf1ff' : '#ead8ff', 0.45); this.juice.kick(7); this.juice.hitstop(0.06); this.audio.chargeLock(); }
     if (ev === 'launch') { this.juice.say('bye'); this.audio.setCharge(-1); this.audio.chargeLock(); this.audio.beamFire(true); this.juice.flashScreen('#fffbe0', 0.7); this.juice.kick(9); this.juice.hitstop(0.09); }
     this.world.update(dt);
     this.juice.update(dt);

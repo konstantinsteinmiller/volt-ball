@@ -28,12 +28,16 @@ export const inReach = (world, player) => {
   return Math.abs(player.cx - d.x) <= EXTRACT.nearX && Math.abs(player.y + player.h - d.y) <= EXTRACT.nearY;
 };
 
+// The hero is the power meter: three forms, each with its own body and lightning colour. No bar is drawn.
+export const FORM_AT = [0, 0.34, 0.68];
+export const formOf = (x) => (!x || x.phase === 'roll' ? 0 : x.phase === 'launch' || x.p >= FORM_AT[2] ? 3 : x.p >= FORM_AT[1] ? 2 : 1);
+
 export const createExtraction = (world, player, stageTime) => {
   const d = dynamoAt(world);
   const from = { x: player.x, y: player.y };
   const to = { x: d.x - player.w / 2, y: d.y - player.h - EXTRACT.hover };
   const dist = Math.hypot(to.x - from.x, to.y - from.y);
-  return { phase: 'roll', t: 0, p: 0, presses: 0, pulse: 0, from, to, dynamo: d, rollTime: Math.min(1.1, 0.45 + dist / 700), stageTime };
+  return { phase: 'roll', t: 0, p: 0, presses: 0, pulse: 0, form: 1, burst: 0, from, to, dynamo: d, rollTime: Math.min(1.1, 0.45 + dist / 700), stageTime };
 };
 
 /** A press during the charge. `kind`: 'attack' (shot / burst) or 'move'. Returns true when it counted. */
@@ -54,6 +58,7 @@ const ease = (k) => k * k * (3 - 2 * k);
 export const stepExtraction = (x, player, dt) => {
   x.t += dt;
   x.pulse = Math.max(0, x.pulse - dt * 4);
+  x.burst = Math.max(0, x.burst - dt * 2.4);
   player.vx = 0; player.vy = 0;
   if (x.phase === 'roll') {
     const k = Math.min(1, x.t / x.rollTime), e = ease(k);
@@ -71,6 +76,8 @@ export const stepExtraction = (x, player, dt) => {
     player.x = x.to.x + Math.sin(x.t * 47) * 2.2 * x.p;
     player.y = x.to.y - x.p * 26 + Math.sin(x.t * 6) * 4 + Math.cos(x.t * 53) * 1.8 * x.p;
     if (x.p >= 1) { x.phase = 'launch'; x.t = 0; return 'launch'; }
+    const form = formOf(x);
+    if (form > x.form) { x.form = form; x.burst = 1; return 'form'; }
     return null;
   }
   const k = x.t / EXTRACT.launch;

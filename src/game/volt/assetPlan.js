@@ -56,8 +56,8 @@ export const stageArt = (level, ctx = {}) => {
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
   add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');
-  add(plats.some((p) => p.wall && p.w <= 28 && p.h >= 100), 'prop/wall-climb');
-  add(plats.some((p) => p.h <= 26 && !p.move && !p.crumble && !p.minVolt && p.w >= 60), 'prop/girder');
+  add(plats.some((p) => p.wall && p.w <= 40 && p.h >= 100), 'prop/wall-climb');
+  add(true, 'tile/stone', 'prop/girder'); // the masonry and its cream lip are in every stage
   add(plats.some((p) => p.minVolt), 'prop/power-floor');
   add(level.switches?.length, 'prop/switch-post');
   add(level.tutorial?.some((t) => t.skill === 'walljump'), 'ui/hint-arrow', 'ui/hint-arrow-lit');

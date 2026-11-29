@@ -81,6 +81,33 @@ export const JOBS = [
     consistency: 'All four share one material language: storm-slate steel, cream edges, small teal and sulfur accents, thick ink.',
     scale: 'Drawings 1 and 2 are the same size, filling most of the cell height; drawings 3 and 4 are shorter.'
   }) },
+  { id: 'stone-tile', prompt: [
+    'Generate ONE image now (not a description): a full-bleed flat MASONRY WALL TEXTURE for the ground and walls of a 2D side-scrolling platformer, in the art style described below.',
+    GAME,
+    'THE TEXTURE: a wall of storm-slate blue-grey stone blocks seen perfectly flat and square on. EXACTLY 6 horizontal courses of equal height from top to bottom, and about 6 blocks across, each block about twice as wide as it is tall, seams staggered from course to course. Deep dark inked mortar joints running perfectly straight and horizontal between courses. Rounded chunky hand-drawn block corners, a few small cracks and pits, soft halftone shading in the lower part of each block, a faint cream highlight on each top edge, now and then one small steel rivet.',
+    'IT FILLS THE IMAGE edge to edge, corner to corner: no magenta, no sky, no frame, no vignette, no border, no ledge, no cap on top, no ground line, no characters or objects.',
+    'EVEN LIGHT: the same brightness and contrast everywhere (it is repeated side by side as a tile), no light source, no gradient, no darker corners. Calm and medium-dark so a bright hero reads in front of it.',
+    STYLE,
+    'OUTPUT: one landscape 16:9 image, full bleed, no text.'
+  ].join(String.fromCharCode(10, 10)) },
+  { id: 'wall-column', prompt: sheet({
+    intro: 'one tall climbing wall column for a platformer level', cols: 1, rows: 1,
+    cells: [
+      'CLIMBING COLUMN: one very tall, very narrow pillar of storm-slate blue-grey masonry, about seven times as tall as it is wide, built from SINGLE blocks stacked one on another: each course is exactly ONE block spanning the whole width, never two blocks side by side. About 7 or 8 equal courses, deep dark inked joints, rounded chunky corners, small cracks, a warm cream edge down both long sides to grab, and a few small jutting teal grip studs. Repeating segment: top and bottom are cut flat through a mortar joint and look identical so copies stack seamlessly.'
+    ],
+    consistency: 'Same hand-drawn storm-slate stone, thick black ink and halftone as the ground of the level.',
+    scale: 'The column fills almost the whole picture height, centred, with plain magenta left and right.'
+  }) },
+  { id: 'secrets-kit', prompt: sheet({
+    intro: 'a sheet of three round map markers for the treasure map of a platformer', cols: 3, rows: 1,
+    cells: [
+      'FOUND SOCKET: a round medallion seen straight on: a thick riveted warm gold ring with a thick black ink outline around a flat deep teal disc, a few tiny gold sparkles on the ring. The centre of the disc is EMPTY (the game puts an item there).',
+      'MISSING SOCKET: the same size round medallion, but its riveted ring is dull storm-slate steel and its dark navy disc carries one big bold hand-inked glowing teal question mark.',
+      'HERO MARKER: the hero Volt as a map token: a small round ball of fluffy sulfur-yellow static electricity with two big cute teal eyes, a tiny smile and two short lightning bolts, thick black ink outline.'
+    ],
+    consistency: 'All three share thick black ink outlines, halftone shading and the same size.',
+    scale: 'Each drawing fills most of its cell, centred, with plain magenta around it.'
+  }) },
   { id: 'tower-beams', prompt: sheet({
     intro: 'a sheet of three long horizontal platform pieces for a platformer level', cols: 1, rows: 3,
     cells: [

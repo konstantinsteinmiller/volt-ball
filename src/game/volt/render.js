@@ -12,7 +12,8 @@ import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite } from './art.js';
 import { drawHazardsBack, drawHazardsFront, drawBeacons } from './hazardsRender.js';
 import { radialReach, radialTargets } from './skills.js';
-import { drawDynamo, drawAura, drawExtractFront } from './extractRender.js';
+import { drawDynamo, drawAura, drawExtractFront, FORMS, tinted } from './extractRender.js';
+import { formOf } from './extract.js';
 import { drawCallout } from './callouts.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
@@ -188,6 +189,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawBeam(ctx, world, time);
   drawTutorial(ctx, world, time);
   drawAura(ctx, player, st.extraction, time);
+  HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
   drawPlayer(ctx, player, skills, world, time);
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
   drawBolts(ctx, juice);
@@ -404,6 +406,48 @@ const stonePattern = (ctx) => {
   } catch { _stone = false; }
   return _stone;
 };
+// The painted masonry (tile/stone): ONE course height for every stone surface in every stage, ground and climbing
+// wall alike. Baked once at 3 px per world unit into a pattern.
+const COURSE = 20, STONE_PX = 3;
+let _paintedStone = null;
+const paintedStone = (ctx) => {
+  if (_paintedStone) return _paintedStone;
+  const s = sprite('tile/stone');
+  if (!s) return null;
+  try {
+    const c = document.createElement('canvas');
+    c.height = COURSE * 4 * STONE_PX; c.width = Math.round(c.height * (s.meta.w / s.meta.h));
+    const x = c.getContext('2d');
+    x.drawImage(s.img, 0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(14,16,34,0.22)'; x.fillRect(0, 0, c.width, c.height); // pushed back so the hero reads in front
+    const pat = ctx.createPattern(c, 'repeat');
+    pat.setTransform(new DOMMatrix([1 / STONE_PX, 0, 0, 1 / STONE_PX, 0, 0]));
+    return (_paintedStone = pat);
+  } catch { return null; }
+};
+// The painted climbing column: one block per course across the wall, its grip studs jutting a little past it.
+const WALL_BODY = 0.85, WALL_COURSES = 5; // the share of the sprite's width that is the column itself
+const climbColumn = (ctx, p, view) => {
+  const s = sprite('prop/wall-climb');
+  if (!s) return false;
+  const dw = p.w / WALL_BODY, dx = p.x - (dw - p.w) / 2, th = COURSE * WALL_COURSES;
+  ctx.save(); ctx.beginPath(); ctx.rect(dx - 1, p.y - 1, dw + 2, p.h + 2); ctx.clip();
+  const from = view ? Math.max(0, Math.floor((view.camY - 40 - p.y) / th)) : 0;
+  for (let y = p.y + from * th; y < p.y + p.h && (!view || y < view.camY + view.h + 40); y += th) ctx.drawImage(s.img, dx, y, dw, th + 0.5);
+  ctx.restore();
+  return true;
+};
+// the walking surface: the painted girder's cream lip laid along the top of a slab
+const paintedLip = (ctx, p, h) => {
+  const s = sprite('prop/girder');
+  if (!s) return false;
+  const sw = s.img.width, sh = s.img.height, cap = Math.round(sw * 0.085), src = sh * 0.14, mid = sw - cap * 2, step = mid * (h / src);
+  ctx.save(); ctx.beginPath(); ctx.rect(p.x, p.y, p.w, h); ctx.clip();
+  for (let x = p.x; x < p.x + p.w; x += step) ctx.drawImage(s.img, cap, 0, mid, src, x, p.y, step + 0.5, h);
+  ctx.restore();
+  return true;
+};
+
 // A painted segment repeated along a long piece (walls downwards, beams sideways), clipped to the piece and to the view.
 // false until the sheet is in: the code drawing stands in.
 const tilePainted = (ctx, key, p, view) => {
@@ -445,16 +489,19 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   const bottom = !thin && p.y + p.h >= world.h - 4 ? Math.max(p.y + p.h, view.camY + view.h + 40) : p.y + p.h;
   const h = bottom - p.y;
   if (p.slick && p.w <= 48) { if (!tilePainted(ctx, 'prop/wall-smooth', p, view)) drawSlickWall(ctx, p, h, view); return; }
-  if (p.wall && p.w <= 28 && p.h >= 100 && tilePainted(ctx, 'prop/wall-climb', p, view)) return;
-  if (thin && !p.move && !p.crumble && p.w >= 60 && tilePainted(ctx, 'prop/girder', p, view)) return;
-  if (thin) { // a girder: slate beam with an inked truss and a cream cap
+  if (p.wall && p.w <= 40 && p.h >= 100 && climbColumn(ctx, p, view)) return;
+  const girder = thin && !p.crumble && p.w >= 40 && tilePainted(ctx, 'prop/girder', p, view);
+  if (girder && !p.move) return;
+  if (girder) { /* a moving girder: only its power cues are added below */ } else if (thin) { // a girder: slate beam with an inked truss and a cream cap
     ctx.fillStyle = '#2a3350'; ctx.fillRect(p.x, p.y, p.w, h);
     ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath();
     for (let x = p.x + 6; x < p.x + p.w - 6; x += 22) { ctx.moveTo(x, p.y + 6); ctx.lineTo(x + 11, p.y + h - 2); ctx.lineTo(x + 22, p.y + 6); }
     ctx.stroke();
   } else {
-    const st = stonePattern(ctx);
-    ctx.fillStyle = st || '#28324c'; ctx.fillRect(p.x, p.y, p.w, h);
+    const painted = paintedStone(ctx);
+    if (painted) { // the courses start at the slab's own top-left corner (and ride along on a moving one)
+      ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = painted; ctx.fillRect(0, 0, p.w, h); ctx.restore();
+    } else { ctx.fillStyle = stonePattern(ctx) || '#28324c'; ctx.fillRect(p.x, p.y, p.w, h); }
     const g = ctx.createLinearGradient(0, p.y, 0, p.y + Math.min(h, 420));
     g.addColorStop(0, 'rgba(10,8,18,0)'); g.addColorStop(1, 'rgba(10,8,18,0.6)');
     ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, h);
@@ -462,11 +509,13 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   // the cap: a cream lip with an ink underline and rivets (the readable walking surface)
   const edge = p.move ? (p.power && !world.powered[p.power] ? '#6a6f80' : '#ffd23a') : '#e8dcc0';
   const capH = thin ? 5 : 8;
-  ctx.fillStyle = edge; ctx.fillRect(p.x, p.y, p.w, capH);
-  ctx.fillStyle = INK_LINE; ctx.fillRect(p.x, p.y + capH, p.w, 2.5);
-  ctx.fillStyle = 'rgba(10,8,18,0.55)';
-  for (let x = p.x + 14; x < p.x + p.w - 8; x += 40) { ctx.beginPath(); ctx.arc(x, p.y + capH / 2, 1.6, 0, TAU); ctx.fill(); }
-  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2);
+  if (p.move || !paintedLip(ctx, p, thin ? 7 : 10)) {
+    ctx.fillStyle = edge; ctx.fillRect(p.x, p.y, p.w, capH);
+    ctx.fillStyle = 'rgba(10,8,18,0.55)';
+    for (let x = p.x + 14; x < p.x + p.w - 8; x += 40) { ctx.beginPath(); ctx.arc(x, p.y + capH / 2, 1.6, 0, TAU); ctx.fill(); }
+  }
+  ctx.fillStyle = INK_LINE; ctx.fillRect(p.x, p.y + capH + 1, p.w, 2.5);
+  if (!girder) { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2); }
   if (p.move) {
     ctx.fillStyle = p.power && !world.powered[p.power] ? 'rgba(91,107,134,0.8)' : `rgba(255,210,58,${0.55 + 0.35 * Math.sin(time * 9)})`;
     ctx.fillRect(p.x + 8, p.y + p.h, 14, 5); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 5);
@@ -1932,8 +1981,8 @@ const hash1 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; retur
 const BOLT_NORMAL = ['fx/hero-bolt-1', 'fx/hero-bolt-5', 'fx/hero-bolt-1', 'fx/hero-crackle', 'fx/hero-bolt-5'];
 const BOLT_HOT = ['fx/hero-bolt-6', 'fx/hero-bolt-1', 'fx/hero-bolt-6', 'fx/hero-spark', 'fx/hero-bolt-5'];
 const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
-  const over = !!p.over;
-  const n = lowV ? 3 : 4 + Math.round(clamp(vf, 0, 1.5) * 1.5) + (over ? 2 : 0) + (flash ? 2 : 0);
+  const over = !!p.over, form = HERO.form || 0, tint = form ? FORMS[form].bolt : null;
+  const n = lowV ? 3 : form ? 3 + form * 2 : 4 + Math.round(clamp(vf, 0, 1.5) * 1.5) + (over ? 2 : 0) + (flash ? 2 : 0);
   const pool = (over || flash ? BOLT_HOT : BOLT_NORMAL).map((k) => ({ k, s: sprite(k) })).filter((e) => e.s);
   if (!pool.length) return drawBallArcsInk(ctx, R, time, vf, p, lowV, flash);
   const rate = lowV ? 5 : 8;
@@ -1949,13 +1998,14 @@ const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
     const fade = ph > 0.82 ? 1 - (ph - 0.82) / 0.18 * 0.6 : 1;
     const shiver = Math.sin(time * 61 + k * 4) * 0.05;
     // the bolts frame the face, they never outgrow it: at most about one radius long, and never a fat wedge
-    const L = R * (lowV ? 0.9 : 1.15) * grow * pop * (pick.k === 'fx/hero-spark' ? 0.65 : 1);
+    const L = R * (lowV ? 0.9 : 1.15) * (1 + form * 0.1) * grow * pop * (pick.k === 'fx/hero-spark' ? 0.65 : 1);
+    const img = tinted(pick.k, spr.img, tint);
     const w = L, h = Math.min(R * 0.5, spr.meta.h * (L / spr.meta.w));
     ctx.save();
     ctx.rotate(a + shiver); ctx.translate(R * 0.72, 0); // the base sits just inside the fluff, the tip points away
     ctx.globalAlpha = (lowV ? 0.7 : 1) * fade;
-    ctx.drawImage(spr.img, 0, -h / 2, w, h);
-    if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(spr.img, 0, -h / 2, w, h); }
+    ctx.drawImage(img, 0, -h / 2, w, h);
+    if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(img, 0, -h / 2, w, h); }
     ctx.restore();
   }
   ctx.restore();
@@ -1991,13 +2041,15 @@ const drawBallArcsInk = (ctx, R, time, vf, p, lowV, flash) => {
 // when drained, and flatten on a hit. The ring turns with the roll; the lightning arcs and the face do not.
 const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   const over = !!p.over;
-  const puff = (lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2) * (1 + cf * 0.28 + rf * 0.18);
+  const form = HERO.form || 0;
+  const puff = form ? 1.2 + form * 0.14 + HERO.power * 0.2 : (lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2) * (1 + cf * 0.28 + rf * 0.18);
   let rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
   let midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
   let tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
   // the charge repaints the ball: the shot heats it from sulfur to electric ice-blue (white-hot, shuddering at
   // full); the discharge floods it teal. Both ease in, so a tap shows nothing and a long hold shows everything.
-  if (!flash) {
+  if (form) { rimC = FORMS[form].rim; midC = FORMS[form].mid; tipC = FORMS[form].tip; }
+  else if (!flash) {
     const k = clamp(cf, 0, 1), kb = k * k * (3 - 2 * k) * (k >= 0.99 ? 0.85 + 0.15 * Math.sin(time * 38) : 1);
     if (kb > 0) { rimC = mix(rimC, '#8fdcff', kb); midC = mix(midC, '#e2f8ff', kb); tipC = mix(tipC, '#2f9bff', kb); }
     const q = clamp(rf, 0, 1), kr = q * q * (3 - 2 * q);
@@ -2008,7 +2060,9 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   for (const g of rings) for (let i = 0; i < g.n; i++) {
     const h = hash1(i * 9.7 + g.ph), a = ((i + g.off) / g.n) * TAU + roll;
     const sway = Math.sin(time * (2.2 + h * 1.6) + i * 1.7 + g.ph) * 0.14;
-    const len = R * g.len * (0.7 + h * 0.6) * puff * (1 + 0.12 * Math.sin(time * 3.1 + i));
+    // powering up, the tufts on top stand tall like a fighter's hair
+    const hair = form ? 1 + Math.max(0, -Math.sin(a)) ** 2 * (0.7 + form * 0.7) * (0.7 + h * 0.6) : 1;
+    const len = R * g.len * (0.7 + h * 0.6) * puff * (1 + 0.12 * Math.sin(time * 3.1 + i)) * hair;
     shapes.push({ a: a + sway * 0.4, bw: (TAU / g.n) * 0.62, r0: R * g.base, r1: R * g.base + len, bend: sway });
   }
   const path = (s) => {
@@ -2049,7 +2103,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   else if (!(time > HERO.t)) HERO.roll = 0;
   if (!p.onGround && Math.abs(dx) < 0.01) HERO.roll += (p.facing || 1) * 0.02; // drift spin in the air
   HERO.x = p.cx; HERO.t = time;
-  const lowV = vf < 0.2 && !p.over;
+  const lowV = vf < 0.2 && !p.over && !HERO.form;
   const cy = floorY - R;
 
   // the lightning that grips the surface it touches
@@ -2083,7 +2137,8 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   ctx.globalCompositeOperation = 'lighter';
   const hr = R * (1.7 + vf * 0.9 + cf * 0.4);
   const g = ctx.createRadialGradient(0, 0, R * 0.6, 0, 0, hr);
-  g.addColorStop(0, lowV ? 'rgba(160,170,200,0.25)' : 'rgba(255,214,70,0.42)'); g.addColorStop(1, 'rgba(255,214,70,0)');
+  const halo = HERO.form ? FORMS[HERO.form].glow : '255,214,70';
+  g.addColorStop(0, lowV ? 'rgba(160,170,200,0.25)' : `rgba(${halo},0.42)`); g.addColorStop(1, `rgba(${halo},0)`);
   ctx.globalAlpha = (0.45 + 0.55 * clamp(vf, 0, 1)) * (lowV ? 0.65 + 0.35 * Math.abs(Math.sin(time * 18)) : 1);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2154,7 +2209,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.ellipse(ex - ew * 0.32 + f * ew * 0.12, ey - eh * 0.38, ew * 0.36, eh * 0.28, -0.3, 0, TAU); ctx.fill();      // the big catch-light
     ctx.beginPath(); ctx.arc(ex + ew * 0.38 + f * ew * 0.08, ey + eh * 0.42, ew * 0.15, 0, TAU); ctx.fill();                          // the small one
-    if (cf > 0.2 || lowV) { // brows: a determined frown while charging, a heavy lid when drained
+    if (cf > 0.2 || lowV || HERO.form) { // brows: a determined frown while charging, a heavy lid when drained
       ctx.lineWidth = Math.max(2, R * 0.08); ctx.beginPath();
       if (lowV) { ctx.moveTo(ex - ew * 1.2, ey - eh * 0.55); ctx.lineTo(ex + ew * 1.2, ey - eh * 0.55); }
       else { ctx.moveTo(ex - s * ew * 1.3, ey - eh * 1.45); ctx.lineTo(ex + s * ew * 0.9, ey - eh * 1.05); }
@@ -2181,7 +2236,8 @@ export const heroGhostCanvas = (R, face, time, sliding = false) => {
   if (GHOST_CV.width !== size) { GHOST_CV.width = size; GHOST_CV.height = size; }
   const c = GHOST_CV, x = c.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, size, size);
-  const saved = { roll: HERO.roll, x: HERO.x, t: HERO.t };
+  const saved = { roll: HERO.roll, x: HERO.x, t: HERO.t, form: HERO.form };
+  HERO.form = 0;
   const Rw = 42 * HERO_R, k = R / Rw; // the hero is drawn at world scale, then scaled to the overlay's size
   x.save(); x.translate(size / 2, size / 2 + R); x.scale(k, k);
   const p = { x: -17, y: -42, w: 34, h: 42, cx: 0, cy: -21, vx: 0, vy: 0, facing: face || 1, onGround: !sliding, sliding, wallDir: sliding ? -(face || 1) : 0, squash: 0, hitFlash: 0, over: false, volt: 100, voltFrac: 1, alive: true, trail: [] };
@@ -2189,7 +2245,7 @@ export const heroGhostCanvas = (R, face, time, sliding = false) => {
   x.restore();
   // paler and see-through: a white wash over exactly the hero's pixels
   x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.38)'; x.fillRect(0, 0, size, size); x.restore();
-  HERO.roll = saved.roll; HERO.x = saved.x; HERO.t = saved.t;
+  HERO.roll = saved.roll; HERO.x = saved.x; HERO.t = saved.t; HERO.form = saved.form;
   return c;
 };
 

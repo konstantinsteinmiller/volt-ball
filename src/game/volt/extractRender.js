@@ -3,25 +3,48 @@
 // no full-screen passes, no gradients made per frame.
 
 import { sprite, drawSprite } from './art.js';
-import { EXTRACT, dynamoAt } from './extract.js';
+import { EXTRACT, dynamoAt, formOf } from './extract.js';
 
 const INK = '#0a0812';
+/** The three power forms: body colours (rim, mid, tuft tips), glow, the aura's flames outside-in, the lightning tint. */
+export const FORMS = [null,
+  { rim: '#ffb300', mid: '#ffe66a', tip: '#ff6a00', glow: '255,176,30', aura: ['#ff7a00', '#ffd23a', '#fff6c0'], bolt: null }, // gold
+  { rim: '#18a8ff', mid: '#7fdcff', tip: '#0b49d8', glow: '56,190,255', aura: ['#1464ff', '#38d9ff', '#e8fdff'], bolt: '#2fb4ff' }, // storm blue
+  { rim: '#9b45ff', mid: '#cf9dff', tip: '#5b0fc4', glow: '186,110,255', aura: ['#6d1fd1', '#c07bff', '#ffffff'], bolt: '#a855ff' } // violet-white
+];
 const TAU = Math.PI * 2;
 const H = 260; // the dynamo's height in world units
 // where the lightning leaves the pylons: the painting's insulator balls, or the code drawing's
 const tips = () => (sprite('prop/extractor-on') ? { x: 31, y: 236, low: 52, lowY: 120 } : { x: 66, y: 180, low: 92, lowY: 40 });
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
-let _glow = null;
-const glow = () => {
-  if (_glow) return _glow;
+const _glows = new Map();
+const glow = (form) => {
+  const rgb = FORMS[form].glow, hit = _glows.get(form);
+  if (hit) return hit;
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,230,0.95)'); g.addColorStop(0.35, 'rgba(255,214,60,0.6)'); g.addColorStop(0.7, 'rgba(255,150,20,0.18)'); g.addColorStop(1, 'rgba(255,150,20,0)');
+  g.addColorStop(0, 'rgba(255,255,240,0.95)'); g.addColorStop(0.35, `rgba(${rgb},0.6)`); g.addColorStop(0.7, `rgba(${rgb},0.18)`); g.addColorStop(1, `rgba(${rgb},0)`);
   x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  return (_glow = c);
+  _glows.set(form, c);
+  return c;
 };
-const drawGlow = (ctx, x, y, rx, ry, a) => { ctx.globalAlpha = a; ctx.drawImage(glow(), x - rx, y - ry, rx * 2, ry * 2); ctx.globalAlpha = 1; };
+const drawGlow = (ctx, x, y, rx, ry, a, form = 1) => { ctx.globalAlpha = a; ctx.drawImage(glow(form), x - rx, y - ry, rx * 2, ry * 2); ctx.globalAlpha = 1; };
+
+// A painted bolt in another colour, keeping its light and ink: tinted once, then reused.
+const _tints = new Map();
+export const tinted = (key, img, col) => {
+  if (!col) return img;
+  const id = key + col, hit = _tints.get(id);
+  if (hit) return hit;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'color'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+  _tints.set(id, c);
+  return c;
+};
 
 /** The painted unit, or until it is painted: a riveted dais with two coil pylons curving into a cradle. */
 const drawUnit = (ctx, x, y, state, time) => {
@@ -47,17 +70,17 @@ const drawUnit = (ctx, x, y, state, time) => {
 };
 
 /** A painted bolt from (x0,y0) to (x1,y1); a plain zig-zag until the sheet is in. */
-const bolt = (ctx, x0, y0, x1, y1, seed, thick) => {
+const bolt = (ctx, x0, y0, x1, y1, seed, thick, col = null) => {
   const len = Math.hypot(x1 - x0, y1 - y0);
   if (len < 8) return;
-  const spr = sprite(hash(seed) < 0.5 ? 'fx/hero-bolt-1' : 'fx/hero-bolt-5');
+  const key = hash(seed) < 0.5 ? 'fx/hero-bolt-1' : 'fx/hero-bolt-5', spr = sprite(key);
   ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
-  if (spr) ctx.drawImage(spr.img, 0, -thick / 2, len, thick);
+  if (spr) ctx.drawImage(tinted(key, spr.img, col), 0, -thick / 2, len, thick);
   else {
     ctx.beginPath(); ctx.moveTo(0, 0);
     for (let i = 1; i < 6; i++) ctx.lineTo((len * i) / 6, (hash(seed + i) - 0.5) * thick * 1.4);
     ctx.lineTo(len, 0);
-    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = col || '#fff2a8'; ctx.lineWidth = 2.5; ctx.stroke();
   }
   ctx.restore();
 };
@@ -80,7 +103,7 @@ export const drawDynamo = (ctx, world, x, time) => {
 };
 
 /** One jagged flame outline around (cx, cy): spikes licking upwards, re-rolled a dozen times a second. */
-const flame = (ctx, cx, cy, rx, ry, time, seed, fill) => {
+const flame = (ctx, cx, cy, rx, ry, time, seed, fill, line = 0) => {
   const n = 22, tick = Math.floor(time * 14);
   ctx.beginPath();
   for (let i = 0; i <= n; i++) {
@@ -90,21 +113,23 @@ const flame = (ctx, cx, cy, rx, ry, time, seed, fill) => {
     if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
   }
   ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill();
+  if (line) { ctx.strokeStyle = INK; ctx.lineWidth = line * 2.2; ctx.stroke(); ctx.strokeStyle = fill; ctx.lineWidth = line; ctx.stroke(); }
+  else { ctx.fillStyle = fill; ctx.fill(); }
 };
 
 /** Behind the hero: the aura. */
 export const drawAura = (ctx, player, x, time) => {
   if (!x || x.phase === 'roll') return;
   const p = x.phase === 'launch' ? 1 : x.p, beat = 1 + x.pulse * 0.28 + Math.sin(time * 26) * 0.05 * p;
-  const cx = player.cx, cy = player.cy;
-  const rx = (34 + 46 * p) * beat, ry = (44 + 70 * p) * beat;
-  drawGlow(ctx, cx, cy, rx * 2.3, ry * 1.9, 0.55 + 0.35 * p);
+  const cx = player.cx, cy = player.cy, form = formOf(x), [outer, middle, core] = FORMS[form].aura;
+  // the electricity level: the aura steps up with each form and swells a little inside it
+  const rx = (22 + 18 * form + 14 * p) * beat, ry = (26 + 26 * form + 22 * p) * beat;
+  drawGlow(ctx, cx, cy, rx * 2.3, ry * 1.9, 0.55 + 0.35 * p, form);
   ctx.save(); ctx.globalAlpha = 0.85;
-  flame(ctx, cx, cy, rx * 1.12, ry * 1.1, time, 3, '#ff9d1e');
-  flame(ctx, cx, cy, rx * 0.86, ry * 0.82, time, 19, '#ffe14a');
+  flame(ctx, cx, cy, rx * 1.12, ry * 1.1, time, 3, outer);
+  flame(ctx, cx, cy, rx * 0.86, ry * 0.82, time, 19, middle);
   ctx.globalAlpha = 0.9;
-  flame(ctx, cx, cy, rx * 0.56, ry * 0.5, time, 41, '#fffbe0');
+  flame(ctx, cx, cy, rx * 0.56, ry * 0.5, time, 41, core);
   ctx.restore();
 };
 
@@ -112,6 +137,7 @@ export const drawAura = (ctx, player, x, time) => {
 export const drawExtractFront = (ctx, player, x, time, reduced) => {
   if (!x || x.phase === 'roll') return;
   const d = x.dynamo, p = x.phase === 'launch' ? 1 : x.p, cx = player.cx, cy = player.cy;
+  const form = formOf(x), F = FORMS[form];
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // pebbles and flecks rising, more the fuller it gets
   const n = reduced ? 6 : 8 + Math.round(p * 12);
@@ -119,19 +145,19 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
     const k = (time * (0.5 + hash(i) * 0.9) + hash(i * 7)) % 1;
     const px = d.x + (hash(i * 3) - 0.5) * 260, py = d.y - k * (120 + 170 * p), s = (3 + hash(i * 5) * 7) * (1 - k);
     ctx.fillStyle = INK; ctx.fillRect(px - s / 2 - 1.5, py - s / 2 - 1.5, s + 3, s + 3);
-    ctx.fillStyle = i % 3 ? '#ffd23a' : '#e8dcc0'; ctx.fillRect(px - s / 2, py - s / 2, s, s);
+    ctx.fillStyle = i % 3 ? F.aura[1] : '#e8dcc0'; ctx.fillRect(px - s / 2, py - s / 2, s, s);
   }
   // the pylons feed it
   const tick = Math.floor(time * 16), tip = tips();
   for (const side of [-1, 1]) {
-    bolt(ctx, d.x + side * tip.x, d.y - tip.y, cx + side * 10, cy - 6, tick * 3 + side, 18 + 26 * p);
-    if (p > 0.4) bolt(ctx, d.x + side * tip.low, d.y - tip.lowY, cx + side * 8, cy + 10, tick * 5 + side * 9, 14 + 20 * p);
+    bolt(ctx, d.x + side * tip.x, d.y - tip.y, cx + side * 10, cy - 6, tick * 3 + side, 12 + 6 * form + 6 * p, F.bolt);
+    if (form > 1) bolt(ctx, d.x + side * tip.low, d.y - tip.lowY, cx + side * 8, cy + 10, tick * 5 + side * 9, 8 + 5 * form + 5 * p, F.bolt);
   }
   // crackle thrown off the ball
-  const arcs = reduced ? 2 : 2 + Math.round(p * 4);
+  const arcs = reduced ? 2 : 1 + form * 2;
   for (let i = 0; i < arcs; i++) {
-    const a = hash(tick + i * 13) * TAU, r = 40 + 55 * p + hash(tick * 2 + i) * 30;
-    bolt(ctx, cx + Math.cos(a) * 18, cy + Math.sin(a) * 18, cx + Math.cos(a) * r, cy + Math.sin(a) * r, tick + i, 12 + 8 * p);
+    const a = hash(tick + i * 13) * TAU, r = 44 + 22 * form + 14 * p + hash(tick * 2 + i) * 30;
+    bolt(ctx, cx + Math.cos(a) * 30, cy + Math.sin(a) * 30, cx + Math.cos(a) * r, cy + Math.sin(a) * r, tick + i, 6 + 3 * form + 2 * p, F.bolt);
   }
   // shock rings pushed out along the floor, one per half second (and one per press)
   const rings = [(time * 2) % 1, (time * 2 + 0.5) % 1];
@@ -139,18 +165,20 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
   for (const k of rings) {
     ctx.globalAlpha = (1 - k) * (0.35 + 0.5 * p);
     ctx.beginPath(); ctx.ellipse(d.x, d.y - 6, 60 + k * (130 + 90 * p), 10 + k * 26, 0, 0, TAU);
-    ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 2 + 6 * (1 - k); ctx.stroke();
+    ctx.strokeStyle = F.aura[1]; ctx.lineWidth = 2 + 6 * (1 - k); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  if (x.phase === 'charge') { // the dial around the ball: how full
-    const r = 74 + x.pulse * 7;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + x.p * TAU); ctx.strokeStyle = x.p > 0.8 ? '#ffffff' : '#ffd23a'; ctx.lineWidth = 4.5; ctx.stroke();
-  } else { // the column that takes it up
-    const k = Math.min(1, x.t / EXTRACT.launch), w = 36 + 90 * Math.sin(Math.min(1, k * 1.4) * Math.PI);
-    for (const [col, f] of [['#ff9d1e', 1], ['#ffe14a', 0.68], ['#fffdf0', 0.34]]) { ctx.fillStyle = col; ctx.globalAlpha = 0.9 * (1 - k * 0.35); ctx.fillRect(d.x - (w * f) / 2, cy - 1200, w * f, d.y - cy + 1200); }
+  if (x.burst > 0) { // a new form breaks out: a jagged shock ring bursting off the ball
+    const k = 1 - x.burst;
+    ctx.globalAlpha = x.burst;
+    flame(ctx, cx, cy, 40 + k * 210, 40 + k * 190, time, 7, F.aura[1], 4 + 9 * x.burst);
     ctx.globalAlpha = 1;
-    drawGlow(ctx, d.x, d.y - 10, 220, 80, 1 - k);
+  }
+  if (x.phase === 'launch') { // the column that takes it up
+    const k = Math.min(1, x.t / EXTRACT.launch), w = 36 + 90 * Math.sin(Math.min(1, k * 1.4) * Math.PI);
+    for (const [col, f] of [[F.aura[0], 1], [F.aura[1], 0.68], [F.aura[2], 0.34]]) { ctx.fillStyle = col; ctx.globalAlpha = 0.9 * (1 - k * 0.35); ctx.fillRect(d.x - (w * f) / 2, cy - 1200, w * f, d.y - cy + 1200); }
+    ctx.globalAlpha = 1;
+    drawGlow(ctx, d.x, d.y - 10, 220, 80, 1 - k, form);
   }
   ctx.restore();
 };

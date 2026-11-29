@@ -894,10 +894,10 @@
   "from": "tower-tiles"
  },
  "prop/wall-climb": {
-  "w": 129,
+  "w": 184,
   "h": 420,
   "faces": "front",
-  "from": "tower-tiles"
+  "from": "wall-column"
  },
  "prop/sign-climb": {
   "w": 225,
@@ -928,5 +928,29 @@
   "h": 90,
   "faces": "front",
   "from": "tower-beams"
+ },
+ "tile/stone": {
+  "w": 1135,
+  "h": 386,
+  "faces": "front",
+  "from": "stone-tile"
+ },
+ "ui/map-found": {
+  "w": 159,
+  "h": 160,
+  "faces": "front",
+  "from": "secrets-kit"
+ },
+ "ui/map-missed": {
+  "w": 159,
+  "h": 160,
+  "faces": "front",
+  "from": "secrets-kit"
+ },
+ "ui/map-hero": {
+  "w": 139,
+  "h": 160,
+  "faces": "front",
+  "from": "secrets-kit"
  }
 }
