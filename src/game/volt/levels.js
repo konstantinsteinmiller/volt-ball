@@ -801,7 +801,7 @@ for (const [id, spec] of TOWERS) addTower(LEVELS[id - 1], spec);
 // a plate that is not painted yet falls back to the storm city.
 const BACKDROPS = { 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
 // stages that share a painting get their own light, so progress is seen
-const TINTS = { 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.24)' };
+const TINTS = { 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
 for (const l of LEVELS) { l.backdrop = BACKDROPS[l.id] || 'storm'; l.tint = TINTS[l.id] || null; }
 
 export const levelCount = () => LEVELS.length;
