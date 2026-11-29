@@ -9,7 +9,7 @@ import en from '@/i18n/locales/en'
  *
  * `index.html` paints a static splash (logo, bar, percentage) before any script runs; on a slow machine it is the only thing a
  * player sees for seconds, and it sits ABOVE the Vue loading screen, so the Vue screen's own percentage is hidden behind it.
- * The bar stays empty until the loader reports its first number (then class `started`), fills, and never runs backwards.
+ * The bar moves from the first paint (CSS), is taken over by the loader (class `started`) and never runs backwards.
  */
 
 const assets = vi.hoisted(() => ({ progress: { value: 0 } }))
@@ -32,6 +32,7 @@ vi.mock('@/use/useFirstLoadInterstitial', () => ({
 }))
 
 import FLogoProgress from '@/components/atoms/FLogoProgress.vue'
+import { sceneProgress, sceneReady } from '@/use/useSceneReady'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -48,29 +49,37 @@ beforeEach(() => { vi.useFakeTimers(); assets.progress.value = 0 })
 afterEach(() => { vi.useRealTimers(); document.getElementById('static-splash')?.remove() })
 
 describe('the static splash in index.html', () => {
-  it('stays empty until the loader reports a real number, then fills, reads it out and never goes back', async () => {
+  it('walks to each phase instead of snapping, keeps moving, never goes back, and fills when the stage is ready', async () => {
     const splash = addStaticSplash()
+    sceneReady.value = false; sceneProgress.value = 0
     const w = mount(FLogoProgress, { global: { plugins: [i18n], stubs: { transition: false } }, attachTo: document.body })
-    const label = () => splash.querySelector('.splash-pct')!.textContent
+    const p = () => Number(splash.style.getPropertyValue('--p'))
+    const wait = async (ms: number) => { await vi.advanceTimersByTimeAsync(ms); await nextTick() }
 
-    expect(splash.classList.contains('started')).toBe(false)
-    expect(splash.style.getPropertyValue('--p')).toBe('')
-    expect(label()).toBe('')
-
-    assets.progress.value = 37
-    await nextTick()
     expect(splash.classList.contains('started')).toBe(true)
-    expect(splash.style.getPropertyValue('--p')).toBe('37')
-    expect(label()).toBe('37%')
-
-    assets.progress.value = 20
-    await nextTick()
-    expect(splash.style.getPropertyValue('--p')).toBe('37')
-
+    // the splash's own images land at once: that is a slice of the bar, not the whole of it
     assets.progress.value = 100
-    await nextTick()
-    expect(splash.style.getPropertyValue('--p')).toBe('100')
-    expect(label()).toBe('100%')
+    await wait(100)
+    expect(p()).toBeGreaterThan(0)
+    expect(p()).toBeLessThanOrEqual(8)
+    await wait(900)
+    expect(p()).toBeGreaterThanOrEqual(40)
+    expect(p()).toBeLessThan(60)
+    expect(splash.querySelector('.splash-pct')!.textContent).toBe(`${p()}%`)
+
+    // the stage's paintings: the count starts low again and the bar must not
+    const before = p()
+    sceneProgress.value = 5
+    await wait(100)
+    expect(p()).toBeGreaterThanOrEqual(before)
+    sceneProgress.value = 80
+    await wait(1000)
+    expect(p()).toBeGreaterThanOrEqual(84)
+    expect(p()).toBeLessThan(100)
+
+    sceneReady.value = true
+    await wait(400)
+    expect(p()).toBe(100)
     w.unmount()
   })
 

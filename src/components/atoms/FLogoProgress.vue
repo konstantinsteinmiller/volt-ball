@@ -93,33 +93,64 @@ const progress = computed(() => loadingProgress.value)
 const barArt = (k: string): string => prependBaseUrl(`images/art/ui/loadbar-${k}.webp`)
 // what the player reads: the splash's own assets, then the first stage's paintings as they
 // land (the bar must keep moving while the loader waits for them)
-const reported = computed(() => (!sceneReady.value && sceneProgress.value > 0 ? Math.round(10 + sceneProgress.value * 0.9) : progress.value))
-// the stage's count starts low again after the splash's own assets: a loading bar never runs backwards
-let peak = 0
-const shown = computed(() => { peak = Math.max(peak, reported.value); return peak })
+// Each phase of the boot owns a slice of the bar: the code itself (the static splash's creep, up to a third), the splash's
+// own images, then the first stage's paintings, which are most of the wait. `ready` fills it.
+const target = computed(() => {
+  if (sceneReady.value && progress.value >= 100) return 100
+  if (sceneProgress.value > 0) return 40 + sceneProgress.value * 0.56
+  return 25 + progress.value * 0.15
+})
+// what the player reads: it walks to the target instead of snapping to it, keeps inching on while a phase reports nothing
+// (a chunk downloading, a decode), and never runs backwards
+const STEP_MS = 50
+const MAX_PER_STEP = 3.5 // % per step: a sweep of the whole bar takes about a second and a half
+const level = ref(0)
+const shown = computed(() => Math.floor(level.value))
+// where the static splash's creep had got to when the code arrived
+const creptTo = (): number => {
+  const fill = document.querySelector('#static-splash .splash-bar-fill')
+  const m = fill ? /matrix\(([\d.]+)/.exec(getComputedStyle(fill).transform) : null
+  return m ? Math.min(40, Number(m[1]) * 100) : 0
+}
+const advance = (finishing = false) => {
+  const now = level.value
+  if (finishing || target.value >= 100) { level.value = Math.min(100, now + MAX_PER_STEP * 2.5); return }
+  const inch = now + Math.max(0, 94 - now) * 0.004
+  level.value = Math.max(now, Math.min(now + MAX_PER_STEP, Math.max(target.value, inch)))
+}
 // redrawn at most ten times a second: one redraw per arriving sprite cost real startup time
 let pctDue = false
 watch(shown, () => { if (pctDue) return; pctDue = true; setTimeout(() => { pctDue = false; drawPct() }, 100) })
 
 // The static splash (index.html) is the first thing a player sees and, on a slow machine, the only thing for seconds: it carries
-// its own bar and percentage, fed from here. The class `started` shows the spark once there is a real number. Plain DOM and a
+// its own bar and percentage, fed from here (class `started` hands the bar from its CSS creep to these numbers). Plain DOM and a
 // CSS variable: no component, no animation frame.
 const feedStaticSplash = (pct: number) => {
   const el = document.getElementById('static-splash')
   if (!el) return
   const p = Math.max(0, Math.min(100, Math.round(pct)))
-  if (p > 0) el.classList.add('started')
+  el.classList.add('started')
   el.style.setProperty('--p', String(p))
   const label = el.querySelector('.splash-pct')
-  if (label) label.textContent = p > 0 ? `${p}%` : ''
+  if (label) label.textContent = `${p}%`
 }
-// Not `immediate`: until `preloadAssets()` runs, the loader still holds its resting value of 100, which is not progress.
 watch(shown, (v) => feedStaticSplash(v))
 let pctTimer: ReturnType<typeof setInterval> | null = null
-onMounted(() => { drawPct(); pctTimer = setInterval(drawPct, 800) })
-onUnmounted(() => { if (pctTimer) clearInterval(pctTimer) })
+let barTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => {
+  drawPct()
+  pctTimer = setInterval(drawPct, 800)
+  barTimer = setInterval(() => {
+    advance(done.value)
+    if (level.value >= 100 && barTimer) { clearInterval(barTimer); barTimer = null }
+  }, STEP_MS)
+})
+onUnmounted(() => { if (pctTimer) clearInterval(pctTimer); if (barTimer) clearInterval(barTimer) })
 
+// Not before `preloadAssets()` runs: the loader's resting value is 100, which is not progress.
 void preloadAssets()
+level.value = creptTo()
+feedStaticSplash(shown.value)
 
 // First-load interstitial — GameMonetize and GamePix. Both portals' moderation
 // requires an ad right after the game loads (GM's rejection text: "Ads should
@@ -416,7 +447,8 @@ watch(done, (isDone) => {
 .pct-canvas
   width: 80px
   height: 22px
-// the painted bar (Art Desk): the frame, the lightning fill revealed left to right, a spark riding the tip
+// the painted bar (Art Desk): the frame, the lightning fill growing from the left, a spark riding the tip.
+// No transitions: both follow `--p` (stepped every 50 ms) in the same frame, so the spark never trails the fill
 .lb
   position: relative
   width: min(64vmin, 340px)
@@ -438,15 +470,15 @@ watch(done, (isDone) => {
   inset: 0
   width: 100%
   height: 100%
-  clip-path: inset(0 calc(100% - var(--p, 0) * 1%) 0 0)
-  transition: clip-path 0.25s ease-out
+  // grown the same way as the static splash's, so the hand-over does not change its colours
+  transform-origin: 0 50%
+  transform: scaleX(calc(var(--p, 0) / 100))
 .lb-spark
   position: absolute
   top: 50%
   left: calc(11.2% + 77.6% * var(--p, 0) / 100)
   width: 12%
   transform: translate(-50%, -50%)
-  transition: left 0.25s ease-out
   pointer-events: none
 
 // The two fades below are the former `splash-fade` / `logo-fade` <Transition>

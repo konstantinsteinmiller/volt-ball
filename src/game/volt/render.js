@@ -805,6 +805,8 @@ const drawGateLock = (ctx, world, e, time) => {
 const drawSigns = (ctx, world, time) => {
   for (const sg of world.signs || []) {
     const x = sg.x, y = sg.y, bob = Math.sin(time * 2.4) * 1.5;
+    const painted = sprite('ui/sign-' + sg.kind);
+    if (painted) { drawSprite(ctx, painted, x, y, 128 / painted.meta.h, 1, 'feet'); continue; }
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     // post
     ctx.fillStyle = INK_LINE; ctx.fillRect(x - 7, y - 58, 14, 58);
@@ -1800,12 +1802,13 @@ const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
     if (hash1(tick * 7 + k) < (lowV ? 0.45 : 0.14)) continue; // gaps: it crackles, it does not glow evenly
     const pick = pool[Math.floor(hash1(tick * 5 + k * 3) * pool.length) % pool.length], spr = pick.s;
     const a = (k / n) * TAU + (hash1(tick + k * 13) - 0.5) * (TAU / n) * 0.9;
-    const grow = 0.75 + hash1(tick * 3 + k) * (over ? 0.6 : 0.4);
-    const pop = ph < 0.3 ? 0.55 + 0.6 * (ph / 0.3) : ph < 0.45 ? 1.15 - 0.15 * ((ph - 0.3) / 0.15) : 1; // overshoot, settle
+    const grow = 0.8 + hash1(tick * 3 + k) * (over ? 0.4 : 0.25);
+    const pop = ph < 0.3 ? 0.6 + 0.48 * (ph / 0.3) : ph < 0.45 ? 1.08 - 0.08 * ((ph - 0.3) / 0.15) : 1; // overshoot, settle
     const fade = ph > 0.82 ? 1 - (ph - 0.82) / 0.18 * 0.6 : 1;
     const shiver = Math.sin(time * 61 + k * 4) * 0.05;
-    const L = R * (lowV ? 1.3 : 1.9) * grow * pop * (pick.k === 'fx/hero-spark' ? 0.6 : 1);
-    const w = spr.meta.w * (L / spr.meta.w), h = spr.meta.h * (L / spr.meta.w);
+    // the bolts frame the face, they never outgrow it: at most about one radius long, and never a fat wedge
+    const L = R * (lowV ? 0.9 : 1.15) * grow * pop * (pick.k === 'fx/hero-spark' ? 0.65 : 1);
+    const w = L, h = Math.min(R * 0.5, spr.meta.h * (L / spr.meta.w));
     ctx.save();
     ctx.rotate(a + shiver); ctx.translate(R * 0.72, 0); // the base sits just inside the fluff, the tip points away
     ctx.globalAlpha = (lowV ? 0.7 : 1) * fade;
@@ -2202,6 +2205,45 @@ const drawBolts = (ctx, juice) => {
   ctx.restore();
 };
 
+// One wall kick, as the world's standing hint: the painted arrow (hint-arrows sheet) laid along the hop, or until that is
+// painted a brush stroke in the same ink: an arc that swells into a barbed head, outlined, with a cream glint.
+const kickArrow = (ctx, x0, y0, x1, y1, lit) => {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  const spr = sprite(lit ? 'ui/hint-arrow-lit' : 'ui/hint-arrow');
+  if (spr) {
+    const h = spr.meta.h * (len / spr.meta.w), flip = dx < 0 ? -1 : 1; // the drawing bulges upwards, left to right
+    ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(dy, dx)); ctx.scale(1, flip); ctx.drawImage(spr.img, 0, -h / 2, len, h); ctx.restore();
+    return;
+  }
+  // the control point sits above the chord, so every kick reads as a jump
+  const up = dx > 0 ? -1 : 1, nx = (-dy / len) * -up, ny = (dx / len) * -up;
+  const cx = (x0 + x1) / 2 + nx * len * 0.16, cy = (y0 + y1) / 2 + ny * len * 0.16;
+  const at = (t) => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+  const side = (t, half) => {
+    const [px, py] = at(t), tx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy), d = Math.hypot(tx, ty) || 1;
+    return [px - (ty / d) * half, py + (tx / d) * half];
+  };
+  const neck = 0.72, N = 10, left = [], right = [];
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * neck, half = 1.2 + 5.4 * Math.pow(i / N, 0.8);
+    left.push(side(t, half)); right.push(side(t, -half));
+  }
+  const shape = () => {
+    ctx.beginPath(); ctx.moveTo(left[0][0], left[0][1]);
+    for (const q of left) ctx.lineTo(q[0], q[1]);
+    const barbL = side(neck - 0.07, 15), barbR = side(neck - 0.07, -15), tip = at(1);
+    ctx.lineTo(barbL[0], barbL[1]); ctx.quadraticCurveTo(...side(0.9, 6), tip[0], tip[1]); ctx.quadraticCurveTo(...side(0.9, -6), barbR[0], barbR[1]);
+    for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
+    ctx.closePath();
+  };
+  ctx.lineJoin = 'round';
+  shape(); ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7; ctx.stroke();
+  ctx.fillStyle = lit ? '#ffd23a' : '#e8dcc0'; ctx.fill();
+  ctx.strokeStyle = lit ? '#fff7d0' : '#fffdf2'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 3; i <= N; i++) { const q = side((i / N) * neck, 2); if (i === 3) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); }
+  ctx.stroke();
+};
+
 const drawTutorial = (ctx, world, time) => {
   const pulse = 0.5 + 0.5 * Math.sin(time * 3);
   for (const tut of world.tutorial) {
@@ -2211,12 +2253,9 @@ const drawTutorial = (ctx, world, time) => {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       for (let i = 0; i < steps; i++) {
         const on = ((time * 2.2) | 0) % steps === i;
-        const x0 = i % 2 ? w / 2 : -w / 2, y0 = -i * sh, x1 = -x0, y1 = y0 - sh;
-        ctx.globalAlpha = on ? 1 : 0.45;
-        ctx.strokeStyle = INK_LINE; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        ctx.strokeStyle = on ? '#ffd23a' : '#e8dcc0'; ctx.lineWidth = 4; ctx.stroke();
-        const a = Math.atan2(y1 - y0, x1 - x0);
-        ctx.fillStyle = on ? '#ffd23a' : '#e8dcc0'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - Math.cos(a - 0.5) * 16, y1 - Math.sin(a - 0.5) * 16); ctx.lineTo(x1 - Math.cos(a + 0.5) * 16, y1 - Math.sin(a + 0.5) * 16); ctx.closePath(); ctx.fill();
+        const x0 = i % 2 ? w / 2 : -w / 2, y0 = -i * sh;
+        ctx.globalAlpha = on ? 1 : 0.55;
+        kickArrow(ctx, x0 * 0.82, y0 - 6, -x0 * 0.82, y0 - sh + 4, on);
       }
       ctx.globalAlpha = 0.7 + pulse * 0.3; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
       ctx.font = `20px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';

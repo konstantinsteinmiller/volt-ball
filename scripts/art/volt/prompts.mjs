@@ -70,6 +70,16 @@ const parallax = (design) => [
 
 /** Every production job. `out` = art-sheets/painted/<id>.(png|jpg). */
 export const JOBS = [
+  { id: 'hint-arrows', prompt: sheet({
+    intro: 'a sheet of three in-world hint drawings for a platformer: one instruction signpost and two jump arrows', cols: 3, rows: 1,
+    cells: [
+      'A SIGNPOST: a short riveted slate-steel post carrying a squared board with a thick cream rim and a dark navy face. Painted on the face, large and simple: a small cream dot at the lower left, a bold sulfur-yellow arc hopping up from it to a second small cream dot, then a second higher arc ending in a bold arrowhead pointing right. It means jump, then jump again in mid air. No letters or numbers. The post stands upright, its foot at the very bottom of the drawing.',
+      'A JUMP ARROW, quiet version: one bold hand-inked brush stroke in warm cream, starting as a thin tail at the LEFT, swelling and bulging gently UPWARD in a shallow arc, ending at the RIGHT in a broad barbed arrowhead. Thick black ink outline, a little halftone shading, a few flecks of dry brush at the tail. Long and horizontal, about three times as wide as tall.',
+      'THE SAME JUMP ARROW, lit version: identical shape and direction as drawing 2, painted bright sulfur yellow with a white-hot core line and two tiny electric sparks at the head. Thick black ink outline.'
+    ],
+    consistency: 'Drawings 2 and 3 have the SAME silhouette, size and direction: only the colour and the sparks differ.',
+    scale: 'The signpost is a little taller than it is wide; each arrow fills most of its cell width.'
+  }) },
   { id: 'bg-conductor', prompt: backdrop('a storm-lashed power plant at night: rows of transformer yards, insulator stacks and cooling stacks fading into rain, thick black cables sagging between pylons, sulfur-yellow lightning forking over the plant along the top edge.') },
   { id: 'bg-threshold', prompt: backdrop('a high ridge of giant high-voltage pylons marching away under a boiling storm sky, gold energy humming along the lines, a far city glow on the horizon, lightning along the top edge.') },
   { id: 'bg-vault', prompt: backdrop('the inside of a vast sealed underground substation vault: riveted steel walls, huge circular vault doors far in the gloom, caged lamps, conduit bundles climbing into darkness, a faint teal energy shimmer in the haze.') },

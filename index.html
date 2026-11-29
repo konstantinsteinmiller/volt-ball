@@ -65,26 +65,30 @@
       #static-splash .splash-logo-img { width: min(70vmin, 384px); height: auto; animation: splash-breathe 1.6s ease-in-out infinite; }
       /* What a player sees first, and on a slow machine for seconds: the logo, a bar and a percentage. Every moving part is a
          transform / opacity animation, which the compositor keeps running while the main thread parses the bundle. The bar
-         is a regular one: empty until the loader reports its first real number, then filling from the left. */
+         starts filling with the first paint (there is no progress to read while the code itself downloads: a slow creep to
+         a third) and the loader takes it over from wherever it got to. */
       #static-splash .splash-stack { position: relative; display: flex; justify-content: center; }
       #static-splash .splash-meter {
           position: absolute; top: 100%; left: 50%; width: min(64vmin, 340px); margin-top: 18px; transform: translateX(-50%);
           display: flex; flex-direction: column; align-items: center; gap: 8px;
       }
-      /* the bar: painted in Storm Ink (Art Desk): an inked slate casing, a lightning-fill that reveals left to right (clip-path),
-         a spark at its tip. */
+      /* the bar: painted in Storm Ink (Art Desk): an inked slate casing, a lightning fill growing from the left, a spark at its
+         tip. Both move by transform only, so they keep moving while the main thread is busy;
+         neither has a transition of its own, so the spark can never trail the fill. */
       #static-splash .splash-bar { position: relative; width: 100%; aspect-ratio: 670 / 110; }
       #static-splash .lb-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      #static-splash .splash-trough { position: absolute; left: 11.2%; top: 32%; width: 77.6%; height: 40%; overflow: hidden; }
+      #static-splash .splash-trough, #static-splash .splash-tip { position: absolute; left: 11.2%; top: 32%; width: 77.6%; height: 40%; }
+      #static-splash .splash-trough { overflow: hidden; }
       #static-splash .splash-bar-fill {
-          position: absolute; inset: 0; width: 100%; height: 100%;
-          clip-path: inset(0 calc(100% - var(--p, 0) * 1%) 0 0); transition: clip-path .25s ease-out;
+          position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 0 50%;
+          animation: splash-creep 14s cubic-bezier(.15, .6, .4, 1) forwards;
       }
-      #static-splash .lb-spark {
-          position: absolute; top: 50%; left: calc(11.2% + 77.6% * var(--p, 0) / 100); width: 12%; transform: translate(-50%, -50%);
-          transition: left .25s ease-out; pointer-events: none;
-      }
-      #static-splash:not(.started) .lb-spark { display: none; }
+      #static-splash .splash-tip { pointer-events: none; animation: splash-tip 14s cubic-bezier(.15, .6, .4, 1) forwards; }
+      #static-splash .lb-spark { position: absolute; top: 50%; left: 0; width: 15.5%; transform: translate(-50%, -50%); }
+      #static-splash.started .splash-bar-fill { animation: none; transform: scaleX(calc(var(--p, 0) / 100)); }
+      #static-splash.started .splash-tip { animation: none; transform: translateX(calc(var(--p, 0) * 1%)); }
+      @keyframes splash-creep { from { transform: scaleX(.02); } to { transform: scaleX(.34); } }
+      @keyframes splash-tip { from { transform: translateX(2%); } to { transform: translateX(34%); } }
       /* the loading screen underneath has its own percentage: while the logos cross-fade, only one number may show */
       #static-splash.hidden .splash-meter { opacity: 0; transition: none; }
       #static-splash .splash-pct { min-height: 22px; font: 400 18px/22px ui-monospace, Consolas, monospace; color: #ffd23a; text-shadow: 0 0 3px #120e1a, 0 2px 0 #120e1a; }
@@ -99,7 +103,7 @@
   <div class="splash-stack">
   <img class="splash-logo-img" alt="Volt Ball" draggable="false" src="/images/brand/volt-logo.webp" width="768" height="400">
   <div class="splash-meter" aria-hidden="true">
-    <div class="splash-bar"><img class="lb-frame" alt="" draggable="false" src="/images/art/ui/loadbar-frame.webp"><div class="splash-trough"><img class="splash-bar-fill" alt="" draggable="false" src="/images/art/ui/loadbar-fill.webp"></div><img class="lb-spark" alt="" draggable="false" src="/images/art/ui/loadbar-spark.webp"></div>
+    <div class="splash-bar"><img class="lb-frame" alt="" draggable="false" src="/images/art/ui/loadbar-frame.webp"><div class="splash-trough"><img class="splash-bar-fill" alt="" draggable="false" src="/images/art/ui/loadbar-fill.webp"></div><div class="splash-tip"><img class="lb-spark" alt="" draggable="false" src="/images/art/ui/loadbar-spark.webp"></div></div>
     <div class="splash-pct"></div>
   </div>
   </div>

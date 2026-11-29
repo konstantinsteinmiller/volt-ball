@@ -1,3 +1,7 @@
+- [ ] #art-2 **Paint once the Gemini limit resets** (asked 2026-11-29): the double-jump sign and the wall-jump hint arrows.
+  Prompt and slicing are ready: `node scripts/art/volt/paint.mjs hint-arrows` (through worker-budget), then `node scripts/art/volt/slice.mjs hint-arrows`,
+  then add `ui/sign-double`, `ui/hint-arrow`, `ui/hint-arrow-lit` to `src/game/volt/assetPlan.js` and look at stage 1 (sign) and its chimney (arrows).
+  The game draws them in code until then and switches over by itself.
 - [] #1 add a robot to jump in like in MegaMan X
 - [x] #hot-1 let's do another round of optimizing hot-path loading during start up, postponing non-critical assets to lazy loading after all critical assets were loaded for the current scene based on player progress and level position.  
   That should make the game startup faster and happier players (should not create asset pop-ins)
