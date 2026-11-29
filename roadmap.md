@@ -1,3 +1,6 @@
+- [ ] #art-3 **Checkpoint sparks are cut off** (reported 2026-11-29): `prop/grid-charge` (sparking state) has its right-hand bolts
+  chopped by a straight edge, the grid cell the slicer cut. First look at `art-sheets/painted/checkpoint.jpg`: if the whole spark is there, re-slice with a wider
+  cell or its own crop; if the painting itself is cut, repaint it with more room around each beacon (with #art-2). Check `grid-on` for the same.
 - [ ] #art-2 **Paint once the Gemini limit resets** (asked 2026-11-29): the double-jump sign and the wall-jump hint arrows.
   Prompt and slicing are ready: `node scripts/art/volt/paint.mjs hint-arrows` (through worker-budget), then `node scripts/art/volt/slice.mjs hint-arrows`,
   then add `ui/sign-double`, `ui/hint-arrow`, `ui/hint-arrow-lit` to `src/game/volt/assetPlan.js` and look at stage 1 (sign) and its chimney (arrows).

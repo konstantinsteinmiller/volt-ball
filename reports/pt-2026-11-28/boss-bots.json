@@ -1,110 +1,642 @@
 [
  {
-  "level": 3,
+  "diff": "easy",
   "boss": "Gunner",
-  "policy": "perchCharger",
-  "wins": "6/6",
-  "medianWinTime": 12,
-  "avgDeaths": 0,
-  "avgArmorLeft": 0
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 16.6,
+  "deaths": 0,
+  "firstDeath": null
  },
  {
-  "level": 3,
+  "diff": "easy",
   "boss": "Gunner",
-  "policy": "floorSpammer",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 10,
-  "avgArmorLeft": 4
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.88,
+  "firstDeath": 12.8
  },
  {
-  "level": 3,
+  "diff": "easy",
   "boss": "Gunner",
-  "policy": "floorCharger",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 13,
-  "avgArmorLeft": 4
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13,
+  "firstDeath": 11.4
  },
  {
-  "level": 6,
+  "diff": "easy",
+  "boss": "Gunner",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8,
+  "firstDeath": 18.2
+ },
+ {
+  "diff": "easy",
   "boss": "Storm Flicker",
-  "policy": "perchCharger",
-  "wins": "6/6",
-  "medianWinTime": 32,
-  "avgDeaths": 0,
-  "avgArmorLeft": 0
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 30.3,
+  "deaths": 0,
+  "firstDeath": null
  },
  {
-  "level": 6,
+  "diff": "easy",
   "boss": "Storm Flicker",
-  "policy": "floorSpammer",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 12,
-  "avgArmorLeft": 4
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 15.4
  },
  {
-  "level": 6,
+  "diff": "easy",
   "boss": "Storm Flicker",
-  "policy": "floorCharger",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 24,
-  "avgArmorLeft": 4
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 18,
+  "firstDeath": 8.3
  },
  {
-  "level": 9,
-  "boss": "Bastion",
-  "policy": "relayHunter",
-  "wins": "6/6",
-  "medianWinTime": 27,
-  "avgDeaths": 0,
-  "avgArmorLeft": 0
+  "diff": "easy",
+  "boss": "Storm Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 16.4
  },
  {
-  "level": 9,
-  "boss": "Bastion",
-  "policy": "floorSpammer",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 9.5,
-  "avgArmorLeft": 5
+  "diff": "easy",
+  "boss": "Bastion Flicker",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 29.2,
+  "deaths": 0,
+  "firstDeath": null
  },
  {
-  "level": 9,
-  "boss": "Bastion",
-  "policy": "floorFacer",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 15,
-  "avgArmorLeft": 5
+  "diff": "easy",
+  "boss": "Bastion Flicker",
+  "pol": "floorFacer",
+  "wins": 4,
+  "N": 8,
+  "t": 82.5,
+  "deaths": 4.63,
+  "firstDeath": 15.1
  },
  {
-  "level": 12,
-  "boss": "Final Flicker",
-  "policy": "floorFacer",
-  "wins": "6/6",
-  "medianWinTime": 27,
-  "avgDeaths": 0,
-  "avgArmorLeft": 0
+  "diff": "easy",
+  "boss": "Bastion Flicker",
+  "pol": "floorCharger",
+  "wins": 1,
+  "N": 8,
+  "t": 132.7,
+  "deaths": 8.25,
+  "firstDeath": 18.5
  },
  {
-  "level": 12,
-  "boss": "Final Flicker",
-  "policy": "floorSpammer",
-  "wins": "0/6",
-  "medianWinTime": null,
-  "avgDeaths": 14.2,
-  "avgArmorLeft": 5
+  "diff": "easy",
+  "boss": "Bastion Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 7.25,
+  "firstDeath": 19.1
  },
  {
-  "level": 12,
-  "boss": "Final Flicker",
-  "policy": "perchCharger",
-  "wins": "6/6",
-  "medianWinTime": 36,
-  "avgDeaths": 0.2,
-  "avgArmorLeft": 0
+  "diff": "easy",
+  "boss": "The Final Flicker",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 77,
+  "deaths": 0.25,
+  "firstDeath": 55.8
+ },
+ {
+  "diff": "easy",
+  "boss": "The Final Flicker",
+  "pol": "floorFacer",
+  "wins": 8,
+  "N": 8,
+  "t": 28.9,
+  "deaths": 0,
+  "firstDeath": null
+ },
+ {
+  "diff": "easy",
+  "boss": "The Final Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 15.6
+ },
+ {
+  "diff": "easy",
+  "boss": "The Final Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 15.3
+ },
+ {
+  "diff": "medium",
+  "boss": "Gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 19.2,
+  "deaths": 0,
+  "firstDeath": null
+ },
+ {
+  "diff": "medium",
+  "boss": "Gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.13,
+  "firstDeath": 12.8
+ },
+ {
+  "diff": "medium",
+  "boss": "Gunner",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13,
+  "firstDeath": 11.4
+ },
+ {
+  "diff": "medium",
+  "boss": "Gunner",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8,
+  "firstDeath": 18.2
+ },
+ {
+  "diff": "medium",
+  "boss": "Storm Flicker",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 29.6,
+  "deaths": 0,
+  "firstDeath": null
+ },
+ {
+  "diff": "medium",
+  "boss": "Storm Flicker",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10,
+  "firstDeath": 14.7
+ },
+ {
+  "diff": "medium",
+  "boss": "Storm Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13,
+  "firstDeath": 10.8
+ },
+ {
+  "diff": "medium",
+  "boss": "Storm Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 15.1
+ },
+ {
+  "diff": "medium",
+  "boss": "Bastion Flicker",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 46.3,
+  "deaths": 0.25,
+  "firstDeath": 18.9
+ },
+ {
+  "diff": "medium",
+  "boss": "Bastion Flicker",
+  "pol": "floorFacer",
+  "wins": 3,
+  "N": 8,
+  "t": 85.9,
+  "deaths": 6.38,
+  "firstDeath": 15.7
+ },
+ {
+  "diff": "medium",
+  "boss": "Bastion Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10,
+  "firstDeath": 13
+ },
+ {
+  "diff": "medium",
+  "boss": "Bastion Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 7.13,
+  "firstDeath": 19.3
+ },
+ {
+  "diff": "medium",
+  "boss": "The Final Flicker",
+  "pol": "perch",
+  "wins": 3,
+  "N": 8,
+  "t": 57.8,
+  "deaths": 2.63,
+  "firstDeath": 32.9
+ },
+ {
+  "diff": "medium",
+  "boss": "The Final Flicker",
+  "pol": "floorFacer",
+  "wins": 8,
+  "N": 8,
+  "t": 51,
+  "deaths": 0.63,
+  "firstDeath": 30.6
+ },
+ {
+  "diff": "medium",
+  "boss": "The Final Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.13,
+  "firstDeath": 14.7
+ },
+ {
+  "diff": "medium",
+  "boss": "The Final Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.63,
+  "firstDeath": 15
+ },
+ {
+  "diff": "hard",
+  "boss": "Gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 19.4,
+  "deaths": 0,
+  "firstDeath": null
+ },
+ {
+  "diff": "hard",
+  "boss": "Gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.63,
+  "firstDeath": 12.3
+ },
+ {
+  "diff": "hard",
+  "boss": "Gunner",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10,
+  "firstDeath": 14.6
+ },
+ {
+  "diff": "hard",
+  "boss": "Gunner",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8,
+  "firstDeath": 17.6
+ },
+ {
+  "diff": "hard",
+  "boss": "Storm Flicker",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 46.3,
+  "deaths": 0.5,
+  "firstDeath": 31.1
+ },
+ {
+  "diff": "hard",
+  "boss": "Storm Flicker",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14,
+  "firstDeath": 10.5
+ },
+ {
+  "diff": "hard",
+  "boss": "Storm Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14,
+  "firstDeath": 10.4
+ },
+ {
+  "diff": "hard",
+  "boss": "Storm Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.88,
+  "firstDeath": 11.5
+ },
+ {
+  "diff": "hard",
+  "boss": "Bastion Flicker",
+  "pol": "perch",
+  "wins": 4,
+  "N": 8,
+  "t": 83.4,
+  "deaths": 3.88,
+  "firstDeath": 24.7
+ },
+ {
+  "diff": "hard",
+  "boss": "Bastion Flicker",
+  "pol": "floorFacer",
+  "wins": 3,
+  "N": 8,
+  "t": 61.5,
+  "deaths": 6.38,
+  "firstDeath": 16.9
+ },
+ {
+  "diff": "hard",
+  "boss": "Bastion Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10,
+  "firstDeath": 15.8
+ },
+ {
+  "diff": "hard",
+  "boss": "Bastion Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8,
+  "firstDeath": 18.3
+ },
+ {
+  "diff": "hard",
+  "boss": "The Final Flicker",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 7.88,
+  "firstDeath": 16
+ },
+ {
+  "diff": "hard",
+  "boss": "The Final Flicker",
+  "pol": "floorFacer",
+  "wins": 8,
+  "N": 8,
+  "t": 46.4,
+  "deaths": 0.63,
+  "firstDeath": 25.3
+ },
+ {
+  "diff": "hard",
+  "boss": "The Final Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14,
+  "firstDeath": 10.6
+ },
+ {
+  "diff": "hard",
+  "boss": "The Final Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.5,
+  "firstDeath": 14.8
+ },
+ {
+  "diff": "challenger",
+  "boss": "Gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 22.9,
+  "deaths": 0,
+  "firstDeath": null
+ },
+ {
+  "diff": "challenger",
+  "boss": "Gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.75,
+  "firstDeath": 12.3
+ },
+ {
+  "diff": "challenger",
+  "boss": "Gunner",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10,
+  "firstDeath": 14.6
+ },
+ {
+  "diff": "challenger",
+  "boss": "Gunner",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9,
+  "firstDeath": 16.1
+ },
+ {
+  "diff": "challenger",
+  "boss": "Storm Flicker",
+  "pol": "perch",
+  "wins": 7,
+  "N": 8,
+  "t": 61.1,
+  "deaths": 1.63,
+  "firstDeath": 24.9
+ },
+ {
+  "diff": "challenger",
+  "boss": "Storm Flicker",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15,
+  "firstDeath": 9.9
+ },
+ {
+  "diff": "challenger",
+  "boss": "Storm Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15,
+  "firstDeath": 9.9
+ },
+ {
+  "diff": "challenger",
+  "boss": "Storm Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15,
+  "firstDeath": 10.5
+ },
+ {
+  "diff": "challenger",
+  "boss": "Bastion Flicker",
+  "pol": "perch",
+  "wins": 2,
+  "N": 8,
+  "t": 58.1,
+  "deaths": 4.75,
+  "firstDeath": 24.2
+ },
+ {
+  "diff": "challenger",
+  "boss": "Bastion Flicker",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.75,
+  "firstDeath": 15.3
+ },
+ {
+  "diff": "challenger",
+  "boss": "Bastion Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8.75,
+  "firstDeath": 17
+ },
+ {
+  "diff": "challenger",
+  "boss": "Bastion Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8.88,
+  "firstDeath": 16.5
+ },
+ {
+  "diff": "challenger",
+  "boss": "The Final Flicker",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.13,
+  "firstDeath": 14.9
+ },
+ {
+  "diff": "challenger",
+  "boss": "The Final Flicker",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.63,
+  "firstDeath": 14
+ },
+ {
+  "diff": "challenger",
+  "boss": "The Final Flicker",
+  "pol": "floorCharger",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17.25,
+  "firstDeath": 8.3
+ },
+ {
+  "diff": "challenger",
+  "boss": "The Final Flicker",
+  "pol": "spammer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.38,
+  "firstDeath": 13.5
  }
 ]

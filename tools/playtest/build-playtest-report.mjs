@@ -101,7 +101,7 @@ ${extra ? `<h2>Score lines against the last report</h2><div class="grid">${extra
 <h2>${esc(d.newFeaturesTitle ?? 'The three new things')}</h2><div class="grid">${features}</div>
 <h2>Would quit at</h2><div class="card"><p>${esc(d.wouldQuitAt)}</p></div>
 <h2>Session timeline</h2><div class="card"><ul class="tl">${timeline}</ul></div>
-<h2>Findings</h2><p class="n">Ids are stable: the same P-numbers are in roadmap.md (section "Playtest 2026-11-19"). Ranked by severity, then in the tester's order.</p>
+<h2>Findings</h2><p class="n">Ranked by severity, then in the tester's order.</p>
 <div class="filters" id="f">${['all', ...SEV, ...cats].map((x) => `<button data-f="${esc(x)}" class="${x === 'all' ? 'on' : ''}">${esc(x)}</button>`).join('')}</div>
 <div class="scroll"><table id="t"><tr><th>ID</th><th>severity</th><th>category</th><th>finding</th><th>why it matters</th><th>suggested fix</th><th>portals</th><th>evidence</th></tr>${rows}</table></div>
 <h2>What already feels great</h2><div class="card"><ul class="pr">${(d.praise ?? []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>

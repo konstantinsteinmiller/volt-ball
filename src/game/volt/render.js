@@ -1707,7 +1707,7 @@ const paintedArc = (ctx, x0, y0, x1, y1, time, k, alpha = 1, thick = 1) => {
   const tick = Math.floor(time * 9 + k * 2.3);
   const spr = sprite(PAINTED_ARC[Math.floor(hash1(tick * 5 + k * 7) * PAINTED_ARC.length) % PAINTED_ARC.length]);
   if (!spr) return false;
-  const L = len * (0.92 + hash1(tick + k) * 0.2), h = clamp(spr.meta.h * (L / spr.meta.w) * thick, 10, 30);
+  const L = len * (0.92 + hash1(tick + k) * 0.2), h = clamp(spr.meta.h * (L / spr.meta.w) * thick, 7, 16); // a thread to the surface, never a fat wedge across the hero
   const pop = 0.75 + 0.25 * Math.min(1, (time * 9 + k * 2.3 - tick) * 4);
   ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0)); ctx.globalAlpha *= alpha;
   ctx.drawImage(spr.img, 0, -h / 2 * pop, L * pop, h * pop);
