@@ -31,7 +31,7 @@ const medals = computed(() => {
   const par = (PAR as Record<number, number>)[id] ?? 999
   const now = medalsFor(res, par)
   const best = medalsFor(res.best?.best ?? res, par)
-  const target = { speed: `≤ ${clock(par)}`, power: '≥ 60%', untouched: `${t('volt.result.hits')} 0` }
+  const target = { speed: `≤ ${clock(par)}`, power: '≥ 60%', untouched: '= 0' }
   return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k], target: target[k] }))
 })
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })

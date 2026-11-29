@@ -400,3 +400,5 @@ all route checks passed, 17 checks)
   - Stages: a guardian seals every normal gate (padlock + tether), the double-jump gate and sign on stage 1, phase walls
     (any dash passes) with a tip, three more burst passages (4, 7, 8), tips with a 3 s countdown that cannot be dismissed early.
   - Art: painted sky strike (rune, cloud, bolt, burst), mid-layer top fades into the far plate, painted hero arcs.
+
+- 2026-11-29: tower climbs (stages 1, 2, 4, 5, 7, 8), attack balance (coil multi-hit, energy refunds, burst reach), burst aim marks, bosses answer camping, playtest-report fixes, boot loading bar. Open: weak-device frame rate, human playtest, telemetry, roadmap #art-2 and #art-3.

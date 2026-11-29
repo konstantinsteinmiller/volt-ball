@@ -1,74 +1,435 @@
 {
- "tester": { "model": "Claude Sonnet 5.5 (automated, updated 2026-11-29)", "effort": "medium", "blind": false, "minutesPlayed": "0 human", "duelsPlayed": "512 boss bot fights (4 bosses x 4 play styles x 4 difficulties x 8 seeds), 8 stages explored, 36 frame-rate runs, 4 timed loads", "reached": "all 12 stages and 4 bosses by script, not by hand", "devices": ["Chrome desktop 1280x720", "phone portrait 390x844 @3x", "phone landscape 844x390 @3x", "CPU 4x slowdown"] },
+ "tester": {
+  "model": "Claude Sonnet 5.5 (automated, updated 2026-11-29)",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": "0 human",
+  "duelsPlayed": "512 boss bot fights (4 bosses x 4 play styles x 4 difficulties x 8 seeds), 8 stages explored, 36 frame-rate runs, 4 timed loads",
+  "reached": "all 12 stages and 4 bosses by script, not by hand",
+  "devices": [
+   "Chrome desktop 1280x720",
+   "phone portrait 390x844 @3x",
+   "phone landscape 844x390 @3x",
+   "CPU 4x slowdown"
+  ]
+ },
  "scores": {
-  "funFactor": { "score": 7.5, "why": "Movement, charge shot and boss moves are rich, but the best boss tactic is often to stand in one spot, stages are mostly flat, and no person has played this build." },
-  "guidance": { "score": 8, "why": "Every mechanic is taught. The cost is high: in the first 12 seconds the screen was frozen or dimmed for more than half the samples." },
-  "controls": { "score": 8.5, "why": "Keyboard, gamepad and touch are covered. The right-click burst does not show its reach while charging." },
-  "visualsAndJuice": { "score": 8.5, "why": "Painted look holds across 12 stages. Weak spots: the burst, empty sky in portrait, shared backdrops, a cut-off checkpoint spark." },
-  "firstMinute": { "score": 7.5, "why": "About 5 s to play on an unthrottled production build, then lessons that stop the game early and often." },
-  "overallSmashHitReadiness": { "score": 7.5, "why": "A polished, finishable game. Not a 10 yet: performance on weak machines, vertical level design, boss exploits, and zero player data." }
+  "funFactor": {
+   "score": 7.5,
+   "why": "Movement, charge shot and boss moves are rich, but the best boss tactic is often to stand in one spot, stages are mostly flat, and no person has played this build."
+  },
+  "guidance": {
+   "score": 8,
+   "why": "Every mechanic is taught. The cost is high: in the first 12 seconds the screen was frozen or dimmed for more than half the samples."
+  },
+  "controls": {
+   "score": 8.5,
+   "why": "Keyboard, gamepad and touch are covered. The right-click burst does not show its reach while charging."
+  },
+  "visualsAndJuice": {
+   "score": 8.5,
+   "why": "Painted look holds across 12 stages. Weak spots: the burst, empty sky in portrait, shared backdrops, a cut-off checkpoint spark."
+  },
+  "firstMinute": {
+   "score": 7.5,
+   "why": "About 5 s to play on an unthrottled production build, then lessons that stop the game early and often."
+  },
+  "overallSmashHitReadiness": {
+   "score": 7.5,
+   "why": "A polished, finishable game. Not a 10 yet: performance on weak machines, vertical level design, boss exploits, and zero player data."
+  }
  },
  "keyTimes": [
-  { "metric": "Playable, production build, no throttle", "before": "8.4 s (dev server)", "now": "4.8 s", "note": "cache off, CrazyGames SDK from the network" },
-  { "metric": "Playable, 500 KB/s + 4x CPU, desktop / phone", "before": "-", "now": "7.7 s / 9.9 s", "note": "the loading bar now moves the whole way" },
-  { "metric": "Frame time, desktop, no throttle", "before": "16.7 ms", "now": "16.6 ms (60 fps)", "note": "one-off hitches of 100-200 ms on entering stages 5, 7, 11" },
-  { "metric": "Frame time, desktop, 4x CPU", "before": "113 ms on stage 11", "now": "30-125 ms (8-33 fps)", "note": "worst: stage 5, 125 ms average, one 649 ms stall" },
-  { "metric": "Frame time, phone, 4x CPU", "before": "-", "now": "17-97 ms", "note": "stages 9-12 run at 10-12 fps" },
-  { "metric": "Stage finishable, no soft locks", "before": "-", "now": "8 of 8", "note": "explorer over the real engine, foes removed, doors open" }
+  {
+   "metric": "Playable, production build, no throttle",
+   "before": "8.4 s (dev server)",
+   "now": "4.8 s",
+   "note": "cache off, CrazyGames SDK from the network"
+  },
+  {
+   "metric": "Playable, 500 KB/s + 4x CPU, desktop / phone",
+   "before": "-",
+   "now": "7.7 s / 9.9 s",
+   "note": "the loading bar now moves the whole way"
+  },
+  {
+   "metric": "Frame time, desktop, no throttle",
+   "before": "16.7 ms",
+   "now": "16.6 ms (60 fps)",
+   "note": "one-off hitches of 100-200 ms on entering stages 5, 7, 11"
+  },
+  {
+   "metric": "Frame time, desktop, 4x CPU",
+   "before": "113 ms on stage 11",
+   "now": "30-125 ms (8-33 fps)",
+   "note": "worst: stage 5, 125 ms average, one 649 ms stall"
+  },
+  {
+   "metric": "Frame time, phone, 4x CPU",
+   "before": "-",
+   "now": "17-97 ms",
+   "note": "stages 9-12 run at 10-12 fps"
+  },
+  {
+   "metric": "Stage finishable, no soft locks",
+   "before": "-",
+   "now": "8 of 8",
+   "note": "explorer over the real engine, foes removed, doors open"
+  }
  ],
  "scoresExtra": [
-  { "label": "Fun", "score": 7.5, "before": 7.5, "why": "Cannot be certified without people." },
-  { "label": "Controls clarity", "score": 8.5, "before": 8.5, "why": "Burst reach is the open gap." },
-  { "label": "Onboarding", "score": 8, "before": 8.5, "why": "Judged lower: too much frozen time at the start." },
-  { "label": "Visual polish", "score": 8.5, "before": 9, "why": "Judged lower after a wider sweep (portrait sky, burst, repeats)." },
-  { "label": "Level design and variety", "score": 6.5, "why": "Mostly long horizontal runs with little to climb." },
-  { "label": "Boss design", "score": 7, "why": "Good move sets, undermined by safe spots and a finale that falls to standing still." },
-  { "label": "Performance", "score": 6, "why": "Great on a strong machine, poor under 4x slowdown." },
-  { "label": "Audio", "score": 8, "why": "Two music loops and about 30 effects. No separate music volume. Not judged by ear." },
-  { "label": "Retention and replay", "score": 6, "why": "Medals, secrets and boss rush exist but the result screen barely shows them." },
-  { "label": "Release readiness", "score": 8, "why": "9 of 9 portal builds clean, 39 languages. No telemetry, live ads untested." }
+  {
+   "label": "Fun",
+   "score": 7.5,
+   "before": 7.5,
+   "why": "Cannot be certified without people."
+  },
+  {
+   "label": "Controls clarity",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Burst reach is the open gap."
+  },
+  {
+   "label": "Onboarding",
+   "score": 8,
+   "before": 8.5,
+   "why": "Judged lower: too much frozen time at the start."
+  },
+  {
+   "label": "Visual polish",
+   "score": 8.5,
+   "before": 9,
+   "why": "Judged lower after a wider sweep (portrait sky, burst, repeats)."
+  },
+  {
+   "label": "Level design and variety",
+   "score": 6.5,
+   "why": "Mostly long horizontal runs with little to climb."
+  },
+  {
+   "label": "Boss design",
+   "score": 7,
+   "why": "Good move sets, undermined by safe spots and a finale that falls to standing still."
+  },
+  {
+   "label": "Performance",
+   "score": 6,
+   "why": "Great on a strong machine, poor under 4x slowdown."
+  },
+  {
+   "label": "Audio",
+   "score": 8,
+   "why": "Two music loops and about 30 effects. No separate music volume. Not judged by ear."
+  },
+  {
+   "label": "Retention and replay",
+   "score": 6,
+   "why": "Medals, secrets and boss rush exist but the result screen barely shows them."
+  },
+  {
+   "label": "Release readiness",
+   "score": 8,
+   "why": "9 of 9 portal builds clean, 39 languages. No telemetry, live ads untested."
+  }
  ],
  "platforms": {
-  "crazygames": { "readiness": 7.5, "verdict": "Closest. Fix weak-machine frame rate before a Basic Launch: school Chromebooks are a large share of that audience.", "blockers": ["Frame rate under 4x CPU slowdown", "Live ad SDK flow untested", "No human playtest"] },
-  "poki": { "readiness": 6.5, "verdict": "Poki grades the first minutes, often on phones: shorten the lesson freezes and use the portrait sky.", "blockers": ["Frozen time in the first 12 s", "Portrait framing", "No human playtest"] },
-  "youtubePlayables": { "readiness": 5.5, "verdict": "Weak fit for a precision platformer on phones; not re-verified.", "blockers": ["Not re-verified", "Phone frame rate"] }
+  "crazygames": {
+   "readiness": 7.5,
+   "verdict": "Closest. Fix weak-machine frame rate before a Basic Launch: school Chromebooks are a large share of that audience.",
+   "blockers": [
+    "Frame rate under 4x CPU slowdown",
+    "Live ad SDK flow untested",
+    "No human playtest"
+   ]
+  },
+  "poki": {
+   "readiness": 6.5,
+   "verdict": "Poki grades the first minutes, often on phones: shorten the lesson freezes and use the portrait sky.",
+   "blockers": [
+    "Frozen time in the first 12 s",
+    "Portrait framing",
+    "No human playtest"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 5.5,
+   "verdict": "Weak fit for a precision platformer on phones; not re-verified.",
+   "blockers": [
+    "Not re-verified",
+    "Phone frame rate"
+   ]
+  }
  },
  "newFeaturesTitle": "What a 10/10 needs, per aspect",
  "newFeatures": [
-  { "label": "Performance 6 → 10", "text": "Profile stage 5 under 4x slowdown, bake static layers to bitmaps, thin particles and bolts on slow frames, add an automatic low tier. Bar: 60 fps desktop and never over 33 ms at 4x." },
-  { "label": "Level design 6.5 → 10", "text": "Tower climbs in stages 2, 5 and 8 (requested, next to build), then a vertical set piece in every other stage. One new idea per stage, introduced safely, then combined." },
-  { "label": "Bosses 7 → 10", "text": "Every boss needs an answer to every standing spot: no free perch, no floor cheese. Add a phase change at half health with a visible transformation." },
-  { "label": "Onboarding 8 → 10", "text": "Teach movement in bullet time instead of full stops, merge lessons that fire close together, end a freeze as soon as the player does the move." },
-  { "label": "Juice and feedback", "text": "Burst: show the reach while charging, mark who will be hit, escalate the sound, hit-stop on release. Win screen: count up medals, show targets and new bests." },
-  { "label": "Retention 6 → 10", "text": "Medals and secrets on stage select, a ghost of your best run for time attack, a boss rush leaderboard, the robot companion (roadmap #1)." },
-  { "label": "Proof", "text": "Five blind human sessions, then a CrazyGames Basic Launch with a funnel: stage start, death position, clear, quit. No score here replaces that." }
+  {
+   "label": "Performance 6 → 10",
+   "text": "Profile stage 5 under 4x slowdown, bake static layers to bitmaps, thin particles and bolts on slow frames, add an automatic low tier. Bar: 60 fps desktop and never over 33 ms at 4x."
+  },
+  {
+   "label": "Level design 6.5 → 10",
+   "text": "Tower climbs in stages 2, 5 and 8 (requested, next to build), then a vertical set piece in every other stage. One new idea per stage, introduced safely, then combined."
+  },
+  {
+   "label": "Bosses 7 → 10",
+   "text": "Every boss needs an answer to every standing spot: no free perch, no floor cheese. Add a phase change at half health with a visible transformation."
+  },
+  {
+   "label": "Onboarding 8 → 10",
+   "text": "Teach movement in bullet time instead of full stops, merge lessons that fire close together, end a freeze as soon as the player does the move."
+  },
+  {
+   "label": "Juice and feedback",
+   "text": "Burst: show the reach while charging, mark who will be hit, escalate the sound, hit-stop on release. Win screen: count up medals, show targets and new bests."
+  },
+  {
+   "label": "Retention 6 → 10",
+   "text": "Medals and secrets on stage select, a ghost of your best run for time attack, a boss rush leaderboard, the robot companion (roadmap #1)."
+  },
+  {
+   "label": "Proof",
+   "text": "Five blind human sessions, then a CrazyGames Basic Launch with a funnel: stage start, death position, clear, quit. No score here replaces that."
+  }
  ],
  "wouldQuitAt": "Likely spots, none observed in a person: a stuttering later stage on a weak machine; a third lesson freeze in the first minute; a boss lost repeatedly until the one good spot is found.",
  "estimatedRealMinutes": "10-25",
  "timeline": [
-  { "t": "Load", "feeling": "neutral", "what": "Logo and a bar that now fills steadily.", "shot": "n-loadbar.png" },
-  { "t": "4 s in play", "feeling": "confused", "what": "Full freeze with a 3-second countdown at the double-jump gate.", "shot": "n-first-freeze.png" },
-  { "t": "Stage 1 chimney", "feeling": "fun", "what": "Inked jump arrows now match the art. The WALL JUMP label hides behind the hero.", "shot": "n-arrows.png" },
-  { "t": "Stage 2", "feeling": "neutral", "what": "Burst charge shows rings around the hero, not what it will reach.", "shot": "n-burst.png" },
-  { "t": "All stages, desktop", "feeling": "fun", "what": "Consistent painted look; mostly one floor with small ledges.", "shot": "n-stages-desktop.png" },
-  { "t": "All stages, portrait", "feeling": "bored", "what": "Half the screen is empty sky on most stages; long stage names push the HUD to a second row.", "shot": "n-stages-portrait.png" },
-  { "t": "All stages, landscape phone", "feeling": "neutral", "what": "Readable; touch buttons sit over play space.", "shot": "n-stages-landscape.png" },
-  { "t": "Menus, death, win", "feeling": "neutral", "what": "Respawn is instant. The win card gives three numbers and three unlit pips.", "shot": "n-flows.png" }
+  {
+   "t": "Load",
+   "feeling": "neutral",
+   "what": "Logo and a bar that now fills steadily.",
+   "shot": "n-loadbar.png"
+  },
+  {
+   "t": "4 s in play",
+   "feeling": "confused",
+   "what": "Full freeze with a 3-second countdown at the double-jump gate.",
+   "shot": "n-first-freeze.png"
+  },
+  {
+   "t": "Stage 1 chimney",
+   "feeling": "fun",
+   "what": "Inked jump arrows now match the art. The WALL JUMP label hides behind the hero.",
+   "shot": "n-arrows.png"
+  },
+  {
+   "t": "Stage 2",
+   "feeling": "neutral",
+   "what": "Burst charge shows rings around the hero, not what it will reach.",
+   "shot": "n-burst.png"
+  },
+  {
+   "t": "All stages, desktop",
+   "feeling": "fun",
+   "what": "Consistent painted look; mostly one floor with small ledges.",
+   "shot": "n-stages-desktop.png"
+  },
+  {
+   "t": "All stages, portrait",
+   "feeling": "bored",
+   "what": "Half the screen is empty sky on most stages; long stage names push the HUD to a second row.",
+   "shot": "n-stages-portrait.png"
+  },
+  {
+   "t": "All stages, landscape phone",
+   "feeling": "neutral",
+   "what": "Readable; touch buttons sit over play space.",
+   "shot": "n-stages-landscape.png"
+  },
+  {
+   "t": "Menus, death, win",
+   "feeling": "neutral",
+   "what": "Respawn is instant. The win card gives three numbers and three unlit pips.",
+   "shot": "n-flows.png"
+  }
  ],
  "findings": [
-  { "severity": "blocker", "category": "performance", "title": "Weak machines would run at 8-33 fps", "what": "At 4x CPU slowdown, desktop stages average 30-125 ms per frame; phone stages 9-12 average 84-97 ms.", "why": "A platformer is unplayable at that rate, and low-end laptops are common on portals.", "suggestion": "Profile stages 5, 4 and 1 on desktop and 9-12 on phone; bake static layers, thin effects on slow frames, add an automatic low tier.", "check": "rAF timing, production build, GPU on (RTX 4090 laptop), CPU throttled 4x. A throttle is not a real Chromebook.", "platforms": ["crazygames", "poki"], "evidence": "n-stages-desktop.png" },
-  { "severity": "major", "category": "level design", "title": "Levels are flat: little verticality", "what": "Most stages are one long floor. In portrait the upper half is empty.", "why": "Monotony, and the best movement (wall jump, double jump, dash) goes unused.", "suggestion": "Tower climbs in 2, 5 and 8 with foes and puzzles; a vertical beat in every other stage.", "check": "36 screenshots across three screen shapes. The owner asked for this during the pass.", "platforms": ["crazygames", "poki"], "evidence": "n-stages-portrait.png" },
-  { "severity": "major", "category": "balance", "title": "The final boss falls to standing on the floor", "what": "A bot that only stands, faces and charges wins 8/8 on easy, medium and hard (29-51 s). The climbing bot needs 77 s on easy and wins 0/8 on hard.", "why": "The finale rewards the least skilled tactic.", "suggestion": "Give the Overlord an answer to a standing target: a ground wave after a landed shot, a dive at whoever holds still.", "check": "8 seeds per cell, real engine step.", "platforms": ["crazygames"] },
-  { "severity": "major", "category": "balance", "title": "One perch beats the first two bosses without a death", "what": "The perch bot wins Gunner 8/8 with 0 deaths even on challenger, and Storm Flicker 8/8 with 0 deaths on easy and medium.", "why": "Once found, the fight is solved and difficulty settings barely matter.", "suggestion": "An attack that targets that perch on a timer; crumbling perches on hard and challenger.", "check": "Same bot run. Floor and spam styles win these two bosses 0/8, first death after 8-18 s.", "platforms": ["crazygames", "poki"] },
-  { "severity": "major", "category": "juice", "title": "The burst (right click) does not look like a signature move", "what": "Charging shows teal rings around the hero. Nothing previews the reach or the targets.", "why": "Players forget it exists or waste it.", "suggestion": "A growing reach circle, lock-on marks on foes inside it, a full-charge cue, hit-stop and a shock ring on release.", "check": "Screenshot while charging; the owner reported the same.", "platforms": ["crazygames", "poki"], "evidence": "n-burst.png" },
-  { "severity": "major", "category": "onboarding", "title": "The first seconds are stop-and-go", "what": "Holding right with a jump now and then, 58% of samples in the first 12 s were frozen or dimmed.", "why": "Portals lose players who cannot move in the first half minute.", "suggestion": "Bullet time instead of a freeze for movement lessons; no countdown once the player performs the move.", "check": "60 samples over 12 s on a fresh save. The 3 s minimum was added on request, against accidental skips.", "platforms": ["poki", "crazygames"], "evidence": "n-first-freeze.png" },
-  { "severity": "major", "category": "release", "title": "No player data and no human playtest", "what": "No funnel is recorded; every score in this report is a script's estimate.", "why": "Playtime, retention and quit points cannot be judged or improved.", "suggestion": "Pick a telemetry destination; five blind sessions before launch.", "check": "Source search: only a Poki forced-dark event is measured.", "platforms": ["crazygames", "poki"] },
-  { "severity": "minor", "category": "retention", "title": "The win screen barely rewards", "what": "Time, Volt, hits and three unlit pips: no targets, no new best, no secrets.", "why": "No pull to replay.", "suggestion": "Show each medal's target, animate earned ones, add NEW BEST and secrets found.", "platforms": ["crazygames"], "evidence": "n-win.png" },
-  { "severity": "minor", "category": "layout", "title": "Portrait HUD wraps on long stage names", "what": "Stages 5, 7, 9, 11 and 12 push the four buttons to a second row.", "why": "The HUD jumps between stages and eats play space.", "suggestion": "Shrink or shorten the stage chip in portrait.", "platforms": ["poki"], "evidence": "n-stages-portrait.png" },
-  { "severity": "minor", "category": "ui", "title": "No separate music volume", "what": "Options offer a sound-effects slider only.", "why": "Players who dislike the music mute everything.", "suggestion": "Add a music slider.", "platforms": ["crazygames"], "evidence": "n-options.png" },
-  { "severity": "minor", "category": "ui", "title": "WALL JUMP label is hidden behind the hero", "what": "The world label sits at body height under the chimney arrows.", "why": "The hint is unreadable exactly when needed.", "suggestion": "Move it above the arrows.", "platforms": ["crazygames", "poki"], "evidence": "n-arrows.png" },
-  { "severity": "polish", "category": "visuals", "title": "Shared backdrops make late stages look alike", "what": "Stages 10 and 11 look the same.", "why": "Progress is not felt.", "suggestion": "A recolor or a second painted layer per stage.", "platforms": ["crazygames"], "evidence": "n-stages-desktop.png" },
-  { "severity": "polish", "category": "visuals", "title": "Cut-off checkpoint sparks; sign and arrows await painting", "what": "Straight edge on the sparking beacon; the sign and arrows are drawn in code.", "why": "Breaks the painted style.", "suggestion": "On the to-do list: roadmap.md #art-2 and #art-3.", "platforms": ["crazygames"] }
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[FIXED] Boomer Coil hit a boss many times per pass",
+   "what": "One throw could strip about three health bars. Taps, bursts and boss weapons also refunded more energy than they cost, and a held burst reached across the whole stage.",
+   "why": "Broke every boss fight.",
+   "suggestion": "Done.",
+   "check": "Reported by the owner after the first version of this report. One hit per pass, one coil in flight, only the full shot earns energy back, burst reach capped; locked by tests.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "blocker",
+   "category": "performance",
+   "title": "[OPEN] Weak machines would run at 8-33 fps",
+   "what": "At 4x CPU slowdown, desktop stages average 30-125 ms per frame; phone stages 9-12 average 84-97 ms.",
+   "why": "A platformer is unplayable at that rate, and low-end laptops are common on portals.",
+   "suggestion": "Profile stages 5, 4 and 1 on desktop and 9-12 on phone; bake static layers, thin effects on slow frames, add an automatic low tier.",
+   "check": "Partly: an automatic low tier now drops the glow on steadily slow devices and the idle tutorial overlay is parked. On the slowest phone stage under 4x throttle this was worth about 12% (34 to 30 ms, noisy runs). Not solved; needs a real low-end device. Before: rAF timing, production build, GPU on (RTX 4090 laptop), CPU throttled 4x. A throttle is not a real Chromebook.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n-stages-desktop.png"
+  },
+  {
+   "severity": "major",
+   "category": "level design",
+   "title": "[FIXED] Levels are flat: little verticality",
+   "what": "Most stages are one long floor. In portrait the upper half is empty.",
+   "why": "Monotony, and the best movement (wall jump, double jump, dash) goes unused.",
+   "suggestion": "Tower climbs in 2, 5 and 8 with foes and puzzles; a vertical beat in every other stage.",
+   "check": "Tower climbs in stages 1, 2, 4, 5, 7 and 8 (short in 1, 4, 7; long in 2, longer in 5 and 8). Explorer: every spot can be climbed out of. Not yet played by a person. Before: 36 screenshots across three screen shapes. The owner asked for this during the pass.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n-stages-portrait.png"
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[FIXED] The final boss falls to standing on the floor",
+   "what": "A bot that only stands, faces and charges wins 8/8 on easy, medium and hard (29-51 s). The climbing bot needs 77 s on easy and wins 0/8 on hard.",
+   "why": "The finale rewards the least skilled tactic.",
+   "suggestion": "Give the Overlord an answer to a standing target: a ground wave after a landed shot, a dive at whoever holds still.",
+   "check": "Bosses answer camping; the finale pounds a standing player. Standing bot now 0 of 8 on every difficulty; a moving, dodging bot wins 8 of 8 on easy and medium. Before: 8 seeds per cell, real engine step.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[PARTLY] One perch beats the first two bosses without a death",
+   "what": "The perch bot wins Gunner 8/8 with 0 deaths even on challenger, and Storm Flicker 8/8 with 0 deaths on easy and medium.",
+   "why": "Once found, the fight is solved and difficulty settings barely matter.",
+   "suggestion": "An attack that targets that perch on a timer; crumbling perches on hard and challenger.",
+   "check": "Camping is punished and harder settings need you to leave the ledge. A bot that dodges perfectly still beats the first boss from its perch on every difficulty. Before: Same bot run. Floor and spam styles win these two bosses 0/8, first death after 8-18 s.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "juice",
+   "title": "[FIXED] The burst (right click) does not look like a signature move",
+   "what": "Charging shows teal rings around the hero. Nothing previews the reach or the targets.",
+   "why": "Players forget it exists or waste it.",
+   "suggestion": "A growing reach circle, lock-on marks on foes inside it, a full-charge cue, hit-stop and a shock ring on release.",
+   "check": "Reach ring, lock-on brackets and tethers on every target, full-charge cue, flash and freeze on release. Not yet judged by a person. Before: Screenshot while charging; the owner reported the same.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n-burst.png"
+  },
+  {
+   "severity": "major",
+   "category": "onboarding",
+   "title": "[NOT CHANGED] The first seconds are stop-and-go",
+   "what": "Holding right with a jump now and then, 58% of samples in the first 12 s were frozen or dimmed.",
+   "why": "Portals lose players who cannot move in the first half minute.",
+   "suggestion": "Bullet time instead of a freeze for movement lessons; no countdown once the player performs the move.",
+   "check": "Kept the 3-second lesson freeze you asked for. Your call whether movement lessons should switch to slow motion. Before: 60 samples over 12 s on a fresh save. The 3 s minimum was added on request, against accidental skips.",
+   "platforms": [
+    "poki",
+    "crazygames"
+   ],
+   "evidence": "n-first-freeze.png"
+  },
+  {
+   "severity": "major",
+   "category": "release",
+   "title": "[OPEN] No player data and no human playtest",
+   "what": "No funnel is recorded; every score in this report is a script's estimate.",
+   "why": "Playtime, retention and quit points cannot be judged or improved.",
+   "suggestion": "Pick a telemetry destination; five blind sessions before launch.",
+   "check": "Needs your choice of a telemetry destination and human playtests. Before: Source search: only a Poki forced-dark event is measured.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "retention",
+   "title": "[PARTLY] The win screen barely rewards",
+   "what": "Time, Volt, hits and three unlit pips: no targets, no new best, no secrets.",
+   "why": "No pull to replay.",
+   "suggestion": "Show each medal's target, animate earned ones, add NEW BEST and secrets found.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n-win.png",
+   "check": "Each medal now shows its target. No secrets-found line yet. Before: as described."
+  },
+  {
+   "severity": "minor",
+   "category": "layout",
+   "title": "[FIXED] Portrait HUD wraps on long stage names",
+   "what": "Stages 5, 7, 9, 11 and 12 push the four buttons to a second row.",
+   "why": "The HUD jumps between stages and eats play space.",
+   "suggestion": "Shrink or shorten the stage chip in portrait.",
+   "platforms": [
+    "poki"
+   ],
+   "evidence": "n-stages-portrait.png",
+   "check": "One row; long stage names are shortened. Before: as described."
+  },
+  {
+   "severity": "minor",
+   "category": "ui",
+   "title": "[FIXED] No separate music volume",
+   "what": "Options offer a sound-effects slider only.",
+   "why": "Players who dislike the music mute everything.",
+   "suggestion": "Add a music slider.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n-options.png",
+   "check": "Music slider added. Before: as described."
+  },
+  {
+   "severity": "minor",
+   "category": "ui",
+   "title": "[FIXED] WALL JUMP label is hidden behind the hero",
+   "what": "The world label sits at body height under the chimney arrows.",
+   "why": "The hint is unreadable exactly when needed.",
+   "suggestion": "Move it above the arrows.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n-arrows.png",
+   "check": "Moved above the arrows. Before: as described."
+  },
+  {
+   "severity": "polish",
+   "category": "visuals",
+   "title": "[FIXED] Shared backdrops make late stages look alike",
+   "what": "Stages 10 and 11 look the same.",
+   "why": "Progress is not felt.",
+   "suggestion": "A recolor or a second painted layer per stage.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n-stages-desktop.png",
+   "check": "Stages 7, 8 and 11 get their own tint. Before: as described."
+  },
+  {
+   "severity": "polish",
+   "category": "visuals",
+   "title": "[OPEN] Cut-off checkpoint sparks; sign and arrows await painting",
+   "what": "Straight edge on the sparking beacon; the sign and arrows are drawn in code.",
+   "why": "Breaks the painted style.",
+   "suggestion": "On the to-do list: roadmap.md #art-2 and #art-3.",
+   "platforms": [
+    "crazygames"
+   ],
+   "check": "Waits for the Gemini limit (roadmap #art-2, #art-3). Before: as described."
+  }
  ],
  "praise": [
   "All 8 explored stages can be finished from every reachable spot.",
@@ -81,6 +442,6 @@
   "Boss bots follow fixed tactics and do not dodge like a person: they show exploits and walls, not human win rates.",
   "Frame times come from headless Chrome with CPU throttling, not from real low-end hardware.",
   "Playtime of 10-25 minutes is a guess from stage lengths and boss times, not a measurement.",
-  "This report describes the build before the tower climbs and the new burst indicators."
+  "Scores, timings and screenshots above are from before the fixes; the status tags say what changed since. Nothing was re-scored."
  ]
 }

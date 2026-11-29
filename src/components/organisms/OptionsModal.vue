@@ -81,7 +81,7 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
 .opt-grid
   display: flex
   flex-direction: column
-  gap: 0.9rem
+  gap: clamp(0.35rem, 1.2vh, 0.9rem)
   padding: 0.3rem 0.4rem
   width: min(84vw, 22rem)
   margin: 0 auto
