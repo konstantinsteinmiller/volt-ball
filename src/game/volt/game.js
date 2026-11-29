@@ -528,7 +528,13 @@ export class Game {
     const ex = this.extraction;
     const wantX = ex ? ex.dynamo.x : cam.fx + this.lookX, wantY = ex ? ex.dynamo.y - 90 + visH * 0.02 : cam.fy;
     cam.sx = cam.sx == null ? wantX : cam.sx + (wantX - cam.sx) * ease(4.5);
-    cam.sy = cam.sy == null ? wantY : cam.sy + (wantY - cam.sy) * ease(3.5);
+    // falling (or shooting up) it hurries: at 3.5 a long drop left the camera 400 units behind and the hero off screen
+    cam.sy = cam.sy == null ? wantY : cam.sy + (wantY - cam.sy) * ease(3.5 + Math.max(0, Math.abs(p.vy || 0) - 500) / 110);
+    // ...and whatever the ease says, the hero stays inside the frame (a frozen lesson must not hold it at the edge)
+    if (!ex) {
+      const at = portrait ? 0.62 : 0.5; // where the hero rests on screen
+      cam.sy = clamp(cam.sy, p.cy - visH * ((portrait ? 0.74 : 0.7) - at), p.cy + visH * (at - 0.24));
+    }
     let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
     if (b) { // the middle of the two, but the hero never closer than a thumb's width to an edge
       const want = clamp(clamp((p.cx + b.x + b.w / 2) / 2 - visW / 2, p.cx - visW + 90, p.cx - 90), 0, Math.max(0, this.world.w - visW));

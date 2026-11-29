@@ -796,6 +796,8 @@ const cockpitBall = (R, face, time, k) => {
   return { cv: COCKPIT_CV, w: COCKPIT_CV.width / k };
 };
 const MECH_BODY_H = 74, MECH_LEG_H = 52, MECH_ARM_H = 33;
+/** The shoulder sockets of the torso painting, as fractions of it: the round hole of the near shoulder, the far shoulder's. */
+const MECH_SOCKET = { near: [0.112, 0.285], far: [0.875, 0.27] };
 const drawMechRig = (ctx, m, p, time, k) => {
   const ridden = !!p, spent = m.state === 'spent';
   const moving = ridden && p.onGround && Math.abs(p.vx) > 20;
@@ -809,19 +811,25 @@ const drawMechRig = (ctx, m, p, time, k) => {
   // a swing: the arm that is punching snaps straight out and forward, then comes back
   const t = m.punch > 0 ? 1 - m.punch / 0.3 : 1;
   const jab = t < 0.2 ? t / 0.2 : t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
+  // each arm turns about its shoulder socket and NEVER leaves it: a punch swings it level and stretches it forward
+  const lean = ridden && p.dashing ? 0.12 : 0;
+  const socket = (fx, fy) => { // a point of the torso painting (fractions), where the body (and its dash lean) puts it
+    const dx = (fx - 0.5) * bodyW, dy = (fy - 0.5) * MECH_BODY_H, c = Math.cos(lean), n = Math.sin(lean);
+    return [dx * c - dy * n, top + MECH_BODY_H / 2 + dx * n + dy * c];
+  };
   const arm = (far) => {
     const hits = (m.arm === 1) === far ? jab : 0;
     const rest = (far ? 1.35 : 1.2) + (moving ? Math.sin(s + (far ? Math.PI : 0)) * 0.25 : air ? (far ? -0.6 : 0.15) : 0); // (the near arm stays clear of the cockpit)
-    const sx = far ? 28 : -26, sy = top + (far ? 22 : 24);
-    const x = sx + hits * (far ? 8 : 20), y = sy + hits * (far ? 8 : 22);
-    part(ctx, 'mech-arm', x, y, MECH_ARM_H * (1 + hits * 0.16), rest * (1 - hits), 1 + hits * 0.22, 1, far);
-    if (hits >= 1 && m.punchHit && t < 0.45) muzzleStar(ctx, x + partW('mech-arm', MECH_ARM_H * 1.16) * 1.12, y, 18, time * 20);
+    const [x, y] = socket(...(far ? MECH_SOCKET.far : MECH_SOCKET.near));
+    const angle = rest * (1 - hits) + (far ? 0 : 0.2 * hits), stretch = 1 + hits * (far ? 0.4 : 0.6);
+    part(ctx, 'mech-arm', x, y, MECH_ARM_H, angle, stretch, 1, far || spent);
+    if (hits >= 1 && m.punchHit && t < 0.45) { const L = partW('mech-arm', MECH_ARM_H) * stretch * 0.92; muzzleStar(ctx, x + Math.cos(angle) * L, y + Math.sin(angle) * L, 18, time * 20); }
   };
   const tuck = air ? 0.45 : 0;
   part(ctx, 'mech-leg', -12, hipY, MECH_LEG_H, -swing + tuck, 1, 1, true);
   arm(true);
   part(ctx, 'mech-leg', 8, hipY, MECH_LEG_H, swing - tuck * 0.4, 1, 1, spent);
-  part(ctx, 'mech-body', 0, top + MECH_BODY_H / 2, MECH_BODY_H, ridden && p.dashing ? 0.12 : 0, 1, 1, spent);
+  part(ctx, 'mech-body', 0, top + MECH_BODY_H / 2, MECH_BODY_H, lean, 1, 1, spent);
   // the cockpit: its round window sits at (0.62, 0.43) of the torso painting
   const cx = (0.62 - 0.5) * bodyW, cy = top + MECH_BODY_H * 0.43, r = MECH_BODY_H * 0.15;
   if (ridden) {

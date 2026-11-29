@@ -39,7 +39,7 @@ const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
 export const FIND = {
   // an empty robot: hop in
   mech: (g) => {
-    const p = g.player, m = g.world.mechs?.find((q) => q.state === 'parked' && !p.ride && q.x - p.cx > 40 && q.x - p.cx < 300 && Math.abs(q.y + q.h - (p.y + p.h)) < 90);
+    const p = g.player, m = p.onGround && g.world.mechs?.find((q) => q.state === 'parked' && !p.ride && q.x - p.cx > 40 && q.x - p.cx < 300 && Math.abs(q.y + q.h - (p.y + p.h)) < 90);
     if (!m) return null;
     const x = m.x + m.w / 2;
     return { spots: [{ x, y: m.y + m.h / 2, r: 100 }, ball(p)], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: m.y + 30, lift: 150 }, { k: 'check', x, y: m.y - 46 }] };
@@ -47,7 +47,7 @@ export const FIND = {
   // aboard: the shot button is the fist
   punch: (g) => {
     const p = g.player;
-    if (!p.ride) return null;
+    if (!p.ride || !p.onGround) return null; // never freeze it in mid-air: the camera is still catching up
     return { spots: [{ x: p.cx, y: p.cy, r: 130 }], marks: [{ k: 'arrow', x: p.cx + p.facing * 50, y: p.cy, x2: p.cx + p.facing * 200, y2: p.cy }] };
   },
   beacon: (g) => {

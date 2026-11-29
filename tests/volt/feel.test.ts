@@ -90,6 +90,28 @@ describe('the charger', () => {
   })
 })
 
+describe('the camera on a fall', () => {
+  for (const [name, w, h] of [['landscape', 1280, 720], ['portrait', 390, 844]]) {
+    it(`${name}: the hero never leaves the middle of the frame`, () => {
+      const g = flat(), p = g.player
+      delete g.computeView // the harness stubs it; here the real camera is under test
+      g.cssW = w; g.cssH = h
+      g.world.platforms = [{ x: 0, y: 2400, w: 6000, h: 200 }]
+      g.world.h = 2600; g.world.top = -400
+      p.reset(900, 100, 1)
+      let lo = 1, hi = 0
+      for (let i = 0; i < 480; i++) {
+        p.volt = 100; g._step(DT)
+        const v = g.computeView(), at = (p.cy - v.camY) / v.h
+        if (v.camY < g.world.h - v.h - 1) { lo = Math.min(lo, at); hi = Math.max(hi, at) } // (the world's floor stops the camera)
+      }
+      expect(p.onGround).toBe(true)
+      expect(hi).toBeLessThanOrEqual(0.75)
+      expect(lo).toBeGreaterThanOrEqual(0.2)
+    })
+  }
+})
+
 describe('the middle skyline', () => {
   it('only a wide run along the top edge counts as cut off; pointed tips do not', () => {
     const a = new Uint8Array(200)
