@@ -123,15 +123,16 @@
  {
   "severity": "minor",
   "category": "level design",
-  "title": "[OPEN] A charger waits at the stage 4 robot signpost",
+  "title": "[FIXED] A charger waited at the stage 4 robot signpost",
   "what": "The stage’s own charger patrols right up to the sign, so the ball can be rammed while meeting the robot.",
   "why": "The first look at a new toy should be calm.",
-  "suggestion": "End that charger’s patrol further left, or move the passage.",
+  "suggestion": "Done: walkers stop 320 units short of a robot passage.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "evidence": "n3-robot-4-parked.png",
+  "evidence": "n3-fixed-sign.png",
+  "check": "The cause: its patrol was carried across the cut and ran the whole passage. A stage 1 charger that wandered into the climb the same way is fixed too. Five seconds at the sign: no hit.",
   "pid": "P-10"
  },
  {
@@ -176,14 +177,15 @@
  {
   "severity": "minor",
   "category": "layout",
-  "title": "[PARTLY] A boss can be half off screen in portrait",
+  "title": "[FIXED] A boss could be half off screen in portrait",
   "what": "The portrait boss view now pulls back with the distance, but the Final Flicker was still cut by the right edge right after the stage loaded.",
   "why": "Hard to aim at what you cannot see.",
-  "suggestion": "Start the portrait boss camera already framed on both.",
+  "suggestion": "Done: the view pulls back as far as the whole arena when hero and boss stand far apart, so the ball is drawn smaller then.",
   "platforms": [
    "poki"
   ],
-  "evidence": "n3-portrait.png",
+  "evidence": "n3-fixed-portrait-boss.png",
+  "check": "Both wholly in view in all four boss rooms, at the opening and from opposite corners.",
   "pid": "P-14"
  },
  {
@@ -228,11 +230,11 @@
  {
   "severity": "polish",
   "category": "text",
-  "title": "[OPEN] A mouse hint sits on top of the HUD on stage 1",
+  "title": "[FIXED] A mouse hint sat on top of the HUD on stage 1",
   "what": "The in-world HOLD hint of the charge lesson can be drawn over the top-right buttons as the view passes.",
   "why": "Looks like a glitch.",
-  "suggestion": "Fade it when it enters the HUD band.",
-  "check": "Seen in a 1280x720 screenshot during this pass.",
+  "suggestion": "Done: the hint fades out inside the HUD band.",
+  "check": "Checked at the same spot.",
   "platforms": [
    "crazygames"
   ],

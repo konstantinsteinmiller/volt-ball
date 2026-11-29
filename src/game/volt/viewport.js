@@ -9,9 +9,12 @@
 export const VIEW_H = 640;
 export const VIEW_W = 1060;
 export const NARROW_W = 480;
-/** a portrait boss room pulls back at least this far, and up to the second when hero and boss stand far apart */
+/** a portrait boss room pulls back at least this far, and as far as the second (the whole arena) when hero and
+ *  boss stand far apart: a boss cut by the screen edge is worse than a smaller ball */
 export const PORTRAIT_BOSS_W = 620;
-export const PORTRAIT_BOSS_MAX = 860;
+export const PORTRAIT_BOSS_MAX = 1400;
+/** the room left beside the outer one of the two */
+export const PORTRAIT_BOSS_PAD = 50;
 const FROM = 0.65, TO = 1.35; // width / height
 
 export const wantedWidth = (cssW, cssH) => {

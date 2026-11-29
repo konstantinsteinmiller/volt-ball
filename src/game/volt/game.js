@@ -28,7 +28,7 @@ import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
 import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
-import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_W, fitScale } from './viewport.js';
+import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, fitScale } from './viewport.js';
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -496,12 +496,14 @@ export class Game {
     // a boss room is shown whole, floor to ceiling: the bosses live along the top,
     // and a camera that follows the hero pushed them up under the HUD
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
-    // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss (never wider than 600 units)
+    // portrait: a boss room pulls back as far as it takes to hold hero AND boss (viewport.js)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
+    const span = b ? { lo: Math.min(this.player.x, b.x), hi: Math.max(this.player.x + this.player.w, b.x + b.w) } : null;
     if (b) {
-      const need = clamp(Math.abs(this.player.cx - (b.x + b.w / 2)) + b.w + 140, PORTRAIT_BOSS_W, PORTRAIT_BOSS_MAX);
+      const need = clamp(span.hi - span.lo + PORTRAIT_BOSS_PAD * 2, PORTRAIT_BOSS_W, PORTRAIT_BOSS_MAX);
       const dtw = this._bwT == null || this.bossW == null ? 1 : clamp(this.time - this._bwT, 0, 0.1); this._bwT = this.time;
-      this.bossW = this.bossW == null ? need : this.bossW + (need - this.bossW) * (1 - Math.exp(-dtw * 3));
+      // out quickly (the boss is leaving the screen), back in gently
+      this.bossW = this.bossW == null ? need : this.bossW + (need - this.bossW) * (1 - Math.exp(-dtw * (need > this.bossW ? 7 : 2)));
       scale = Math.min(scale, this.cssW / this.bossW);
     }
     if (this.extraction && !this.juice.reduced) { // lean in while it charges (a time-based ease: computeView runs twice a frame)
@@ -537,7 +539,7 @@ export class Game {
     }
     let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
     if (b) { // the middle of the two, but the hero never closer than a thumb's width to an edge
-      const want = clamp(clamp((p.cx + b.x + b.w / 2) / 2 - visW / 2, p.cx - visW + 90, p.cx - 90), 0, Math.max(0, this.world.w - visW));
+      const want = clamp(clamp((span.lo + span.hi) / 2 - visW / 2, p.cx - visW + 60, p.cx - 60), 0, Math.max(0, this.world.w - visW));
       this.bossCam = this.bossCam == null ? want : this.bossCam + (want - this.bossCam) * ease(5);
       camX = this.bossCam;
     }

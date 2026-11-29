@@ -36,6 +36,9 @@ const kit = (level, atX, floorY) => {
   };
 };
 
+/** Nothing that walks comes nearer than this to a passage: the ball meets the robot in peace. */
+const CALM = 320;
+
 const PASSAGES = {
   // stage 1: a first ride of eight to ten seconds — punch two walkers, a barricade, one high crag, a last barricade
   1: { atX: 4970, floorY: 720, w: 1950, build: (k) => {
@@ -93,7 +96,7 @@ const PASSAGES = {
 export const addMechPassage = (id, level) => {
   const s = PASSAGES[id];
   if (!s) return level;
-  openStage(level, s.atX, s.w);
+  openStage(level, s.atX, s.w, CALM);
   const k = kit(level, s.atX, s.floorY);
   k.floor(s.w);
   s.build(k);

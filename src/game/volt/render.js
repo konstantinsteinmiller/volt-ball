@@ -187,7 +187,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawRadial(ctx, world, time, view);
   drawBurstAim(ctx, world, skills, player, time);
   drawBeam(ctx, world, time);
-  drawTutorial(ctx, world, time);
+  drawTutorial(ctx, world, time, view);
   drawAura(ctx, player, st.extraction, time);
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
   if (st.ghost) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
@@ -2631,7 +2631,9 @@ const kickArrow = (ctx, x0, y0, x1, y1, lit) => {
   ctx.stroke();
 };
 
-const drawTutorial = (ctx, world, time) => {
+/** How visible a hint painted in the world is when its top is `y` screen px down: gone inside the HUD's band. */
+export const hintFade = (y, portrait) => clamp((y - (portrait ? 140 : 84)) / 40, 0, 1);
+const drawTutorial = (ctx, world, time, view) => {
   const pulse = 0.5 + 0.5 * Math.sin(time * 3);
   for (const tut of world.tutorial) {
     if (tut.skill === 'walljump') { // a zigzag of inked chevrons climbing between the walls
@@ -2650,24 +2652,26 @@ const drawTutorial = (ctx, world, time) => {
       ctx.restore();
       continue;
     }
+    const clear = view ? hintFade((tut.y - 34 - view.camY) * view.scale, view.h > view.w * 1.1) : 1;
+    if (clear <= 0) continue;
     ctx.save(); ctx.translate(tut.x, tut.y);
-    ctx.globalAlpha = 0.5 + pulse * 0.4;
+    ctx.globalAlpha = (0.5 + pulse * 0.4) * clear;
     ctx.strokeStyle = RC.text; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(20,30,60,0.6)';
     roundRect(ctx, -22, -34, 44, 64, 20); ctx.fill();
     const left = tut.skill === 'beam';
     ctx.save();
     roundRect(ctx, -22, -34, 44, 64, 20); ctx.clip();
-    ctx.fillStyle = pulse > 0.5 ? RC.voltHi : RC.beam; ctx.globalAlpha = 0.45 + pulse * 0.45;
+    ctx.fillStyle = pulse > 0.5 ? RC.voltHi : RC.beam; ctx.globalAlpha = (0.45 + pulse * 0.45) * clear;
     ctx.fillRect(left ? -22 : 0, -34, 22, 32);
     ctx.restore();
-    ctx.globalAlpha = 0.5 + pulse * 0.4;
+    ctx.globalAlpha = (0.5 + pulse * 0.4) * clear;
     roundRect(ctx, -22, -34, 44, 64, 20); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(22, -2); ctx.stroke();
-    ctx.globalAlpha = 0.6 + pulse * 0.3; ctx.fillStyle = RC.text;
+    ctx.globalAlpha = (0.6 + pulse * 0.3) * clear; ctx.fillStyle = RC.text;
     ctx.font = `18px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
     ctx.fillText(TUT_TEXT.hold, 0, 56); // both skills charge while held: one verb, as the key legend says
-    ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.globalAlpha = 0.4 + pulse * 0.5;
+    ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.globalAlpha = (0.4 + pulse * 0.5) * clear;
     ctx.beginPath(); ctx.arc(70, 0, 16 + pulse * 8, 0, TAU); ctx.stroke();
     ctx.restore();
   }

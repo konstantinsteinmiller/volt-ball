@@ -3,7 +3,8 @@
 // middle skyline is only dissolved where its painting is really cut off.
 import { describe, expect, it } from 'vitest'
 import { TUNING as T } from '@/game/volt/tuning.js'
-import { cutRuns } from '@/game/volt/render.js'
+import { cutRuns, hintFade } from '@/game/volt/render.js'
+import { LEVELS } from '@/game/volt/levels.js'
 import { DEFAULT_MUSIC_VOLUME } from '@/use/useUser'
 import { DT, makeGame } from './bossBot'
 
@@ -110,6 +111,50 @@ describe('the camera on a fall', () => {
       expect(lo).toBeGreaterThanOrEqual(0.2)
     })
   }
+})
+
+describe('nothing walks into a cut', () => {
+  it('no patrol crosses a tower or a robot passage, and a passage has a calm approach', () => {
+    for (const l of LEVELS) {
+      const cuts = [...(l.towers || []).map((t) => ({ x: t.x, calm: 0 })), ...(l.passages || []).map((p) => ({ x: p.x, calm: 320 }))]
+      for (const c of cuts) for (const e of l.enemies) {
+        if (e.x >= c.x || e.x2 == null) continue
+        expect(e.x2 + (e.w || 40), `stage ${l.id}: ${e.type} at ${e.x} toward the cut at ${c.x}`).toBeLessThanOrEqual(c.x - c.calm)
+        expect(e.x1).toBeLessThanOrEqual(e.x2)
+      }
+    }
+  })
+})
+
+describe('a boss on a portrait phone', () => {
+  for (const lv of [2, 5, 8, 11]) {
+    it(`stage ${lv + 1}: hero and boss are both wholly on screen as the room opens, and from far corners`, () => {
+      const g = makeGame(lv)
+      delete g.computeView
+      g.cssW = 390; g.cssH = 844
+      const w = g.world, p = g.player, b = w.boss
+      const framed = (name) => {
+        let v
+        for (let i = 0; i < 240; i++) { g.time += DT; v = g.computeView() }
+        for (const [who, o] of [['hero', p], ['boss', b]]) {
+          expect(o.x, `${name}: ${who} left edge`).toBeGreaterThanOrEqual(v.camX - 1)
+          expect(o.x + o.w, `${name}: ${who} right edge`).toBeLessThanOrEqual(v.camX + v.w + 1)
+        }
+      }
+      framed('start')
+      p.x = 40; b.x = w.w - b.w - 24; framed('hero left, boss right')
+      p.x = w.w - p.w - 40; b.x = 24; framed('hero right, boss left')
+    })
+  }
+})
+
+describe('the hint in the world', () => {
+  it('is gone inside the HUD band and whole below it', () => {
+    expect(hintFade(40, false)).toBe(0)
+    expect(hintFade(130, false)).toBe(1)
+    expect(hintFade(130, true)).toBe(0)
+    expect(hintFade(200, true)).toBe(1)
+  })
 })
 
 describe('the middle skyline', () => {

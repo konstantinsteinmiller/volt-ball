@@ -103,7 +103,7 @@ export const ROOMS = {
 };
 
 /** Shift (and, where a floor spans the cut, split) everything at or past `atX` by `W` (a tower's width, or a passage's). */
-export const openStage = (level, atX, W = TOWER_W) => {
+export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
   const move = (o, keys) => { for (const key of keys) if (o[key] != null && o[key] >= atX) o[key] += W; };
   const platforms = [];
   for (const p of level.platforms) {
@@ -117,7 +117,14 @@ export const openStage = (level, atX, W = TOWER_W) => {
   level.platforms = platforms;
   for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
   for (const e of level.enemies || []) {
-    if (e.x < atX && e.x2 > atX) e.x2 = atX; // a patrol that reached over the cut stays on its own side
+    // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the
+    // whole length of whatever was put in between
+    const end = atX - calm - (e.w || 40);
+    if (e.x < atX && e.x2 != null && e.x2 > end) {
+      e.x2 = end;
+      if (e.x1 > end - 200) e.x1 = end - 200;
+      e.x = Math.min(e.x, end);
+    }
     move(e, ['x', 'x1', 'x2']);
   }
   for (const m of level.mechs || []) move(m, ['x', 'min', 'dock']);
