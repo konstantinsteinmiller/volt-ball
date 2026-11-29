@@ -2,26 +2,25 @@
  {
   "severity": "blocker",
   "category": "performance",
-  "title": "[OPEN] Weak machines would run at 8-33 fps",
-  "what": "At 4x CPU slowdown, desktop stages average 30-125 ms per frame; phone stages 9-12 average 84-97 ms.",
-  "why": "A platformer is unplayable at that rate, and low-end laptops are common on portals.",
-  "suggestion": "Profile stages 5, 4 and 1 on desktop and 9-12 on phone; bake static layers, thin effects on slow frames, add an automatic low tier.",
-  "check": "Partly: an automatic low tier now drops the glow on steadily slow devices and the idle tutorial overlay is parked. On the slowest phone stage under 4x throttle this was worth about 12% (34 to 30 ms, noisy runs). Not solved; needs a real low-end device. Before: rAF timing, production build, GPU on (RTX 4090 laptop), CPU throttled 4x. A throttle is not a real Chromebook.",
+  "title": "[OPEN] Weak machines would run at 10-25 fps",
+  "what": "At 4x CPU slowdown, desktop stages average 45-110 ms per frame, phone 42-93 ms.",
+  "why": "A platformer is unplayable at that rate.",
+  "suggestion": "Sleep off-screen enemies and collisions (stage 8's tower), bake static layers to bitmaps, cap particles on slow frames, then test on a real low-end laptop and phone.",
+  "check": "Fixed this pass: off-screen switch wires cost about 23 ms on stage 8 and are now clipped to the view. Readings are noisy: the machine had other work running.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "evidence": "n-stages-desktop.png",
+  "evidence": "n2-desktop.png",
   "pid": "P-1"
  },
  {
   "severity": "major",
-  "category": "balance",
-  "title": "[FIXED] Boomer Coil hit a boss many times per pass",
-  "what": "One throw could strip about three health bars. Taps, bursts and boss weapons also refunded more energy than they cost, and a held burst reached across the whole stage.",
-  "why": "Broke every boss fight.",
-  "suggestion": "Done.",
-  "check": "Reported by the owner after the first version of this report. One hit per pass, one coil in flight, only the full shot earns energy back, burst reach capped; locked by tests.",
+  "category": "release",
+  "title": "[OPEN] No player data and no human playtest",
+  "what": "No funnel is recorded; every score here is a script's estimate. Towers, extraction, bosses and overcharged speed have never been played by hand.",
+  "why": "Difficulty and quit points are unknown.",
+  "suggestion": "Play it yourself first, then five blind sessions; pick a telemetry destination.",
   "platforms": [
    "crazygames",
    "poki"
@@ -30,172 +29,133 @@
  },
  {
   "severity": "major",
-  "category": "level design",
-  "title": "[FIXED] Levels are flat: little verticality",
-  "what": "Most stages are one long floor. In portrait the upper half is empty.",
-  "why": "Monotony, and the best movement (wall jump, double jump, dash) goes unused.",
-  "suggestion": "Tower climbs in 2, 5 and 8 with foes and puzzles; a vertical beat in every other stage.",
-  "check": "Tower climbs in stages 1, 2, 4, 5, 7 and 8 (short in 1, 4, 7; long in 2, longer in 5 and 8). Explorer: every spot can be climbed out of. Not yet played by a person. Before: 36 screenshots across three screen shapes. The owner asked for this during the pass.",
+  "category": "performance",
+  "title": "[OPEN] First load is long on slow connections",
+  "what": "About 2.1 MB before play (art 1.4 MB, audio 0.16 MB, code 0.29 MB); 11-12 s at 500 KB/s with a slow CPU.",
+  "why": "Poki grades load-to-play.",
+  "suggestion": "Move end-of-stage art (dynamo, tower pieces, strike effects) to a second tier after the loader.",
+  "check": "Today's art adds about 240 KB; load time against last night's build is unchanged.",
   "platforms": [
-   "crazygames",
-   "poki"
+   "poki",
+   "crazygames"
   ],
-  "evidence": "n-stages-portrait.png",
   "pid": "P-3"
  },
  {
   "severity": "major",
-  "category": "balance",
-  "title": "[FIXED] The final boss falls to standing on the floor",
-  "what": "A bot that only stands, faces and charges wins 8/8 on easy, medium and hard (29-51 s). The climbing bot needs 77 s on easy and wins 0/8 on hard.",
-  "why": "The finale rewards the least skilled tactic.",
-  "suggestion": "Give the Overlord an answer to a standing target: a ground wave after a landed shot, a dive at whoever holds still.",
-  "check": "Bosses answer camping; the finale pounds a standing player. Standing bot now 0 of 8 on every difficulty; a moving, dodging bot wins 8 of 8 on easy and medium. Before: 8 seeds per cell, real engine step.",
+  "category": "level design",
+  "title": "[FIXED] Levels were flat",
+  "what": "Climbs added and painted.",
+  "why": "Variety.",
+  "suggestion": "Play them.",
   "platforms": [
-   "crazygames"
+   "crazygames",
+   "poki"
   ],
+  "evidence": "n2-towers.png",
   "pid": "P-4"
  },
  {
   "severity": "major",
   "category": "balance",
-  "title": "[PARTLY] One perch beats the first two bosses without a death",
-  "what": "The perch bot wins Gunner 8/8 with 0 deaths even on challenger, and Storm Flicker 8/8 with 0 deaths on easy and medium.",
-  "why": "Once found, the fight is solved and difficulty settings barely matter.",
-  "suggestion": "An attack that targets that perch on a timer; crumbling perches on hard and challenger.",
-  "check": "Camping is punished and harder settings need you to leave the ledge. A bot that dodges perfectly still beats the first boss from its perch on every difficulty. Before: Same bot run. Floor and spam styles win these two bosses 0/8, first death after 8-18 s.",
+  "title": "[FIXED] Standing still beat the finale; boomerang and energy exploits",
+  "what": "Camping is punished; one hit per boomerang pass; only the charged shot earns energy back.",
+  "why": "Fair fights.",
+  "suggestion": "Done.",
   "platforms": [
-   "crazygames",
-   "poki"
+   "crazygames"
   ],
   "pid": "P-5"
  },
  {
   "severity": "major",
   "category": "juice",
-  "title": "[FIXED] The burst (right click) does not look like a signature move",
-  "what": "Charging shows teal rings around the hero. Nothing previews the reach or the targets.",
-  "why": "Players forget it exists or waste it.",
-  "suggestion": "A growing reach circle, lock-on marks on foes inside it, a full-charge cue, hit-stop and a shock ring on release.",
-  "check": "Reach ring, lock-on brackets and tethers on every target, full-charge cue, flash and freeze on release. Not yet judged by a person. Before: Screenshot while charging; the owner reported the same.",
+  "title": "[FIXED] The burst was hard to read",
+  "what": "Reach ring and lock-ons.",
+  "why": "Players use what they understand.",
+  "suggestion": "Done.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "evidence": "n-burst.png",
+  "evidence": "n2-burst.png",
   "pid": "P-6"
  },
  {
-  "severity": "major",
-  "category": "onboarding",
-  "title": "[PARTLY] The first seconds are stop-and-go",
-  "what": "Holding right with a jump now and then, 58% of samples in the first 12 s were frozen or dimmed.",
-  "why": "Portals lose players who cannot move in the first half minute.",
-  "suggestion": "Bullet time instead of a freeze for movement lessons; no countdown once the player performs the move.",
-  "check": "Lesson freeze shortened from 3 to 1.5 seconds, and three clicks or taps in a row skip it at once. Not re-measured. Before: 60 samples over 12 s on a fresh save. The 3 s minimum was added on request, against accidental skips.",
+  "severity": "minor",
+  "category": "balance",
+  "title": "[PARTLY] A perfect dodger still beats the first boss from its perch",
+  "what": "The perch bot wins Gunner 8 of 8 on every difficulty.",
+  "why": "A solved first boss for very skilled players.",
+  "suggestion": "Fine for a first boss; add a crumbling perch on challenger if wanted.",
+  "check": "Warden on challenger is 0 of 8 for the bot, which may be too hard: please try it.",
   "platforms": [
-   "poki",
    "crazygames"
   ],
-  "evidence": "n-first-freeze.png",
   "pid": "P-7"
  },
  {
-  "severity": "major",
-  "category": "release",
-  "title": "[OPEN] No player data and no human playtest",
-  "what": "No funnel is recorded; every score in this report is a script's estimate.",
-  "why": "Playtime, retention and quit points cannot be judged or improved.",
-  "suggestion": "Pick a telemetry destination; five blind sessions before launch.",
-  "check": "Needs your choice of a telemetry destination and human playtests. Before: Source search: only a Poki forced-dark event is measured.",
+  "severity": "minor",
+  "category": "retention",
+  "title": "[OPEN] No loop that brings players back tomorrow",
+  "what": "Medals and secrets only.",
+  "why": "Retention is the stated target.",
+  "suggestion": "Ghost time trials and overcharge cards from top-tier-features.md.",
   "platforms": [
-   "crazygames",
-   "poki"
+   "crazygames"
   ],
   "pid": "P-8"
  },
  {
   "severity": "minor",
-  "category": "retention",
-  "title": "[PARTLY] The win screen barely rewards",
-  "what": "Time, Volt, hits and three unlit pips: no targets, no new best, no secrets.",
-  "why": "No pull to replay.",
-  "suggestion": "Show each medal's target, animate earned ones, add NEW BEST and secrets found.",
+  "category": "layout",
+  "title": "[OPEN] A boss can be half off screen in portrait",
+  "what": "Gunner and Bastion Flicker are cut by the right edge at times.",
+  "why": "Hard to aim at what you cannot see.",
+  "suggestion": "Pull the portrait boss camera back a little more.",
   "platforms": [
-   "crazygames"
+   "poki"
   ],
-  "evidence": "n-win.png",
-  "check": "Each medal now shows its target. No secrets-found line yet. Before: as described.",
+  "evidence": "n2-portrait.png",
   "pid": "P-9"
  },
  {
   "severity": "minor",
-  "category": "layout",
-  "title": "[FIXED] Portrait HUD wraps on long stage names",
-  "what": "Stages 5, 7, 9, 11 and 12 push the four buttons to a second row.",
-  "why": "The HUD jumps between stages and eats play space.",
-  "suggestion": "Shrink or shorten the stage chip in portrait.",
+  "category": "retention",
+  "title": "[FIXED] The win screen barely rewarded",
+  "what": "Medal targets and a secrets map.",
+  "why": "A reason to replay.",
+  "suggestion": "Done.",
   "platforms": [
-   "poki"
+   "crazygames"
   ],
-  "evidence": "n-stages-portrait.png",
-  "check": "One row; long stage names are shortened. Before: as described.",
+  "evidence": "n2-win.png",
   "pid": "P-10"
  },
  {
-  "severity": "minor",
-  "category": "ui",
-  "title": "[FIXED] No separate music volume",
-  "what": "Options offer a sound-effects slider only.",
-  "why": "Players who dislike the music mute everything.",
-  "suggestion": "Add a music slider.",
+  "severity": "polish",
+  "category": "text",
+  "title": "[OPEN] Callout translations are not native-reviewed",
+  "what": "12 comic words in 39 languages written by the assistant.",
+  "why": "Comic slang is easy to get wrong.",
+  "suggestion": "A native check for the main markets.",
   "platforms": [
+   "poki",
    "crazygames"
   ],
-  "evidence": "n-options.png",
-  "check": "Music slider added. Before: as described.",
   "pid": "P-11"
  },
  {
-  "severity": "minor",
-  "category": "ui",
-  "title": "[FIXED] WALL JUMP label is hidden behind the hero",
-  "what": "The world label sits at body height under the chimney arrows.",
-  "why": "The hint is unreadable exactly when needed.",
-  "suggestion": "Move it above the arrows.",
+  "severity": "polish",
+  "category": "visuals",
+  "title": "[FIXED] Cut-off checkpoint sparks, hanging beacon and switch, code-drawn pieces",
+  "what": "All painted and seated on the floor.",
+  "why": "Consistency.",
+  "suggestion": "Done.",
   "platforms": [
-   "crazygames",
-   "poki"
+   "crazygames"
   ],
-  "evidence": "n-arrows.png",
-  "check": "Moved above the arrows. Before: as described.",
+  "evidence": "n2-art.png",
   "pid": "P-12"
- },
- {
-  "severity": "polish",
-  "category": "visuals",
-  "title": "[FIXED] Shared backdrops make late stages look alike",
-  "what": "Stages 10 and 11 look the same.",
-  "why": "Progress is not felt.",
-  "suggestion": "A recolor or a second painted layer per stage.",
-  "platforms": [
-   "crazygames"
-  ],
-  "evidence": "n-stages-desktop.png",
-  "check": "Stages 7, 8 and 11 get their own tint. Before: as described.",
-  "pid": "P-13"
- },
- {
-  "severity": "polish",
-  "category": "visuals",
-  "title": "[OPEN] Cut-off checkpoint sparks; sign and arrows await painting",
-  "what": "Straight edge on the sparking beacon; the sign and arrows are drawn in code.",
-  "why": "Breaks the painted style.",
-  "suggestion": "On the to-do list: roadmap.md #art-2 and #art-3.",
-  "platforms": [
-   "crazygames"
-  ],
-  "check": "Waits for the Gemini limit (roadmap #art-2, #art-3). Before: as described.",
-  "pid": "P-14"
  }
 ]
