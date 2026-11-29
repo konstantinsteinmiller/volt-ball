@@ -93,7 +93,8 @@ export default {
       'shielded': "QALQON",
       'tank': "ENERGIYA BAKI",
       'tankUsed': "TO‘LIQ QUVVAT",
-      'lastStand': "SO'NGGI IMKONIYAT"
+      'lastStand': "SO'NGGI IMKONIYAT",
+      'rampage': "Gʻazab!"
     },
     'tut': {
       'hold': "BOSIB TUR",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Devor orqali yana burst",
       'guardian': "Darvoza muhrlangan: qo'riqchini yeng",
       'mech': "Robot ichiga sakra!",
-      'punch': "Mushtlari po‘latni sindiradi"
+      'punch': "Mushtlari po‘latni sindiradi",
+      'swarm': "To‘dani oting!",
+      'bomber': "To‘sinlar ostiga yashirining"
     },
     'rush': {
       'title': "Boss marafoni"

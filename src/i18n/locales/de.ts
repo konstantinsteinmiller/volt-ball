@@ -93,7 +93,8 @@ export default {
       'shielded': "GESCHÜTZT",
       'tank': "ENERGIETANK",
       'tankUsed': "VOLLE ENERGIE",
-      'lastStand': "LETZTE RETTUNG"
+      'lastStand': "LETZTE RETTUNG",
+      'rampage': "Raserei!"
     },
     'tut': {
       'hold': "HALTEN",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Wieder per Burst durch die Wand",
       'guardian': "Das Tor ist versiegelt: besiege den Wächter",
       'mech': "Spring in den Roboter!",
-      'punch': "Seine Fäuste knacken Stahl"
+      'punch': "Seine Fäuste knacken Stahl",
+      'swarm': "Schieß den Schwarm ab!",
+      'bomber': "Unter Träger ducken"
     },
     'rush': {
       'title': "Boss-Marathon"

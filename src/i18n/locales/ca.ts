@@ -93,7 +93,8 @@ export default {
       'shielded': "PROTEGIT",
       'tank': "DIPÒSIT D’ENERGIA",
       'tankUsed': "ENERGIA AL MÀXIM",
-      'lastStand': "ÚLTIMA OPORTUNITAT"
+      'lastStand': "ÚLTIMA OPORTUNITAT",
+      'rampage': "Fúria!"
     },
     'tut': {
       'hold': "MANTÉN",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Ràfega a través de la paret, una altra vegada",
       'guardian': "La porta està segellada: venç el guardià",
       'mech': "Salta dins del robot!",
-      'punch': "Els seus punys trenquen l’acer"
+      'punch': "Els seus punys trenquen l’acer",
+      'swarm': "Dispara a l’eixam!",
+      'bomber': "Protegeix-te sota les bigues"
     },
     'rush': {
       'title': "Marató de caps"

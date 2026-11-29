@@ -93,7 +93,8 @@ export default {
       'shielded': "ŠTIT",
       'tank': "SPREMNIK ENERGIJE",
       'tankUsed': "PUNA SNAGA",
-      'lastStand': "POSLJEDNJA ŠANSA"
+      'lastStand': "POSLJEDNJA ŠANSA",
+      'rampage': "Bijes!"
     },
     'tut': {
       'hold': "DRŽI",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Opet burst kroz zid",
       'guardian': "Vrata su zapečaćena: pobijedi čuvara",
       'mech': "Uskoči u robota!",
-      'punch': "Njegove šake lome čelik"
+      'punch': "Njegove šake lome čelik",
+      'swarm': "Pucaj u roj!",
+      'bomber': "Skloni se pod grede"
     },
     'rush': {
       'title': "Juriš na šefove"

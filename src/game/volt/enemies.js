@@ -314,7 +314,12 @@ const markStrike = (world, cx, w = 96) => world.strikes.push({ x: cx - w / 2, w,
  * SLAM (every boss): rise, lock the ball's column, fall, throw shockwaves both ways, then stay STUCK on the floor for a
  * beat. It hits `slamMult` harder than anything else of its size, and that beat is how a fight from the floor is won.
  */
-const startPlunge = (b, player, world) => { b.state = 'rise'; b.stateT = 0.85; b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.vertical = false; b.floorT = 0; };
+const startPlunge = (b, player, world) => {
+  const low = onFloor(world, player);
+  b.state = 'rise'; b.stateT = low ? ET.slamRiseFloor : ET.slamRise; b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.vertical = false; b.floorT = 0;
+};
+/** A slam chosen against a floor fighter is a double: the second falls as soon as the first lets go. */
+const slamAt = (b, player, world, again = onFloor(world, player) ? 1 : 0) => { b.again = again; startPlunge(b, player, world); };
 const updatePlunge = (world, b, dt, player, opts) => {
   const floorY = floorOf(world);
   if (b.state === 'rise') {
@@ -339,7 +344,9 @@ const updatePlunge = (world, b, dt, player, opts) => {
   }
   if (b.state === 'grounded') { // stuck where it landed
     b.y = floorY - b.h;
-    if (b.stateT <= 0) { b.state = 'recover'; b.stateT = b.after ?? opts.recover; }
+    if (b.stateT <= 0) {
+      if (b.again > 0 && player.alive) { b.again--; startPlunge(b, player, world); } else { b.state = 'recover'; b.stateT = b.after ?? opts.recover; }
+    }
     return true;
   }
   return false;
@@ -349,7 +356,8 @@ const updatePlunge = (world, b, dt, player, opts) => {
 const onFloor = (world, player) => player.y + player.h >= floorOf(world) - 6;
 /** The slam's weight in a move draw: rare for a climber, the usual answer to a player who fights from the floor. */
 const slamWeight = (b, world, player, base) => (onFloor(world, player) ? 5 + base : base);
-const slamDue = (b) => (b.floorT || 0) >= ET.slamFloorForce * ET.bossRate + 0.5;
+// (never twice running: between two forced slams the boss still shows what else it has)
+const slamDue = (b) => (b.floorT || 0) >= ET.slamFloorForce * ET.bossRate + 0.5 && b.last !== 'slam' && b.last !== 'pound';
 /** Raging: shorter rests between moves. */
 const rest = (b, t) => t * ET.bossRate * (b.rampage > 0 ? 0.45 : 1);
 
@@ -425,8 +433,8 @@ const bossGunner = (world, b, dt, player) => {
     b.x += (home - b.x) * Math.min(1, dt * 3); b.y += (b.baseY - b.y) * Math.min(1, dt * 4);
     b.cool -= dt;
     if (b.cool <= 0 && player.alive) {
-      const mv = slamDue(b) ? 'slam' : choose(b, [['fan', 3], ['rain', (b.rampage > 0 ? 6 : 1.6) + lost], ['pillars', lost > 0.12 ? 2.4 : 0], ['ring', lost > 0.35 ? 1.6 : 0], ['slam', slamWeight(b, world, player, 1.2)], ['mines', lost > 0.2 ? 2 : 0], ['barrage', lost > 0.3 && !b.walk ? 2 : 0]]);
-      if (mv === 'slam') { startPlunge(b, player, world); return; }
+      const mv = slamDue(b) ? (b.last = 'slam') : choose(b, [['fan', 3], ['rain', (b.rampage > 0 ? 6 : 1.6) + lost], ['pillars', lost > 0.12 ? 2.4 : 0], ['ring', lost > 0.35 ? 1.6 : 0], ['slam', slamWeight(b, world, player, 1.2)], ['mines', lost > 0.2 ? 2 : 0], ['barrage', lost > 0.3 && !b.walk ? 2 : 0]]);
+      if (mv === 'slam') { slamAt(b, player, world); return; }
       if (mv === 'mines') { layMines(world, b, player); b.cool = rest(b, 1.7); return; }
       if (mv === 'barrage') { barrage(world, b, player, lost); b.cool = rest(b, 2.4); return; }
       if (mv === 'fan') { b.state = 'fan'; b.telegraph = ET.bossTelegraph; b.volleys = b.rampage > 0 ? 3 : lost > 0.5 ? 2 : 1; }
@@ -489,8 +497,8 @@ const bossDiver = (world, b, dt, player) => {
       for (let i = 0; i < n; i++) shoot(world, cx, b.y + b.h, Math.PI / 2 + (i - (n - 1) / 2) * 0.22, ET.bossBulletSpeed * 0.7, ET.bossBulletDmg, { skin: "feather" });
     }
     if (b.stateT <= 0) {
-      const mv = slamDue(b) ? 'slam' : choose(b, [['dive', 3], ['swoop', lost > 0.1 ? 2.2 : 0], ['slam', slamWeight(b, world, player, b.rampage > 0 ? 5 : lost > 0.2 ? 2.6 : 0.8)], ['gust', lost > 0.25 ? 1.8 : 0], ['double', lost > 0.35 || b.rampage > 0 ? 2 : 0]]);
-      if (mv === 'slam') { startPlunge(b, player, world); return; }
+      const mv = slamDue(b) ? (b.last = 'slam') : choose(b, [['dive', 3], ['swoop', lost > 0.1 ? 2.2 : 0], ['slam', slamWeight(b, world, player, b.rampage > 0 ? 5 : lost > 0.2 ? 2.6 : 0.8)], ['gust', lost > 0.25 ? 1.8 : 0], ['double', lost > 0.35 || b.rampage > 0 ? 2 : 0]]);
+      if (mv === 'slam') { slamAt(b, player, world); return; }
       if (mv === 'gust') { // beats its wings: the wind shoves the ball toward the far wall while feathers come down
         world.wind = { vx: b.side < 0 ? 230 : -230, t: 1.8 };
         b.stateT = 2.0; b.fireT = 0.2; return;
@@ -538,9 +546,9 @@ const bossWarden = (world, b, dt, player) => {
   } else if (b.state === 'blink') { // brief fade, then reappear elsewhere
     b.y = b.baseY + Math.sin(b.phaseT * 2) * 14;
     if (b.stateT <= 0) {
-      const mv = slamDue(b) ? 'slam' : choose(b, [['boomer', 3], ['rush', lost > 0.1 ? 2.4 : 0], ['storm', lost > 0.35 ? (b.rampage > 0 ? 5 : 1.8) : 0], ['slam', slamWeight(b, world, player, 1)], ['cross', lost > 0.2 ? 2 : 0]]);
+      const mv = slamDue(b) ? (b.last = 'slam') : choose(b, [['boomer', 3], ['rush', lost > 0.1 ? 2.4 : 0], ['storm', lost > 0.35 ? (b.rampage > 0 ? 5 : 1.8) : 0], ['slam', slamWeight(b, world, player, 1)], ['cross', lost > 0.2 ? 2 : 0]]);
       b.mv = mv;
-      if (mv === 'slam') { b.x = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.y = 90; startPlunge(b, player, world); return; }
+      if (mv === 'slam') { b.x = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.y = 90; slamAt(b, player, world); return; }
       if (mv === 'rush') { // appears on the far side, on the floor, and marks its lane
         b.state = 'rushw'; b.stateT = 0.8 * ET.bossRate + 0.2;
         b.diveDir = player.cx < world.w / 2 ? -1 : 1; // runs toward the side the player is NOT on first, then sweeps through
@@ -597,9 +605,9 @@ const bossOverlord = (world, b, dt, player) => {
     b.fireT -= dt;
     if (b.fireT <= 0 && player.alive) { b.fireT = ET.overlordFireEvery; fireSpread(world, b, player, false); }
     if (b.stateT <= 0) {
-      const mv = slamDue(b) ? 'pound' : choose(b, [['dash', 3], ['pound', slamWeight(b, world, player, lost > 0.12 ? 2.4 : 0.8)], ['triple', lost > 0.3 || b.rampage > 0 ? (b.rampage > 0 ? 8 : 2) : 0], ['grid', lost > 0.2 ? 2 : 0]]);
-      if (mv === 'pound') { b.again = 0; startPlunge(b, player, world); return; }
-      if (mv === 'triple') { b.again = 2; startPlunge(b, player, world); return; } // three slams in a row
+      const mv = slamDue(b) ? (b.last = 'pound') : choose(b, [['dash', 3], ['pound', slamWeight(b, world, player, lost > 0.12 ? 2.4 : 0.8)], ['triple', lost > 0.3 || b.rampage > 0 ? (b.rampage > 0 ? 8 : 2) : 0], ['grid', lost > 0.2 ? 2 : 0]]);
+      if (mv === 'pound') { slamAt(b, player, world); return; }
+      if (mv === 'triple') { slamAt(b, player, world, 2); return; } // three slams in a row
       if (mv === 'grid') { barrage(world, b, player, lost); b.stateT = rest(b, 2.2); return; }
       b.state = 'wind'; b.stateT = ET.bossDiveWind; b.diveY = clamp(player.cy - b.h / 2, 90, world.h - 220);
     }
@@ -614,7 +622,6 @@ const bossOverlord = (world, b, dt, player) => {
       b.state = 'cling'; b.stateT = ET.overlordCling; b.wall = -b.wall; b.diveY = null;
     }
   } else if (b.state === 'recover') { // after a pound: exposed, then back to the wall
-    if (b.again > 0) { b.again--; startPlunge(b, player, world); return; }
     b.y += (clamp(player.cy - b.h / 2, 90, world.h - 220) - b.y) * Math.min(1, dt * 2);
     if (b.stateT <= 0) { b.state = 'cling'; b.stateT = ET.overlordCling * 0.8; b.wall = b.x + b.w / 2 < world.w / 2 ? -1 : 1; }
   }
@@ -683,7 +690,8 @@ export const bossTakeHit = (world, juice, audio, player, frac = 1, refund = ET.b
   const f = clamp(frac, 0.02, 1);
   b.bar = (b.bar ?? 1) - f;
   b.hitFlash = 0.35 + 0.65 * f;
-  dropRefund(world, b, f, refund);
+  // from the floor a shot wins back less (the finale pays more: its swarm and rings already drain a low player)
+  dropRefund(world, b, f, player && onFloor(world, player) ? refund * (b.archetype === 'overlord' ? ET.floorRefundFinale : ET.floorRefund) : refund);
   if (b.bar > 0) { // a chip: the boss flinches, the hit is felt but not a crack
     juice?.bossChip?.(b.x + b.w / 2, b.y + b.h / 2, f);
     audio?.bossHit();

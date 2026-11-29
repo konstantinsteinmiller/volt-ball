@@ -97,7 +97,8 @@ export default {
       'shielded': "SHIELDED",
       'tank': "ENERGY TANK",
       'tankUsed': "FULL POWER",
-      'lastStand': "LAST STAND"
+      'lastStand': "LAST STAND",
+      'rampage': "Rampage!"
     },
     'tut': {
       'hold': "HOLD",
@@ -145,7 +146,9 @@ export default {
       'burst2': "Burst through the wall again",
       'guardian': "The gate is sealed: beat its guardian",
       'mech': "Hop into the robot!",
-      'punch': "Its fists smash steel"
+      'punch': "Its fists smash steel",
+      'swarm': "Shoot the swarm!",
+      'bomber': "Duck under girders"
     },
     'rush': {
       'title': "Boss rush"

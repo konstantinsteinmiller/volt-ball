@@ -782,7 +782,7 @@ export class Game {
       this.stats.hits++; this.ui.hurt(); this.juice.wallSpark(p.cx, p.cy, 6); this.audio.hit();
     }
     for (const b of w.bombs.splice(0)) {
-      this.juice.puff(HIT_FX, b.x, b.y, 110, 0.35); this.juice.kick(3); this.audio.shellImpact?.(true);
+      this.juice.puff(['rig/bomb-blast'], b.x, b.y - 20, 130, 0.35); this.juice.kick(3); this.audio.shellImpact?.(true);
       if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < GT.bombRadius && p.hit(GT.bombDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
     }
     if (w.bruteWoke) { w.bruteWoke = null; this.audio.bossIntro(); this.juice.kick(5); }

@@ -101,7 +101,8 @@ export const updateHazards = (g, dt) => {
       if (p.alive && aabbOverlap(p.box, col) && !p.over && p.hit(s.drain ?? HT.strikeDrain)) {
         J?.hit?.(p.cx, p.cy); A?.hit?.(); if (g.stats) g.stats.hits++; g.ui?.hurt?.();
       }
-      for (const e of w.enemies) if (e.alive && aabbOverlap(e, col)) w.damageEnemy(e, HT.strikeEnemyDmg, 'strike');
+      // (a boss's own marked strike spares its helpers; the stage's storm rods fry whatever stands in them)
+      for (const e of w.enemies) if (e.alive && !(s.once && e.child) && aabbOverlap(e, col)) w.damageEnemy(e, HT.strikeEnemyDmg, 'strike');
     }
   }
 

@@ -93,7 +93,8 @@ export default {
       'shielded': "KALKANLI",
       'tank': "ENERJİ TANKI",
       'tankUsed': "TAM GÜÇ",
-      'lastStand': "SON ŞANS"
+      'lastStand': "SON ŞANS",
+      'rampage': "Öfke!"
     },
     'tut': {
       'hold': "BASILI TUT",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Duvardan yine patlat",
       'guardian': "Kapı mühürlü: koruyucuyu yen",
       'mech': "Robota atla!",
-      'punch': "Yumrukları çeliği kırar"
+      'punch': "Yumrukları çeliği kırar",
+      'swarm': "Sürüyü vur!",
+      'bomber': "Kirişlerin altına saklan"
     },
     'rush': {
       'title': "Boss maratonu"

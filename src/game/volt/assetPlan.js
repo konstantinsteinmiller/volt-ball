@@ -18,12 +18,16 @@ const FOE_ART = {
   charger: ['rig/charger-body', 'rig/charger-leg', 'rig/charger-drill', 'enemy/charger'],
   // a popped shield is drawn with the walker's painting
   shielded: ['rig/guard-body', 'rig/guard-arm', 'rig/guard-leg', 'enemy/shielded', 'enemy/bubble', 'enemy/patrol'],
-  relay: ['enemy/relay']
+  relay: ['enemy/relay'],
+  bomber: ['rig/bomber-body', 'rig/bomber-prop', 'rig/bomb', 'rig/bomb-blast'],
+  swarm: ['rig/swarm-bug', 'rig/swarm-wing'],
+  brute: ['rig/brute-body', 'rig/brute-arm', 'rig/brute-leg', 'rig/tank-shell'],
+  chick: ['rig/chick-body', 'rig/chick-wing']
 };
 
 const BOSS_ART = {
-  gunner: ['rig/gunner-ufo', 'rig/gunner-cannon', 'rig/ufo-flame'],
-  diver: ['rig/diver-body', 'rig/diver-wing', 'pickup/feather'],
+  gunner: ['rig/gunner-ufo', 'rig/gunner-cannon', 'rig/ufo-flame', 'rig/bomb', 'rig/tank-shell'],
+  diver: ['rig/diver-body', 'rig/diver-wing', 'pickup/feather', 'rig/chick-body', 'rig/chick-wing'],
   warden: ['rig/warden-body', 'rig/warden-pincer', 'rig/beetle-wing', 'pickup/boomerang'],
   // the overlord's swarm are flying gun drones
   overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet']
@@ -58,6 +62,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
   add(level.mechs?.length, ...MECH_ART);
+  add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');
   add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');
   add(plats.some((p) => p.wall && p.w <= 40 && p.h >= 100), 'prop/wall-climb');
   add(true, 'tile/stone', 'prop/girder'); // the masonry and its cream lip are in every stage

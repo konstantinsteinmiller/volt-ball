@@ -93,7 +93,8 @@ export default {
       'shielded': "VAIROGS",
       'tank': "ENERĢIJAS TVERTNE",
       'tankUsed': "PILNA JAUDA",
-      'lastStand': "PĒDĒJĀ IESPĒJA"
+      'lastStand': "PĒDĒJĀ IESPĒJA",
+      'rampage': "Trakums!"
     },
     'tut': {
       'hold': "TURI",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Vēlreiz sprādziens cauri sienai",
       'guardian': "Vārti aizzīmogoti: uzvari sargu",
       'mech': "Lec robotā!",
-      'punch': "Tā dūres sagrauj tēraudu"
+      'punch': "Tā dūres sagrauj tēraudu",
+      'swarm': "Šauj uz spietu!",
+      'bomber': "Slēpies zem sijām"
     },
     'rush': {
       'title': "Bosu maratons"

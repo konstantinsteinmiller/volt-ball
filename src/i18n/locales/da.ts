@@ -93,7 +93,8 @@ export default {
       'shielded': "SKJOLD",
       'tank': "ENERGITANK",
       'tankUsed': "FULD KRAFT",
-      'lastStand': "SIDSTE CHANCE"
+      'lastStand': "SIDSTE CHANCE",
+      'rampage': "Raseri!"
     },
     'tut': {
       'hold': "HOLD",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst gennem væggen igen",
       'guardian': "Porten er forseglet: slå dens vogter",
       'mech': "Hop ind i robotten!",
-      'punch': "Næverne knuser stål"
+      'punch': "Næverne knuser stål",
+      'swarm': "Skyd sværmen!",
+      'bomber': "Søg ly under bjælkerne"
     },
     'rush': {
       'title': "Boss-ræs"

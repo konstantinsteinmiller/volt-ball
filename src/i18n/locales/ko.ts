@@ -93,7 +93,8 @@ export default {
       'shielded': "보호막",
       'tank': "E탱크",
       'tankUsed': "풀 파워",
-      'lastStand': "최후의 버팀"
+      'lastStand': "최후의 버팀",
+      'rampage': "폭주!"
     },
     'tut': {
       'hold': "길게 누르기",
@@ -141,7 +142,9 @@ export default {
       'burst2': "벽 너머로 다시 버스트",
       'guardian': "문이 봉인됨: 수호자를 쓰러뜨리세요",
       'mech': "로봇에 올라타!",
-      'punch': "주먹으로 강철을 부숴라"
+      'punch': "주먹으로 강철을 부숴라",
+      'swarm': "떼를 쏴라!",
+      'bomber': "들보 밑에 숨어라"
     },
     'rush': {
       'title': "보스 러시"

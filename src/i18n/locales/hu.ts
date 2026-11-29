@@ -93,7 +93,8 @@ export default {
       'shielded': "PAJZS",
       'tank': "ENERGIATARTÁLY",
       'tankUsed': "TELJES ERŐ",
-      'lastStand': "UTOLSÓ ESÉLY"
+      'lastStand': "UTOLSÓ ESÉLY",
+      'rampage': "Tombolás!"
     },
     'tut': {
       'hold': "TARTSD",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst a falon át újra",
       'guardian': "A kapu le van zárva: győzd le az őrzőt",
       'mech': "Ugorj a robotba!",
-      'punch': "Az ökle átüti az acélt"
+      'punch': "Az ökle átüti az acélt",
+      'swarm': "Lődd le a rajt!",
+      'bomber': "Bújj a gerendák alá"
     },
     'rush': {
       'title': "Főellenség-roham"

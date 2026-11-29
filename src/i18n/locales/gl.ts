@@ -93,7 +93,8 @@ export default {
       'shielded': "PROTEXIDO",
       'tank': "TANQUE DE ENERXÍA",
       'tankUsed': "ENERXÍA AO MÁXIMO",
-      'lastStand': "ÚLTIMA OPORTUNIDADE"
+      'lastStand': "ÚLTIMA OPORTUNIDADE",
+      'rampage': "Furia!"
     },
     'tut': {
       'hold': "MANTÉN",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Ráfaga a través do muro outra vez",
       'guardian': "A porta está selada: vence o seu garda",
       'mech': "Salta dentro do robot!",
-      'punch': "Os seus puños rompen o aceiro"
+      'punch': "Os seus puños rompen o aceiro",
+      'swarm': "Dispara ao enxame!",
+      'bomber': "Protéxete baixo as vigas"
     },
     'rush': {
       'title': "Maratón de xefes"

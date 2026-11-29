@@ -225,9 +225,19 @@ export const floorFighter = (g, st) => {
     if (p.facing !== face) return { move: face, beam: true, jump }
     return { move: 0, beam: false, jump } // release
   }
-  if (danger != null) { const away = p.cx < danger ? -1 : 1; return { move: p.cx < 90 ? 1 : p.cx > w.w - 90 ? -1 : away, beam: true, jump } }
+  if (danger != null) {
+    const away = p.cx < danger ? -1 : 1, move = p.cx < 90 ? 1 : p.cx > w.w - 90 ? -1 : away
+    if (p.facing === move && Math.abs(p.cx - danger) < 80 && p.dashCd <= 0) p.tryDash()
+    return { move, beam: true, jump }
+  }
   // otherwise keep a middle distance, never in the corner
   const want = Math.abs(dx) < 220 ? -face : Math.abs(dx) > 420 ? face : 0
   const cornered = (p.cx < 120 && want < 0) || (p.cx > w.w - 120 && want > 0)
   return { move: cornered ? -want : want, beam: true, jump }
+}
+
+/** A person sees, then presses: every decision lands `lag` steps (about 0.2 s) late. */
+export const delayed = (pol, lag = 26) => {
+  let q = []
+  return (g, st) => { if (st.reset || st.t < 0.01) q = []; q.push(pol(g, st)); return q.length > lag ? q.shift() : { move: 0, beam: true } }
 }

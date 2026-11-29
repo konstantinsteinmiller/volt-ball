@@ -180,6 +180,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player, view);
+  drawBossExtras(ctx, world, time, view);
   drawBoss(ctx, world, time, player);
   drawBossPointer(ctx, world, view, time);
   drawDebris(ctx, juice);
@@ -852,9 +853,50 @@ const drawMechBlock = (ctx, m, p) => {
   ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(24 + out, -48, 17, 0, TAU); ctx.fill();
   ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(24 + out, -48, 13, 0, TAU); ctx.fill();
 };
+/** A suit wrecked for good: slumped, dark in the cockpit, still smoking. */
+const drawWreck = (ctx, m, time, view) => {
+  if (!inView(view, m.x, m.y, m.w, m.h)) return;
+  const cx = m.x + m.w / 2, floor = m.y + m.h, e = sprite('prop/mech-wrecked');
+  ctx.save(); ctx.translate(cx, floor); ctx.scale(m.face || 1, 1);
+  if (e) { const h = 96, w = e.meta.w * (h / e.meta.h); ctx.drawImage(e.img, -w / 2, -h, w, h); }
+  else { ctx.fillStyle = INK_LINE; roundRect(ctx, -40, -64, 80, 64, 18); ctx.fill(); ctx.fillStyle = '#8a7a3a'; roundRect(ctx, -34, -58, 68, 54, 14); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 3; i++) { // smoke rising
+    const t = (time * 0.55 + i / 3) % 1;
+    ctx.fillStyle = `rgba(150,156,170,${0.45 * (1 - t)})`;
+    ctx.beginPath(); ctx.arc(cx + Math.sin(time * 2 + i * 2) * 6 + i * 5 - 6, m.y + 14 - t * 56, 5 + t * 11, 0, TAU); ctx.fill();
+  }
+};
+// the Gunner's mines (lobbed, then blinking where they lie) and the Diver's gust
+const drawBossExtras = (ctx, world, time, view) => {
+  const bomb = sprite('rig/bomb');
+  for (const mn of world.mines || []) {
+    const armed = mn.t > mn.fly, left = Math.max(0, mn.fly + mn.fuse - mn.t);
+    const blink = armed && Math.floor(time * (left < 0.5 ? 16 : 7)) % 2 === 0;
+    if (bomb) { const h = 30, w = bomb.meta.w * (h / bomb.meta.h); ctx.drawImage(bomb.img, mn.x - w / 2, mn.y - h + 10, w, h); }
+    else { ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(mn.x, mn.y - 6, 12, 0, TAU); ctx.fill(); }
+    if (armed) { ctx.strokeStyle = blink ? '#ff5a4a' : 'rgba(255,90,74,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(mn.x, mn.y - 5, 18, 0, TAU); ctx.stroke(); }
+  }
+  if (world.wind) {
+    const dir = Math.sign(world.wind.vx);
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(214,240,255,0.45)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 14; i++) {
+      const x = view.camX + (((time * 900 * dir + i * 211) % view.w) + view.w) % view.w, y = view.camY + view.h * 0.42 + ((i * 97) % (view.h * 0.5));
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * (40 + (i % 4) * 16), y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const b = world.boss;
+  if (b && b.alive && b.rampage > 0) { // raging: a red pulse round it for as long as it lasts
+    const k = 0.5 + 0.5 * Math.sin(time * 18);
+    ctx.save(); ctx.strokeStyle = `rgba(255,76,60,${0.45 + 0.35 * k})`; ctx.lineWidth = 5 + k * 4;
+    ctx.beginPath(); ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w * (0.6 + 0.04 * k), b.h * (0.7 + 0.05 * k), 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+};
 const drawMechs = (ctx, world, player, time, view, k) => {
   for (const m of world.mechs || []) {
     if (m.state === 'broken') continue;
+    if (m.state === 'wrecked') { drawWreck(ctx, m, time, view); continue; }
     const p = player.ride === m ? player : null;
     const x = p ? p.x : m.x, y = p ? p.y : m.y;
     if (!p && !inView(view, x, y, m.w, m.h)) continue;
@@ -1191,7 +1233,8 @@ const drawScorches = (ctx, juice) => {
 const PART_PIVOT = {
   'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
   'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
-  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06], 'mech-arm': [0.08, 0.47], 'mech-leg': [0.28, 0.15]
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06], 'mech-arm': [0.08, 0.47], 'mech-leg': [0.28, 0.15],
+  'bomber-prop': [0.5, 0.55], 'swarm-wing': [0.72, 0.86], 'chick-wing': [0.86, 0.8], 'brute-arm': [0.45, 0.1], 'brute-leg': [0.4, 0.14]
 };
 let RIG_FLASH = 0;
 /** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
@@ -1241,6 +1284,68 @@ const jetFlame = (ctx, x, y, len, time, k) => {
 };
 
 const RIGS = {
+  // the bomber: a bobbing blimp under a spinning propeller; it dips its nose as a bomb leaves the hatch
+  bomber: {
+    parts: ['bomber-body', 'bomber-prop'],
+    draw(ctx, e, time) {
+      const H = e.h, bodyH = H * 1.45, kick = (e.recoil || 0) * 0.12;
+      ctx.save(); ctx.translate(0, -H / 2 + Math.sin(time * 3 + e.phase) * 2); ctx.rotate(kick);
+      part(ctx, 'bomber-prop', 0, -bodyH * 0.52, H * 0.34, 0, Math.cos(time * 34 + e.phase), 1);
+      part(ctx, 'bomber-body', 0, 0, bodyH);
+      ctx.restore();
+    }
+  },
+  // the swarm: six robot gnats milling inside its box, wings a blur; a tighter, angrier knot while it bites
+  swarm: {
+    parts: ['swarm-bug', 'swarm-wing'],
+    draw(ctx, e, time) {
+      const H = e.h, size = H * 0.46, wild = e.awake ? 1 : 0.4;
+      for (let i = 0; i < 6; i++) {
+        const a = time * (2.2 + i * 0.31) * wild + i * 1.9, r = H * (0.35 + 0.28 * Math.sin(time * 1.7 + i * 2.3));
+        const x = Math.cos(a) * r * 1.25, y = -H / 2 + Math.sin(a * 1.4) * r * 0.8;
+        const flap = Math.sin(time * 55 + i * 2) * 0.7;
+        part(ctx, 'swarm-wing', x - size * 0.05, y - size * 0.25, size * 0.8, -0.5 + flap, 1, 1, true);
+        part(ctx, 'swarm-bug', x, y, size);
+        part(ctx, 'swarm-wing', x + size * 0.12, y - size * 0.25, size * 0.8, -0.15 - flap);
+      }
+    }
+  },
+  // the Diver's chick: a plump ball of a bird, flapping hard to keep up
+  chick: {
+    parts: ['chick-body', 'chick-wing'],
+    draw(ctx, e, time) {
+      const H = e.h, flap = Math.sin(time * 28 + e.phase) * 0.8;
+      ctx.save(); ctx.translate(0, -H / 2 + Math.sin(time * 9 + e.phase) * 2);
+      part(ctx, 'chick-wing', -H * 0.02, -H * 0.1, H * 0.75, flap - 0.2, 1, 1, true);
+      part(ctx, 'chick-body', 0, 0, H * 1.25);
+      part(ctx, 'chick-wing', -H * 0.12, 0, H * 0.8, flap);
+      ctx.restore();
+    }
+  },
+  // the foreman: stomps on two thick legs, raises both claws overhead before a pound, leaves one in the floor after it
+  brute: {
+    parts: ['brute-body', 'brute-arm', 'brute-leg'],
+    draw(ctx, e, time) {
+      const H = e.h, legH = H * 0.36, bodyH = H * 0.82, armH = H * 0.72;
+      const walking = e.state === 'walk' && Math.abs(e.vx || 0) > 8;
+      e.stride = (e.stride || 0) + Math.abs(e.x - (e._sx ?? e.x)) / (H * 0.22); e._sx = e.x;
+      const swing = walking ? Math.sin(e.stride) * 0.4 : 0;
+      const hipY = -legH * 0.86 * Math.cos(swing);
+      const shake = e.state === 'raise' || e.state === 'aim' ? (Math.random() - 0.5) * 3 : 0;
+      const top = hipY - bodyH * 0.86;
+      const lean = e.state === 'rush' ? 0.22 : e.state === 'aim' ? -0.1 : 0;
+      // arm angle: hanging, thrown up and forward, driven into the floor
+      const up = e.state === 'raise' ? Math.min(1, 1 - (e.windup || 0) / 0.7 + 0.35) : 0;
+      const arm = e.state === 'raise' ? -2.5 * up : e.state === 'stuck' ? -0.55 : e.state === 'rush' ? -1.3 : walking ? -swing * 0.6 : Math.sin(time * 2) * 0.08;
+      part(ctx, 'brute-leg', -H * 0.12, hipY, legH, -swing, 1, 1, true);
+      part(ctx, 'brute-arm', H * 0.34 + shake, top + bodyH * 0.34, armH, arm * 0.9, 1, 1, true);
+      part(ctx, 'brute-leg', H * 0.12, hipY, legH, swing);
+      ctx.save(); ctx.translate(shake, top + bodyH / 2); ctx.rotate(lean);
+      part(ctx, 'brute-body', 0, 0, bodyH);
+      ctx.restore();
+      part(ctx, 'brute-arm', -H * 0.3 + shake, top + bodyH * 0.46, armH, arm + 0.12);
+    }
+  },
   // the walker: two legs swing from the hip on a stride clock driven by DISTANCE
   // (feet never skate), the body bobs on each step; standing still it breathes
   patrol: {
@@ -1780,6 +1885,7 @@ const drawProjectiles = (ctx, world) => {
       ctx.lineCap = 'butt';
       continue;
     }
+    if (p.skin === 'bomb') { const bm = sprite('rig/bomb'); if (bm) { const h = p.r * 2.9, w = bm.meta.w * (h / bm.meta.h); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.life * 9) * 0.35); ctx.drawImage(bm.img, -w / 2, -h * 0.6, w, h); ctx.restore(); continue; } }
     const ps = p.from === 'player' ? null : ((p.skin === 'shell' || p.skin === 'tank-shell') && sprite('rig/' + p.skin)) || sprite(p.turn ? 'pickup/boomerang' : p.skin === 'feather' ? 'pickup/feather' : p.from === 'boss' ? 'pickup/boss-bullet' : 'pickup/bullet');
     if (ps) { // painted shots fly nose-first (the drawings face right)
       ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;

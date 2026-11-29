@@ -93,7 +93,8 @@ export default {
       'shielded': "ŠTÍT",
       'tank': "ENERGETICKÁ NÁDRŽ",
       'tankUsed': "PLNÁ SÍLA",
-      'lastStand': "POSLEDNÍ ŠANCE"
+      'lastStand': "POSLEDNÍ ŠANCE",
+      'rampage': "Zuřivost!"
     },
     'tut': {
       'hold': "DRŽ",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Znovu výboj skrz zeď",
       'guardian': "Brána je zapečetěná: poraz strážce",
       'mech': "Skoč do robota!",
-      'punch': "Jeho pěsti drtí ocel"
+      'punch': "Jeho pěsti drtí ocel",
+      'swarm': "Sestřel roj!",
+      'bomber': "Schovej se pod nosníky"
     },
     'rush': {
       'title': "Souboj bossů"

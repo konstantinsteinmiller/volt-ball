@@ -93,7 +93,8 @@ export default {
       'shielded': "PROTÉGÉ",
       'tank': "RÉSERVOIR D’ÉNERGIE",
       'tankUsed': "PLEINE PUISSANCE",
-      'lastStand': "DERNIER SURSAUT"
+      'lastStand': "DERNIER SURSAUT",
+      'rampage': "Fureur !"
     },
     'tut': {
       'hold': "MAINTENIR",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Rafale à travers le mur, encore",
       'guardian': "La porte est scellée : bats son gardien",
       'mech': "Saute dans le robot !",
-      'punch': "Ses poings brisent l’acier"
+      'punch': "Ses poings brisent l’acier",
+      'swarm': "Tire sur l’essaim !",
+      'bomber': "Abrite-toi sous les poutres"
     },
     'rush': {
       'title': "Ruée des boss"

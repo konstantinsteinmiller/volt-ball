@@ -93,7 +93,8 @@ export default {
       'shielded': "SKÖLD",
       'tank': "ENERGITANK",
       'tankUsed': "FULL KRAFT",
-      'lastStand': "SISTA CHANSEN"
+      'lastStand': "SISTA CHANSEN",
+      'rampage': "Raseri!"
     },
     'tut': {
       'hold': "HÅLL",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst genom väggen igen",
       'guardian': "Porten är förseglad: besegra väktaren",
       'mech': "Hoppa in i roboten!",
-      'punch': "Nävarna krossar stål"
+      'punch': "Nävarna krossar stål",
+      'swarm': "Skjut svärmen!",
+      'bomber': "Sök skydd under balkarna"
     },
     'rush': {
       'title': "Bossrusning"

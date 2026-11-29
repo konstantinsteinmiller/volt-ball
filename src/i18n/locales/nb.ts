@@ -93,7 +93,8 @@ export default {
       'shielded': "SKJOLD",
       'tank': "ENERGITANK",
       'tankUsed': "FULL KRAFT",
-      'lastStand': "SISTE SJANSE"
+      'lastStand': "SISTE SJANSE",
+      'rampage': "Raseri!"
     },
     'tut': {
       'hold': "HOLD",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst gjennom veggen igjen",
       'guardian': "Porten er forseglet: slå vokteren",
       'mech': "Hopp inn i roboten!",
-      'punch': "Nevene knuser stål"
+      'punch': "Nevene knuser stål",
+      'swarm': "Skyt svermen!",
+      'bomber': "Søk ly under bjelkene"
     },
     'rush': {
       'title': "Bossrush"

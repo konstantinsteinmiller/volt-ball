@@ -93,7 +93,8 @@ export default {
       'shielded': "SKYDAS",
       'tank': "ENERGIJOS BAKAS",
       'tankUsed': "PILNA GALIA",
-      'lastStand': "PASKUTINIS ŠANSAS"
+      'lastStand': "PASKUTINIS ŠANSAS",
+      'rampage': "Įniršis!"
     },
     'tut': {
       'hold': "LAIKYK",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Dar kartą sprogimas pro sieną",
       'guardian': "Vartai užantspauduoti: nugalėk sargą",
       'mech': "Šok į robotą!",
-      'punch': "Jo kumščiai daužo plieną"
+      'punch': "Jo kumščiai daužo plieną",
+      'swarm': "Šauk į spiečių!",
+      'bomber': "Slėpkis po sijomis"
     },
     'rush': {
       'title': "Bosų maratonas"

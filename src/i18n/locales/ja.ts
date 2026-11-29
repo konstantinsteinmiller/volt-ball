@@ -93,7 +93,8 @@ export default {
       'shielded': "シールド",
       'tank': "Eタンク",
       'tankUsed': "フルパワー",
-      'lastStand': "ラストスタンド"
+      'lastStand': "ラストスタンド",
+      'rampage': "大暴れ！"
     },
     'tut': {
       'hold': "長押し",
@@ -141,7 +142,9 @@ export default {
       'burst2': "もう一度、壁越しにバースト",
       'guardian': "ゲートは封印中: 守護者を倒せ",
       'mech': "ロボに乗りこめ！",
-      'punch': "こぶしで鋼鉄をぶち破れ"
+      'punch': "こぶしで鋼鉄をぶち破れ",
+      'swarm': "群れを撃て！",
+      'bomber': "鉄骨の下に隠れろ"
     },
     'rush': {
       'title': "ボスラッシュ"

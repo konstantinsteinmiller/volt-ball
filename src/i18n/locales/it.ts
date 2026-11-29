@@ -93,7 +93,8 @@ export default {
       'shielded': "SCHERMATO",
       'tank': "SERBATOIO DI ENERGIA",
       'tankUsed': "ENERGIA PIENA",
-      'lastStand': "ULTIMA RISORSA"
+      'lastStand': "ULTIMA RISORSA",
+      'rampage': "Furia!"
     },
     'tut': {
       'hold': "TIENI",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Ancora una raffica attraverso il muro",
       'guardian': "Il cancello è sigillato: sconfiggi il guardiano",
       'mech': "Salta nel robot!",
-      'punch': "I suoi pugni sfondano l’acciaio"
+      'punch': "I suoi pugni sfondano l’acciaio",
+      'swarm': "Spara allo sciame!",
+      'bomber': "Riparati sotto le travi"
     },
     'rush': {
       'title': "Assalto ai boss"

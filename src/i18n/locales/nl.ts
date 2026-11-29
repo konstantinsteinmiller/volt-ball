@@ -93,7 +93,8 @@ export default {
       'shielded': "AFGESCHERMD",
       'tank': "ENERGIETANK",
       'tankUsed': "VOLLE KRACHT",
-      'lastStand': "LAATSTE REDDING"
+      'lastStand': "LAATSTE REDDING",
+      'rampage': "Razernij!"
     },
     'tut': {
       'hold': "HOUD VAST",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Nogmaals burst door de muur",
       'guardian': "De poort is verzegeld: versla de bewaker",
       'mech': "Spring in de robot!",
-      'punch': "Zijn vuisten breken staal"
+      'punch': "Zijn vuisten breken staal",
+      'swarm': "Schiet de zwerm neer!",
+      'bomber': "Schuil onder de balken"
     },
     'rush': {
       'title': "Baas-marathon"

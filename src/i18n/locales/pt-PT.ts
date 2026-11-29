@@ -93,7 +93,8 @@ export default {
       'shielded': "BLINDADO",
       'tank': "TANQUE DE ENERGIA",
       'tankUsed': "ENERGIA TOTAL",
-      'lastStand': "ÚLTIMO FÔLEGO"
+      'lastStand': "ÚLTIMO FÔLEGO",
+      'rampage': "Fúria!"
     },
     'tut': {
       'hold': "MANTÉM",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Rajada através da parede outra vez",
       'guardian': "O portão está selado: vence o guardião",
       'mech': "Salta para o robô!",
-      'punch': "Os punhos dele partem aço"
+      'punch': "Os punhos dele partem aço",
+      'swarm': "Dispara sobre o enxame!",
+      'bomber': "Abriga-te sob as vigas"
     },
     'rush': {
       'title': "Corrida de chefes"

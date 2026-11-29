@@ -93,7 +93,8 @@ export default {
       'shielded': "ŜILDITA",
       'tank': "ENERGIUJO",
       'tankUsed': "PLENA POVO",
-      'lastStand': "LASTA ŜANCO"
+      'lastStand': "LASTA ŜANCO",
+      'rampage': "Furiozo!"
     },
     'tut': {
       'hold': "TENU",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Eksplodu denove tra la muro",
       'guardian': "La pordego estas sigelita: venku ĝian gardiston",
       'mech': "Saltu en la roboton!",
-      'punch': "Ĝiaj pugnoj rompas ŝtalon"
+      'punch': "Ĝiaj pugnoj rompas ŝtalon",
+      'swarm': "Pafu la svarmon!",
+      'bomber': "Ŝirmu vin sub traboj"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

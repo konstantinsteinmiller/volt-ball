@@ -93,7 +93,8 @@ export default {
       'shielded': "BERPERISAI",
       'tank': "TANGKI ENERGI",
       'tankUsed': "DAYA PENUH",
-      'lastStand': "PENYELAMAT TERAKHIR"
+      'lastStand': "PENYELAMAT TERAKHIR",
+      'rampage': "Mengamuk!"
     },
     'tut': {
       'hold': "TAHAN",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst menembus dinding lagi",
       'guardian': "Gerbang tersegel: kalahkan penjaganya",
       'mech': "Lompat ke dalam robot!",
-      'punch': "Tinjunya menghancurkan baja"
+      'punch': "Tinjunya menghancurkan baja",
+      'swarm': "Tembak kawanannya!",
+      'bomber': "Berlindung di bawah balok"
     },
     'rush': {
       'title': "Serbuan bos"

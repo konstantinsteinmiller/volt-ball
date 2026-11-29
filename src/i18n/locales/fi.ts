@@ -93,7 +93,8 @@ export default {
       'shielded': "SUOJATTU",
       'tank': "ENERGIASÄILIÖ",
       'tankUsed': "TÄYSI TEHO",
-      'lastStand': "VIIMEINEN MAHDOLLISUUS"
+      'lastStand': "VIIMEINEN MAHDOLLISUUS",
+      'rampage': "Raivo!"
     },
     'tut': {
       'hold': "PIDÄ",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Purkaus seinän läpi uudelleen",
       'guardian': "Portti on sinetöity: voita sen vartija",
       'mech': "Hyppää robottiin!",
-      'punch': "Sen nyrkit murskaavat teräksen"
+      'punch': "Sen nyrkit murskaavat teräksen",
+      'swarm': "Ammu parvi!",
+      'bomber': "Suojaudu palkkien alle"
     },
     'rush': {
       'title': "Pomojen putki"

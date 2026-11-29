@@ -93,7 +93,8 @@ export default {
       'shielded': "QALXANLI",
       'tank': "ENERJİ ÇƏNİ",
       'tankUsed': "TAM GÜC",
-      'lastStand': "SON ŞANS"
+      'lastStand': "SON ŞANS",
+      'rampage': "Qəzəb!"
     },
     'tut': {
       'hold': "SAXLA",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Divardan yenə partla",
       'guardian': "Qapı bağlıdır: qoruyucunu məğlub et",
       'mech': "Robota tullan!",
-      'punch': "Yumruqları poladı sındırır"
+      'punch': "Yumruqları poladı sındırır",
+      'swarm': "Sürünü vur!",
+      'bomber': "Tirlərin altında gizlən"
     },
     'rush': {
       'title': "Boss marafonu"

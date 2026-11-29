@@ -93,7 +93,8 @@ export default {
       'shielded': "SCUT",
       'tank': "REZERVOR DE ENERGIE",
       'tankUsed': "PUTERE MAXIMĂ",
-      'lastStand': "ULTIMA ȘANSĂ"
+      'lastStand': "ULTIMA ȘANSĂ",
+      'rampage': "Furie!"
     },
     'tut': {
       'hold': "ȚINE",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Explozie prin perete din nou",
       'guardian': "Poarta e sigilată: învinge paznicul",
       'mech': "Sari în robot!",
-      'punch': "Pumnii lui sparg oțelul"
+      'punch': "Pumnii lui sparg oțelul",
+      'swarm': "Trage în roi!",
+      'bomber': "Adăpostește-te sub grinzi"
     },
     'rush': {
       'title': "Maraton de boși"

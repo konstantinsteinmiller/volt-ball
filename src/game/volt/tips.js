@@ -18,7 +18,7 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['mech', 'punch', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['mech', 'punch', 'swarm', 'bomber', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
@@ -37,6 +37,18 @@ const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
  * units. marks: { k: 'arc'|'arrow'|'check'|'cross', x, y, x2?, y2?, lift? }
  */
 export const FIND = {
+  // a swarm has woken: it will not stop until it is shot
+  swarm: (g) => {
+    const p = g.player, e = g.world.enemies.find((o) => o.type === 'swarm' && o.alive && o.awake && Math.abs(o.x - p.cx) < 360 && Math.abs(o.y - p.cy) < 220);
+    if (!e || !p.onGround) return null;
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy, x2: e.x + e.w / 2, y2: e.y + e.h / 2 }] };
+  },
+  // a bomber overhead: a girder is a roof
+  bomber: (g) => {
+    const p = g.player, e = g.world.enemies.find((o) => o.type === 'bomber' && o.alive && Math.abs(o.x - p.cx) < 330);
+    if (!e || !p.onGround) return null;
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 80 }, ball(p)], marks: [{ k: 'arrow', x: e.x + e.w / 2, y: e.y + e.h + 20, x2: e.x + e.w / 2, y2: e.y + e.h + 150 }] };
+  },
   // an empty robot: hop in
   mech: (g) => {
     const p = g.player, m = p.onGround && g.world.mechs?.find((q) => q.state === 'parked' && !p.ride && q.x - p.cx > 40 && q.x - p.cx < 300 && Math.abs(q.y + q.h - (p.y + p.h)) < 90);

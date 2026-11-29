@@ -93,7 +93,8 @@ export default {
       'shielded': "PROTEGIDO",
       'tank': "TANQUE DE ENERGÍA",
       'tankUsed': "ENERGÍA AL MÁXIMO",
-      'lastStand': "ÚLTIMA DEFENSA"
+      'lastStand': "ÚLTIMA DEFENSA",
+      'rampage': "¡Furia!"
     },
     'tut': {
       'hold': "MANTÉN",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Ráfaga a través del muro otra vez",
       'guardian': "La puerta está sellada: vence a su guardián",
       'mech': "¡Súbete al robot!",
-      'punch': "Sus puños rompen el acero"
+      'punch': "Sus puños rompen el acero",
+      'swarm': "¡Dispara al enjambre!",
+      'bomber': "Cúbrete bajo las vigas"
     },
     'rush': {
       'title': "Desfile de jefes"

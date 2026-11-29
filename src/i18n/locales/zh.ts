@@ -93,7 +93,8 @@ export default {
       'shielded': "护盾",
       'tank': "能量罐",
       'tankUsed': "能量全满",
-      'lastStand': "绝境求生"
+      'lastStand': "绝境求生",
+      'rampage': "狂暴！"
     },
     'tut': {
       'hold': "按住",
@@ -141,7 +142,9 @@ export default {
       'burst2': "再次穿墙爆发",
       'guardian': "大门已封印：击败守卫",
       'mech': "跳进机器人！",
-      'punch': "铁拳能砸穿钢板"
+      'punch': "铁拳能砸穿钢板",
+      'swarm': "射击虫群！",
+      'bomber': "躲到钢梁下面"
     },
     'rush': {
       'title': "首领连战"

@@ -988,5 +988,77 @@
   "h": 380,
   "faces": "front",
   "from": "mech-gate"
+ },
+ "rig/bomber-body": {
+  "w": 283,
+  "h": 256,
+  "faces": "right",
+  "from": "rig-flyers"
+ },
+ "rig/bomber-prop": {
+  "w": 380,
+  "h": 64,
+  "faces": "front",
+  "from": "rig-flyers"
+ },
+ "rig/bomb": {
+  "w": 143,
+  "h": 198,
+  "faces": "front",
+  "from": "rig-flyers"
+ },
+ "rig/swarm-bug": {
+  "w": 205,
+  "h": 140,
+  "faces": "right",
+  "from": "rig-flyers"
+ },
+ "rig/swarm-wing": {
+  "w": 156,
+  "h": 226,
+  "faces": "front",
+  "from": "rig-flyers"
+ },
+ "rig/chick-body": {
+  "w": 220,
+  "h": 204,
+  "faces": "right",
+  "from": "rig-flyers"
+ },
+ "rig/chick-wing": {
+  "w": 199,
+  "h": 188,
+  "faces": "front",
+  "from": "rig-flyers"
+ },
+ "rig/bomb-blast": {
+  "w": 239,
+  "h": 256,
+  "faces": "front",
+  "from": "rig-flyers"
+ },
+ "rig/brute-body": {
+  "w": 320,
+  "h": 340,
+  "faces": "right",
+  "from": "rig-brute-body"
+ },
+ "rig/brute-arm": {
+  "w": 138,
+  "h": 340,
+  "faces": "right",
+  "from": "rig-brute-arm"
+ },
+ "rig/brute-leg": {
+  "w": 145,
+  "h": 200,
+  "faces": "right",
+  "from": "rig-brute-leg"
+ },
+ "prop/mech-wrecked": {
+  "w": 288,
+  "h": 340,
+  "faces": "right",
+  "from": "mech-wrecked"
  }
 }

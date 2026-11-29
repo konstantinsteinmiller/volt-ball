@@ -50,6 +50,12 @@ export const ART_SHEETS = [
   { id: 'rig-mech-leg', source: 'art-sheets/painted/rig-mech-leg-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 240, rows: [['mech-leg']] },
   { id: 'rig-mech-sign', source: 'art-sheets/painted/rig-mech-sign-cells', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['sign-mech']] },
   { id: 'mech-gate', source: 'art-sheets/painted/mech-gate', kind: 'prop', mode: 'grid', faces: 'front', captions: false, maxH: 380, rows: [['mech-gate', 'mech-gate-dented']] },
+  // the later stages' foes and the stage 7 foreman (the foreman sheet ignored its grid: cut into …-cells.png first)
+  { id: 'rig-flyers', source: 'art-sheets/painted/rig-flyers', kind: 'rig', mode: 'grid', faces: { 'bomber-body': 'right', 'swarm-bug': 'right', 'chick-body': 'right' }, rows: [['bomber-body', 'bomber-prop', 'bomb', 'swarm-bug'], ['swarm-wing', 'chick-body', 'chick-wing', 'bomb-blast']] },
+  { id: 'rig-brute-body', source: 'art-sheets/painted/brute-body-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 340, rows: [['brute-body']] },
+  { id: 'rig-brute-arm', source: 'art-sheets/painted/brute-arm-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 340, rows: [['brute-arm']] },
+  { id: 'rig-brute-leg', source: 'art-sheets/painted/brute-leg-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 200, rows: [['brute-leg']] },
+  { id: 'mech-wrecked', source: 'art-sheets/painted/mech-wrecked-cells', kind: 'prop', mode: 'grid', faces: 'right', captions: false, maxH: 340, rows: [['mech-wrecked']] },
   { id: 'hero-bolts', source: 'art-sheets/painted/hero-bolts', kind: 'fx', mode: 'grid', faces: 'right', maxH: 160, rows: [['hero-bolt-1', 'hero-bolt-2', 'hero-bolt-3', 'hero-bolt-4'], ['hero-bolt-5', 'hero-bolt-6', 'hero-spark', 'hero-crackle']] },
   { id: 'extractor', source: 'art-sheets/painted/extractor', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['extractor-off', 'extractor-on', 'extractor-full']] },
   { id: 'tower-tiles', source: 'art-sheets/painted/tower-tiles-cells', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['wall-smooth', null, 'sign-climb', 'switch-post']] },

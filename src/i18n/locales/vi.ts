@@ -93,7 +93,8 @@ export default {
       'shielded': "CÓ KHIÊN",
       'tank': "BÌNH NĂNG LƯỢNG",
       'tankUsed': "ĐẦY NĂNG LƯỢNG",
-      'lastStand': "CƠ HỘI CUỐI"
+      'lastStand': "CƠ HỘI CUỐI",
+      'rampage': "Cuồng nộ!"
     },
     'tut': {
       'hold': "GIỮ",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Burst xuyên tường lần nữa",
       'guardian': "Cổng bị phong ấn: hạ người canh gác",
       'mech': "Nhảy vào robot!",
-      'punch': "Nắm đấm phá được thép"
+      'punch': "Nắm đấm phá được thép",
+      'swarm': "Bắn bầy đàn!",
+      'bomber': "Nấp dưới dầm thép"
     },
     'rush': {
       'title': "Đại chiến trùm"

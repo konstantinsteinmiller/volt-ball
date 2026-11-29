@@ -39,8 +39,12 @@ export const TUNING = {
   enemyContactDrain: 10, // generic enemy/hazard contact
   bossDiveDrain: 16,     // a boss's telegraphed dive / wall-dash body (diver, overlord)
   slamMult: 1.35,        // a SLAM hurts this much more: its falling body and both shockwaves (owner, 2026-11-29)
-  slamGrounded: 1.7,     // ...and leaves the boss stuck on the floor this long: the floor fighter's opening
-  slamFloorForce: 5.5,   // a player who has stayed on the floor this long gets a slam next
+  slamGrounded: 1.15,    // ...and leaves the boss stuck on the floor this long: the floor fighter's opening
+  slamFloorForce: 2.6,   // a player who has stayed on the floor this long gets a slam next
+  floorRefundFinale: 0.62,
+  slamRise: 0.85,        // the wind-up above the ball...
+  slamRiseFloor: 0.72,   // ...shorter against one who fights from the floor, and then it comes twice
+  floorRefund: 0.5,      // a shot from the floor wins back this share of a high one's energy: the floor is the hard way
   rampageAt: 0.5,        // share of health gone that sets a boss off, once
   rampageTime: 8,        // seconds it rages
   chickDrain: 3,         // a boss's little helper: more nuisance than harm
@@ -57,7 +61,7 @@ export const TUNING = {
   swarmWake: 520,
   swarmDrain: 6,         // % of Volt per tick...
   swarmEvery: 1.0,       // ...once a second while it is on you
-  bruteHp: 1200,         // the foreman (stage 7 mini-boss): about 14 punches, or five full charges
+  bruteHp: 1000,         // the foreman (stage 7 mini-boss): about 11 punches, or four full charges
   bruteDrain: 14,
   bossBulletDrain: 7,
   enemyBulletDrain: 6,   // turret/shooter bullet

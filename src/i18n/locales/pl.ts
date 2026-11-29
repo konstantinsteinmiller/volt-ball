@@ -93,7 +93,8 @@ export default {
       'shielded': "OSŁONA",
       'tank': "ZBIORNIK ENERGII",
       'tankUsed': "PEŁNA MOC",
-      'lastStand': "OSTATNIA SZANSA"
+      'lastStand': "OSTATNIA SZANSA",
+      'rampage': "Szał!"
     },
     'tut': {
       'hold': "PRZYTRZYMAJ",
@@ -141,7 +142,9 @@ export default {
       'burst2': "Wyładowanie przez ścianę jeszcze raz",
       'guardian': "Brama jest zapieczętowana: pokonaj strażnika",
       'mech': "Wskocz do robota!",
-      'punch': "Jego pięści kruszą stal"
+      'punch': "Jego pięści kruszą stal",
+      'swarm': "Zestrzel rój!",
+      'bomber': "Kryj się pod belkami"
     },
     'rush': {
       'title': "Maraton bossów"
