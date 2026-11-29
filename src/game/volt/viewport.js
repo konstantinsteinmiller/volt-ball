@@ -1,0 +1,22 @@
+// viewport.js — how much of the level a window shows (roadmap #2). The view always scales to the window: a window that
+// gets narrower zooms out instead of cutting the sides off. What stays in view is a slice of the level that depends
+// only on the window's shape, never on its size.
+//
+//   wide (4:3 and up)    at least VIEW_W units across, and VIEW_H tall when the shape allows
+//   portrait phone       NARROW_W units across (a thumb-sized hero; the open sky above shows what is coming)
+//   in between           eased from one to the other, so dragging a window never makes the view jump
+
+export const VIEW_H = 640;
+export const VIEW_W = 1060;
+export const NARROW_W = 480;
+/** a portrait boss room pulls back this far, so the hero and the boss are both in frame */
+export const PORTRAIT_BOSS_W = 620;
+const FROM = 0.65, TO = 1.35; // width / height
+
+export const wantedWidth = (cssW, cssH) => {
+  const k = Math.max(0, Math.min(1, (cssW / cssH - FROM) / (TO - FROM)));
+  return NARROW_W + (VIEW_W - NARROW_W) * k * k * (3 - 2 * k);
+};
+
+/** CSS pixels per world unit. */
+export const fitScale = (cssW, cssH) => Math.min(cssH / VIEW_H, cssW / wantedWidth(cssW, cssH));

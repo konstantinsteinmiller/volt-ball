@@ -25,6 +25,7 @@ import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, bossTakeHit } from './enemies.js';
 import { createFrameWatch } from './frameWatch.js';
+import { PORTRAIT_BOSS_W, fitScale } from './viewport.js';
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -127,6 +128,11 @@ export class Game {
     if (this.host.editor) this.editor.mount(root); // F2 level editor: dev builds only
     this._bindInput(); this.resize();
     window.addEventListener('resize', () => this.resize(), { signal: this._ac.signal });
+    // a portal frame or a split screen can change the page's box without a window resize
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => this.resize()); ro.observe(document.documentElement);
+      this._ac.signal.addEventListener('abort', () => ro.disconnect());
+    }
     // audio stays unlockable for the page's whole life: a call, Siri or another tab leaves the context suspended, and WebKit
     // counts touchend / click (not pointerdown) as the activation. resume() itself skips while an ad holds the gate.
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => this.audio.resume(), { capture: true, passive: true, signal: this._ac.signal });
@@ -440,19 +446,16 @@ export class Game {
   isPortrait() { return this.cssH > this.cssW * 1.1; }
 
   computeView() {
-    // a portrait phone: the hero is drawn 50% larger than the old fit (a thumb-sized hero reads; the old fit saw 720
-    // world units across), the camera leads the hero in the way it faces, and the hero stands in the lower half so
-    // the open sky above shows what is coming
+    // The whole view scales with the window (viewport.js): a narrower window zooms out, it never cuts the play field
+    // off. On a portrait screen the camera also leads the hero in the way it faces and keeps it in the lower half.
     const portrait = this.isPortrait();
-    const PORTRAIT_ZOOM = 1.5;
-    let scale = Math.min(this.cssH / GT.viewH, this.cssW / (portrait ? 720 : 560));
-    if (portrait) scale *= PORTRAIT_ZOOM;
+    let scale = fitScale(this.cssW, this.cssH);
     // a boss room is shown whole, floor to ceiling: the bosses live along the top,
     // and a camera that follows the hero pushed them up under the HUD
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
     // portrait cannot hold the room's width: it pulls back a little and frames hero AND boss (never wider than 600 units)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
-    if (b) scale = Math.min(scale, Math.max(this.cssW / 840 * PORTRAIT_ZOOM, this.cssW / 600));
+    if (b) scale = Math.min(scale, this.cssW / PORTRAIT_BOSS_W);
     if (this.extraction && !this.juice.reduced) { // lean in while it charges (a time-based ease: computeView runs twice a frame)
       const k = this.extraction.phase === 'roll' ? Math.min(1, this.extraction.t / this.extraction.rollTime) : 1;
       scale *= 1 + 0.22 * k * k * (3 - 2 * k);
