@@ -1,0 +1,84 @@
+{
+ "sprout": {
+  "kind": "designed",
+  "description": "A cheerful cartoon lightning-spark creature: high, squeaky, bubbly and bright, full of wonder. An adult voice actor performing a non-human cartoon mascot in a video game, shouting short playful exclamations with pauses between them. American English, studio quality, close and clean.",
+  "previews": [
+   {
+    "voiceId": "e6vLm4uHpwRoqsHt4ZHs",
+    "secs": 23.721875
+   },
+   {
+    "voiceId": "vU3WMEQC3LTf8ORpA53e",
+    "secs": 20.4305
+   },
+   {
+    "voiceId": "ZzeO1WAgfLr1VawkD3NT",
+    "secs": 22.441875
+   }
+  ]
+ },
+ "pip": {
+  "kind": "designed",
+  "description": "A sweet anime-style mascot sidekick: high pitched, chirpy, energetic, with a smile in every word. An adult voice actor performing a non-human cartoon mascot in a video game, shouting short playful exclamations with pauses between them. American English, studio quality, close and clean.",
+  "previews": [
+   {
+    "voiceId": "tSLiIh9R0oHRJTle8s2l",
+    "secs": 22.9905
+   },
+   {
+    "voiceId": "U6FSQIHi0n5CdVribgxt",
+    "secs": 21.0051875
+   },
+   {
+    "voiceId": "2ODlSn5C73IYIZlwK5pC",
+    "secs": 21.318625
+   }
+  ]
+ },
+ "mochi": {
+  "kind": "designed",
+  "description": "A soft, round, cuddly cartoon critter: high, gentle, airy and warm, a little dreamy, never harsh. An adult voice actor performing a non-human cartoon mascot in a video game, shouting short playful exclamations with pauses between them. American English, studio quality, close and clean.",
+  "previews": [
+   {
+    "voiceId": "oYBLgwgVW0zEGnM0rJRC",
+    "secs": 19.5684375
+   },
+   {
+    "voiceId": "E5jvuEPMwWwQ2xfT363H",
+    "secs": 22.9905
+   },
+   {
+    "voiceId": "xgtHbYhWHuMN1SVUDOjS",
+    "secs": 21.8933125
+   }
+  ]
+ },
+ "zippy": {
+  "kind": "designed",
+  "description": "A hyper cartoon robot pet: high, bright, cheeky and bouncy, mischievous and lovable, fast and crisp. An adult voice actor performing a non-human cartoon mascot in a video game, shouting short playful exclamations with pauses between them. American English, studio quality, close and clean.",
+  "previews": [
+   {
+    "voiceId": "dD9RNLi2tWqaau6kRGCk",
+    "secs": 19.881875
+   },
+   {
+    "voiceId": "Aqa4w49xaukKUtRWnRf2",
+    "secs": 15.6500625
+   },
+   {
+    "voiceId": "yUf24f3cIU0kpsRt1rrY",
+    "secs": 19.96025
+   }
+  ]
+ },
+ "jessica": {
+  "kind": "library",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "model": "eleven_v4"
+ },
+ "freddie": {
+  "kind": "library",
+  "voiceId": "U0W3edavfdI8ibPeeteQ",
+  "model": "eleven_v4"
+ }
+}
