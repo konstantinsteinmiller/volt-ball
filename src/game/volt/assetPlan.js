@@ -114,5 +114,8 @@ export const backgroundArt = (levels, current, allKeys, ctx = {}) => {
   return out;
 };
 
+/** The big backdrop plates: only the entered stage's pair is part of its start; every other one waits until the sound is in. */
+export const isBackdrop = (key) => key.startsWith('bg/');
+
 /** Sounds heard in the first seconds of any stage: fetched first, once the loader has cleared. */
 export const FIRST_SFX = ['jump', 'land', 'roll', 'dash', 'shot', 'charge', 'charge-full', 'capsule', 'capsule-big', 'hurt', 'arrive', 'enemy-hit', 'enemy-die', 'fizz', 'shot-max'];

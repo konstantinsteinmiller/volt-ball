@@ -30,7 +30,18 @@ export class Audio2 {
     this.ctx = null; this.master = null; this.muted = false;
     /** Set by the host: resolves when fetching recordings can no longer slow the start. */
     this.whenIdle = /** @type {null | (() => Promise<void>)} */ (null);
+    this._fetching = [];
+    this._started = new Promise((r) => { this._start = r; });
   }
+  /**
+   * Resolves once the sound files and the music asked for so far are in. Nothing is fetched before the first key or tap, so it
+   * waits for that too: whatever queues behind it never competes with the audio.
+   */
+  async cached() {
+    await this._started;
+    for (let n = -1; n !== this._fetching.length;) { n = this._fetching.length; await Promise.allSettled(this._fetching); }
+  }
+  _queue(job) { this._fetching.push(this.whenIdle ? this.whenIdle().then(job) : job()); }
   _ensure() {
     if (this.ctx) return true;
     try {
@@ -40,6 +51,7 @@ export class Audio2 {
       this._loadSfx();
       this._loadVoice();
       this._musicInit();
+      this._start();
     } catch { return false; } return true;
   }
   // The host drives three inputs: the player's effects volume (0..1), the
@@ -98,7 +110,7 @@ export class Audio2 {
       .then((buf) => { if (buf) { this._mus.buf[kind] = buf; if (this._mus.want === kind) go(buf); } })
       .catch(() => { /* no music: the game plays on */ });
     this._mus.loading[kind] = true;
-    if (this.whenIdle) this.whenIdle().then(start); else start();
+    this._queue(start);
   }
   _musicStop(fade) {
     const c = this._mus?.cur; if (!c || !this.ctx) return;
@@ -122,7 +134,7 @@ export class Audio2 {
       .catch(() => { /* this cue keeps its synthesis */ });
     const first = SFX.filter((n) => FIRST_SFX.includes(n)), later = SFX.filter((n) => !FIRST_SFX.includes(n));
     const go = () => Promise.all(first.map(one)).then(() => later.reduce((chain, n) => chain.then(() => one(n)), Promise.resolve()));
-    if (this.whenIdle) this.whenIdle().then(go); else go();
+    this._queue(go);
   }
   /**
    * Play recording `name` (gain × its balance, playback `rate` for pitch steps).
@@ -162,7 +174,7 @@ export class Audio2 {
       .then((buf) => { if (buf) bank[kind] = buf; })
       .catch(() => { /* this word stays silent: its bubble still shows */ });
     const go = () => Object.keys(CALLOUTS).reduce((chain, kind) => chain.then(() => one(kind)), Promise.resolve());
-    if (this.whenIdle) this.whenIdle().then(go); else go();
+    this._queue(go);
   }
   /** Speak a callout as it appears; the one before it gives way, like its bubble does. */
   voice(kind) {

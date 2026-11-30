@@ -1,7 +1,8 @@
 // @ts-nocheck
 // Roadmap #hot-1: what loads before the loader clears, and what waits.
 import { describe, expect, it } from 'vitest'
-import { backgroundArt, FIRST_SFX, lateArt, stageArt } from '@/game/volt/assetPlan.js'
+import { backgroundArt, FIRST_SFX, isBackdrop, lateArt, stageArt } from '@/game/volt/assetPlan.js'
+import { Audio2 } from '@/game/volt/audio.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import INDEX from '@/game/volt/art-index.json'
 
@@ -35,6 +36,28 @@ describe('stage art', () => {
     expect(new Set([...crit, ...rest])).toEqual(new Set([...KEYS, ...crit]))
     // the next stage's backdrop comes before an earlier stage's
     expect(rest.indexOf(`bg/${LEVELS[4].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
+  })
+  it('only the entered stage’s backdrops are part of its start; the others wait for the sound', async () => {
+    const first = stageArt(LEVELS[0]).filter(isBackdrop)
+    expect(first.sort()).toEqual([`bg/${LEVELS[0].backdrop}`, `bg/par-${LEVELS[0].backdrop}`].sort())
+    const { readFileSync } = await import('node:fs')
+    const scene = readFileSync('src/views/VoltScene.vue', 'utf8')
+    expect(scene).toMatch(/audio\.cached\(\)\)\s*\.then\(\(\) => loadArt\(rest\.filter\(isBackdrop\), undefined, 1, 'low'\)\)/)
+  })
+  it('the sound counts as cached only after the first gesture and once its files are in', async () => {
+    const a: any = new Audio2()
+    const tick = () => new Promise((r) => setTimeout(r, 0))
+    let done = false, finish: () => void = () => {}
+    void a.cached().then(() => { done = true })
+    await tick()
+    expect(done).toBe(false) // no gesture yet
+    a._queue(() => new Promise<void>((r) => { finish = r }))
+    a._start()
+    await tick()
+    expect(done).toBe(false) // still downloading
+    finish()
+    await tick()
+    expect(done).toBe(true)
   })
   it('the boot priming leaves the far-off art for later, like the scene does', async () => {
     const { readFileSync } = await import('node:fs')

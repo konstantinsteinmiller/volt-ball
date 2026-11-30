@@ -22,7 +22,7 @@ import KeyLegend from '@/components/volt/KeyLegend.vue'
 import TouchControls from '@/components/volt/TouchControls.vue'
 import TutorialLayer from '@/components/volt/TutorialLayer.vue'
 import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
-import { backgroundArt, lateArt, stageArt } from '@/game/volt/assetPlan.js'
+import { backgroundArt, isBackdrop, lateArt, stageArt } from '@/game/volt/assetPlan.js'
 import { attachPlaylog, playlogOn } from '@/game/volt/playlog.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { unlockedWeapons } from '@/game/volt/weapons.js'
@@ -34,7 +34,7 @@ import { Game } from '@/game/volt/game.js'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { fontStackFor } from '@/i18n/localeDirection'
 import { createUiBridge, resetScreens, voltGame } from '@/game/volt/host'
-import { applyArtUi, artKeys, loadArt } from '@/game/volt/art.js'
+import { applyArtUi, artKeys, artReady, loadArt } from '@/game/volt/art.js'
 import { loadVoltProgress, saveVoltProgress } from '@/game/volt/progress'
 import { isAudioPaused, isGamePaused } from '@/use/useGamePause'
 import { setDuelActive } from '@/use/usePortalGameplay'
@@ -53,6 +53,8 @@ const { userSoundVolume, userMusicVolume } = useUser()
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const showOptions = ref(false)
+/** A stage picked before its paintings are in: the game holds under a spinner until they are. */
+const stageLoading = ref(false)
 
 const stopWatchers: (() => void)[] = []
 
@@ -146,13 +148,34 @@ const loadStageFirst = (game: any): void => {
   })
   // ...and play begins when the loader has gone (never later than its own hard cap)
   void Promise.race([whenLoaderGone(), new Promise((r) => setTimeout(r, 22000))]).then(() => { game.held = null })
-  // every later stage change asks for its own art first (cached in the normal run of play)
-  game.onStage = (i: number): void => { void loadArt(stageArt(levels[i], ctx())) }
+  // every later stage change asks for its own art first (cached in the normal run of play). One this session has not
+  // preloaded (picked in the stage select) is fetched at high priority while the game waits, so nothing pops in.
+  let change = 0
+  game.onStage = (i: number): void => {
+    const keys = stageArt(levels[i], ctx())
+    const mine = ++change
+    if (artReady(keys)) {
+      if (stageLoading.value) { stageLoading.value = false; game.held = null }
+      return
+    }
+    stageLoading.value = true
+    game.held = 'sim'
+    void Promise.race([loadArt(keys, undefined, 8, 'high'), new Promise((r) => setTimeout(r, 8000))]).then(() => {
+      if (mine !== change) return
+      stageLoading.value = false
+      game.held = null
+    })
+  }
   // this stage's far-off art, ahead of everything else in the background
   void critical.then(() => loadArt([...late]))
   // (dev: __noBgArt switches the background tier off, to prove a stage's own list is complete)
   if (import.meta.env.DEV && (window as any).__noBgArt) return
-  void Promise.all([critical, whenLoaderGone()]).then(() => loadArt(backgroundArt(levels, at(), artKeys(), ctx()), undefined, 3))
+  // the rest in play order; the other stages' backdrops last of all, one at a time at low priority, after sound and music
+  const rest: string[] = backgroundArt(levels, at(), artKeys(), ctx())
+  void Promise.all([critical, whenLoaderGone()])
+    .then(() => loadArt(rest.filter((k) => !isBackdrop(k)), undefined, 3))
+    .then(() => game.audio.cached())
+    .then(() => loadArt(rest.filter(isBackdrop), undefined, 1, 'low'))
 }
 
 onBeforeUnmount(() => {
@@ -167,6 +190,8 @@ onBeforeUnmount(() => {
 <template lang="pug">
   .volt-scene(ref="root")
     canvas.volt-canvas(ref="canvas")
+    .stage-loading(v-if="stageLoading" role="progressbar" aria-busy="true")
+      i
     VoltHud(@stages="voltGame?.openLevels()" @options="showOptions = true" @editor="voltGame?.toggleEditor()")
     BossOverlay
     KeyLegend
@@ -183,6 +208,26 @@ onBeforeUnmount(() => {
   position: fixed
   inset: 0
   overflow: hidden
+
+.stage-loading
+  position: absolute
+  inset: 0
+  z-index: 40
+  display: grid
+  place-items: center
+  background: #10121c
+
+  i
+    width: 56px
+    height: 56px
+    border-radius: 50%
+    border: 5px solid rgba(255, 226, 58, 0.2)
+    border-top-color: #ffe23a
+    animation: stage-spin 0.8s linear infinite
+
+@keyframes stage-spin
+  to
+    transform: rotate(1turn)
   background: #0e101c
   touch-action: none
   user-select: none

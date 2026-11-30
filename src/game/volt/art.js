@@ -43,7 +43,7 @@ export const fromPage = (path, base = globalThis.document?.baseURI) => (base ? n
  * loaded, else null (the caller draws its procedural fallback). The first call
  * starts the load; nothing is ever requested for a key the index does not list.
  */
-const request = (key) => {
+const request = (key, priority) => {
   if (!ART.on) return null;
   const meta = INDEX[key];
   if (!meta) return null;
@@ -52,6 +52,7 @@ const request = (key) => {
     if (typeof Image === 'undefined') return null;
     e = { img: new Image(), ok: false, meta };
     e.img.decoding = 'async';
+    if (priority) e.img.fetchPriority = priority; // 'high' for a stage being entered, 'low' for what can wait
     e.img.onload = () => { e.ok = true; };
     e.img.src = `${ART.base}images/art/${key}.webp`;
     cache.set(key, e);
@@ -79,9 +80,16 @@ export const artUrl = (key) => (ART.on && INDEX[key] ? fromPage(`${ART.base}imag
 
 export const artKeys = () => Object.keys(INDEX);
 
+/** Is every one of `keys` already in (or failed for good)? A stage change waits only when the answer is no. */
+export const artReady = (keys) => !ART.on || keys.every((k) => {
+  if (!INDEX[k]) return true;
+  const e = cache.get(k);
+  return !!e && (e.ok || e.img.complete);
+});
+
 /** Resolves once `key` is in and drawable (or has failed: the procedural drawing stands in). */
-const loaded = (key) => {
-  const e = request(key);
+const loaded = (key, priority) => {
+  const e = request(key, priority);
   if (!e || e.ok) return Promise.resolve();
   return new Promise((resolve) => {
     const img = e.img;
@@ -96,12 +104,12 @@ const loaded = (key) => {
  * Load `keys`, `width` at a time (all at once starves the stage that is waiting),
  * reporting how many of them are in. Resolves when every one is in or has failed.
  */
-export const loadArt = async (keys, onProgress, width = 8) => {
+export const loadArt = async (keys, onProgress, width = 8, priority) => {
   let next = 0, done = 0;
   const total = keys.length;
   const worker = async () => {
     while (next < total) {
-      await loaded(keys[next++]);
+      await loaded(keys[next++], priority);
       onProgress?.(++done, total);
     }
   };
