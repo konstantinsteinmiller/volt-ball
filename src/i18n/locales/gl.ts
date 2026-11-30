@@ -161,7 +161,8 @@ export default {
       'wheel': "A descarga detena",
       'airship': "Sobe á nave!",
       'fly': "Mantén salto para subir",
-      'crystal': "Cristal: salta outra vez!"
+      'crystal': "Cristal: salta outra vez!",
+      'dash': "Fai un dash para cruzar o oco!"
     },
     'rush': {
       'title': "Maratón de xefes"

@@ -161,7 +161,8 @@ export default {
       'wheel': "La descarga la frena",
       'airship': "¡Sube a la nave!",
       'fly': "Mantén salto para subir",
-      'crystal': "Cristal: ¡salta otra vez!"
+      'crystal': "Cristal: ¡salta otra vez!",
+      'dash': "¡Usa el dash para cruzar el hueco!"
     },
     'rush': {
       'title': "Desfile de jefes"

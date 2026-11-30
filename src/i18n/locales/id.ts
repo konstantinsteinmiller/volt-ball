@@ -161,7 +161,8 @@ export default {
       'wheel': "Ledakan menghentikannya",
       'airship': "Naik ke pesawat!",
       'fly': "Tahan lompat untuk naik",
-      'crystal': "Kristal percik: lompat lagi!"
+      'crystal': "Kristal percik: lompat lagi!",
+      'dash': "Dash untuk melewati celah!"
     },
     'rush': {
       'title': "Serbuan bos"

@@ -161,7 +161,8 @@ export default {
       'wheel': "Deşarj onu durdurur",
       'airship': "Gemiye atla!",
       'fly': "Yükselmek için zıplayı tut",
-      'crystal': "Kıvılcım kristali: yine zıpla!"
+      'crystal': "Kıvılcım kristali: yine zıpla!",
+      'dash': "Boşluğu atılarak geç!"
     },
     'rush': {
       'title': "Boss maratonu"

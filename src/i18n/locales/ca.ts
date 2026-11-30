@@ -161,7 +161,8 @@ export default {
       'wheel': "La descàrrega l'atura",
       'airship': "Salta a la nau!",
       'fly': "Mantén salt per pujar",
-      'crystal': "Cristall: torna a saltar!"
+      'crystal': "Cristall: torna a saltar!",
+      'dash': "Fes un dash per travessar el buit!"
     },
     'rush': {
       'title': "Marató de caps"

@@ -172,7 +172,7 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     platforms.push(p);
   }
   level.platforms = platforms;
-  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
   for (const e of level.enemies || []) {
     // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the
     // whole length of whatever was put in between

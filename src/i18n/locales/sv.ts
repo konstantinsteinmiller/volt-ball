@@ -161,7 +161,8 @@ export default {
       'wheel': "En urladdning stoppar den",
       'airship': "Hoppa in i skeppet!",
       'fly': "Håll hopp för att stiga",
-      'crystal': "Gnistkristall: hoppa igen!"
+      'crystal': "Gnistkristall: hoppa igen!",
+      'dash': "Dasha över gapet!"
     },
     'rush': {
       'title': "Bossrusning"

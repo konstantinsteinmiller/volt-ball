@@ -161,7 +161,8 @@ export default {
       'wheel': "A descarga a trava",
       'airship': "Entre na nave!",
       'fly': "Segure pular para subir",
-      'crystal': "Cristal: salta outra vez!"
+      'crystal': "Cristal: salta outra vez!",
+      'dash': "Use o dash para cruzar o vão!"
     },
     'rush': {
       'title': "Corrida de chefes"

@@ -161,7 +161,8 @@ export default {
       'wheel': "Entladung stoppt es",
       'airship': "Steig in den Gleiter!",
       'fly': "Sprung halten: steigen",
-      'crystal': "Funkenkristall: spring nochmal!"
+      'crystal': "Funkenkristall: spring nochmal!",
+      'dash': "Dash schließt die Lücke!"
     },
     'rush': {
       'title': "Boss-Marathon"

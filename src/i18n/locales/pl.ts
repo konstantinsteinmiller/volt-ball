@@ -161,7 +161,8 @@ export default {
       'wheel': "Wyładowanie je zatrzyma",
       'airship': "Wskocz do ścigacza!",
       'fly': "Trzymaj skok, by się wznieść",
-      'crystal': "Kryształ: skocz jeszcze raz!"
+      'crystal': "Kryształ: skocz jeszcze raz!",
+      'dash': "Użyj doskoku, by pokonać lukę!"
     },
     'rush': {
       'title': "Maraton bossów"

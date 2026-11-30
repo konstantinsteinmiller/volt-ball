@@ -161,7 +161,8 @@ export default {
       'wheel': "Xả điện làm nó khựng",
       'airship': "Nhảy vào phi thuyền!",
       'fly': "Giữ nhảy để bay lên",
-      'crystal': "Pha lê tia lửa: nhảy tiếp!"
+      'crystal': "Pha lê tia lửa: nhảy tiếp!",
+      'dash': "Lướt nhanh để vượt qua khoảng trống!"
     },
     'rush': {
       'title': "Đại chiến trùm"

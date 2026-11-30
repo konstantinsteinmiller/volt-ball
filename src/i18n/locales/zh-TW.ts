@@ -161,7 +161,8 @@ export default {
       'wheel': "放電能讓它停下",
       'airship': "跳進飛艇！",
       'fly': "按住跳躍上升",
-      'crystal': "電花水晶：再跳一次！"
+      'crystal': "電花水晶：再跳一次！",
+      'dash': "衝刺越過缺口！"
     },
     'rush': {
       'title': "首領連戰"

@@ -161,7 +161,8 @@ export default {
       'wheel': "Boşalma onu saxlayır",
       'airship': "Gəmiyə atıl!",
       'fly': "Qalxmaq üçün tullanmanı saxla",
-      'crystal': "Qığılcım kristalı: yenə tullan!"
+      'crystal': "Qığılcım kristalı: yenə tullan!",
+      'dash': "Boşluğu keçmək üçün dash et!"
     },
     'rush': {
       'title': "Boss marafonu"

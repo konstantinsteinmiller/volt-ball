@@ -165,7 +165,8 @@ export default {
       'wheel': "A burst stalls it",
       'airship': "Hop into the skimmer!",
       'fly': "Hold jump to climb",
-      'crystal': "Spark crystal: jump again!"
+      'crystal': "Spark crystal: jump again!",
+      'dash': "Dash to close the gap!"
     },
     'rush': {
       'title': "Boss rush"

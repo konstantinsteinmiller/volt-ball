@@ -161,7 +161,8 @@ export default {
       'wheel': "En utladning stopper den",
       'airship': "Hopp inn i farkosten!",
       'fly': "Hold hopp for å stige",
-      'crystal': "Gnistkrystall: hopp igjen!"
+      'crystal': "Gnistkrystall: hopp igjen!",
+      'dash': "Dash over gapet!"
     },
     'rush': {
       'title': "Bossrush"

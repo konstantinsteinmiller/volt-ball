@@ -161,7 +161,8 @@ export default {
       'wheel': "La scarica la blocca",
       'airship': "Salta sulla navetta!",
       'fly': "Tieni salto per salire",
-      'crystal': "Cristallo: salta ancora!"
+      'crystal': "Cristallo: salta ancora!",
+      'dash': "Scatta per superare il vuoto!"
     },
     'rush': {
       'title': "Assalto ai boss"

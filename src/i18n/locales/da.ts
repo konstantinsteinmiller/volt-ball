@@ -161,7 +161,8 @@ export default {
       'wheel': "Et udladning stopper den",
       'airship': "Hop op i skibet!",
       'fly': "Hold hop for at stige",
-      'crystal': "Gnistkrystal: hop igen!"
+      'crystal': "Gnistkrystal: hop igen!",
+      'dash': "Dash over hullet!"
     },
     'rush': {
       'title': "Boss-ræs"

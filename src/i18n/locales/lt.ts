@@ -161,7 +161,8 @@ export default {
       'wheel': "Išlydis jį sustabdo",
       'airship': "Šok į laivą!",
       'fly': "Laikyk šuolį, kad kiltum",
-      'crystal': "Kibirkšties kristalas: šok vėl!"
+      'crystal': "Kibirkšties kristalas: šok vėl!",
+      'dash': "Naudok dash, kad peršoktum tarpą!"
     },
     'rush': {
       'title': "Bosų maratonas"

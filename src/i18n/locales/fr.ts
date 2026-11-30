@@ -161,7 +161,8 @@ export default {
       'wheel': "La décharge la bloque",
       'airship': "Montez dans l'aéroglisseur !",
       'fly': "Maintenez saut : monter",
-      'crystal': "Cristal : ressaute !"
+      'crystal': "Cristal : ressaute !",
+      'dash': "Fonce en dash pour combler le vide !"
     },
     'rush': {
       'title': "Ruée des boss"

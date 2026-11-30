@@ -12,7 +12,7 @@ import { TOWER_W } from '@/game/volt/towers.js'
 const past = (lv, x) => {
   const t = LEVELS[lv].towers?.[0]
   let y = t && x >= t.x - 120 ? x + TOWER_W : x
-  for (const p of LEVELS[lv].passages || []) if (y >= p.x) y += p.w
+  for (const p of [...(LEVELS[lv].passages || [])].sort((a, b) => a.x - b.x)) if (y >= p.x) y += p.w
   return y
 }
 

@@ -161,7 +161,8 @@ export default {
       'wheel': "Een ontlading stopt het",
       'airship': "Stap in de glijder!",
       'fly': "Houd sprong om te stijgen",
-      'crystal': "Vonkkristal: spring nog eens!"
+      'crystal': "Vonkkristal: spring nog eens!",
+      'dash': "Dash om de kloof te overbruggen!"
     },
     'rush': {
       'title': "Baas-marathon"

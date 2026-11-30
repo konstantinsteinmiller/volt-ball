@@ -15,6 +15,20 @@ const kit = (level, atX, floorY) => {
   const Y = (v) => floorY - v;
   return {
     floor: (w) => plat({ x: X(0), y: Y(0), w, h: level.h - floorY }),
+    // a stretch of ground `top` above the passage's floor, and a shallow pit under a gap (a fall is a climb back, never a death)
+    ground: (u, w, top = 0) => plat({ x: X(u), y: Y(top), w, h: level.h - (floorY - top) }),
+    pit: (u, w, depth = 120) => plat({ x: X(u), y: Y(-depth), w, h: level.h - (floorY + depth) }),
+    // a gap only a dash closes: the tip (tips.js) shows the dash when the hero stands before it
+    dashgap: (u, w, up = 0) => add('dashGaps', { x: X(u), w, y: Y(0), up }),
+    // a switch only a burst reaches, walled in on all sides: a cavity (floor, two walls, a lid) of `w` x `h` inside
+    vault: (u, w, h, switchU, switchV, door, v0 = 0) => {
+      plat({ x: X(u), y: Y(v0 + h + 30), w: w + 60, h: 30 });
+      plat({ x: X(u), y: Y(v0 + h), w: 30, h, wall: true });
+      plat({ x: X(u + 30 + w), y: Y(v0 + h), w: 30, h, wall: true });
+      add('switches', { on: false, x: X(switchU), y: Y(v0 + switchV), door, burst: true });
+    },
+    gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
+    hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
     suit: (u, dockU, extra = {}) => add('mechs', { x: X(u), y: floorY, min: X(extra.minU ?? 20), dock: X(dockU), noReboot: !!extra.noReboot }),
     gate: (u, steel = true) => {
@@ -43,6 +57,37 @@ const kit = (level, atX, floorY) => {
     }
   };
 };
+
+/**
+ * THE STATIC YARDS: a door that only a discharge opens, because its switch sits sealed in a vault (hold the burst: the
+ * wave goes through walls). One per two stages or so, each a twist on the first (stage 1's, above, teaches it).
+ */
+const staticYard = (atX, floorY, variant) => ({
+  atX, floorY, w: 1700, kind: 'discharge', build: (k) => {
+    k.hint(260, 200, 'radial');
+    if (variant === 'fuses') { // two vaults, one on a pillar: BOTH switches open the door, a charger rushes the first
+      k.foe('charger', 320, 40, { x1: 260, x2: 520 });
+      k.vault(620, 120, 110, 710, 50, 'yard-door');
+      k.ground(900, 160, 180);
+      k.vault(930, 100, 100, 1000, 50, 'yard-door', 180);
+      k.gateDoor(1280, 'yard-door');
+      k.capsule(1400, 40); k.capsule(1560, 40, true);
+    } else if (variant === 'spikes') { // a spike bed lies between you and the vault: no walking up to it, the wave carries over
+      k.foe('shielded', 300, 40, { x1: 240, x2: 420 });
+      k.trap(560, 340);
+      k.vault(960, 130, 120, 1055, 50, 'yard-door');
+      k.gateDoor(1300, 'yard-door');
+      k.capsule(480, 40); k.capsule(1420, 40); k.capsule(1580, 40, true);
+    } else { // 'tower': the vault stands high on a pillar; a drone circles over the way
+      k.foe('shielded', 300, 40, { x1: 240, x2: 430 });
+      k.foe('float', 760, 230, { x1: 600, x2: 1000 });
+      k.ground(700, 240, 220);
+      k.vault(730, 120, 110, 820, 50, 'yard-door', 220);
+      k.gateDoor(1240, 'yard-door');
+      k.capsule(1380, 40); k.capsule(1560, 40, true);
+    }
+  }
+});
 
 /** Nothing that walks comes nearer than this to a passage: the ball meets the robot in peace. */
 const CALM = 320;
@@ -102,7 +147,31 @@ const PASSAGES = {
     k.beacon(2900);
     k.foe('tank', 2970, 96, { hp: 600, w: 96, h: 96 });
     k.gate(3040);
-  } }],
+  } },
+  // stage 1, after the chimney: THE GAP RUN. Two pits wider than a double jump: the dash closes the last stretch.
+  // (cut in AFTER the robot passage's own cut further on: positions are measured on the stage as it stands then)
+  { atX: 1960, floorY: 720, w: 1920, kind: 'dash', noFloor: true, build: (k) => {
+    k.ground(0, 300);
+    k.capsule(150, 40);
+    k.pit(300, 540); k.dashgap(300, 540);           // a jump and a double jump carry less than this: the dash adds the rest
+    k.ground(840, 260);
+    k.capsule(970, 40, true);                       // the dash costs energy: a refill before the second gap
+    k.pit(1100, 480); k.dashgap(1100, 480, 80);
+    k.ground(1580, 240, 80);                        // the far side is a step higher: reach it, not only cross
+    k.capsule(1700, 130);
+    k.ground(1820, 100);
+  } },
+  // ...and right behind it THE STATIC YARD: a shielded walker and a door whose switch sits sealed in a vault. Hold the burst:
+  // the discharge goes through the walls, pops the shield and flips the switch.
+  { atX: 3880, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
+    k.hint(300, 200, 'radial');
+    k.foe('shielded', 380, 40, { x1: 300, x2: 520 });
+    k.vault(640, 130, 120, 735, 50, 'static-door');
+    k.gateDoor(1000, 'static-door');
+    k.capsule(1120, 40);
+    k.capsule(1320, 40, true);
+  } }
+  ],
   // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
   4: [{ atX: 5560, floorY: 760, w: 2700, build: (k) => {
     k.sign(80);
@@ -121,11 +190,12 @@ const PASSAGES = {
     k.gate(2060, false);
     k.capsule(2200, 40);
     k.gate(2330);
-  } }],
+  } },
+  staticYard(5560, 760, 'fuses')],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
   5: [airRaid(5560, 1040, 1, 1)],
   8: [airRaid(2108, 760, 2, 1)],
-  10: [airRaid(5340, 440, 2, 1)],
+  10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower')],
   11: [airRaid(4220, 1140, 2, 2)],
   7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {
     k.sign(80);
@@ -158,7 +228,8 @@ const PASSAGES = {
     k.ledge(1420, 170, 140);
     k.capsule(1490, 215, true);
     k.door(1720, 'foreman');
-  } }]
+  } },
+  staticYard(5260, 760, 'spikes')]
 };
 
 /** Cut the robot passage of stage `id` into `level`, if it has one. */
@@ -167,7 +238,7 @@ export const addMechPassage = (id, level) => {
   for (const s of PASSAGES[id] || []) {
     openStage(level, s.atX, s.w, CALM);
     const k = kit(level, s.atX, s.floorY);
-    k.floor(s.w);
+    if (!s.noFloor) k.floor(s.w);
     s.build(k);
     (level.passages || (level.passages = [])).push({ x: s.atX, w: s.w, floorY: s.floorY, kind: s.kind || 'mech' });
   }

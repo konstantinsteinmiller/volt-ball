@@ -15,7 +15,7 @@ for (const dir of [0, -1, 1]) for (const btn of ['', 'jump', 'dash']) ACTIONS.pu
  * Search level `index` from a stand at (x, floorY) for a stand on ground at or above `goalY` inside [x0, x1].
  * `crystals: false` removes them (the room must then be out of reach). Returns { reached, nodes }.
  */
-export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, max = 60000 }) => {
+export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, dash = true, across = false, max = 60000 }) => {
   const g = makeGame(index, 1), w = g.world, p = g.player
   w.enemies = []; w.strikes = []
   if (!crystals) w.crystals = []
@@ -35,14 +35,14 @@ export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, ma
     return top
   }
   const seen = new Set([key()])
-  push({ y: p.y, s: snap() })
+  push({ y: across ? -p.x : p.y, s: snap() })
   let nodes = 0, best = p.y
   while (heap.length && nodes < max) {
     const node = pop()
     for (const [dir, btn] of ACTIONS) {
       load(node.s)
       if (btn === 'jump') p.tryJump()
-      else if (btn === 'dash') p.tryDash()
+      else if (btn === 'dash') { if (!dash) continue; p.tryDash() }
       let dead = false
       for (let i = 0; i < STEP && !dead; i++) {
         w.time += DT
@@ -57,7 +57,7 @@ export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, ma
       const k = key()
       if (seen.has(k)) continue
       seen.add(k)
-      push({ y: p.y, s: snap() })
+      push({ y: across ? -p.x : p.y, s: snap() })
     }
   }
   return { reached: false, nodes, best: floorY - best - p.h, exhausted: !heap.length }

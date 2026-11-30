@@ -161,7 +161,8 @@ export default {
       'wheel': "Malŝargo haltigas ĝin",
       'airship': "Saltu en la ŝipeton!",
       'fly': "Tenu salton por supreniri",
-      'crystal': "Sparkkristalo: resaltu!"
+      'crystal': "Sparkkristalo: resaltu!",
+      'dash': "Ŝprucu por transsalti la breĉon!"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

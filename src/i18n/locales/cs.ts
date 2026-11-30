@@ -161,7 +161,8 @@ export default {
       'wheel': "Výboj ho zastaví",
       'airship': "Naskoč do člunu!",
       'fly': "Drž skok a stoupej",
-      'crystal': "Jiskrový krystal: skoč znovu!"
+      'crystal': "Jiskrový krystal: skoč znovu!",
+      'dash': "Použij výpad k překonání mezery!"
     },
     'rush': {
       'title': "Souboj bossů"

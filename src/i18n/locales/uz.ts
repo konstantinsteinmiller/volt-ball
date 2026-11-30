@@ -161,7 +161,8 @@ export default {
       'wheel': "Razryad uni to'xtatadi",
       'airship': "Kemaga sakra!",
       'fly': "Ko'tarilish uchun sakrashni ushla",
-      'crystal': "Uchqun kristali: yana sakra!"
+      'crystal': "Uchqun kristali: yana sakra!",
+      'dash': "Bo'shliqdan o'tish uchun dash qiling!"
     },
     'rush': {
       'title': "Boss marafoni"

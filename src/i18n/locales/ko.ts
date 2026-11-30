@@ -161,7 +161,8 @@ export default {
       'wheel': "방전으로 멈춰",
       'airship': "비행정에 올라타!",
       'fly': "점프를 눌러 상승",
-      'crystal': "스파크 수정: 다시 점프!"
+      'crystal': "스파크 수정: 다시 점프!",
+      'dash': "대시로 틈을 건너자!"
     },
     'rush': {
       'title': "보스 러시"

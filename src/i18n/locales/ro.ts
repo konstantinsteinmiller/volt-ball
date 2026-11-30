@@ -161,7 +161,8 @@ export default {
       'wheel': "Descărcarea o oprește",
       'airship': "Sari în navetă!",
       'fly': "Ține săritura ca să urci",
-      'crystal': "Cristal: sari din nou!"
+      'crystal': "Cristal: sari din nou!",
+      'dash': "Folosește dash-ul ca să treci peste gol!"
     },
     'rush': {
       'title': "Maraton de boși"

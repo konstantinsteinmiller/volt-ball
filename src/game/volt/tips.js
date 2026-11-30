@@ -18,9 +18,9 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
+const COACH = { dash: 'dash', punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
 const burstTip = (g, second) => {
   const t = g.tips, p = g.player;
@@ -98,6 +98,12 @@ export const FIND = {
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
     return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }] };
+  },
+  // a gap wider than the jumps carry (the gap run, mechPassages.js): jump, jump again, dash
+  dash: (g) => {
+    const p = g.player, gap = p.onGround && g.world.dashGaps?.find((q) => q.x - p.cx > 24 && q.x - p.cx < 300 && Math.abs(q.y - (p.y + p.h)) < 12);
+    if (!gap) return null;
+    return { spots: [ball(p), { x: gap.x + gap.w / 2, y: gap.y + 30, r: Math.min(240, gap.w * 0.45) }], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: gap.x + gap.w + 60, y2: gap.y - gap.up - 40, lift: 170 }] };
   },
   // the first spark crystal in reach: touch it, jump again
   crystal: (g) => {

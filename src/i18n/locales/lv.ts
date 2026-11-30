@@ -161,7 +161,8 @@ export default {
       'wheel': "Izlāde to aptur",
       'airship': "Lec kuģītī!",
       'fly': "Turi lēcienu, lai celtos",
-      'crystal': "Dzirksteļu kristāls: lec vēlreiz!"
+      'crystal': "Dzirksteļu kristāls: lec vēlreiz!",
+      'dash': "Izmanto dash, lai tiktu pāri spraugai!"
     },
     'rush': {
       'title': "Bosu maratons"

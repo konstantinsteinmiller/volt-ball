@@ -161,7 +161,8 @@ export default {
       'wheel': "Purkaus pysäyttää sen",
       'airship': "Hyppää alukseen!",
       'fly': "Pidä hyppyä noustaksesi",
-      'crystal': "Kipinäkide: hyppää uudestaan!"
+      'crystal': "Kipinäkide: hyppää uudestaan!",
+      'dash': "Syöksy aukon yli!"
     },
     'rush': {
       'title': "Pomojen putki"

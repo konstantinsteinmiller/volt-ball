@@ -161,7 +161,8 @@ export default {
       'wheel': "A kisülés megállítja",
       'airship': "Ugorj a siklóba!",
       'fly': "Tartsd az ugrást: emelkedj",
-      'crystal': "Szikrakristály: ugorj újra!"
+      'crystal': "Szikrakristály: ugorj újra!",
+      'dash': "Száguldj át a résen!"
     },
     'rush': {
       'title': "Főellenség-roham"

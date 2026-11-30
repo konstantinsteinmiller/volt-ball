@@ -86,6 +86,7 @@ export class World {
     this.exit = level.exit ? { ...level.exit } : null;
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
     this.signs = (level.signs || []).map((t) => ({ ...t }));
+    this.dashGaps = (level.dashGaps || []).map((t) => ({ ...t })); // gaps only a dash closes (tips.js)
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
     loadMechs(this, level);
     this.flight = createFlight(level);
