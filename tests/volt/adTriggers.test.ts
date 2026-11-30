@@ -13,7 +13,7 @@ describe('hidden ad triggers on the HUD', () => {
   })
 
   it('the energy bar asks for the interstitial, only while a level is played', () => {
-    expect(hud).toContain('VoltMeter.volt-row(@pointerdown="barTap")')
+    expect(hud).toContain('.volt-stack(@pointerdown="barTap")')
     expect(hud).toMatch(/barTap = [^\n]*hasAds[^\n]*phase === 'playing'[^\n]*registerAdChordTap\('interstitial'\)/)
   })
 

@@ -14,6 +14,7 @@ import { hud, voltGame } from '@/game/volt/host'
 import { registerAdChordTap } from '@/use/useAdDebugChord'
 import { adProviderName } from '@/use/useAds'
 import VoltMeter from './VoltMeter.vue'
+import LevelProgress from './LevelProgress.vue'
 import WeaponChip from './WeaponChip.vue'
 import TankChip from './TankChip.vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
@@ -37,7 +38,9 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
       .stage-name {{ t(`volt.level.${hud.levelId}`) }}
     WeaponChip
     TankChip
-    VoltMeter.volt-row(@pointerdown="barTap")
+    .volt-stack(@pointerdown="barTap")
+      VoltMeter.volt-row
+      LevelProgress
     .hud-buttons
       FHudButton.hud-btn(v-if="isDev" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")
       FHudButton.hud-btn(tone="blue" :icon="isMuted ? 'sound-off' : 'sound'" :aria-label="t('options.soundEffects')" @click="toggleMute()")
@@ -87,6 +90,12 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
   text-overflow: ellipsis
   text-shadow: var(--ui-text-outline)
 
+.volt-stack
+  position: relative
+  flex: 1
+  min-width: 4rem
+  display: flex
+
 .volt-row
   flex: 1
   min-width: 4rem
@@ -102,7 +111,7 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
     row-gap: 1vmin
   .stage-plate
     flex: 1 1 0
-  .volt-row
+  .volt-stack
     order: 10
     flex: 1 1 100%
 

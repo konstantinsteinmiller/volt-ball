@@ -429,6 +429,15 @@ export class Game {
   openLevels() { this.releaseHolds(); this.ui.openModal(LEVELS, this.prism_state.unlockedCount, this.prism_state.currentLevel); }
   releaseHolds() { this.keys.beam = this.keys.radial = false; this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false; this.tapped.beam = this.tapped.radial = false; }
 
+  /** How far along the stage the hero is, 0 at the start to 1 at the extraction device (null where there is no such run: the airship). */
+  _progress() {
+    const w = this.world, p = this.player;
+    if (!w.exit || w.flight) return null;
+    const x0 = w.spawn.x, x1 = w.exit.x + w.exit.w / 2;
+    if (!(x1 > x0 + 1)) return null;
+    return Math.round(clamp((p.cx - x0) / (x1 - x0), 0, 1) * 200) / 200;
+  }
+
   _hud() {
     const lv = LEVELS[this.prism_state.currentLevel];
     const b = this.world.boss;

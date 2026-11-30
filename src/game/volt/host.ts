@@ -34,6 +34,8 @@ export const hud = reactive({
   weapon: { id: 'buster', cost: 0, count: 1 } as WeaponHud,
   /** Energy tanks carried (the HUD chip shows from 1). */
   tanks: 0,
+  /** How far the hero is on the way to the extraction device, 0..1, or null (no run: the airship). */
+  progress: null as number | null,
   /** The Volt line Threshold platforms need on this stage (the meter marks it), or null. */
   threshold: null as number | null,
   /** Bumps on every hit the player takes — the Volt bar shakes on change. */
@@ -90,10 +92,12 @@ export const voltGame = shallowRef<Game | null>(null)
 
 /** The `host.ui` object the engine expects (see game.js header). */
 export const createUiBridge = () => ({
-  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; riding?: number | null }): void {
+  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; riding?: number | null; progress?: number | null }): void {
     const aboard = m.riding != null
     if (riding.value !== aboard) riding.value = aboard
     if (m.tanks != null && hud.tanks !== m.tanks) hud.tanks = m.tanks
+    const pr = m.progress ?? null
+    if (hud.progress !== pr) hud.progress = pr
     const th = m.threshold ?? null
     if (hud.threshold !== th) hud.threshold = th
     const w = m.weapon
