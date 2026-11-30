@@ -164,7 +164,8 @@ export default {
       'fly': "Tahan lompat untuk naik",
       'crystal': "Kristal percik: lompat lagi!",
       'dash': "Dash untuk melewati celah!",
-      'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!"
+      'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!",
+      'rail': "Mendarat di kabel dan meluncur: lompat ke kabel berikutnya!"
     },
     'rush': {
       'title': "Serbuan bos"

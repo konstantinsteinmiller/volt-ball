@@ -164,7 +164,8 @@ export default {
       'fly': "Tartsd az ugrást: emelkedj",
       'crystal': "Szikrakristály: ugorj újra!",
       'dash': "Száguldj át a résen!",
-      'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!"
+      'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!",
+      'rail': "Szállj le a kábelre és csússz: ugorj a következőre!"
     },
     'rush': {
       'title': "Főellenség-roham"

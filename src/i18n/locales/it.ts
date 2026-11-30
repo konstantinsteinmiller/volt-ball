@@ -164,7 +164,8 @@ export default {
       'fly': "Tieni salto per salire",
       'crystal': "Cristallo: salta ancora!",
       'dash': "Scatta per superare il vuoto!",
-      'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!"
+      'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!",
+      'rail': "Atterra sul cavo e scivola: salta per passare al prossimo!"
     },
     'rush': {
       'title': "Assalto ai boss"

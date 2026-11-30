@@ -164,7 +164,8 @@ export default {
       'fly': "Yükselmek için zıplayı tut",
       'crystal': "Kıvılcım kristali: yine zıpla!",
       'dash': "Boşluğu atılarak geç!",
-      'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!"
+      'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!",
+      'rail': "Kabloya in ve kay: bir sonrakine zıpla!"
     },
     'rush': {
       'title': "Boss maratonu"

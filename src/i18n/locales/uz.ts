@@ -164,7 +164,8 @@ export default {
       'fly': "Ko'tarilish uchun sakrashni ushla",
       'crystal': "Uchqun kristali: yana sakra!",
       'dash': "Bo'shliqdan o'tish uchun dash qiling!",
-      'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!"
+      'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!",
+      'rail': "Kabelga tushib sirpaning: keyingisiga sakrang!"
     },
     'rush': {
       'title': "Boss marafoni"

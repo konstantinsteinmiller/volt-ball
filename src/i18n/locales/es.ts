@@ -164,7 +164,8 @@ export default {
       'fly': "Mantén salto para subir",
       'crystal': "Cristal: ¡salta otra vez!",
       'dash': "¡Usa el dash para cruzar el hueco!",
-      'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!"
+      'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!",
+      'rail': "Aterriza en el cable y deslízate: ¡salta al siguiente!"
     },
     'rush': {
       'title': "Desfile de jefes"

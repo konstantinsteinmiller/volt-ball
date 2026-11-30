@@ -164,7 +164,8 @@ export default {
       'fly': "Laikyk šuolį, kad kiltum",
       'crystal': "Kibirkšties kristalas: šok vėl!",
       'dash': "Naudok dash, kad peršoktum tarpą!",
-      'charge': "Laikyk šūvį iki galo: pilnas užtaisas pramuša šarvus!"
+      'charge': "Laikyk šūvį iki galo: pilnas užtaisas pramuša šarvus!",
+      'rail': "Nusileisk ant kabelio ir slysk: šok ant kito!"
     },
     'rush': {
       'title': "Bosų maratonas"

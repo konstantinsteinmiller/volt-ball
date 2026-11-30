@@ -164,7 +164,8 @@ export default {
       'fly': "Drž skok a stoupej",
       'crystal': "Jiskrový krystal: skoč znovu!",
       'dash': "Použij výpad k překonání mezery!",
-      'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!"
+      'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!",
+      'rail': "Dopadni na kabel a jeď: skoč na další!"
     },
     'rush': {
       'title': "Souboj bossů"

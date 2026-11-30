@@ -164,7 +164,8 @@ export default {
       'fly': "Maintenez saut : monter",
       'crystal': "Cristal : ressaute !",
       'dash': "Fonce en dash pour combler le vide !",
-      'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !"
+      'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !",
+      'rail': "Atterris sur le câble pour le suivre : saute vers le suivant !"
     },
     'rush': {
       'title': "Ruée des boss"

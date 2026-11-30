@@ -164,7 +164,8 @@ export default {
       'fly': "Ține săritura ca să urci",
       'crystal': "Cristal: sari din nou!",
       'dash': "Folosește dash-ul ca să treci peste gol!",
-      'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!"
+      'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!",
+      'rail': "Aterizează pe cablu și alunecă: sari pe următorul!"
     },
     'rush': {
       'title': "Maraton de boși"

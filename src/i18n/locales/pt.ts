@@ -164,7 +164,8 @@ export default {
       'fly': "Segure pular para subir",
       'crystal': "Cristal: salta outra vez!",
       'dash': "Use o dash para cruzar o vão!",
-      'charge': "Segure o tiro até o máximo: a carga total quebra a blindagem!"
+      'charge': "Segure o tiro até o máximo: a carga total quebra a blindagem!",
+      'rail': "Aterre no cabo e deslize: pule para o próximo!"
     },
     'rush': {
       'title': "Corrida de chefes"

@@ -34,6 +34,8 @@ const kit = (level, atX, floorY) => {
     bossDoor: (u, h, o) => add('doors', { id: o.id, x: X(u), y: Y(h), w: 40, h, open: false, ...o }),
     wallOver: (u, w, v0, v1) => plat({ x: X(u), y: Y(v1), w, h: v1 - v0, wall: true }),
     ceiling: (u, w, v) => plat({ x: X(u), y: Y(v + 30), w, h: 30 }),
+    // a storm cable to ride (rails.js): from (u0, v0) down or up to (u1, v1); `zip` makes it a zip line
+    rail: (u0, v0, u1, v1, o = {}) => add('rails', { x0: X(u0), y0: Y(v0), x1: X(u1), y1: Y(v1), ...o }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
     hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
@@ -49,6 +51,7 @@ const kit = (level, atX, floorY) => {
     lift: (u, v, w, v2, power, period = 6) => plat({ x: X(u), y: Y(v), w, h: 18, move: { x2: X(u), y2: Y(v2), period }, power }),
     tank: (u, v) => add('tanks', { id: `t${u}`, x: X(u), y: Y(v) }),
     crag: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: v, wall: true, slick: true }),
+    spring: (u, w, vy) => plat({ x: X(u), y: Y(6), w, h: 6, spring: vy }),
     ledge: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18 }),
     capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
     trap: (u, w) => add('traps', { x: X(u), y: Y(20), w, h: 20, period: 0, phase: 0 }),
@@ -122,6 +125,52 @@ const siegeRoom = (atX, floorY) => ({
     k.wallOver(2060, 40, 330, 700);
     k.ceiling(2100, 700, 330);                                // the way out
     k.capsule(2300, 60); k.capsule(2500, 60, true);
+  }
+});
+
+/**
+ * THE ZIP LINE: a short stair up to a pylon, then one long cable down the whole passage. Ride it (the camera pulls back 20 %),
+ * shoot the drones that home in on you before they arrive, and take the energy capsules strung along it: on a clean ride they
+ * carry the hero past a full bar, into OVERPOWERED. A few hang above the cable (jump, land on it again).
+ */
+const zipLine = (atX, floorY) => ({
+  atX, floorY, w: 4500, kind: 'zip', build: (k) => {
+    k.beacon(60);
+    k.sign(120);
+    k.ledge(170, 170, 150); k.ledge(340, 330, 130); k.ledge(500, 470, 120);   // the stair up to the pylon (each step within a double jump)
+    const U0 = 660, V0 = 520, U1 = 4100, V1 = 70, lineV = (u) => V0 + ((V1 - V0) * (u - U0)) / (U1 - U0);
+    k.rail(U0, V0, U1, V1, { zip: true, speed: 560 });
+    for (let i = 0; i < 9; i++) { // the drones: hovering over the cable until the hero is near
+      const u = 1500 + i * 280;
+      k.foe('float', u, lineV(u) + 70 + (i % 3) * 40, { homing: true, range: 700, homeSpeed: 300 + (i > 5 ? 40 : 0), x1: u, x2: u });
+    }
+    for (let i = 0; i < 11; i++) { // the capsules: on the cable (player centre is ~24 above it), a few above it for a jump
+      const u = 950 + i * 270, big = i % 4 === 3;
+      k.capsule(u, lineV(u) + 26, big);
+      if (i % 3 === 1) k.capsule(u + 130, lineV(u + 130) + 170, false);
+    }
+    k.capsule(4300, 40, true);
+  }
+});
+
+/**
+ * THE RAIL YARD: three cables over a pit, each starting a little past where the last one ends and a little higher or lower: ride one,
+ * jump (the double jump is back) and land on the next. Volt charges all the way; drones patrol the gaps.
+ */
+const railYard = (atX, floorY) => ({
+  atX, floorY, w: 3000, kind: 'rails', noFloor: true, build: (k) => {
+    k.ground(0, 480);
+    k.spring(250, 90, 1250);                           // a spring to throw you up to the first cable
+    k.pit(480, 1900);
+    k.rail(400, 290, 1080, 190);
+    k.rail(1160, 340, 1840, 250);
+    k.rail(1920, 400, 2540, 140);
+    k.ground(2380, 620);
+    const L = [[400, 290, 1080, 190], [1160, 340, 1840, 250], [1920, 400, 2540, 140]];
+    for (const [u0, v0, u1, v1] of L) for (let i = 1; i <= 4; i++) { const u = u0 + ((u1 - u0) * i) / 5; k.capsule(u, v0 + ((v1 - v0) * i) / 5 + 26, i === 4); }
+    k.foe('float', 1100, 230, { x1: 1000, x2: 1260 });
+    k.foe('float', 1880, 330, { x1: 1760, x2: 2020 });
+    k.capsule(2750, 40, true);
   }
 });
 
@@ -242,12 +291,13 @@ const PASSAGES = {
     k.gate(2330);
   } },
 
-  staticYard(5560, 760, 'fuses')],
+  staticYard(5560, 760, 'fuses'),
+  zipLine(5560, 760)],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
   5: [airRaid(5560, 1040, 1, 1)],
-  8: [airRaid(2108, 760, 2, 1)],
-  10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower')],
-  11: [airRaid(4220, 1140, 2, 2)],
+  8: [airRaid(2108, 760, 2, 1), zipLine(2108, 760)],
+  10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower'), railYard(5340, 440)],
+  11: [airRaid(4220, 1140, 2, 2), zipLine(4220, 1140)],
   7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {
     k.sign(80);
     k.suit(230, 2700);
@@ -280,7 +330,8 @@ const PASSAGES = {
     k.capsule(1490, 215, true);
     k.door(1720, 'foreman');
   } },
-  staticYard(5260, 760, 'spikes')]
+  staticYard(5260, 760, 'spikes'),
+  railYard(5260, 760)]
 };
 
 /** Cut the robot passage of stage `id` into `level`, if it has one. */

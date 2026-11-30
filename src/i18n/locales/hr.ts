@@ -164,7 +164,8 @@ export default {
       'fly': "Drži skok za uspon",
       'crystal': "Kristal: skoči opet!",
       'dash': "Koristi dash za prelazak procjepa!",
-      'charge': "Drži pucanj do kraja: puni naboj probija oklop!"
+      'charge': "Drži pucanj do kraja: puni naboj probija oklop!",
+      'rail': "Doskoči na kabel i klizi: skoči na sljedeći!"
     },
     'rush': {
       'title': "Juriš na šefove"

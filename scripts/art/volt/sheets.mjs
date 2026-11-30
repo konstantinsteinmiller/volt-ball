@@ -91,6 +91,7 @@ export const ART_SHEETS = [
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
   { id: 'warden-parts', source: 'art-sheets/painted/warden-parts', kind: 'rig', mode: 'grid', faces: 'right', captions: false, rows: [['warden-body', 'beetle-wing', 'warden-pincer']] },
   { id: 'bside', source: 'art-sheets/painted/bside', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['bdoor', 'bcore']] },
+  { id: 'rails', source: 'art-sheets/painted/rails', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['pylon', 'cable']] },
   { id: 'barrel', source: 'art-sheets/painted/barrel', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['barrel']] },
   { id: 'machine', source: 'art-sheets/painted/machine', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['machine', 'machine-smashed']] },
   { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },

@@ -173,6 +173,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.scale(view.scale, view.scale);
   ctx.translate(-view.camX, -view.camY);
 
+  drawRails(ctx, world, time, view, player);
   drawWires(ctx, world, time, view);
   drawSkyRush(ctx, world.flight, view, time); // the airship stage: clouds and wind rushing past
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
@@ -1871,6 +1872,40 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   if (b.archetype === 'overlord' && cy >= b._arenaH * 0.45) gaugeAt = cy + Math.min(b.h * 0.5 - H * 0.08, (b._arenaH - 80 - H * 0.3) - cy) - H * 1.04;
   drawBossGauge(ctx, b, cx, gaugeAt, time);
   return true;
+};
+
+// ── Power lines (rails.js): the cable the hero grinds along, with a pylon at each end ─────────────────────────────────────
+// Painted (Art Desk, rails sheet): the pylon, and a cable segment laid end to end along the line; an ink line stands in until they
+// are in. The cable under the hero lights up while he rides it.
+const groundBelow = (world, x, y) => {
+  let gy = y + 420;
+  for (const p of world.platforms) if (!p.wall && p.x <= x && p.x + p.w >= x && p.y > y + 30 && p.y < gy) gy = p.y;
+  return gy;
+};
+const drawRails = (ctx, world, time, view, player) => {
+  for (const r of world.rails || []) {
+    if (!inView(view, Math.min(r.x0, r.x1), Math.min(r.y0, r.y1) - 200, Math.abs(r.x1 - r.x0), Math.abs(r.y1 - r.y0) + 500, 100)) continue;
+    const ang = Math.atan2(r.y1 - r.y0, r.x1 - r.x0), len = Math.hypot(r.x1 - r.x0, r.y1 - r.y0);
+    const riding = player && player.grind && player.grind.rail === r;
+    const pyl = sprite('prop/pylon');
+    for (const [x, y] of [[r.x0, r.y0], [r.x1, r.y1]]) {
+      const gy = groundBelow(world, x, y), h = clamp(gy - y + 100, 170, 560);
+      if (pyl) { const w = pyl.meta.w * (h / pyl.meta.h); ctx.drawImage(pyl.img, x - w / 2, y - 100, w, h); }
+      else { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x, y - 60); ctx.lineTo(x, gy); ctx.stroke(); ctx.strokeStyle = '#5a6584'; ctx.lineWidth = 5; ctx.stroke(); }
+    }
+    const seg = sprite('prop/cable'), thick = 26;
+    ctx.save(); ctx.translate(r.x0, r.y0); ctx.rotate(ang);
+    if (seg) {
+      const sl = seg.meta.w * (thick / seg.meta.h), n = Math.ceil(len / sl);
+      for (let i = 0; i < n; i++) ctx.drawImage(seg.img, i * sl, -thick / 2, sl + 1, thick);
+    } else { ctx.lineCap = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke(); ctx.strokeStyle = '#4a5578'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (riding) { // lit under the hero: a travelling glow
+      const px = clamp((player.cx - r.x0) / Math.cos(ang), 0, len);
+      const g = ctx.createRadialGradient(px, 0, 4, px, 0, 90); g.addColorStop(0, 'rgba(255,214,70,0.75)'); g.addColorStop(1, 'rgba(255,214,70,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, 0, 90, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
 };
 
 // ── The B-side rooms (bsides.js): the summit door, and the golden core at the far end of its room ─────────────────────────

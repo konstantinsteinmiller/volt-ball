@@ -178,6 +178,12 @@ export const updateEnemies = (world, dt, player) => {
       const t = (Math.sin(e.phase * 1.4) * 0.5 + 0.5);
       const nx = e.x1 + t * span;
       if (!enemyHitsWall(walls, e, nx)) { e.dir = nx > e.x ? 1 : -1; e.x = nx; }
+    } else if (e.type === 'float' && e.homing) {
+      // a ZIP-LINE drone (rails.js): hovers until the hero is close, then flies straight at him; shoot it down before it arrives
+      const dx = player.cx - (e.x + e.w / 2), dy = player.cy - (e.y + e.h / 2), d = Math.hypot(dx, dy) || 1;
+      if (player.alive && d < (e.range || 760)) { e.homeOn = true; }
+      if (e.homeOn && player.alive) { const sp = e.homeSpeed || 300; e.x += (dx / d) * sp * dt; e.y += (dy / d) * sp * 0.85 * dt; e.dir = dx > 0 ? 1 : -1; }
+      else e.y = e.baseY + Math.sin(e.phase * 2.2) * 18;
     } else if (e.type === 'float') {
       const span = Math.max(1, e.x2 - e.x1);
       const nx = e.x1 + (Math.sin(e.phase * 1.1) * 0.5 + 0.5) * span;

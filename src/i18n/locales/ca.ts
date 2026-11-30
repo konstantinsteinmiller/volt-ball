@@ -164,7 +164,8 @@ export default {
       'fly': "Mantén salt per pujar",
       'crystal': "Cristall: torna a saltar!",
       'dash': "Fes un dash per travessar el buit!",
-      'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!"
+      'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!",
+      'rail': "Aterra al cable i llisca: salta al següent!"
     },
     'rush': {
       'title': "Marató de caps"

@@ -164,7 +164,8 @@ export default {
       'fly': "Håll hopp för att stiga",
       'crystal': "Gnistkristall: hoppa igen!",
       'dash': "Dasha över gapet!",
-      'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!"
+      'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!",
+      'rail': "Landa på kabeln och åk med: hoppa till nästa!"
     },
     'rush': {
       'title': "Bossrusning"

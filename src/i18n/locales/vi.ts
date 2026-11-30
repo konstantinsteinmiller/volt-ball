@@ -164,7 +164,8 @@ export default {
       'fly': "Giữ nhảy để bay lên",
       'crystal': "Pha lê tia lửa: nhảy tiếp!",
       'dash': "Lướt nhanh để vượt qua khoảng trống!",
-      'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!"
+      'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!",
+      'rail': "Đáp lên dây cáp để trượt: nhảy sang dây tiếp theo!"
     },
     'rush': {
       'title': "Đại chiến trùm"

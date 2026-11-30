@@ -164,7 +164,8 @@ export default {
       'fly': "Sprung halten: steigen",
       'crystal': "Funkenkristall: spring nochmal!",
       'dash': "Dash schließt die Lücke!",
-      'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!"
+      'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!",
+      'rail': "Auf dem Kabel landen und mitfahren: springen für das nächste!"
     },
     'rush': {
       'title': "Boss-Marathon"

@@ -70,7 +70,7 @@ Suggested order (my judgement): spark crystals, static parry, pogo and ghost tri
 - **Why longer playtime:** Dense difficulty means many attempts in little space: the most playtime per authored screen.
 - **Effort:** M (S days, M a week or two, L longer) · **Expected impact:** High
 
-## 9. [ ] Power-line grinding
+## 9. [x] Power-line grinding
 
 - **From:** Sonic rail grinding, Ori escape sequences
 - **What:** Land on the storm cables and ride them at speed, hopping between lines, charging Volt while you grind. The blackout chase happens on rails.

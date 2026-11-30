@@ -164,7 +164,8 @@ export default {
       'fly': "Houd sprong om te stijgen",
       'crystal': "Vonkkristal: spring nog eens!",
       'dash': "Dash om de kloof te overbruggen!",
-      'charge': "Houd het schot ingedrukt tot vol: een volle lading kraakt pantser!"
+      'charge': "Houd het schot ingedrukt tot vol: een volle lading kraakt pantser!",
+      'rail': "Land op de kabel en glij mee: spring naar de volgende!"
     },
     'rush': {
       'title': "Baas-marathon"

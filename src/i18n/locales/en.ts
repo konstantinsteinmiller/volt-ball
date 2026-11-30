@@ -168,7 +168,8 @@ export default {
       'fly': "Hold jump to climb",
       'crystal': "Spark crystal: jump again!",
       'dash': "Dash to close the gap!",
-      'charge': "Hold the shot to full: a full charge cracks armor!"
+      'charge': "Hold the shot to full: a full charge cracks armor!",
+      'rail': "Land on the cable to ride it: jump to hop to the next one!"
     },
     'rush': {
       'title': "Boss rush"

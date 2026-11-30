@@ -164,7 +164,8 @@ export default {
       'fly': "Qalxmaq üçün tullanmanı saxla",
       'crystal': "Qığılcım kristalı: yenə tullan!",
       'dash': "Boşluğu keçmək üçün dash et!",
-      'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!"
+      'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!",
+      'rail': "Kabelə en və sürüş: növbətisinə tullan!"
     },
     'rush': {
       'title': "Boss marafonu"

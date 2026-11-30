@@ -9,6 +9,7 @@ import { loadHazards } from './hazards.js';
 import { NEW_FOE_SPEC, initNewFoe, isNewFoe, takeHit, boom } from './newFoes.js';
 import { loadMechs } from './mech.js';
 import { createFlight } from './flight.js';
+import { loadRails } from './rails.js';
 import { aabbOverlap, TAU, clamp, rng } from './core.js';
 
 export class World {
@@ -74,6 +75,7 @@ export class World {
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
     this.signs = (level.signs || []).map((t) => ({ ...t }));
     this.dashGaps = (level.dashGaps || []).map((t) => ({ ...t })); // gaps only a dash closes (tips.js)
+    loadRails(this, level); // power cables to grind along (rails.js)
     this.warps = (level.warps || []).map((t) => ({ ...t })); // doors to the B-side rooms (bsides.js)
     this.cores = (level.cores || []).map((c) => ({ ...c, taken: false })); // their golden cores
     this.bsides = level.bsides || [];
@@ -132,7 +134,7 @@ export class World {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
         noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
       };
       if (isNewFoe(e.type)) initNewFoe(foe, e);

@@ -164,7 +164,8 @@ export default {
       'fly': "Hold hop for at stige",
       'crystal': "Gnistkrystal: hop igen!",
       'dash': "Dash over hullet!",
-      'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!"
+      'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!",
+      'rail': "Land på kablet og glid med: hop til det næste!"
     },
     'rush': {
       'title': "Boss-ræs"

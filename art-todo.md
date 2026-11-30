@@ -20,6 +20,8 @@ Cheapest wins: only the drawing code needs changing, no new art.
 
 Also repainted: the Bastion Flicker (warden) as three matching parts (`warden-parts`: body with the shell lifted at the rear, wing, mandible).
 
+- **Power lines (`rails` sheet: `prop/pylon`, `prop/cable`)**: prompt and slicer entry are in `scripts/art/volt/`; Gemini refused with "limit reached" on 2026-11-30 (22:04) even though the owner saw 0 % usage. Run `DAILY_CAP=999 node scripts/art/volt/paint.mjs rails`, then `node scripts/art/volt/slice.mjs rails`, then add `add(level.rails?.length, 'prop/pylon', 'prop/cable');` to `stageArt` in `assetPlan.js`. The renderer draws a plain cable and lattice pylons until then.
+
 ## 2. No painting exists at all (canvas drawing only)
 
 Ordered by how much of the screen they take.

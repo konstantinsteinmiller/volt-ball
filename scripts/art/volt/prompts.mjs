@@ -388,6 +388,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'rails', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of 2 parts of a storm POWER LINE for a side-view 2D platformer: a pylon and a cable segment',
+      cols: 2, rows: 1,
+      cells: [
+        'PYLON: a tall slender steel power pylon seen straight from the front: a storm-slate lattice tower narrowing to the top, two wide crossarms near the top each with three fat teal glass insulators hanging from them, rivets, a few thick black cables hanging off the arms, a thick black ink outline, halftone shading, a faint sulfur glow on the insulators. About 1 to 4 (as wide as a quarter of its height). Standing on the ground, NO ground drawn.',
+        'CABLE SEGMENT: ONE short straight piece of a thick high-voltage power cable seen from the side, perfectly horizontal, about 8 times as long as it is thick: a black-ink outline, a dark slate braided rubber sheath with cream highlights and halftone shading, and a thin glowing sulfur-yellow core line running through its middle; BOTH ENDS CUT FLAT AND IDENTICAL so segments can be laid end to end without a seam.'
+      ],
+      consistency: 'Both share one hand: cute, chunky, comic storm-ink look, thick black ink outlines, halftone shading, storm slate, cream, teal and sulfur yellow, matching the rest of the game. NO letters, NO words. Each part alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: the pylon fills about 90% of its cell height; the cable segment fills about 85% of its cell width and stays thin.'
+    })
+  },
+  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',

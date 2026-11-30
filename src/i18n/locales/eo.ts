@@ -164,7 +164,8 @@ export default {
       'fly': "Tenu salton por supreniri",
       'crystal': "Sparkkristalo: resaltu!",
       'dash': "Ŝprucu por transsalti la breĉon!",
-      'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!"
+      'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!",
+      'rail': "Surteriĝu sur la kablo kaj glitu: saltu al la sekva!"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

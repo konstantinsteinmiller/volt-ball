@@ -164,7 +164,8 @@ export default {
       'fly': "Pidä hyppyä noustaksesi",
       'crystal': "Kipinäkide: hyppää uudestaan!",
       'dash': "Syöksy aukon yli!",
-      'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!"
+      'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!",
+      'rail': "Laskeudu kaapelille ja liu: hyppää seuraavalle!"
     },
     'rush': {
       'title': "Pomojen putki"

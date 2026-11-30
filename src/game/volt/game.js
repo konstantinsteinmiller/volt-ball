@@ -47,6 +47,7 @@ import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
 import { Tips } from './tips.js';
+import { stepGrind, catchRail, RAIL } from './rails.js';
 
 const FIXED = 1 / 120;
 
@@ -554,6 +555,13 @@ export class Game {
     // desktop: pulled back ~20 % (CAM_ZOOM); never further than the stage is tall, so no void shows below the floor
     const desk = !portrait && !b && this.cssW >= 900;
     if (desk) scale = Math.max(scale * CAM_ZOOM, Math.min(scale, this.cssH / Math.max(1, this.world.h - (this.world.top || 0))));
+    // the ZIP LINE pulls the view back another 20 % on every device, and eases back in after the jump off (rails.js)
+    {
+      const zdt = clamp(this.time - (this._zt ?? this.time), 0, 0.1); this._zt = this.time;
+      const want = this.player.grind && this.player.grind.rail.zip && !b ? RAIL.zipZoom : 1, z = this._zipZ ?? 1;
+      this._zipZ = z + (want - z) * (1 - Math.exp(-zdt * (want < z ? 3 : 1.6)));
+      scale *= this._zipZ;
+    }
     const visW = this.cssW / scale, visH = this.cssH / scale;
     const p = this.player;
     // A calm camera. It does not chase the hero: it holds still while the hero moves inside a box around the middle
@@ -676,7 +684,7 @@ export class Game {
     if (flying(fl)) {
       this.arsenal.current = 'buster'; // the ship fires the buster's shot, nothing else
       if (fl.stage !== 'takeoff') stepShip(this.world, this.player, fl, this.input, dt, fl.stage === 'cruise' ? fl.cfg.speed : 0);
-    } else this.player.update(dt, this.input, this.world);
+    } else if (!stepGrind(this, dt)) { this.player.update(dt, this.input, this.world); catchRail(this); }
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
