@@ -153,6 +153,9 @@ const drawBossPointer = (ctx, world, view, time) => {
   ctx.restore();
 };
 
+// Preview videos are "pure gameplay": with ?clean=1 (dev server only) the canvas draws none of its own interface.
+const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('clean') === '1';
+
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;
   const off = juice.offset();
@@ -182,16 +185,16 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawEnemies(ctx, world, time, player, view);
   drawBossExtras(ctx, world, time, view);
   drawBoss(ctx, world, time, player);
-  drawBossPointer(ctx, world, view, time);
+  if (!CLEAN_FEED) drawBossPointer(ctx, world, view, time);
   drawDebris(ctx, juice);
   drawProjectiles(ctx, world);
   drawRadial(ctx, world, time, view);
   drawBurstAim(ctx, world, skills, player, time);
   drawBeam(ctx, world, time);
-  drawTutorial(ctx, world, time, view);
+  if (!CLEAN_FEED) drawTutorial(ctx, world, time, view);
   drawAura(ctx, player, st.extraction, time);
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
-  if (st.ghost) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
+  if (st.ghost && !CLEAN_FEED) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
   drawMechs(ctx, world, player, time, view, view.scale * dpr);
   drawPlayer(ctx, player, skills, world, time);
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
@@ -200,8 +203,8 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawPuffs(ctx, juice);
   drawParticles(ctx, juice);
   drawHazardsFront(ctx, world, time, view); // strike bolts, the blackout wall
-  drawLabels(ctx, juice, view);
-  drawCallout(ctx, juice.callouts, player, view, (k) => (juice.tr ? juice.tr(`volt.say.${k}`) : k), juice.reduced);
+  if (!CLEAN_FEED) drawLabels(ctx, juice, view);
+  if (!CLEAN_FEED) drawCallout(ctx, juice.callouts, player, view, (k) => (juice.tr ? juice.tr(`volt.say.${k}`) : k), juice.reduced);
 
   ctx.restore();
 
@@ -1481,6 +1484,7 @@ const RIGS = {
 
 // an inked health bar over a foe, shown for 2.5 s after it is hit (always on a tough one)
 const drawEnemyHp = (ctx, e, time) => {
+  if (CLEAN_FEED) return;
   if (e.hp >= e.maxHp) return;
   if (e.maxHp <= 40 && time - (e._hpShownAt ?? -9) > 2.5) return;
   const w = Math.max(36, e.w), x = e.x + e.w / 2 - w / 2, y = e.y - 18, f = clamp(e.hp / e.maxHp, 0, 1);
@@ -1634,6 +1638,7 @@ const drawBossCracks = (ctx, H, lost, time) => {
 // The boss's armor gauge, riding above it: one inked plate per armor point —
 // intact plates glow, broken ones are shattered slate; the last one broken flashes
 const drawBossGauge = (ctx, b, cx, top, time) => {
+  if (CLEAN_FEED) return;
   const n = b.maxArmor, pw = 26, ph = 16, gap = 5, w = n * pw + (n - 1) * gap;
   let x = cx - w / 2;
   const y = top - ph - 10;

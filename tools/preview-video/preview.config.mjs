@@ -11,9 +11,9 @@
  *   preview-videos/lossless/<scenario>-<format>-<orientation>-<W>x<H>.mp4 (+ .png poster)
  *   preview-videos/high/…     the same clips as upload-ready H.264 4:2:0
  *
- * The clip is the game's own best minute: the first boss fought from the perch — charge, the Max Power beam, armor plates tearing off,
- * the refuel capsules arcing home — to the kill and the new-weapon result. It is driven through the debug handle `window.__prism`
- * (game.js installDebugApi) and recorded WITH the interface: the Volt bar and the boss armor bar are why the premise reads at a glance.
+ * The clips are cut from one shot library (scenarios/_shots.mjs) with NO interface: tower wall-kicks, the charged shot through
+ * crystal plugs, capsules and secret tanks, the robot punching steel, OVERPOWERED, the bosses and the Storm Dynamo. Success and
+ * fail, 10 s and 30 s, portrait and landscape; the CrazyGames format is success only, opening on the cover.
  */
 
 export default {
@@ -39,7 +39,7 @@ export default {
   formats: {
     '10s': {
       durationMs: 10_000,
-      urlParams: { tier: 'high', watch: '0' },
+      urlParams: { tier: 'high', watch: '0', lite: '0' },
       orientations: {
         portrait: { width: 720, height: 1280, dpr: 2, isMobile: true, hasTouch: true },
         landscape: { width: 1280, height: 720, dpr: 2, isMobile: true, hasTouch: true }
@@ -48,28 +48,28 @@ export default {
     // A different story, not a longer one: the whole first boss at its shipping 4 plates, to the result card.
     '30s': {
       durationMs: 30_000,
-      urlParams: { tier: 'high', watch: '0' },
+      urlParams: { tier: 'high', watch: '0', lite: '0' },
       orientations: {
         portrait: { width: 1080, height: 1920, dpr: 3, isMobile: true, hasTouch: true },
         landscape: { width: 1920, height: 1080, dpr: 3, isMobile: true, hasTouch: true }
       },
-      scenarios: { success: 'success-30s' }
+      scenarios: { success: 'success-30s', fail: 'fail-30s' }
     },
     // The CrazyGames upload (`pnpm preview:video:cg`): 15-20 s, 1080p, no sound, opening on the cover, never fast-forwarded (see
     // scenarios/cg.mjs). Landscape 16:9 and portrait 2:3 as the docs ask; `tall` is the same take at 9:16 for a form that wants that.
     crazygames: {
       durationMs: 18_500,
       quality: ['high'],
-      urlParams: { tier: 'high', watch: '0' },
+      urlParams: { tier: 'high', watch: '0', lite: '0' },
       orientations: {
         landscape: { width: 1920, height: 1080, dpr: 3, isMobile: true, hasTouch: true },
         portrait: { width: 1080, height: 1620, dpr: 2, isMobile: true, hasTouch: true },
         tall: { width: 1080, height: 1920, dpr: 3, isMobile: true, hasTouch: true }
       },
-      scenarios: { success: 'cg' }
+      scenarios: { success: 'cg', fail: null }
     }
   },
-  scenarios: ['success'],
+  scenarios: ['success', 'fail'],
 
   fps: 30,
   //   lossless — `-qp 0 -pix_fmt yuv444p`: the master. Big, and Safari and QuickTime will not play 4:4:4.
@@ -79,8 +79,9 @@ export default {
   capture: 'virtual',
   seedRandom: 7,
 
-  // The interface stays on (see the header): no clean feed.
-  clean: { enabled: false, keep: [], hide: [], suppressCanvasText: false, urlParams: {} },
+  // Pure gameplay, no HUD (roadmap #vid-3): only the game canvas stays in the page, no canvas text, and `clean=1` tells the
+  // renderer to leave out the interface it draws itself (render.js CLEAN_FEED).
+  clean: { enabled: true, keep: ['canvas.volt-canvas'], suppressCanvasText: true, urlParams: { clean: '1' } },
 
   // The forced dark-mode guard never starts. (Each format also pins the render: the high tier and no tier watchdog — a recording machine has
   // no GPU, so the watchdog would otherwise drop the look to low mid-take.)

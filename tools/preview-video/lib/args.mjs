@@ -272,6 +272,9 @@ export function parseArgs(argv, config) {
           height -= height % 2
         }
 
+        // a format may leave a scenario out: map it to null
+        if (format.scenarios && scenarioId in format.scenarios && format.scenarios[scenarioId] === null) continue
+
         /** @type {Variant} */
         const variant = {
           scenarioId,

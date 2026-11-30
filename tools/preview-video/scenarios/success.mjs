@@ -1,37 +1,26 @@
 /**
- * ─── SUCCESS (10 s): "height plus charge" ────────────────────────────────────
- *
- * WHAT THE VIEWER SEES: the spark on the perch under the Gunner. It charges, the arcs pull in, the Max Power
- * beam tears into the hull: armor plates fly off, the screen freezes and slows, the refuel capsules arc home.
- * Twice more, the volleys telegraphed in between, and the third crack kills it: chain explosions, a white wash.
- *
- * BEAT SHEET  (10 s @ 30 fps = 300 frames)
- *   0.0–2.6  the charge build-up on the perch
- *   2.6      crack 1 (hitstop, slow-mo, debris, homing capsules)
- *   ~5.5     crack 2
- *   ~8.4     crack 3 = the kill; the defeat spectacle runs to the end
+ * ─── SUCCESS (10 s): the action keeps climbing, one cut after another ────────
+ *   0.0  wall-kicking up the tower      1.6  the charged shot through the crystal plugs
+ *   3.4  the robot punching steel       5.2  the OVERPOWERED rush
+ *   6.9  the boss, on its last plate: it goes down
  */
-
-import * as g from './_drive.mjs'
+import * as s from './_shots.mjs'
 
 export default {
   id: 'success',
-  label: 'Height plus charge',
+  label: 'The climb to the kill',
 
   async setup(ctx) {
-    await g.boot(ctx)
-    await g.toGunnerPerch(ctx, 3)
-    ctx.log.info(`opening state: ${JSON.stringify(await g.state(ctx))}`)
+    await s.boot(ctx, [3, 9, 2])
+    // frame 0 is the first shot, already staged
   },
 
   async record(ctx) {
-    ctx.beat('opening')
-    for (let k = 1; k <= 3; k++) {
-      await g.maxShot(ctx)
-      if (k === 1) ctx.beat('poster')
-      ctx.log.info(`crack ${k}: ${JSON.stringify(await g.state(ctx))}`)
-      await ctx.wait(250)
-    }
-    await ctx.wait(ctx.durationMs)
+    await s.climb(ctx, 1800)
+    ctx.beat('poster')
+    await s.plugs(ctx, 2000)
+    await s.robot(ctx, 1950)
+    await s.overpowered(ctx, 1750)
+    await s.gunner(ctx, 2500, { plates: 1, killTail: true })
   }
 }
