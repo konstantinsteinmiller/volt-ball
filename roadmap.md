@@ -20,6 +20,7 @@
 - [x] #7 update the loading bar on the FLogoProgress/loadingscreen/initial html with the player character getting charged from empty (whitish character) to overcharged state from 0%->100%, while it moves from left to right like the progressbar and on the -5% there is a checkpoint image with the bulb head, which is the charging for the loading bar character, paint new art if needed with art-desk.
 - [ ] #8 Introduce a new mini-boss fight in the middle of a level that can be fought with a robot exoskeleton suit and other gadgets like exploding barrels.
 - [x] #9 add a small screen shake on hitting enemies or bosses with a fully charged shot, the screen shake should not go overboard, check c:/users/konst/chaos-arena project, it had a useScreenshake composable just as Nexusorbiter or Spin&Mow.
+- [x] #10 are there any unpainted assets left in the game? list them in art-todo.md
 
 - [x] #120 The game needs better ULTRA-HIGH-CTR(20%+) cover images painted with
   Gemini for all the platforms (800x800, 1920x1080, 1080x1920(only jpg), 800x1200(only webp), 1360x850(only with logo, only jpg), 800x450(only with logo, only webp), 400x225(only with logo, only jpg),
