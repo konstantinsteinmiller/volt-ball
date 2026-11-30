@@ -1269,11 +1269,5 @@
   "h": 256,
   "faces": "front",
   "from": "dashcrystal"
- },
- "ui/progress-frame": {
-  "w": 458,
-  "h": 64,
-  "faces": "front",
-  "from": "progress-frame"
  }
 }

@@ -10,6 +10,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud, tutor } from '@/game/volt/host'
+import LevelProgress from './LevelProgress.vue'
 
 const { t } = useI18n()
 const ariaLabel = computed(() => t('volt.hud.volt'))
@@ -71,6 +72,7 @@ watch(() => hud.hurtTick, () => {
       .volt-fill(:style="{ width: `${fill}%` }")
       .volt-line(v-if="hud.threshold" :class="{ 'is-below': hud.volt < hud.threshold }" :style="{ left: `${hud.threshold}%` }")
       .volt-ghost(v-if="ghost" :class="{ 'is-debt': ghost.debt }" :style="{ left: ghost.left, width: ghost.width }")
+    LevelProgress
   .volt-readout(:class="`is-${state}`") {{ readout }}
     span.over-mark(v-if="hud.over") ⚡
 </template>

@@ -336,18 +336,6 @@ export const JOBS = [
     })
   },
   {
-    id: 'progress-frame', grid: { cols: 1, rows: 1 },
-    prompt: sheet({
-      intro: 'a sheet with ONE drawing for a game HUD: a slim empty LEVEL-PROGRESS TRACK FRAME, in a storm-and-ink comic style',
-      cols: 1, rows: 1,
-      cells: [
-        'LEVEL PROGRESS FRAME: ONE very long, very thin horizontal track frame, about 14 times wider than tall, seen straight-on: a slim storm-slate metal casing with a thick black ink outline, a thin cream inner rim, small riveted rounded end caps with a tiny teal bolt on each end, halftone shading. The inner channel is EMPTY: flat dark navy with a faint halftone, completely empty (no fill, no marks, no ticks, nothing inside). It fills most of the width of its row.'
-      ],
-      consistency: 'Same hand and colours as the rest of the game: the Storm Ink look, thick black ink outline, cream, storm-slate, teal and sulfur-yellow, halftone shading. One drawing alone on flat magenta. LAYOUT: one single continuous flat magenta field, NO panel borders, NO dividing lines, NO boxes, NO captions, NO labels, NO text of any kind.',
-      scale: 'SIZE: the frame spans about 90% of the image width, centred.'
-    })
-  },
-  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',
