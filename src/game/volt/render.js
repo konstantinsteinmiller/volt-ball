@@ -1132,6 +1132,24 @@ const drawSwitchStand = (ctx, world, s) => {
   ctx.fillStyle = '#e8dcc0'; for (const dx of [-17, 17]) { ctx.beginPath(); ctx.arc(s.x + dx, s._floor - 5, 2.2, 0, TAU); ctx.fill(); }
   ctx.restore();
 };
+// A switched-on switch crackles: a pulsing teal glow and a few short arcs that re-roll their shape and angle ~12 times a second.
+const ss0 = (s) => s.on && !!sprite(s.power ? 'prop/node' : 'prop/switch');
+const drawLiveSwitch = (ctx, s, time, ss) => {
+  const pulse = 0.5 + 0.5 * Math.sin(time * 9 + s.x * 0.01);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 54);
+  g.addColorStop(0, `rgba(95,240,224,${0.4 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(95,240,224,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 54, 0, TAU); ctx.fill();
+  const tick = (time * 12) | 0;
+  for (let k = 0; k < 4; k++) {
+    const seed = tick * 7919 + k * 104729 + (s.x | 0), r1 = ((seed * 9301 + 49297) % 233280) / 233280, r2 = ((seed * 4129 + 8191) % 65521) / 65521;
+    const a = r1 * TAU, r0 = 9 + r2 * 6, r = 30 + r2 * 26;
+    strokeBolt(ctx, s.x + Math.cos(a) * r0, s.y + Math.sin(a) * r0, s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, seed, { amp: 7 + r2 * 6, w: 1.6, col: RC.switchOn, core: '#eafff8', alpha: 0.55 + 0.4 * r1, seg: 7 });
+  }
+  ctx.restore();
+  flashSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 54) / ss.meta.h, 1, 'centre', 0.12 + 0.18 * pulse);
+};
+
 const drawSwitches = (ctx, world, time, view) => {
   for (const s of world.switches) {
     if (!inView(view, s.x, s.y)) continue;
@@ -1145,7 +1163,10 @@ const drawSwitches = (ctx, world, time, view) => {
       ctx.restore();
     }
     // painted: a conductor node for what it powers, a lever for a door
-    const ss = sprite(s.power ? (s.on ? 'prop/node-on' : 'prop/node') : (s.on ? 'prop/switch-on' : 'prop/switch'));
+    // (once on, the unlit painting is drawn and the lightning around it is LIVE: the painted "on" ones carry their bolts frozen
+    // in the picture, which read as a still photo of a spark)
+    const live = !!ss0(s);
+    const ss = sprite(s.power ? (s.on && !live ? 'prop/node-on' : 'prop/node') : (s.on && !live ? 'prop/switch-on' : 'prop/switch'));
     if (ss) {
       if (!s.on) { // a sulfur halo: the thing to shoot must stand out from the dark backdrop
         const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 46);
@@ -1153,6 +1174,7 @@ const drawSwitches = (ctx, world, time, view) => {
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 46, 0, TAU); ctx.fill();
       }
       drawSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 54) / ss.meta.h);
+      if (s.on && live) drawLiveSwitch(ctx, s, time, ss);
       if (!s.on) { const pr = (time * 0.9) % 1; ctx.save(); ctx.strokeStyle = `rgba(255,226,58,${0.55 * (1 - pr)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, 18 + pr * 24, 0, TAU); ctx.stroke(); ctx.restore(); }
       continue;
     }
