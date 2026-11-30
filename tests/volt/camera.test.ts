@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { describe, expect, it } from 'vitest'
 import { makeGame, DT } from './bossBot'
+import { LEVELS } from '@/game/volt/levels.js'
 
 // a calm camera: walking left, right, left (or wall-jumping between two pillars) must not swing the view
 describe('camera', () => {
@@ -18,6 +19,28 @@ describe('camera', () => {
     const stepMax = Math.max(...xs.slice(1).map((x, i) => Math.abs(x - xs[i])))
     expect(stepMax).toBeLessThan(4) // never a jump
     expect(Math.abs(xs[0] - start)).toBeLessThan(40)
+  })
+})
+
+describe('tall screens', () => {
+  it('ground play stays above the touch buttons on every stage, and a wide screen is as before', () => {
+    // the buttons own about the bottom 140 of 844 css px on a phone held upright
+    for (let i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].boss) continue
+      const g = makeGame(i)
+      delete g.computeView
+      const floor = g.world.h - 40
+      const settle = (w, h) => {
+        g.cssW = w; g.cssH = h; g._cam = null
+        g.player.reset(g.world.spawn.x, floor - g.player.h, 1)
+        for (let k = 0; k < 3; k++) { g.time += 0.1; g.computeView() }
+        return g.computeView()
+      }
+      const tall = settle(390, 844)
+      expect((floor - tall.camY) * tall.scale, `stage ${i + 1}`).toBeLessThan(844 - 140)
+      const wide = settle(1280, 720)
+      expect(wide.camY + wide.h, `stage ${i + 1} wide`).toBeLessThanOrEqual(g.world.h + 0.5)
+    }
   })
 })
 

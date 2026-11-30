@@ -15,6 +15,9 @@ export const PORTRAIT_BOSS_W = 620;
 export const PORTRAIT_BOSS_MAX = 1400;
 /** the room left beside the outer one of the two */
 export const PORTRAIT_BOSS_PAD = 50;
+/** how far a tall screen's camera may look below the level, as a share of the view: the bottom strip belongs to the touch
+ *  buttons, and a camera that stopped at the level's floor put the hero level with them */
+export const PORTRAIT_FLOOR_ROOM = 0.16;
 const FROM = 0.65, TO = 1.35; // width / height
 
 export const wantedWidth = (cssW, cssH) => {

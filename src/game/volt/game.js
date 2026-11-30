@@ -28,7 +28,7 @@ import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from '
 import { createFrameWatch } from './frameWatch.js';
 import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
-import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, fitScale } from './viewport.js';
+import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -545,7 +545,9 @@ export class Game {
     }
     // portrait: the hero sits at 62% of the height (the touch pads own the bottom), so more sky shows above
     const top = this.world.top || 0; // a tower climbs above y = 0
-    let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), top, Math.max(top, this.world.h - visH));
+    // ...and it may look a little below the level there (thick floors are drawn on downwards), so ground play clears the buttons
+    const floorRoom = portrait ? visH * PORTRAIT_FLOOR_ROOM : 0;
+    let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), top, Math.max(top, this.world.h - visH + floorRoom));
     if (this.world.w < visW) camX = (this.world.w - visW) / 2;
     if (this.world.h - top < visH) camY = (this.world.h - visH) / 2;
     return { scale, camX, camY, w: visW, h: visH };
