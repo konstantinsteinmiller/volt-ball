@@ -553,13 +553,16 @@ const drawInkSlab = (ctx, p, world, view, time) => {
     for (let x = p.x + 6; x < p.x + p.w - 6; x += 22) { ctx.moveTo(x, p.y + 6); ctx.lineTo(x + 11, p.y + h - 2); ctx.lineTo(x + 22, p.y + 6); }
     ctx.stroke();
   } else {
+    // reduced effects: under the level (a tall screen looks a little below it) the masonry is a flat shade, not a pattern
+    const built = TUNING.lite && p.y + p.h >= world.h - 4 ? Math.min(h, Math.max(p.h, world.h - p.y)) : h;
     const painted = paintedStone(ctx);
     if (painted) { // the courses start at the slab's own top-left corner (and ride along on a moving one)
-      ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = painted; ctx.fillRect(0, 0, p.w, h); ctx.restore();
-    } else { ctx.fillStyle = stonePattern(ctx) || '#28324c'; ctx.fillRect(p.x, p.y, p.w, h); }
-    const g = ctx.createLinearGradient(0, p.y, 0, p.y + Math.min(h, 420));
+      ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = painted; ctx.fillRect(0, 0, p.w, built); ctx.restore();
+    } else { ctx.fillStyle = stonePattern(ctx) || '#28324c'; ctx.fillRect(p.x, p.y, p.w, built); }
+    const g = ctx.createLinearGradient(0, p.y, 0, p.y + Math.min(built, 420));
     g.addColorStop(0, 'rgba(10,8,18,0)'); g.addColorStop(1, 'rgba(10,8,18,0.6)');
-    ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, h);
+    ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, built);
+    if (built < h) { ctx.fillStyle = '#1d212f'; ctx.fillRect(p.x, p.y + built, p.w, h - built); }
   }
   // the cap: a cream lip with an ink underline and rivets (the readable walking surface)
   const edge = p.move ? (p.power && !world.powered[p.power] ? '#6a6f80' : '#ffd23a') : '#e8dcc0';
