@@ -208,6 +208,10 @@ onBeforeUnmount(() => {
   position: fixed
   inset: 0
   overflow: hidden
+  background: #0e101c
+  touch-action: none
+  user-select: none
+  -webkit-user-select: none
 
 .stage-loading
   position: absolute
@@ -228,10 +232,6 @@ onBeforeUnmount(() => {
 @keyframes stage-spin
   to
     transform: rotate(1turn)
-  background: #0e101c
-  touch-action: none
-  user-select: none
-  -webkit-user-select: none
 
 .volt-canvas
   position: absolute

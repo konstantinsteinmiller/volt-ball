@@ -59,6 +59,15 @@ describe('stage art', () => {
     await tick()
     expect(done).toBe(true)
   })
+  it('the game container keeps its touch rules (a style block pasted into its middle once took them)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const lines = readFileSync('src/views/VoltScene.vue', 'utf8').split(String.fromCharCode(10)).map((l) => l.trimEnd())
+    const at = lines.indexOf('.volt-scene')
+    // the rule's own lines: everything indented under the selector
+    const rule: string[] = []
+    for (let i = at + 1; lines[i]?.startsWith('  '); i++) rule.push(lines[i]!.trim())
+    for (const line of ['background: #0e101c', 'touch-action: none', 'user-select: none']) expect(rule).toContain(line)
+  })
   it('the boot priming leaves the far-off art for later, like the scene does', async () => {
     const { readFileSync } = await import('node:fs')
     expect(readFileSync('src/game/volt/bootArt.ts', 'utf8')).toMatch(/filter\(\(k\) => !late\.has\(k\)\)/)
