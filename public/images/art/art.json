@@ -1257,5 +1257,23 @@
   "faces": "right",
   "from": "foe-rocketeer",
   "frames": 8
+ },
+ "prop/dashcrystal": {
+  "w": 130,
+  "h": 256,
+  "faces": "front",
+  "from": "dashcrystal"
+ },
+ "prop/dashcrystal-spent": {
+  "w": 117,
+  "h": 256,
+  "faces": "front",
+  "from": "dashcrystal"
+ },
+ "ui/progress-frame": {
+  "w": 458,
+  "h": 64,
+  "faces": "front",
+  "from": "progress-frame"
  }
 }

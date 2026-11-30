@@ -336,6 +336,18 @@ export const JOBS = [
     })
   },
   {
+    id: 'progress-frame', grid: { cols: 1, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet with ONE drawing for a game HUD: a slim empty LEVEL-PROGRESS TRACK FRAME, in a storm-and-ink comic style',
+      cols: 1, rows: 1,
+      cells: [
+        'LEVEL PROGRESS FRAME: ONE very long, very thin horizontal track frame, about 14 times wider than tall, seen straight-on: a slim storm-slate metal casing with a thick black ink outline, a thin cream inner rim, small riveted rounded end caps with a tiny teal bolt on each end, halftone shading. The inner channel is EMPTY: flat dark navy with a faint halftone, completely empty (no fill, no marks, no ticks, nothing inside). It fills most of the width of its row.'
+      ],
+      consistency: 'Same hand and colours as the rest of the game: the Storm Ink look, thick black ink outline, cream, storm-slate, teal and sulfur-yellow, halftone shading. One drawing alone on flat magenta. LAYOUT: one single continuous flat magenta field, NO panel borders, NO dividing lines, NO boxes, NO captions, NO labels, NO text of any kind.',
+      scale: 'SIZE: the frame spans about 90% of the image width, centred.'
+    })
+  },
+  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',
@@ -396,6 +408,19 @@ export const JOBS = [
       ],
       consistency: 'All 3 drawings are the SAME object in the same pose and size; only the light changes. Cute, chunky, toy-like proportions matching the game\'s cute robots: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow and teal. It must read at a glance, even small, as "a checkpoint / charging station". Standing upright on its base, front view slightly from the side, NO ground drawn, NO shadow.',
       scale: 'SIZE: each beacon fills about 80% of its cell\'s height, all three exactly the same size, taller than wide (about 1:2).'
+    })
+  },
+  {
+    id: 'dashcrystal', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of ONE SPARK CRYSTAL, a floating air-dash refill pickup, in 2 states',
+      cols: 2, rows: 1,
+      cells: [
+        'READY: a cute chunky floating crystal shard, a tall diamond-cut gem with a few flat facets, glowing mint-teal with a cream-white core and a bright cream highlight on its upper left, a tiny sulfur-yellow lightning bolt glinting inside it, two or three small teal sparkles hovering around it (all well inside the cell).',
+        'SPENT: the SAME crystal, same shape and size, but dull and empty: a pale slate-grey glass shell with a thin teal outline, no glow, no bolt inside, a hairline crack, faintly see-through.'
+      ],
+      consistency: 'Both drawings are the SAME object in the same pose and size; only the light changes. Cute, chunky, toy-like: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow and teal, matching the other pickups of the game. It must read at a glance, even small, as "a refill crystal". Floating, NO ground drawn, NO shadow, NO motion lines.',
+      scale: 'SIZE: each crystal fills about 70% of its cell height, both exactly the same size, taller than wide (about 1:2).'
     })
   },
   {
@@ -596,7 +621,8 @@ export const JOBS = [
       consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
       scale: 'SIZE: each piece fills about 65% of its cell; the gnat, the hatchling and the bomb are small pieces.'
     })
-  },
+  },
+
   {
     id: 'rig-brute', grid: { cols: 2, rows: 2 },
     prompt: sheet({
@@ -611,7 +637,8 @@ export const JOBS = [
       consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
       scale: 'SIZE: each drawing fills about 80% of its cell.'
     })
-  },
+  },
+
   {
     id: 'pitch-a', grid: { cols: 4, rows: 2 },
     prompt: sheet({
@@ -630,7 +657,8 @@ export const JOBS = [
       consistency: 'CUTE, NOT REALISTIC: chunky rounded toy-like proportions, big round expressive eyes, smooth glossy plating with few panel lines: friendly-mischievous 16-bit action-platformer enemy robots, never grim or military. All drawings share one hand: the same thick black ink outline, the same halftone shading, the same rust-orange, teal and cream colours with sulfur-yellow accents. Each piece is drawn ALONE, fully separate, never assembled; joints are round bolts so pieces can turn around them. NO motion lines, NO muzzle flash, NO shadow on the ground.',
       scale: 'SIZE: each creature fills about 75% of its cell.'
     })
-  },
+  },
+
   {
     id: 'pitch-b', grid: { cols: 4, rows: 2 },
     prompt: sheet({
