@@ -23,6 +23,7 @@ import TouchControls from '@/components/volt/TouchControls.vue'
 import TutorialLayer from '@/components/volt/TutorialLayer.vue'
 import { markSceneReady, sceneProgress, whenLoaderGone } from '@/use/useSceneReady'
 import { backgroundArt, lateArt, stageArt } from '@/game/volt/assetPlan.js'
+import { attachPlaylog, playlogOn } from '@/game/volt/playlog.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { unlockedWeapons } from '@/game/volt/weapons.js'
 import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
@@ -87,6 +88,8 @@ onMounted(() => {
   // localhost (so a local production build can still be checked), never on a portal domain.
   if (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname)) game.installDebugApi()
   game.held = 'all' // the loader owns the screen until this stage's art is in
+  // a tester's session on record, kept on their device (?playlog=1): attached before the first stage loads
+  if (playlogOn(window.location.search)) attachPlaylog(game)
   game.boot(root.value)
   applyArtUi() // the painted UI kit over the F-components (art-ui.sass)
   loadStageFirst(game)

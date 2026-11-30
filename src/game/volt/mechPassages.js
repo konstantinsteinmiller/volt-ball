@@ -52,7 +52,7 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
     k.capsule(1035, 215, true);
     k.capsule(1560, 60);
     for (let i = 0; i < bombers; i++) k.foe('bomber', 620 + i * 420, 330 + (i % 2) * 40, { x1: 460 + i * 420, x2: 900 + i * 420, w: 56, h: 40 });
-    for (let i = 0; i < swarms; i++) k.foe('swarm', 1150 + i * 220, 190 + i * 60, { x1: 1150 + i * 220, x2: 1150 + i * 220, w: 52, h: 40 });
+    for (let i = 0; i < swarms; i++) k.foe('swarm', 1150 + i * 220, 190 + i * 60, { x1: 1150 + i * 220, x2: 1150 + i * 220, w: 66, h: 52 });
   }
 });
 

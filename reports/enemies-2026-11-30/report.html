@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volt Ball enemy pitch</title>
+<style>
+:root{--bg:#10182a;--card:#1a2540;--edge:#2f4270;--ink:#f4ecd6;--mut:#a9b4d0;--gold:#ffd23a;--ok:#4ade80;--bad:#ff6a4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif;padding:20px 16px 110px}
+main{max-width:1180px;margin:0 auto}h1{margin:0 0 4px;font-size:26px}.lead{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{position:relative;display:block;background:var(--card);border:3px solid var(--edge);border-radius:16px;padding:14px;cursor:pointer}
+.card.on{border-color:var(--ok);background:#173a36}.card input{position:absolute;right:12px;top:12px;width:24px;height:24px;accent-color:var(--ok)}
+.num{position:absolute;left:12px;top:10px;font-weight:800;color:var(--gold);font-size:20px}
+img{width:100%;height:190px;object-fit:contain}h2{margin:6px 0;font-size:19px;color:var(--gold)}p{margin:.3em 0}
+dl{margin:8px 0}dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}dd{margin:0 0 6px}.meta{color:var(--mut);font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#081020;border-top:1px solid var(--edge);padding:12px 16px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:800;background:var(--gold);color:#2b1a00;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;min-height:44px}button:disabled{opacity:.45;cursor:default}
+code{background:#26405c;border-radius:6px;padding:4px 10px;user-select:all}
+</style></head><body><main>
+<h1>15 new enemy ideas: pick 5 to 7</h1>
+<p class="lead">For stages 7, 8, 10 and 11. Pick by ticking cards, then press Copy and paste the line to me. Effort and fun are my judgement, not measurements; the art is concept art, not final rigs.</p>
+<div class="grid"><label class="card" data-n="1">
+<input type="checkbox" value="1"><span class="num">1</span><img src="e1.webp" alt="Magnet Mole">
+<h2>Magnet Mole</h2><p>Pops out of the floor and pulls you toward itself and whatever hazard lies behind it.</p><dl><dt>Beat it</dt><dd>Dash against the pull, then shoot while it is up.</dd><dt>Why it is fun</dt><dd>Where do I stand before it surfaces?</dd></dl>
+<p class="meta">Effort M · fits stages 7, 10</p></label><label class="card" data-n="2">
+<input type="checkbox" value="2"><span class="num">2</span><img src="e2.webp" alt="Mirror Drone">
+<h2>Mirror Drone</h2><p>Holds a mirror in front: your beam comes straight back at you.</p><dl><dt>Beat it</dt><dd>Burst it, or get behind it.</dd><dt>Why it is fun</dt><dd>The first foe your main shot must not touch.</dd></dl>
+<p class="meta">Effort S · fits stages 8, 11</p></label><label class="card" data-n="3">
+<input type="checkbox" value="3"><span class="num">3</span><img src="e3.webp" alt="Volt Leech">
+<h2>Volt Leech</h2><p>Latches on and drains steadily while stuck to you.</p><dl><dt>Beat it</dt><dd>Dash to shake it off, then shoot it.</dd><dt>Why it is fun</dt><dd>Spend a dash now, or bleed and save it?</dd></dl>
+<p class="meta">Effort S · fits stages 7, 8</p></label><label class="card" data-n="4">
+<input type="checkbox" value="4"><span class="num">4</span><img src="e4.webp" alt="Capacitor Jelly">
+<h2>Capacitor Jelly</h2><p>Drifts and swells on every weak shot. A full charge overloads it into a shower of capsules.</p><dl><dt>Beat it</dt><dd>One full charge, never taps.</dd><dt>Why it is fun</dt><dd>A reward for patience; it punishes spam.</dd></dl>
+<p class="meta">Effort S · fits stages 8, 10</p></label><label class="card" data-n="5">
+<input type="checkbox" value="5"><span class="num">5</span><img src="e5.webp" alt="Fuse Runner">
+<h2>Fuse Runner</h2><p>Sprints at you with a lit fuse and explodes.</p><dl><dt>Beat it</dt><dd>Shoot it early, ideally beside other foes.</dd><dt>Why it is fun</dt><dd>A walking bomb you can aim.</dd></dl>
+<p class="meta">Effort S · fits stages 7, 10, 11</p></label><label class="card" data-n="6">
+<input type="checkbox" value="6"><span class="num">6</span><img src="e6.webp" alt="Shutter Snail">
+<h2>Shutter Snail</h2><p>Rolls its steel shutter down while you face it.</p><dl><dt>Beat it</dt><dd>Turn away and burst, or jump over and hit its back.</dd><dt>Why it is fun</dt><dd>Facing becomes a weapon.</dd></dl>
+<p class="meta">Effort M · fits stages 8, 11</p></label><label class="card" data-n="7">
+<input type="checkbox" value="7"><span class="num">7</span><img src="e7.webp" alt="Cable Spider">
+<h2>Cable Spider</h2><p>Fires a plug that tethers you, shortening how far you can move.</p><dl><dt>Beat it</dt><dd>Dash to snap the cable or shoot the spider.</dd><dt>Why it is fun</dt><dd>Fight on a leash.</dd></dl>
+<p class="meta">Effort M · fits stages 10, 11</p></label><label class="card" data-n="8">
+<input type="checkbox" value="8"><span class="num">8</span><img src="e8.webp" alt="Polarity Twins">
+<h2>Polarity Twins</h2><p>Two orbs joined by a hurting arc. Kill one and the other overloads and rushes.</p><dl><dt>Beat it</dt><dd>Hit both with one line shot, or plan the order.</dd><dt>Why it is fun</dt><dd>Which one first, and from where?</dd></dl>
+<p class="meta">Effort M · fits stages 10, 11</p></label><label class="card" data-n="9">
+<input type="checkbox" value="9"><span class="num">9</span><img src="e9.webp" alt="Pump Cloud">
+<h2>Pump Cloud</h2><p>Wets the floor. A beam fired on wet ground conducts back into you.</p><dl><dt>Beat it</dt><dd>Shoot from the air or from a dry girder.</dd><dt>Why it is fun</dt><dd>The ground itself changes the rules.</dd></dl>
+<p class="meta">Effort L · fits stages 8, 10</p></label><label class="card" data-n="10">
+<input type="checkbox" value="10"><span class="num">10</span><img src="e10.webp" alt="Thief Magpie">
+<h2>Thief Magpie</h2><p>Steals a capsule, or a bite of your Volt, and flees.</p><dl><dt>Beat it</dt><dd>Chase it down: it drops double.</dd><dt>Why it is fun</dt><dd>Chase the loot or keep moving?</dd></dl>
+<p class="meta">Effort S · fits stages 7, 8, 11</p></label><label class="card" data-n="11">
+<input type="checkbox" value="11"><span class="num">11</span><img src="e11.webp" alt="Piston Stomper">
+<h2>Piston Stomper</h2><p>Stamps in rhythm. While raised you can ride it as a platform.</p><dl><dt>Beat it</dt><dd>Time your pass, or use it to climb.</dd><dt>Why it is fun</dt><dd>A foe that is also terrain.</dd></dl>
+<p class="meta">Effort M · fits stages 7, 10</p></label><label class="card" data-n="12">
+<input type="checkbox" value="12"><span class="num">12</span><img src="e12.webp" alt="Mimic Capsule">
+<h2>Mimic Capsule</h2><p>Looks like an energy capsule and bites.</p><dl><dt>Beat it</dt><dd>A tap exposes it; real capsules ignore shots.</dd><dt>Why it is fun</dt><dd>Trust nothing when low.</dd></dl>
+<p class="meta">Effort S · fits stages 8, 11</p></label><label class="card" data-n="13">
+<input type="checkbox" value="13"><span class="num">13</span><img src="e13.webp" alt="Gyro Wheel">
+<h2>Gyro Wheel</h2><p>Rolls floor, walls and ceiling in a fixed loop.</p><dl><dt>Beat it</dt><dd>Jump its rhythm; burst stops it for a moment.</dd><dt>Why it is fun</dt><dd>Reading a path, not an aim.</dd></dl>
+<p class="meta">Effort S · fits stages 7, 8, 10</p></label><label class="card" data-n="14">
+<input type="checkbox" value="14"><span class="num">14</span><img src="e14.webp" alt="Welder Beaver">
+<h2>Welder Beaver</h2><p>Builds steel slabs that wall off the way, or give you a step.</p><dl><dt>Beat it</dt><dd>Stop it early, or let it build what you need.</dd><dt>Why it is fun</dt><dd>Sometimes the foe is useful.</dd></dl>
+<p class="meta">Effort L · fits stages 10, 11</p></label><label class="card" data-n="15">
+<input type="checkbox" value="15"><span class="num">15</span><img src="e15.webp" alt="Blackout Moth">
+<h2>Blackout Moth</h2><p>Darkens the screen around you while it lives.</p><dl><dt>Beat it</dt><dd>Your own lightning lights it: shoot what glows.</dd><dt>Why it is fun</dt><dd>Play by the light you make.</dd></dl>
+<p class="meta">Effort M · fits stages 11</p></label></div></main>
+<div class="bar"><span id="count">0 picked</span><code id="line">Enemy picks: none yet</code><button id="copy" disabled>Copy my picks</button></div>
+<script>
+const NAMES=["Magnet Mole","Mirror Drone","Volt Leech","Capacitor Jelly","Fuse Runner","Shutter Snail","Cable Spider","Polarity Twins","Pump Cloud","Thief Magpie","Piston Stomper","Mimic Capsule","Gyro Wheel","Welder Beaver","Blackout Moth"],KEY='volt_enemy_picks'
+const boxes=[...document.querySelectorAll('input')]
+let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+boxes.forEach(b=>{b.checked=saved.includes(+b.value);b.addEventListener('change',show)})
+function show(){const p=boxes.filter(b=>b.checked).map(b=>+b.value)
+boxes.forEach(b=>b.closest('.card').classList.toggle('on',b.checked))
+document.getElementById('count').textContent=p.length+' picked'+(p.length<5?' (pick '+(5-p.length)+' more)':p.length>7?' (that is more than 7)':'')
+document.getElementById('line').textContent='Enemy picks: '+(p.length?p.map(n=>n+' '+NAMES[n-1]).join(', '):'none yet')
+document.getElementById('copy').disabled=p.length<5||p.length>7
+try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+document.getElementById('copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('line').textContent).then(()=>{document.getElementById('copy').textContent='Copied'},()=>{})})
+show()
+</script></body></html>

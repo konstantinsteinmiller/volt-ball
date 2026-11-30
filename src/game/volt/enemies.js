@@ -375,7 +375,7 @@ const spawnChicks = (world, b, dt, player) => {
   if (world.enemies.filter((e) => e.type === 'chick' && e.alive).length >= cap) return;
   b.chickT = ET.chickEvery * ET.bossRate;
   const x = b.x + b.w / 2, y = b.y + b.h * 0.7;
-  world.enemies.push({ x, y, w: 28, h: 24, type: 'chick', child: true, noDrop: true, contact: ET.chickDrain * (ET.bossBulletDrain / 7), x1: x, x2: x, baseY: y, baseX: x, phase: rng() * 6, hp: 8, maxHp: 8, shield: false, dir: 1, vx: 0, vy: 0, cvx: rrange(-80, 80), cvy: 60, alive: true, hitFlash: 0, shootT: 0 });
+  world.enemies.push({ x, y, w: 36, h: 32, type: 'chick', child: true, noDrop: true, contact: ET.chickDrain * (ET.bossBulletDrain / 7), x1: x, x2: x, baseY: y, baseX: x, phase: rng() * 6, hp: 8, maxHp: 8, shield: false, dir: 1, vx: 0, vy: 0, cvx: rrange(-80, 80), cvy: 60, alive: true, hitFlash: 0, shootT: 0 });
 };
 
 /** Mines: lobbed, they lie on the floor, blink, then burst into a ring of shots. */
