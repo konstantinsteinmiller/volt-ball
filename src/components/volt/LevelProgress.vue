@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The stage progress gauge, hung centred under the energy bar (about 60 % of its width) so the two read as one piece:
- * the energy bar's own painted frame, a whitish ground line, and the painted fluffy hero that walks along it towards a
+ * the energy bar's own painted frame and the painted fluffy hero that walks along it towards a
  * miniature extraction device. No numbers, no fill: only the hero moves, by where he stands in the stage.
  * Decorative (aria-hidden); a lesson that hides the bar hides it too.
  */
@@ -19,7 +19,6 @@ const at = computed(() => `${((hud.progress ?? 0) * 100).toFixed(2)}%`)
 <template lang="pug">
 .level-progress(v-if="shown" aria-hidden="true" :class="{ 'is-plain': !frame }" :style="frame ? { '--frame': `url(${frame})` } : undefined")
   .lp-lane
-    .lp-ground
     img.lp-goal(v-if="goal" :src="goal" alt="")
     .lp-goal.is-draw(v-else)
     .lp-hero(:style="{ left: at }")
@@ -51,26 +50,16 @@ const at = computed(() => `${((hud.progress ?? 0) * 100).toFixed(2)}%`)
 // the channel inside the painted frame
 .lp-lane
   position: absolute
-  inset: 26% 0.15rem 24% 0.15rem
-
-.lp-ground
-  position: absolute
-  left: 0
-  right: 0
-  bottom: 14%
-  height: 2px
-  border-radius: 1px
-  background: rgba(255, 250, 235, 0.85)
-  box-shadow: 0 0 4px rgba(255, 250, 235, 0.5)
+  inset: 26% calc(var(--cap) * -0.62) 24% calc(var(--cap) * -0.62)
 
 .lp-hero
   --s: calc(var(--h) * 0.66)
   position: absolute
-  bottom: 14%
+  top: 50%
   width: var(--s)
   height: var(--s)
-  margin-left: calc(var(--s) / -2)
-  // the hero's feet are on the line, his middle on the position
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2)
+  // centred in the trough, his middle on the position
   img, .lp-dot
     display: block
     width: 100%
@@ -84,10 +73,10 @@ const at = computed(() => `${((hud.progress ?? 0) * 100).toFixed(2)}%`)
 .lp-goal
   position: absolute
   right: 0
-  bottom: 14%
-  height: 190%
+  top: 50%
+  height: 135%
   width: auto
-  transform: translateX(45%)
+  transform: translate(45%, -50%)
   &.is-draw
     width: 0.5rem
     background: #ffd24a

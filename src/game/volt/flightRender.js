@@ -55,7 +55,9 @@ export const drawShip = (ctx, f, player, time) => {
   const W = SHIP.w * 1.55;
   if (f.stage === 'parked') {
     const x = f.ship.x + SHIP.w / 2, y = f.ship.y + SHIP.h / 2;
-    if (!art(ctx, 'air/ship-park', x, y + 2, W)) blob(ctx, x, y, SHIP.w, SHIP.h, '#2aa39a');
+    // the painting stands ON the ground: its skids touch the floor line (the box is only 46 tall, the painting about 90)
+    const ps = sprite('air/ship-park'), ph = ps ? (W * ps.meta.h) / ps.meta.w : 0;
+    if (!art(ctx, 'air/ship-park', x, f.ship.y + SHIP.h + 2 - ph / 2, W)) blob(ctx, x, y, SHIP.w, SHIP.h, '#2aa39a');
     // "get in": three chevrons dropping onto the cockpit
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     for (let i = 0; i < 3; i++) {

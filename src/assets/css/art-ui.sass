@@ -170,13 +170,22 @@ html.art-ui
     clip-path: none
     border: 0
     box-shadow: none
-    background: var(--art-bar) center / 100% 100% no-repeat
-    height: clamp(1.4rem, 4.2vmin, 2.1rem)
+    // the painted frame is cut in three: its two end caps keep the proportions they were painted in and the middle repeats,
+    // so a wide desktop bar is longer, never stretched
+    --h: clamp(1.4rem, 4.2vmin, 2.1rem)
+    --cap: calc(var(--h) * 78 / 152)
+    height: var(--h)
+    box-sizing: border-box
+    background: none
+    border-style: solid
+    border-width: 0 var(--cap)
+    border-image: var(--art-bar) 0 78 fill / 0 var(--cap) / 0 round
     &::after
       display: none // the painted bar carries its own ruler
   .volt-well
     clip-path: none
-    inset: 26% 2.6% 24% 2.8%
+    // the painted trough starts inside the caps (a third of the way in): the well reaches back over them
+    inset: 26% calc(var(--cap) * -0.69) 24% calc(var(--cap) * -0.69)
     border-radius: 1px
   .volt-fill
     background: linear-gradient(90deg, #1fb3a6, #8fe0c8 45%, #ffd23a)
