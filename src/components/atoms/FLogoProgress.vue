@@ -38,12 +38,16 @@
         BakedImg(:src="logoSrc" class="w-full h-full" aria-hidden="true")
 
       //- the painted Storm Ink bar (same drawings as the static splash in index.html), then the percentage
-      div.absolute(class="flex flex-col items-center gap-1" style="top: 100%; margin-top: 18px")
+      div.absolute(class="flex flex-col items-center gap-1" style="top: 100%; margin-top: 52px")
         div.lb(:style="{ '--p': shown }" aria-hidden="true")
+          //- the checkpoint stands at -5 % of the way; the hero charges as it rolls from there to the end
+          img.lb-post(:src="postSrc" alt="" draggable="false")
           img.lb-frame(:src="barArt('frame')" alt="" draggable="false")
           div.lb-trough
             img.lb-fill(:src="barArt('fill')" alt="" draggable="false")
-          img.lb-spark(:src="barArt('spark')" alt="" draggable="false")
+          div.lb-hero
+            i.lh-f(v-for="n in 4" :key="n" :class="`lh-f${n - 1}`")
+              img(:src="heroSrc" alt="" draggable="false")
         canvas.pct-canvas(ref="pctEl" width="160" height="44" :aria-label="shown + '%'")
 
       div.stuck-hint.mt-4(v-if="showStuckHint") {{ t('loading.tooLong') }}
@@ -91,6 +95,8 @@ const { loadingProgress, preloadAssets } = useAssets()
 // while the game scene was still parsing, so the splash also waits for its first frames
 const progress = computed(() => loadingProgress.value)
 const barArt = (k: string): string => prependBaseUrl(`images/art/ui/loadbar-${k}.webp`)
+const heroSrc = prependBaseUrl('images/brand/load-hero.webp')
+const postSrc = prependBaseUrl('images/art/prop/grid-charge.webp')
 // what the player reads: the splash's own assets, then the first stage's paintings as they
 // land (the bar must keep moving while the loader waits for them)
 // Each phase of the boot owns a slice of the bar: the code itself (the static splash's creep, up to a third), the splash's
@@ -447,8 +453,8 @@ watch(done, (isDone) => {
 .pct-canvas
   width: 80px
   height: 22px
-// the painted bar (Art Desk): the frame, the lightning fill growing from the left, a spark riding the tip.
-// No transitions: both follow `--p` (stepped every 50 ms) in the same frame, so the spark never trails the fill
+// the painted bar (Art Desk): the frame, the lightning fill growing from the left, the hero riding the tip.
+// No transitions: all follow `--p` (stepped every 50 ms) in the same frame, so the hero never trails the fill
 .lb
   position: relative
   width: min(64vmin, 340px)
@@ -473,13 +479,50 @@ watch(done, (isDone) => {
   // grown the same way as the static splash's, so the hand-over does not change its colours
   transform-origin: 0 50%
   transform: scaleX(calc(var(--p, 0) / 100))
-.lb-spark
+.lb-post
   position: absolute
-  top: 50%
+  left: -5%
+  bottom: 22%
+  height: 150%
+  width: auto
+  transform: translateX(-50%)
+// four charge states stacked, each fading in over the one before
+.lb-hero
+  position: absolute
+  bottom: 70%
   left: calc(11.2% + 77.6% * var(--p, 0) / 100)
-  width: 12%
-  transform: translate(-50%, -50%)
+  width: 22.5%
+  aspect-ratio: 1
+  transform: translateX(-50%)
   pointer-events: none
+.lh-f
+  position: absolute
+  inset: 0
+  display: block
+  overflow: hidden
+
+  img
+    position: absolute
+    top: 0
+    left: 0
+    width: 400%
+    height: 100%
+    max-width: none
+.lh-f1
+  opacity: clamp(0, calc((var(--p, 0) - 18) / 12), 1)
+
+  img
+    left: -100%
+.lh-f2
+  opacity: clamp(0, calc((var(--p, 0) - 48) / 12), 1)
+
+  img
+    left: -200%
+.lh-f3
+  opacity: clamp(0, calc((var(--p, 0) - 82) / 10), 1)
+
+  img
+    left: -300%
 
 // The two fades below are the former `splash-fade` / `logo-fade` <Transition>
 // leaves, re-expressed as state classes. Same durations, same easing, same

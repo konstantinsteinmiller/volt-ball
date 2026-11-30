@@ -44,6 +44,8 @@
   <link rel="preload" as="image" href="/images/brand/volt-logo.webp" type="image/webp" fetchpriority="high">
   <link rel="preload" as="image" href="/images/art/ui/loadbar-frame.webp" type="image/webp">
   <link rel="preload" as="image" href="/images/art/ui/loadbar-fill.webp" type="image/webp">
+  <link rel="preload" as="image" href="/images/brand/load-hero.webp" type="image/webp">
+  <link rel="preload" as="image" href="/images/art/prop/grid-charge.webp" type="image/webp">
   <title>Volt Ball</title>
   <style>
       /* The page backdrop sits on <html>, not <body>: Poki's playtest recorder lays a snapshot of <body> (canvases left out,
@@ -69,12 +71,13 @@
          a third) and the loader takes it over from wherever it got to. */
       #static-splash .splash-stack { position: relative; display: flex; justify-content: center; }
       #static-splash .splash-meter {
-          position: absolute; top: 100%; left: 50%; width: min(64vmin, 340px); margin-top: 18px; transform: translateX(-50%);
+          position: absolute; top: 100%; left: 50%; width: min(64vmin, 340px); margin-top: 52px; transform: translateX(-50%);
           display: flex; flex-direction: column; align-items: center; gap: 8px;
       }
-      /* the bar: painted in Storm Ink (Art Desk): an inked slate casing, a lightning fill growing from the left, a spark at its
-         tip. Both move by transform only, so they keep moving while the main thread is busy;
-         neither has a transition of its own, so the spark can never trail the fill. */
+      /* the bar: painted in Storm Ink (Art Desk): an inked slate casing, a lightning fill growing from the left, and the hero
+         rolling along on top of it, charging from chalk white to overcharged out of a checkpoint that stands at -5 %.
+         Everything moves by transform and opacity only, so it keeps moving while the main thread is busy;
+         nothing has a transition of its own, so the hero can never trail the fill. */
       #static-splash .splash-bar { position: relative; width: 100%; aspect-ratio: 670 / 110; }
       #static-splash .lb-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       #static-splash .splash-trough, #static-splash .splash-tip { position: absolute; left: 11.2%; top: 32%; width: 77.6%; height: 40%; }
@@ -84,7 +87,21 @@
           animation: splash-creep 14s cubic-bezier(.15, .6, .4, 1) forwards;
       }
       #static-splash .splash-tip { pointer-events: none; animation: splash-tip 14s cubic-bezier(.15, .6, .4, 1) forwards; }
-      #static-splash .lb-spark { position: absolute; top: 50%; left: 0; width: 15.5%; transform: translate(-50%, -50%); }
+      /* the checkpoint at -5 % of the way, its foot on the casing */
+      #static-splash .lb-post { position: absolute; left: -5%; bottom: 22%; height: 150%; width: auto; transform: translateX(-50%); }
+      /* the hero (22.5 % of the bar, 29 % of the trough box): four charge states stacked, each fading in over the one before */
+      #static-splash .lb-hero { position: absolute; left: 0; bottom: 105%; width: 29%; aspect-ratio: 1; transform: translateX(-50%); }
+      #static-splash .lh-f { position: absolute; inset: 0; overflow: hidden; display: block; }
+      #static-splash .lh-f img { position: absolute; top: 0; left: 0; width: 400%; height: 100%; max-width: none; }
+      #static-splash .lh-f1 img { left: -100%; }
+      #static-splash .lh-f2 img { left: -200%; }
+      #static-splash .lh-f3 img { left: -300%; }
+      #static-splash .lh-f1 { opacity: 0; animation: splash-charge 14s cubic-bezier(.15, .6, .4, 1) forwards; }
+      #static-splash .lh-f2, #static-splash .lh-f3 { opacity: 0; }
+      #static-splash.started .lh-f1 { animation: none; opacity: clamp(0, calc((var(--p, 0) - 18) / 12), 1); }
+      #static-splash.started .lh-f2 { opacity: clamp(0, calc((var(--p, 0) - 48) / 12), 1); }
+      #static-splash.started .lh-f3 { opacity: clamp(0, calc((var(--p, 0) - 82) / 10), 1); }
+      @keyframes splash-charge { 0%, 53% { opacity: 0; } 88%, 100% { opacity: 1; } }
       #static-splash.started .splash-bar-fill { animation: none; transform: scaleX(calc(var(--p, 0) / 100)); }
       #static-splash.started .splash-tip { animation: none; transform: translateX(calc(var(--p, 0) * 1%)); }
       @keyframes splash-creep { from { transform: scaleX(.02); } to { transform: scaleX(.34); } }
@@ -103,7 +120,7 @@
   <div class="splash-stack">
   <img class="splash-logo-img" alt="Volt Ball" draggable="false" src="/images/brand/volt-logo.webp" width="768" height="400">
   <div class="splash-meter" aria-hidden="true">
-    <div class="splash-bar"><img class="lb-frame" alt="" draggable="false" src="/images/art/ui/loadbar-frame.webp"><div class="splash-trough"><img class="splash-bar-fill" alt="" draggable="false" src="/images/art/ui/loadbar-fill.webp"></div><div class="splash-tip"><img class="lb-spark" alt="" draggable="false" src="/images/art/ui/loadbar-spark.webp"></div></div>
+    <div class="splash-bar"><img class="lb-post" alt="" draggable="false" src="/images/art/prop/grid-charge.webp"><img class="lb-frame" alt="" draggable="false" src="/images/art/ui/loadbar-frame.webp"><div class="splash-trough"><img class="splash-bar-fill" alt="" draggable="false" src="/images/art/ui/loadbar-fill.webp"></div><div class="splash-tip"><div class="lb-hero"><i class="lh-f lh-f0"><img alt="" draggable="false" src="/images/brand/load-hero.webp"></i><i class="lh-f lh-f1"><img alt="" draggable="false" src="/images/brand/load-hero.webp"></i><i class="lh-f lh-f2"><img alt="" draggable="false" src="/images/brand/load-hero.webp"></i><i class="lh-f lh-f3"><img alt="" draggable="false" src="/images/brand/load-hero.webp"></i></div></div></div>
     <div class="splash-pct"></div>
   </div>
   </div>
