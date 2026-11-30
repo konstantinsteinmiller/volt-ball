@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Thác đổ",
       '11': "Cận nóng chảy",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Đột kích trên không"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Bá chủ lưới điện",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Pháo đài bay",
+        'name': "Iron Nimbus"
       },
       'warning': "Cảnh báo"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Nổ",
       'punch': "Đấm",
       'eject': "Thoát",
+      'rise': "LÊN",
       'dash': "Lướt",
       'jump': "Nhảy"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Quay đi để nó mở",
       'spider': "Lướt để đứt dây cáp",
       'mimic': "Có viên nang biết cắn",
-      'wheel': "Xả điện làm nó khựng"
+      'wheel': "Xả điện làm nó khựng",
+      'airship': "Nhảy vào phi thuyền!",
+      'fly': "Giữ nhảy để bay lên"
     },
     'rush': {
       'title': "Đại chiến trùm"

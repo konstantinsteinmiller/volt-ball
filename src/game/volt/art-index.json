@@ -1188,5 +1188,74 @@
   "faces": "right",
   "from": "foe-runner",
   "frames": 8
+ },
+ "air/ship-park": {
+  "w": 250,
+  "h": 160,
+  "faces": "right",
+  "from": "air-ship"
+ },
+ "air/ship-fly": {
+  "w": 277,
+  "h": 160,
+  "faces": "right",
+  "from": "air-ship"
+ },
+ "air/ship-hurt": {
+  "w": 294,
+  "h": 160,
+  "faces": "right",
+  "from": "air-ship"
+ },
+ "air/ship-wreck": {
+  "w": 266,
+  "h": 160,
+  "faces": "right",
+  "from": "air-ship"
+ },
+ "air/fort": {
+  "w": 491,
+  "h": 250,
+  "faces": "left",
+  "from": "air-fortress"
+ },
+ "air/fort-hurt": {
+  "w": 461,
+  "h": 250,
+  "faces": "left",
+  "from": "air-fortress"
+ },
+ "air/fort-wreck": {
+  "w": 488,
+  "h": 250,
+  "faces": "left",
+  "from": "air-fortress"
+ },
+ "air/rocket": {
+  "w": 108,
+  "h": 64,
+  "faces": "right",
+  "from": "air-rocket"
+ },
+ "anim/gunship": {
+  "w": 200,
+  "h": 131,
+  "faces": "right",
+  "from": "foe-gunship",
+  "frames": 8
+ },
+ "anim/bombard": {
+  "w": 200,
+  "h": 173,
+  "faces": "right",
+  "from": "foe-bombard",
+  "frames": 8
+ },
+ "anim/rocketeer": {
+  "w": 200,
+  "h": 177,
+  "faces": "right",
+  "from": "foe-rocketeer",
+  "frames": 8
  }
 }

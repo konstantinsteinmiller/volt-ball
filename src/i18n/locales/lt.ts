@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Prie lydymosi ribos",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Oro antpuolis"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Tinklo valdovas",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Skraidanti tvirtovė",
+        'name': "Iron Nimbus"
       },
       'warning': "Įspėjimas"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Banga",
       'punch': "Smūgis",
       'eject': "Išlipti",
+      'rise': "AUKŠTYN",
       'dash': "Proveržis",
       'jump': "Šuolis"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Nusisuk, ir atsivers",
       'spider': "Šuoliu nutrauk laidą",
       'mimic': "Kai kurios kapsulės kanda",
-      'wheel': "Išlydis jį sustabdo"
+      'wheel': "Išlydis jį sustabdo",
+      'airship': "Šok į laivą!",
+      'fly': "Laikyk šuolį, kad kiltum"
     },
     'rush': {
       'title': "Bosų maratonas"

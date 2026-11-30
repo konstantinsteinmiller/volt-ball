@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskadi",
       '11': "Kohti sulamista",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Taivasisku"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Verkon valtias",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Lentävä linnake",
+        'name': "Iron Nimbus"
       },
       'warning': "Varoitus"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Isku",
       'punch': "Isku",
       'eject': "Ulos",
+      'rise': "NOUSE",
       'dash': "Syöksy",
       'jump': "Hyppää"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Käänny pois, niin aukeaa",
       'spider': "Syöksy katkaisee kaapelin",
       'mimic': "Jotkin kapselit purevat",
-      'wheel': "Purkaus pysäyttää sen"
+      'wheel': "Purkaus pysäyttää sen",
+      'airship': "Hyppää alukseen!",
+      'fly': "Pidä hyppyä noustaksesi"
     },
     'rush': {
       'title': "Pomojen putki"

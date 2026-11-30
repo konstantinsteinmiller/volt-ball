@@ -17,6 +17,8 @@ import { formOf } from './extract.js';
 import { drawCallout } from './callouts.js';
 import { isNewFoe } from './newFoes.js';
 import { drawNewFoe, drawFoeLinks } from './foeRender.js';
+import { AIR, flying } from './flight.js';
+import { drawSkyRush, drawShip, drawAirFoe, drawFlightFx, drawRocket, cockpit } from './flightRender.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
 // With the art layer on, everything the code still draws (lightning, platforms,
@@ -171,6 +173,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.translate(-view.camX, -view.camY);
 
   drawWires(ctx, world, time, view);
+  drawSkyRush(ctx, world.flight, view, time); // the airship stage: clouds and wind rushing past
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
   drawPlatforms(ctx, world, view, time);
   drawBeacons(ctx, world, time, player);
@@ -186,6 +189,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player, view);
   drawFoeLinks(ctx, world, player, time);
+  drawFlightFx(ctx, world.flight, time);
   drawBossExtras(ctx, world, time, view);
   drawBoss(ctx, world, time, player);
   if (!CLEAN_FEED) drawBossPointer(ctx, world, view, time);
@@ -197,9 +201,15 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (!CLEAN_FEED) drawTutorial(ctx, world, time, view);
   drawAura(ctx, player, st.extraction, time);
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
-  if (st.ghost && !CLEAN_FEED) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
+  if (st.ghost && !CLEAN_FEED && !world.flight) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
   drawMechs(ctx, world, player, time, view, view.scale * dpr);
-  drawPlayer(ctx, player, skills, world, time);
+  drawShip(ctx, world.flight, player, time);
+  if (flying(world.flight)) { // the ball sits in the cockpit: drawn at its own size there
+    const box = { x: player.x, y: player.y, w: player.w, h: player.h };
+    Object.assign(player, cockpit(player));
+    drawPlayer(ctx, player, skills, world, time);
+    Object.assign(player, box);
+  } else drawPlayer(ctx, player, skills, world, time);
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
   drawBolts(ctx, juice);
   drawRings(ctx, juice);
@@ -1502,7 +1512,7 @@ const drawEnemyHp = (ctx, e, time) => {
 
 /** Draw enemy `e` as its rig when every part is painted; false = use the fallback. */
 const drawRig = (ctx, e, time, player) => {
-  const rig = RIGS[e.type === 'shooter' && e.child ? 'float' : e.type]; // a boss's flying gun is a drone
+  const rig = RIGS[e.type === 'skydrone' || (e.type === 'shooter' && e.child) ? 'float' : e.type]; // a boss's flying gun is a drone
   if (!rig || !has(...rig.parts)) return false;
   const cx = e.x + e.w / 2 + (e.nudge || 0);
   const face = e.type === 'shooter' && player ? (player.cx < cx ? -1 : 1) : (e.dir || -1);
@@ -1538,6 +1548,7 @@ const drawEnemies = (ctx, world, time, player, view) => {
     }
     if (!seen) continue; // its aim line above may still reach into the view
     if (isNewFoe(e.type)) { drawNewFoe(ctx, e, time); drawEnemyHp(ctx, e, time); continue; }
+    if (e.type !== 'skydrone' && AIR[e.type]) { drawAirFoe(ctx, e, time); if (e.type !== 'fortress') drawEnemyHp(ctx, e, time); continue; } // the fortress has the boss bar
     if (drawRig(ctx, e, time, player)) { // the animated cut-out rig, when its parts are painted
       drawEnemyHp(ctx, e, time);
       continue;
@@ -1908,6 +1919,7 @@ const drawProjectiles = (ctx, world) => {
       ctx.lineCap = 'butt';
       continue;
     }
+    if (p.skin === 'rocket') { drawRocket(ctx, p, world.time); continue; }
     if (p.skin === 'bomb') { const bm = sprite('rig/bomb'); if (bm) { const h = p.r * 2.9, w = bm.meta.w * (h / bm.meta.h); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.life * 9) * 0.35); ctx.drawImage(bm.img, -w / 2, -h * 0.6, w, h); ctx.restore(); continue; } }
     const ps = p.from === 'player' ? null : ((p.skin === 'shell' || p.skin === 'tank-shell') && sprite('rig/' + p.skin)) || sprite(p.turn ? 'pickup/boomerang' : p.skin === 'feather' ? 'pickup/feather' : p.from === 'boss' ? 'pickup/boss-bullet' : 'pickup/bullet');
     if (ps) { // painted shots fly nose-first (the drawings face right)

@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "الشلال",
       '11': "نحو الانصهار",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "غارة السماء"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "سيد الشبكة",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "القلعة الطائرة",
+        'name': "Iron Nimbus"
       },
       'warning': "تحذير"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "موجة",
       'punch': "لكمة",
       'eject': "اخرج",
+      'rise': "اصعد",
       'dash': "اندفاع",
       'jump': "اقفز"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "أدر ظهرك ليفتح",
       'spider': "اندفع لقطع السلك",
       'mimic': "بعض الكبسولات تعضّ",
-      'wheel': "التفريغ يوقفه"
+      'wheel': "التفريغ يوقفه",
+      'airship': "اقفز إلى المركبة!",
+      'fly': "اضغط القفز للصعود"
     },
     'rush': {
       'title': "تحدي الزعماء"

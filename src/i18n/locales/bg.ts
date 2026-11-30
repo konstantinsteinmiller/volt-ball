@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Каскада",
       '11': "На ръба на стопяване",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Въздушен набег"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Владетел на мрежата",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Летяща крепост",
+        'name': "Iron Nimbus"
       },
       'warning': "Внимание"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Вълна",
       'punch': "Удар",
       'eject': "Излез",
+      'rise': "НАГОРЕ",
       'dash': "Устрем",
       'jump': "Скок"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Обърни се, за да се отвори",
       'spider': "Спринт къса кабела",
       'mimic': "Някои капсули хапят",
-      'wheel': "Разрядът я спира"
+      'wheel': "Разрядът я спира",
+      'airship': "Скочи в скимера!",
+      'fly': "Задръж скок за издигане"
     },
     'rush': {
       'title': "Маратон с босове"

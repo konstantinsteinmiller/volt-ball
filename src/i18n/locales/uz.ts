@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskad",
       '11': "Erish arafasida",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Osmon hujumi"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Tarmoq hukmdori",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Uchar qal'a",
+        'name': "Iron Nimbus"
       },
       'warning': "Ogohlantirish"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "To‘lqin",
       'punch': "Zarba",
       'eject': "Chiqish",
+      'rise': "YUQORI",
       'dash': "Otilish",
       'jump': "Sakrash"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Ochilishi uchun teskari qara",
       'spider': "Shiddat bilan simni uz",
       'mimic': "Ba'zi kapsulalar tishlaydi",
-      'wheel': "Razryad uni to'xtatadi"
+      'wheel': "Razryad uni to'xtatadi",
+      'airship': "Kemaga sakra!",
+      'fly': "Ko'tarilish uchun sakrashni ushla"
     },
     'rush': {
       'title': "Boss marafoni"

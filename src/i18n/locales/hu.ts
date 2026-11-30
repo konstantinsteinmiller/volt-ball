@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaszkád",
       '11': "Az olvadás szélén",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Légi roham"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "A hálózat ura",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Repülő erőd",
+        'name': "Iron Nimbus"
       },
       'warning': "Figyelem"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Hullám",
       'punch': "Ütés",
       'eject': "Ki",
+      'rise': "FEL",
       'dash': "Roham",
       'jump': "Ugrás"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Fordulj el, és kinyílik",
       'spider': "Suhanással tépd el a kábelt",
       'mimic': "Van, amelyik kapszula harap",
-      'wheel': "A kisülés megállítja"
+      'wheel': "A kisülés megállítja",
+      'airship': "Ugorj a siklóba!",
+      'fly': "Tartsd az ugrást: emelkedj"
     },
     'rush': {
       'title': "Főellenség-roham"

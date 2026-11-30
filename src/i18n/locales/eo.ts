@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskado",
       '11': "Antaŭ la fandiĝo",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Ĉiela atako"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Reta reganto",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fluganta fortikaĵo",
+        'name': "Iron Nimbus"
       },
       'warning': "Averto"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Ondo",
       'punch': "Pugno",
       'eject': "Eliri",
+      'rise': "SUPREN",
       'dash': "Ekkuro",
       'jump': "Salti"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Turnu vin por malfermi",
       'spider': "Sprintu por ŝiri la kablon",
       'mimic': "Iuj kapsuloj mordas",
-      'wheel': "Malŝargo haltigas ĝin"
+      'wheel': "Malŝargo haltigas ĝin",
+      'airship': "Saltu en la ŝipeton!",
+      'fly': "Tenu salton por supreniri"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

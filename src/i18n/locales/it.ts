@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascata",
       '11': "Verso la fusione",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Raid nei cieli"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Signore della rete",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fortezza volante",
+        'name': "Iron Nimbus"
       },
       'warning': "Allarme"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Onda",
       'punch': "Pugno",
       'eject': "Esci",
+      'rise': "SU",
       'dash': "Scatto",
       'jump': "Salta"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Voltati per aprirlo",
       'spider': "Scatta per spezzare il cavo",
       'mimic': "Certe capsule mordono",
-      'wheel': "La scarica la blocca"
+      'wheel': "La scarica la blocca",
+      'airship': "Salta sulla navetta!",
+      'fly': "Tieni salto per salire"
     },
     'rush': {
       'title': "Assalto ai boss"

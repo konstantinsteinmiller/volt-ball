@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Menuju Lebur",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Serbuan Langit"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Penguasa jaringan",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Benteng Terbang",
+        'name': "Iron Nimbus"
       },
       'warning': "Peringatan"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Ledak",
       'punch': "Tinju",
       'eject': "Keluar",
+      'rise': "NAIK",
       'dash': "Melesat",
       'jump': "Lompat"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Berpaling agar terbuka",
       'spider': "Dash untuk putuskan kabel",
       'mimic': "Ada kapsul yang menggigit",
-      'wheel': "Ledakan menghentikannya"
+      'wheel': "Ledakan menghentikannya",
+      'airship': "Naik ke pesawat!",
+      'fly': "Tahan lompat untuk naik"
     },
     'rush': {
       'title': "Serbuan bos"

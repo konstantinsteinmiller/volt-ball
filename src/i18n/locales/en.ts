@@ -16,7 +16,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Meltdown Approach",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Sky Raid"
     },
     'boss': {
       '3': {
@@ -34,6 +35,10 @@ export default {
       '12': {
         'title': "Grid overlord",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Flying Fortress",
+        'name': "Iron Nimbus"
       },
       'warning': "Warning"
     },
@@ -57,6 +62,7 @@ export default {
       'burst': "Burst",
       'punch': "Punch",
       'eject': "Hop out",
+      'rise': "RISE",
       'dash': "Dash",
       'jump': "Jump"
     },
@@ -156,7 +162,9 @@ export default {
       'snail': "Look away to open it",
       'spider': "Dash to snap the cable",
       'mimic': "Some capsules bite",
-      'wheel': "A burst stalls it"
+      'wheel': "A burst stalls it",
+      'airship': "Hop into the skimmer!",
+      'fly': "Hold jump to climb"
     },
     'rush': {
       'title': "Boss rush"

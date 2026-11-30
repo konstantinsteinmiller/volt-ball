@@ -5,8 +5,10 @@
  * charge, dash and jump are taps). Pointer events with capture, so a thumb
  * that slides off a button still releases it. Hidden on fine-pointer devices.
  */
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { riding, tutor, voltGame } from '@/game/volt/host'
+import { hud, riding, tutor, voltGame } from '@/game/volt/host'
+import { LEVELS } from '@/game/volt/levels.js'
 
 const { t } = useI18n()
 const held = { left: false, right: false }
@@ -34,6 +36,15 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
   e.preventDefault()
   if (which === 'jump') voltGame.value?.touchJump(); else voltGame.value?.touchDash()
 }
+// aboard the airship JUMP is HELD to climb, and says so
+const flightStage = computed(() => !!(LEVELS as { id: number, flight?: unknown }[]).find((l) => l.id === hud.levelId)?.flight)
+const rise = (on: boolean, e: PointerEvent): void => {
+  e.preventDefault()
+  const el = e.currentTarget as HTMLElement
+  el.classList.toggle('is-on', on)
+  if (on) { el.setPointerCapture?.(e.pointerId); voltGame.value?.touchJump() }
+  voltGame.value?.setTouchRise(on)
+}
 </script>
 
 <template lang="pug">
@@ -53,7 +64,7 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
       button.act.is-beam(data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
       button.act.is-burst(data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
       button.act.is-dash(data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
-      button.act.is-jump(data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="tap('jump', $event)") {{ t('volt.touch.jump') }}
+      button.act.is-jump(data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)") {{ flightStage ? t('volt.touch.rise') : t('volt.touch.jump') }}
 </template>
 
 <style scoped lang="sass">

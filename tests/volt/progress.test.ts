@@ -20,9 +20,24 @@ describe('volt progress in the save blob', () => {
   it('a save from before the rename (volt_flicker_state) is carried over once', async () => {
     window.localStorage.setItem('volt_flicker_state', JSON.stringify({ volt_progress: { version: 1, currentLevel: 4, unlockedCount: 5 } }))
     const progress = await import('@/game/volt/progress') // the first import of the state module runs the migration
-    expect(progress.loadVoltProgress()?.unlockedCount).toBe(5)
+    expect(progress.loadVoltProgress()?.unlockedCount).toBe(6) // ...and read with the airship stage counted in
     expect(window.localStorage.getItem('volt_flicker_state')).toBeNull()
     expect(JSON.parse(window.localStorage.getItem('volt_ball_state') ?? '{}').volt_progress.currentLevel).toBe(4)
+  })
+
+  it('a save from before the airship stage keeps its place: positions from the fifth stage on move one along', async () => {
+    const { state, progress } = await load()
+    const read = (currentLevel: number, unlockedCount: number) => {
+      state.setState(progress.PROGRESS_KEY, { version: 1, currentLevel, unlockedCount })
+      const p = progress.loadVoltProgress()!
+      return [p.currentLevel, p.unlockedCount]
+    }
+    expect(read(2, 3)).toEqual([2, 3]) // before the new stage: untouched
+    expect(read(3, 4)).toEqual([3, 4]) // on stage 4: clearing it opens the new one
+    expect(read(4, 5)).toEqual([5, 6]) // on the old stage 5, now 6: still there, and the new one open
+    expect(read(11, 12)).toEqual([12, 13])
+    state.setState(progress.PROGRESS_KEY, { version: 1, layout: progress.LAYOUT, currentLevel: 4, unlockedCount: 5 })
+    expect(progress.loadVoltProgress()).toMatchObject({ currentLevel: 4, unlockedCount: 5 }) // once, never twice
   })
 
   it('a fresh player has no progress record', async () => {
@@ -35,7 +50,7 @@ describe('volt progress in the save blob', () => {
     progress.saveVoltProgress({ version: 1, currentLevel: 2, unlockedCount: 3 })
     state.flushPersist()
     const blob = JSON.parse(window.localStorage.getItem('volt_ball_state') ?? '{}')
-    expect(blob.volt_progress).toEqual({ version: 1, currentLevel: 2, unlockedCount: 3, tanks: 0, found: [] })
+    expect(blob.volt_progress).toEqual({ version: 1, layout: 2, currentLevel: 2, unlockedCount: 3, tanks: 0, found: [] })
     const keys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i) as string)
     expect(keys.filter((k) => k !== 'volt_ball_state' && !k.startsWith('__save'))).toEqual([])
   })

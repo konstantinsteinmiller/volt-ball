@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Kernschmelze",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Luftangriff"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Netzherrscher",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fliegende Festung",
+        'name': "Iron Nimbus"
       },
       'warning': "Warnung"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Stoß",
       'punch': "Faust",
       'eject': "Raus",
+      'rise': "STEIGEN",
       'dash': "Sprinten",
       'jump': "Springen"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Wegschauen öffnet ihn",
       'spider': "Dash reißt das Kabel",
       'mimic': "Manche Kapseln beißen",
-      'wheel': "Entladung stoppt es"
+      'wheel': "Entladung stoppt es",
+      'airship': "Steig in den Gleiter!",
+      'fly': "Sprung halten: steigen"
     },
     'rush': {
       'title': "Boss-Marathon"

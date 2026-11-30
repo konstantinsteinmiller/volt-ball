@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskad",
       '11': "Ərimə həddində",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Səma basqını"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Şəbəkə hökmdarı",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Uçan Qala",
+        'name': "Iron Nimbus"
       },
       'warning': "Xəbərdarlıq"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Dalğa",
       'punch': "Yumruq",
       'eject': "Çıx",
+      'rise': "QALX",
       'dash': "Atılış",
       'jump': "Tullan"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Açılsın deyə arxanı çevir",
       'spider': "Atılıb kabeli qır",
       'mimic': "Bəzi kapsullar dişləyir",
-      'wheel': "Boşalma onu saxlayır"
+      'wheel': "Boşalma onu saxlayır",
+      'airship': "Gəmiyə atıl!",
+      'fly': "Qalxmaq üçün tullanmanı saxla"
     },
     'rush': {
       'title': "Boss marafonu"

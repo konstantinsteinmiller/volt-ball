@@ -14,13 +14,13 @@ describe('arsenal', () => {
     expect(unlockedWeapons(1).map((w) => w.id)).toEqual(['buster'])
     expect(unlockedWeapons(3).map((w) => w.id)).toEqual(['buster'])
     expect(unlockedWeapons(4).map((w) => w.id)).toEqual(['buster', 'mortar'])
-    expect(unlockedWeapons(7).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
-    expect(unlockedWeapons(10).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
+    expect(unlockedWeapons(8).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
+    expect(unlockedWeapons(11).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
   })
 
   it('Storm Feather: three piercing darts, each enemy hit once per dart', () => {
     const g = makeGame(0); g.introT = 0
-    g.prism_state.unlockedCount = 7
+    g.prism_state.unlockedCount = 8
     g.cycleWeapon(); g.cycleWeapon()
     expect(g.arsenal.current).toBe('feather')
     const p = g.player
@@ -98,7 +98,7 @@ describe('arsenal', () => {
     const g = makeGame(0); g.introT = 0
     g.world.platforms = [{ x: 0, y: 800, w: 5000, h: 100, dx: 0, dy: 0 }]; g.world.breakables = []; g.world.doors = []; g.world.blockers = []; g.world.enemies = []
     const p = g.player; p.x = 1000; p.y = 800 - p.h; p.vx = p.vy = 0; p.facing = 1
-    g.prism_state.unlockedCount = 10
+    g.prism_state.unlockedCount = 11
     while (g.arsenal.current !== 'coil') g.cycleWeapon()
     step(g, 1, { beam: true })
     const c = g.world.projectiles.find((q) => q.kind === 'coil')

@@ -21,9 +21,10 @@ import { countGeneration, usedToday } from '../../../art-styles/tools/art-desk/u
 import { JOBS as SHEET_JOBS } from './prompts.mjs'
 import { COVER_JOBS } from './coverPrompts.mjs'
 import { FOE_JOBS } from './foePrompts.mjs'
+import { FLIGHT_JOBS } from './flightPrompts.mjs'
 
 // cover scenarios are only painted when asked for by name
-const JOBS = [...SHEET_JOBS, ...COVER_JOBS, ...FOE_JOBS]
+const JOBS = [...SHEET_JOBS, ...COVER_JOBS, ...FOE_JOBS, ...FLIGHT_JOBS]
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const paintedDir = join(root, 'art-sheets', 'painted')
@@ -44,7 +45,7 @@ const found = (id) => ['png', 'jpg', 'webp'].map((e) => join(paintedDir, `${id}.
 const args = process.argv.slice(2)
 const dry = args.includes('--dry')
 const only = args.filter((a) => !a.startsWith('--'))
-const queue = JOBS.filter((j) => (only.length ? only.includes(j.id) : !found(j.id) && !COVER_JOBS.includes(j) && !FOE_JOBS.includes(j)))
+const queue = JOBS.filter((j) => (only.length ? only.includes(j.id) : !found(j.id) && !COVER_JOBS.includes(j) && !FOE_JOBS.includes(j) && !FLIGHT_JOBS.includes(j)))
 for (const j of queue) writeFileSync(join(promptDir, `${j.id}.md`), `# ${j.id}\n\n\`\`\`text\n${j.prompt}\n\`\`\`\n`)
 if (dry) { for (const j of queue) console.log(j.id, j.prompt.length, 'chars'); console.log(`queue ${queue.length}, used today ${usedToday()}/${DAILY_CAP}`); process.exit(0) }
 

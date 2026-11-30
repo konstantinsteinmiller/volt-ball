@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskáda",
       '11': "Těsně před tavením",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Nálet"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Vládce sítě",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Létající pevnost",
+        'name': "Iron Nimbus"
       },
       'warning': "Varování"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Vlna",
       'punch': "Úder",
       'eject': "Ven",
+      'rise': "VZHŮRU",
       'dash': "Výpad",
       'jump': "Skok"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Otoč se a otevře se",
       'spider': "Úprkem přetrhni kabel",
       'mimic': "Některé kapsle koušou",
-      'wheel': "Výboj ho zastaví"
+      'wheel': "Výboj ho zastaví",
+      'airship': "Naskoč do člunu!",
+      'fly': "Drž skok a stoupej"
     },
     'rush': {
       'title': "Souboj bossů"

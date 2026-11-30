@@ -60,6 +60,10 @@ export const ART_SHEETS = [
   // roadmap #6: the Storm Dynamo charge-up (tidied first by pumpCells.py)
   { id: 'pump-aura', source: 'art-sheets/painted/pump-aura-cells', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 340, rows: [['aura-1a', 'aura-2a', 'aura-3a'], ['aura-1b', 'aura-2b', 'aura-3b']] },
   { id: 'pump-fx', source: 'art-sheets/painted/pump-fx-cells', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 420, rows: [['lift-column', 'lift-ring', 'lift-burst'], ['rock-1', 'rock-2', 'rock-3']] },
+  // roadmap #5: the airship stage
+  { id: 'air-ship', source: 'art-sheets/painted/air-ship-cells', kind: 'air', mode: 'grid', faces: 'right', captions: false, maxH: 160, rows: [['ship-park', 'ship-fly'], ['ship-hurt', 'ship-wreck']] },
+  { id: 'air-fortress', source: 'art-sheets/painted/air-fortress', kind: 'air', mode: 'grid', faces: 'left', captions: false, maxH: 250, rows: [['fort', 'fort-hurt'], ['fort-wreck', null]] },
+  { id: 'air-rocket', source: 'art-sheets/painted/air-fortress', kind: 'air', mode: 'grid', faces: 'right', captions: false, maxH: 64, rows: [[null, null], [null, 'rocket']] },
   { id: 'extractor', source: 'art-sheets/painted/extractor', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['extractor-off', 'extractor-on', 'extractor-full']] },
   { id: 'tower-tiles', source: 'art-sheets/painted/tower-tiles-cells', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['wall-smooth', null, 'sign-climb', 'switch-post']] },
   { id: 'wall-column', source: 'art-sheets/painted/wall-column-cells', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, captions: false, rows: [['wall-climb']] },

@@ -18,7 +18,7 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
@@ -49,6 +49,18 @@ const away = (p, e, x) => [{ k: 'arrow', x: p.cx, y: p.cy, x2: p.cx - Math.sign(
 const over = (p, e, x, y) => [{ k: 'arc', x: p.cx, y: p.cy, x2: x + Math.sign(x - p.cx) * 90, y2: y, lift: 170 }];
 
 export const FIND = {
+  // the parked skimmer: hop in
+  airship: (g) => {
+    const p = g.player, f = g.world.flight;
+    if (!f || f.stage !== 'parked' || !p.onGround || f.ship.x - p.cx > 320 || f.ship.x < p.cx) return null;
+    return { spots: [{ x: f.ship.x + 46, y: f.ship.y + 20, r: 100 }, ball(p)], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: f.ship.x + 46, y2: f.ship.y - 10, lift: 130 }] };
+  },
+  // aboard: hold jump to climb
+  fly: (g) => {
+    const p = g.player, f = g.world.flight;
+    if (!f || f.stage !== 'cruise' || f.t < 0.2) return null;
+    return { spots: [{ x: p.cx, y: p.cy, r: 110 }], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: p.cx, y2: p.cy - 190 }] };
+  },
   mole: newFoe('mole', away),
   mirror: newFoe('mirror', over),
   jelly: newFoe('jelly', aim, 330),

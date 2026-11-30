@@ -40,6 +40,21 @@ export class Juice {
     this.rings = [];    // expanding shock rings {x,y,r0,r1,life,maxLife,col,w} (muzzle recoil, plan B3)
     this.debris = [];   // tumbling boss armor plates {x,y,vx,vy,a,va,w,h,col,life,maxLife} (plan D3)
     this.puffs = [];    // painted burst sprites {key,x,y,size,a,life,maxLife} (the Storm Ink art layer)
+    this.impactT = 0; this.impactA = 0; this.impactDir = 1; // the full charge's hit punch (impact)
+  }
+
+  // A full charge connected: a short damped punch along the shot. Not part of `shake`, whose cap the release has
+  // already filled. A second call restarts it and never adds, so many foes (or two shots) cannot pile up.
+  impact(dir = 1) {
+    this.impactT = TUNING.shakeImpactTime;
+    this.impactA = TUNING.shakeImpact * (this.reduced ? 0.25 : 1);
+    this.impactDir = dir < 0 ? -1 : 1;
+  }
+  // no dice: neither the seeded gameplay rng nor a sim may notice it
+  impactOffset() {
+    if (this.impactT <= 0) return { x: 0, y: 0 };
+    const k = this.impactT / TUNING.shakeImpactTime, a = this.impactA * k * k, ph = (1 - k) * TAU * 3;
+    return { x: this.impactDir * Math.cos(ph) * a, y: Math.sin(ph) * a * 0.5 };
   }
 
   // Muzzle recoil (plan B3): a ring pulse at the player and dust kicked back
@@ -202,6 +217,7 @@ export class Juice {
   update(dt) {
     updateCallouts(this.callouts, dt);
     this.shake = Math.max(0, this.shake - dt * 36);
+    this.impactT = Math.max(0, this.impactT - dt); // game time: a hit-stop holds the punch where it landed
     this.flash = Math.max(0, this.flash - dt * 2.4);
     for (let i = this.labels.length - 1; i >= 0; i--) {
       const l = this.labels[i]; l.life -= dt; l.y += l.vy * dt; l.wob += dt * 9;
@@ -219,8 +235,9 @@ export class Juice {
     this.particles.update(dt);
   }
   offset() {
-    if (this.shake <= 0.01) return { x: 0, y: 0 };
-    return { x: (rng() * 2 - 1) * this.shake, y: (rng() * 2 - 1) * this.shake };
+    const p = this.impactOffset();
+    if (this.shake <= 0.01) return p;
+    return { x: p.x + (rng() * 2 - 1) * this.shake, y: p.y + (rng() * 2 - 1) * this.shake };
   }
   kick(a) { this.shake = Math.min(TUNING.shakeCap, this.shake + (this.reduced ? a * 0.25 : a)); }
   flashScreen(col, amt) { this.flash = Math.max(this.flash, this.reduced ? amt * 0.4 : amt); this.flashCol = col; }

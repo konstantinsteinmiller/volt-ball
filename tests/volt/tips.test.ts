@@ -73,7 +73,7 @@ describe('mechanic tips', () => {
   })
   const MET = [
     ['threshold', 3, 380, 718], ['surge', 3, 2560, 718], ['updraft', 3, 4800, 700], ['spring', 1, 3780, 958],
-    ['crumble', 1, 4120, 958], ['switch', 7, 600, 318], ['phase', 4, 480, 998], ['burst', 1, 1640, 958]
+    ['crumble', 1, 4120, 958], ['switch', 8, 600, 318], ['phase', 5, 480, 998], ['burst', 1, 1640, 958]
   ]
   for (const [id, lv, x, y] of MET) {
     it(`${id}: arms where it is first met`, () => {

@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "级联",
       '11': "熔毁边缘",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "天空突袭"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "电网霸主",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "飞行要塞",
+        'name': "Iron Nimbus"
       },
       'warning': "警告"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "爆发",
       'punch': "出拳",
       'eject': "跳出",
+      'rise': "上升",
       'dash': "冲刺",
       'jump': "跳跃"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "背对它就会打开",
       'spider': "冲刺扯断电缆",
       'mimic': "有些胶囊会咬人",
-      'wheel': "放电能让它停下"
+      'wheel': "放电能让它停下",
+      'airship': "跳进飞艇！",
+      'fly': "按住跳跃上升"
     },
     'rush': {
       'title': "首领连战"

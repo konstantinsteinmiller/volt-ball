@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Pred taljenjem",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Zračni prepad"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Gospodar mreže",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Leteća utvrda",
+        'name': "Iron Nimbus"
       },
       'warning': "Upozorenje"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Val",
       'punch': "Udarac",
       'eject': "Izađi",
+      'rise': "GORE",
       'dash': "Juriš",
       'jump': "Skok"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Okreni se da se otvori",
       'spider': "Jurni i pukni kabel",
       'mimic': "Neke kapsule grizu",
-      'wheel': "Izboj ga zaustavlja"
+      'wheel': "Izboj ga zaustavlja",
+      'airship': "Uskoči u letjelicu!",
+      'fly': "Drži skok za uspon"
     },
     'rush': {
       'title': "Juriš na šefove"

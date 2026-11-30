@@ -154,7 +154,7 @@ const updateBrute = (world, e, dt, player) => {
 /** After a respawn: what had woken goes home and to sleep; the foreman is whole again. */
 export const resetFoes = (world) => {
   for (const e of world.enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.air) continue;
     if (isNewFoe(e.type)) { resetNewFoe(e); continue; }
     if (!(e.type === 'swarm' || e.type === 'brute')) continue;
     e.x = e.baseX; e.y = e.baseY; e.awake = false; e.state = null; e.windup = 0; e.rushing = false;

@@ -17,11 +17,12 @@ import { addTower } from './towers.js';
 import { addMechPassage } from './mechPassages.js';
 import { openStage } from './towers.js';
 import { addFoePassage } from './foePassages.js';
+import { SKY_LEVEL } from './skyLevel.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 17;
+export const LEVELS_REV = 18;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -784,6 +785,9 @@ export const LEVELS = [
   })()
 ];
 
+// the airship stage goes in after stage 4: fifth in play order, with its own id (skyLevel.js)
+LEVELS.splice(4, 0, mk(SKY_LEVEL));
+
 // ── THE CLIMBS ────────────────────────────────────────────────────────────
 // Every traversal stage goes UP somewhere (towers.js). Stage 2 has the first real tower, stages 5 and 8 longer and harder ones
 // that reuse its rooms and add the lift, the two locks, the thin wall and the storm wind; stages 1, 4 and 7 a short climb.
@@ -798,7 +802,7 @@ const TOWERS = [
 ];
 /** The stages as authored, before the towers are cut in: the route tests walk the original sections by their own numbers. */
 export const FLAT_LEVELS = import.meta.env?.VITEST ? structuredClone(LEVELS) : null;
-for (const [id, spec] of TOWERS) addTower(LEVELS[id - 1], spec);
+for (const [id, spec] of TOWERS) addTower(LEVELS.find((l) => l.id === id), spec);
 // ...and some have a stretch built for the ride-in robot (mechPassages.js), cut in after the climbs
 for (const l of LEVELS) addMechPassage(l.id, l);
 // ...and from stage 4 on, one built around the newer foes (foePassages.js), after all of those
@@ -806,9 +810,9 @@ for (const l of LEVELS) addFoePassage(l.id, l, openStage);
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
-const BACKDROPS = { 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
+const BACKDROPS = { 13: 'sky', 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
 // stages that share a painting get their own light, so progress is seen
-const TINTS = { 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
+const TINTS = { 13: 'rgba(190,110,40,0.2)', 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
 for (const l of LEVELS) { l.backdrop = BACKDROPS[l.id] || 'storm'; l.tint = TINTS[l.id] || null; }
 
 export const levelCount = () => LEVELS.length;
@@ -818,4 +822,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 120, 2: 240, 3: 60, 4: 275, 5: 335, 6: 60, 7: 330, 8: 440, 9: 70, 10: 285, 11: 295, 12: 120 };
+export const PAR = { 13: 170, 1: 120, 2: 240, 3: 60, 4: 275, 5: 335, 6: 60, 7: 330, 8: 440, 9: 70, 10: 285, 11: 295, 12: 120 };

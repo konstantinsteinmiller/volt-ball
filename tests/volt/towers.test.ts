@@ -12,8 +12,8 @@ const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers)
 
 describe('the climbs', () => {
   it('stages 1, 2, 4, 5, 7 and 8 have one; stage 5 climbs higher than 2, and 8 higher than 5', () => {
-    expect(towered.map(([i]) => i + 1)).toEqual([1, 2, 4, 5, 7, 8])
-    const h = (id) => LEVELS[id - 1].towers[0].lip
+    expect(towered.map(([, l]) => l.id)).toEqual([1, 2, 4, 5, 7, 8])
+    const h = (id) => LEVELS.find((l) => l.id === id).towers[0].lip
     expect(h(2)).toBeGreaterThan(1500)
     expect(h(5)).toBeGreaterThan(h(2) + 500)
     expect(h(8)).toBeGreaterThan(h(5) + 500)

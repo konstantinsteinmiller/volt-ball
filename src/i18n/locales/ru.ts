@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Каскад",
       '11': "На грани расплава",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Воздушный рейд"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Владыка сети",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Летающая крепость",
+        'name': "Iron Nimbus"
       },
       'warning': "Внимание"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Волна",
       'punch': "Удар",
       'eject': "Выйти",
+      'rise': "ВВЕРХ",
       'dash': "Рывок",
       'jump': "Прыжок"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Отвернись — откроется",
       'spider': "Рывок рвёт кабель",
       'mimic': "Некоторые капсулы кусают",
-      'wheel': "Разряд его тормозит"
+      'wheel': "Разряд его тормозит",
+      'airship': "Запрыгни в скиммер!",
+      'fly': "Держи прыжок для взлёта"
     },
     'rush': {
       'title': "Забег по боссам"

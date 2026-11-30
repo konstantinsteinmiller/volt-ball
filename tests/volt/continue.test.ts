@@ -55,10 +55,10 @@ describe('the boss hint names what works against THIS boss', () => {
   }
   it('Gunner and Diver: climb and charge', () => {
     expect(hintAfterTwoDeaths(2)).toBe('volt.hint.boss')
-    expect(hintAfterTwoDeaths(5)).toBe('volt.hint.boss')
+    expect(hintAfterTwoDeaths(6)).toBe('volt.hint.boss')
   })
-  it('Warden: height plus a full charge, like the first two', () => { expect(hintAfterTwoDeaths(8)).toBe('volt.hint.boss') })
-  it('Overlord: it comes to your height', () => { expect(hintAfterTwoDeaths(11)).toBe('volt.hint.finale') })
+  it('Warden: height plus a full charge, like the first two', () => { expect(hintAfterTwoDeaths(9)).toBe('volt.hint.boss') })
+  it('Overlord: it comes to your height', () => { expect(hintAfterTwoDeaths(12)).toBe('volt.hint.finale') })
 })
 
 describe('a lit beacon holds: the stage never restarts before it', () => {
@@ -71,7 +71,7 @@ describe('a lit beacon holds: the stage never restarts before it', () => {
     return t
   }
   it('second death goes back to the beacon, third is a quick respawn again', () => {
-    const g = makeGame(9)
+    const g = makeGame(10)
     const t = lightFirst(g)
     g.player.x += 600
     kill(g); expect(g.cpUsed).toBe(true)
@@ -82,7 +82,7 @@ describe('a lit beacon holds: the stage never restarts before it', () => {
     expect(g.world.grids[0].on).toBe(true)
   })
   it('declining the continue offer leads to the beacon too', () => {
-    const g = makeGame(9, 1, undefined, { canContinue: () => true })
+    const g = makeGame(10, 1, undefined, { canContinue: () => true })
     let beacon = null; g.ui.showDown = (b) => { beacon = b }
     const t = lightFirst(g)
     kill(g); kill(g)

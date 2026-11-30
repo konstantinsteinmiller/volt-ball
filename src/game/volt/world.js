@@ -8,6 +8,7 @@ import { mortarBlast } from './weapons.js';
 import { loadHazards } from './hazards.js';
 import { NEW_FOE_SPEC, initNewFoe, isNewFoe, takeHit, boom } from './newFoes.js';
 import { loadMechs } from './mech.js';
+import { createFlight } from './flight.js';
 import { aabbOverlap, TAU, clamp, rng } from './core.js';
 
 export class World {
@@ -32,6 +33,7 @@ export class World {
     this.boss = null;
     this.mines = []; this.wind = null; this.rampage = null; this.bombs = []; this.swarmBites = 0; this.opened = null;
     this.pull = 0; this.booms = []; this.tether = null; this.bites = [];
+    this.flight = null; this.boarded = false; this.fortressArrived = false; this.bailed = false; this.laserHit = null; this.crashes = [];
     this.mechs = [];        // ride-in robots (mech.js)
     this.exit = null;
     this.signs = [];
@@ -86,6 +88,7 @@ export class World {
     this.signs = (level.signs || []).map((t) => ({ ...t }));
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
     loadMechs(this, level);
+    this.flight = createFlight(level);
     if (level.boss) {
       const b = level.boss;
       const tier = b.tier || 1;
@@ -269,6 +272,8 @@ export class World {
       if (dmg <= 0) { e.hitFlash = 0.1; return false; }
     }
     // the foreman is armoured: fists bite best, a full charge takes a fifth, nothing takes it in one
+    // the flying fortress is a hull, not a turret: shots bite in full, a burst only rattles it
+    if (e.type === 'fortress' && kind === 'radial') dmg = Math.min(dmg, 120);
     if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' || kind === 'max' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
     // Shielded foes are beam/projectile-proof until a Radial pops the shield.
     if (e.shield && kind !== 'radial') { e.hitFlash = 0.1; return false; }
@@ -279,6 +284,6 @@ export class World {
   }
 
   /** The gate is sealed while a guardian stands: the way out is through it. */
-  get exitLocked() { return this.enemies.some((e) => e.guardian && e.alive); }
+  get exitLocked() { return (this.flight && this.flight.stage !== 'done') || this.enemies.some((e) => e.guardian && e.alive); }
   enemiesAlive() { return this.enemies.filter((e) => e.alive).length; }
 }

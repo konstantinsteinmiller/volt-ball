@@ -15,8 +15,8 @@ from collections import deque
 
 from PIL import Image, ImageDraw
 
-NAMES = ['mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel']
-FLYERS = {'mirror', 'jelly', 'spider', 'wheel'}
+NAMES = ['mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'gunship', 'bombard', 'rocketeer']
+FLYERS = {'mirror', 'jelly', 'spider', 'wheel', 'gunship', 'bombard', 'rocketeer'}
 SIDE = 200  # the longer side of a frame in the shipped strip
 OUT = 'public/images/art/anim'
 
@@ -89,10 +89,11 @@ def clean(cell):
 
 
 def source(name):
-    for ext in ('png', 'jpg', 'webp'):
-        p = f'art-sheets/painted/foe-{name}.{ext}'
-        if os.path.exists(p):
-            return p
+    for prefix in ('foe', 'air'):
+        for ext in ('png', 'jpg', 'webp'):
+            p = f'art-sheets/painted/{prefix}-{name}.{ext}'
+            if os.path.exists(p):
+                return p
     return None
 
 

@@ -42,6 +42,10 @@ const MECH_ART = ['rig/mech-body', 'rig/mech-arm', 'rig/mech-leg', 'ui/sign-mech
 /** The Storm Dynamo's charge-up: three auras of two frames, the lift-off column, rings and rubble. */
 const PUMP_ART = ['aura-1a', 'aura-1b', 'aura-2a', 'aura-2b', 'aura-3a', 'aura-3b', 'lift-column', 'lift-ring', 'lift-burst', 'rock-1', 'rock-2', 'rock-3'].map((k) => `fx/${k}`);
 
+/** The airship stage: the skimmer, the fortress, the flying foes and what they throw. */
+const AIR_ART = ['air/ship-park', 'air/ship-fly', 'air/ship-hurt', 'air/ship-wreck', 'air/fort', 'air/fort-hurt', 'air/fort-wreck', 'air/rocket',
+  'anim/gunship', 'anim/bombard', 'anim/rocketeer', 'rig/drone-body', 'rig/drone-rotor', 'rig/booster-flame', 'rig/tank-shell', 'rig/bomb-blast', 'fx/strike-cloud', 'ui/plaque'];
+
 /** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
 const CORE = [
   'hero/ball', 'hero/ball-drained', 'hero/ball-over', 'hero/ball-hit',
@@ -67,6 +71,7 @@ export const stageArt = (level, ctx = {}) => {
   const plats = level.platforms || [];
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
+  add(level.flight, ...AIR_ART);
   add(level.mechs?.length, ...MECH_ART);
   add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');
   add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');

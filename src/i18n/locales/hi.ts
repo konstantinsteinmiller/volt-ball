@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "झरना",
       '11': "मेल्टडाउन की ओर",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "आकाश धावा"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "ग्रिड अधिपति",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "उड़ता किला",
+        'name': "Iron Nimbus"
       },
       'warning': "चेतावनी"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "बर्स्ट",
       'punch': "घूंसा",
       'eject': "उतरें",
+      'rise': "ऊपर",
       'dash': "डैश",
       'jump': "कूदें"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "खोलने को मुँह फेरो",
       'spider': "डैश से तार तोड़ो",
       'mimic': "कुछ कैप्सूल काटते हैं",
-      'wheel': "डिस्चार्ज इसे रोकता है"
+      'wheel': "डिस्चार्ज इसे रोकता है",
+      'airship': "यान में कूदो!",
+      'fly': "ऊपर जाने को जंप दबाए रखो"
     },
     'rush': {
       'title': "बॉस रश"

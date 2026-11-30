@@ -7,7 +7,7 @@ import { MECH } from '@/game/volt/mech.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { DT, makeGame } from './bossBot'
 
-const STAGES = [0, 3, 6]
+const STAGES = [0, 3, 7]
 
 const enter = (i) => {
   const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages[0]

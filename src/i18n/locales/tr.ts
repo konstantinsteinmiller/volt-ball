@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Şelale",
       '11': "Erime Eşiği",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Gök Baskını"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Şebeke hükümdarı",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Uçan Kale",
+        'name': "Iron Nimbus"
       },
       'warning': "Uyarı"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Dalga",
       'punch': "Yumruk",
       'eject': "Çık",
+      'rise': "YÜKSEL",
       'dash': "Atıl",
       'jump': "Zıpla"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Açması için arkanı dön",
       'spider': "Kabloyu atılarak kopar",
       'mimic': "Bazı kapsüller ısırır",
-      'wheel': "Deşarj onu durdurur"
+      'wheel': "Deşarj onu durdurur",
+      'airship': "Gemiye atla!",
+      'fly': "Yükselmek için zıplayı tut"
     },
     'rush': {
       'title': "Boss maratonu"

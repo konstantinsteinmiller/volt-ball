@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Naar de meltdown",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Luchtaanval"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Netheerser",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Vliegend fort",
+        'name': "Iron Nimbus"
       },
       'warning': "Waarschuwing"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Stoot",
       'punch': "Vuist",
       'eject': "Eruit",
+      'rise': "OMHOOG",
       'dash': "Sprint",
       'jump': "Springen"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Kijk weg om te openen",
       'spider': "Dash om de kabel te breken",
       'mimic': "Sommige capsules bijten",
-      'wheel': "Een ontlading stopt het"
+      'wheel': "Een ontlading stopt het",
+      'airship': "Stap in de glijder!",
+      'fly': "Houd sprong om te stijgen"
     },
     'rush': {
       'title': "Baas-marathon"

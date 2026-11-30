@@ -9,7 +9,11 @@ import { gamesPlayedTotal, maxStageReached } from '@/use/useProgressSignals'
 
 export const PROGRESS_KEY = 'volt_progress'
 
-export interface VoltProgress { version: 1; currentLevel: number; unlockedCount: number; tanks?: number; found?: string[] }
+export interface VoltProgress { version: 1; currentLevel: number; unlockedCount: number; tanks?: number; found?: string[]; layout?: number }
+
+/** Which stage order the saved positions refer to. 2: the airship stage went in at position 5 (index 4). */
+export const LAYOUT = 2
+const ADDED_AT = 4
 
 const isProgress = (v: unknown): v is Partial<VoltProgress> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -21,6 +25,12 @@ export const loadVoltProgress = (): Partial<VoltProgress> | null => {
   if (Number.isInteger(v.unlockedCount) && (v.unlockedCount as number) >= 1) out.unlockedCount = v.unlockedCount
   if (Number.isInteger(v.tanks) && (v.tanks as number) >= 0) out.tanks = Math.min(4, v.tanks as number)
   if (Array.isArray(v.found)) out.found = (v.found as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 64)
+  // a save from before the airship stage: the positions at and past it moved one along. A player who had already got past
+  // it keeps every stage they had open, and finds the new one open too.
+  if (((v as { layout?: number }).layout ?? 1) < LAYOUT) {
+    if ((out.currentLevel ?? 0) >= ADDED_AT) out.currentLevel! += 1
+    if ((out.unlockedCount ?? 1) > ADDED_AT) out.unlockedCount! += 1
+  }
   return out
 }
 
@@ -32,7 +42,7 @@ export const saveVoltProgress = (p: VoltProgress): void => {
   // found tanks only ever grow too (a found tank is gone from its stage for good);
   // the carried count follows the engine (spending one lowers it)
   const found = [...new Set([...(prev?.found ?? []), ...(p.found ?? [])])]
-  setState(PROGRESS_KEY, { version: 1, currentLevel: p.currentLevel, unlockedCount, tanks: p.tanks ?? prev?.tanks ?? 0, found })
+  setState(PROGRESS_KEY, { version: 1, layout: LAYOUT, currentLevel: p.currentLevel, unlockedCount, tanks: p.tanks ?? prev?.tanks ?? 0, found })
   // portal-facing signals (GamePix level updates, leaderboards) read these, never the game
   maxStageReached.value = Math.max(1, unlockedCount - 1)
   gamesPlayedTotal.value = unlockedCount - 1

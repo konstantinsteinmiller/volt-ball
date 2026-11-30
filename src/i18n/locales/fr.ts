@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Fusion imminente",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Raid aérien"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Seigneur du réseau",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Forteresse volante",
+        'name': "Iron Nimbus"
       },
       'warning': "Alerte"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Onde",
       'punch': "Poing",
       'eject': "Sortir",
+      'rise': "MONTER",
       'dash': "Ruée",
       'jump': "Sauter"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Détournez-vous pour l'ouvrir",
       'spider': "Dash pour rompre le câble",
       'mimic': "Certaines capsules mordent",
-      'wheel': "La décharge la bloque"
+      'wheel': "La décharge la bloque",
+      'airship': "Montez dans l'aéroglisseur !",
+      'fly': "Maintenez saut : monter"
     },
     'rush': {
       'title': "Ruée des boss"

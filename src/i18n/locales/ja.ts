@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "カスケード",
       '11': "メルトダウン前夜",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "空の強襲"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "グリッドの覇王",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "空飛ぶ要塞",
+        'name': "Iron Nimbus"
       },
       'warning': "警告"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "バースト",
       'punch': "パンチ",
       'eject': "降りる",
+      'rise': "上昇",
       'dash': "ダッシュ",
       'jump': "ジャンプ"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "背を向けると開く",
       'spider': "ダッシュでケーブルを切れ",
       'mimic': "噛むカプセルがある",
-      'wheel': "放電で止まる"
+      'wheel': "放電で止まる",
+      'airship': "飛行艇に乗り込め！",
+      'fly': "ジャンプ長押しで上昇"
     },
     'rush': {
       'title': "ボスラッシュ"

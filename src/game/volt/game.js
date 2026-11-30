@@ -25,6 +25,7 @@ import { World } from './world.js';
 import { Player } from './player.js';
 import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
+import { stepShip, updateFlight, resumeFlight, flying, fortressHud } from './flight.js';
 import { createFrameWatch } from './frameWatch.js';
 import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
@@ -66,14 +67,15 @@ export class Game {
     this.editor = new Editor(this);
     this.setQuality();
     this.acc = 0; this.last = 0; this.running = false;
-    this.keys = { left: false, right: false, beam: false, radial: false }; this.uiMove = 0;
+    this.keys = { left: false, right: false, beam: false, radial: false, up: false, down: false }; this.uiMove = 0;
+    this.uiRise = false; // the touch JUMP button held: the airship climbs while it is
     // Every hold source is tracked apart and OR-ed each step, so releasing one
     // (mouse) never cancels another still held (gamepad) and vice versa.
     this.mouse = { beam: false, radial: false };
     this.uiHold = { beam: false, radial: false };
     // a click can begin and end between two steps: every press is kept until one step has seen it
     this.tapped = { beam: false, radial: false };
-    this.dbgHold = { beam: false, radial: false };
+    this.dbgHold = { beam: false, radial: false, up: false, down: false };
     this.pad = { move: 0, beam: false, radial: false, prevJump: false, prevDash: false, prevStart: false, active: false };
     this.input = { beamHeld: false, radialHeld: false, moveDir: 0 };
     this.stats = { hits: 0 };  // per-run stats for the result card
@@ -129,6 +131,7 @@ export class Game {
   setTouchHold(which, v) { if (which === 'beam') this.uiHold.beam = v; else this.uiHold.radial = v; if (v) this._tap(which); this.audio.resume(); }
   _tap(which) { if (this.phase === 'playing' && !this.host.isPaused()) this.tapped[which] = true; }
   touchJump() { this._jumpInput(); }
+  setTouchRise(on) { this.uiRise = !!on; }
   touchDash() { this._dashInput(); }
   toggleEditor() { if (this.host.editor) this.editor.toggle(); }
 
@@ -204,7 +207,8 @@ export class Game {
       // has no browser meaning).
       if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = true;
       else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = true;
-      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) { if (!e.repeat) this._jumpInput(); }
+      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) { this.keys.up = true; if (!e.repeat) this._jumpInput(); }
+      else if (['ArrowDown', 'KeyS'].includes(k)) this.keys.down = true;
       else if (['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'].includes(k)) { if (!e.repeat) this._dashInput(); }
       else if (k === 'KeyJ') { this.keys.beam = true; if (!e.repeat) this._tap('beam'); this.audio.resume(); }
       else if (k === 'KeyK') { this.keys.radial = true; if (!e.repeat) this._tap('radial'); this.audio.resume(); }
@@ -218,13 +222,15 @@ export class Game {
       const k = e.code;
       if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = false;
       else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = false;
+      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) this.keys.up = false;
+      else if (['ArrowDown', 'KeyS'].includes(k)) this.keys.down = false;
       else if (k === 'KeyJ') this.keys.beam = false;
       else if (k === 'KeyK') this.keys.radial = false;
     }, opt);
     // A focus loss while a key/button is held would leave a skill charging
     // forever (keyup never arrives) — drop every held input instead.
     const releaseAll = () => {
-      this.keys.left = this.keys.right = this.keys.beam = this.keys.radial = false;
+      this.keys.left = this.keys.right = this.keys.beam = this.keys.radial = this.keys.up = this.keys.down = false; this.uiRise = false;
       this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false;
       this.tapped.beam = this.tapped.radial = false;
     };
@@ -320,13 +326,14 @@ export class Game {
     let gp = null;
     if (pads) for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { gp = pads[i]; break; }
     const P = this.pad;
-    if (!gp) { if (P.active) { P.move = 0; P.beam = P.radial = false; P.active = false; } return; }
+    if (!gp) { if (P.active) { P.move = 0; P.beam = P.radial = P.up = P.down = false; P.active = false; } return; }
     P.active = true;
     const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
     const ax = gp.axes[0] || 0;
     P.move = (b(15) || ax > 0.4) ? 1 : (b(14) || ax < -0.4) ? -1 : 0;
     P.beam = b(2); P.radial = b(1);
     const jump = b(0), dash = b(5) || b(7), start = b(9), swap = b(4) || b(6), tank = b(3);
+    P.up = jump || b(12) || (gp.axes[1] || 0) < -0.4; P.down = b(13) || (gp.axes[1] || 0) > 0.4;
     if (tank && !P.prevTank) this.useTank();
     P.prevTank = tank;
     if (swap && !P.prevSwap) this.cycleWeapon();
@@ -342,7 +349,7 @@ export class Game {
     i = clamp(i | 0, 0, LEVELS.length - 1);
     this.prism_state.currentLevel = i;
     this.world.load((this.host.editor && loadLevelOverride(i)) || LEVELS[i]); // editor overrides: dev only // editor override if present (#19)
-    if (this.isPortrait?.()) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
+    if (this.isPortrait?.() && !this.world.flight) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
     this.world.player = this.player;
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
     this.skills.reset(); this.juice.reset(); this.mechLatch = null; this.rideLegend = false;
@@ -350,11 +357,12 @@ export class Game {
     const found = this.prism_state.found || [];
     for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
     this.input.beamHeld = this.input.radialHeld = false;
-    this.dbgHold.beam = this.dbgHold.radial = false;
+    this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
-    this.run = createRecorder(); this.best = this.world.boss ? null : loadGhost(LEVELS[i].id, this.world);
+    this.run = createRecorder(); this.best = this.world.boss || this.world.flight ? null : loadGhost(LEVELS[i].id, this.world);
+    this.fortIntroT = 0; this.flightStage = null;
     this.stats = { hits: 0 }; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
@@ -372,6 +380,11 @@ export class Game {
     this.tut.onLevel(i); this.tips.onLevel(i);
     this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
     this.audio.music(this.world.boss ? 'boss' : 'run'); this.audio.musicDuck(1);
+    if (this.flightResume && this.world.flight) {
+      resumeFlight(this.world, this.player, this.world.flight, this.flightResume);
+      this.flightStage = this.flightResume; this.world.boarded = false;
+    }
+    this.flightResume = null;
     this._save(); this._hud();
   }
 
@@ -418,7 +431,7 @@ export class Game {
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
-      boss: b ? { armor: b.armor, maxArmor: b.maxArmor, bar: Math.round((b.bar ?? 1) * 50) / 50, shielded: false, alive: b.alive } : null
+      boss: b ? { armor: b.armor, maxArmor: b.maxArmor, bar: Math.round((b.bar ?? 1) * 50) / 50, shielded: false, alive: b.alive } : fortressHud(this.world.flight)
     });
   }
 
@@ -492,6 +505,13 @@ export class Game {
     // The whole view scales with the window (viewport.js): a narrower window zooms out, it never cuts the play field
     // off. On a portrait screen the camera also leads the hero in the way it faces and keeps it in the lower half.
     const portrait = this.isPortrait();
+    const fly = this.world.flight;
+    if (fly && (flying(fly) || fly.stage === 'bail')) { // the airship stage frames its own sky band, scrolling with the ride
+      const c = fly.cfg, s = Math.min(this.cssW / (portrait ? 820 : 1150), this.cssH / (c.bottom - c.top + 260));
+      const w = this.cssW / s, h = this.cssH / s, mid = (c.top + c.bottom) / 2 + 40;
+      const camY = h >= this.world.h ? mid - h * 0.5 : clamp(mid - h / 2, 0, this.world.h - h);
+      return { scale: s, camX: clamp(fly.camX, 0, Math.max(0, this.world.w - w)), camY, w, h };
+    }
     let scale = fitScale(this.cssW, this.cssH);
     // a boss room is shown whole, floor to ceiling: the bosses live along the top,
     // and a camera that follows the hero pushed them up under the HUD
@@ -549,7 +569,7 @@ export class Game {
     const floorRoom = portrait ? visH * PORTRAIT_FLOOR_ROOM : 0;
     let camY = clamp(cam.sy - visH * (portrait ? 0.62 : 0.5), top, Math.max(top, this.world.h - visH + floorRoom));
     if (this.world.w < visW) camX = (this.world.w - visW) / 2;
-    if (this.world.h - top < visH) camY = (this.world.h - visH) / 2;
+    if (this.world.h - top < visH) camY = portrait ? this.world.h - visH + floorRoom : (this.world.h - visH) / 2;
     return { scale, camX, camY, w: visW, h: visH };
   }
 
@@ -576,6 +596,8 @@ export class Game {
     this.input.radialHeld = K.radial || M.radial || U.radial || P.radial || D.radial || T.radial;
     T.beam = T.radial = false;
     this.input.moveDir = this._moveDir();
+    this.input.jumpHeld = K.up || this.uiRise || !!P.up || !!D.up;
+    this.input.downHeld = K.down || !!P.down || !!D.down;
     // Boss intro: the arena is shown, the name plate slides in, and control is
     // locked for a beat so the first volley never lands before the player reads it.
     if (this.introT > 0) {
@@ -606,7 +628,11 @@ export class Game {
 
     const wasGround = this.player.onGround, fallV = this.player.vy;
     this.world.syncThreshold(this.player);
-    this.player.update(dt, this.input, this.world);
+    const fl = this.world.flight;
+    if (flying(fl)) {
+      this.arsenal.current = 'buster'; // the ship fires the buster's shot, nothing else
+      if (fl.stage !== 'takeoff') stepShip(this.world, this.player, fl, this.input, dt, fl.stage === 'cruise' ? fl.cfg.speed : 0);
+    } else this.player.update(dt, this.input, this.world);
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
@@ -634,7 +660,7 @@ export class Game {
     // the shot button drives the buster's charge beam, or the selected boss weapon
     const sctx = { player: this.player, world: this.world, juice: this.juice, audio: this.audio, view };
     const latch = this.mechLatch;
-    if (this.player.ride) { /* the buttons work the robot */ } else if (latch?.beam || latch?.radial) {
+    if (this.player.ride || (fl && fl.stage === 'takeoff')) { /* the buttons work the robot; nothing charges on the way up */ } else if (latch?.beam || latch?.radial) {
       // a button still held from the ride must be pressed again before it charges anything
       const b = this.input.beamHeld, r = this.input.radialHeld;
       this.input.beamHeld = b && !latch.beam; this.input.radialHeld = r && !latch.radial;
@@ -678,6 +704,7 @@ export class Game {
       }
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       updateMines(this.world, dt);
+      if (this.world.flight) { updateFlight(this.world, this.player, this.world.flight, dt, view.w); this._flightEvents(); }
       this._foeEvents();
       this._foePhysics(dt);
       // the Diver's gust shoves a ball that is not dashing
@@ -810,6 +837,35 @@ export class Game {
     for (const k of w.breakables) if (k.alive && !k.steel && Math.hypot(k.x + k.w / 2 - b.x, k.y + k.h / 2 - b.y) < R + k.w) w.damageBreakable(k, 800);
   }
 
+  /** What the airship stage asks of the engine: boarding, the fortress, lasers landing, the bail-out and the crash. */
+  _flightEvents() {
+    const w = this.world, p = this.player, f = w.flight;
+    if (w.boarded) { w.boarded = false; this.audio.mechBoard?.(); this.audio.dash(); this.juice.kick(4); this.juice.flashScreen('#aef2ff', 0.2); this.skills.reset(); this.flightStage = 'cruise'; }
+    if (w.fortressArrived) {
+      w.fortressArrived = false; this.flightStage = 'boss';
+      this.ui.showBossIntro(w.level.id); this.audio.bossIntro(); this.audio.music('boss'); this.juice.kick(6); this.fortIntroT = 2.2;
+    }
+    if (this.fortIntroT > 0 && (this.fortIntroT -= 1 / 120) <= 0) this.ui.hideBossIntro();
+    if (w.laserHit) {
+      const l = w.laserHit; w.laserHit = null;
+      if (p.hit(l.dmg)) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); }
+    }
+    if (w.bailed) {
+      w.bailed = false; this.flightStage = null;
+      this.ui.hideBoss(); this.audio.music('run'); this.audio.beamFire(true);
+      this.juice.flashScreen('#fff2a0', 0.6); this.juice.kick(GT.shakeCap); this.juice.say('bye'); this.skills.reset();
+      for (let i = 0; i < 9; i++) this.juice.explode(f.fall.x + Math.random() * 320, f.fall.y + Math.random() * 200);
+      // the follow camera takes over from where the flight's own stood, and eases to the ball
+      const v = this._view; if (v) this._cam = { t: this.time, fx: p.cx, fy: p.cy, sx: v.camX + v.w / 2, sy: v.camY + v.h * 0.5 };
+    }
+    for (const c of w.crashes.splice(0)) {
+      for (let i = 0; i < (c.big ? 12 : 5); i++) this.juice.explode(c.x + (Math.random() - 0.5) * (c.big ? 300 : 90), c.y - Math.random() * (c.big ? 130 : 50));
+      this.juice.puff(['rig/bomb-blast'], c.x, c.y - 30, c.big ? 380 : 150, 0.6); this.juice.kick(c.big ? GT.shakeCap : 6); this.audio.shellImpact?.(true); this.audio.shatter();
+    }
+    // the fortress shedding bits as it takes hits
+    if (f.stage === 'boss' && f.fort?.alive && f.fort.hp < f.fort.maxHp * 0.5 && Math.random() < 0.05) this.juice.explode(f.fort.x + Math.random() * f.fort.w, f.fort.y + Math.random() * f.fort.h);
+  }
+
   /** What a foe does to the ball's position: the magnet's pull and the spider's leash. A dash beats both. */
   _foePhysics(dt) {
     const w = this.world, p = this.player;
@@ -938,6 +994,11 @@ export class Game {
   _dropCapsules(e) {
     if (e.noDrop) return; // a boss's helpers are no energy farm
     const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    if (e.air) { // in the sky everything shot down feeds the ship (a loose capsule would be left behind)
+      if (e.type === 'fortress') return;
+      this.world.dropCapsule(cx, cy, e.type === 'bombard' || e.type === 'rocketeer').homeT = 0.25;
+      return;
+    }
     const bigs = e.maxHp >= 1500 ? 2 : e.maxHp >= 100 ? 1 : 0;
     const smalls = e.maxHp >= 100 ? 1 : 1; // everyone drops at least one small
     // dropCapsule lifts drops clear of any solid so they can't end up buried.
@@ -969,6 +1030,16 @@ export class Game {
     const p = this.player;
     const dx = p.cx, dy = p.cy;
     this.audio.death(); this.audio.silenceHum && this.audio.silenceHum();
+    if (this.world.flight && this.flightStage) {
+      const at = this.flightStage;
+      this.deathsHere = (this.deathsHere | 0) + 1;
+      this.juice.death(dx, dy);
+      this.flightResume = at;
+      this.loadLevel(this.prism_state.currentLevel);
+      this.player.invuln = 1.5;
+      this.juice.say('oof');
+      return;
+    }
     // Boss arenas NEVER checkpoint (roadmap #3 is for platforming stages): a
     // mid-fight respawn would let you chip the boss down across deaths, since its
     // armor/relays/children/projectiles persist. And on a normal level you get
@@ -1084,7 +1155,7 @@ export class Game {
       pin: (x, y) => { const p = self.player; p.x = x; p.y = y; p.vx = 0; p.vy = 0; },
       setMove: (d) => { self.uiMove = d; },
       jump: () => self._jumpInput(), dash: () => self.player.tryDash(),
-      hold: (which, v) => { if (which === 'beam') self.dbgHold.beam = v; else self.dbgHold.radial = v; },
+      hold: (which, v) => { self.dbgHold[which === 'beam' || which === 'up' || which === 'down' ? which : 'radial'] = v; },
       weapon: () => self.arsenal.current, cycleWeapon: () => self.cycleWeapon(),
       tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(),
       skipIntro: () => { self.introT = 0; self.ui.hideBossIntro(); },

@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Каскад",
       '11': "Балқу шегінде",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Аспан шабуылы"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Желі әміршісі",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Ұшатын қамал",
+        'name': "Iron Nimbus"
       },
       'warning': "Ескерту"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Толқын",
       'punch': "Соққы",
       'eject': "Шығу",
+      'rise': "ЖОҒАРЫ",
       'dash': "Серпін",
       'jump': "Секіру"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Ашылу үшін теріс қара",
       'spider': "Ұшқынмен кабельді үз",
       'mimic': "Кейбір капсулалар тістейді",
-      'wheel': "Разряд тоқтатады"
+      'wheel': "Разряд тоқтатады",
+      'airship': "Кемеге секір!",
+      'fly': "Көтерілу үшін секіруді ұста"
     },
     'rush': {
       'title': "Босс марафоны"

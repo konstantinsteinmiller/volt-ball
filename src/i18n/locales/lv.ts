@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskāde",
       '11': "Pie kušanas robežas",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Gaisa uzlidojums"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Tīkla valdnieks",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Lidojošs cietoksnis",
+        'name': "Iron Nimbus"
       },
       'warning': "Brīdinājums"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Vilnis",
       'punch': "Sitiens",
       'eject': "Izkāpt",
+      'rise': "AUGŠUP",
       'dash': "Izrāviens",
       'jump': "Lēciens"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Novērsies, lai atveras",
       'spider': "Metiens pārrauj kabeli",
       'mimic': "Dažas kapsulas kož",
-      'wheel': "Izlāde to aptur"
+      'wheel': "Izlāde to aptur",
+      'airship': "Lec kuģītī!",
+      'fly': "Turi lēcienu, lai celtos"
     },
     'rush': {
       'title': "Bosu maratons"

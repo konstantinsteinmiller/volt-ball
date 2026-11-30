@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascada",
       '11': "Cap a la fusió",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Atac aeri"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Senyor de la xarxa",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fortalesa voladora",
+        'name': "Iron Nimbus"
       },
       'warning': "Alerta"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Ona",
       'punch': "Puny",
       'eject': "Surt",
+      'rise': "PUJA",
       'dash': "Esprint",
       'jump': "Saltar"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Gira't perquè s'obri",
       'spider': "Embranzida i trenca el cable",
       'mimic': "Algunes càpsules mosseguen",
-      'wheel': "La descàrrega l'atura"
+      'wheel': "La descàrrega l'atura",
+      'airship': "Salta a la nau!",
+      'fly': "Mantén salt per pujar"
     },
     'rush': {
       'title': "Marató de caps"

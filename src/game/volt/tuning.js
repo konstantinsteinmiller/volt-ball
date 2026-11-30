@@ -51,6 +51,8 @@ export const TUNING = {
   chickSpeed: 165,
   chickMax: 3,
   chickEvery: 4.5,
+  // ── the airship stage (flight.js) ──
+  laserDrain: 13, rocketDrain: 11, airShellDrain: 9,
   // ── the picked foes (stages 4+, newFoes.js) ──
   moleRange: 320, molePull: 230, moleWind: 0.55, molePullTime: 1.8, moleDown: 1.5,
   mirrorTurn: 1.5, mirrorDrain: 14,
@@ -251,6 +253,9 @@ export const TUNING = {
   shakeBeamMax: 4,
   shakeHit: 3,
   shakeDeath: 4,
+  // a full charge that CONNECTS: its own channel on top of the capped shake (the release alone already sits at the cap)
+  shakeImpact: 3.5,      // peak, in screen px
+  shakeImpactTime: 0.22, // s; outlasts the release's kick (~0.11 s), so the hit reads apart from the shot
 
   // ── Palette ───────────────────────────────────────────────────────────
   col: {

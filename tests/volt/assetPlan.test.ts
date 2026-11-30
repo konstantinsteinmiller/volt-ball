@@ -35,7 +35,7 @@ describe('stage art', () => {
     expect(rest.some((k) => crit.includes(k))).toBe(false)
     expect(new Set([...crit, ...rest])).toEqual(new Set([...KEYS, ...crit]))
     // the next stage's backdrop comes before an earlier stage's
-    expect(rest.indexOf(`bg/${LEVELS[4].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
+    expect(rest.indexOf(`bg/${LEVELS[5].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
   })
   it('only the entered stage’s backdrops are part of its start; the others wait for the sound', async () => {
     const first = stageArt(LEVELS[0]).filter(isBackdrop)

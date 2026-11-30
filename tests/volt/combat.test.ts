@@ -23,10 +23,10 @@ describe('boss health bars: every hit counts in proportion', () => {
     expect(volt).toBeGreaterThanOrEqual(TUNING.costBeamMax) // a full shot costs 35: the bar pays for it
   })
   it('no boss carries a shield any more', () => {
-    for (const lvl of [2, 5, 8, 11]) { const g = makeGame(lvl); expect(g.world.boss.shielded).toBe(false); expect(g.world.enemies.some((e) => e.type === 'relay')).toBe(false) }
+    for (const lvl of [2, 6, 9, 12]) { const g = makeGame(lvl); expect(g.world.boss.shielded).toBe(false); expect(g.world.enemies.some((e) => e.type === 'relay')).toBe(false) }
   })
   it('a perch charger still wins every boss, so the new moves are beatable', () => {
-    for (const lvl of [2, 5, 8]) expect(fight(makeGame(lvl, 3), perchCharger, 300).won, 'level ' + lvl).toBe(true)
+    for (const lvl of [2, 6, 9]) expect(fight(makeGame(lvl, 3), perchCharger, 300).won, 'level ' + lvl).toBe(true)
   })
 })
 

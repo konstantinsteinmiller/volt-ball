@@ -89,7 +89,7 @@ export class Skills {
     const dmg = isMax ? ST.beamMaxDmg : lerp(ST.beamTapDmg, ST.beamMaxDmg * 0.5, frac);
     const dir = player.facing;
     const x0 = player.cx, yC = player.cy;
-    const reach = isMax ? view.w : lerp(300, view.w, frac);
+    const reach = isMax ? view.w : lerp(player.fly ? 640 : 300, view.w, frac); // aboard the airship even a tap carries across the sky
 
     // the beam is a FAT band: each slice of it runs until ITS OWN first wall, so the top of
     // the beam passes over a low obstacle and keeps hitting what lies beyond it
@@ -111,12 +111,18 @@ export class Skills {
     // breakable IS solid, so it STOPS the beam and the band ends exactly at its
     // face (no overlap) — damage it by ray-distance instead: the wall the beam
     // hit sits at t ≈ len.
-    let killed = false;
+    let killed = false, struck = false; // struck: something was really hurt (a shield or a mirror that turns the shot does not count)
     const hits = []; // the renderer arcs lightning from the beam to every foe it struck
-    for (const e of world.enemies) if (e.alive && touches(e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, isMax ? 'max' : 'beam', player.cx)) killed = true; }
+    for (const e of world.enemies) if (e.alive && touches(e)) {
+      hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 });
+      const tick = e.hitTick | 0;
+      if (world.damageEnemy(e, dmg, isMax ? 'max' : 'beam', player.cx)) killed = true;
+      if ((e.hitTick | 0) !== tick) struck = true;
+    }
     for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) world.damageBreakable(b, dmg); }
-    if (world.boss && world.boss.alive && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeHit(world, juice, audio, player, isMax ? 1 : frac); } // every shot hurts, in proportion to its charge
+    if (world.boss && world.boss.alive && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeHit(world, juice, audio, player, isMax ? 1 : frac); struck = true; } // every shot hurts, in proportion to its charge
     if (killed && isMax) juice?.hitstop(ST.hitstopKill); // hitstop on a Max Power kill (roadmap #5)
+    if (struck && isMax) juice?.impact?.(dir); // once per shot, however many it went through
 
     // spend AFTER firing: an unaffordable shot is fatal (GDD warning), unless the last stand catches it once
     player.spend(this._pay(player, cost, juice, audio));

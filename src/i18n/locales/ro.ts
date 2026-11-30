@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Cascadă",
       '11': "Spre topire",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Raid aerian"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Stăpânul rețelei",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fortăreață zburătoare",
+        'name': "Iron Nimbus"
       },
       'warning': "Avertisment"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Undă",
       'punch': "Pumn",
       'eject': "Ieși",
+      'rise': "SUS",
       'dash': "Avânt",
       'jump': "Săritură"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Întoarce-te ca să se deschidă",
       'spider': "Dash ca să rupi cablul",
       'mimic': "Unele capsule mușcă",
-      'wheel': "Descărcarea o oprește"
+      'wheel': "Descărcarea o oprește",
+      'airship': "Sari în navetă!",
+      'fly': "Ține săritura ca să urci"
     },
     'rush': {
       'title': "Maraton de boși"

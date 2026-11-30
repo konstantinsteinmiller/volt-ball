@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "캐스케이드",
       '11': "멜트다운 직전",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "하늘 강습"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "그리드 군주",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "비행 요새",
+        'name': "Iron Nimbus"
       },
       'warning': "경고"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "버스트",
       'punch': "펀치",
       'eject': "내리기",
+      'rise': "상승",
       'dash': "대시",
       'jump': "점프"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "등을 돌리면 열려",
       'spider': "대시로 케이블을 끊어",
       'mimic': "무는 캡슐도 있어",
-      'wheel': "방전으로 멈춰"
+      'wheel': "방전으로 멈춰",
+      'airship': "비행정에 올라타!",
+      'fly': "점프를 눌러 상승"
     },
     'rush': {
       'title': "보스 러시"

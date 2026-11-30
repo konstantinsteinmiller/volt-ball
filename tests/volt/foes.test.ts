@@ -27,9 +27,9 @@ describe('which stages carry them', () => {
     }
   })
   it('their paintings are loaded with their stage', () => {
-    expect(stageArt(LEVELS[4])).toEqual(expect.arrayContaining(['rig/bomber-body', 'rig/swarm-bug']))
-    expect(stageArt(LEVELS[6])).toEqual(expect.arrayContaining(['rig/brute-body', 'prop/mech-wrecked']))
-    expect(stageArt(LEVELS[5])).toContain('rig/chick-body')
+    expect(stageArt(LEVELS[5])).toEqual(expect.arrayContaining(['rig/bomber-body', 'rig/swarm-bug']))
+    expect(stageArt(LEVELS[7])).toEqual(expect.arrayContaining(['rig/brute-body', 'prop/mech-wrecked']))
+    expect(stageArt(LEVELS[6])).toContain('rig/chick-body')
   })
 })
 
@@ -85,7 +85,7 @@ describe('the swarm', () => {
 
 describe('the Diver and its chicks', () => {
   it('spawns up to three that follow, barely hurt and drop no energy', () => {
-    const g = makeGame(5); g.introT = 0
+    const g = makeGame(6); g.introT = 0
     step(g, 14, () => { g.player.volt = 100; g.player.invuln = 1 })
     const chicks = g.world.enemies.filter((e) => e.type === 'chick' && e.alive)
     expect(chicks.length).toBeGreaterThanOrEqual(1)
@@ -108,7 +108,7 @@ describe('every boss', () => {
     })
     return { seen, raged, mines, wind, barrage, cross }
   }
-  for (const [lv, name] of [[2, 'Gunner'], [5, 'Storm Flicker'], [8, 'Bastion Flicker'], [11, 'The Final Flicker']]) {
+  for (const [lv, name] of [[2, 'Gunner'], [6, 'Storm Flicker'], [9, 'Bastion Flicker'], [12, 'The Final Flicker']]) {
     it(`${name} slams, gets stuck on the floor, and rages once for 8 seconds below half`, () => {
       const r = states(lv, 60, 0.6)
       expect(r.seen.has('plunge'), 'slams').toBe(true)
@@ -119,7 +119,7 @@ describe('every boss', () => {
     it(`${name} does not rage while it is above half`, () => { expect(states(lv, 12).raged).toBe(0) })
   }
   it('each has its own new attacks', () => {
-    const gunner = states(2, 90, 0.45), diver = states(5, 90, 0.45), warden = states(8, 90, 0.45)
+    const gunner = states(2, 90, 0.45), diver = states(6, 90, 0.45), warden = states(9, 90, 0.45)
     expect(gunner.mines, 'mines').toBeGreaterThan(0)
     expect(gunner.barrage, 'walking barrage').toBeGreaterThan(0)
     expect(diver.wind, 'gust').toBeGreaterThan(0)
@@ -139,7 +139,7 @@ describe('every boss', () => {
 
 describe('the foreman (stage 7)', () => {
   const arena = () => {
-    const g = makeGame(6); g.introT = 0
+    const g = makeGame(7); g.introT = 0
     const pas = g.world.level.passages.find((p) => p.kind === 'boss')
     const boss = g.world.enemies.find((e) => e.type === 'brute')
     const m = g.world.mechs.find((q) => q.noReboot)

@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Fervenza",
       '11': "Cara á fusión",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Asalto aéreo"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Señor da rede",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Fortaleza voadora",
+        'name': "Iron Nimbus"
       },
       'warning': "Alerta"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Onda",
       'punch': "Puñada",
       'eject': "Saír",
+      'rise': "SUBIR",
       'dash': "Arrancada",
       'jump': "Saltar"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Dá as costas para abrilo",
       'spider': "O impulso rompe o cable",
       'mimic': "Algunhas cápsulas morden",
-      'wheel': "A descarga detena"
+      'wheel': "A descarga detena",
+      'airship': "Sobe á nave!",
+      'fly': "Mantén salto para subir"
     },
     'rush': {
       'title': "Maratón de xefes"

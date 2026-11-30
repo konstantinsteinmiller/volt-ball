@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Mot nedsmelting",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Luftangrep"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Nettets hersker",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Flygende festning",
+        'name': "Iron Nimbus"
       },
       'warning': "Advarsel"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Støt",
       'punch': "Slag",
       'eject': "Ut",
+      'rise': "STIG",
       'dash': "Rush",
       'jump': "Hopp"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Snu deg så åpner den",
       'spider': "Spurt og riv kabelen",
       'mimic': "Noen kapsler biter",
-      'wheel': "En utladning stopper den"
+      'wheel': "En utladning stopper den",
+      'airship': "Hopp inn i farkosten!",
+      'fly': "Hold hopp for å stige"
     },
     'rush': {
       'title': "Bossrush"

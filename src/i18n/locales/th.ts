@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "น้ำตก",
       '11': "ใกล้หลอมละลาย",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "บุกน่านฟ้า"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "จอมราชันกริด",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "ป้อมบิน",
+        'name': "Iron Nimbus"
       },
       'warning': "คำเตือน"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "ระเบิด",
       'punch': "ต่อย",
       'eject': "ออก",
+      'rise': "ขึ้น",
       'dash': "พุ่ง",
       'jump': "กระโดด"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "หันหลังให้แล้วมันเปิด",
       'spider': "พุ่งเพื่อกระชากสาย",
       'mimic': "บางแคปซูลกัดได้",
-      'wheel': "ปล่อยประจุให้มันหยุด"
+      'wheel': "ปล่อยประจุให้มันหยุด",
+      'airship': "กระโดดขึ้นยาน!",
+      'fly': "กดกระโดดค้างเพื่อบินขึ้น"
     },
     'rush': {
       'title': "บอสรัช"

@@ -20,7 +20,7 @@ const drive = (g, policy, done, maxT = 8) => {
   }
   return { ok: false, x: Math.round(g.player.x), y: Math.round(g.player.y), volt: Math.round(g.player.volt), over: g.player.over }
 }
-const stage = () => { const g = makeFlatGame(4); g.introT = 0; return g }
+const stage = () => { const g = makeFlatGame(5); g.introT = 0; return g }
 const at = (g, x, y, volt) => { const p = g.player; p.x = x; p.y = y; p.vx = p.vy = 0; if (volt != null) p.volt = volt }
 
 describe('stage 5 Sealed Vault', () => {

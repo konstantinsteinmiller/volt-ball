@@ -12,7 +12,8 @@ export default {
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Ku stopieniu",
-      '12': "The Final Flicker"
+      '12': "The Final Flicker",
+      '13': "Nalot"
     },
     'boss': {
       '3': {
@@ -30,6 +31,10 @@ export default {
       '12': {
         'title': "Władca sieci",
         'name': "The Final Flicker"
+      },
+      '13': {
+        'title': "Latająca forteca",
+        'name': "Iron Nimbus"
       },
       'warning': "Uwaga"
     },
@@ -53,6 +58,7 @@ export default {
       'burst': "Fala",
       'punch': "Cios",
       'eject': "Wyjdź",
+      'rise': "W GÓRĘ",
       'dash': "Zryw",
       'jump': "Skok"
     },
@@ -152,7 +158,9 @@ export default {
       'snail': "Odwróć się, by otworzył",
       'spider': "Zryw zerwie kabel",
       'mimic': "Niektóre kapsuły gryzą",
-      'wheel': "Wyładowanie je zatrzyma"
+      'wheel': "Wyładowanie je zatrzyma",
+      'airship': "Wskocz do ścigacza!",
+      'fly': "Trzymaj skok, by się wznieść"
     },
     'rush': {
       'title': "Maraton bossów"
