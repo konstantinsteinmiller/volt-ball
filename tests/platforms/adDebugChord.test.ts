@@ -1,12 +1,12 @@
-// ─── Hidden debug chord: 20 taps on the gold badge → an interstitial ────────
+// ─── Hidden debug chord: 20 taps on the energy bar → an interstitial ────────
 //
 // The tester's shortcut to a REAL portal interstitial, since every shipping
 // placement is paced 150-180 s and fires only on a wave countdown.
 //
 // What these tests pin:
 //
-//   1. It takes 20 taps, not 19, inside a rolling 30 s window.
-//   2. One physical tap is ONE tap. The badge listens on pointerdown AND
+//   1. It takes 20 taps, not 19, inside a rolling 25 s window.
+//   2. One physical tap is ONE tap. A trigger may listen on pointerdown AND
 //      touchstart AND click for cross-WebView reliability, and a single finger
 //      press fires all three within ~50 ms — undeduped, the chord would trip
 //      after seven real taps.
@@ -46,7 +46,7 @@ vi.mock('@/use/useSound', () => ({
 }))
 
 const THRESHOLD = 20
-const WINDOW_MS = 20_000
+const WINDOW_MS = 25_000
 /** Comfortably past the 60 ms coalesce window. */
 const TAP_SPACING_MS = 120
 
@@ -115,7 +115,7 @@ describe('the ad debug chord', () => {
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
   })
 
-  it('drops taps that fall out of the 30s window', async () => {
+  it('drops taps that fall out of the 25 s window', async () => {
     const { chord } = await load()
 
     tap(chord, 10)

@@ -10,7 +10,9 @@
  */
 import { useI18n } from 'vue-i18n'
 import FHudButton from '@/components/atoms/FHudButton.vue'
-import { hud } from '@/game/volt/host'
+import { hud, voltGame } from '@/game/volt/host'
+import { registerAdChordTap } from '@/use/useAdDebugChord'
+import { adProviderName } from '@/use/useAds'
 import VoltMeter from './VoltMeter.vue'
 import WeaponChip from './WeaponChip.vue'
 import TankChip from './TankChip.vue'
@@ -20,17 +22,22 @@ const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
 const { t } = useI18n()
 const isDev = import.meta.env.DEV
 
+// the hidden ad checks (useAdDebugChord): 20 taps in 25 s on the level badge or, mid-level, the energy bar. No counter is shown.
+const hasAds = adProviderName !== 'noop'
+const badgeTap = (): void => { if (hasAds) registerAdChordTap('rewarded') }
+const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') registerAdChordTap('interstitial') }
+
 </script>
 
 <template lang="pug">
   .volt-hud
     FHudButton.hud-btn(tone="blue" icon="menu" :aria-label="t('volt.hud.stages')" @click="emit('stages')")
-    .stage-plate
+    .stage-plate(@pointerdown="badgeTap")
       .stage-num {{ hud.levelNum }}
       .stage-name {{ t(`volt.level.${hud.levelId}`) }}
     WeaponChip
     TankChip
-    VoltMeter.volt-row
+    VoltMeter.volt-row(@pointerdown="barTap")
     .hud-buttons
       FHudButton.hud-btn(v-if="isDev" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")
       FHudButton.hud-btn(tone="blue" :icon="isMuted ? 'sound-off' : 'sound'" :aria-label="t('options.soundEffects')" @click="toggleMute()")

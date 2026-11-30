@@ -57,13 +57,13 @@ describe('the hidden tap chords', () => {
     }
   }
 
-  it('the window is 20 seconds and the threshold 20 taps', async () => {
+  it('the window is 25 seconds and the threshold 20 taps', async () => {
     const chord = await loadChord()
-    expect(chord.AD_CHORD_WINDOW_MS).toBe(20_000)
+    expect(chord.AD_CHORD_WINDOW_MS).toBe(25_000)
     expect(chord.AD_CHORD_TAP_THRESHOLD).toBe(20)
   })
 
-  it('20 taps on the life stone badge play an interstitial and no rewarded video', async () => {
+  it('20 taps on the energy bar play an interstitial and no rewarded video', async () => {
     const chord = await loadChord()
     tap(chord, 'interstitial', 19)
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
@@ -73,7 +73,7 @@ describe('the hidden tap chords', () => {
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
   })
 
-  it('20 taps on the faith badge play a rewarded video and pay the registered reward', async () => {
+  it('20 taps on the level badge play a rewarded video and pay the registered reward', async () => {
     const chord = await loadChord()
     const reward = vi.fn()
     chord.setAdChordRewardHook(reward)
@@ -97,7 +97,7 @@ describe('the hidden tap chords', () => {
     expect(reward).not.toHaveBeenCalled()
   })
 
-  it('the two badges count separately', async () => {
+  it('the two triggers count separately', async () => {
     const chord = await loadChord()
     tap(chord, 'interstitial', 12)
     tap(chord, 'rewarded', 12)
@@ -107,10 +107,10 @@ describe('the hidden tap chords', () => {
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
   })
 
-  it('taps older than 20 seconds do not count', async () => {
+  it('taps older than 25 seconds do not count', async () => {
     const chord = await loadChord()
     tap(chord, 'rewarded', 10)
-    vi.advanceTimersByTime(21_000)
+    vi.advanceTimersByTime(26_000)
     tap(chord, 'rewarded', 10)
     await vi.advanceTimersByTimeAsync(400)
     expect(mockProvider.showRewardedAd).not.toHaveBeenCalled()
