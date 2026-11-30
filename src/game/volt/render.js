@@ -997,10 +997,26 @@ const drawMachine = (ctx, b, time) => {
   ctx.restore();
 };
 
+// An explosive barrel: a red drum with a sulfur hazard band and a flame mark; it wobbles when hit and shows a fuse spark.
+const drawBarrel = (ctx, b, time) => {
+  const art = sprite('prop/barrel');
+  const sh = b.hitFlash > 0 ? Math.sin(b.hitFlash * 90) * 2.5 : 0;
+  if (art) { drawSprite(ctx, art, b.x + b.w / 2 + sh, b.y + b.h + 2 - art.meta.h * ((b.h + 4) / art.meta.h) / 2, (b.h + 4) / art.meta.h, 1, 'center'); return; }
+  ctx.save(); ctx.translate(sh, 0);
+  const x = b.x, y = b.y, w = b.w, h = b.h;
+  ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = INK_LINE;
+  ctx.fillStyle = '#c4381f'; ctx.beginPath(); ctx.moveTo(x + 5, y); ctx.lineTo(x + w - 5, y); ctx.quadraticCurveTo(x + w + 5, y + h / 2, x + w - 5, y + h); ctx.lineTo(x + 5, y + h); ctx.quadraticCurveTo(x - 5, y + h / 2, x + 5, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23a'; ctx.fillRect(x + 1, y + h * 0.18, w - 2, h * 0.12); ctx.fillRect(x + 1, y + h * 0.7, w - 2, h * 0.12);
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h * 0.36); ctx.quadraticCurveTo(x + w * 0.8, y + h * 0.52, x + w / 2, y + h * 0.66); ctx.quadraticCurveTo(x + w * 0.22, y + h * 0.52, x + w / 2, y + h * 0.36); ctx.fill();
+  if (Math.sin(time * 14 + x) > 0.2) { ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(x + w / 2, y - 3, 3.2, 0, TAU); ctx.fill(); }
+  ctx.restore();
+};
+
 const drawBreakables = (ctx, world, time, view) => {
   for (const b of world.breakables) {
     if (!inView(view, b.x, b.y, b.w, b.h)) continue;
     if (b.machine) { drawMachine(ctx, b, time); continue; }
+    if (b.barrel) { if (b.alive) drawBarrel(ctx, b, time); continue; }
     if (!b.alive) continue;
     if (b.steel) { drawSteelGate(ctx, b); continue; }
     const frac = 1 - b.hp / b.maxHp;
@@ -1799,13 +1815,17 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
     // what holds a beetle up: two buzzing wings behind the shell, blurred by their own beat
     const beat = Math.sin(time * 42);
-    ctx.save(); ctx.globalAlpha = 0.9;
-    part(ctx, 'beetle-wing', -H * 0.02, -H * 0.24, H * 0.62, -0.1 - beat * 0.3, -1, 1, true);
-    part(ctx, 'beetle-wing', -H * 0.16, -H * 0.18, H * 0.7, 0.35 + beat * 0.38, -1, 1);
+    // (they open from the crown of the shell, over its middle, and sweep back and up: not out of its tail)
+    ctx.save(); ctx.globalAlpha *= 0.5;
+    part(ctx, 'beetle-wing', -H * 0.1, -H * 0.34, H * 0.56, -0.55 - beat * 0.22, -1, 1);
+    part(ctx, 'beetle-wing', -H * 0.04, -H * 0.36, H * 0.5, -0.15 + beat * 0.3, -1, 1);
     ctx.restore();
-    part(ctx, partK, H * 0.4, H * 0.06, H * 0.42, snap - 0.15, 1, 1, true); // the upper pincer, behind
+    // the mandibles are hinged BEHIND the head, one over the snout and one under it, curling in towards each other: only their
+    // tips show past the face, both in the same light
+    const open = snap * 0.5;
+    part(ctx, partK, H * 0.3, -H * 0.1, H * 0.46, open + 0.32, 1, -1);
+    part(ctx, partK, H * 0.3, H * 0.42, H * 0.46, -open - 0.32, 1, 1);
     part(ctx, bodyK, 0, 0, H);
-    part(ctx, partK, H * 0.42, H * 0.14, H * 0.42, -snap * 0.6 + 0.2, 1, -1); // the lower pincer, mirrored
   } else {
     // the overlord flies on a rocket pack: the boosters burn downward while it holds a wall,
     // swell in the wind-up, and swing back to throw it across the room in the dash. Its arms
@@ -1842,6 +1862,20 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   return true;
 };
 
+// A painted warp rune: two turns of the strike-fx rune against each other, laid on, glowing a little.
+const warpRune = (ctx, x, y, r, time, alpha) => {
+  const e = sprite('fx/strike-rune'); if (!e || alpha <= 0.01) return;
+  ctx.save(); ctx.translate(x, y);
+  for (const [k, dir] of [[1, 1], [0.62, -1]]) {
+    ctx.save(); ctx.rotate(time * 1.6 * dir); ctx.globalAlpha = clamp(alpha, 0, 1) * (k === 1 ? 0.95 : 0.8);
+    ctx.drawImage(e.img, -r * k, -r * k * (e.meta.h / e.meta.w), r * 2 * k, r * 2 * k * (e.meta.h / e.meta.w));
+    ctx.restore();
+  }
+  const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r); g.addColorStop(0, `rgba(127,216,255,${0.35 * alpha})`); g.addColorStop(1, 'rgba(127,216,255,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+  ctx.restore();
+};
+
 const drawBoss = (ctx, world, time, player) => {
   const b = world.boss; if (!b || !b.alive) return;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
@@ -1873,7 +1907,20 @@ const drawBoss = (ctx, world, time, player) => {
   // the painted boss (Storm Ink): its cracked drawing once half its armor is gone;
   // the wind-up read-outs (muzzle glow, tracer fan) stay drawn over it
   const bs = sprite(`boss/${b.archetype}`);
+  // THE WARDEN'S WARP: it blinks by a painted rune (the strike-fx rune sheet). In the last beat of a blink the rune closes
+  // round it and it dissolves; the rune that opens where it will land is drawn well ahead, and it re-forms through it.
+  let warpA = 1;
+  if (b.archetype === 'warden') {
+    const D = 0.45, left = b.state === 'blink' && b.warp ? b.stateT : 99;
+    const vanish = left < D ? 1 - left / D : 0, show = left < 0.95 ? 1 - left / 0.95 : 0, appear = b.appearT > 0 ? 1 - b.appearT / 0.35 : 1;
+    warpA = clamp((1 - vanish * 0.92) * (0.12 + 0.88 * appear), 0.06, 1);
+    if (show > 0 && b.warp) warpRune(ctx, b.warp.x + b.w / 2, b.warp.y + b.h / 2, b.w * (0.55 + 0.35 * show), time, 0.25 + 0.7 * show);
+    if (vanish > 0) warpRune(ctx, cx, cy, b.w * (0.6 + 0.3 * vanish), time, 0.9 * vanish);
+    if (b.appearT > 0) warpRune(ctx, cx, cy, b.w * (0.95 - 0.25 * appear), time, 0.9 * (1 - appear));
+  }
+  ctx.save(); ctx.globalAlpha *= warpA;
   const rigged = drawBossRig(ctx, b, time, player, cx, cy, anger, world.h);
+  ctx.restore();
   if (rigged || bs) {
     if (!rigged) {
       const k = (b.h * 1.45) / bs.meta.h;

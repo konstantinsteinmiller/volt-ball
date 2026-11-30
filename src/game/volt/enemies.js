@@ -538,6 +538,7 @@ const bossWarden = (world, b, dt, player) => {
   const lost = worn(b), floorY = floorOf(world);
   if (!b.state) { b.state = 'attack'; b.stateT = 0.6; }
   b.stateT -= dt;
+  if (b.appearT > 0) b.appearT = Math.max(0, b.appearT - dt);
   if (updatePlunge(world, b, dt, player, { top: 90, recover: 0.5 })) return;
   if (b.state === 'recover') { if (b.stateT <= 0) { b.state = 'blink'; b.stateT = 0.5; b.baseY = 200; } return; }
   if (b.state === 'attack') {
@@ -547,19 +548,27 @@ const bossWarden = (world, b, dt, player) => {
       if (b.mv === 'storm') fireStorm(world, b, player, 3 + Math.round(lost * 3)); else if (b.mv === 'cross') fireCross(world, player); else fireBoomerang(world, b, player);
       b.state = 'blink'; b.stateT = b.rampage > 0 ? 0.55 : 1.5 * ET.bossWindow;
     }
-  } else if (b.state === 'blink') { // brief fade, then reappear elsewhere
+  } else if (b.state === 'blink') { // it dissolves into its warp rune, and re-forms in the rune that opened where it will land
     b.y = b.baseY + Math.sin(b.phaseT * 2) * 14;
-    if (b.stateT <= 0) {
+    if (!b.warp) { // the next move and its landing spot are fixed at the start, so the player can read them (the render draws the rune there)
       const mv = slamDue(b) ? (b.last = 'slam') : choose(b, [['boomer', 3], ['rush', lost > 0.1 ? 2.4 : 0], ['storm', lost > 0.35 ? (b.rampage > 0 ? 5 : 1.8) : 0], ['slam', slamWeight(b, world, player, 1)], ['cross', lost > 0.2 ? 2 : 0]]);
       b.mv = mv;
-      if (mv === 'slam') { b.x = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.y = 90; slamAt(b, player, world); return; }
-      if (mv === 'rush') { // appears on the far side, on the floor, and marks its lane
+      const wp = { mv, t0: Math.max(b.stateT, 0.35), fx: b.x + b.w / 2, fy: b.y + b.h / 2, x: b.x, y: b.y };
+      if (mv === 'rush') { wp.dir = player.cx < world.w / 2 ? -1 : 1; wp.x = wp.dir > 0 ? 40 : world.w - 40 - b.w; wp.y = floorY - b.h; }
+      else if (mv !== 'slam') { wp.x = rrange(180, world.w - 180 - b.w); wp.base = rrange(100, 340); wp.y = wp.base; }
+      b.warp = wp; b.warpPing = true;
+    }
+    if (b.warp.mv === 'slam') { b.warp.x = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); b.warp.y = 90; } // it comes down on where you are
+    if (b.stateT <= 0) {
+      const wp = b.warp; b.warp = null; b.appearT = 0.35; b.warpPing = true;
+      if (wp.mv === 'slam') { b.x = wp.x; b.y = 90; slamAt(b, player, world); return; }
+      if (wp.mv === 'rush') { // appears on the far side, on the floor, and marks its lane
         b.state = 'rushw'; b.stateT = 0.8 * ET.bossRate + 0.2;
-        b.diveDir = player.cx < world.w / 2 ? -1 : 1; // runs toward the side the player is NOT on first, then sweeps through
-        b.x = b.diveDir > 0 ? 40 : world.w - 40 - b.w; b.y = floorY - b.h; b.diveY = b.y;
+        b.diveDir = wp.dir; // runs toward the side the player is NOT on first, then sweeps through
+        b.x = wp.x; b.y = wp.y; b.diveY = b.y;
         b.telegraph = ET.bossTelegraph;
       } else {
-        b.x = rrange(180, world.w - 180 - b.w); b.baseY = rrange(100, 340);
+        b.x = wp.x; b.baseY = wp.base;
         b.state = 'attack'; b.stateT = 1.1;
       }
     }

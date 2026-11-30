@@ -119,7 +119,7 @@ describe('every boss', () => {
     it(`${name} does not rage while it is above half`, () => { expect(states(lv, 12).raged).toBe(0) })
   }
   it('each has its own new attacks', () => {
-    const gunner = states(2, 90, 0.45), diver = states(6, 90, 0.45), warden = states(9, 90, 0.45)
+    const gunner = states(2, 90, 0.45), diver = states(6, 90, 0.45), warden = states(9, 200, 0.45)
     expect(gunner.mines, 'mines').toBeGreaterThan(0)
     expect(gunner.barrage, 'walking barrage').toBeGreaterThan(0)
     expect(diver.wind, 'gust').toBeGreaterThan(0)

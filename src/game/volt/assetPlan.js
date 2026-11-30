@@ -31,9 +31,9 @@ const FOE_ART = {
 const BOSS_ART = {
   gunner: ['rig/gunner-ufo', 'rig/gunner-cannon', 'rig/ufo-flame', 'rig/bomb', 'rig/tank-shell'],
   diver: ['rig/diver-body', 'rig/diver-wing', 'pickup/feather', 'rig/chick-body', 'rig/chick-wing'],
-  warden: ['rig/warden-body', 'rig/warden-pincer', 'rig/beetle-wing', 'pickup/boomerang'],
+  warden: ['rig/warden-body', 'rig/warden-pincer', 'rig/beetle-wing', 'pickup/boomerang', 'fx/strike-rune'], // (the rune: its warp)
   // the overlord's swarm are flying gun drones
-  overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet']
+  overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet', 'rig/turret-gun'] // the barrel: a downed drone sheds one (juice.js)
 };
 const ARCHETYPES = ['gunner', 'diver', 'warden', 'overlord'];
 /** The ride-in robot, its signpost and the barricade only its fists break (mech.js). */
