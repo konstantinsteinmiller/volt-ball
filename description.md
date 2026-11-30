@@ -46,7 +46,7 @@ Keyboard and mouse, gamepad or touch. Use whatever you like.
 
 ## Cover and Video Notes
 
-- **Cover:** the spark hero arcing a forked lightning bolt into a boss across a neon storm city. It must read as "electric hero vs. boss" at thumbnail size. No text in generated art; the logo is added on top. The three candidate styles are in `art-styles/` (the art-style report).
+- **Cover:** a close-up of the fluffy hero, eyes wide and blazing, three scared bugs behind. The full set is in `promotion/covers/` (`-logo` files carry the title), the comparison of the four candidates in `promotion/covers/report.html`.
 - **CrazyGames:** logo zone bottom-right, never top-left.
-- **Poki:** no logo, a 5 s hover loop (wall-jump, charge, Max Power blast, boss armor crack) and a full-bleed thumbnail (at least 628×628, no text).
+- **Poki:** use the covers without `-logo`; a 5 s hover loop (wall-jump, charge, Max Power blast, boss armor crack) and a full-bleed thumbnail (at least 628×628, no text).
 - **Trailer:** hook on a Max Power blast tearing through a turret, then the wall-jump climb, OVERPOWERED, the boss intro "WARNING" plate and an armor crack in slow motion, ending on the end card.
