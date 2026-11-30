@@ -1875,19 +1875,13 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     part(ctx, partK, sx, sy, H * 0.72, flap);
     ctx.restore();
   } else if (b.archetype === 'warden') {
-    const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
     // what holds a beetle up: two buzzing wings behind the shell, blurred by their own beat
     const beat = Math.sin(time * 42);
     // the repainted beetle (warden-parts) has its shell halves lifted apart at the rear: the wings come up out of that gap
-    ctx.save(); ctx.globalAlpha *= 0.62;
-    part(ctx, 'beetle-wing', H * 0.05, -H * 0.3, H * 0.58, -0.6 - beat * 0.2, -1, 1);
-    part(ctx, 'beetle-wing', H * 0.1, -H * 0.3, H * 0.52, -0.2 + beat * 0.3, -1, 1);
+    ctx.save(); ctx.globalAlpha *= 0.8;
+    part(ctx, 'beetle-wing', H * 0.1, -H * 0.2, H * 0.78, -0.95 - beat * 0.08, -1, 1);
+    part(ctx, 'beetle-wing', H * 0.14, -H * 0.2, H * 0.7, -0.6 + beat * 0.1, -1, 1);
     ctx.restore();
-    // the mandibles are hinged BEHIND the head, one over the snout and one under it, curling in towards each other: only their
-    // tips show past the face, both in the same light
-    const open = snap * 0.5;
-    part(ctx, partK, H * 0.36, H * 0.02, H * 0.5, open + 0.3, 1, -1);
-    part(ctx, partK, H * 0.36, H * 0.38, H * 0.5, -open - 0.3, 1, 1);
     part(ctx, bodyK, 0, 0, H);
   } else {
     // the overlord flies on a rocket pack: the boosters burn downward while it holds a wall,
@@ -1989,17 +1983,41 @@ const drawWarps = (ctx, world, time, view) => {
   }
 };
 
-// A painted warp rune: two turns of the strike-fx rune against each other, laid on, glowing a little.
-const warpRune = (ctx, x, y, r, time, alpha) => {
-  const e = sprite('fx/strike-rune'); if (!e || alpha <= 0.01) return;
-  ctx.save(); ctx.translate(x, y);
-  for (const [k, dir] of [[1, 1], [0.62, -1]]) {
-    ctx.save(); ctx.rotate(time * 1.6 * dir); ctx.globalAlpha = clamp(alpha, 0, 1) * (k === 1 ? 0.95 : 0.8);
-    ctx.drawImage(e.img, -r * k, -r * k * (e.meta.h / e.meta.w), r * 2 * k, r * 2 * k * (e.meta.h / e.meta.w));
-    ctx.restore();
+// The Warden's WARP GATE, drawn to read at a glance: an inked cyan portal on the floor line (a flat ellipse, not a ring round the
+// body), a bright core that swells as the warp nears, rune ticks turning against each other, and light streaks that are pulled
+// INTO the gate (leaving) or thrown OUT of it (arriving). `k` 0..1 is how open it is; `into` is true while it pulls.
+const warpRune = (ctx, x, y, r, time, alpha, into = true) => {
+  alpha = clamp(alpha, 0, 1); if (alpha <= 0.01) return;
+  const rx = r * 0.9, ry = r * 0.34, base = y; // y is the floor line under the boss
+  ctx.save(); ctx.translate(x, base); ctx.lineCap = 'round';
+  // a column of light standing in the gate
+  const col = ctx.createLinearGradient(0, 0, 0, -r * 1.7);
+  col.addColorStop(0, `rgba(127,216,255,${0.5 * alpha})`); col.addColorStop(1, 'rgba(127,216,255,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(-rx * 0.8, 0); ctx.lineTo(-rx * 0.45, -r * 1.7); ctx.lineTo(rx * 0.45, -r * 1.7); ctx.lineTo(rx * 0.8, 0); ctx.closePath(); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alpha;
+  // the dark disc, so the gate reads on any backdrop, then the inked rims
+  ctx.fillStyle = 'rgba(8,24,44,0.78)'; ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+  for (const [c, w, k] of [[INK_LINE, 11, 1], ['#7fd8ff', 5, 1], [INK_LINE, 8, 0.62], ['#e9fbff', 3, 0.62]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(0, 0, rx * k, ry * k, 0, 0, TAU); ctx.stroke();
   }
-  const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r); g.addColorStop(0, `rgba(127,216,255,${0.35 * alpha})`); g.addColorStop(1, 'rgba(127,216,255,0)');
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+  // rune ticks, turning around the rim
+  ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU + time * 1.8, c = Math.cos(a), sn = Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(c * rx * 0.74, sn * ry * 0.74); ctx.lineTo(c * rx * 0.9, sn * ry * 0.9); ctx.stroke();
+  }
+  // streaks pulled in or thrown out
+  ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#bfeaff'; ctx.lineWidth = 3;
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + i * 0.7, f = (time * 1.6 + i * 0.37) % 1, t = into ? 1 - f : f;
+    const x0 = Math.cos(a) * rx * (0.2 + 0.8 * t), y0 = Math.sin(a) * ry * (0.2 + 0.8 * t) - t * r * 0.5;
+    ctx.globalAlpha = alpha * (1 - f);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 * 0.82, y0 * 0.82 - r * 0.18); ctx.stroke();
+  }
+  // the core
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx * 0.6); g.addColorStop(0, `rgba(255,255,255,${0.9 * alpha})`); g.addColorStop(1, 'rgba(127,216,255,0)');
+  ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.6, ry * 0.6, 0, 0, TAU); ctx.fill();
   ctx.restore();
 };
 
@@ -2041,9 +2059,9 @@ const drawBoss = (ctx, world, time, player) => {
     const D = 0.45, left = b.state === 'blink' && b.warp ? b.stateT : 99;
     const vanish = left < D ? 1 - left / D : 0, show = left < 0.95 ? 1 - left / 0.95 : 0, appear = b.appearT > 0 ? 1 - b.appearT / 0.35 : 1;
     warpA = clamp((1 - vanish * 0.92) * (0.12 + 0.88 * appear), 0.06, 1);
-    if (show > 0 && b.warp) warpRune(ctx, b.warp.x + b.w / 2, b.warp.y + b.h / 2, b.w * (0.55 + 0.35 * show), time, 0.25 + 0.7 * show);
-    if (vanish > 0) warpRune(ctx, cx, cy, b.w * (0.6 + 0.3 * vanish), time, 0.9 * vanish);
-    if (b.appearT > 0) warpRune(ctx, cx, cy, b.w * (0.95 - 0.25 * appear), time, 0.9 * (1 - appear));
+    if (show > 0 && b.warp) warpRune(ctx, b.warp.x + b.w / 2, b.warp.y + b.h, b.w * (0.55 + 0.35 * show), time, 0.25 + 0.7 * show);
+    if (vanish > 0) warpRune(ctx, cx, cy + b.h / 2, b.w * (0.6 + 0.3 * vanish), time, 0.9 * vanish);
+    if (b.appearT > 0) warpRune(ctx, cx, cy + b.h / 2, b.w * (0.95 - 0.25 * appear), time, 0.9 * (1 - appear), false);
   }
   ctx.save(); ctx.globalAlpha *= warpA;
   const rigged = drawBossRig(ctx, b, time, player, cx, cy, anger, world.h);
