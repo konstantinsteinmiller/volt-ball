@@ -3,7 +3,7 @@
 // middle skyline is only dissolved where its painting is really cut off.
 import { describe, expect, it } from 'vitest'
 import { TUNING as T } from '@/game/volt/tuning.js'
-import { cutRuns, hintFade } from '@/game/volt/render.js'
+import { cutRuns, featherRuns, hintFade } from '@/game/volt/render.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { DEFAULT_MUSIC_VOLUME } from '@/use/useUser'
 import { DT, makeGame } from './bossBot'
@@ -163,6 +163,12 @@ describe('the middle skyline', () => {
     a.fill(255, 20, 23) // a spire's tip
     a.fill(255, 80, 130) // a chimney sliced by the edge
     expect(cutRuns(a, 6)).toEqual([[80, 130]])
+  })
+  it('the fade eases out to the sides: no hard edge a bolt could be cut by', () => {
+    const k = featherRuns([[100, 140]], 300, 40)
+    expect(k[120]).toBe(1)
+    expect(k[20]).toBe(0)
+    for (let i = 1; i < 300; i++) expect(Math.abs(k[i] - k[i - 1]), `step at ${i}`).toBeLessThan(0.08)
   })
   it('music starts quiet', () => { expect(DEFAULT_MUSIC_VOLUME).toBe(0.07) })
 })

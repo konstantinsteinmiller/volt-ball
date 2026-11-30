@@ -278,16 +278,27 @@ export const cutRuns = (alpha, min = 6) => {
   }
   return out;
 };
+/** Per column, how strongly to fade: 1 inside a cut run, easing to 0 over `soft` columns to either side. */
+export const featherRuns = (runs, w, soft) => {
+  const k = new Float32Array(w);
+  for (const [a, b] of runs) for (let i = Math.max(0, Math.floor(a - soft)); i < Math.min(w, b + soft); i++) {
+    const out = i < a ? a - i : i >= b ? i - b + 1 : 0, t = Math.max(0, 1 - out / soft);
+    k[i] = Math.max(k[i], t * t * (3 - 2 * t));
+  }
+  return k;
+};
 const fadeCutColumns = (x, w, h) => {
   const row = x.getImageData(0, 2, w, 1).data, alpha = new Uint8Array(w);
   for (let i = 0; i < w; i++) alpha[i] = row[i * 4 + 3];
   const runs = cutRuns(alpha, Math.max(6, w * 0.012));
   if (!runs.length) return;
+  // feathered sideways: a hard-edged strip cut a rectangle into whatever leans out of the column (a slanting bolt)
+  const fh = h * 0.24, k = featherRuns(runs, w, w * 0.09);
   x.save(); x.globalCompositeOperation = 'destination-out';
-  const g = x.createLinearGradient(0, 0, 0, h * 0.24);
+  const g = x.createLinearGradient(0, 0, 0, fh);
   g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g;
-  for (const [a, b] of runs) x.fillRect(a - 3, 0, b - a + 6, h * 0.24);
+  for (let i = 0; i < w; i++) if (k[i] > 0.01) { x.globalAlpha = k[i]; x.fillRect(i, 0, 1, fh); }
   x.restore();
 };
 const midPlate = (e) => {

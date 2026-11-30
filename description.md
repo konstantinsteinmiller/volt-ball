@@ -2,43 +2,42 @@
 
 ## Short Description (max 150 chars)
 
-You are a living spark. Every shot burns your Volt. Wall-jump, charge, blast your way through electric stages and take down the bosses.
+You're a tiny ball of lightning, and every shot costs your life. Wall-jump, zap, punch with a robot suit and wreck the bosses!
 
-## Long Description (max 500 chars)
+## Description (max 500 chars)
 
-Volt Ball is a fast 2D action platformer in the spirit of the classic Mega Man games. You are a spark of pure energy, and Volt is everything: your health, your ammo and your clock. Every shot spends it, and a Max Power blast can take half of it. Wall-jump up to a vantage point, charge, and break the turret, crystal or boss no smaller shot can crack. Grab capsules, overcharge into OVERPOWERED and reach the extraction gate.
-
-## Controls
-
-**Keyboard + mouse, gamepad or touch.**
-
-- **Move:** A / D or the arrow keys
-- **Jump:** Space, W or ↑. Jump again in mid-air for a double jump, and press jump against a wall to wall-jump.
-- **Dash:** E or Shift. It is cheap, fast and dodges through danger.
-- **Charge shot:** hold J or the left mouse button and release to fire. The longer you hold, the bigger the blast and the more Volt it costs.
-- **Discharge:** hold K or the right mouse button. It is a radial burst that passes through walls, powers conductors and pops shields.
-- **T:** use an energy tank. Tanks are hidden behind wall-jump secrets, and each one refills your Volt to 100 %.
-- **Q:** switch weapon. Every boss you beat gives you its weapon, and each one spends Volt its own way.
-- **Esc:** stage select and pause.
-- **Gamepad:** A jump · X charge shot · B discharge · RB dash · LB switch weapon · Start pause.
-- **Touch:** ◀ ▶ to move, plus the BEAM, BURST, DASH and JUMP buttons.
+Okay, so you're a fluffy ball of pure electricity, and your Volt is EVERYTHING: your health AND your ammo. Every blast costs you. So you wall-jump up high, charge that big shot and make it count. Grab capsules, go OVERPOWERED, hop into a robot suit and punch straight through steel. Then the bosses show up, and at half health they totally lose it. 12 stages, hidden secrets, a boss rush at the end. How far can you get before you fizzle out?
 
 ## How to Play
 
-1. Your Volt bar is your life and your ammo. Watch the striped segment while you charge: it shows exactly what the shot will cost.
-2. Collect energy capsules to refill. Overfill past 110% and you go OVERPOWERED: triple speed, and enemies break on contact.
-3. Climb. Turrets and bosses often can only be hit from high ground, so wall-jump up and charge from the perch.
-4. Only a full Max Power shot breaks armored turrets, crystal plugs and boss armor.
-5. Discharge through walls to power conductors (lifts, bridges and doors) and to strip enemy shields.
-6. Beat the guardian, then roll into the Storm Dynamo and charge up to extract (mash shot and burst to charge faster). Every third stage ends in a boss arena, and the boss's weapon is yours.
-7. Gold platforms marked 50 exist only while your Volt is at or above 50 %. Spend carefully, or spend on purpose.
-8. Earn three medals on every stage: Speed (beat the par time), Power (reach the gate with 60 % Volt or more) and Untouched (take no hits).
-9. Touch a grid beacon to save your spot: standing in its glow recharges you to 75 %, and it holds your place even after a second fall.
-10. Springs launch you, cracked slabs drop away, storm updrafts lift you and lightning columns strike: a girder overhead is shelter.
-11. Pick your challenge in Options: Easy (the classic balance), Medium (a fair boss fight), Hard, or Challenger for veterans.
-12. Chain kills for bonus capsules. Stages hide energy tanks, with a second one at the top of each climb. Beat the last boss to unlock the Boss Rush.
-13. Hop into an empty robot suit: its fists smash steel barricades and tanks, and it jumps higher than you can. The shot button punches, the discharge button hops out.
-14. Bosses slam, rage below half health and can be beaten from the floor, the hard way. Later stages add bombers, a swarm that will not let go, and a mini-boss in stage 7.
+1. **One bar, so don't waste it.** Your Volt is your life and your ammo. While you charge, the striped bit on the bar shows exactly what the shot's gonna cost.
+2. **Tap or hold.** A quick click fires a little zap. Hold for the big one: only a full charge cracks armored turrets and crystal plugs.
+3. **Refill.** Grab the capsules. Push past 110 % and you go OVERPOWERED: way faster, and you smash right through two enemies.
+4. **Get up there.** Jump twice, slide down walls, kick off them. Some foes and bosses are way easier to hit from up high.
+5. **Burst through walls.** The discharge goes straight through them, flips switches, powers lifts and pops shields.
+6. **Save your spot.** Touch a beacon. Standing by it charges you back up to 75 %.
+7. **Drive the robot.** Hop in and punch! It smashes steel, jumps higher than you and takes the hits for you. Burst button to hop out.
+8. **Watch your head.** Bombers drop stuff (hide under a girder), and a swarm won't leave you alone till you zap it.
+9. **Bosses.** Hit them with anything, it all counts. When one slams down and gets stuck, that's your shot. Under half health they go wild for a few seconds.
+10. **Get out.** Beat the guardian, roll into the Storm Dynamo and mash to charge. Beat the last boss to unlock the Boss Rush.
+11. **Show off.** Three medals per stage (fast, full of Volt, never hit), hidden energy tanks, and a ghost of your best run to race.
+12. **Pick your pain.** Easy, Medium, Hard or Challenger, in Options.
+
+## Controls
+
+Keyboard and mouse, gamepad or touch. Use whatever you like.
+
+| What | Keyboard / mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move | A / D or ← → | stick or D-pad | ◀ ▶ |
+| Jump (again mid-air, or off a wall) | Space, W or ↑ | A | JUMP |
+| Dash | E or Shift | RB / RT | DASH |
+| Shot (tap or hold) | J or left mouse | X | BEAM |
+| Discharge (tap or hold) | K or right mouse | B | BURST |
+| In the robot: punch / hop out | J or left mouse / K or right mouse | X / B | PUNCH / HOP OUT |
+| Switch weapon | Q | LB / LT | weapon chip |
+| Use an energy tank | T | Y | tank chip |
+| Pause and stage select | Esc or P | Start | menu button |
 
 ## Categories and Tags
 
