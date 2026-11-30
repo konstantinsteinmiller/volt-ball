@@ -24,6 +24,12 @@ Cheapest wins: only the drawing code needs changing, no new art.
   add `add(level.breakables?.some((b) => b.machine), 'prop/machine', 'prop/machine-smashed')` to `stageArt` in
   `src/game/volt/assetPlan.js` (it is left out now because the plan may only name paintings that ship).
 
+- **`prop/barrel`**: the explosive barrels of the stage 8 siege yard (a red drum, a sulfur hazard band, a flame mark, one lit
+  fuse spark); drawn by code until painted. No prompt written yet.
+- **Bastion Flicker (warden) repaint**: the body painting shows folded wing cases while the rig adds buzzing wings, and the
+  mandible claws are a separate painting. They are now placed (wings from the shell's crown, claws hinged behind the head) but
+  a repaint with the wings and mandibles built into one consistent design would be better.
+
 ## 2. No painting exists at all (canvas drawing only)
 
 Ordered by how much of the screen they take.
