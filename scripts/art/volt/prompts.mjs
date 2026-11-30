@@ -341,11 +341,37 @@ export const JOBS = [
       intro: 'a sprite sheet of ONE POWER GENERATOR MACHINE for a side-view 2D platformer, in 2 states: whole, and smashed',
       cols: 2, rows: 1,
       cells: [
-        'WHOLE: a cute chunky toy-like factory generator machine, standing on the ground, seen straight from the side: a squat storm-slate steel cabinet with big rivets, a round glass dome on top glowing teal with a cream-white lightning bolt inside it, two fat copper coils on its sides, thick black cables plugged into its base, a rust-orange and sulfur-yellow hazard stripe across its front and a small round sulfur-yellow target lamp in the middle of its front that says "hit me". Taller than wide, about 4 to 5.',
+        'WHOLE: a cute chunky toy-like factory generator machine, standing on the ground, seen straight from the side: a squat storm-slate steel cabinet with big rivets, a round glass dome on top glowing teal with a cream-white lightning bolt inside it, two fat copper coils on its sides, thick black cables plugged into its base, a rust-orange and sulfur-yellow hazard stripe across its front and a small round plain sulfur-yellow glowing button lamp in the middle of its front (NO letters, NO words, NO text anywhere on the machine). Taller than wide, about 4 to 5.',
         'SMASHED: the SAME machine, same size and base, but wrecked by a giant fist: the cabinet caved in and bent, the glass dome shattered with only jagged shards left, the coils hanging loose, the teal glow gone dark, a few small cream sparks and one thin wisp of grey smoke, cables snapped. Still clearly the same machine.'
       ],
       consistency: 'Both drawings are the SAME object on the same base at the same size. Cute, chunky, toy-like proportions matching the cute robots of the game: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow, teal and rust orange. NO ground drawn, NO shadow, NO motion lines. Each drawing alone, fully separate, with a wide band of plain magenta around it (sparks and smoke stay inside their cell).',
       scale: 'SIZE: each machine fills about 80% of its cell height, both exactly the same size.'
+    })
+  },
+  {
+    id: 'barrel', grid: { cols: 1, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet with ONE EXPLOSIVE BARREL for a side-view 2D platformer',
+      cols: 1, rows: 1,
+      cells: [
+        'EXPLOSIVE BARREL: a cute chunky toy-like oil drum standing upright, seen straight from the side: glossy rust-red steel with two fat sulfur-yellow hazard bands, a thick black-ink flame-and-lightning warning emblem on its middle, big rivets, a little fuse cap on top with a tiny glowing cream-white spark, a hairline crack or two. Slightly wider in the middle, about 0.75 as wide as it is tall.'
+      ],
+      consistency: 'Cute, chunky, toy-like proportions matching the cute robots of the game: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow, teal and rust orange. NO ground drawn, NO shadow, NO motion lines. One drawing alone with a wide band of plain magenta around it.',
+      scale: 'SIZE: the barrel fills about 80% of its cell height, centred.'
+    })
+  },
+  {
+    id: 'warden-parts', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of ONE BOSS ROBOT built from 3 separate PARTS that are assembled later, for a side-view 2D platformer: a beetle BODY, one flight WING and one MANDIBLE claw',
+      cols: 3, rows: 1,
+      cells: [
+        'BODY: a big round chubby armored ladybug-style beetle robot boss like a toy, seen from the side facing RIGHT: a glossy dark teal domed shell with cream polka dots whose two halves are lifted slightly apart at the rear, leaving a plain dark empty gap under the back edge of the shell (NO wings drawn anywhere), a big cream-white round face at the front with angry slanted black eyebrows and big black-and-white eyes, a small pink snout ring in the middle of the face, six tiny teal legs under it. NO claws, NO mandibles, NO wings on it: they are separate parts.',
+        'WING: ONE translucent mint-green dragonfly-like wing seen flat: a long teardrop shape with dark ink veins and a pale glassy fill, its round base at the lower-left with a small silver bolt, the wing pointing up and to the right.',
+        'MANDIBLE: ONE curved golden crescent claw seen flat: a thick sulfur-yellow horn with a serrated inner edge, a round bolt hub at its base at the lower-left, the tip curving up and to the right, a cream highlight along its back.'
+      ],
+      consistency: 'All 3 share one hand: cute, chunky, toy-like, thick black ink outline, halftone shading, storm slate, cream, teal and sulfur yellow, matching the cute robots of the game. Each part alone, fully separate, on flat magenta, with a wide band of plain magenta between and around them. NO text, NO letters. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: the body fills about 85% of its cell; the wing and the mandible each fill about 70% of their cells, each about half the height of the body.'
     })
   },
   {

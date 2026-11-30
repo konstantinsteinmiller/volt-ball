@@ -1347,7 +1347,7 @@ const drawScorches = (ctx, juice) => {
 const PART_PIVOT = {
   'walker-leg': [0.5, 0.1], 'charger-leg': [0.5, 0.12], 'guard-leg': [0.5, 0.08], 'guard-arm': [0.5, 0.1],
   'turret-gun': [0.22, 0.58], 'tank-turret': [0.3, 0.62], 'drone-rotor': [0.5, 0.5], 'charger-drill': [0.08, 0.5],
-  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.78], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.88], 'booster-flame': [0.5, 0.06], 'mech-arm': [0.08, 0.47], 'mech-leg': [0.28, 0.15],
+  'gunner-cannon': [0.12, 0.5], 'diver-wing': [0.87, 0.81], 'warden-pincer': [0.12, 0.8], 'overlord-arm': [0.5, 0.1], 'beetle-wing': [0.1, 0.93], 'booster-flame': [0.5, 0.06], 'mech-arm': [0.08, 0.47], 'mech-leg': [0.28, 0.15],
   'bomber-prop': [0.5, 0.55], 'swarm-wing': [0.72, 0.86], 'chick-wing': [0.86, 0.8], 'brute-arm': [0.45, 0.1], 'brute-leg': [0.4, 0.14]
 };
 let RIG_FLASH = 0;
@@ -1818,16 +1818,16 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
     const snap = b._kick > 0 ? 0.1 : tw ? -0.75 * tw : -0.25 + 0.12 * Math.sin(time * 4);
     // what holds a beetle up: two buzzing wings behind the shell, blurred by their own beat
     const beat = Math.sin(time * 42);
-    // (they open from the crown of the shell, over its middle, and sweep back and up: not out of its tail)
-    ctx.save(); ctx.globalAlpha *= 0.5;
-    part(ctx, 'beetle-wing', -H * 0.1, -H * 0.34, H * 0.56, -0.55 - beat * 0.22, -1, 1);
-    part(ctx, 'beetle-wing', -H * 0.04, -H * 0.36, H * 0.5, -0.15 + beat * 0.3, -1, 1);
+    // the repainted beetle (warden-parts) has its shell halves lifted apart at the rear: the wings come up out of that gap
+    ctx.save(); ctx.globalAlpha *= 0.62;
+    part(ctx, 'beetle-wing', H * 0.05, -H * 0.3, H * 0.58, -0.6 - beat * 0.2, -1, 1);
+    part(ctx, 'beetle-wing', H * 0.1, -H * 0.3, H * 0.52, -0.2 + beat * 0.3, -1, 1);
     ctx.restore();
     // the mandibles are hinged BEHIND the head, one over the snout and one under it, curling in towards each other: only their
     // tips show past the face, both in the same light
     const open = snap * 0.5;
-    part(ctx, partK, H * 0.3, -H * 0.1, H * 0.46, open + 0.32, 1, -1);
-    part(ctx, partK, H * 0.3, H * 0.42, H * 0.46, -open - 0.32, 1, 1);
+    part(ctx, partK, H * 0.36, H * 0.02, H * 0.5, open + 0.3, 1, -1);
+    part(ctx, partK, H * 0.36, H * 0.38, H * 0.5, -open - 0.3, 1, 1);
     part(ctx, bodyK, 0, 0, H);
   } else {
     // the overlord flies on a rocket pack: the boosters burn downward while it holds a wall,

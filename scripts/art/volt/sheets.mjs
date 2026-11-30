@@ -42,7 +42,7 @@ export const ART_SHEETS = [
   {
     id: 'rig-bosses', source: 'art-sheets/painted/rig-bosses', kind: 'rig', mode: 'grid',
     faces: { 'gunner-body': 'right', 'gunner-cannon': 'right', 'warden-body': 'right', 'warden-pincer': 'right', 'overlord-body': 'right', 'overlord-arm': 'right' },
-    rows: [['gunner-body', 'gunner-cannon', null, null], ['warden-body', 'warden-pincer', 'overlord-body', 'overlord-arm']]
+    rows: [['gunner-body', 'gunner-cannon', null, null], [null, null, 'overlord-body', 'overlord-arm']]
   },
   // the ride-in robot (roadmap #1): the sheet came back with drawn dividers, so each part was cut out first (…-cells.png)
   { id: 'rig-mech-body', source: 'art-sheets/painted/rig-mech-body-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 360, rows: [['mech-body']] },
@@ -86,9 +86,11 @@ export const ART_SHEETS = [
   // the game logo (logo-a won over logo-b): sparks float free, so the whole cell is the logo
   { id: 'logo-a', source: 'art-sheets/painted/logo-a', kind: 'brand', mode: 'grid', faces: 'front', captions: false, maxH: 420, rows: [['logo']] },
   { id: 'checkpoint', source: 'art-sheets/painted/checkpoint', kind: 'prop', mode: 'grid', faces: 'front', rows: [['grid-off', 'grid-on', 'grid-charge']] },
-  { id: 'flight', source: 'art-sheets/painted/flight', kind: 'rig', mode: 'grid', faces: 'front', captions: false, rows: [['jetpack', 'beetle-wing', 'booster-flame']] },
+  { id: 'flight', source: 'art-sheets/painted/flight', kind: 'rig', mode: 'grid', faces: 'front', captions: false, rows: [['jetpack', null, 'booster-flame']] },
   { id: 'weapon-icons', source: 'art-sheets/painted/weapon-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 128, rows: [['wpn-buster', 'wpn-mortar', 'wpn-feather', 'wpn-coil']] },
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
+  { id: 'warden-parts', source: 'art-sheets/painted/warden-parts', kind: 'rig', mode: 'grid', faces: 'right', captions: false, rows: [['warden-body', 'beetle-wing', 'warden-pincer']] },
+  { id: 'barrel', source: 'art-sheets/painted/barrel', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['barrel']] },
   { id: 'machine', source: 'art-sheets/painted/machine', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['machine', 'machine-smashed']] },
   { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },
   {

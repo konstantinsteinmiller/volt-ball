@@ -552,16 +552,16 @@
   "from": "rig-diver"
  },
  "rig/warden-body": {
-  "w": 311,
+  "w": 271,
   "h": 256,
   "faces": "right",
-  "from": "rig-bosses"
+  "from": "warden-parts"
  },
  "rig/warden-pincer": {
-  "w": 238,
-  "h": 240,
+  "w": 184,
+  "h": 256,
   "faces": "right",
-  "from": "rig-bosses"
+  "from": "warden-parts"
  },
  "rig/overlord-body": {
   "w": 271,
@@ -678,10 +678,10 @@
   "from": "flight"
  },
  "rig/beetle-wing": {
-  "w": 200,
+  "w": 206,
   "h": 256,
-  "faces": "front",
-  "from": "flight"
+  "faces": "right",
+  "from": "warden-parts"
  },
  "rig/booster-flame": {
   "w": 95,
@@ -1269,5 +1269,23 @@
   "h": 256,
   "faces": "front",
   "from": "dashcrystal"
+ },
+ "prop/barrel": {
+  "w": 160,
+  "h": 256,
+  "faces": "front",
+  "from": "barrel"
+ },
+ "prop/machine": {
+  "w": 251,
+  "h": 256,
+  "faces": "front",
+  "from": "machine"
+ },
+ "prop/machine-smashed": {
+  "w": 241,
+  "h": 256,
+  "faces": "front",
+  "from": "machine"
  }
 }
