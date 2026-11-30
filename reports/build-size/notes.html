@@ -1,0 +1,9 @@
+<h2>Why it was over 9 MB</h2>
+<p>The images. The last committed paintings weigh 1.65 MiB more than the recompressed copies now on disk, which are <b>not committed</b>. The 9.3–9.8 MB figures were measured before that recompression. Voice-over is only about 5 % of the build.</p>
+<h2>What would make it smaller</h2>
+<div class="wrap"><table><tr><th>Step</th><th>Saves</th><th>Cost</th></tr>
+<tr><td>Commit the recompressed images already on disk</td><td>1.65 MiB</td><td>None if they look right to you</td></tr>
+<tr><td>Re-encode the two music loops from 128 to about 96 kb/s</td><td>about 0.66 MiB</td><td>Listen before shipping</td></tr>
+<tr><td>Same, to about 64 kb/s</td><td>about 1.03 MiB</td><td>Likely audible</td></tr>
+<tr><td>Backdrops at WebP quality 60</td><td>about 0.2 MiB</td><td>Visible softening for little gain: not worth it</td></tr></table></div>
+<p class="n">Loading backdrops later makes the first start faster. It does not make the package smaller.</p>

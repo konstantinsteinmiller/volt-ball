@@ -1,0 +1,272 @@
+{
+ "total": 8021895,
+ "zipTotal": 7227356,
+ "count": 330,
+ "groups": [
+  {
+   "name": "Art: backdrops",
+   "n": 16,
+   "size": 2216666,
+   "zip": 2215581
+  },
+  {
+   "name": "Music",
+   "n": 2,
+   "size": 1902157,
+   "zip": 1876512
+  },
+  {
+   "name": "Code: JavaScript",
+   "n": 11,
+   "size": 639531,
+   "zip": 224686
+  },
+  {
+   "name": "Sound effects",
+   "n": 43,
+   "size": 478728,
+   "zip": 443521
+  },
+  {
+   "name": "Voice-over",
+   "n": 36,
+   "size": 415817,
+   "zip": 396776
+  },
+  {
+   "name": "Art: enemy and boss rigs",
+   "n": 43,
+   "size": 403492,
+   "zip": 403492
+  },
+  {
+   "name": "Art: props",
+   "n": 31,
+   "size": 351800,
+   "zip": 351800
+  },
+  {
+   "name": "Code: translations",
+   "n": 39,
+   "size": 279783,
+   "zip": 134783
+  },
+  {
+   "name": "Art: effects",
+   "n": 30,
+   "size": 257934,
+   "zip": 257934
+  },
+  {
+   "name": "Art: interface",
+   "n": 26,
+   "size": 176960,
+   "zip": 176960
+  },
+  {
+   "name": "Code: CSS",
+   "n": 4,
+   "size": 147817,
+   "zip": 23951
+  },
+  {
+   "name": "Other images",
+   "n": 4,
+   "size": 140403,
+   "zip": 125643
+  },
+  {
+   "name": "Art: boss stills",
+   "n": 8,
+   "size": 131510,
+   "zip": 131510
+  },
+  {
+   "name": "Fonts",
+   "n": 12,
+   "size": 130020,
+   "zip": 129782
+  },
+  {
+   "name": "Art: enemy stills",
+   "n": 8,
+   "size": 90724,
+   "zip": 90724
+  },
+  {
+   "name": "Art: tiles",
+   "n": 1,
+   "size": 78780,
+   "zip": 78780
+  },
+  {
+   "name": "Art: pickups",
+   "n": 9,
+   "size": 57278,
+   "zip": 57278
+  },
+  {
+   "name": "Art: brand",
+   "n": 1,
+   "size": 53310,
+   "zip": 53297
+  },
+  {
+   "name": "Art: hero",
+   "n": 4,
+   "size": 51188,
+   "zip": 51188
+  },
+  {
+   "name": "HTML, manifest, other",
+   "n": 2,
+   "size": 17997,
+   "zip": 3158
+  }
+ ],
+ "biggest": [
+  {
+   "path": "audio/music/boss.ogg",
+   "size": 975825,
+   "zip": 969192
+  },
+  {
+   "path": "audio/music/run.ogg",
+   "size": 926332,
+   "zip": 907320
+  },
+  {
+   "path": "assets/VoltScene-JfXNSHp_.js",
+   "size": 309469,
+   "zip": 105973
+  },
+  {
+   "path": "assets/index-BiBG9VDT.js",
+   "size": 211070,
+   "zip": 77201
+  },
+  {
+   "path": "images/art/bg/reactor.webp",
+   "size": 208860,
+   "zip": 208860
+  },
+  {
+   "path": "images/art/bg/throne.webp",
+   "size": 203564,
+   "zip": 203564
+  },
+  {
+   "path": "images/art/bg/storm.webp",
+   "size": 202190,
+   "zip": 202190
+  },
+  {
+   "path": "images/art/bg/threshold.webp",
+   "size": 201868,
+   "zip": 201868
+  },
+  {
+   "path": "images/art/bg/conductor.webp",
+   "size": 185418,
+   "zip": 185418
+  },
+  {
+   "path": "images/art/bg/sky.webp",
+   "size": 174896,
+   "zip": 174896
+  },
+  {
+   "path": "images/art/bg/vault.webp",
+   "size": 169624,
+   "zip": 169624
+  },
+  {
+   "path": "images/art/bg/par-threshold.webp",
+   "size": 148150,
+   "zip": 147978
+  },
+  {
+   "path": "images/art/bg/bastion.webp",
+   "size": 128338,
+   "zip": 128338
+  },
+  {
+   "path": "images/art/bg/par-throne.webp",
+   "size": 125080,
+   "zip": 124937
+  },
+  {
+   "path": "images/art/bg/par-reactor.webp",
+   "size": 107742,
+   "zip": 107644
+  },
+  {
+   "path": "images/art/bg/par-conductor.webp",
+   "size": 93236,
+   "zip": 93068
+  },
+  {
+   "path": "assets/VoltScene-3NZU_VMs.css",
+   "size": 81131,
+   "zip": 10048
+  },
+  {
+   "path": "images/art/tile/stone.webp",
+   "size": 78780,
+   "zip": 78780
+  },
+  {
+   "path": "images/art/bg/par-bastion.webp",
+   "size": 72218,
+   "zip": 72045
+  },
+  {
+   "path": "images/art/bg/par-vault.webp",
+   "size": 68974,
+   "zip": 68857
+  }
+ ],
+ "audio": [
+  [
+   "music",
+   {
+    "n": 2,
+    "size": 1902157
+   }
+  ],
+  [
+   "sfx",
+   {
+    "n": 43,
+    "size": 478728
+   }
+  ],
+  [
+   "voice/de",
+   {
+    "n": 12,
+    "size": 137635
+   }
+  ],
+  [
+   "voice/en",
+   {
+    "n": 12,
+    "size": 143842
+   }
+  ],
+  [
+   "voice/es",
+   {
+    "n": 12,
+    "size": 134340
+   }
+  ]
+ ],
+ "dupes": [],
+ "unmentioned": [],
+ "committed": {
+  "total": 9752445,
+  "changed": 180
+ }
+}
