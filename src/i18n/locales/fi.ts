@@ -43,6 +43,7 @@ export default {
       'debt': "Velka {n} %",
       'weapon': "Vaihda asetta",
       'tank': "Käytä energiasäiliö",
+      'bolt': "Kutsu Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kipinäkide: hyppää uudestaan!",
       'dash': "Syöksy aukon yli!",
       'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!",
-      'rail': "Laskeudu kaapelille ja liu: hyppää seuraavalle!"
+      'rail': "Laskeudu kaapelille ja liu: hyppää seuraavalle!",
+      'bolt': "Bolt on sinun! Kutsu hänet B:llä: hän putoaa jousena (maksaa Voltteja)."
     },
     'rush': {
       'title': "Pomojen putki"
@@ -191,7 +193,8 @@ export default {
       'whee': "JIPII!",
       'bside': "B-PUOLI!",
       'core': "KULTAYDIN!",
-      'nohit': "EI OSUMIA!"
+      'nohit': "EI OSUMIA!",
+      'woof': "HAU!"
     },
     'graphics': {
       'auto': "Automaattinen",

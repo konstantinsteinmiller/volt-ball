@@ -43,6 +43,7 @@ export default {
       'debt': "Borç %{n}",
       'weapon': "Silah değiştir",
       'tank': "Enerji tankı kullan",
+      'bolt': "Bolt’u çağır",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kıvılcım kristali: yine zıpla!",
       'dash': "Boşluğu atılarak geç!",
       'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!",
-      'rail': "Kabloya in ve kay: bir sonrakine zıpla!"
+      'rail': "Kabloya in ve kay: bir sonrakine zıpla!",
+      'bolt': "Bolt senin! Onu çağırmak için B’ye bas: yay olarak iner (Volt harcar)."
     },
     'rush': {
       'title': "Boss maratonu"
@@ -191,7 +193,8 @@ export default {
       'whee': "YUPPİ!",
       'bside': "B YÜZÜ!",
       'core': "ALTIN ÇEKİRDEK!",
-      'nohit': "VURULMAK YOK!"
+      'nohit': "VURULMAK YOK!",
+      'woof': "HAV!"
     },
     'graphics': {
       'auto': "Otomatik",

@@ -43,6 +43,7 @@ export default {
       'debt': "Utang {n}%",
       'weapon': "Ganti senjata",
       'tank': "Pakai tangki energi",
+      'bolt': "Panggil Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kristal percik: lompat lagi!",
       'dash': "Dash untuk melewati celah!",
       'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!",
-      'rail': "Mendarat di kabel dan meluncur: lompat ke kabel berikutnya!"
+      'rail': "Mendarat di kabel dan meluncur: lompat ke kabel berikutnya!",
+      'bolt': "Bolt milikmu! Tekan B untuk memanggilnya: dia jatuh sebagai pegas (butuh Volt)."
     },
     'rush': {
       'title': "Serbuan bos"
@@ -191,7 +193,8 @@ export default {
       'whee': "ASYIK!",
       'bside': "SISI B!",
       'core': "INTI EMAS!",
-      'nohit': "TANPA KENA!"
+      'nohit': "TANPA KENA!",
+      'woof': "GUK!"
     },
     'graphics': {
       'auto': "Otomatis",

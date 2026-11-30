@@ -43,6 +43,7 @@ export default {
       'debt': "Débeda {n} %",
       'weapon': "Cambiar de arma",
       'tank': "Usar tanque de enerxía",
+      'bolt': "Chamar a Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristal: salta outra vez!",
       'dash': "Fai un dash para cruzar o oco!",
       'charge': "Mantén o tiro ata o final: unha carga completa rompe o blindaxe!",
-      'rail': "Aterra no cable e esvara: salta ao seguinte!"
+      'rail': "Aterra no cable e esvara: salta ao seguinte!",
+      'bolt': "Bolt é teu! Preme B para chamalo: cae coma unha mola (custa Volt)."
     },
     'rush': {
       'title': "Maratón de xefes"
@@ -191,7 +193,8 @@ export default {
       'whee': "IUPI!",
       'bside': "CARA B!",
       'core': "NÚCLEO DOURADO!",
-      'nohit': "SEN GOLPES!"
+      'nohit': "SEN GOLPES!",
+      'woof': "GUAU!"
     },
     'graphics': {
       'auto': "Automático",

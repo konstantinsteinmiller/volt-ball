@@ -43,6 +43,7 @@ export default {
       'debt': "Deuda {n} %",
       'weapon': "Cambiar arma",
       'tank': "Usar tanque de energía",
+      'bolt': "Llamar a Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristal: ¡salta otra vez!",
       'dash': "¡Usa el dash para cruzar el hueco!",
       'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!",
-      'rail': "Aterriza en el cable y deslízate: ¡salta al siguiente!"
+      'rail': "Aterriza en el cable y deslízate: ¡salta al siguiente!",
+      'bolt': "¡Bolt es tuyo! Pulsa B para llamarlo: cae como un trampolín (cuesta Volt)."
     },
     'rush': {
       'title': "Desfile de jefes"
@@ -191,7 +193,8 @@ export default {
       'whee': "¡YUJU!",
       'bside': "¡LADO B!",
       'core': "¡NÚCLEO DORADO!",
-      'nohit': "¡SIN GOLPES!"
+      'nohit': "¡SIN GOLPES!",
+      'woof': "¡GUAU!"
     },
     'graphics': {
       'auto': "Automático",

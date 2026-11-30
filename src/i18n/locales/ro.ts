@@ -43,6 +43,7 @@ export default {
       'debt': "Datorie {n}%",
       'weapon': "Schimbă arma",
       'tank': "Folosește rezervorul de energie",
+      'bolt': "Cheamă-l pe Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristal: sari din nou!",
       'dash': "Folosește dash-ul ca să treci peste gol!",
       'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!",
-      'rail': "Aterizează pe cablu și alunecă: sari pe următorul!"
+      'rail': "Aterizează pe cablu și alunecă: sari pe următorul!",
+      'bolt': "Bolt e al tău! Apasă B ca să-l chemi: aterizează ca un arc (costă Volți)."
     },
     'rush': {
       'title': "Maraton de boși"
@@ -191,7 +193,8 @@ export default {
       'whee': "IUHU!",
       'bside': "FAȚA B!",
       'core': "NUCLEU DE AUR!",
-      'nohit': "FĂRĂ LOVITURI!"
+      'nohit': "FĂRĂ LOVITURI!",
+      'woof': "HAM!"
     },
     'graphics': {
       'auto': "Automat",

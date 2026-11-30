@@ -43,6 +43,7 @@ export default {
       'debt': "Qarz {n}%",
       'weapon': "Qurolni almashtirish",
       'tank': "Energiya bakini ishlatish",
+      'bolt': "Boltni chaqirish",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Uchqun kristali: yana sakra!",
       'dash': "Bo'shliqdan o'tish uchun dash qiling!",
       'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!",
-      'rail': "Kabelga tushib sirpaning: keyingisiga sakrang!"
+      'rail': "Kabelga tushib sirpaning: keyingisiga sakrang!",
+      'bolt': "Bolt endi sizniki! Chaqirish uchun B ni bosing: u prujina bo'lib tushadi (Volt sarflaydi)."
     },
     'rush': {
       'title': "Boss marafoni"
@@ -191,7 +193,8 @@ export default {
       'whee': "URA!",
       'bside': "B-TOMON!",
       'core': "OLTIN YADRO!",
-      'nohit': "URILMASDAN!"
+      'nohit': "URILMASDAN!",
+      'woof': "HAV!"
     },
     'graphics': {
       'auto': "Avto",

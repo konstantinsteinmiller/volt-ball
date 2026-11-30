@@ -43,6 +43,7 @@ export default {
       'debt': "Adósság {n}%",
       'weapon': "Fegyverváltás",
       'tank': "Energiatartály használata",
+      'bolt': "Bolt hívása",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Szikrakristály: ugorj újra!",
       'dash': "Száguldj át a résen!",
       'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!",
-      'rail': "Szállj le a kábelre és csússz: ugorj a következőre!"
+      'rail': "Szállj le a kábelre és csússz: ugorj a következőre!",
+      'bolt': "Bolt a tied! B-vel hívhatod: rugóként esik le (Voltba kerül)."
     },
     'rush': {
       'title': "Főellenség-roham"
@@ -191,7 +193,8 @@ export default {
       'whee': "JUHÚ!",
       'bside': "B-OLDAL!",
       'core': "ARANYMAG!",
-      'nohit': "EGY TALÁLAT SEM!"
+      'nohit': "EGY TALÁLAT SEM!",
+      'woof': "VAFF!"
     },
     'graphics': {
       'auto': "Automatikus",

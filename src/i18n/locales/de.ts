@@ -43,6 +43,7 @@ export default {
       'debt': "Schuld {n}%",
       'weapon': "Waffe wechseln",
       'tank': "Energietank nutzen",
+      'bolt': "Bolt rufen",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Funkenkristall: spring nochmal!",
       'dash': "Dash schließt die Lücke!",
       'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!",
-      'rail': "Auf dem Kabel landen und mitfahren: springen für das nächste!"
+      'rail': "Auf dem Kabel landen und mitfahren: springen für das nächste!",
+      'bolt': "Bolt gehört dir! Mit B rufst du ihn: Er landet als Sprungfeder (kostet Volt)."
     },
     'rush': {
       'title': "Boss-Marathon"
@@ -191,7 +193,8 @@ export default {
       'whee': "HUI!",
       'bside': "B-SEITE!",
       'core': "GOLDKERN!",
-      'nohit': "KEIN TREFFER!"
+      'nohit': "KEIN TREFFER!",
+      'woof': "WUFF!"
     },
     'graphics': {
       'auto': "Automatisch",

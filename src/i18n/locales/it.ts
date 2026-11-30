@@ -43,6 +43,7 @@ export default {
       'debt': "Debito {n}%",
       'weapon': "Cambia arma",
       'tank': "Usa serbatoio di energia",
+      'bolt': "Chiama Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristallo: salta ancora!",
       'dash': "Scatta per superare il vuoto!",
       'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!",
-      'rail': "Atterra sul cavo e scivola: salta per passare al prossimo!"
+      'rail': "Atterra sul cavo e scivola: salta per passare al prossimo!",
+      'bolt': "Bolt è tuo! Premi B per chiamarlo: cade come un trampolino (costa Volt)."
     },
     'rush': {
       'title': "Assalto ai boss"
@@ -191,7 +193,8 @@ export default {
       'whee': "IUHU!",
       'bside': "LATO B!",
       'core': "NUCLEO D'ORO!",
-      'nohit': "NIENTE COLPI!"
+      'nohit': "NIENTE COLPI!",
+      'woof': "BAU!"
     },
     'graphics': {
       'auto': "Automatico",

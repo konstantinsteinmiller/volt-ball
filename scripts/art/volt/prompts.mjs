@@ -401,6 +401,20 @@ export const JOBS = [
     })
   },
   {
+    id: 'bolt', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of BOLT, a cute little robot storm-dog companion for a side-view 2D platformer, in 3 poses',
+      cols: 3, rows: 1,
+      cells: [
+        'STANDING: Bolt barking happily, seen from the side facing RIGHT: a small chubby toy-like robot puppy with a round slate-blue body, a big rounded head with a teal glowing visor-eye and a wagging sulfur-yellow lightning-bolt tail, two small antenna ears shaped like little lightning bolts, stubby legs with round feet, a tiny collar with a lightning tag, mouth open in a bark. Standing on all four legs.',
+        'SPRING: the SAME Bolt curled up and squashed into a spring pad: his body is a flat round cushion on top of a thick sulfur-yellow coil spring with three fat windings, his head resting forward on the cushion with a happy teal visor, ears flopped, the lightning-bolt tail sticking out behind. As wide as it is tall.',
+        'CAGE: the SAME Bolt sitting sad and small inside a chunky steel cage: slate bars with a hazard-striped base, a round padlock on the front, big pleading teal visor-eyes looking out between the bars, his tail bolt drooping, ears down. Cute, not scary.'
+      ],
+      consistency: 'All 3 show the SAME little robot dog: cute, chunky, toy-like, thick black ink outline, halftone shading, storm slate, cream, teal and sulfur yellow, matching the cute robots of the game. NO letters, NO words, NO text anywhere. NO ground drawn, NO shadow. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: each drawing fills about 75% of its cell; the standing Bolt is about as tall as wide, the spring about as wide as tall, the cage slightly taller than wide.'
+    })
+  },
+  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',

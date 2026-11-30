@@ -43,6 +43,7 @@ export default {
       'debt': "Schuld {n}%",
       'weapon': "Wapen wisselen",
       'tank': "Energietank gebruiken",
+      'bolt': "Roep Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Vonkkristal: spring nog eens!",
       'dash': "Dash om de kloof te overbruggen!",
       'charge': "Houd het schot ingedrukt tot vol: een volle lading kraakt pantser!",
-      'rail': "Land op de kabel en glij mee: spring naar de volgende!"
+      'rail': "Land op de kabel en glij mee: spring naar de volgende!",
+      'bolt': "Bolt is van jou! Druk op B om hem te roepen: hij landt als veer (kost Volt)."
     },
     'rush': {
       'title': "Baas-marathon"
@@ -191,7 +193,8 @@ export default {
       'whee': "JOEPIE!",
       'bside': "B-KANT!",
       'core': "GOUDEN KERN!",
-      'nohit': "GEEN TREFFERS!"
+      'nohit': "GEEN TREFFERS!",
+      'woof': "WOEF!"
     },
     'graphics': {
       'auto': "Automatisch",

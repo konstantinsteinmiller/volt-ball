@@ -26,7 +26,7 @@ import { backgroundArt, isBackdrop, lateArt, stageArt } from '@/game/volt/assetP
 import { attachPlaylog, playlogOn } from '@/game/volt/playlog.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { unlockedWeapons } from '@/game/volt/weapons.js'
-import { loadCores, saveCore } from '@/game/volt/cores'
+import { loadBolt, loadCores, saveBolt, saveCore } from '@/game/volt/cores'
 import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
 import ResultCard from '@/components/volt/ResultCard.vue'
 import StageSelect from '@/components/volt/StageSelect.vue'
@@ -68,6 +68,7 @@ onMounted(() => {
     tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
     tips: { load: loadTips, save: saveTips },
     cores: { load: loadCores, save: saveCore },
+    bolt: { load: loadBolt, save: saveBolt },
     ui: createUiBridge(),
     t: (key: string, params?: object) => t(key, (params ?? {}) as Record<string, unknown>),
     isPaused: () => isGamePaused.value,

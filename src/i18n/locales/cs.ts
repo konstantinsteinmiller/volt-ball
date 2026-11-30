@@ -43,6 +43,7 @@ export default {
       'debt': "Dluh {n} %",
       'weapon': "Změnit zbraň",
       'tank': "Použít energetickou nádrž",
+      'bolt': "Zavolat Bolta",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Jiskrový krystal: skoč znovu!",
       'dash': "Použij výpad k překonání mezery!",
       'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!",
-      'rail': "Dopadni na kabel a jeď: skoč na další!"
+      'rail': "Dopadni na kabel a jeď: skoč na další!",
+      'bolt': "Bolt je tvůj! Zavolej ho klávesou B: dopadne jako pružina (stojí Volty)."
     },
     'rush': {
       'title': "Souboj bossů"
@@ -191,7 +193,8 @@ export default {
       'whee': "JUCHŮ!",
       'bside': "STRANA B!",
       'core': "ZLATÉ JÁDRO!",
-      'nohit': "ŽÁDNÝ ZÁSAH!"
+      'nohit': "ŽÁDNÝ ZÁSAH!",
+      'woof': "HAF!"
     },
     'graphics': {
       'auto': "Automaticky",

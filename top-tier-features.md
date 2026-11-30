@@ -6,7 +6,7 @@ Fun and playtime effects are design judgement from how these mechanics work in t
 
 Suggested order (my judgement): spark crystals, static parry, pogo and ghost trials first (small, big effect), then Bolt and the overcharge cards (the two that change retention), then weaknesses, B-sides and rails, and the storm map last.
 
-## 1. [ ] Bolt, the robot companion
+## 1. [x] Bolt, the robot companion
 
 - **From:** Mega Man (Rush Coil and Rush Jet), Mega Man X ride-ins
 - **What:** A small storm-dog robot drops from the sky when called: as a spring pad (extra height), later as a short hover board, and it barks at hidden secrets. Calling it costs Volt.

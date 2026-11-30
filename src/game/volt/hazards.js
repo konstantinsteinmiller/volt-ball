@@ -80,6 +80,7 @@ export const updateHazards = (g, dt) => {
     const s = p._ground;
     p.vy = -s.spring; p.onGround = false; p.squash = 1; p.airJumps = HT.maxAirJumps;
     s.bounceT = 1;
+    if (s.boltPad) s.fired = true; // Bolt's pad is used up by the jump (bolt.js)
     J?.spring?.(p.cx, s.y); A?.spring?.();
   }
 

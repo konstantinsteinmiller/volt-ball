@@ -16,6 +16,7 @@ import { adProviderName } from '@/use/useAds'
 import VoltMeter from './VoltMeter.vue'
 import WeaponChip from './WeaponChip.vue'
 import TankChip from './TankChip.vue'
+import BoltChip from './BoltChip.vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
 
 const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
@@ -37,6 +38,7 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
       .stage-name {{ t(`volt.level.${hud.levelId}`) }}
     WeaponChip
     TankChip
+    BoltChip
     VoltMeter.volt-row(@pointerdown="barTap")
     .hud-buttons
       FHudButton.hud-btn(v-if="isDev" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")

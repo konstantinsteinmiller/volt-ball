@@ -43,6 +43,7 @@ export default {
       'debt': "Dívida {n}%",
       'weapon': "Trocar arma",
       'tank': "Usar tanque de energia",
+      'bolt': "Chamar o Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristal: salta outra vez!",
       'dash': "Usa o dash para atravessar o vão!",
       'charge': "Mantém o tiro até ao máximo: a carga total parte a blindagem!",
-      'rail': "Aterra no cabo e desliza: salta para o seguinte!"
+      'rail': "Aterra no cabo e desliza: salta para o seguinte!",
+      'bolt': "O Bolt é teu! Carrega em B para o chamar: cai como uma mola (custa Volt)."
     },
     'rush': {
       'title': "Corrida de chefes"
@@ -191,7 +193,8 @@ export default {
       'whee': "IUPI!",
       'bside': "LADO B!",
       'core': "NÚCLEO DOURADO!",
-      'nohit': "SEM DANOS!"
+      'nohit': "SEM DANOS!",
+      'woof': "AU AU!"
     },
     'graphics': {
       'auto': "Automático",

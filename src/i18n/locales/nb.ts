@@ -43,6 +43,7 @@ export default {
       'debt': "Gjeld {n} %",
       'weapon': "Bytt våpen",
       'tank': "Bruk energitank",
+      'bolt': "Kall på Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Gnistkrystall: hopp igjen!",
       'dash': "Dash over gapet!",
       'charge': "Hold inne skuddet til det er fullt: en full ladning knuser panser!",
-      'rail': "Land på kabelen og gli med: hopp til neste!"
+      'rail': "Land på kabelen og gli med: hopp til neste!",
+      'bolt': "Bolt er din! Trykk B for å kalle på ham: han lander som en fjær (koster Volt)."
     },
     'rush': {
       'title': "Bossrush"
@@ -191,7 +193,8 @@ export default {
       'whee': "JIPPI!",
       'bside': "B-SIDE!",
       'core': "GULLKJERNE!",
-      'nohit': "INGEN TREFF!"
+      'nohit': "INGEN TREFF!",
+      'woof': "VOFF!"
     },
     'graphics': {
       'auto': "Auto",

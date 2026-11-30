@@ -43,6 +43,7 @@ export default {
       'debt': "Skola {n} %",
       'weapon': "Keisti ginklą",
       'tank': "Naudoti energijos baką",
+      'bolt': "Šaukti Bolto",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kibirkšties kristalas: šok vėl!",
       'dash': "Naudok dash, kad peršoktum tarpą!",
       'charge': "Laikyk šūvį iki galo: pilnas užtaisas pramuša šarvus!",
-      'rail': "Nusileisk ant kabelio ir slysk: šok ant kito!"
+      'rail': "Nusileisk ant kabelio ir slysk: šok ant kito!",
+      'bolt': "Boltas tavo! Paspausk B, kad jį pašauktum: nukrenta kaip spyruoklė (kainuoja Voltų)."
     },
     'rush': {
       'title': "Bosų maratonas"
@@ -191,7 +193,8 @@ export default {
       'whee': "VALIO!",
       'bside': "B PUSĖ!",
       'core': "AUKSINĖ ŠERDIS!",
-      'nohit': "BE SMŪGIŲ!"
+      'nohit': "BE SMŪGIŲ!",
+      'woof': "AUU!"
     },
     'graphics': {
       'auto': "Automatiškai",

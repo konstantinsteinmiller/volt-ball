@@ -43,6 +43,7 @@ export default {
       'debt': "Deute {n} %",
       'weapon': "Canvia d’arma",
       'tank': "Fes servir el dipòsit d’energia",
+      'bolt': "Crida en Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristall: torna a saltar!",
       'dash': "Fes un dash per travessar el buit!",
       'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!",
-      'rail': "Aterra al cable i llisca: salta al següent!"
+      'rail': "Aterra al cable i llisca: salta al següent!",
+      'bolt': "En Bolt és teu! Prem B per cridar-lo: cau com una molla (costa Volt)."
     },
     'rush': {
       'title': "Marató de caps"
@@ -191,7 +193,8 @@ export default {
       'whee': "IUPI!",
       'bside': "CARA B!",
       'core': "NUCLI D'OR!",
-      'nohit': "CAP COP!"
+      'nohit': "CAP COP!",
+      'woof': "GUAU!"
     },
     'graphics': {
       'auto': "Automàtic",

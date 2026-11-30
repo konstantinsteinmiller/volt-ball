@@ -43,6 +43,7 @@ export default {
       'debt': "透支 {n}%",
       'weapon': "切換武器",
       'tank': "使用能量罐",
+      'bolt': "呼叫博爾特",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "電花水晶：再跳一次！",
       'dash': "衝刺越過缺口！",
       'charge': "按住射擊蓄滿：滿蓄力能擊碎裝甲！",
-      'rail': "落在電纜上滑行：跳向下一條！"
+      'rail': "落在電纜上滑行：跳向下一條！",
+      'bolt': "博爾特歸你了！按 B 呼叫牠：牠會變成彈簧墊落下（消耗電量）。"
     },
     'rush': {
       'title': "首領連戰"
@@ -191,7 +193,8 @@ export default {
       'whee': "嗚呼！",
       'bside': "B面！",
       'core': "黃金核心！",
-      'nohit': "無傷！"
+      'nohit': "無傷！",
+      'woof': "汪！"
     },
     'graphics': {
       'auto': "自動",

@@ -180,6 +180,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawPlatforms(ctx, world, view, time);
   drawBeacons(ctx, world, time, player);
   drawBreakables(ctx, world, time, view);
+  drawBoltPad(ctx, world, time, view);
   drawDoors(ctx, world, time);
   drawWarps(ctx, world, time, view);
   drawTraps(ctx, world, time, view);
@@ -1009,6 +1010,55 @@ const drawMachine = (ctx, b, time) => {
   ctx.restore();
 };
 
+// ── BOLT, the storm-dog robot (bolt.js) ─────────────────────────────────────────────────────────────────────────────────
+// Painted when the Art Desk sheet is in (prop/bolt-stand, bolt-spring, bolt-cage); until then a plain ink robot dog is drawn.
+const boltDog = (ctx, x, y, s, curled = 0) => { // feet at (x, y); s = body height
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = INK_LINE;
+  const h = s * (1 - 0.35 * curled);
+  ctx.fillStyle = '#6b7a9e'; ctx.beginPath(); ctx.roundRect(-s * 0.5, -h * 0.72, s * 0.8, h * 0.52, 8); ctx.fill(); ctx.stroke();       // body
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(-s * 0.5, -h * 0.55); ctx.lineTo(-s * 0.72, -h * 0.9); ctx.lineTo(-s * 0.38, -h * 0.66); ctx.closePath(); ctx.fill(); ctx.stroke(); // tail bolt
+  ctx.fillStyle = '#8fa1c8'; ctx.beginPath(); ctx.roundRect(s * 0.1, -h * 1.0, s * 0.5, h * 0.46, 9); ctx.fill(); ctx.stroke();           // head
+  ctx.fillStyle = '#5ff0e0'; ctx.fillRect(s * 0.3, -h * 0.86, s * 0.26, h * 0.12);                                                      // visor
+  ctx.fillStyle = '#6b7a9e'; ctx.beginPath(); ctx.moveTo(s * 0.16, -h * 1.0); ctx.lineTo(s * 0.12, -h * 1.22); ctx.lineTo(s * 0.3, -h * 1.0); ctx.closePath(); ctx.fill(); ctx.stroke(); // ear
+  ctx.restore();
+};
+const drawCage = (ctx, b, time) => {
+  const art = sprite('prop/bolt-cage');
+  const sh = b.hitFlash > 0 ? Math.sin(b.hitFlash * 90) * 3 : 0;
+  if (art) { const k = (b.h + 8) / art.meta.h; drawSprite(ctx, art, b.x + b.w / 2 + sh, b.y + b.h + 4, k, 1, 'bottom'); return; }
+  ctx.save(); ctx.translate(sh, 0);
+  boltDog(ctx, b.x + b.w / 2, b.y + b.h - 6, 46, 0.2 * (0.5 + 0.5 * Math.sin(time * 3)));
+  ctx.strokeStyle = INK_LINE; ctx.lineWidth = 5; ctx.fillStyle = 'rgba(160,172,200,0.18)'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeRect(b.x, b.y, b.w, b.h);
+  for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(b.x + (b.w * i) / 5, b.y); ctx.lineTo(b.x + (b.w * i) / 5, b.y + b.h); ctx.stroke(); }
+  ctx.restore();
+};
+const drawBoltPad = (ctx, world, time, view) => {
+  const pad = world.boltPad;
+  if (pad && inView(view, pad.x, pad.y - 80, pad.w, 120)) {
+    const cx = pad.x + pad.w / 2;
+    if (pad.state === 'drop') { // falls in from the sky onto his shadow
+      const k = clamp(pad.t / 0.38, 0, 1), y = pad.y - 520 * (1 - k * k);
+      ctx.fillStyle = `rgba(10,8,18,${0.15 + 0.3 * k})`; ctx.beginPath(); ctx.ellipse(cx, pad.y + 2, 10 + 28 * k, 4 + 3 * k, 0, 0, TAU); ctx.fill();
+      const e = sprite('prop/bolt-stand'); if (e) drawSprite(ctx, e, cx, y, 74 / e.meta.h, 1, 'bottom'); else boltDog(ctx, cx, y, 46);
+    } else {
+      const e = sprite('prop/bolt-spring'), leave = pad.state === 'leave' ? clamp(pad.t / 0.45, 0, 1) : 0, fired = pad.fired ? 1 : 0;
+      const wob = pad.state === 'ready' ? Math.sin(time * 10) * 0.03 : 0;
+      ctx.save(); ctx.globalAlpha = 1 - leave; ctx.translate(cx, pad.y - leave * 30); ctx.scale(1 + wob, (fired ? 1.25 : 1) - wob - leave * 0.2);
+      if (e) drawSprite(ctx, e, 0, 0, 84 / e.meta.h, 1, 'bottom');
+      else { const sp = sprite('prop/spring'); if (sp) drawSprite(ctx, sp, 0, 0, 40 / sp.meta.h, 1, 'bottom'); boltDog(ctx, 0, -34, 40, 0.3); }
+      ctx.restore();
+    }
+  }
+  const bk = world.boltBark; // a bark at a hidden stash: a ring and a mark where it is
+  if (bk) {
+    const k = clamp(bk.t / 1.6, 0, 1);
+    ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#7fe9ff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(bk.x, bk.y, 20 + k * 90, 0, TAU); ctx.stroke();
+    ctx.font = "34px 'Bangers','Russo One',sans-serif"; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = INK_LINE; ctx.strokeText('!', bk.x, bk.y - 44 - k * 10); ctx.fillStyle = '#7fe9ff'; ctx.fillText('!', bk.x, bk.y - 44 - k * 10);
+    ctx.restore();
+  }
+};
+
 // An explosive barrel: a red drum with a sulfur hazard band and a flame mark; it wobbles when hit and shows a fuse spark.
 const drawBarrel = (ctx, b, time) => {
   const art = sprite('prop/barrel');
@@ -1029,6 +1079,7 @@ const drawBreakables = (ctx, world, time, view) => {
     if (!inView(view, b.x, b.y, b.w, b.h)) continue;
     if (b.machine) { drawMachine(ctx, b, time); continue; }
     if (b.barrel) { if (b.alive) drawBarrel(ctx, b, time); continue; }
+    if (b.cage) { if (b.alive) drawCage(ctx, b, time); continue; }
     if (!b.alive) continue;
     if (b.steel) { drawSteelGate(ctx, b); continue; }
     const frac = 1 - b.hp / b.maxHp;

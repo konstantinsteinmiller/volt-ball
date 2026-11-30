@@ -43,6 +43,7 @@ export default {
       'debt': "Dług {n}%",
       'weapon': "Zmień broń",
       'tank': "Użyj zbiornika energii",
+      'bolt': "Przywołaj Bolta",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kryształ: skocz jeszcze raz!",
       'dash': "Użyj doskoku, by pokonać lukę!",
       'charge': "Przytrzymaj strzał do pełna: pełny ładunek kruszy pancerz!",
-      'rail': "Wylądaj na kablu i jedź: skocz na następny!"
+      'rail': "Wylądaj na kablu i jedź: skocz na następny!",
+      'bolt': "Bolt jest twój! Naciśnij B, by go przywołać: spada jako sprężyna (kosztuje Volt)."
     },
     'rush': {
       'title': "Maraton bossów"
@@ -191,7 +193,8 @@ export default {
       'whee': "JUHU!",
       'bside': "STRONA B!",
       'core': "ZŁOTY RDZEŃ!",
-      'nohit': "BEZ TRAFIEŃ!"
+      'nohit': "BEZ TRAFIEŃ!",
+      'woof': "HAU!"
     },
     'graphics': {
       'auto': "Automatycznie",

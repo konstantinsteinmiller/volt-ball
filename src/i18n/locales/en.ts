@@ -47,6 +47,7 @@ export default {
       'debt': "Debt {n}%",
       'weapon': "Switch weapon",
       'tank': "Use energy tank",
+      'bolt': "Call Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -169,7 +170,8 @@ export default {
       'crystal': "Spark crystal: jump again!",
       'dash': "Dash to close the gap!",
       'charge': "Hold the shot to full: a full charge cracks armor!",
-      'rail': "Land on the cable to ride it: jump to hop to the next one!"
+      'rail': "Land on the cable to ride it: jump to hop to the next one!",
+      'bolt': "Bolt is yours! Press B to call him: he drops in as a spring pad (it costs Volt)."
     },
     'rush': {
       'title': "Boss rush"
@@ -195,7 +197,8 @@ export default {
       'whee': "WHEE!",
       'bside': "B-SIDE!",
       'core': "GOLDEN CORE!",
-      'nohit': "NO HITS!"
+      'nohit': "NO HITS!",
+      'woof': "WOOF!"
     },
     'graphics': {
       'auto': "Auto",

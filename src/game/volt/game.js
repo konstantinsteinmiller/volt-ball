@@ -48,6 +48,7 @@ import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
 import { Tips } from './tips.js';
 import { stepGrind, catchRail, RAIL } from './rails.js';
+import { callBolt, updateBolt, BOLT } from './bolt.js';
 
 const FIXED = 1 / 120;
 
@@ -62,7 +63,7 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
-   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean,
+   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean, bolt?: { load: () => boolean, save: (on: boolean) => void },
    *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
    *           tips?: { load: () => string[], save: (r: string[]) => void },
    *           cores?: { load: () => number[], save: (stage: number) => void } }} host
@@ -101,6 +102,7 @@ export class Game {
     /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
     this.held = /** @type {null | 'all' | 'sim'} */ (null);
     this.cores = new Set(host.cores?.load?.() ?? []); // stages whose golden core is won (cores.ts)
+    this.bolt = { unlocked: !!host.bolt?.load?.(), cd: 0, barkT: 2, pulse: 0 }; // Bolt, the robot companion (bolt.js)
     this.tips = new Tips(this, host.tips);        // one-time lessons for the later mechanics
   }
 
@@ -124,6 +126,17 @@ export class Game {
   }
 
   /** T / gamepad Y / the HUD tank chip: spend a carried energy tank — Volt back to 100 % (never lowers an overcharge). */
+  /** B / Bolt's chip: call the robot dog (he drops in as a spring pad; it costs Volt). */
+  callBolt() { const ok = callBolt(this); if (ok) this._hud(); return ok; }
+
+  /** The cage in stage 4 is broken: Bolt joins, for good. */
+  _unlockBolt(b) {
+    if (this.bolt.unlocked) return;
+    this.bolt.unlocked = true; this.host.bolt?.save?.(true); this.boltJoin = this.time;
+    this.juice.kick(6); this.juice.flashScreen('#aef2ff', 0.4); this.juice.say('woof'); this.juice.capsule(b.x + b.w / 2, b.y + b.h / 2, true); this.audio.capsule?.(true, 8);
+    this._hud();
+  }
+
   useTank() {
     const p = this.player, s = this.prism_state;
     if (this.phase !== 'playing' || !p.alive || (s.tanks | 0) <= 0) return false;
@@ -226,6 +239,7 @@ export class Game {
       else if (['Escape', 'KeyP'].includes(k)) { if (!e.repeat) this.openLevels(); }
       else if (k === 'KeyQ') { if (!e.repeat) this.cycleWeapon(); }
       else if (k === 'KeyT') { if (!e.repeat) this.useTank(); }
+      else if (k === 'KeyB') { if (!e.repeat) this.callBolt(); }
       else return;
       e.preventDefault();
     }, opt);
@@ -452,6 +466,7 @@ export class Game {
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
       progress: this._progress(),
+      bolt: this.bolt.unlocked ? { cd: this.bolt.cd, cost: BOLT.cost, ready: this.bolt.cd <= 0 && this.player.volt >= BOLT.cost, pulse: this.bolt.pulse } : null,
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
       boss: b ? { armor: b.armor, maxArmor: b.maxArmor, bar: Math.round((b.bar ?? 1) * 50) / 50, shielded: false, alive: b.alive } : fortressHud(this.world.flight)
     });
@@ -685,6 +700,7 @@ export class Game {
       this.arsenal.current = 'buster'; // the ship fires the buster's shot, nothing else
       if (fl.stage !== 'takeoff') stepShip(this.world, this.player, fl, this.input, dt, fl.stage === 'cruise' ? fl.cfg.speed : 0);
     } else if (!stepGrind(this, dt)) { this.player.update(dt, this.input, this.world); catchRail(this); }
+    updateBolt(this, dt);
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
@@ -1108,7 +1124,7 @@ export class Game {
       this.juice.hitstop(GT.hitstopKill); // every kill lands with a beat (plan B5)
     }
     // shattered breakables → crystal shards (once)
-    for (const b of w.breakables) if (!b.alive && !b._fx) { b._fx = true; this.juice.crystalShatter(b); this.audio.shatter(); if (b.power) { this.juice.kick(6); this.juice.switchSpark(b.x + b.w / 2, b.y + b.h / 2); this.audio.switchOn?.(); } }
+    for (const b of w.breakables) if (!b.alive && !b._fx) { b._fx = true; this.juice.crystalShatter(b); this.audio.shatter(); if (b.cage) this._unlockBolt(b); if (b.power) { this.juice.kick(6); this.juice.switchSpark(b.x + b.w / 2, b.y + b.h / 2); this.audio.switchOn?.(); } }
   }
 
   // Dead enemies drop energy capsules — at least a small one; stronger enemies
@@ -1279,7 +1295,7 @@ export class Game {
       jump: () => self._jumpInput(), dash: () => self.player.tryDash(),
       hold: (which, v) => { self.dbgHold[which === 'beam' || which === 'up' || which === 'down' ? which : 'radial'] = v; },
       weapon: () => self.arsenal.current, cycleWeapon: () => self.cycleWeapon(),
-      tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(),
+      tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(), callBolt: () => self.callBolt(),
       skipIntro: () => { self.introT = 0; self.ui.hideBossIntro(); },
       addVolt: (d) => self.player.addVolt(d), setVolt: (v) => { self.player.volt = v; },
       win: () => self._win(!!self.world.boss), rush: () => self.startRush(), die: () => { self.player.volt = 0; self.player.alive = false; }

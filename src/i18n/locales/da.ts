@@ -43,6 +43,7 @@ export default {
       'debt': "Gæld {n} %",
       'weapon': "Skift våben",
       'tank': "Brug energitank",
+      'bolt': "Kald på Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Gnistkrystal: hop igen!",
       'dash': "Dash over hullet!",
       'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!",
-      'rail': "Land på kablet og glid med: hop til det næste!"
+      'rail': "Land på kablet og glid med: hop til det næste!",
+      'bolt': "Bolt er din! Tryk B for at kalde på ham: han lander som en fjeder (koster Volt)."
     },
     'rush': {
       'title': "Boss-ræs"
@@ -191,7 +193,8 @@ export default {
       'whee': "JUHU!",
       'bside': "B-SIDE!",
       'core': "GULDKERNE!",
-      'nohit': "INGEN HIT!"
+      'nohit': "INGEN HIT!",
+      'woof': "VOV!"
     },
     'graphics': {
       'auto': "Auto",

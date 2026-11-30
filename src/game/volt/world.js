@@ -64,7 +64,7 @@ export class World {
     this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
-      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel, cage: !!b.cage
     }));
     this.doors = level.doors.map((d) => ({ ...d, open: false }));
     this.switches = level.switches.map((s) => ({ ...s, on: false }));

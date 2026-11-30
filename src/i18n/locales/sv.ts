@@ -43,6 +43,7 @@ export default {
       'debt': "Skuld {n} %",
       'weapon': "Byt vapen",
       'tank': "Använd energitank",
+      'bolt': "Kalla på Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Gnistkristall: hoppa igen!",
       'dash': "Dasha över gapet!",
       'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!",
-      'rail': "Landa på kabeln och åk med: hoppa till nästa!"
+      'rail': "Landa på kabeln och åk med: hoppa till nästa!",
+      'bolt': "Bolt är din! Tryck B för att kalla på honom: han landar som en fjäder (kostar Volt)."
     },
     'rush': {
       'title': "Bossrusning"
@@ -191,7 +193,8 @@ export default {
       'whee': "HIHO!",
       'bside': "B-SIDA!",
       'core': "GULDKÄRNA!",
-      'nohit': "INGA TRÄFFAR!"
+      'nohit': "INGA TRÄFFAR!",
+      'woof': "VOFF!"
     },
     'graphics': {
       'auto': "Auto",

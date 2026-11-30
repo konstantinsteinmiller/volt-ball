@@ -43,6 +43,7 @@ export default {
       'debt': "Dug {n} %",
       'weapon': "Promijeni oružje",
       'tank': "Iskoristi spremnik energije",
+      'bolt': "Pozovi Bolta",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Kristal: skoči opet!",
       'dash': "Koristi dash za prelazak procjepa!",
       'charge': "Drži pucanj do kraja: puni naboj probija oklop!",
-      'rail': "Doskoči na kabel i klizi: skoči na sljedeći!"
+      'rail': "Doskoči na kabel i klizi: skoči na sljedeći!",
+      'bolt': "Bolt je tvoj! Pritisni B da ga pozoveš: pada kao opruga (košta Volte)."
     },
     'rush': {
       'title': "Juriš na šefove"
@@ -191,7 +193,8 @@ export default {
       'whee': "JUHU!",
       'bside': "B-STRANA!",
       'core': "ZLATNA JEZGRA!",
-      'nohit': "BEZ POGODAKA!"
+      'nohit': "BEZ POGODAKA!",
+      'woof': "VAU!"
     },
     'graphics': {
       'auto': "Automatski",

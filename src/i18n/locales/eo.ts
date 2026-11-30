@@ -43,6 +43,7 @@ export default {
       'debt': "Ŝuldo {n}%",
       'weapon': "Ŝanĝi armilon",
       'tank': "Uzi energiujon",
+      'bolt': "Voki Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Sparkkristalo: resaltu!",
       'dash': "Ŝprucu por transsalti la breĉon!",
       'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!",
-      'rail': "Surteriĝu sur la kablo kaj glitu: saltu al la sekva!"
+      'rail': "Surteriĝu sur la kablo kaj glitu: saltu al la sekva!",
+      'bolt': "Bolt estas via! Premu B por voki lin: li falas kiel risorto (kostas Voltojn)."
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"
@@ -191,7 +193,8 @@ export default {
       'whee': "HURA!",
       'bside': "B-FLANKO!",
       'core': "ORA KERNO!",
-      'nohit': "NENIU BATO!"
+      'nohit': "NENIU BATO!",
+      'woof': "BUB!"
     },
     'graphics': {
       'auto': "Aŭtomata",

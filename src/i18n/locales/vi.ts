@@ -43,6 +43,7 @@ export default {
       'debt': "Nợ {n}%",
       'weapon': "Đổi vũ khí",
       'tank': "Dùng bình năng lượng",
+      'bolt': "Gọi Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Pha lê tia lửa: nhảy tiếp!",
       'dash': "Lướt nhanh để vượt qua khoảng trống!",
       'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!",
-      'rail': "Đáp lên dây cáp để trượt: nhảy sang dây tiếp theo!"
+      'rail': "Đáp lên dây cáp để trượt: nhảy sang dây tiếp theo!",
+      'bolt': "Bolt đã về với bạn! Nhấn B để gọi: nó rơi xuống thành lò xo (tốn Volt)."
     },
     'rush': {
       'title': "Đại chiến trùm"
@@ -191,7 +193,8 @@ export default {
       'whee': "YEAH!",
       'bside': "MẶT B!",
       'core': "LÕI VÀNG!",
-      'nohit': "KHÔNG TRÚNG ĐÒN!"
+      'nohit': "KHÔNG TRÚNG ĐÒN!",
+      'woof': "GÂU!"
     },
     'graphics': {
       'auto': "Tự động",

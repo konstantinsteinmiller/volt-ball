@@ -11,3 +11,8 @@ export const loadCores = (): number[] => {
 }
 export const saveCore = (stage: number): void => { setState(CORES_KEY, [...new Set([...loadCores(), stage])]) }
 export const forgetCores = (): void => removeState(CORES_KEY)
+
+// ─── Bolt, the robot companion (bolt.js): found in stage 4, kept for good ───
+export const BOLT_KEY = 'volt_bolt'
+export const loadBolt = (): boolean => getState<unknown>(BOLT_KEY, null) === true
+export const saveBolt = (on: boolean): void => { setState(BOLT_KEY, on === true) }

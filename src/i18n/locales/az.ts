@@ -43,6 +43,7 @@ export default {
       'debt': "Borc {n}%",
       'weapon': "Silahı dəyiş",
       'tank': "Enerji çənindən istifadə et",
+      'bolt': "Bolt’u çağır",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Qığılcım kristalı: yenə tullan!",
       'dash': "Boşluğu keçmək üçün dash et!",
       'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!",
-      'rail': "Kabelə en və sürüş: növbətisinə tullan!"
+      'rail': "Kabelə en və sürüş: növbətisinə tullan!",
+      'bolt': "Bolt səninkidir! Onu çağırmaq üçün B-yə bas: yay kimi düşür (Volt xərcləyir)."
     },
     'rush': {
       'title': "Boss marafonu"
@@ -191,7 +193,8 @@ export default {
       'whee': "YAŞASIN!",
       'bside': "B-TƏRƏF!",
       'core': "QIZIL NÜVƏ!",
-      'nohit': "VURULMA YOX!"
+      'nohit': "VURULMA YOX!",
+      'woof': "HAV!"
     },
     'graphics': {
       'auto': "Avtomatik",

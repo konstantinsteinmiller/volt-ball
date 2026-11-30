@@ -36,6 +36,11 @@ const kit = (level, atX, floorY) => {
     ceiling: (u, w, v) => plat({ x: X(u), y: Y(v + 30), w, h: 30 }),
     // a storm cable to ride (rails.js): from (u0, v0) down or up to (u1, v1); `zip` makes it a zip line
     rail: (u0, v0, u1, v1, o = {}) => add('rails', { x0: X(u0), y0: Y(v0), x1: X(u1), y1: Y(v1), ...o }),
+    // Bolt's cage (bolt.js): break it and the robot dog joins you for good
+    cage: (u) => add('breakables', { x: X(u), y: Y(84), w: 70, h: 84, hp: 120, cage: true }),
+    // a stash only Bolt's spring pad reaches: the dog barks near it
+    boltTank: (u, v) => add('tanks', { id: `bolt-${atX}-${u}`, x: X(u), y: Y(v), bolt: true }),
+    boltCapsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big, bolt: true }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
     hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
@@ -174,6 +179,38 @@ const railYard = (atX, floorY) => ({
   }
 });
 
+/**
+ * BOLT'S KENNEL (stage 4): a cage between two guards. Break it and the storm-dog robot is yours (B calls him; he drops in as a
+ * spring pad). A little further on, a ledge too high for the double jump shows what he is for.
+ */
+const kennel = (atX, floorY) => ({
+  atX, floorY, w: 1700, kind: 'kennel', build: (k) => {
+    k.beacon(60);
+    k.sign(160);
+    k.foe('patrol', 380, 40, { x1: 320, x2: 560 });
+    k.foe('charger', 1000, 40, { x1: 880, x2: 1060 });
+    k.capsule(260, 40, true); k.capsule(700, 40);
+    k.cage(760);
+    k.ledge(1180, 470, 240);                          // out of reach of any jump: Bolt's pad takes you there
+    k.boltCapsule(1240, 520); k.boltCapsule(1300, 520); k.boltCapsule(1360, 520, true);
+    k.boltTank(1430, 520);
+  }
+});
+
+/**
+ * A BOLT NOOK: a plain stretch with a ledge high above the ground (out of every jump the hero has) and a stash on it that Bolt
+ * barks at. `n` = how much higher (and, at 3, a second ledge above the first: call him again from up there).
+ */
+const boltNook = (atX, floorY, n) => ({
+  atX, floorY, w: 1400, kind: 'nook', build: (k) => {
+    const H = [0, 540, 600, 560][n];
+    k.capsule(180, 40); k.capsule(1200, 40, true);
+    k.ledge(500, H, 260);
+    k.boltCapsule(560, H + 50); k.boltCapsule(620, H + 50); k.boltCapsule(680, H + 50, true);
+    if (n >= 3) { k.ledge(820, H + 380, 200); k.boltTank(900, H + 430); } else k.boltTank(740, H + 50);
+  }
+});
+
 /** Nothing that walks comes nearer than this to a passage: the ball meets the robot in peace. */
 const CALM = 320;
 
@@ -292,12 +329,13 @@ const PASSAGES = {
   } },
 
   staticYard(5560, 760, 'fuses'),
-  zipLine(5560, 760)],
+  zipLine(5560, 760),
+  kennel(5560, 760)],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
-  5: [airRaid(5560, 1040, 1, 1)],
-  8: [airRaid(2108, 760, 2, 1), zipLine(2108, 760)],
-  10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower'), railYard(5340, 440)],
-  11: [airRaid(4220, 1140, 2, 2), zipLine(4220, 1140)],
+  5: [airRaid(5560, 1040, 1, 1), boltNook(5560, 1040, 1)],
+  8: [airRaid(2108, 760, 2, 1), zipLine(2108, 760), boltNook(2108, 760, 2)],
+  10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower'), railYard(5340, 440), boltNook(5340, 440, 3)],
+  11: [airRaid(4220, 1140, 2, 2), zipLine(4220, 1140), boltNook(4220, 1140, 3)],
   7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {
     k.sign(80);
     k.suit(230, 2700);
@@ -331,7 +369,8 @@ const PASSAGES = {
     k.door(1720, 'foreman');
   } },
   staticYard(5260, 760, 'spikes'),
-  railYard(5260, 760)]
+  railYard(5260, 760),
+  boltNook(5260, 760, 2)]
 };
 
 /** Cut the robot passage of stage `id` into `level`, if it has one. */

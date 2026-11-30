@@ -43,6 +43,7 @@ export default {
       'debt': "부채 {n}%",
       'weapon': "무기 교체",
       'tank': "E탱크 사용",
+      'bolt': "볼트 부르기",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "스파크 수정: 다시 점프!",
       'dash': "대시로 틈을 건너자!",
       'charge': "샷을 끝까지 충전하세요: 풀 차지는 장갑을 깹니다!",
-      'rail': "케이블에 착지해 달리세요: 점프해 다음 케이블로!"
+      'rail': "케이블에 착지해 달리세요: 점프해 다음 케이블로!",
+      'bolt': "볼트가 동료가 됐어요! B로 부르면 스프링이 되어 내려와요 (볼트 소모)."
     },
     'rush': {
       'title': "보스 러시"
@@ -191,7 +193,8 @@ export default {
       'whee': "야호!",
       'bside': "B사이드!",
       'core': "황금 코어!",
-      'nohit': "노히트!"
+      'nohit': "노히트!",
+      'woof': "멍!"
     },
     'graphics': {
       'auto': "자동",

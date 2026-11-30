@@ -43,6 +43,7 @@ export default {
       'debt': "Parāds {n}%",
       'weapon': "Mainīt ieroci",
       'tank': "Izmantot enerģijas tvertni",
+      'bolt': "Izsaukt Boltu",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Dzirksteļu kristāls: lec vēlreiz!",
       'dash': "Izmanto dash, lai tiktu pāri spraugai!",
       'charge': "Tur šāvienu līdz galam: pilna uzlāde pārlauž bruņas!",
-      'rail': "Nolaidies uz kabeļa un slīdi: lec uz nākamo!"
+      'rail': "Nolaidies uz kabeļa un slīdi: lec uz nākamo!",
+      'bolt': "Bolts ir tavs! Spied B, lai viņu izsauktu: nokrīt kā atspere (maksā Voltus)."
     },
     'rush': {
       'title': "Bosu maratons"
@@ -191,7 +193,8 @@ export default {
       'whee': "URĀ!",
       'bside': "B PUSE!",
       'core': "ZELTA KODOLS!",
-      'nohit': "BEZ SITIENIEM!"
+      'nohit': "BEZ SITIENIEM!",
+      'woof': "VAU!"
     },
     'graphics': {
       'auto': "Automātiski",

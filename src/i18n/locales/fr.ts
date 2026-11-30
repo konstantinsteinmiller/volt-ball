@@ -43,6 +43,7 @@ export default {
       'debt': "Dette {n} %",
       'weapon': "Changer d’arme",
       'tank': "Utiliser un réservoir",
+      'bolt': "Appeler Bolt",
       'volt': "Volt"
     },
     'legend': {
@@ -165,7 +166,8 @@ export default {
       'crystal': "Cristal : ressaute !",
       'dash': "Fonce en dash pour combler le vide !",
       'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !",
-      'rail': "Atterris sur le câble pour le suivre : saute vers le suivant !"
+      'rail': "Atterris sur le câble pour le suivre : saute vers le suivant !",
+      'bolt': "Bolt est à toi ! Appuie sur B pour l’appeler : il tombe en tremplin (ça coûte du Volt)."
     },
     'rush': {
       'title': "Ruée des boss"
@@ -191,7 +193,8 @@ export default {
       'whee': "YOUPI !",
       'bside': "FACE B !",
       'core': "NOYAU D’OR !",
-      'nohit': "AUCUN COUP !"
+      'nohit': "AUCUN COUP !",
+      'woof': "OUAF !"
     },
     'graphics': {
       'auto': "Auto",

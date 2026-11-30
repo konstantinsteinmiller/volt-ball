@@ -48,7 +48,7 @@ describe('chain kills pay', () => {
 describe('every platforming stage hides an energy tank', () => {
   it('has its own, plus one at the top of its climb where it has one, each with a unique id', () => {
     const ids = []
-    for (const l of LEVELS) if (!l.boss) { expect((l.tanks || []).length, `stage ${l.id}`).toBe(1 + (l.towers || []).length); ids.push(...l.tanks.map((t) => t.id)) }
+    for (const l of LEVELS) if (!l.boss) { expect((l.tanks || []).filter((t) => !t.bolt).length, `stage ${l.id}`).toBe(1 + (l.towers || []).length); ids.push(...l.tanks.map((t) => t.id)) }
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

@@ -19,7 +19,7 @@
 import { MIN_FREEZE, countClick } from './tutorial.js';
 import { railY } from './rails.js';
 
-export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { charge: 'beam', dash: 'dash', punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
@@ -107,6 +107,8 @@ export const FIND = {
     const x = e.x + e.w / 2, y = e.y + e.h / 2;
     return { spots: [ball(p), { x, y, r: 84 }], marks: [{ k: 'arrow', x: p.cx + 40 * Math.sign(x - p.cx), y: p.cy - 30, x2: x - 60 * Math.sign(x - p.cx), y2: y }] };
   },
+  // Bolt has just joined: how to call him
+  bolt: (g) => (g.boltJoin != null && g.time - g.boltJoin < 4 && g.player.alive ? { spots: [ball(g.player)], marks: [] } : null),
   // a storm cable ahead: land on it from above and it carries you (rails.js)
   rail: (g) => {
     const p = g.player, r = !p.grind && g.world.rails?.find((q) => p.cx > q.x0 - 420 && p.cx < q.x0 + 40 && Math.abs(p.cy - railY(q, q.x0)) < 460);
