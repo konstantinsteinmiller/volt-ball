@@ -1,12 +1,11 @@
 [
  {
   "severity": "major",
-  "category": "performance",
-  "title": "[PARTLY] Weak machines are still not smooth",
-  "what": "A 4x slowed phone averages 35 ms a frame (about 29 fps) and software graphics 135 ms (7 fps). It was 49 ms and 756 ms.",
-  "why": "A platformer needs a steady rate.",
-  "suggestion": "Measure one real low-end phone and Chromebook before tuning further.",
-  "check": "Was the blocker of the last report.",
+  "category": "release",
+  "title": "[OPEN] No player data and no human playtest",
+  "what": "Every score here is a script’s estimate. The new bosses and foes have never been played by a tester.",
+  "why": "Difficulty, feel and quit points are unknown.",
+  "suggestion": "Play it yourself, then five blind sessions; pick a telemetry destination.",
   "platforms": [
    "crazygames",
    "poki"
@@ -15,30 +14,72 @@
  },
  {
   "severity": "major",
-  "category": "release",
-  "title": "[OPEN] No player data and no human playtest",
-  "what": "Every score here is a script’s estimate. The robot, weak-device mode, ghost and voices have never been played or heard in play by a tester.",
-  "why": "Difficulty, feel and quit points are unknown.",
-  "suggestion": "Play it yourself, then five blind sessions; pick a telemetry destination.",
+  "category": "layout",
+  "title": "[OPEN] On tall phones the hero can sit level with the touch buttons",
+  "what": "Where the floor is the bottom of the world (seen on stages 5 and 11), the ground line is at the very bottom of the screen and the hero walks right beside BEAM and DASH.",
+  "why": "Thumbs cover the action.",
+  "suggestion": "Let the portrait camera show some space below the floor so play sits above the controls.",
+  "check": "Measured: hero feet at 795 of 844 CSS px on stage 5.",
   "platforms": [
    "crazygames",
    "poki"
   ],
+  "evidence": "n5-portrait.png",
   "pid": "P-2"
+ },
+ {
+  "severity": "major",
+  "category": "balance",
+  "title": "[OPEN] The final boss got harder from the floor",
+  "what": "The dodging bot won 12 of 32 floor fights last pass and wins 3 now: 3 of 8 on easy, none above.",
+  "why": "The goal was that every boss can be beaten from the floor.",
+  "suggestion": "Try it by hand. If it feels the same, lengthen its stuck time or thin the volleys during the rampage.",
+  "check": "The perch route got easier (10 to 16 of 32).",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "n5-final.png",
+  "pid": "P-3"
+ },
+ {
+  "severity": "major",
+  "category": "performance",
+  "title": "[PARTLY] Weak machines are still not smooth",
+  "what": "About 29 fps becomes about 21 fps on a 4x slowed phone today, and software graphics about 6 fps; both builds measure the same, so it is the busy test machine and not the game.",
+  "why": "A platformer needs a steady rate.",
+  "suggestion": "Measure one real low-end phone and Chromebook.",
+  "check": "Eight leftover dev servers of another project were using about 14 CPU cores during the timing.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-4"
  },
  {
   "severity": "major",
   "category": "performance",
   "title": "[OPEN] First load is long on slow connections",
-  "what": "About 2.25 MB finished before play; 10.1 s at 500 KB/s with a slow CPU, 0.5 s more than the last report’s build.",
+  "what": "Around 10 s at 500 KB/s with a slow CPU.",
   "why": "Poki grades load-to-play.",
-  "suggestion": "Shrink the 226 KB backdrop and the 84 KB masonry tile; defer the 60 KB icon that is fetched three times.",
-  "check": "Fixed this pass: the far-off art was primed with the must-haves (10.9 s before).",
+  "suggestion": "Commit the smaller images and re-encode the two music loops.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "pid": "P-3"
+  "pid": "P-5"
+ },
+ {
+  "severity": "major",
+  "category": "controls",
+  "title": "[FIXED] The game screen lost its touch rules during this session",
+  "what": "A style block for the new spinner was inserted into the container’s rule.",
+  "why": "Would have broken touch on phones.",
+  "suggestion": "Done, with a test. Found by a build warning.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-6"
  },
  {
   "severity": "major",
@@ -51,7 +92,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-4"
+  "pid": "P-7"
  },
  {
   "severity": "major",
@@ -64,7 +105,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-5"
+  "pid": "P-8"
  },
  {
   "severity": "major",
@@ -78,7 +119,7 @@
    "poki"
   ],
   "evidence": "n2-towers.png",
-  "pid": "P-6"
+  "pid": "P-9"
  },
  {
   "severity": "major",
@@ -90,7 +131,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-7"
+  "pid": "P-10"
  },
  {
   "severity": "major",
@@ -104,59 +145,15 @@
    "poki"
   ],
   "evidence": "n2-burst.png",
-  "pid": "P-8"
- },
- {
-  "severity": "minor",
-  "category": "release",
-  "title": "[OPEN] All nine builds are over the 9 MB budget",
-  "what": "9.3 to 9.7 MB; three were slightly over before the voices and the robot art.",
-  "why": "Some portals weigh or cap the size.",
-  "suggestion": "Re-encode the largest paintings.",
-  "check": "Measured by the build audit after the robot was added.",
-  "platforms": [
-   "crazygames",
-   "poki"
-  ],
-  "pid": "P-9"
- },
- {
-  "severity": "minor",
-  "category": "level design",
-  "title": "[FIXED] A charger waited at the stage 4 robot signpost",
-  "what": "The stage’s own charger patrols right up to the sign, so the ball can be rammed while meeting the robot.",
-  "why": "The first look at a new toy should be calm.",
-  "suggestion": "Done: walkers stop 320 units short of a robot passage.",
-  "platforms": [
-   "crazygames",
-   "poki"
-  ],
-  "evidence": "n3-fixed-sign.png",
-  "check": "The cause: its patrol was carried across the cut and ran the whole passage. A stage 1 charger that wandered into the climb the same way is fixed too. Five seconds at the sign: no hit.",
-  "pid": "P-10"
- },
- {
-  "severity": "minor",
-  "category": "controls",
-  "title": "[OPEN] The robot’s high block needs a timed second jump",
-  "what": "The block is 320 tall; the suit reaches 388, so the second jump has a window of about 0.4 s. The suit cannot wall-jump.",
-  "why": "A child may bounce off it several times.",
-  "suggestion": "Watch a first player; lower the block to about 290 if they struggle (a bare ball reaches 298, so no lower).",
-  "check": "The scripted rides clear it.",
-  "platforms": [
-   "crazygames",
-   "poki"
-  ],
   "pid": "P-11"
  },
  {
   "severity": "minor",
   "category": "balance",
-  "title": "[PARTLY] A perfect dodger still beats the first boss from its perch",
-  "what": "The perch bot wins Gunner 8 of 8 on every difficulty.",
-  "why": "A solved first boss for very skilled players.",
-  "suggestion": "Fine for a first boss; add a crumbling perch on challenger if wanted.",
-  "check": "Warden and Final Flicker on challenger are 0 of 8 for the bots, which may be too hard: please try them.",
+  "title": "[OPEN] Challenger may be too hard on two bosses and the finale",
+  "what": "Storm Flicker 1 of 8 (was 5), Bastion 1 of 8, Final Flicker 0 of 8 for the best bot.",
+  "why": "A mode nobody finishes reads as broken.",
+  "suggestion": "Test by hand; ease the slam frequency on challenger if needed.",
   "platforms": [
    "crazygames"
   ],
@@ -164,29 +161,54 @@
  },
  {
   "severity": "minor",
-  "category": "retention",
-  "title": "[PARTLY] Little that brings players back tomorrow",
-  "what": "Medals, secrets and now a best-run ghost.",
-  "why": "Retention is the stated target.",
-  "suggestion": "Overcharge cards or daily time trials from top-tier-features.md.",
+  "category": "performance",
+  "title": "[OPEN] Software graphics: an early stage change leaves drawing slower",
+  "what": "On a GPU-less browser, entering a stage in the first seconds, before its art has arrived, left frames about 25 to 40 % slower for the rest of the session. It came in with the new loading order.",
+  "why": "Rare in play (the next stage is long loaded by then) but real.",
+  "suggestion": "Needs a profiler session on such a machine; the cause is not found. Restoring the old download order would remove it.",
+  "check": "Not present when the background downloads finish first (162 vs 169 ms).",
   "platforms": [
-   "crazygames"
+   "poki"
   ],
   "pid": "P-13"
  },
  {
   "severity": "minor",
-  "category": "layout",
-  "title": "[FIXED] A boss could be half off screen in portrait",
-  "what": "The portrait boss view now pulls back with the distance, but the Final Flicker was still cut by the right edge right after the stage loaded.",
-  "why": "Hard to aim at what you cannot see.",
-  "suggestion": "Done: the view pulls back as far as the whole arena when hero and boss stand far apart, so the ball is drawn smaller then.",
+  "category": "release",
+  "title": "[PARTLY] Build size depends on uncommitted images",
+  "what": "7.65 MiB with the recompressed images on disk, 9.30 MiB as committed.",
+  "why": "A fresh checkout builds over budget.",
+  "suggestion": "Look at them, then commit them. Details in reports/build-size/report.html.",
   "platforms": [
+   "crazygames",
    "poki"
   ],
-  "evidence": "n3-fixed-portrait-boss.png",
-  "check": "Both wholly in view in all four boss rooms, at the opening and from opposite corners.",
   "pid": "P-14"
+ },
+ {
+  "severity": "minor",
+  "category": "controls",
+  "title": "[OPEN] The robot’s high block needs a timed second jump",
+  "what": "Unchanged since last pass.",
+  "why": "A child may bounce off it several times.",
+  "suggestion": "Lower it to about 290 if a first player struggles.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-15"
+ },
+ {
+  "severity": "minor",
+  "category": "retention",
+  "title": "[PARTLY] Little that brings players back tomorrow",
+  "what": "Medals, secrets, a best-run ghost.",
+  "why": "Retention is the stated target.",
+  "suggestion": "Overcharge cards or daily time trials from top-tier-features.md.",
+  "platforms": [
+   "crazygames"
+  ],
+  "pid": "P-16"
  },
  {
   "severity": "minor",
@@ -199,7 +221,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-15"
+  "pid": "P-17"
  },
  {
   "severity": "minor",
@@ -212,7 +234,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-16"
+  "pid": "P-18"
  },
  {
   "severity": "minor",
@@ -225,46 +247,45 @@
    "crazygames"
   ],
   "evidence": "n2-win.png",
-  "pid": "P-17"
+  "pid": "P-19"
  },
  {
   "severity": "polish",
-  "category": "text",
-  "title": "[FIXED] A mouse hint sat on top of the HUD on stage 1",
-  "what": "The in-world HOLD hint of the charge lesson can be drawn over the top-right buttons as the view passes.",
-  "why": "Looks like a glitch.",
-  "suggestion": "Done: the hint fades out inside the HUD band.",
-  "check": "Checked at the same spot.",
+  "category": "layout",
+  "title": "[PARTLY] The final boss is slightly cut at the right edge in portrait",
+  "what": "At the start of the fight its jetpack leaves the screen; its body is in.",
+  "why": "Looks unframed.",
+  "suggestion": "Add the painted width to the framing box.",
   "platforms": [
-   "crazygames"
+   "poki"
   ],
-  "pid": "P-18"
+  "pid": "P-20"
  },
  {
   "severity": "polish",
   "category": "audio",
   "title": "[OPEN] The hero says OUCH while the robot takes the hit",
-  "what": "The ball is not hurt aboard; the callout and voice still play.",
+  "what": "Not changed since last pass.",
   "why": "Muddles what armor means.",
   "suggestion": "Use a clank without the callout while riding.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "pid": "P-19"
+  "pid": "P-21"
  },
  {
   "severity": "polish",
   "category": "text",
   "title": "[OPEN] Translations are not native-reviewed",
-  "what": "Callouts, the robot tips and its two button words in 39 languages were written by the assistant.",
-  "why": "Comic and button slang is easy to get wrong.",
+  "what": "Unchanged.",
+  "why": "Comic slang is easy to get wrong.",
   "suggestion": "A native check for the main markets.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "pid": "P-20"
+  "pid": "P-22"
  },
  {
   "severity": "polish",
@@ -277,6 +298,6 @@
    "crazygames"
   ],
   "evidence": "n2-art.png",
-  "pid": "P-21"
+  "pid": "P-23"
  }
 ]
