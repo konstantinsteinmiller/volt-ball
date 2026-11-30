@@ -89,6 +89,7 @@ export const ART_SHEETS = [
   { id: 'flight', source: 'art-sheets/painted/flight', kind: 'rig', mode: 'grid', faces: 'front', captions: false, rows: [['jetpack', 'beetle-wing', 'booster-flame']] },
   { id: 'weapon-icons', source: 'art-sheets/painted/weapon-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 128, rows: [['wpn-buster', 'wpn-mortar', 'wpn-feather', 'wpn-coil']] },
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
+  { id: 'machine', source: 'art-sheets/painted/machine', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['machine', 'machine-smashed']] },
   { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },
   {
     id: 'enemies', source: 'art-styles/painted/B-enemies.jpg', kind: 'enemy', mode: 'grid',

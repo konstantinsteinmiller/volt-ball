@@ -7,7 +7,7 @@ import { MECH } from '@/game/volt/mech.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { DT, makeGame } from './bossBot'
 
-const STAGES = [0, 3, 7]
+const STAGES = [3, 7] // (stage 1 is the generator yard: its own tests below)
 
 const enter = (i) => {
   const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages[0]
@@ -73,10 +73,77 @@ describe('the passages', () => {
       expect(p.x).toBeLessThan(gate.x)
     })
   }
-  it('stage 1: the first ride is short, about eight to ten seconds', () => {
-    const r = ride(0)
-    expect(r.seconds).toBeGreaterThan(5)
-    expect(r.seconds).toBeLessThan(11)
+})
+
+// stage 1: the generator yard: two machines, each starting the lift that carries the suit up
+describe('the generator yard (stage 1)', () => {
+  const yard = () => {
+    const e = enter(0)
+    e.g.world.enemies = []; e.g.world.traps = []
+    return e
+  }
+  it('has two generators that only fists smash, each wired to a lift that rests until it falls', () => {
+    const { g, pas } = yard()
+    const ms = g.world.breakables.filter((b) => b.machine)
+    expect(ms.map((m) => m.power).sort()).toEqual(['m1', 'm2'])
+    for (const m of ms) {
+      expect(m.steel).toBe(true)
+      const lift = g.world.platforms.find((q) => q.power === m.power)
+      expect(lift, m.power).toBeTruthy()
+      expect(lift.x).toBeGreaterThan(pas.x)
+      // the lift is still at its base while the generator stands...
+      for (let i = 0; i < 240; i++) g.world.update(DT)
+      expect(lift.y).toBe(lift._y0)
+      // ...and a shot (not a fist) cannot smash it
+      g.world.damageBreakable(m, 5000)
+      expect(m.alive).toBe(true)
+    }
+  })
+  it('a smashed generator starts its lift, which rides up past what the suit can jump', () => {
+    const { g } = yard()
+    const m = g.world.breakables.find((b) => b.power === 'm1'), lift = g.world.platforms.find((q) => q.power === 'm1')
+    g.world.damageBreakable(m, 5000, 'fist')
+    expect(m.alive).toBe(false)
+    expect(g.world.powered.m1).toBe(true)
+    let top = lift.y
+    for (let i = 0; i < 60 * 8; i++) { g.world.update(DT); top = Math.min(top, lift.y) }
+    expect(lift._y0 - top).toBeGreaterThan(388) // higher than the suit's own jump
+    expect(g.world.powered.m2).toBeFalsy()
+  })
+  // each lift carries a rider to the ledge it is built for: stand on it, wait for the top, step across
+  for (const [power, ledgeV] of [['m1', 560], ['m2', 980]]) {
+    it(`lift ${power}: a rider reaches the ledge at ${ledgeV} up`, () => {
+      const { g, p, pas } = yard()
+      g.world.mechs = []
+      const lift = g.world.platforms.find((q) => q.power === power)
+      g.world.powered[power] = true
+      const goalY = pas.floorY - ledgeV
+      const ledge = g.world.platforms.filter((q) => !q.move && !q.wall && q.h === 18 && q.y === goalY && q.x >= lift.x + lift.w - 6 && q.x < lift.x + lift.w + 40)[0]
+      expect(ledge, 'a ledge flush with the lift top, next to it').toBeTruthy()
+      expect(g.world.platforms.some((q) => q === ledge)).toBe(true)
+      p.x = lift.x + lift.w / 2 - p.w / 2; p.y = lift.y - p.h; p.vx = p.vy = 0
+      const st = { prevJump: false }
+      let reached = false
+      for (let t = 0; t < 30 && !reached; t += DT) {
+        p.volt = 100
+        const near = p.onGround && p._ground === lift && lift.y <= goalY + 30
+        step(g, st, { move: near || !p.onGround ? 1 : 0, jump: near })
+        if (p.onGround && Math.abs(p.y + p.h - goalY) < 2 && p.x > lift.x + lift.w) reached = true
+      }
+      expect(reached).toBe(true)
+    })
+  }
+  it('the way on is walled at ground level: the first wall is higher than the suit can climb', () => {
+    const { g, pas } = yard()
+    const walls = g.world.platforms.filter((q) => q.slick && q.x > pas.x && q.x < pas.x + pas.w && q.h >= 500)
+    expect(walls.length).toBeGreaterThanOrEqual(1)
+    for (const w of walls) expect(w.h).toBeGreaterThan(388)
+  })
+  it('a ball that dropped off the deck can step back up (every ledge within a double jump)', () => {
+    const { g, pas } = yard()
+    const rungs = g.world.platforms.filter((q) => !q.wall && q.h === 18 && q.x > pas.x && q.x < pas.x + pas.w && !q.move).map((q) => pas.floorY - q.y).sort((a, b) => a - b)
+    let prev = 0
+    for (const r of rungs.filter((r) => r <= 560)) { expect(r - prev, `rung ${r}`).toBeLessThanOrEqual(298); prev = r }
   })
 })
 

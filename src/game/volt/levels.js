@@ -18,11 +18,12 @@ import { addMechPassage } from './mechPassages.js';
 import { openStage } from './towers.js';
 import { addFoePassage } from './foePassages.js';
 import { SKY_LEVEL } from './skyLevel.js';
+import { TUNING } from './tuning.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 19;
+export const LEVELS_REV = 20;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -818,6 +819,20 @@ const BACKDROPS = { 13: 'sky', 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'thres
 // stages that share a painting get their own light, so progress is seen
 const TINTS = { 13: 'rgba(190,110,40,0.2)', 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
 for (const l of LEVELS) { l.backdrop = BACKDROPS[l.id] || 'storm'; l.tint = TINTS[l.id] || null; }
+
+// THE GATE GUARDIANS GROW WITH THE RUN: stage by stage in play order each one is bigger (it fills more of the screen and
+// is easier to read as "the" obstacle), tougher, fires sooner and, from the middle of the run, in longer bursts. The feet stay on
+// the ground the author placed them on.
+LEVELS.forEach((l, i) => {
+  for (const e of l.enemies || []) {
+    if (!e.guardian) continue;
+    const w0 = e.w || 40, h0 = e.h || 40, s = 1 + 0.075 * i, w = Math.round(w0 * s), h = Math.round(h0 * s);
+    e.y -= h - h0; e.w = w; e.h = h;
+    e.hp = Math.round((e.hp || TUNING.shieldedHp) * (1 + 0.1 * i)); // (a shielded guardian has no hp of its own: the stock 36)
+    e.fireMul = 1 / (1 + 0.045 * i);
+    e.extraBurst = i >= 6 ? 1 : 0;
+  }
+});
 
 export const levelCount = () => LEVELS.length;
 

@@ -278,7 +278,8 @@ export class Game {
     this.extraction.held = { beam: this.uiHold.beam || this.pad.beam, radial: this.uiHold.radial || this.pad.radial, move: this._moveDir() };
     p.invuln = 99; p.dashing = false; p.sliding = false; p.trail.length = 0;
     this.skills.reset(); this.audio.quietLoops(); this.audio.musicDuck(0.6);
-    w.projectiles = w.projectiles.filter((q) => q.from === 'player'); w.strikes = []; w.radial = null;
+    // nothing of the last shot may hang in the air: the world stops stepping during the extraction, so a charged shot or burst left now would stay
+    w.projectiles = []; w.strikes = []; w.radial = null; w.beamBlast = null;
     if (w.chase) w.chase.done = true;
     this.tut._end?.(); this.tips._end?.();
     this.juice.kick(4); this.audio.dash?.();
@@ -371,7 +372,7 @@ export class Game {
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
     this.run = createRecorder(); this.best = this.world.boss || this.world.flight ? null : loadGhost(LEVELS[i].id, this.world);
     this.fortIntroT = 0; this.flightStage = null;
-    this.stats = { hits: 0 }; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
+    this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -429,10 +430,10 @@ export class Game {
   openLevels() { this.releaseHolds(); this.ui.openModal(LEVELS, this.prism_state.unlockedCount, this.prism_state.currentLevel); }
   releaseHolds() { this.keys.beam = this.keys.radial = false; this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false; this.tapped.beam = this.tapped.radial = false; }
 
-  /** How far along the stage the hero is, 0 at the start to 1 at the extraction device (null where there is no such run: the airship). */
+  /** How far along the stage the hero is, 0 at the start to 1 at the extraction device (null where there is no exit). */
   _progress() {
     const w = this.world, p = this.player;
-    if (!w.exit || w.flight) return null;
+    if (!w.exit) return null; // (the airship counts too: the ship rides along the same line, the hero's own x)
     const x0 = w.spawn.x, x1 = w.exit.x + w.exit.w / 2;
     if (!(x1 > x0 + 1)) return null;
     return Math.round(clamp((p.cx - x0) / (x1 - x0), 0, 1) * 200) / 200;
@@ -804,7 +805,7 @@ export class Game {
     if (p.alive && vf < 0.25 && !this._wasLow) this.juice.say('low');
     this._wasLow = vf < 0.25;
     // the guardian just fell: the way out is open
-    if (this._wasLocked && this.world.exit && !this.world.exitLocked) this.juice.say('open');
+    if (this._wasLocked && this.world.exit && !this.world.exitLocked) { this.juice.say('open'); this._openedAt = this.time; }
     this._wasLocked = !!(this.world.exit && this.world.exitLocked);
 
     // OVERPOWERED (roadmap #20): overcharge >110% → a little faster, one-shot contact for TWO foes, no damage;
@@ -830,7 +831,8 @@ export class Game {
     // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction
     const near = inReach(this.world, this.player);
     this._nearT = near ? (this._nearT || 0) + dt : 0;
-    if (near && (this._nearT >= EXTRACT.delay || aabbOverlap(this.player.box, this.world.exit))) { this._beginExtraction(); return; }
+    const settled = this.time - (this._openedAt ?? -99) >= EXTRACT.afterKill; // the kill shot has played out
+    if (near && settled && (this._nearT >= EXTRACT.delay || aabbOverlap(this.player.box, this.world.exit))) { this._beginExtraction(); return; }
     if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) {
       // sealed by its guardian: the gate answers (a knock and a spark), once in a while
       if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); }
@@ -956,7 +958,7 @@ export class Game {
     for (const c of w.capsules) {
       if (!c.taken && aabbOverlap(p.box, { x: c.x - c.w / 2, y: c.y - c.h / 2, w: c.w, h: c.h })) {
         c.taken = true;
-        const gain = c.big ? GT.capsuleBig : GT.capsuleSmall;
+        const gain = (c.big ? GT.capsuleBig : GT.capsuleSmall) * (c.mult || 1);
         // stages before OVERPOWERED is taught refuel to 100 % and no further (an overcharge already held is kept)
         if (w.level && w.level.noOvercharge) p.volt = Math.min(p.volt + gain, Math.max(p.volt, GT.voltMax));
         else p.addVolt(gain);
@@ -1026,7 +1028,7 @@ export class Game {
       this.juice.hitstop(GT.hitstopKill); // every kill lands with a beat (plan B5)
     }
     // shattered breakables → crystal shards (once)
-    for (const b of w.breakables) if (!b.alive && !b._fx) { b._fx = true; this.juice.crystalShatter(b); this.audio.shatter(); }
+    for (const b of w.breakables) if (!b.alive && !b._fx) { b._fx = true; this.juice.crystalShatter(b); this.audio.shatter(); if (b.power) { this.juice.kick(6); this.juice.switchSpark(b.x + b.w / 2, b.y + b.h / 2); this.audio.switchOn?.(); } }
   }
 
   // Dead enemies drop energy capsules — at least a small one; stronger enemies
@@ -1036,7 +1038,7 @@ export class Game {
     const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
     if (e.air) { // in the sky everything shot down feeds the ship (a loose capsule would be left behind)
       if (e.type === 'fortress') return;
-      this.world.dropCapsule(cx, cy, e.type === 'bombard' || e.type === 'rocketeer').homeT = 0.25;
+      const cap = this.world.dropCapsule(cx, cy, e.type === 'bombard' || e.type === 'rocketeer'); cap.homeT = 0.25; cap.mult = 1.18; // the airship pays 18 % more per kill
       return;
     }
     const bigs = e.maxHp >= 1500 ? 2 : e.maxHp >= 100 ? 1 : 0;

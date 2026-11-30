@@ -10,6 +10,7 @@
 
 export const EXTRACT = {
   nearX: 460, nearY: 230,  // how close to the dynamo the hero must be for the roll to begin
+  afterKill: 0.75,         // the guardian's last (charged) shot plays out before control is taken
   delay: 0.45,             // a beat after the guardian falls, so the kill is seen
   seconds: 3,              // the charge fills by itself in this long
   attack: 0.06,            // what one press of shot / burst adds...

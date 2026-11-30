@@ -336,6 +336,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'machine', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of ONE POWER GENERATOR MACHINE for a side-view 2D platformer, in 2 states: whole, and smashed',
+      cols: 2, rows: 1,
+      cells: [
+        'WHOLE: a cute chunky toy-like factory generator machine, standing on the ground, seen straight from the side: a squat storm-slate steel cabinet with big rivets, a round glass dome on top glowing teal with a cream-white lightning bolt inside it, two fat copper coils on its sides, thick black cables plugged into its base, a rust-orange and sulfur-yellow hazard stripe across its front and a small round sulfur-yellow target lamp in the middle of its front that says "hit me". Taller than wide, about 4 to 5.',
+        'SMASHED: the SAME machine, same size and base, but wrecked by a giant fist: the cabinet caved in and bent, the glass dome shattered with only jagged shards left, the coils hanging loose, the teal glow gone dark, a few small cream sparks and one thin wisp of grey smoke, cables snapped. Still clearly the same machine.'
+      ],
+      consistency: 'Both drawings are the SAME object on the same base at the same size. Cute, chunky, toy-like proportions matching the cute robots of the game: thick black ink outline, halftone shading, storm slate, cream, sulfur yellow, teal and rust orange. NO ground drawn, NO shadow, NO motion lines. Each drawing alone, fully separate, with a wide band of plain magenta around it (sparks and smoke stay inside their cell).',
+      scale: 'SIZE: each machine fills about 80% of its cell height, both exactly the same size.'
+    })
+  },
+  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',

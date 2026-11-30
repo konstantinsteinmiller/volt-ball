@@ -22,7 +22,7 @@ export const AIR = {
   fortress: { w: 320, h: 210, hp: 7200 }
 };
 /** The fortress sheds capsules as it takes damage: one big and one small every this much. */
-export const FORT_DROP = 650;
+export const FORT_DROP = 480;
 const BOARD_RISE = 1.4;
 
 export const createFlight = (level) => {
@@ -122,8 +122,8 @@ const stepFortress = (world, f, e, dt, player) => {
   // capsules shaken loose as it is damaged: the fight is paid for by landing hits
   while (e.hp <= f.dropAt && f.dropAt > 0) {
     f.dropAt -= FORT_DROP;
-    world.dropCapsule(e.x + 30, e.y + e.h * 0.55, true).homeT = 0.35;
-    world.dropCapsule(e.x + 70, e.y + e.h * 0.2, false).homeT = 0.55;
+    const a1 = world.dropCapsule(e.x + 30, e.y + e.h * 0.55, true), a2 = world.dropCapsule(e.x + 70, e.y + e.h * 0.2, false);
+    a1.homeT = 0.35; a2.homeT = 0.55; a1.mult = a2.mult = 1.15; // more of them, and each a little richer: the fight pays for itself
   }
   if (a.off > want + 30 || !player.alive) return;
   f.escortT -= dt;

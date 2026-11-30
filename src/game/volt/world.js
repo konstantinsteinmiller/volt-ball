@@ -63,7 +63,7 @@ export class World {
     this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
-      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power
     }));
     this.doors = level.doors.map((d) => ({ ...d, open: false }));
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
@@ -77,7 +77,7 @@ export class World {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, id: e.id,
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
         noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
       };
       if (isNewFoe(e.type)) initNewFoe(foe, e);
@@ -145,7 +145,7 @@ export class World {
     if (!b.alive) return false;
     if (b.steel && kind !== 'fist') { b.hitFlash = 0.08; return false; } // steel: only the robot's fists
     b.hp -= dmg; b.hitFlash = 0.15;
-    if (b.hp <= 0) b.alive = false;
+    if (b.hp <= 0) { b.alive = false; if (b.power) this.powered[b.power] = true; } // a smashed generator starts its lifts
     return !b.alive;
   }
 

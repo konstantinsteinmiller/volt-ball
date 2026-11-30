@@ -971,9 +971,37 @@ const drawSteelGate = (ctx, b) => {
 };
 
 // ── Breakables: energy crystals that crack, then shatter (plan B6) ───────────
+// A generator (b.machine): fists smash it, and the lifts on its power id start. The wreck stays where it stood.
+const drawMachine = (ctx, b, time) => {
+  const art = sprite(b.alive ? 'prop/machine' : 'prop/machine-smashed');
+  const shake = b.hitFlash > 0 ? Math.sin(b.hitFlash * 90) * 3 : 0;
+  if (art) { // painted: as tall as its box, as wide as the painting makes it, standing on the box's foot
+    const k = (b.h + 4) / art.meta.h;
+    drawSprite(ctx, art, b.x + b.w / 2 + shake, b.y + b.h + 2 - art.meta.h * k / 2, k, 1, 'center');
+    if (b.hitFlash > 0 && b.alive) flashSprite(ctx, art, b.x + b.w / 2 + shake, b.y + b.h + 2 - art.meta.h * k / 2, k, 1, 'centre', b.hitFlash * 4);
+    return;
+  }
+  ctx.save(); ctx.translate(shake, 0);
+  const x = b.x, y = b.y, w = b.w, h = b.h;
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = INK_LINE;
+  if (b.alive) {
+    ctx.fillStyle = '#4a5578'; ctx.beginPath(); ctx.roundRect(x, y + h * 0.28, w, h * 0.72, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8562a'; for (let i = 0; i < 3; i++) ctx.fillRect(x + 8 + i * 28, y + h * 0.7, 14, h * 0.14); // hazard stripe
+    const glow = 0.55 + 0.35 * Math.sin(time * 6);
+    ctx.fillStyle = `rgba(95,240,224,${glow})`; ctx.beginPath(); ctx.arc(x + w / 2, y + h * 0.18, w * 0.3, Math.PI, 0); ctx.lineTo(x + w * 0.8, y + h * 0.3); ctx.lineTo(x + w * 0.2, y + h * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); // the dome
+    ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(x + w / 2, y + h * 0.52, 9, 0, TAU); ctx.fill(); ctx.stroke(); // the target lamp
+  } else {
+    ctx.fillStyle = '#2d3550'; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + 6, y + h * 0.62); ctx.lineTo(x + w * 0.5, y + h * 0.74); ctx.lineTo(x + w - 8, y + h * 0.58); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#8a93ad'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + w * 0.3, y + h * 0.7); ctx.lineTo(x + w * 0.2, y + h * 0.5); ctx.moveTo(x + w * 0.7, y + h * 0.66); ctx.lineTo(x + w * 0.8, y + h * 0.46); ctx.stroke();
+  }
+  ctx.restore();
+};
+
 const drawBreakables = (ctx, world, time, view) => {
   for (const b of world.breakables) {
-    if (!b.alive || !inView(view, b.x, b.y, b.w, b.h)) continue;
+    if (!inView(view, b.x, b.y, b.w, b.h)) continue;
+    if (b.machine) { drawMachine(ctx, b, time); continue; }
+    if (!b.alive) continue;
     if (b.steel) { drawSteelGate(ctx, b); continue; }
     const frac = 1 - b.hp / b.maxHp;
     const cx = b.x + b.w / 2, top = b.y, bot = b.y + b.h;
@@ -1059,8 +1087,19 @@ export const clipToView = (x0, y0, x1, y1, view, pad = 40) => {
 };
 const drawWires = (ctx, world, time, view) => {
   ctx.save();
+  // a generator's cable to the lift it will start: dashed while it stands, gone once it is smashed
+  for (const b of world.breakables) {
+    if (!b.machine || !b.alive || !b.power) continue;
+    const p = world.platforms.find((q) => q.power === b.power); if (!p) continue;
+    const x0 = b.x + b.w / 2, y0 = b.y + b.h * 0.2, x1 = p.x + p.w / 2, y1 = p.y;
+    if (view && !clipToView(x0, y0, x1, y1, view)) continue;
+    ctx.strokeStyle = 'rgba(95,240,224,0.4)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+  }
   for (const s of world.switches) {
     const t = switchTarget(world, s); if (!t) continue;
+    const dr = s.door ? world.doors.find((q) => q.id === s.door) : null;
+    if (dr && dr.open && dr._openAt != null && time - dr._openAt > 0.45) continue; // its door is gone: the wire goes with it
     const seg = view ? clipToView(s.x, s.y, t.x, t.y, view) : [s.x, s.y, t.x, t.y];
     if (!seg) continue;
     const [x0, y0, x1, y1] = seg;

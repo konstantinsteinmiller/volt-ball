@@ -198,8 +198,8 @@ export const updateEnemies = (world, dt, player) => {
       const near = e.child || (player && Math.abs(player.cx - gx) < ET.turretRange);
       if (!near) e.shootT = Math.max(e.shootT, 0.6);
       if (e.shootT <= 0 && player && player.alive) {
-        e.shootT = e.child ? ET.shooterFireInterval : ET.turretBurstInterval;
-        e.burst = e.child ? 1 : ET.turretBurst; e.burstT = 0;
+        e.shootT = e.child ? ET.shooterFireInterval : ET.turretBurstInterval * (e.fireMul || 1);
+        e.burst = e.child ? 1 : ET.turretBurst + (e.extraBurst || 0); e.burstT = 0;
       }
       if (e.burst > 0) {
         e.burstT -= dt;
@@ -236,7 +236,7 @@ export const updateEnemies = (world, dt, player) => {
       e.dir = dx < 0 ? -1 : 1;
       e.shootT = (e.shootT || ET.tankFireInterval) - dt;
       if (e.shootT <= 0 && Math.abs(dx) < ET.tankRange) {
-        e.shootT = ET.tankFireInterval;
+        e.shootT = ET.tankFireInterval * (e.fireMul || 1);
         // a lob that lands on the player's spot: flight time from the distance
         const T = clamp(Math.abs(dx) / 420, 0.7, 1.6), g = ET.tankShellGrav;
         const vx = dx / T, vy = (player.cy - ty - 0.5 * g * T * T) / T;

@@ -34,7 +34,7 @@ export const hud = reactive({
   weapon: { id: 'buster', cost: 0, count: 1 } as WeaponHud,
   /** Energy tanks carried (the HUD chip shows from 1). */
   tanks: 0,
-  /** How far the hero is on the way to the extraction device, 0..1, or null (no run: the airship). */
+  /** How far the hero is on the way to the extraction device, 0..1, or null (no exit). */
   progress: null as number | null,
   /** The Volt line Threshold platforms need on this stage (the meter marks it), or null. */
   threshold: null as number | null,

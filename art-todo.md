@@ -16,6 +16,14 @@ Cheapest wins: only the drawing code needs changing, no new art.
 | `prop/trap`, `prop/trap-armed` | `drawTraps` | spike shutters (also used in the spark and foe passages) |
 | `prop/blocker` | the phase walls in `drawPlatforms` (line ~677) | thin walls a dash passes through |
 
+## 1b. Queued, not painted yet (Gemini's daily cap was reached on 2026-11-30)
+
+- **`machine`** (`prop/machine`, `prop/machine-smashed`): the generators of the stage 1 robot passage. The prompt and the
+  slicer entry are in `scripts/art/volt/`; run `node scripts/art/volt/paint.mjs machine` and then
+  `node scripts/art/volt/slice.mjs machine` once the quota has reset. The game draws a fallback until then. After painting,
+  add `add(level.breakables?.some((b) => b.machine), 'prop/machine', 'prop/machine-smashed')` to `stageArt` in
+  `src/game/volt/assetPlan.js` (it is left out now because the plan may only name paintings that ship).
+
 ## 2. No painting exists at all (canvas drawing only)
 
 Ordered by how much of the screen they take.

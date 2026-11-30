@@ -22,6 +22,11 @@ const kit = (level, atX, floorY) => {
       // the steel slab fills the corridor mouth (its painting is half as wide as it is tall); the crystal one is a plug
       add('breakables', steel ? { x: X(u + 5), y: Y(170), w: 80, h: 170, hp: 1200, steel } : { x: X(u + 28), y: Y(170), w: 34, h: 170, hp: 600 });
     },
+    // a generator only fists smash; the lifts and bridges that carry its `power` id start moving when it falls (world.js)
+    machine: (u, power, v = 0) => add('breakables', { x: X(u), y: Y(v + 150), w: 100, h: 150, hp: 900, steel: true, machine: true, power }),
+    // a lift: rests at its base until its machine is smashed, then rides between v and v2 (period s per round trip)
+    lift: (u, v, w, v2, power, period = 6) => plat({ x: X(u), y: Y(v), w, h: 18, move: { x2: X(u), y2: Y(v2), period }, power }),
+    tank: (u, v) => add('tanks', { id: `t${u}`, x: X(u), y: Y(v) }),
     crag: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: v, wall: true, slick: true }),
     ledge: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18 }),
     capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
@@ -57,17 +62,46 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
 });
 
 const PASSAGES = {
-  // stage 1: a first ride of eight to ten seconds — punch two walkers, a barricade, one high crag, a last barricade
-  1: [{ atX: 4970, floorY: 720, w: 1950, build: (k) => {
+  // stage 1: THE GENERATOR YARD. Two machines, each locking a way up: smash it and its lift starts. Walkers and a charger
+  // first (the fists answer them), a steel barricade, then the yard: a wall too high to climb, a lift that is dead until the
+  // generator beside it falls, a gun deck, a second generator on it, a second lift up to a bridge high over the last wall.
+  1: [{ atX: 4970, floorY: 720, w: 3300, build: (k) => {
     k.sign(80);
-    k.suit(230, 1800);
+    k.suit(230, 3150);
     k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
     k.foe('patrol', 720, 40, { x1: 680, x2: 800 });
     k.gate(860);
-    k.crag(1180, 320, 190);
-    k.ledge(1370, 170, 110);
-    k.capsule(1275, 380, true);
-    k.gate(1600);
+    // the yard: the charger runs at the ball while it swings at generator A
+    k.foe('charger', 960, 40, { x1: 940, x2: 1160 });
+    k.machine(1030, 'm1');
+    k.capsule(980, 40);
+    k.lift(1190, 14, 120, 560, 'm1');                // dead until A falls; then it rides to the deck
+    k.crag(1330, 500, 110);                          // the wall under the deck: no way on at ground level
+    // the deck (560 up): two turrets, a drone, a charger; generator B at its far end
+    k.ledge(1310, 560, 1000);
+    k.foe('shooter', 1540, 624, { hp: 900, w: 50, h: 64 });
+    k.foe('shooter', 1950, 624, { hp: 900, w: 50, h: 64 });
+    k.foe('charger', 1650, 600, { x1: 1600, x2: 1880 });
+    k.foe('float', 1700, 830, { x1: 1450, x2: 1950 });
+    k.capsule(1480, 620);
+    k.capsule(1790, 625, true);
+    k.machine(2150, 'm2', 560);
+    // the way back down for a ball that dropped off the deck (every step within a double jump)
+    k.ledge(1450, 150, 110);
+    k.ledge(1500, 300, 110);
+    k.ledge(1450, 440, 110);
+    // the bridge (980 up): lift B carries the suit up; the last wall (640) is beneath it
+    k.lift(2330, 560, 120, 980, 'm2');
+    k.ledge(2450, 980, 380);
+    k.foe('shooter', 2700, 1044, { hp: 900, w: 50, h: 64 });
+    k.capsule(2520, 1040);
+    k.capsule(2640, 1040, true);
+    k.crag(2570, 640, 110);
+    k.ledge(2440, 400, 110);                         // the ball's way back up from the pocket under the bridge
+    k.ledge(2500, 250, 100);
+    k.beacon(2900);
+    k.foe('tank', 2970, 96, { hp: 600, w: 96, h: 96 });
+    k.gate(3040);
   } }],
   // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
   4: [{ atX: 5560, floorY: 760, w: 2700, build: (k) => {
