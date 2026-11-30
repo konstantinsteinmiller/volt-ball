@@ -1181,5 +1181,12 @@
   "faces": "right",
   "from": "foe-mole",
   "frames": 8
+ },
+ "anim/runner": {
+  "w": 163,
+  "h": 200,
+  "faces": "right",
+  "from": "foe-runner",
+  "frames": 8
  }
 }

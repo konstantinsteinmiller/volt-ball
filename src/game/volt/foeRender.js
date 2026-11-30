@@ -58,13 +58,16 @@ export const drawNewFoe = (ctx, e, time) => {
   const frame = e.type === 'mimic' && e.state === 'disguised' ? 4 + (e.act > 0.2 ? 1 : 0) : frameOf(e);
   let h = e.h * look.k;
   if (e.type === 'jelly') h *= 1 + e.swell * 0.16 + (e.swell === 2 ? Math.sin(time * 18) * 0.03 : 0);
+  // disguised, even its blink is exactly a capsule's size and stands where the capsule does: a bigger picture gave it away
+  const hiding = e.type === 'mimic' && e.state === 'disguised';
+  if (hiding) h = e.h * 1.32;
   const w = (h * fw) / fh;
   const squash = Math.min(1, e.hitFlash * 6);
   ctx.save();
-  ctx.translate(cx, look.anchor === 'feet' ? e.y + e.h : e.y + e.h / 2);
+  ctx.translate(cx, look.anchor === 'feet' && !hiding ? e.y + e.h : e.y + e.h / 2 + (hiding ? Math.sin(e.phase * 4) * 3 : 0));
   ctx.scale((e.dir < 0 ? -1 : 1) * (1 + squash * 0.08), 1 - squash * 0.1);
   if (e.type === 'runner' && e.act > 0) ctx.translate(Math.sin(time * 60) * 1.6, 0); // the fuse rattles it
-  const y = look.anchor === 'feet' ? -h : -h / 2;
+  const y = look.anchor === 'feet' && !hiding ? -h : -h / 2;
   ctx.drawImage(s.img, frame * fw, 0, fw, fh, -w / 2, y, w, h);
   if (e.hitFlash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, e.hitFlash * 3); ctx.drawImage(s.img, frame * fw, 0, fw, fh, -w / 2, y, w, h); }
   ctx.restore();
