@@ -788,7 +788,8 @@ const drawDoors = (ctx, world, time) => {
     // an inked storm shutter: slate slats with a hazard bottom bar and a sulfur lock
     // lamp; opened, it rolls up into its lintel
     ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 2, d.y, d.w + 4, h);
-    ctx.fillStyle = '#4a5470'; ctx.fillRect(d.x + 1, d.y, d.w - 2, h - 2);
+    ctx.fillStyle = d.boss ? '#37507f' : '#4a5470'; ctx.fillRect(d.x + 1, d.y, d.w - 2, h - 2);
+    if (d.boss) { ctx.fillStyle = `rgba(95,240,224,${0.18 + 0.12 * Math.sin(time * 4)})`; ctx.fillRect(d.x + 4, d.y + 2, d.w - 8, h - 6); } // a boss door glows
     for (let y = h - 14; y > 0; y -= 12) {
       ctx.fillStyle = INK_LINE; ctx.fillRect(d.x, d.y + y, d.w, 3);
       ctx.fillStyle = 'rgba(232,220,192,0.28)'; ctx.fillRect(d.x + 2, d.y + y + 3, d.w - 4, 2);
@@ -887,7 +888,9 @@ const drawMechBlock = (ctx, m, p) => {
 const drawWreck = (ctx, m, time, view) => {
   if (!inView(view, m.x, m.y, m.w, m.h)) return;
   const cx = m.x + m.w / 2, floor = m.y + m.h, e = sprite('prop/mech-wrecked');
-  ctx.save(); ctx.translate(cx, floor); ctx.scale(m.face || 1, 1);
+  const fall = m.brokeAt != null ? clamp((time - m.brokeAt - 0.5) / 0.35, 0, 1) : 1; // the shell drops in once its parts have fallen
+  if (fall <= 0) return;
+  ctx.save(); ctx.translate(cx, floor - (1 - fall) * 60); ctx.scale(m.face || 1, 0.55 + 0.45 * fall); ctx.globalAlpha = fall;
   if (e) { const h = 96, w = e.meta.w * (h / e.meta.h); ctx.drawImage(e.img, -w / 2, -h, w, h); }
   else { ctx.fillStyle = INK_LINE; roundRect(ctx, -40, -64, 80, 64, 18); ctx.fill(); ctx.fillStyle = '#8a7a3a'; roundRect(ctx, -34, -58, 68, 54, 14); ctx.fill(); }
   ctx.restore();

@@ -746,7 +746,7 @@ export class Game {
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       updateMines(this.world, dt);
       if (this.world.flight) { updateFlight(this.world, this.player, this.world.flight, dt, view.w); this._flightEvents(); }
-      this._foeEvents();
+      this._foeEvents(); this._bossDoors();
       this._foePhysics(dt);
       // the Diver's gust shoves a ball that is not dashing
       if (this.world.wind && !this.player.dashing && this.player.alive) this.player.x = clamp(this.player.x + this.world.wind.vx * dt, 24, this.world.w - 24 - this.player.w);
@@ -843,6 +843,23 @@ export class Game {
   _beamSwitches() {
     const b = this.world.beamBlast, rects = beamRects(b);
     for (const sw of this.world.switches) if (!sw.on && rects.some((r) => aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, r))) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
+  }
+
+  /** MegaMan boss doors: open as the hero walks up; the entry one slams shut behind him while the room's foe lives. */
+  _bossDoors() {
+    const w = this.world, p = this.player;
+    for (const d of w.doors) {
+      if (!d.auto) continue;
+      if (d.lockOn) {
+        const foe = w.enemies.find((e) => e.id === d.lockOn), on = !!(foe && foe.alive);
+        if (on && !d.locked && p.cx > d.x + d.w + 150) { d.locked = true; d.open = false; d._openAt = undefined; this.juice.kick(7); this.audio.blast?.(); this.juice.say('boom'); }
+        if (!on && d.locked) d.locked = false;
+      }
+      if (d.locked) continue;
+      const near = p.alive && Math.abs(p.cx - (d.x + d.w / 2)) < 130 && p.cy > d.y - 20 && p.cy < d.y + d.h + 60;
+      if (near && !d.open) { d.open = true; this.audio.switchOn?.(); }
+      else if (!near && d.open) { d.open = false; d._openAt = undefined; }
+    }
   }
 
   /** What the later foes ask of the engine: swarm bites, bombs bursting, the foreman waking, a door giving way. */

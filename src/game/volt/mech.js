@@ -87,7 +87,7 @@ export const eject = (g, why = 'hop') => {
   p.airJumps = TUNING.maxAirJumps; p.dashing = false; p.onGround = false;
   p.invuln = Math.max(p.invuln, 0.8);
   g.mechLatch = { radial: g.input.radialHeld, beam: g.input.beamHeld };
-  if (why === 'broken') { g.juice.explode(m.x + m.w / 2, m.y + m.h / 2); g.juice.kick(6); g.audio.blast?.(); g.juice.say('oof'); } else { g.juice.jumpPuff(p.cx, p.y + p.h); g.audio.dash?.(); }
+  if (why === 'broken') { g.juice.explode(m.x + m.w / 2, m.y + m.h / 2); g.juice.mechBreak?.(m.x + m.w / 2, m.y + m.h / 2); m.brokeAt = g.time; g.juice.kick(6); g.audio.blast?.(); g.juice.say('oof'); } else { g.juice.jumpPuff(p.cx, p.y + p.h); g.audio.dash?.(); }
 };
 
 /** The box a fist reaches, in front of the suit. */

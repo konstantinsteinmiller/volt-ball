@@ -264,6 +264,13 @@ export class Juice {
   capsule(x, y, big) {
     this.particles.burst(x, y, big ? 22 : 12, { color: big ? JC.capsuleB : JC.capsuleS, speedMin: 60, speedMax: 280, lifeMin: 0.25, lifeMax: 0.7, sizeMin: 2, sizeMax: 5, additive: true, drag: 2 });
   }
+  /** The ride-in robot gives out: its painted arms, legs and torso fly off and fall (drawn where painted), the shell is left. */
+  mechBreak(x, y) {
+    for (const [key, sz, vx, vy] of [['mech-arm', 70, -260, -620], ['mech-arm', 70, 300, -540], ['mech-leg', 80, -180, -380], ['mech-leg', 80, 210, -420], ['mech-body', 74, 40, -760]]) {
+      if (this.debris.length > 17) this.debris.shift();
+      this.debris.push({ key, sz, x: x + fx(-8, 8), y: y + fx(-10, 6), vx: vx + fx(-60, 60), vy: vy + fx(-80, 80), a: fx(0, TAU), va: fx(-9, 9), w: 0, h: 0, col: JC.enemy, life: 1.9, maxLife: 1.9 });
+    }
+  }
   enemyDie(x, y, type, h = 40) {
     this.say('pow');
     this.kick(1.5);

@@ -10,9 +10,11 @@ import { TOWER_W } from '@/game/volt/towers.js'
 
 /** A spot given in the stage's authored numbers, moved past the tower cut and the robot passage where there are any. */
 const past = (lv, x) => {
-  const t = LEVELS[lv].towers?.[0]
-  let y = t && x >= t.x - 120 ? x + TOWER_W : x
-  for (const p of [...(LEVELS[lv].passages || [])].sort((a, b) => a.x - b.x)) if (y >= p.x) y += p.w
+  // every cut (tower or passage) has its FINAL x; its authored x is that minus the widths of the cuts that lie before it
+  const cuts = [...(LEVELS[lv].towers || []).map((t) => ({ x: t.x, w: TOWER_W, slack: 120 })), ...(LEVELS[lv].passages || []).map((p) => ({ x: p.x, w: p.w, slack: 0 }))]
+  for (const c of cuts) c.at = c.x - cuts.filter((o) => o !== c && o.x < c.x).reduce((a, o) => a + o.w, 0)
+  let y = x
+  for (const c of cuts.sort((a, b) => a.at - b.at)) if (y >= c.at - c.slack) y += c.w
   return y
 }
 

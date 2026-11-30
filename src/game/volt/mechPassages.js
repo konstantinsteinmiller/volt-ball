@@ -29,6 +29,11 @@ const kit = (level, atX, floorY) => {
     },
     // an explosive barrel: shots and fists set it off (a blast hurts what stands near it, foes included)
     barrel: (u) => add('breakables', { x: X(u), y: Y(70), w: 48, h: 70, hp: 40, barrel: true }),
+    // a MegaMan boss door: a shutter that opens when the hero walks up to it. With `lockOn` (a foe id) it slams shut behind him once he
+    // is in the room and the foe lives, and opens again when the foe falls. Without `auto`, it opens only when `openOnKill` falls.
+    bossDoor: (u, h, o) => add('doors', { id: o.id, x: X(u), y: Y(h), w: 40, h, open: false, ...o }),
+    wallOver: (u, w, v0, v1) => plat({ x: X(u), y: Y(v1), w, h: v1 - v0, wall: true }),
+    ceiling: (u, w, v) => plat({ x: X(u), y: Y(v + 30), w, h: 30 }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
     hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
@@ -92,23 +97,31 @@ const staticYard = (atX, floorY, variant) => ({
 });
 
 /**
- * THE SIEGE YARD (a mini-boss in the middle of a stage): a fresh suit, then a siege tank on the yard's far side whose plating
- * shrugs shots off. Fists chip it; the explosive barrels stacked beside it are what it fears (each blast takes about a quarter
- * of it). Its shells make the approach a dodge. A door waits for its fall. A wrecked suit stays wrecked: finish on foot.
+ * THE SIEGE ROOM (stage 2, a mini-boss in the middle of the stage): a low corridor with a fresh suit, a boss door that opens as
+ * the hero walks up to it, an isolated room with a siege tank whose plating shrugs shots off (fists chip it; the four explosive
+ * barrels beside it are what it fears), a door that slams shut behind him, and a second door and corridor that open when the
+ * tank falls. Wreck the suit and it breaks apart and the ball climbs out to fight on alone.
  */
-const siegeYard = (atX, floorY) => ({
-  atX, floorY, w: 2300, kind: 'siege', build: (k) => {
+const siegeRoom = (atX, floorY) => ({
+  atX, floorY, w: 2900, kind: 'siege', build: (k) => {
     k.beacon(80);
-    k.sign(180);
-    k.suit(300, 2100, { minU: 230, noReboot: true });
-    k.capsule(520, 60, true);
-    k.ledge(640, 170, 150); k.capsule(710, 215);
-    k.barrel(1000); k.barrel(1056);
-    k.barrel(1560); k.barrel(1616);
-    k.foe('tank', 1230, 170, { id: 'siege', siege: true, hp: 3000, w: 200, h: 170, fireMul: 0.7 });
-    k.ledge(1660, 170, 150); k.capsule(1730, 215, true);
-    k.capsule(1500, 60);
-    k.door(1960, 'siege');
+    k.sign(170);
+    k.suit(230, 2780, { minU: 150, noReboot: true });
+    k.capsule(420, 60, true);
+    k.ceiling(0, 680, 330);                                   // the entry corridor
+    k.bossDoor(660, 330, { id: 'siege-in', auto: true, lockOn: 'siege', boss: true });
+    k.wallOver(660, 40, 330, 700);                            // the wall over the door
+    k.ceiling(700, 1380, 700);                                // the room's ceiling
+    k.ledge(840, 170, 150); k.capsule(910, 215);
+    k.barrel(1300); k.barrel(1356);
+    k.foe('tank', 1470, 170, { id: 'siege', siege: true, hp: 3000, w: 200, h: 170, fireMul: 0.7 });
+    k.barrel(1780); k.barrel(1836);
+    k.ledge(1900, 170, 150); k.capsule(1970, 215, true);
+    k.capsule(1100, 60);
+    k.bossDoor(2060, 330, { id: 'gate-siege', openOnKill: 'siege', boss: true });
+    k.wallOver(2060, 40, 330, 700);
+    k.ceiling(2100, 700, 330);                                // the way out
+    k.capsule(2300, 60); k.capsule(2500, 60, true);
   }
 });
 
@@ -130,6 +143,8 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
 });
 
 const PASSAGES = {
+  // stage 2, mid-level: THE SIEGE ROOM (a mini-boss behind a boss door), cut in at the long floor after the lift
+  2: [siegeRoom(1960, 1000)],
   // stage 1: THE GENERATOR YARD. Two machines, each locking a way up: smash it and its lift starts. Walkers and a charger
   // first (the fists answer them), a steel barricade, then the yard: a wall too high to climb, a lift that is dead until the
   // generator beside it falls, a gun deck, a second generator on it, a second lift up to a bridge high over the last wall.
@@ -230,8 +245,7 @@ const PASSAGES = {
   staticYard(5560, 760, 'fuses')],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
   5: [airRaid(5560, 1040, 1, 1)],
-  // stage 8, ahead of the raid: THE SIEGE YARD, a mini-boss (the siege tank) fought with the suit and the yard's explosive barrels
-  8: [airRaid(2108, 760, 2, 1), siegeYard(2108, 760)],
+  8: [airRaid(2108, 760, 2, 1)],
   10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower')],
   11: [airRaid(4220, 1140, 2, 2)],
   7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {
