@@ -90,7 +90,8 @@ export default {
       'resetBody': "所有已解锁的关卡都将丢失。从第 1 关重新开始吗？",
       'difficulty': "难度",
       'graphics': "特效",
-      'ghost': "最佳纪录幽灵"
+      'ghost': "最佳纪录幽灵",
+      'golden': "黄金英雄"
     },
     'fx': {
       'overpowered': "超载",
@@ -186,7 +187,10 @@ export default {
       'saved': "已存！",
       'pow': "啪！",
       'yum': "好吃！",
-      'whee': "呜呼！"
+      'whee': "呜呼！",
+      'bside': "B面！",
+      'core': "黄金核心！",
+      'nohit': "无伤！"
     },
     'graphics': {
       'auto': "自动",

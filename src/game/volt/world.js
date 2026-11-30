@@ -69,24 +69,14 @@ export class World {
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
     this.traps = level.traps.map((t) => ({ ...t, armed: true }));
     this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
-    this.enemies = level.enemies.map((def0) => {
-      const spec = NEW_FOE_SPEC[def0.type];
-      const e = spec ? { ...def0, w: def0.w || spec.w, h: def0.h || spec.h, hp: def0.hp ?? spec.hp } : def0;
-      const defHp = e.hp ?? (e.type === 'bomber' ? TUNING.bomberHp : e.type === 'swarm' ? TUNING.swarmHp : e.type === 'brute' ? TUNING.bruteHp : e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
-      const foe = {
-        x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
-        x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
-        hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
-        noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
-      };
-      if (isNewFoe(e.type)) initNewFoe(foe, e);
-      return foe;
-    });
+    this.enemies = level.enemies.map((def0) => this._foe(def0));
     this.exit = level.exit ? { ...level.exit } : null;
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
     this.signs = (level.signs || []).map((t) => ({ ...t }));
     this.dashGaps = (level.dashGaps || []).map((t) => ({ ...t })); // gaps only a dash closes (tips.js)
+    this.warps = (level.warps || []).map((t) => ({ ...t })); // doors to the B-side rooms (bsides.js)
+    this.cores = (level.cores || []).map((c) => ({ ...c, taken: false })); // their golden cores
+    this.bsides = level.bsides || [];
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
     loadMechs(this, level);
     this.flight = createFlight(level);
@@ -131,6 +121,31 @@ export class World {
       if (player.volt < q.minVolt) q.off = true;
       else if (q.off && !aabbOverlap(q, player.box)) q.off = false;
     }
+  }
+
+  /** One foe from its definition (also the B-side rooms re-make theirs on every entry). */
+  _foe(def0) {
+      const spec = NEW_FOE_SPEC[def0.type];
+      const e = spec ? { ...def0, w: def0.w || spec.w, h: def0.h || spec.h, hp: def0.hp ?? spec.hp } : def0;
+      const defHp = e.hp ?? (e.type === 'bomber' ? TUNING.bomberHp : e.type === 'swarm' ? TUNING.swarmHp : e.type === 'brute' ? TUNING.bruteHp : e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
+      const foe = {
+        x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
+        x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
+        hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
+        noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
+      };
+      if (isNewFoe(e.type)) initNewFoe(foe, e);
+      return foe;
+  }
+
+  /** A B-side room afresh for a new try: its foes made again from their definitions, its capsules and core back. */
+  resetBSide(id) {
+    this.enemies = this.enemies.filter((e) => e.bside !== id);
+    for (const d of this.level.enemies) if (d.bside === id) this.enemies.push(this._foe(d));
+    for (const c of this.capsules) if (c.bside === id) c.taken = false;
+    for (const c of this.cores) if (c.bside === id) c.taken = false;
+    this.projectiles = [];
   }
 
   solids() {

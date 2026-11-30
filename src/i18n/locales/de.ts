@@ -90,7 +90,8 @@ export default {
       'resetBody': "Alle freigeschalteten Level gehen verloren. Ab Level 1 neu starten?",
       'difficulty': "Schwierigkeit",
       'graphics': "Effekte",
-      'ghost': "Geist der Bestzeit"
+      'ghost': "Geist der Bestzeit",
+      'golden': "Goldener Held"
     },
     'fx': {
       'overpowered': "ÜBERLADEN",
@@ -186,7 +187,10 @@ export default {
       'saved': "GESICHERT!",
       'pow': "KAWUMM!",
       'yum': "MJAM!",
-      'whee': "HUI!"
+      'whee': "HUI!",
+      'bside': "B-SEITE!",
+      'core': "GOLDKERN!",
+      'nohit': "KEIN TREFFER!"
     },
     'graphics': {
       'auto': "Automatisch",

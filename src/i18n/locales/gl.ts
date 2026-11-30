@@ -90,7 +90,8 @@ export default {
       'resetBody': "Perderanse todos os niveis desbloqueados. Comezar de novo dende o nivel 1?",
       'difficulty': "Dificultade",
       'graphics': "Efectos",
-      'ghost': "Pantasma do récord"
+      'ghost': "Pantasma do récord",
+      'golden': "Heroe dourado"
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -186,7 +187,10 @@ export default {
       'saved': "GARDADO!",
       'pow': "ZAS!",
       'yum': "ÑAM!",
-      'whee': "IUPI!"
+      'whee': "IUPI!",
+      'bside': "CARA B!",
+      'core': "NÚCLEO DOURADO!",
+      'nohit': "SEN GOLPES!"
     },
     'graphics': {
       'auto': "Automático",

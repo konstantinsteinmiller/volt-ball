@@ -19,11 +19,12 @@ import { openStage } from './towers.js';
 import { addFoePassage } from './foePassages.js';
 import { SKY_LEVEL } from './skyLevel.js';
 import { TUNING } from './tuning.js';
+import { addBSides } from './bsides.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 20;
+export const LEVELS_REV = 21;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -812,6 +813,8 @@ for (const [id, spec] of TOWERS) addTower(LEVELS.find((l) => l.id === id), spec)
 for (const l of LEVELS) addMechPassage(l.id, l);
 // ...and from stage 4 on, one built around the newer foes (foePassages.js), after all of those
 for (const l of LEVELS) addFoePassage(l.id, l, openStage);
+// ...and last, the B-side room behind each climb's summit door, appended to the right of the stage (bsides.js)
+for (const l of LEVELS) addBSides(l);
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.

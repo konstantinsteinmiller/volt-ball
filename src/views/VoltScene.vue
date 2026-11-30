@@ -26,6 +26,7 @@ import { backgroundArt, isBackdrop, lateArt, stageArt } from '@/game/volt/assetP
 import { attachPlaylog, playlogOn } from '@/game/volt/playlog.js'
 import { LEVELS } from '@/game/volt/levels.js'
 import { unlockedWeapons } from '@/game/volt/weapons.js'
+import { loadCores, saveCore } from '@/game/volt/cores'
 import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
 import ResultCard from '@/components/volt/ResultCard.vue'
 import StageSelect from '@/components/volt/StageSelect.vue'
@@ -66,6 +67,7 @@ onMounted(() => {
   const game = new Game(canvas.value, {
     tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
     tips: { load: loadTips, save: saveTips },
+    cores: { load: loadCores, save: saveCore },
     ui: createUiBridge(),
     t: (key: string, params?: object) => t(key, (params ?? {}) as Record<string, unknown>),
     isPaused: () => isGamePaused.value,
@@ -82,7 +84,8 @@ onMounted(() => {
     onSlow: () => setPref('autoLite', true),
     onTooSlow: () => setPref('autoLowRes', true),
     onLite: (on: boolean) => document.documentElement.classList.toggle('volt-lite', on),
-    ghostOn: () => prefs.ghost
+    ghostOn: () => prefs.ghost,
+    goldenOn: () => prefs.golden
   })
   voltGame.value = game
   game.audio.whenIdle = whenLoaderGone // recordings never compete with the startup

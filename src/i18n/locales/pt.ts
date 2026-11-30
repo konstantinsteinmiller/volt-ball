@@ -90,7 +90,8 @@ export default {
       'resetBody': "Todas as fases desbloqueadas serão perdidas. Recomeçar da fase 1?",
       'difficulty': "Dificuldade",
       'graphics': "Efeitos",
-      'ghost': "Fantasma do recorde"
+      'ghost': "Fantasma do recorde",
+      'golden': "Herói dourado"
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -186,7 +187,10 @@ export default {
       'saved': "SALVO!",
       'pow': "POW!",
       'yum': "NHAM!",
-      'whee': "UHUL!"
+      'whee': "UHUL!",
+      'bside': "LADO B!",
+      'core': "NÚCLEO DOURADO!",
+      'nohit': "SEM DANO!"
     },
     'graphics': {
       'auto': "Automático",

@@ -90,7 +90,8 @@ export default {
       'resetBody': "Mọi màn đã mở khóa sẽ mất. Bắt đầu lại từ màn 1?",
       'difficulty': "Độ khó",
       'graphics': "Hiệu ứng",
-      'ghost': "Bóng ma kỷ lục"
+      'ghost': "Bóng ma kỷ lục",
+      'golden': "Anh hùng vàng"
     },
     'fx': {
       'overpowered': "QUÁ TẢI",
@@ -186,7 +187,10 @@ export default {
       'saved': "ĐÃ LƯU!",
       'pow': "BỤP!",
       'yum': "NGON!",
-      'whee': "YEAH!"
+      'whee': "YEAH!",
+      'bside': "MẶT B!",
+      'core': "LÕI VÀNG!",
+      'nohit': "KHÔNG TRÚNG ĐÒN!"
     },
     'graphics': {
       'auto': "Tự động",

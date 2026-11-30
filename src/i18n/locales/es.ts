@@ -90,7 +90,8 @@ export default {
       'resetBody': "Se perderán todos los niveles desbloqueados. ¿Empezar de nuevo desde el nivel 1?",
       'difficulty': "Dificultad",
       'graphics': "Efectos",
-      'ghost': "Fantasma del récord"
+      'ghost': "Fantasma del récord",
+      'golden': "Héroe dorado"
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -186,7 +187,10 @@ export default {
       'saved': "¡GUARDADO!",
       'pow': "¡ZAS!",
       'yum': "¡ÑAM!",
-      'whee': "¡YUJU!"
+      'whee': "¡YUJU!",
+      'bside': "¡LADO B!",
+      'core': "¡NÚCLEO DORADO!",
+      'nohit': "¡SIN GOLPES!"
     },
     'graphics': {
       'auto': "Automático",

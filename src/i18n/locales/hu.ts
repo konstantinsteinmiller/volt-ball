@@ -90,7 +90,8 @@ export default {
       'resetBody': "Minden feloldott pálya elvész. Kezded újra az 1. pályától?",
       'difficulty': "Nehézség",
       'graphics': "Effektek",
-      'ghost': "Rekordszellem"
+      'ghost': "Rekordszellem",
+      'golden': "Arany hős"
     },
     'fx': {
       'overpowered': "TÚLTÖLTVE",
@@ -186,7 +187,10 @@ export default {
       'saved': "MENTVE!",
       'pow': "BUMSZ!",
       'yum': "NYAMI!",
-      'whee': "JUHÚ!"
+      'whee': "JUHÚ!",
+      'bside': "B-OLDAL!",
+      'core': "ARANYMAG!",
+      'nohit': "EGY TALÁLAT SEM!"
     },
     'graphics': {
       'auto': "Automatikus",

@@ -90,7 +90,8 @@ export default {
       'resetBody': "Tutti i livelli sbloccati andranno persi. Ricominciare dal livello 1?",
       'difficulty': "Difficoltà",
       'graphics': "Effetti",
-      'ghost': "Fantasma del record"
+      'ghost': "Fantasma del record",
+      'golden': "Eroe dorato"
     },
     'fx': {
       'overpowered': "SOVRACCARICO",
@@ -186,7 +187,10 @@ export default {
       'saved': "SALVATO!",
       'pow': "SBAM!",
       'yum': "GNAM!",
-      'whee': "IUHU!"
+      'whee': "IUHU!",
+      'bside': "LATO B!",
+      'core': "NUCLEO D'ORO!",
+      'nohit': "NIENTE COLPI!"
     },
     'graphics': {
       'auto': "Automatico",

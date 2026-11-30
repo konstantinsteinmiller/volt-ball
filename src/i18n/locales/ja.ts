@@ -90,7 +90,8 @@ export default {
       'resetBody': "解放したステージがすべて失われます。ステージ1からやり直しますか？",
       'difficulty': "難易度",
       'graphics': "エフェクト",
-      'ghost': "ベストのゴースト"
+      'ghost': "ベストのゴースト",
+      'golden': "黄金のヒーロー"
     },
     'fx': {
       'overpowered': "オーバーパワー",
@@ -186,7 +187,10 @@ export default {
       'saved': "セーブ！",
       'pow': "ズドン！",
       'yum': "うまっ！",
-      'whee': "わーい！"
+      'whee': "わーい！",
+      'bside': "Bサイド！",
+      'core': "黄金のコア！",
+      'nohit': "ノーヒット！"
     },
     'graphics': {
       'auto': "自動",

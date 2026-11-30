@@ -90,7 +90,8 @@ export default {
       'resetBody': "Alla upplåsta banor försvinner. Börja om från bana 1?",
       'difficulty': "Svårighetsgrad",
       'graphics': "Effekter",
-      'ghost': "Rekordspöke"
+      'ghost': "Rekordspöke",
+      'golden': "Gyllene hjälten"
     },
     'fx': {
       'overpowered': "ÖVERLADDAD",
@@ -186,7 +187,10 @@ export default {
       'saved': "SPARAT!",
       'pow': "KABLAM!",
       'yum': "MUMS!",
-      'whee': "HIHO!"
+      'whee': "HIHO!",
+      'bside': "B-SIDA!",
+      'core': "GULDKÄRNA!",
+      'nohit': "INGA TRÄFFAR!"
     },
     'graphics': {
       'auto': "Auto",

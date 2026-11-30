@@ -90,7 +90,8 @@ export default {
       'resetBody': "Alle låste op baner går tabt. Start forfra fra bane 1?",
       'difficulty': "Sværhedsgrad",
       'graphics': "Effekter",
-      'ghost': "Rekordspøgelse"
+      'ghost': "Rekordspøgelse",
+      'golden': "Gylden helt"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -186,7 +187,10 @@ export default {
       'saved': "GEMT!",
       'pow': "KABANG!",
       'yum': "MUMS!",
-      'whee': "JUHU!"
+      'whee': "JUHU!",
+      'bside': "B-SIDE!",
+      'core': "GULDKERNE!",
+      'nohit': "INGEN HIT!"
     },
     'graphics': {
       'auto': "Auto",

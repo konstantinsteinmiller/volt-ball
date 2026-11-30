@@ -62,7 +62,7 @@ Suggested order (my judgement): spark crystals, static parry, pogo and ghost tri
 - **Why longer playtime:** Multiplies the value of every existing stage. The ghost renderer already exists for the tutorial.
 - **Effort:** S (S days, M a week or two, L longer) · **Expected impact:** High
 
-## 8. [ ] B-side rooms with golden cores
+## 8. [x] B-side rooms with golden cores
 
 - **From:** Celeste B-sides and golden strawberries
 - **What:** Each climb hides a door to a short, brutal remix room. Clear it without a hit for a golden core that unlocks a hero skin.

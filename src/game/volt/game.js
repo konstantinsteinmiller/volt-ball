@@ -61,9 +61,10 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
-   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean,
+   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean,
    *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
-   *           tips?: { load: () => string[], save: (r: string[]) => void } }} host
+   *           tips?: { load: () => string[], save: (r: string[]) => void },
+   *           cores?: { load: () => number[], save: (stage: number) => void } }} host
    */
   constructor(canvas, host) {
     this.host = host; this.ui = host.ui;
@@ -98,6 +99,7 @@ export class Game {
     this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
     /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
     this.held = /** @type {null | 'all' | 'sim'} */ (null);
+    this.cores = new Set(host.cores?.load?.() ?? []); // stages whose golden core is won (cores.ts)
     this.tips = new Tips(this, host.tips);        // one-time lessons for the later mechanics
   }
 
@@ -372,7 +374,7 @@ export class Game {
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
     this.run = createRecorder(); this.best = this.world.boss || this.world.flight ? null : loadGhost(LEVELS[i].id, this.world);
     this.fortIntroT = 0; this.flightStage = null;
-    this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
+    this.bside = null; this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
@@ -622,6 +624,7 @@ export class Game {
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
+      golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
       ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
   }
 
@@ -826,6 +829,7 @@ export class Game {
 
     this.juice.update(dt);
 
+    this._bsides();
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
     // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction
@@ -843,6 +847,57 @@ export class Game {
   _beamSwitches() {
     const b = this.world.beamBlast, rects = beamRects(b);
     for (const sw of this.world.switches) if (!sw.on && rects.some((r) => aabbOverlap({ x: sw.x - 12, y: sw.y - 12, w: 24, h: 24 }, r))) { this.world.triggerSwitch(sw); this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
+  }
+
+  /**
+   * THE B-SIDE ROOMS (bsides.js). Walk into a summit door and you stand at the start of a room that lies to the right of the
+   * stage, at full Volt. Any hit, or no Volt left, and you are back at the door (the stage's hit count is not touched); the golden
+   * core at the far end is kept for good and sends you back with it.
+   */
+  _bsides() {
+    const w = this.world, p = this.player;
+    if (!w.warps || !w.warps.length) return;
+    if (!this.bside) {
+      if (!p.alive || p.ride || !p.onGround || this.extraction) return;
+      for (const d of w.warps) {
+        const on = aabbOverlap(p.box, { x: d.x - 6, y: d.y - d.h, w: d.w + 12, h: d.h });
+        if (!on) { if (d._hold) d._hold = false; continue; } // (a door that has just sent you back waits until you have stepped away)
+        if (d._hold) continue;
+        const r = w.bsides.find((b) => b.id === d.to);
+        if (r) { this._enterBSide(d, r); return; }
+      }
+      return;
+    }
+    const b = this.bside;
+    for (const c of w.cores) {
+      if (c.taken || c.bside !== b.id || !aabbOverlap(p.box, { x: c.x - 24, y: c.y - 24, w: 48, h: 48 })) continue;
+      c.taken = true; this.cores.add(c.stage); this.host.cores?.save?.(c.stage);
+      this.juice.kick(7); this.juice.flashScreen('#ffd23a', 0.6); this.juice.say('core'); this.audio.capsule?.(true, 12); this.audio.extractCharge?.();
+      this._leaveBSide(true);
+      return;
+    }
+    if (this.stats.hits > b.hits0 || !p.alive || p.volt <= 0) this._leaveBSide(false);
+  }
+
+  _enterBSide(d, r) {
+    const w = this.world, p = this.player;
+    this.bside = { id: r.id, door: d, hits0: this.stats.hits };
+    w.resetBSide(r.id); w.bsideOn = r.id;
+    p.x = r.enter.x - p.w / 2; p.y = r.enter.y - p.h + 42; p.vx = p.vy = 0; p.onGround = false; p.dashing = false;
+    p.volt = GT.voltMax; p.over = false; p.invuln = 0.6;
+    this.skills.reset(); this.cp = { x: p.x, y: p.y }; this._cam = null;
+    this.juice.flashScreen('#ffd23a', 0.45); this.juice.say('bside'); this.juice.kick(4); this.audio.dash?.();
+  }
+
+  _leaveBSide(won) {
+    const w = this.world, p = this.player, b = this.bside, d = b.door;
+    this.stats.hits = b.hits0; // a B-side never counts against the stage's untouched medal
+    this.bside = null; w.bsideOn = null;
+    d._hold = true;
+    p.alive = true; p.x = d.x - p.w - 24; p.y = d.y - p.h; p.vx = p.vy = 0; p.dashing = false; p.onGround = false;
+    p.volt = Math.max(p.volt, won ? 100 : 70); p.invuln = 1;
+    this.skills.reset(); w.projectiles = w.projectiles.filter((q) => q.from === 'player'); this.cp = { x: p.x, y: p.y }; this._cam = null;
+    if (!won) { this.juice.flashScreen('#ff5a4a', 0.4); this.juice.say('nohit'); this.audio.hit?.(); }
   }
 
   /** MegaMan boss doors: open as the hero walks up; the entry one slams shut behind him while the room's foe lives. */

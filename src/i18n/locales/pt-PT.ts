@@ -90,7 +90,8 @@ export default {
       'resetBody': "Todos os níveis desbloqueados serão perdidos. Recomeçar no nível 1?",
       'difficulty': "Dificuldade",
       'graphics': "Efeitos",
-      'ghost': "Fantasma do recorde"
+      'ghost': "Fantasma do recorde",
+      'golden': "Herói dourado"
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -186,7 +187,10 @@ export default {
       'saved': "GUARDADO!",
       'pow': "PUM!",
       'yum': "NHAM!",
-      'whee': "IUPI!"
+      'whee': "IUPI!",
+      'bside': "LADO B!",
+      'core': "NÚCLEO DOURADO!",
+      'nohit': "SEM DANOS!"
     },
     'graphics': {
       'auto': "Automático",

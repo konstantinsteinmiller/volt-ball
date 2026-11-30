@@ -22,6 +22,8 @@ export interface Prefs {
   autoLowRes: boolean
   /** Race the pale hero of your fastest clear. */
   ghost: boolean
+  /** The golden hero (unlocked by the first golden core of a B-side room). */
+  golden: boolean
 }
 
 const osReducedMotion = (): boolean => {
@@ -42,7 +44,8 @@ export const sanitizePrefs = (raw: unknown): Prefs => {
     graphics: r.graphics === 'full' || r.graphics === 'lite' ? r.graphics : 'auto',
     autoLite: r.autoLite === true,
     autoLowRes: r.autoLowRes === true,
-    ghost: r.ghost !== false
+    ghost: r.ghost !== false,
+    golden: r.golden === true
   }
 }
 

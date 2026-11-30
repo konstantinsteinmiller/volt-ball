@@ -90,7 +90,8 @@ export default {
       'resetBody': "Es perdran tots els nivells desbloquejats. Vols tornar a començar pel nivell 1?",
       'difficulty': "Dificultat",
       'graphics': "Efectes",
-      'ghost': "Fantasma del rècord"
+      'ghost': "Fantasma del rècord",
+      'golden': "Heroi daurat"
     },
     'fx': {
       'overpowered': "SOBRECARREGAT",
@@ -186,7 +187,10 @@ export default {
       'saved': "DESAT!",
       'pow': "PAM!",
       'yum': "NYAM!",
-      'whee': "IUPI!"
+      'whee': "IUPI!",
+      'bside': "CARA B!",
+      'core': "NUCLI D'OR!",
+      'nohit': "CAP COP!"
     },
     'graphics': {
       'auto': "Automàtic",

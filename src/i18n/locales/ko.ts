@@ -90,7 +90,8 @@ export default {
       'resetBody': "해금한 모든 스테이지가 사라집니다. 스테이지 1부터 다시 시작할까요?",
       'difficulty': "난이도",
       'graphics': "효과",
-      'ghost': "최고 기록 고스트"
+      'ghost': "최고 기록 고스트",
+      'golden': "황금 영웅"
     },
     'fx': {
       'overpowered': "오버파워",
@@ -186,7 +187,10 @@ export default {
       'saved': "저장!",
       'pow': "빠샤!",
       'yum': "냠!",
-      'whee': "야호!"
+      'whee': "야호!",
+      'bside': "B사이드!",
+      'core': "황금 코어!",
+      'nohit': "노히트!"
     },
     'graphics': {
       'auto': "자동",

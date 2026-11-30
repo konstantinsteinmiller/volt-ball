@@ -90,7 +90,8 @@ export default {
       'resetBody': "Ochilgan barcha bosqichlar yo‘qoladi. 1-bosqichdan qayta boshlaysizmi?",
       'difficulty': "Qiyinlik",
       'graphics': "Effektlar",
-      'ghost': "Rekord sharpasi"
+      'ghost': "Rekord sharpasi",
+      'golden': "Oltin qahramon"
     },
     'fx': {
       'overpowered': "O‘TA QUVVAT",
@@ -186,7 +187,10 @@ export default {
       'saved': "SAQLANDI!",
       'pow': "TARS!",
       'yum': "NAM!",
-      'whee': "URA!"
+      'whee': "URA!",
+      'bside': "B-TOMON!",
+      'core': "OLTIN YADRO!",
+      'nohit': "URILMASDAN!"
     },
     'graphics': {
       'auto': "Avto",

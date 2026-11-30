@@ -90,7 +90,8 @@ export default {
       'resetBody': "Alle åpnede brett går tapt. Starte på nytt fra brett 1?",
       'difficulty': "Vanskelighetsgrad",
       'graphics': "Effekter",
-      'ghost': "Rekordspøkelse"
+      'ghost': "Rekordspøkelse",
+      'golden': "Gylden helt"
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -186,7 +187,10 @@ export default {
       'saved': "LAGRET!",
       'pow': "KABLAM!",
       'yum': "NAM!",
-      'whee': "JIPPI!"
+      'whee': "JIPPI!",
+      'bside': "B-SIDE!",
+      'core': "GULLKJERNE!",
+      'nohit': "INGEN TREFF!"
     },
     'graphics': {
       'auto': "Auto",

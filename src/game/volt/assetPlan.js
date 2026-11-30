@@ -84,6 +84,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
   add(level.breakables?.some((b) => b.machine), 'prop/machine', 'prop/machine-smashed');
+  add(level.warps?.length, 'prop/bdoor', 'prop/bcore');
   add(level.breakables?.some((b) => b.barrel), 'prop/barrel');
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');

@@ -90,7 +90,8 @@ export default {
       'resetBody': "Wszystkie odblokowane etapy przepadną. Zacząć od etapu 1?",
       'difficulty': "Poziom trudności",
       'graphics': "Efekty",
-      'ghost': "Duch rekordu"
+      'ghost': "Duch rekordu",
+      'golden': "Złoty bohater"
     },
     'fx': {
       'overpowered': "PRZECIĄŻENIE",
@@ -186,7 +187,10 @@ export default {
       'saved': "ZAPISANE!",
       'pow': "ŁUP!",
       'yum': "MNIAM!",
-      'whee': "JUHU!"
+      'whee': "JUHU!",
+      'bside': "STRONA B!",
+      'core': "ZŁOTY RDZEŃ!",
+      'nohit': "BEZ TRAFIEŃ!"
     },
     'graphics': {
       'auto': "Automatycznie",

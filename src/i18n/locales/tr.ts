@@ -90,7 +90,8 @@ export default {
       'resetBody': "Açılan tüm bölümler silinecek. 1. bölümden yeniden başlansın mı?",
       'difficulty': "Zorluk",
       'graphics': "Efektler",
-      'ghost': "Rekor hayaleti"
+      'ghost': "Rekor hayaleti",
+      'golden': "Altın kahraman"
     },
     'fx': {
       'overpowered': "AŞIRI YÜKLÜ",
@@ -186,7 +187,10 @@ export default {
       'saved': "KAYDEDİLDİ!",
       'pow': "PAT!",
       'yum': "NAM!",
-      'whee': "YUPPİ!"
+      'whee': "YUPPİ!",
+      'bside': "B YÜZÜ!",
+      'core': "ALTIN ÇEKİRDEK!",
+      'nohit': "VURULMAK YOK!"
     },
     'graphics': {
       'auto': "Otomatik",

@@ -94,7 +94,8 @@ export default {
       'resetBody': "All unlocked stages will be lost. Start again from stage 1?",
       'difficulty': "Difficulty",
       'graphics': "Effects",
-      'ghost': "Best-run ghost"
+      'ghost': "Best-run ghost",
+      'golden': "Golden hero"
     },
     'fx': {
       'overpowered': "OVERPOWERED",
@@ -190,7 +191,10 @@ export default {
       'saved': "SAVED!",
       'pow': "KAPOW!",
       'yum': "YUM!",
-      'whee': "WHEE!"
+      'whee': "WHEE!",
+      'bside': "B-SIDE!",
+      'core': "GOLDEN CORE!",
+      'nohit': "NO HITS!"
     },
     'graphics': {
       'auto': "Auto",

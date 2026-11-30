@@ -90,7 +90,8 @@ export default {
       'resetBody': "Sve otključane razine bit će izgubljene. Početi ispočetka od razine 1?",
       'difficulty': "Težina",
       'graphics': "Efekti",
-      'ghost': "Duh rekorda"
+      'ghost': "Duh rekorda",
+      'golden': "Zlatni heroj"
     },
     'fx': {
       'overpowered': "PREOPTEREĆENJE",
@@ -186,7 +187,10 @@ export default {
       'saved': "SPREMLJENO!",
       'pow': "TRAS!",
       'yum': "NJAM!",
-      'whee': "JUHU!"
+      'whee': "JUHU!",
+      'bside': "B-STRANA!",
+      'core': "ZLATNA JEZGRA!",
+      'nohit': "BEZ POGODAKA!"
     },
     'graphics': {
       'auto': "Automatski",

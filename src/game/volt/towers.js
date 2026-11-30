@@ -156,6 +156,8 @@ export const ROOMS = {
     k.slab(40, 440, 100);
     k.tank(90, 480); // the climb's secret: off the spring, a double jump up and back
     k.capsule(500, 320);
+    k.slab(470, 440, 110); // ...and, up on the right, the door to the B-side room: a ledge a double jump above the slab below it
+    k.warp(525, 440);
   } }
 };
 
@@ -172,7 +174,7 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     platforms.push(p);
   }
   level.platforms = platforms;
-  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'warps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
   for (const e of level.enemies || []) {
     // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the
     // whole length of whatever was put in between
@@ -227,6 +229,8 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
       trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase }),
       capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
       crystal: (u, v) => add('crystals', { x: X(u), y: Y(v) }),
+      // the door to this climb's B-side room (bsides.js): its base stands at (u, v)
+      warp: (u, v) => add('warps', { id: `${rid}-door`, x: X(u), y: Y(v), w: 44, h: 72, tower: id }),
       beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
       tank: (u, v) => add('tanks', { id: `${rid}-tank`, x: X(u), y: Y(v) }),
       updraft: (u, v0, w, h) => add('updrafts', { x: X(u, w), y: Y(v0 + h), w, h }),

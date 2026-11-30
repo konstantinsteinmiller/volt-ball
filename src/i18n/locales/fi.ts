@@ -90,7 +90,8 @@ export default {
       'resetBody': "Kaikki avatut tasot menetetään. Aloitetaanko uudelleen tasolta 1?",
       'difficulty': "Vaikeustaso",
       'graphics': "Tehosteet",
-      'ghost': "Ennätyksen haamu"
+      'ghost': "Ennätyksen haamu",
+      'golden': "Kultasankari"
     },
     'fx': {
       'overpowered': "YLIVOIMA",
@@ -186,7 +187,10 @@ export default {
       'saved': "TALLESSA!",
       'pow': "PAM!",
       'yum': "NAM!",
-      'whee': "JIPII!"
+      'whee': "JIPII!",
+      'bside': "B-PUOLI!",
+      'core': "KULTAYDIN!",
+      'nohit': "EI OSUMIA!"
     },
     'graphics': {
       'auto': "Automaattinen",

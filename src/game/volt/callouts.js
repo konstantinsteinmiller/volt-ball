@@ -22,7 +22,11 @@ export const CALLOUTS = {
   saved: { pri: 2, cool: 8, style: 'bubble', fill: '#fff4e0', ink: '#17796c', size: 28 },
   pow: { pri: 2, cool: 7, style: 'burst', fill: '#ff6a3d', ink: '#fffdf2', size: 34 },
   yum: { pri: 1, cool: 8, style: 'bubble', fill: '#fff4e0', ink: '#a86a00', size: 28 },
-  whee: { pri: 1, cool: 9, style: 'bubble', fill: '#fff4e0', ink: '#6a3fd0', size: 28 }
+  whee: { pri: 1, cool: 9, style: 'bubble', fill: '#fff4e0', ink: '#6a3fd0', size: 28 },
+  // (no voice clips for these three yet: `silent`)
+  bside: { pri: 5, cool: 1, style: 'burst', fill: '#ffd23a', ink: '#3b2a00', size: 40, silent: true },
+  core: { pri: 6, cool: 1, style: 'burst', fill: '#ffc21a', ink: '#fffdf2', size: 46, silent: true },
+  nohit: { pri: 5, cool: 1, style: 'bubble', fill: '#fff4e0', ink: '#c2361f', size: 30, silent: true }
 };
 const LIFE = 1.15, SMALL_GAP = 1.6;
 

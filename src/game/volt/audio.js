@@ -173,7 +173,7 @@ export class Audio2 {
       .then((buf) => (buf && this.ctx ? this.ctx.decodeAudioData(buf) : null))
       .then((buf) => { if (buf) bank[kind] = buf; })
       .catch(() => { /* this word stays silent: its bubble still shows */ });
-    const go = () => Object.keys(CALLOUTS).reduce((chain, kind) => chain.then(() => one(kind)), Promise.resolve());
+    const go = () => Object.keys(CALLOUTS).filter((k) => !CALLOUTS[k].silent).reduce((chain, kind) => chain.then(() => one(kind)), Promise.resolve());
     this._queue(go);
   }
   /** Speak a callout as it appears; the one before it gives way, like its bubble does. */

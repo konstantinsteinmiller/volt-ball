@@ -90,7 +90,8 @@ export default {
       'resetBody': "Semua tahap yang terbuka akan hilang. Mulai lagi dari tahap 1?",
       'difficulty': "Kesulitan",
       'graphics': "Efek",
-      'ghost': "Bayangan rekor"
+      'ghost': "Bayangan rekor",
+      'golden': "Pahlawan emas"
     },
     'fx': {
       'overpowered': "KELEBIHAN DAYA",
@@ -186,7 +187,10 @@ export default {
       'saved': "TERSIMPAN!",
       'pow': "DOR!",
       'yum': "NYAM!",
-      'whee': "ASYIK!"
+      'whee': "ASYIK!",
+      'bside': "SISI B!",
+      'core': "INTI EMAS!",
+      'nohit': "TANPA KENA!"
     },
     'graphics': {
       'auto': "Otomatis",

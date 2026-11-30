@@ -20,9 +20,10 @@ describe('the climbs', () => {
   })
   it('each cut keeps the stage whole: only the width grows, by the tower (and a robot passage)', () => {
     for (const [i, l] of towered) {
-      const grown = TOWER_W + (l.passages || []).reduce((a, p) => a + p.w, 0)
+      const side = (l.bsides || []).reduce((a, b) => a + (b.x1 - b.x0 + 60), 0) // the B-side room is appended to the right
+      const grown = TOWER_W + (l.passages || []).reduce((a, p) => a + p.w, 0) + side
       expect(l.w, `stage ${i + 1}`).toBe(FLAT_LEVELS[i].w + grown)
-      expect(l.exit.x).toBe(FLAT_LEVELS[i].exit.x + grown)
+      expect(l.exit.x).toBe(FLAT_LEVELS[i].exit.x + grown - side)
       expect(l.top).toBeLessThan(l.towers[0].floorY - l.towers[0].lip)
     }
   })

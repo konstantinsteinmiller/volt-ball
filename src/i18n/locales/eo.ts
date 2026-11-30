@@ -90,7 +90,8 @@ export default {
       'resetBody': "Ĉiuj malŝlositaj niveloj perdiĝos. Rekomenci de nivelo 1?",
       'difficulty': "Malfacileco",
       'graphics': "Efektoj",
-      'ghost': "Fantomo de la rekordo"
+      'ghost': "Fantomo de la rekordo",
+      'golden': "Ora heroo"
     },
     'fx': {
       'overpowered': "SUPERŜARGITA",
@@ -186,7 +187,10 @@ export default {
       'saved': "KONSERVITA!",
       'pow': "PAF!",
       'yum': "NJAM!",
-      'whee': "HURA!"
+      'whee': "HURA!",
+      'bside': "B-FLANKO!",
+      'core': "ORA KERNO!",
+      'nohit': "NENIU BATO!"
     },
     'graphics': {
       'auto': "Aŭtomata",

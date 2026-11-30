@@ -13,6 +13,7 @@ import { screens, voltGame } from '@/game/volt/host'
 import { loadVoltBests, loadVoltProgress, medalsFor } from '@/game/volt/progress'
 import FButton from '@/components/atoms/FButton.vue'
 import { artUrl } from '@/game/volt/art.js'
+import { loadCores } from '@/game/volt/cores'
 
 // the painted look of a card: its stage's backdrop as a preview, a boss's portrait
 const BOSS_PORTRAIT: Record<string, string> = { gunner: 'rig/gunner-ufo', diver: 'rig/diver-body', warden: 'rig/warden-body', overlord: 'rig/overlord-body' }
@@ -39,6 +40,10 @@ const medals = computed(() => {
 // stages hide energy tanks (a second one at the top of a climb): the card shows the icon, dim until all are found
 const found = computed(() => new Set(screens.stageSelect ? (loadVoltProgress()?.found ?? []) : []))
 const tankIcon = artUrl('pickup/tank')
+// a stage with a B-side room shows its golden core: dark until the room is cleared without a hit
+const coreIcon = artUrl('prop/bcore')
+const cores = computed(() => new Set(screens.stageSelect ? loadCores() : []))
+const hasSide = (lv: { warps?: unknown[] }): boolean => !!lv.warps?.length
 const secret = (lv: { tanks?: { id: string }[] }): 'found' | 'hidden' | null => (lv.tanks?.length ? (lv.tanks.every((k) => found.value.has(k.id)) ? 'found' : 'hidden') : null)
 const tally = (lv: { tanks?: { id: string }[] }): string => `${(lv.tanks ?? []).filter((k) => found.value.has(k.id)).length}/${lv.tanks?.length ?? 0}`
 
@@ -70,6 +75,7 @@ const pick = (i: number): void => {
         span.nm {{ t(`volt.level.${lv.id}`) }}
         span.tag(v-if="lv.boss") {{ t('volt.select.boss') }}
         img.secret(v-if="tankIcon && i < screens.unlocked && secret(lv)" :src="tankIcon" :class="`is-${secret(lv)}`" alt="" aria-hidden="true" draggable="false")
+        img.core(v-if="coreIcon && i < screens.unlocked && hasSide(lv)" :src="coreIcon" :class="cores.has(lv.id) ? 'is-won' : 'is-open'" alt="" aria-hidden="true" draggable="false")
         span.tally(v-if="i < screens.unlocked && (lv.tanks?.length ?? 0) > 1" aria-hidden="true") {{ tally(lv) }}
         span.medals(v-if="i < screens.unlocked && medals[lv.id]?.some(Boolean)" :aria-label="t('volt.medal.title')")
           i(v-for="(on, k) in medals[lv.id]" :key="k" :class="[['is-speed', 'is-power', 'is-untouched'][k], { 'is-on': on }]")
@@ -143,6 +149,16 @@ const pick = (i: number): void => {
   font-size: 0.55em
   color: var(--ui-cyan-hi)
   text-shadow: var(--ui-text-outline)
+
+.core
+  position: absolute
+  left: 0.35em
+  bottom: 0.3em
+  height: 26%
+  &.is-open
+    filter: brightness(0) opacity(0.5)
+  &.is-won
+    filter: drop-shadow(0 0 0.3em rgba(255, 205, 60, 0.9))
 
 .secret
   position: absolute

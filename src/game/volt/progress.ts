@@ -118,6 +118,7 @@ export const resetVoltProgress = (): void => {
   removeState(BEST_KEY)
   removeState(RUSH_KEY)
   removeState('volt_tips')
+  removeState('volt_cores') // cores.ts: the golden cores go with the rest
   removeState('volt_tutorial') // tutorialSave.TUTORIAL_KEY: a fresh start is coached again
   flushPersist()
 }

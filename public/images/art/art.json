@@ -1287,5 +1287,17 @@
   "h": 256,
   "faces": "front",
   "from": "machine"
+ },
+ "prop/bdoor": {
+  "w": 205,
+  "h": 256,
+  "faces": "front",
+  "from": "bside"
+ },
+ "prop/bcore": {
+  "w": 261,
+  "h": 256,
+  "faces": "front",
+  "from": "bside"
  }
 }

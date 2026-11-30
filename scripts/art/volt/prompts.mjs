@@ -375,6 +375,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'bside', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sprite sheet of 2 secret-room objects for a side-view 2D platformer',
+      cols: 2, rows: 1,
+      cells: [
+        'SECRET DOOR: a small arched doorway seen straight from the front, standing on the ground: a thick ornate sulfur-gold frame with rivets and a keystone carved with a lightning-bolt star, and inside the arch a softly glowing teal-and-cream swirling portal of light (not a flat colour: swirls and sparkles). Cute, chunky, toy-like. Taller than wide, about 3 to 4.',
+        'GOLDEN CORE: a cute chunky glowing golden energy core, a faceted round gem-orb in polished gold with a bright cream-white heart, a thick black ink outline, a ring of small gold bolts around its middle and three short sulfur lightning bolts crackling around it (all inside its cell). Floating, NO stand, NO ground. As wide as it is tall.'
+      ],
+      consistency: 'Both share one hand: thick black ink outline, halftone shading, storm slate, cream, sulfur-yellow gold and teal, matching the cute robots of the game. NO letters, NO words, NO text anywhere. NO ground drawn, NO shadow. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: the door fills about 85% of its cell height; the core about 70% of its cell width.'
+    })
+  },
+  {
     id: 'strike-fx', grid: { cols: 2, rows: 2 },
     prompt: sheet({
       intro: 'a sheet of 4 separate painted pieces for a game SKY-STRIKE hazard (a marked lightning strike from the storm clouds), in the hand-inked storm comic style',

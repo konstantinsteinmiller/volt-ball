@@ -90,7 +90,8 @@ export default {
       'resetBody': "Alle vrijgespeelde levels gaan verloren. Opnieuw beginnen bij level 1?",
       'difficulty': "Moeilijkheid",
       'graphics': "Effecten",
-      'ghost': "Spook van je record"
+      'ghost': "Spook van je record",
+      'golden': "Gouden held"
     },
     'fx': {
       'overpowered': "OVERLADEN",
@@ -186,7 +187,10 @@ export default {
       'saved': "BEWAARD!",
       'pow': "KABAM!",
       'yum': "MJAM!",
-      'whee': "JOEPIE!"
+      'whee': "JOEPIE!",
+      'bside': "B-KANT!",
+      'core': "GOUDEN KERN!",
+      'nohit': "GEEN TREFFERS!"
     },
     'graphics': {
       'auto': "Automatisch",

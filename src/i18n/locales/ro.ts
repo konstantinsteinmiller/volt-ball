@@ -90,7 +90,8 @@ export default {
       'resetBody': "Toate nivelurile deblocate se vor pierde. Începi din nou de la nivelul 1?",
       'difficulty': "Dificultate",
       'graphics': "Efecte",
-      'ghost': "Fantoma recordului"
+      'ghost': "Fantoma recordului",
+      'golden': "Erou auriu"
     },
     'fx': {
       'overpowered': "SUPRAÎNCĂRCAT",
@@ -186,7 +187,10 @@ export default {
       'saved': "SALVAT!",
       'pow': "POC!",
       'yum': "NIAM!",
-      'whee': "IUHU!"
+      'whee': "IUHU!",
+      'bside': "FAȚA B!",
+      'core': "NUCLEU DE AUR!",
+      'nohit': "FĂRĂ LOVITURI!"
     },
     'graphics': {
       'auto': "Automat",

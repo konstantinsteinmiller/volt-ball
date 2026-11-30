@@ -21,8 +21,9 @@ import { prefs, setPref } from '@/use/usePrefs'
 import { resetVoltProgress } from '@/game/volt/progress'
 import { DIFFICULTIES } from '@/game/volt/difficulty.js'
 import { requestTutorialReplay } from '@/game/volt/tutorialSave'
+import { loadCores } from '@/game/volt/cores'
 
-defineProps<{ isOpen: boolean }>()
+const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { t, locale }: any = useI18n({ useScope: 'global' })
@@ -30,6 +31,9 @@ const appI18n: any = (window as any).__i18n
 const { setSettingValue, userLanguage, userSoundVolume, userMusicVolume } = useUser()
 
 const confirmReset = ref(false)
+/** The golden hero is unlocked by the first golden core (B-side rooms). Read each time the window opens. */
+const hasCore = ref(false)
+watch(() => props.isOpen, (o) => { if (o) hasCore.value = loadCores().length > 0 }, { immediate: true })
 /** Stage 1 again with the first-play coach, every lesson fresh (VoltScene restarts it). */
 const replayTutorial = (): void => {
   requestTutorialReplay()
@@ -61,6 +65,7 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
     FSlider(:model-value="userMusicVolume" :label="t('options.music')" :min="0" :max="1" :step="0.01" @update:modelValue="setSettingValue('music', $event)")
     FSwitch(:model-value="prefs.reduceMotion" @update:modelValue="setPref('reduceMotion', $event)") {{ t('volt.options.reduceMotion') }}
     FSwitch(:model-value="prefs.ghost" @update:modelValue="setPref('ghost', $event)") {{ t('volt.options.ghost') }}
+    FSwitch(v-if="hasCore" :model-value="prefs.golden" @update:modelValue="setPref('golden', $event)") {{ t('volt.options.golden') }}
     .opt-field
       FSelect(:label="t('volt.options.difficulty')" :options="difficultyList" :model-value="prefs.difficulty" @update:model-value="setPref('difficulty', $event)")
     .opt-field

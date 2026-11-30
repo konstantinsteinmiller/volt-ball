@@ -18,14 +18,14 @@ const rig = () => {
     createBufferSource: () => { const n = node(() => n.buffer); return n }
   }
   a.sfx = { gain: { value: 1 } }
-  a._voice = { en: Object.fromEntries(Object.keys(CALLOUTS).map((k) => [k, k])) }
+  a._voice = { en: Object.fromEntries(Object.keys(CALLOUTS).filter((c) => !CALLOUTS[c].silent).map((k) => [k, k])) }
   a.setVoiceLang('en-US')
   return { a, log }
 }
 
 describe('callout voice', () => {
   it('every callout has a clip in every voiced language', () => {
-    for (const l of VOICE_LANGS) for (const k of Object.keys(CALLOUTS)) expect(existsSync(resolve('public/audio/voice', l, `${k}.ogg`)), `${l}/${k}`).toBe(true)
+    for (const l of VOICE_LANGS) for (const k of Object.keys(CALLOUTS).filter((c) => !CALLOUTS[c].silent)) expect(existsSync(resolve('public/audio/voice', l, `${k}.ogg`)), `${l}/${k}`).toBe(true)
   })
   it('speaks one word at a time', () => {
     const { a, log } = rig()

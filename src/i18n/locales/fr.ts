@@ -90,7 +90,8 @@ export default {
       'resetBody': "Tous les niveaux débloqués seront perdus. Recommencer au niveau 1 ?",
       'difficulty': "Difficulté",
       'graphics': "Effets",
-      'ghost': "Fantôme du record"
+      'ghost': "Fantôme du record",
+      'golden': "Héros doré"
     },
     'fx': {
       'overpowered': "SURPUISSANT",
@@ -186,7 +187,10 @@ export default {
       'saved': "SAUVÉ !",
       'pow': "PAF !",
       'yum': "MIAM !",
-      'whee': "YOUPI !"
+      'whee': "YOUPI !",
+      'bside': "FACE B !",
+      'core': "NOYAU D’OR !",
+      'nohit': "AUCUN COUP !"
     },
     'graphics': {
       'auto': "Auto",

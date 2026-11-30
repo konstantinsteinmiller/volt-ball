@@ -90,7 +90,8 @@ export default {
       'resetBody': "Všechny odemčené úrovně budou ztraceny. Začít znovu od úrovně 1?",
       'difficulty': "Obtížnost",
       'graphics': "Efekty",
-      'ghost': "Duch rekordu"
+      'ghost': "Duch rekordu",
+      'golden': "Zlatý hrdina"
     },
     'fx': {
       'overpowered': "PŘETÍŽENÍ",
@@ -186,7 +187,10 @@ export default {
       'saved': "ULOŽENO!",
       'pow': "PRÁSK!",
       'yum': "MŇAM!",
-      'whee': "JUCHŮ!"
+      'whee': "JUCHŮ!",
+      'bside': "STRANA B!",
+      'core': "ZLATÉ JÁDRO!",
+      'nohit': "ŽÁDNÝ ZÁSAH!"
     },
     'graphics': {
       'auto': "Automaticky",

@@ -90,7 +90,8 @@ export default {
       'resetBody': "Açılmış bütün mərhələlər silinəcək. 1-ci mərhələdən yenidən başlansın?",
       'difficulty': "Çətinlik",
       'graphics': "Effektlər",
-      'ghost': "Rekord kabusu"
+      'ghost': "Rekord kabusu",
+      'golden': "Qızıl qəhrəman"
     },
     'fx': {
       'overpowered': "İFRAT GÜC",
@@ -186,7 +187,10 @@ export default {
       'saved': "SAXLANDI!",
       'pow': "TAPP!",
       'yum': "NAM!",
-      'whee': "YAŞASIN!"
+      'whee': "YAŞASIN!",
+      'bside': "B-TƏRƏF!",
+      'core': "QIZIL NÜVƏ!",
+      'nohit': "VURULMA YOX!"
     },
     'graphics': {
       'auto': "Avtomatik",

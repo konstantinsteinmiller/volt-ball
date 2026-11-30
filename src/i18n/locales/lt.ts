@@ -90,7 +90,8 @@ export default {
       'resetBody': "Visi atrakinti lygiai bus prarasti. Pradėti iš naujo nuo 1 lygio?",
       'difficulty': "Sudėtingumas",
       'graphics': "Efektai",
-      'ghost': "Rekordo šmėkla"
+      'ghost': "Rekordo šmėkla",
+      'golden': "Auksinis didvyris"
     },
     'fx': {
       'overpowered': "PERKROVA",
@@ -186,7 +187,10 @@ export default {
       'saved': "IŠSAUGOTA!",
       'pow': "PAUKŠT!",
       'yum': "NIAM!",
-      'whee': "VALIO!"
+      'whee': "VALIO!",
+      'bside': "B PUSĖ!",
+      'core': "AUKSINĖ ŠERDIS!",
+      'nohit': "BE SMŪGIŲ!"
     },
     'graphics': {
       'auto': "Automatiškai",

@@ -162,6 +162,7 @@ const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && 
 
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;
+  HERO.gold = !!st.golden;
   const off = juice.offset();
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -179,6 +180,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawBeacons(ctx, world, time, player);
   drawBreakables(ctx, world, time, view);
   drawDoors(ctx, world, time);
+  drawWarps(ctx, world, time, view);
   drawTraps(ctx, world, time, view);
   drawSwitches(ctx, world, time, view);
   drawCapsules(ctx, world, time, view);
@@ -228,6 +230,12 @@ export const drawScene = (ctx, cssW, cssH, st) => {
     ctx.globalAlpha = clamp(juice.flash, 0, 1) * 0.8;
     ctx.fillStyle = juice.flashCol; ctx.fillRect(0, 0, cssW, cssH);
     ctx.globalAlpha = 1;
+  }
+  // inside a B-side room the screen's edges glow gold: the run is on, no hits
+  if (st.bside) {
+    const g = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.4, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.78);
+    g.addColorStop(0, 'rgba(255,200,40,0)'); g.addColorStop(1, `rgba(255,200,40,${0.22 + 0.06 * Math.sin(time * 3)})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cssW, cssH);
   }
   // low-Volt / debt vignette: the screen closes in as power runs out
   const vf = player.volt / TUNING.voltMax;
@@ -1865,6 +1873,36 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   return true;
 };
 
+// ── The B-side rooms (bsides.js): the summit door, and the golden core at the far end of its room ─────────────────────────
+// The door glints (a sulfur ring that widens and fades) so a player who looks up will find it; the core bobs, spins its sparks
+// and breathes a golden glow. Both are painted (Art Desk: bside sheet); a plain gold shape stands in until they are in.
+const drawWarps = (ctx, world, time, view) => {
+  for (const d of world.warps || []) {
+    if (!inView(view, d.x, d.y - d.h, d.w, d.h)) continue;
+    const cx = d.x + d.w / 2, pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    const g = ctx.createRadialGradient(cx, d.y - d.h / 2, 6, cx, d.y - d.h / 2, 78);
+    g.addColorStop(0, `rgba(255,214,70,${0.32 + 0.2 * pulse})`); g.addColorStop(1, 'rgba(255,214,70,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, d.y - d.h / 2, 78, 0, TAU); ctx.fill();
+    const e = sprite('prop/bdoor');
+    if (e) drawSprite(ctx, e, cx, d.y + 2, 92 / e.meta.h, 1, 'bottom');
+    else { ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 3, d.y - d.h - 3, d.w + 6, d.h + 6); ctx.fillStyle = '#ffd23a'; ctx.fillRect(d.x, d.y - d.h, d.w, d.h); ctx.fillStyle = '#5ff0e0'; ctx.fillRect(d.x + 8, d.y - d.h + 10, d.w - 16, d.h - 10); }
+    const pr = (time * 0.7) % 1; // the glint
+    ctx.save(); ctx.strokeStyle = `rgba(255,226,120,${0.7 * (1 - pr)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, d.y - d.h / 2, 24 + pr * 40, 40 + pr * 50, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  for (const c of world.cores || []) {
+    if (c.taken || !inView(view, c.x - 40, c.y - 40, 80, 80)) continue;
+    const bob = Math.sin(time * 2.4 + c.x) * 5, y = c.y + bob, pulse = 0.5 + 0.5 * Math.sin(time * 4);
+    const g = ctx.createRadialGradient(c.x, y, 4, c.x, y, 70);
+    g.addColorStop(0, `rgba(255,205,60,${0.5 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(255,205,60,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, y, 70, 0, TAU); ctx.fill();
+    const e = sprite('prop/bcore');
+    if (e) drawSprite(ctx, e, c.x, y, 62 / e.meta.h * (1 + 0.04 * pulse), 1, 'center');
+    else { ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(c.x, y, 22, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffc21a'; ctx.beginPath(); ctx.arc(c.x, y, 18, 0, TAU); ctx.fill(); }
+    const sp = sprite('fx/spark');
+    if (sp) for (let i = 0; i < 3; i++) { const a = time * 1.6 + i * 2.09, r = 38 + 6 * Math.sin(time * 3 + i), sz = 16; ctx.globalAlpha = 0.85; ctx.drawImage(sp.img, c.x + Math.cos(a) * r - sz / 2, y + Math.sin(a) * r - sz / 2, sz, sz); ctx.globalAlpha = 1; }
+  }
+};
+
 // A painted warp rune: two turns of the strike-fx rune against each other, laid on, glowing a little.
 const warpRune = (ctx, x, y, r, time, alpha) => {
   const e = sprite('fx/strike-rune'); if (!e || alpha <= 0.01) return;
@@ -2307,7 +2345,7 @@ const refreshArcs = (p, world, time) => {
 //  - its lightning GRIPS the surface it touches (floor, wall) with short live bolts,
 //  - the face stays upright and looks where it is going; it blinks, squints when
 //    hit, frowns while charging and droops when the Volt runs low.
-const HERO = { roll: 0, x: NaN, t: -1 };
+const HERO = { roll: 0, x: NaN, t: -1, gold: false };
 const HERO_R = 0.64;         // ball radius in box-heights (the box is 34×42)
 const BALL_SEEDS = [11, 37, 73]; // the inner lightning keeps its shape so the roll reads
 
@@ -2468,6 +2506,7 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   let rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
   let midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
   let tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
+  if (HERO.gold && !flash && !lowV) { rimC = '#ffb400'; midC = '#fff2b4'; tipC = '#d97a00'; } // the golden hero (a golden core unlocks it)
   // the charge repaints the ball: the shot heats it from sulfur to electric ice-blue (white-hot, shuddering at
   // full); the discharge floods it teal. Both ease in, so a tap shows nothing and a long hold shows everything.
   if (form) { rimC = FORMS[form].rim; midC = FORMS[form].mid; tipC = FORMS[form].tip; }
@@ -2581,6 +2620,13 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   // the PAINTED body (Art Desk, hero-ball sheet): one drawing per power state, turned by the roll
   const painted = null; // (the painted discs are retired: the fluff below is drawn live so it can breathe)
   fluffBody(ctx, R, HERO.roll, time, vf, p, lowV, flash, cf, rfHero);
+  if (HERO.gold) { // a golden halo and a couple of glints orbiting the fluff
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const gh = ctx.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 1.9); gh.addColorStop(0, 'rgba(255,205,60,0.35)'); gh.addColorStop(1, 'rgba(255,205,60,0)');
+    ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, TAU); ctx.fill(); ctx.restore();
+    const spk = sprite('fx/spark');
+    if (spk) for (let i = 0; i < 2; i++) { const a = time * 2.2 + i * Math.PI, r = R * 1.35, sz = R * 0.5; ctx.drawImage(spk.img, Math.cos(a) * r - sz / 2, Math.sin(a) * r - sz / 2, sz, sz); }
+  }
   if (painted) {
     const d = R * 2.08 / painted.meta.h; // every state at the same ball size (sparks may spill past it)
     ctx.save(); ctx.rotate(HERO.roll); ctx.drawImage(painted.img, -painted.meta.w * d / 2, -painted.meta.h * d / 2, painted.meta.w * d, painted.meta.h * d); ctx.restore();

@@ -90,7 +90,8 @@ export default {
       'resetBody': "Visi atbloķētie līmeņi tiks zaudēti. Sākt no jauna ar 1. līmeni?",
       'difficulty': "Grūtības pakāpe",
       'graphics': "Efekti",
-      'ghost': "Rekorda spoks"
+      'ghost': "Rekorda spoks",
+      'golden': "Zelta varonis"
     },
     'fx': {
       'overpowered': "PĀRSLODZE",
@@ -186,7 +187,10 @@ export default {
       'saved': "SAGLABĀTS!",
       'pow': "BLĀKŠ!",
       'yum': "ŅAM!",
-      'whee': "URĀ!"
+      'whee': "URĀ!",
+      'bside': "B PUSE!",
+      'core': "ZELTA KODOLS!",
+      'nohit': "BEZ SITIENIEM!"
     },
     'graphics': {
       'auto': "Automātiski",
