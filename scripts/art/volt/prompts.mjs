@@ -70,6 +70,45 @@ const parallax = (design) => [
 
 /** Every production job. `out` = art-sheets/painted/<id>.(png|jpg). */
 export const JOBS = [
+  // roadmap #6: the Storm Dynamo charge-up, painted (the code drew its flames, column, rings and rocks)
+  { id: 'pump-aura', prompt: sheet({
+    intro: 'a sheet of six POWER-UP FLAME AURAS for a super-charge scene: tall flames of pure electric energy that burn BEHIND the hero', cols: 3, rows: 2,
+    cells: [
+      'GOLD AURA, frame A: one tall flame of energy shaped like a burning crown, wide at the bottom, many sharp tongues licking upward; layers from outside in: deep orange, sulfur yellow, cream-white heart.',
+      'BLUE AURA, frame A: the same kind of tall flame, in storm blue: deep blue outside, bright cyan, white heart, with two small jagged lightning forks inside it.',
+      'VIOLET AURA, frame A: the same kind of tall flame, the biggest and wildest: deep violet outside, bright lilac, white heart, with several jagged lightning forks breaking out of it.',
+      'GOLD AURA, frame B: the SAME gold flame as cell 1 a moment later: same size and colours, the tongues flickered into different positions.',
+      'BLUE AURA, frame B: the SAME blue flame as cell 2 a moment later, tongues and forks in different positions.',
+      'VIOLET AURA, frame B: the SAME violet flame as cell 3 a moment later, tongues and forks in different positions.'
+    ],
+    consistency: 'Every flame is EMPTY of any creature: NO face, NO ball, NO character, only fire-like energy. Each is one solid opaque shape with a thick black ink outline and halftone shading, symmetrical enough to centre on a ball, its widest part low.',
+    scale: 'SIZE: each flame fills about 85% of its cell height.'
+  }) },
+  { id: 'pump-fx', prompt: sheet({
+    intro: 'a sheet of six EFFECT PIECES for the same super-charge scene', cols: 3, rows: 2,
+    cells: [
+      'LIFT-OFF COLUMN: one straight VERTICAL pillar of light, much taller than wide, the same width from top to bottom, cut off flat at both ends, sulfur-yellow edges with jagged electric ripples and a cream-white core.',
+      'FLOOR SHOCK RING: one wide FLAT ring seen almost edge-on, a thin ellipse much wider than tall, sulfur yellow with a cream inner edge and small jagged spikes pointing outward; its middle is empty magenta.',
+      'BURST RING: one round jagged explosion ring seen from the front, like a comic impact star outline, sulfur yellow and cream with spikes all around; its middle is empty magenta.',
+      'ROCK 1: one small chunk of broken storm-slate floor tile, angular, with a thick ink outline.',
+      'ROCK 2: a smaller sharper shard of the same slate with one cream rivet.',
+      'ROCK 3: a bent scrap of rusty metal plate with two bolts.'
+    ],
+    consistency: 'All pieces are solid opaque shapes with thick black ink outlines and halftone shading; NO creatures, NO faces.',
+    scale: 'SIZE: the column and rings fill about 85% of their cell, the rocks about 50%.'
+  }) },
+  // roadmap #7: the loading bar's character, charging up as the bar fills
+  { id: 'loader-hero', prompt: sheet({
+    intro: 'a sheet of FOUR states of the hero charging up, for a loading bar', cols: 4, rows: 1,
+    cells: [
+      'EMPTY: a small fluffy BALL of living electricity with NO arms and NO legs, its whole outline spiky and fuzzy like a puffed-up fur ball, a thick black ink outline, TWO VERY BIG round eyes with white highlights, a tiny cute mouth, completely uncharged: pale chalk WHITE and light grey, no yellow at all, no glow, no bolts, sleepy half-closed grey eyes, small flat mouth.',
+      'HALF: the SAME hero, waking up: cream-white with a pale yellow rim, open teal eyes, a small smile, one little yellow lightning bolt poking out.',
+      'CHARGED: the SAME hero, full of power: bright sulfur yellow with a cream-white middle, big shining teal eyes, happy open smile, three little lightning bolts poking out.',
+      'OVERCHARGED: the SAME hero, blazing: bright yellow with a white-hot middle, fierce excited eyes with brows pushed down, a wide grin, many big lightning bolts bursting out all around.'
+    ],
+    consistency: 'It is ONE character in four moods: exactly the same body size, the same fuzzy outline and the same face position in all four. Cute and chunky, NO arms, NO legs, NO ground.',
+    scale: 'SIZE: the ball itself is the same size in every cell, about 60% of the cell width; bolts may reach further.'
+  }) },
   { id: 'tower-tiles', prompt: sheet({
     intro: 'a sheet of four building pieces for the climbing towers of a platformer level', cols: 4, rows: 1,
     cells: [

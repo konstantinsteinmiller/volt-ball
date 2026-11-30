@@ -36,6 +36,9 @@ const ARCHETYPES = ['gunner', 'diver', 'warden', 'overlord'];
 /** The ride-in robot, its signpost and the barricade only its fists break (mech.js). */
 const MECH_ART = ['rig/mech-body', 'rig/mech-arm', 'rig/mech-leg', 'ui/sign-mech', 'prop/mech-gate', 'prop/mech-gate-dented'];
 
+/** The Storm Dynamo's charge-up: three auras of two frames, the lift-off column, rings and rubble. */
+const PUMP_ART = ['aura-1a', 'aura-1b', 'aura-2a', 'aura-2b', 'aura-3a', 'aura-3b', 'lift-column', 'lift-ring', 'lift-burst', 'rock-1', 'rock-2', 'rock-3'].map((k) => `fx/${k}`);
+
 /** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
 const CORE = [
   'hero/ball', 'hero/ball-drained', 'hero/ball-over', 'hero/ball-hit',
@@ -59,7 +62,7 @@ export const stageArt = (level, ctx = {}) => {
   }
   const add = (cond, ...keys) => { if (cond) for (const k of keys) out.add(k); };
   const plats = level.platforms || [];
-  add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
+  add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
   add(level.mechs?.length, ...MECH_ART);
   add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');
@@ -94,7 +97,7 @@ export const lateArt = (level) => {
   const sx = level.spawn?.x ?? 0, far = (x) => Math.abs(x - sx) > FAR;
   const out = [];
   if (level.mechs?.length && level.mechs.every((m) => far(m.x))) out.push(...MECH_ART);
-  if (level.exit && far(level.exit.x)) out.push('prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full');
+  if (level.exit && far(level.exit.x)) out.push('prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
   if (level.strikes?.length && !level.boss && level.strikes.every((s) => far(s.x))) out.push('fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst');
   return out;
 };

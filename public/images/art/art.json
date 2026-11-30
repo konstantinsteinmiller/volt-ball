@@ -1060,5 +1060,77 @@
   "h": 340,
   "faces": "right",
   "from": "mech-wrecked"
+ },
+ "fx/aura-1a": {
+  "w": 322,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/aura-2a": {
+  "w": 303,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/aura-3a": {
+  "w": 364,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/aura-1b": {
+  "w": 321,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/aura-2b": {
+  "w": 313,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/aura-3b": {
+  "w": 363,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-aura"
+ },
+ "fx/lift-column": {
+  "w": 165,
+  "h": 420,
+  "faces": "front",
+  "from": "pump-fx"
+ },
+ "fx/lift-ring": {
+  "w": 531,
+  "h": 227,
+  "faces": "front",
+  "from": "pump-fx"
+ },
+ "fx/lift-burst": {
+  "w": 347,
+  "h": 340,
+  "faces": "front",
+  "from": "pump-fx"
+ },
+ "fx/rock-1": {
+  "w": 255,
+  "h": 222,
+  "faces": "front",
+  "from": "pump-fx"
+ },
+ "fx/rock-2": {
+  "w": 183,
+  "h": 206,
+  "faces": "front",
+  "from": "pump-fx"
+ },
+ "fx/rock-3": {
+  "w": 320,
+  "h": 203,
+  "faces": "front",
+  "from": "pump-fx"
  }
 }

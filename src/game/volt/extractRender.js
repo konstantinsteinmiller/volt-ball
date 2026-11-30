@@ -1,6 +1,6 @@
 // extractRender.js — the Storm Dynamo and the charge-up on it. Built for weak devices: ONE glow baked into a small bitmap
-// once, a handful of the painted bolts, a capped ring of rising pebbles and two jagged flame polygons. No blur, no filters,
-// no full-screen passes, no gradients made per frame.
+// once, a handful of the painted bolts, a capped ring of rising rocks and one painted aura. No blur, no filters, no
+// full-screen passes, no gradients made per frame. Every piece has a code-drawn stand-in until its painting is in.
 
 import { sprite, drawSprite } from './art.js';
 import { EXTRACT, dynamoAt, formOf } from './extract.js';
@@ -117,6 +117,9 @@ const flame = (ctx, cx, cy, rx, ry, time, seed, fill, line = 0) => {
   else { ctx.fillStyle = fill; ctx.fill(); }
 };
 
+/** The painted aura's heart sits this far up from its bottom edge: that point goes on the ball. */
+const AURA_HEART = 0.18;
+
 /** Behind the hero: the aura. */
 export const drawAura = (ctx, player, x, time) => {
   if (!x || x.phase === 'roll') return;
@@ -125,6 +128,14 @@ export const drawAura = (ctx, player, x, time) => {
   // the electricity level: the aura steps up with each form and swells a little inside it
   const rx = (22 + 18 * form + 14 * p) * beat, ry = (26 + 26 * form + 22 * p) * beat;
   drawGlow(ctx, cx, cy, rx * 2.3, ry * 1.9, 0.55 + 0.35 * p, form);
+  // both flicker frames are asked for at once, so the second never pops in half way
+  const a = sprite(`fx/aura-${form}a`), b = sprite(`fx/aura-${form}b`);
+  if (a && b) {
+    const s = Math.floor(time * 9) % 2 ? b : a;
+    const h = ry * 2.9, w = (h * s.meta.w) / s.meta.h;
+    ctx.save(); ctx.globalAlpha = 0.92; ctx.drawImage(s.img, cx - w / 2, cy - h * (1 - AURA_HEART), w, h); ctx.restore();
+    return;
+  }
   ctx.save(); ctx.globalAlpha = 0.85;
   flame(ctx, cx, cy, rx * 1.12, ry * 1.1, time, 3, outer);
   flame(ctx, cx, cy, rx * 0.86, ry * 0.82, time, 19, middle);
@@ -141,9 +152,17 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // pebbles and flecks rising, more the fuller it gets
   const n = reduced ? 6 : 8 + Math.round(p * 12);
+  const rocks = [sprite('fx/rock-1'), sprite('fx/rock-2'), sprite('fx/rock-3')];
   for (let i = 0; i < n; i++) {
     const k = (time * (0.5 + hash(i) * 0.9) + hash(i * 7)) % 1;
     const px = d.x + (hash(i * 3) - 0.5) * 260, py = d.y - k * (120 + 170 * p), s = (3 + hash(i * 5) * 7) * (1 - k);
+    const rock = rocks[i % 3];
+    if (rock) {
+      if (s < 0.6) continue;
+      const h = s * 2.4, w = (h * rock.meta.w) / rock.meta.h;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(hash(i * 11) * TAU + time * (hash(i * 13) - 0.5) * 3); ctx.drawImage(rock.img, -w / 2, -h / 2, w, h); ctx.restore();
+      continue;
+    }
     ctx.fillStyle = INK; ctx.fillRect(px - s / 2 - 1.5, py - s / 2 - 1.5, s + 3, s + 3);
     ctx.fillStyle = i % 3 ? F.aura[1] : '#e8dcc0'; ctx.fillRect(px - s / 2, py - s / 2, s, s);
   }
@@ -162,8 +181,14 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
   // shock rings pushed out along the floor, one per half second (and one per press)
   const rings = [(time * 2) % 1, (time * 2 + 0.5) % 1];
   if (x.pulse > 0) rings.push(1 - x.pulse);
+  const ring = sprite('fx/lift-ring');
   for (const k of rings) {
     ctx.globalAlpha = (1 - k) * (0.35 + 0.5 * p);
+    if (ring) {
+      const rw = 60 + k * (130 + 90 * p), rh = 10 + k * 26;
+      ctx.drawImage(tinted('fx/lift-ring', ring.img, F.bolt), d.x - rw * 1.06, d.y - 6 - rh * 1.4, rw * 2.12, rh * 2.8);
+      continue;
+    }
     ctx.beginPath(); ctx.ellipse(d.x, d.y - 6, 60 + k * (130 + 90 * p), 10 + k * 26, 0, 0, TAU);
     ctx.strokeStyle = F.aura[1]; ctx.lineWidth = 2 + 6 * (1 - k); ctx.stroke();
   }
@@ -171,12 +196,26 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
   if (x.burst > 0) { // a new form breaks out: a jagged shock ring bursting off the ball
     const k = 1 - x.burst;
     ctx.globalAlpha = x.burst;
-    flame(ctx, cx, cy, 40 + k * 210, 40 + k * 190, time, 7, F.aura[1], 4 + 9 * x.burst);
+    const burst = sprite('fx/lift-burst');
+    if (burst) { const r = (40 + k * 210) * 1.15; ctx.drawImage(tinted('fx/lift-burst', burst.img, F.bolt), cx - r, cy - r, r * 2, r * 2); }
+    else flame(ctx, cx, cy, 40 + k * 210, 40 + k * 190, time, 7, F.aura[1], 4 + 9 * x.burst);
     ctx.globalAlpha = 1;
   }
   if (x.phase === 'launch') { // the column that takes it up
     const k = Math.min(1, x.t / EXTRACT.launch), w = 36 + 90 * Math.sin(Math.min(1, k * 1.4) * Math.PI);
-    for (const [col, f] of [[F.aura[0], 1], [F.aura[1], 0.68], [F.aura[2], 0.34]]) { ctx.fillStyle = col; ctx.globalAlpha = 0.9 * (1 - k * 0.35); ctx.fillRect(d.x - (w * f) / 2, cy - 1200, w * f, d.y - cy + 1200); }
+    const column = sprite('fx/lift-column');
+    if (column) {
+      // tiled upwards, so the ripples keep their shape however tall the lift gets
+      const cw = w * 1.35, ch = (cw * column.meta.h) / column.meta.w, art = tinted('fx/lift-column', column.img, F.bolt);
+      ctx.globalAlpha = 0.95 * (1 - k * 0.35);
+      for (let y = d.y - ((time * 900) % ch); y > cy - 1200 - ch; y -= ch) {
+        const top = y - ch, h = Math.min(ch, d.y - top);
+        ctx.drawImage(art, 0, 0, art.width, (art.height * h) / ch, d.x - cw / 2, top, cw, h + 1);
+      }
+      // the piece just above the floor, so no gap opens as the tiles scroll up
+      const foot = (time * 900) % ch;
+      if (foot > 0) ctx.drawImage(art, 0, 0, art.width, (art.height * foot) / ch, d.x - cw / 2, d.y - foot, cw, foot);
+    } else for (const [col, f] of [[F.aura[0], 1], [F.aura[1], 0.68], [F.aura[2], 0.34]]) { ctx.fillStyle = col; ctx.globalAlpha = 0.9 * (1 - k * 0.35); ctx.fillRect(d.x - (w * f) / 2, cy - 1200, w * f, d.y - cy + 1200); }
     ctx.globalAlpha = 1;
     drawGlow(ctx, d.x, d.y - 10, 220, 80, 1 - k, form);
   }

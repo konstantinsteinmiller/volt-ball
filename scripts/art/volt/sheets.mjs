@@ -57,6 +57,9 @@ export const ART_SHEETS = [
   { id: 'rig-brute-leg', source: 'art-sheets/painted/brute-leg-cells', kind: 'rig', mode: 'grid', faces: 'right', captions: false, maxH: 200, rows: [['brute-leg']] },
   { id: 'mech-wrecked', source: 'art-sheets/painted/mech-wrecked-cells', kind: 'prop', mode: 'grid', faces: 'right', captions: false, maxH: 340, rows: [['mech-wrecked']] },
   { id: 'hero-bolts', source: 'art-sheets/painted/hero-bolts', kind: 'fx', mode: 'grid', faces: 'right', maxH: 160, rows: [['hero-bolt-1', 'hero-bolt-2', 'hero-bolt-3', 'hero-bolt-4'], ['hero-bolt-5', 'hero-bolt-6', 'hero-spark', 'hero-crackle']] },
+  // roadmap #6: the Storm Dynamo charge-up (tidied first by pumpCells.py)
+  { id: 'pump-aura', source: 'art-sheets/painted/pump-aura-cells', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 340, rows: [['aura-1a', 'aura-2a', 'aura-3a'], ['aura-1b', 'aura-2b', 'aura-3b']] },
+  { id: 'pump-fx', source: 'art-sheets/painted/pump-fx-cells', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 420, rows: [['lift-column', 'lift-ring', 'lift-burst'], ['rock-1', 'rock-2', 'rock-3']] },
   { id: 'extractor', source: 'art-sheets/painted/extractor', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['extractor-off', 'extractor-on', 'extractor-full']] },
   { id: 'tower-tiles', source: 'art-sheets/painted/tower-tiles-cells', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, rows: [['wall-smooth', null, 'sign-climb', 'switch-post']] },
   { id: 'wall-column', source: 'art-sheets/painted/wall-column-cells', kind: 'prop', mode: 'grid', faces: 'front', maxH: 420, captions: false, rows: [['wall-climb']] },
