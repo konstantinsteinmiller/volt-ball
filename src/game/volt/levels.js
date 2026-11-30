@@ -15,11 +15,13 @@
 
 import { addTower } from './towers.js';
 import { addMechPassage } from './mechPassages.js';
+import { openStage } from './towers.js';
+import { addFoePassage } from './foePassages.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 16;
+export const LEVELS_REV = 17;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -799,6 +801,8 @@ export const FLAT_LEVELS = import.meta.env?.VITEST ? structuredClone(LEVELS) : n
 for (const [id, spec] of TOWERS) addTower(LEVELS[id - 1], spec);
 // ...and some have a stretch built for the ride-in robot (mechPassages.js), cut in after the climbs
 for (const l of LEVELS) addMechPassage(l.id, l);
+// ...and from stage 4 on, one built around the newer foes (foePassages.js), after all of those
+for (const l of LEVELS) addFoePassage(l.id, l, openStage);
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
@@ -814,4 +818,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 1: 120, 2: 240, 3: 60, 4: 252, 5: 310, 6: 60, 7: 300, 8: 410, 9: 70, 10: 250, 11: 255, 12: 120 };
+export const PAR = { 1: 120, 2: 240, 3: 60, 4: 275, 5: 335, 6: 60, 7: 330, 8: 440, 9: 70, 10: 285, 11: 295, 12: 120 };

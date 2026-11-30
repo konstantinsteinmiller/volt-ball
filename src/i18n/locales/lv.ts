@@ -144,7 +144,15 @@ export default {
       'mech': "Lec robotā!",
       'punch': "Tā dūres sagrauj tēraudu",
       'swarm': "Šauj uz spietu!",
-      'bomber': "Slēpies zem sijām"
+      'bomber': "Slēpies zem sijām",
+      'mole': "Metiens pret vilkmi!",
+      'mirror': "Spogulis atmet šāvienus",
+      'jelly': "Pilns lādiņš to pārsprāgst",
+      'runner': "Šauj, kad tuvu biedri",
+      'snail': "Novērsies, lai atveras",
+      'spider': "Metiens pārrauj kabeli",
+      'mimic': "Dažas kapsulas kož",
+      'wheel': "Izlāde to aptur"
     },
     'rush': {
       'title': "Bosu maratons"

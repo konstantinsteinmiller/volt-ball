@@ -144,7 +144,15 @@ export default {
       'mech': "Šok į robotą!",
       'punch': "Jo kumščiai daužo plieną",
       'swarm': "Šauk į spiečių!",
-      'bomber': "Slėpkis po sijomis"
+      'bomber': "Slėpkis po sijomis",
+      'mole': "Šuolis prieš trauką!",
+      'mirror': "Veidrodis grąžina šūvius",
+      'jelly': "Pilnas užtaisas susprogdina",
+      'runner': "Šauk, kai šalia draugai",
+      'snail': "Nusisuk, ir atsivers",
+      'spider': "Šuoliu nutrauk laidą",
+      'mimic': "Kai kurios kapsulės kanda",
+      'wheel': "Išlydis jį sustabdo"
     },
     'rush': {
       'title': "Bosų maratonas"

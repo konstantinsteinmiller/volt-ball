@@ -144,7 +144,15 @@ export default {
       'mech': "Spring in de robot!",
       'punch': "Zijn vuisten breken staal",
       'swarm': "Schiet de zwerm neer!",
-      'bomber': "Schuil onder de balken"
+      'bomber': "Schuil onder de balken",
+      'mole': "Dash tegen de zuigkracht!",
+      'mirror': "Spiegels kaatsen terug",
+      'jelly': "Eén volle lading knapt hem",
+      'runner': "Schiet hem bij zijn vrienden",
+      'snail': "Kijk weg om te openen",
+      'spider': "Dash om de kabel te breken",
+      'mimic': "Sommige capsules bijten",
+      'wheel': "Een ontlading stopt het"
     },
     'rush': {
       'title': "Baas-marathon"

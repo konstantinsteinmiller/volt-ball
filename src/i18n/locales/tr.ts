@@ -144,7 +144,15 @@ export default {
       'mech': "Robota atla!",
       'punch': "Yumrukları çeliği kırar",
       'swarm': "Sürüyü vur!",
-      'bomber': "Kirişlerin altına saklan"
+      'bomber': "Kirişlerin altına saklan",
+      'mole': "Çekime karşı atıl!",
+      'mirror': "Ayna atışı geri yollar",
+      'jelly': "Tam şarj patlatır",
+      'runner': "Dostları yanında vur",
+      'snail': "Açması için arkanı dön",
+      'spider': "Kabloyu atılarak kopar",
+      'mimic': "Bazı kapsüller ısırır",
+      'wheel': "Deşarj onu durdurur"
     },
     'rush': {
       'title': "Boss maratonu"

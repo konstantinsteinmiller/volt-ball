@@ -144,7 +144,15 @@ export default {
       'mech': "¡Súbete al robot!",
       'punch': "Sus puños rompen el acero",
       'swarm': "¡Dispara al enjambre!",
-      'bomber': "Cúbrete bajo las vigas"
+      'bomber': "Cúbrete bajo las vigas",
+      'mole': "¡Dash contra el imán!",
+      'mirror': "El espejo devuelve tiros",
+      'jelly': "Una carga total lo revienta",
+      'runner': "Dispárale junto a otros",
+      'snail': "Mira atrás para abrirlo",
+      'spider': "Dash corta el cable",
+      'mimic': "Algunas cápsulas muerden",
+      'wheel': "La descarga la frena"
     },
     'rush': {
       'title': "Desfile de jefes"

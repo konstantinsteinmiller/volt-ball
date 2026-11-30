@@ -144,7 +144,15 @@ export default {
       'mech': "Salta dentro do robot!",
       'punch': "Os seus puños rompen o aceiro",
       'swarm': "Dispara ao enxame!",
-      'bomber': "Protéxete baixo as vigas"
+      'bomber': "Protéxete baixo as vigas",
+      'mole': "Impulso contra o imán!",
+      'mirror': "O espello devolve tiros",
+      'jelly': "Unha carga chea estoupa",
+      'runner': "Dispáralle cerca dos seus",
+      'snail': "Dá as costas para abrilo",
+      'spider': "O impulso rompe o cable",
+      'mimic': "Algunhas cápsulas morden",
+      'wheel': "A descarga detena"
     },
     'rush': {
       'title': "Maratón de xefes"

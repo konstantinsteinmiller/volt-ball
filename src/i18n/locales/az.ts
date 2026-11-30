@@ -144,7 +144,15 @@ export default {
       'mech': "Robota tullan!",
       'punch': "Yumruqları poladı sındırır",
       'swarm': "Sürünü vur!",
-      'bomber': "Tirlərin altında gizlən"
+      'bomber': "Tirlərin altında gizlən",
+      'mole': "Cazibəyə qarşı atıl!",
+      'mirror': "Güzgü atəşi qaytarır",
+      'jelly': "Tam enerji partladır",
+      'runner': "Dostlarının yanında vur",
+      'snail': "Açılsın deyə arxanı çevir",
+      'spider': "Atılıb kabeli qır",
+      'mimic': "Bəzi kapsullar dişləyir",
+      'wheel': "Boşalma onu saxlayır"
     },
     'rush': {
       'title': "Boss marafonu"

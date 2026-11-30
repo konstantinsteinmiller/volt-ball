@@ -144,7 +144,15 @@ export default {
       'mech': "Salta para o robô!",
       'punch': "Os punhos dele partem aço",
       'swarm': "Dispara sobre o enxame!",
-      'bomber': "Abriga-te sob as vigas"
+      'bomber': "Abriga-te sob as vigas",
+      'mole': "Dash contra o íman!",
+      'mirror': "O espelho devolve os tiros",
+      'jelly': "Uma carga cheia rebenta-o",
+      'runner': "Dispara junto dos amigos",
+      'snail': "Vira as costas para abrir",
+      'spider': "Dash parte o cabo",
+      'mimic': "Há cápsulas que mordem",
+      'wheel': "A descarga trava-a"
     },
     'rush': {
       'title': "Corrida de chefes"

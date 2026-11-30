@@ -144,7 +144,15 @@ export default {
       'mech': "Hoppa in i roboten!",
       'punch': "Nävarna krossar stål",
       'swarm': "Skjut svärmen!",
-      'bomber': "Sök skydd under balkarna"
+      'bomber': "Sök skydd under balkarna",
+      'mole': "Rusa mot dragningen!",
+      'mirror': "Spegeln skickar tillbaka",
+      'jelly': "En full laddning räcker",
+      'runner': "Skjut den bland vännerna",
+      'snail': "Vänd bort för att öppna",
+      'spider': "Rusa så brister kabeln",
+      'mimic': "Vissa kapslar bits",
+      'wheel': "En urladdning stoppar den"
     },
     'rush': {
       'title': "Bossrusning"

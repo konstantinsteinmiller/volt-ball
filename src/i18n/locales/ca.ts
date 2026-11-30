@@ -144,7 +144,15 @@ export default {
       'mech': "Salta dins del robot!",
       'punch': "Els seus punys trenquen l’acer",
       'swarm': "Dispara a l’eixam!",
-      'bomber': "Protegeix-te sota les bigues"
+      'bomber': "Protegeix-te sota les bigues",
+      'mole': "Embranzida contra l'imant!",
+      'mirror': "El mirall retorna els trets",
+      'jelly': "Una càrrega plena el rebenta",
+      'runner': "Dispara'l a prop dels altres",
+      'snail': "Gira't perquè s'obri",
+      'spider': "Embranzida i trenca el cable",
+      'mimic': "Algunes càpsules mosseguen",
+      'wheel': "La descàrrega l'atura"
     },
     'rush': {
       'title': "Marató de caps"

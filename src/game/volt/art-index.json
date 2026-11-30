@@ -1132,5 +1132,54 @@
   "h": 203,
   "faces": "front",
   "from": "pump-fx"
+ },
+ "anim/mirror": {
+  "w": 200,
+  "h": 125,
+  "faces": "right",
+  "from": "foe-mirror",
+  "frames": 8
+ },
+ "anim/jelly": {
+  "w": 164,
+  "h": 200,
+  "faces": "right",
+  "from": "foe-jelly",
+  "frames": 8
+ },
+ "anim/snail": {
+  "w": 200,
+  "h": 125,
+  "faces": "right",
+  "from": "foe-snail",
+  "frames": 8
+ },
+ "anim/spider": {
+  "w": 200,
+  "h": 199,
+  "faces": "right",
+  "from": "foe-spider",
+  "frames": 8
+ },
+ "anim/mimic": {
+  "w": 194,
+  "h": 200,
+  "faces": "right",
+  "from": "foe-mimic",
+  "frames": 8
+ },
+ "anim/wheel": {
+  "w": 200,
+  "h": 185,
+  "faces": "right",
+  "from": "foe-wheel",
+  "frames": 8
+ },
+ "anim/mole": {
+  "w": 200,
+  "h": 194,
+  "faces": "right",
+  "from": "foe-mole",
+  "frames": 8
  }
 }

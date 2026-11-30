@@ -128,6 +128,8 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     move(e, ['x', 'x1', 'x2']);
   }
   for (const m of level.mechs || []) move(m, ['x', 'min', 'dock']);
+  // the records of towers and passages already cut move with their stretches
+  for (const r of [...(level.towers || []), ...(level.passages || [])]) move(r, ['x']);
   if (level.exit) move(level.exit, ['x']);
   if (level.chase) {
     // a chase that would wake past the cut starts its wall past it too, or it arrives from a stretch away

@@ -3,6 +3,7 @@
 // All functions operate on the World passed in (no engine state of their own).
 
 import { TUNING } from './tuning.js';
+import { isNewFoe, updateNewFoe, resetNewFoe } from './newFoes.js';
 import { TAU, rrange, clamp, rng, approach, aabbOverlap } from './core.js';
 
 const ET = TUNING;
@@ -153,11 +154,13 @@ const updateBrute = (world, e, dt, player) => {
 /** After a respawn: what had woken goes home and to sleep; the foreman is whole again. */
 export const resetFoes = (world) => {
   for (const e of world.enemies) {
-    if (!e.alive || !(e.type === 'swarm' || e.type === 'brute')) continue;
+    if (!e.alive) continue;
+    if (isNewFoe(e.type)) { resetNewFoe(e); continue; }
+    if (!(e.type === 'swarm' || e.type === 'brute')) continue;
     e.x = e.baseX; e.y = e.baseY; e.awake = false; e.state = null; e.windup = 0; e.rushing = false;
     if (e.type === 'brute') e.hp = e.maxHp;
   }
-  world.swarmBites = 0;
+  world.swarmBites = 0; world.tether = null; world.pull = 0;
 };
 
 export const updateEnemies = (world, dt, player) => {
@@ -226,6 +229,7 @@ export const updateEnemies = (world, dt, player) => {
     else if (e.type === 'swarm') updateSwarm(world, e, dt, player);
     else if (e.type === 'chick') updateChick(world, e, dt, player);
     else if (e.type === 'brute') updateBrute(world, e, dt, player);
+    else if (isNewFoe(e.type)) updateNewFoe(world, e, dt, player);
     // tank: a stationary blocker whose cannon lobs a shell when the player is in range
     if (e.type === 'tank' && player && player.alive) {
       const tx = e.x + e.w / 2, ty = e.y + e.h * 0.25, dx = player.cx - tx;

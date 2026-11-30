@@ -144,7 +144,15 @@ export default {
       'mech': "Hyppää robottiin!",
       'punch': "Sen nyrkit murskaavat teräksen",
       'swarm': "Ammu parvi!",
-      'bomber': "Suojaudu palkkien alle"
+      'bomber': "Suojaudu palkkien alle",
+      'mole': "Syöksy vetoa vastaan!",
+      'mirror': "Peili palauttaa laukaukset",
+      'jelly': "Täysi lataus räjäyttää",
+      'runner': "Ammu se kavereiden luona",
+      'snail': "Käänny pois, niin aukeaa",
+      'spider': "Syöksy katkaisee kaapelin",
+      'mimic': "Jotkin kapselit purevat",
+      'wheel': "Purkaus pysäyttää sen"
     },
     'rush': {
       'title': "Pomojen putki"

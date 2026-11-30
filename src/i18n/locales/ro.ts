@@ -144,7 +144,15 @@ export default {
       'mech': "Sari în robot!",
       'punch': "Pumnii lui sparg oțelul",
       'swarm': "Trage în roi!",
-      'bomber': "Adăpostește-te sub grinzi"
+      'bomber': "Adăpostește-te sub grinzi",
+      'mole': "Fugi contra atracției!",
+      'mirror': "Oglinda întoarce focul",
+      'jelly': "O încărcare plină o sparge",
+      'runner': "Trage-l lângă prieteni",
+      'snail': "Întoarce-te ca să se deschidă",
+      'spider': "Dash ca să rupi cablul",
+      'mimic': "Unele capsule mușcă",
+      'wheel': "Descărcarea o oprește"
     },
     'rush': {
       'title': "Maraton de boși"

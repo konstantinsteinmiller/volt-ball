@@ -144,7 +144,15 @@ export default {
       'mech': "跳进机器人！",
       'punch': "铁拳能砸穿钢板",
       'swarm': "射击虫群！",
-      'bomber': "躲到钢梁下面"
+      'bomber': "躲到钢梁下面",
+      'mole': "冲刺对抗吸力！",
+      'mirror': "镜子会反弹射击",
+      'jelly': "一次满蓄力即爆",
+      'runner': "趁它在同伴旁射击",
+      'snail': "背对它就会打开",
+      'spider': "冲刺扯断电缆",
+      'mimic': "有些胶囊会咬人",
+      'wheel': "放电能让它停下"
     },
     'rush': {
       'title': "首领连战"

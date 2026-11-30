@@ -148,7 +148,15 @@ export default {
       'mech': "Hop into the robot!",
       'punch': "Its fists smash steel",
       'swarm': "Shoot the swarm!",
-      'bomber': "Duck under girders"
+      'bomber': "Duck under girders",
+      'mole': "Dash against the pull!",
+      'mirror': "Mirrors throw shots back",
+      'jelly': "One full charge pops it",
+      'runner': "Shoot it near its friends",
+      'snail': "Look away to open it",
+      'spider': "Dash to snap the cable",
+      'mimic': "Some capsules bite",
+      'wheel': "A burst stalls it"
     },
     'rush': {
       'title': "Boss rush"

@@ -144,7 +144,15 @@ export default {
       'mech': "Ugorj a robotba!",
       'punch': "Az ökle átüti az acélt",
       'swarm': "Lődd le a rajt!",
-      'bomber': "Bújj a gerendák alá"
+      'bomber': "Bújj a gerendák alá",
+      'mole': "Suhanj a vonzás ellen!",
+      'mirror': "A tükör visszalő",
+      'jelly': "Egy teljes töltet kipukkasztja",
+      'runner': "Lődd a társai mellett",
+      'snail': "Fordulj el, és kinyílik",
+      'spider': "Suhanással tépd el a kábelt",
+      'mimic': "Van, amelyik kapszula harap",
+      'wheel': "A kisülés megállítja"
     },
     'rush': {
       'title': "Főellenség-roham"

@@ -144,7 +144,15 @@ export default {
       'mech': "Saute dans le robot !",
       'punch': "Ses poings brisent l’acier",
       'swarm': "Tire sur l’essaim !",
-      'bomber': "Abrite-toi sous les poutres"
+      'bomber': "Abrite-toi sous les poutres",
+      'mole': "Dash contre l'aimant !",
+      'mirror': "Le miroir renvoie les tirs",
+      'jelly': "Une charge pleine l'éclate",
+      'runner': "Tirez près de ses amis",
+      'snail': "Détournez-vous pour l'ouvrir",
+      'spider': "Dash pour rompre le câble",
+      'mimic': "Certaines capsules mordent",
+      'wheel': "La décharge la bloque"
     },
     'rush': {
       'title': "Ruée des boss"

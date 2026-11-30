@@ -113,7 +113,7 @@ export class Skills {
     // hit sits at t ≈ len.
     let killed = false;
     const hits = []; // the renderer arcs lightning from the beam to every foe it struck
-    for (const e of world.enemies) if (e.alive && touches(e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, 'beam')) killed = true; }
+    for (const e of world.enemies) if (e.alive && touches(e)) { hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 }); if (world.damageEnemy(e, dmg, isMax ? 'max' : 'beam', player.cx)) killed = true; }
     for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) world.damageBreakable(b, dmg); }
     if (world.boss && world.boss.alive && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeHit(world, juice, audio, player, isMax ? 1 : frac); } // every shot hurts, in proportion to its charge
     if (killed && isMax) juice?.hitstop(ST.hitstopKill); // hitstop on a Max Power kill (roadmap #5)
@@ -198,7 +198,7 @@ export const updateRadial = (world, juice) => {
   };
   for (const sw of world.switches) if (!sw.on && !sw.shotOnly && within({ x: sw.x, y: sw.y })) { world.triggerSwitch(sw); juice?.switchSpark(sw.x, sw.y); }
   for (const t of world.traps) if (r.big && t.armed && within(t)) { t.armed = false; juice?.trapDetonate(t.x + t.w / 2, t.y + t.h / 2); }
-  for (const e of world.enemies) if (e.alive && !r.hit.has(e) && within(e)) { r.hit.add(e); if (e.shield) e.shield = false; world.damageEnemy(e, r.dmg, 'radial'); juice?.switchSpark(e.x + e.w / 2, e.y + e.h / 2); }
+  for (const e of world.enemies) if (e.alive && !r.hit.has(e) && within(e)) { r.hit.add(e); if (e.shield) e.shield = false; world.damageEnemy(e, r.dmg, 'radial', r.x); juice?.switchSpark(e.x + e.w / 2, e.y + e.h / 2); }
   for (const b of world.breakables) if (b.alive && !r.hit.has(b) && within(b)) { r.hit.add(b); world.damageBreakable(b, r.dmg); }
   // the burst reaches the boss too: a sliver for a tap, a real bite for a charged wave
   const bs = world.boss;

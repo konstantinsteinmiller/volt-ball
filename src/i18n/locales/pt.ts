@@ -144,7 +144,15 @@ export default {
       'mech': "Pule no robô!",
       'punch': "Os punhos dele quebram aço",
       'swarm': "Atire no enxame!",
-      'bomber': "Abrigue-se sob as vigas"
+      'bomber': "Abrigue-se sob as vigas",
+      'mole': "Dash contra o ímã!",
+      'mirror': "O espelho devolve tiros",
+      'jelly': "Uma carga cheia estoura",
+      'runner': "Atire perto dos amigos",
+      'snail': "Olhe para longe para abrir",
+      'spider': "Dash arrebenta o cabo",
+      'mimic': "Algumas cápsulas mordem",
+      'wheel': "A descarga a trava"
     },
     'rush': {
       'title': "Corrida de chefes"

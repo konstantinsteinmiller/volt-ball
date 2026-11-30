@@ -144,7 +144,15 @@ export default {
       'mech': "Robot ichiga sakra!",
       'punch': "Mushtlari po‘latni sindiradi",
       'swarm': "To‘dani oting!",
-      'bomber': "To‘sinlar ostiga yashirining"
+      'bomber': "To‘sinlar ostiga yashirining",
+      'mole': "Tortishga qarshi shiddat!",
+      'mirror': "Ko'zgu o'qni qaytaradi",
+      'jelly': "To'liq quvvat yoradi",
+      'runner': "Do'stlari yonida ot",
+      'snail': "Ochilishi uchun teskari qara",
+      'spider': "Shiddat bilan simni uz",
+      'mimic': "Ba'zi kapsulalar tishlaydi",
+      'wheel': "Razryad uni to'xtatadi"
     },
     'rush': {
       'title': "Boss marafoni"

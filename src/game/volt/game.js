@@ -679,6 +679,7 @@ export class Game {
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       updateMines(this.world, dt);
       this._foeEvents();
+      this._foePhysics(dt);
       // the Diver's gust shoves a ball that is not dashing
       if (this.world.wind && !this.player.dashing && this.player.alive) this.player.x = clamp(this.player.x + this.world.wind.vx * dt, 24, this.world.w - 24 - this.player.w);
       if (this.world.rampage) { // half its health gone: it says so before it goes wild
@@ -787,17 +788,55 @@ export class Game {
       this.juice.puff(['rig/bomb-blast'], b.x, b.y - 20, 130, 0.35); this.juice.kick(3); this.audio.shellImpact?.(true);
       if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < GT.bombRadius && p.hit(GT.bombDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
     }
+    for (const b of (w.booms || []).splice(0)) this._boom(b);
+    for (const e of (w.bites || []).splice(0)) {
+      if (p.alive && !p.over && p.hit(GT.mimicDrain)) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vx = Math.sign(p.cx - (e.x + e.w / 2) || 1) * 200; p.vy = -200; }
+    }
+    for (const e of w.enemies) if (e.shower) { // a popped capacitor lets all its charge go
+      e.shower = false;
+      for (let i = 0; i < 5; i++) w.dropCapsule(e.x + e.w / 2 + (i - 2) * 34, e.y + e.h / 2 - (i % 2) * 24, i === 2).homeT = 0.5 + i * 0.1;
+      this.juice.flashScreen('#aef2ff', 0.2);
+    }
     if (w.bruteWoke) { w.bruteWoke = null; this.audio.bossIntro(); this.juice.kick(5); }
     if (w.opened) { const d = w.opened; w.opened = null; this.juice.kick(4); this.juice.switchSpark(d.x + d.w / 2, d.y + d.h / 2); this.audio.switchOn?.(); }
   }
 
+  /** A fuse runner going off: the ball, every foe around it and any crystal feel it. */
+  _boom(b) {
+    const w = this.world, p = this.player, R = GT.runnerBlast;
+    this.juice.puff(['rig/bomb-blast'], b.x, b.y - 10, R * 1.5, 0.4); this.juice.kick(5); this.audio.shellImpact?.(true);
+    if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < R && p.hit(GT.runnerDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+    for (const o of w.enemies) if (o !== b.by && o.alive && Math.hypot(o.x + o.w / 2 - b.x, o.y + o.h / 2 - b.y) < R + o.w / 2) w.damageEnemy(o, 60, 'strike', b.x);
+    for (const k of w.breakables) if (k.alive && !k.steel && Math.hypot(k.x + k.w / 2 - b.x, k.y + k.h / 2 - b.y) < R + k.w) w.damageBreakable(k, 800);
+  }
+
+  /** What a foe does to the ball's position: the magnet's pull and the spider's leash. A dash beats both. */
+  _foePhysics(dt) {
+    const w = this.world, p = this.player;
+    const pull = w.pull || 0; w.pull = 0;
+    if (pull && p.alive && !p.dashing && !p.ride) p.x = clamp(p.x + pull * dt, 0, w.w - p.w);
+    const t = w.tether;
+    if (!t) return;
+    t.t -= dt;
+    if (!t.foe.alive || !p.alive || p.dashing || p.ride || t.t <= 0) {
+      w.tether = null;
+      if (p.alive) { this.juice.wallSpark(p.cx, p.cy, 8); this.audio.switchOn?.(); }
+      return;
+    }
+    const ax = t.foe.x + t.foe.w / 2, dx = p.cx - ax;
+    t.len = Math.max(GT.tetherLen * 0.7, t.len - dt * 26); // the leash reels in
+    if (Math.abs(dx) > t.len) { p.x = ax + Math.sign(dx) * t.len - p.w / 2; if (Math.sign(p.vx) === Math.sign(dx)) p.vx = 0; }
+  }
+
   _collide() {
     const p = this.player, w = this.world;
+
     // enemy + boss projectiles vs player
     for (let i = w.projectiles.length - 1; i >= 0; i--) {
       const pr = w.projectiles[i];
       if (pr.from === 'player') continue;
       if (aabbOverlap({ x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 }, p.box)) {
+        if (pr.leash && !p.dashing && !p.ride && !p.over && pr.leash.alive) this.world.tether = { foe: pr.leash, t: GT.tetherTime, len: Math.max(GT.tetherLen, Math.abs(p.cx - (pr.leash.x + pr.leash.w / 2))) };
         if (p.hit(pr.dmg)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
         w.projectiles.splice(i, 1);
       }

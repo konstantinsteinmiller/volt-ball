@@ -144,7 +144,15 @@ export default {
       'mech': "Salta nel robot!",
       'punch': "I suoi pugni sfondano l’acciaio",
       'swarm': "Spara allo sciame!",
-      'bomber': "Riparati sotto le travi"
+      'bomber': "Riparati sotto le travi",
+      'mole': "Scatta contro il magnete!",
+      'mirror': "Lo specchio rimanda i colpi",
+      'jelly': "Una carica piena lo scoppia",
+      'runner': "Colpiscilo tra i compagni",
+      'snail': "Voltati per aprirlo",
+      'spider': "Scatta per spezzare il cavo",
+      'mimic': "Certe capsule mordono",
+      'wheel': "La scarica la blocca"
     },
     'rush': {
       'title': "Assalto ai boss"

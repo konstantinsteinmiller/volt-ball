@@ -144,7 +144,15 @@ export default {
       'mech': "Hop ind i robotten!",
       'punch': "Næverne knuser stål",
       'swarm': "Skyd sværmen!",
-      'bomber': "Søg ly under bjælkerne"
+      'bomber': "Søg ly under bjælkerne",
+      'mole': "Spurt mod trækket!",
+      'mirror': "Spejlet sender skud retur",
+      'jelly': "Én fuld ladning sprænger",
+      'runner': "Skyd den blandt vennerne",
+      'snail': "Vend dig for at åbne",
+      'spider': "Spurt og knæk kablet",
+      'mimic': "Nogle kapsler bider",
+      'wheel': "Et udladning stopper den"
     },
     'rush': {
       'title': "Boss-ræs"

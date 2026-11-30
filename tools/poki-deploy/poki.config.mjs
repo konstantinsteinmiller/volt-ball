@@ -9,7 +9,7 @@ export default {
   // Auroras Magic's P4D game id. The previous id was survivalist's — a deploy
   // with it would upload THIS build to THAT game. deploy.mjs refuses to run
   // until it is set.
-  gameId: 'f78cf156-cc07-49aa-9f6e-0f8c6b2611f6',
+  gameId: 'b5145cb0-d20d-4fd3-ac90-7e2c5748f92f',
   gameName: 'Volt Ball',
 
   build: 'pnpm build:poki',

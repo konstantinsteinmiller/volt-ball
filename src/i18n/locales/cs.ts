@@ -144,7 +144,15 @@ export default {
       'mech': "Skoč do robota!",
       'punch': "Jeho pěsti drtí ocel",
       'swarm': "Sestřel roj!",
-      'bomber': "Schovej se pod nosníky"
+      'bomber': "Schovej se pod nosníky",
+      'mole': "Úprkem proti tahu!",
+      'mirror': "Zrcadlo střely vrací",
+      'jelly': "Plné nabití ji praskne",
+      'runner': "Traf ho mezi kamarády",
+      'snail': "Otoč se a otevře se",
+      'spider': "Úprkem přetrhni kabel",
+      'mimic': "Některé kapsle koušou",
+      'wheel': "Výboj ho zastaví"
     },
     'rush': {
       'title': "Souboj bossů"

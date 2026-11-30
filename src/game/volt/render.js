@@ -15,6 +15,8 @@ import { radialReach, radialTargets } from './skills.js';
 import { drawDynamo, drawAura, drawExtractFront, FORMS, tinted } from './extractRender.js';
 import { formOf } from './extract.js';
 import { drawCallout } from './callouts.js';
+import { isNewFoe } from './newFoes.js';
+import { drawNewFoe, drawFoeLinks } from './foeRender.js';
 
 // ── STORM INK: the procedural world joins the painted one ────────────────────
 // With the art layer on, everything the code still draws (lightning, platforms,
@@ -183,6 +185,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
   drawScorches(ctx, juice);
   drawEnemies(ctx, world, time, player, view);
+  drawFoeLinks(ctx, world, player, time);
   drawBossExtras(ctx, world, time, view);
   drawBoss(ctx, world, time, player);
   if (!CLEAN_FEED) drawBossPointer(ctx, world, view, time);
@@ -1534,6 +1537,7 @@ const drawEnemies = (ctx, world, time, player, view) => {
       ctx.restore();
     }
     if (!seen) continue; // its aim line above may still reach into the view
+    if (isNewFoe(e.type)) { drawNewFoe(ctx, e, time); drawEnemyHp(ctx, e, time); continue; }
     if (drawRig(ctx, e, time, player)) { // the animated cut-out rig, when its parts are painted
       drawEnemyHp(ctx, e, time);
       continue;

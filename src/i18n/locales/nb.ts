@@ -144,7 +144,15 @@ export default {
       'mech': "Hopp inn i roboten!",
       'punch': "Nevene knuser stål",
       'swarm': "Skyt svermen!",
-      'bomber': "Søk ly under bjelkene"
+      'bomber': "Søk ly under bjelkene",
+      'mole': "Spurt mot draget!",
+      'mirror': "Speilet sender skudd tilbake",
+      'jelly': "Én full ladning sprenger",
+      'runner': "Skyt den blant vennene",
+      'snail': "Snu deg så åpner den",
+      'spider': "Spurt og riv kabelen",
+      'mimic': "Noen kapsler biter",
+      'wheel': "En utladning stopper den"
     },
     'rush': {
       'title': "Bossrush"

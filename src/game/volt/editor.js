@@ -8,13 +8,16 @@
 // is paused while the editor is open.
 
 import { LEVELS_REV } from './levels.js';
+import { NEW_FOE_SPEC, initNewFoe } from './newFoes.js';
 
 const TOOLS = [
   ['select', 'Select'], ['platform', 'Platform'], ['wall', 'Wall'], ['breakable', 'Breakable'],
   ['exit', 'Exit'], ['door', 'Door'], ['switch', 'Switch'], ['trap', 'Trap'], ['mover', 'Mover'],
   ['capS', 'Capsule'], ['capB', 'Big Cap'],
   ['patrol', 'Patrol'], ['float', 'Float'], ['charger', 'Charger'], ['shielded', 'Shielded'],
-  ['shooter', 'Turret'], ['tank', 'Tank'], ['relay', 'Relay'], ['spawn', 'Spawn']
+  ['shooter', 'Turret'], ['tank', 'Tank'], ['relay', 'Relay'],
+  ['mole', 'Mole'], ['mirror', 'Mirror'], ['jelly', 'Jelly'], ['runner', 'Runner'], ['snail', 'Snail'], ['spider', 'Spider'], ['mimic', 'Mimic'], ['wheel', 'Wheel'],
+  ['spawn', 'Spawn']
 ];
 
 const ED_CSS = `
@@ -119,6 +122,12 @@ export class Editor {
     else if (t === 'capS') add(w.capsules, { x: p.x, y: p.y, w: 22, h: 22, big: false, taken: false, bob: 0 });
     else if (t === 'capB') add(w.capsules, { x: p.x, y: p.y, w: 30, h: 30, big: true, taken: false, bob: 0 });
     else if (t === 'spawn') { w.spawn = { x: p.x, y: p.y }; this.game.cp = { x: p.x, y: p.y }; this.game.player.reset(p.x, p.y, 1); }
+    else if (NEW_FOE_SPEC[t]) {
+      const s = NEW_FOE_SPEC[t];
+      const e = { x: p.x, y: p.y, w: s.w, h: s.h, type: t, x1: p.x - 120, x2: p.x + 120, baseX: p.x, baseY: p.y, phase: 0, hp: s.hp, maxHp: s.hp, shield: false, dir: -1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, noContact: t === 'runner' };
+      initNewFoe(e, { y: p.y, y1: t === 'wheel' ? p.y - 110 : undefined });
+      add(w.enemies, e);
+    }
     else { // enemy types (incl relay)
       const hp = t === 'shooter' ? 900 : t === 'tank' ? 600 : undefined;
       const sz = t === 'tank' ? 96 : t === 'shooter' ? 50 : t === 'relay' ? 44 : 40;
@@ -159,7 +168,7 @@ export class Editor {
       switches: w.switches.map((s) => ({ x: s.x, y: s.y, door: s.door })),
       traps: w.traps.map((t) => clean(t, ['x', 'y', 'w', 'h', 'period', 'phase'])),
       capsules: w.capsules.filter((c) => !c.taken).map((c) => ({ x: c.x, y: c.y, big: !!c.big })),
-      enemies: w.enemies.filter((e) => e.type !== 'relay' && !e.child).map((e) => clean({ x: e.x, y: e.y, type: e.type, hp: e.maxHp, w: e.w, h: e.h, x1: e.x1, x2: e.x2 }, ['x', 'y', 'type', 'hp', 'w', 'h', 'x1', 'x2']))
+      enemies: w.enemies.filter((e) => e.type !== 'relay' && !e.child).map((e) => clean({ x: e.baseX ?? e.x, y: e.baseY ?? e.y, type: e.type, hp: e.maxHp, w: e.w, h: e.h, x1: e.x1, x2: e.x2, y1: e.type === 'spider' ? e.anchorY : e.type === 'wheel' ? e.top : undefined }, ['x', 'y', 'type', 'hp', 'w', 'h', 'x1', 'x2', 'y1']))
     };
     if (w.exit) out.exit = { ...w.exit };
     if (w.boss) out.boss = { x: w.boss.x, y: w.boss.y, w: w.boss.w, h: w.boss.h, tier: w.boss.tier, archetype: w.boss.archetype, relays: relays.length ? relays : undefined };

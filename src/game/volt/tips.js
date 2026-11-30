@@ -18,7 +18,7 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['mech', 'punch', 'swarm', 'bomber', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
@@ -36,7 +36,28 @@ const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
  * What each tip looks for. Returns null (not here) or { spots, marks, tag? } in world
  * units. marks: { k: 'arc'|'arrow'|'check'|'cross', x, y, x2?, y2?, lift? }
  */
+/** The first of a new kind seen close: the clock stops on it, with what answers it. */
+const newFoe = (type, mark, reach = 300) => (g) => {
+  const p = g.player;
+  const e = p.onGround && g.world.enemies.find((o) => o.type === type && o.alive && Math.abs(o.x + o.w / 2 - p.cx) < reach && Math.abs(o.y + o.h / 2 - p.cy) < 190);
+  if (!e) return null;
+  const x = e.x + e.w / 2, y = e.y + e.h / 2;
+  return { spots: [{ x, y, r: 84 }, ball(p)], marks: mark(p, e, x, y) };
+};
+const aim = (p, e, x, y) => [{ k: 'arrow', x: p.cx, y: p.cy, x2: x, y2: y }];
+const away = (p, e, x) => [{ k: 'arrow', x: p.cx, y: p.cy, x2: p.cx - Math.sign(x - p.cx) * 150, y2: p.cy }];
+const over = (p, e, x, y) => [{ k: 'arc', x: p.cx, y: p.cy, x2: x + Math.sign(x - p.cx) * 90, y2: y, lift: 170 }];
+
 export const FIND = {
+  mole: newFoe('mole', away),
+  mirror: newFoe('mirror', over),
+  jelly: newFoe('jelly', aim, 330),
+  runner: newFoe('runner', aim, 380),
+  snail: newFoe('snail', over),
+  spider: newFoe('spider', aim, 360),
+  // the mimic is only named once it has shown itself
+  mimic: (g) => (g.world.enemies.some((o) => o.type === 'mimic' && o.state === 'awake') ? newFoe('mimic', aim, 260)(g) : null),
+  wheel: newFoe('wheel', over),
   // a swarm has woken: it will not stop until it is shot
   swarm: (g) => {
     const p = g.player, e = g.world.enemies.find((o) => o.type === 'swarm' && o.alive && o.awake && Math.abs(o.x - p.cx) < 360 && Math.abs(o.y - p.cy) < 220);

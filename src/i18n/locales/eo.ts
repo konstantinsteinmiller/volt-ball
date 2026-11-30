@@ -144,7 +144,15 @@ export default {
       'mech': "Saltu en la roboton!",
       'punch': "Ĝiaj pugnoj rompas ŝtalon",
       'swarm': "Pafu la svarmon!",
-      'bomber': "Ŝirmu vin sub traboj"
+      'bomber': "Ŝirmu vin sub traboj",
+      'mole': "Sprintu kontraŭ la tiro!",
+      'mirror': "Spegulo resendas pafojn",
+      'jelly': "Plena ŝargo krevigas ĝin",
+      'runner': "Pafu ĝin apud amikoj",
+      'snail': "Turnu vin por malfermi",
+      'spider': "Sprintu por ŝiri la kablon",
+      'mimic': "Iuj kapsuloj mordas",
+      'wheel': "Malŝargo haltigas ĝin"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

@@ -144,7 +144,15 @@ export default {
       'mech': "Wskocz do robota!",
       'punch': "Jego pięści kruszą stal",
       'swarm': "Zestrzel rój!",
-      'bomber': "Kryj się pod belkami"
+      'bomber': "Kryj się pod belkami",
+      'mole': "Zryw przeciw magnesowi!",
+      'mirror': "Lustro odbija strzały",
+      'jelly': "Pełny ładunek go rozsadza",
+      'runner': "Traf go przy kolegach",
+      'snail': "Odwróć się, by otworzył",
+      'spider': "Zryw zerwie kabel",
+      'mimic': "Niektóre kapsuły gryzą",
+      'wheel': "Wyładowanie je zatrzyma"
     },
     'rush': {
       'title': "Maraton bossów"

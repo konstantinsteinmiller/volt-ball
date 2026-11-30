@@ -144,7 +144,15 @@ export default {
       'mech': "Uskoči u robota!",
       'punch': "Njegove šake lome čelik",
       'swarm': "Pucaj u roj!",
-      'bomber': "Skloni se pod grede"
+      'bomber': "Skloni se pod grede",
+      'mole': "Jurni protiv privlačenja!",
+      'mirror': "Ogledalo vraća hice",
+      'jelly': "Puno punjenje je rasprsne",
+      'runner': "Pogodi ga među društvom",
+      'snail': "Okreni se da se otvori",
+      'spider': "Jurni i pukni kabel",
+      'mimic': "Neke kapsule grizu",
+      'wheel': "Izboj ga zaustavlja"
     },
     'rush': {
       'title': "Juriš na šefove"

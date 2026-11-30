@@ -144,7 +144,15 @@ export default {
       'mech': "Nhảy vào robot!",
       'punch': "Nắm đấm phá được thép",
       'swarm': "Bắn bầy đàn!",
-      'bomber': "Nấp dưới dầm thép"
+      'bomber': "Nấp dưới dầm thép",
+      'mole': "Lướt ngược lực hút!",
+      'mirror': "Gương phản lại đạn",
+      'jelly': "Một lần nạp đầy là nổ",
+      'runner': "Bắn khi nó gần đồng bọn",
+      'snail': "Quay đi để nó mở",
+      'spider': "Lướt để đứt dây cáp",
+      'mimic': "Có viên nang biết cắn",
+      'wheel': "Xả điện làm nó khựng"
     },
     'rush': {
       'title': "Đại chiến trùm"

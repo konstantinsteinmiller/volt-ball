@@ -144,7 +144,15 @@ export default {
       'mech': "Lompat ke dalam robot!",
       'punch': "Tinjunya menghancurkan baja",
       'swarm': "Tembak kawanannya!",
-      'bomber': "Berlindung di bawah balok"
+      'bomber': "Berlindung di bawah balok",
+      'mole': "Dash lawan tarikannya!",
+      'mirror': "Cermin memantulkan tembakan",
+      'jelly': "Sekali isi penuh meletus",
+      'runner': "Tembak dekat temannya",
+      'snail': "Berpaling agar terbuka",
+      'spider': "Dash untuk putuskan kabel",
+      'mimic': "Ada kapsul yang menggigit",
+      'wheel': "Ledakan menghentikannya"
     },
     'rush': {
       'title': "Serbuan bos"

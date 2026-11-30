@@ -22,7 +22,10 @@ const FOE_ART = {
   bomber: ['rig/bomber-body', 'rig/bomber-prop', 'rig/bomb', 'rig/bomb-blast'],
   swarm: ['rig/swarm-bug', 'rig/swarm-wing'],
   brute: ['rig/brute-body', 'rig/brute-arm', 'rig/brute-leg', 'rig/tank-shell'],
-  chick: ['rig/chick-body', 'rig/chick-wing']
+  chick: ['rig/chick-body', 'rig/chick-wing'],
+  // the picked foes: one animation strip each (a runner's blast and a mimic's disguise borrow existing paintings)
+  mole: ['anim/mole'], mirror: ['anim/mirror'], jelly: ['anim/jelly'], runner: ['anim/runner', 'rig/bomb-blast'], snail: ['anim/snail'],
+  spider: ['anim/spider'], mimic: ['anim/mimic', 'pickup/capsule'], wheel: ['anim/wheel']
 };
 
 const BOSS_ART = {

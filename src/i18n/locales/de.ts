@@ -144,7 +144,15 @@ export default {
       'mech': "Spring in den Roboter!",
       'punch': "Seine Fäuste knacken Stahl",
       'swarm': "Schieß den Schwarm ab!",
-      'bomber': "Unter Träger ducken"
+      'bomber': "Unter Träger ducken",
+      'mole': "Dash gegen den Sog!",
+      'mirror': "Spiegel werfen zurück",
+      'jelly': "Eine volle Ladung genügt",
+      'runner': "Triff ihn bei seinen Freunden",
+      'snail': "Wegschauen öffnet ihn",
+      'spider': "Dash reißt das Kabel",
+      'mimic': "Manche Kapseln beißen",
+      'wheel': "Entladung stoppt es"
     },
     'rush': {
       'title': "Boss-Marathon"

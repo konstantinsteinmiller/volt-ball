@@ -6,6 +6,7 @@
 import { TUNING } from './tuning.js';
 import { mortarBlast } from './weapons.js';
 import { loadHazards } from './hazards.js';
+import { NEW_FOE_SPEC, initNewFoe, isNewFoe, takeHit, boom } from './newFoes.js';
 import { loadMechs } from './mech.js';
 import { aabbOverlap, TAU, clamp, rng } from './core.js';
 
@@ -30,6 +31,7 @@ export class World {
     this.tanks = [];        // hidden energy tanks {id,x,y,w,h,taken,bob} (roadmap Phase 5)
     this.boss = null;
     this.mines = []; this.wind = null; this.rampage = null; this.bombs = []; this.swarmBites = 0; this.opened = null;
+    this.pull = 0; this.booms = []; this.tether = null; this.bites = [];
     this.mechs = [];        // ride-in robots (mech.js)
     this.exit = null;
     this.signs = [];
@@ -65,15 +67,19 @@ export class World {
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
     this.traps = level.traps.map((t) => ({ ...t, armed: true }));
     this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
-    this.enemies = level.enemies.map((e) => {
+    this.enemies = level.enemies.map((def0) => {
+      const spec = NEW_FOE_SPEC[def0.type];
+      const e = spec ? { ...def0, w: def0.w || spec.w, h: def0.h || spec.h, hp: def0.hp ?? spec.hp } : def0;
       const defHp = e.hp ?? (e.type === 'bomber' ? TUNING.bomberHp : e.type === 'swarm' ? TUNING.swarmHp : e.type === 'brute' ? TUNING.bruteHp : e.type === 'charger' ? TUNING.chargerHp : e.type === 'shielded' ? TUNING.shieldedHp : e.type === 'shooter' ? TUNING.shooterHp : TUNING.enemyHp);
-      return {
+      const foe = {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
         dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, id: e.id,
-        noContact: e.type === 'swarm' // a swarm bites on its own clock (enemies.js), never by touch
+        noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
       };
+      if (isNewFoe(e.type)) initNewFoe(foe, e);
+      return foe;
     });
     this.exit = level.exit ? { ...level.exit } : null;
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
@@ -226,8 +232,8 @@ export class World {
           for (const b of this.breakables) { if (b.alive && aabbOverlap(box, b)) { this.damageBreakable(b, p.dmg); dead = true; break; } }
           if (!dead) for (const e of this.enemies) {
             if (!e.alive || !aabbOverlap(box, e)) continue;
-            if (p.pierce) { if (!p.hits.includes(e)) { p.hits.push(e); this.damageEnemy(e, p.dmg); } continue; } // feathers fly on
-            this.damageEnemy(e, p.dmg); dead = true; break;
+            if (p.pierce) { if (!p.hits.includes(e)) { p.hits.push(e); this.damageEnemy(e, p.dmg, 'shot', p.x - p.vx); } continue; } // feathers fly on
+            this.damageEnemy(e, p.dmg, 'shot', p.x - p.vx); dead = true; break;
           }
           if (!dead && this.boss && this.boss.alive && aabbOverlap(box, this.boss)) {
             this.boss.hitFlash = 0.15;
@@ -255,15 +261,20 @@ export class World {
     }
   }
 
-  damageEnemy(e, dmg, kind = 'beam') {
+  /** `kind`: 'beam' | 'max' (a full charge) | 'radial' | 'shot' | 'fist' | 'strike'; `fromX`: where the hit came from. */
+  damageEnemy(e, dmg, kind = 'beam', fromX = null) {
     if (!e.alive) return false;
+    if (isNewFoe(e.type)) {
+      dmg = takeHit(this, e, dmg, kind, fromX);
+      if (dmg <= 0) { e.hitFlash = 0.1; return false; }
+    }
     // the foreman is armoured: fists bite best, a full charge takes a fifth, nothing takes it in one
-    if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
+    if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' || kind === 'max' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
     // Shielded foes are beam/projectile-proof until a Radial pops the shield.
     if (e.shield && kind !== 'radial') { e.hitFlash = 0.1; return false; }
     e.hp -= dmg; e.hitFlash = 0.12;
     e.hitTick = (e.hitTick | 0) + 1; e.lastDmg = dmg; // the engine turns this into a nudge + damage number
-    if (e.hp <= 0) e.alive = false;
+    if (e.hp <= 0) { e.alive = false; if (e.type === 'runner') boom(this, e); }
     return !e.alive;
   }
 

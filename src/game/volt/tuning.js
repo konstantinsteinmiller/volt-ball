@@ -51,6 +51,15 @@ export const TUNING = {
   chickSpeed: 165,
   chickMax: 3,
   chickEvery: 4.5,
+  // ── the picked foes (stages 4+, newFoes.js) ──
+  moleRange: 320, molePull: 230, moleWind: 0.55, molePullTime: 1.8, moleDown: 1.5,
+  mirrorTurn: 1.5, mirrorDrain: 14,
+  jellyZap: 8,
+  runnerAggro: 360, runnerSpeed: 250, runnerFuse: 2.0, runnerBlast: 120, runnerDrain: 16,
+  snailSee: 420, snailSpit: 2.8, snailSpitDrain: 8,
+  spiderRange: 400, spiderEvery: 4.2, plugSpeed: 320, plugDrain: 4, tetherLen: 190, tetherTime: 3.2,
+  mimicSnap: 46, mimicDrain: 12, mimicSpeed: 130,
+  wheelSpeed: 170, wheelStun: 1.5,
   // ── later-stage foes (levels 5+) ──
   bomberHp: 24,
   bomberInterval: 1.9,   // a bomb at most this often, and only when the ball is nearly under it
