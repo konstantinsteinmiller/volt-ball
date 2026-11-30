@@ -15,16 +15,15 @@
  {
   "severity": "major",
   "category": "layout",
-  "title": "[OPEN] On tall phones the hero can sit level with the touch buttons",
+  "title": "[FIXED] On tall phones the hero sat level with the touch buttons",
   "what": "Where the floor is the bottom of the world (seen on stages 5 and 11), the ground line is at the very bottom of the screen and the hero walks right beside BEAM and DASH.",
   "why": "Thumbs cover the action.",
-  "suggestion": "Let the portrait camera show some space below the floor so play sits above the controls.",
+  "suggestion": "Done: a tall screen may look a little below the level; a test holds ground play above the buttons on every stage.",
   "check": "Measured: hero feet at 795 of 844 CSS px on stage 5.",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "evidence": "n5-portrait.png",
   "pid": "P-2"
  },
  {
@@ -161,19 +160,6 @@
  },
  {
   "severity": "minor",
-  "category": "performance",
-  "title": "[OPEN] Software graphics: an early stage change leaves drawing slower",
-  "what": "On a GPU-less browser, entering a stage in the first seconds, before its art has arrived, left frames about 25 to 40 % slower for the rest of the session. It came in with the new loading order.",
-  "why": "Rare in play (the next stage is long loaded by then) but real.",
-  "suggestion": "Needs a profiler session on such a machine; the cause is not found. Restoring the old download order would remove it.",
-  "check": "Not present when the background downloads finish first (162 vs 169 ms).",
-  "platforms": [
-   "poki"
-  ],
-  "pid": "P-13"
- },
- {
-  "severity": "minor",
   "category": "release",
   "title": "[PARTLY] Build size depends on uncommitted images",
   "what": "7.65 MiB with the recompressed images on disk, 9.30 MiB as committed.",
@@ -183,7 +169,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-14"
+  "pid": "P-13"
  },
  {
   "severity": "minor",
@@ -196,7 +182,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-15"
+  "pid": "P-14"
  },
  {
   "severity": "minor",
@@ -208,7 +194,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-16"
+  "pid": "P-15"
  },
  {
   "severity": "minor",
@@ -221,7 +207,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-17"
+  "pid": "P-16"
  },
  {
   "severity": "minor",
@@ -234,7 +220,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-18"
+  "pid": "P-17"
  },
  {
   "severity": "minor",
@@ -247,6 +233,19 @@
    "crazygames"
   ],
   "evidence": "n2-win.png",
+  "pid": "P-18"
+ },
+ {
+  "severity": "polish",
+  "category": "performance",
+  "title": "[WITHDRAWN] Software graphics slowdown after an early stage change",
+  "what": "Reported earlier today as 25 to 40 % slower after the new loading order. It was measurement error: the test machine was overloaded by leftover dev servers of another project.",
+  "why": "Not a fault in the game.",
+  "suggestion": "Nothing to do.",
+  "check": "Re-measured on a quiet machine with equal canvas sizes: 23 to 25 ms at 2x and 41 to 46 ms at 3x, with and without the loading change.",
+  "platforms": [
+   "poki"
+  ],
   "pid": "P-19"
  },
  {

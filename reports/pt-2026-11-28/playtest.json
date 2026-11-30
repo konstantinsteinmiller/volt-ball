@@ -63,19 +63,19 @@
    "metric": "Frame time, desktop, 4x CPU (12 stages)",
    "before": "51.5 ms",
    "now": "51.3 ms",
-   "note": "median of 3 alternating rounds, both builds measured today"
+   "note": "median of 3 alternating rounds, both builds measured today | taken on an overloaded machine: compare old with new only, the absolute values are inflated"
   },
   {
    "metric": "Frame time, phone, 4x CPU",
    "before": "46.4 ms",
    "now": "47.8 ms",
-   "note": "within the noise"
+   "note": "within the noise | taken on an overloaded machine: compare old with new only, the absolute values are inflated"
   },
   {
    "metric": "Frame time, phone with software graphics, 4x CPU",
    "before": "169 ms",
    "now": "162 ms",
-   "note": "after the background downloads finished; see the finding on early stage changes"
+   "note": "after the background downloads finished; see the finding on early stage changes | taken on an overloaded machine: compare old with new only, the absolute values are inflated"
   },
   {
    "metric": "Playable, no throttle",
@@ -273,16 +273,15 @@
   {
    "severity": "major",
    "category": "layout",
-   "title": "[OPEN] On tall phones the hero can sit level with the touch buttons",
+   "title": "[FIXED] On tall phones the hero sat level with the touch buttons",
    "what": "Where the floor is the bottom of the world (seen on stages 5 and 11), the ground line is at the very bottom of the screen and the hero walks right beside BEAM and DASH.",
    "why": "Thumbs cover the action.",
-   "suggestion": "Let the portrait camera show some space below the floor so play sits above the controls.",
+   "suggestion": "Done: a tall screen may look a little below the level; a test holds ground play above the buttons on every stage.",
    "check": "Measured: hero feet at 795 of 844 CSS px on stage 5.",
    "platforms": [
     "crazygames",
     "poki"
-   ],
-   "evidence": "n5-portrait.png"
+   ]
   },
   {
    "severity": "major",
@@ -322,13 +321,13 @@
    ]
   },
   {
-   "severity": "minor",
+   "severity": "polish",
    "category": "performance",
-   "title": "[OPEN] Software graphics: an early stage change leaves drawing slower",
-   "what": "On a GPU-less browser, entering a stage in the first seconds, before its art has arrived, left frames about 25 to 40 % slower for the rest of the session. It came in with the new loading order.",
-   "why": "Rare in play (the next stage is long loaded by then) but real.",
-   "suggestion": "Needs a profiler session on such a machine; the cause is not found. Restoring the old download order would remove it.",
-   "check": "Not present when the background downloads finish first (162 vs 169 ms).",
+   "title": "[WITHDRAWN] Software graphics slowdown after an early stage change",
+   "what": "Reported earlier today as 25 to 40 % slower after the new loading order. It was measurement error: the test machine was overloaded by leftover dev servers of another project.",
+   "why": "Not a fault in the game.",
+   "suggestion": "Nothing to do.",
+   "check": "Re-measured on a quiet machine with equal canvas sizes: 23 to 25 ms at 2x and 41 to 46 ms at 3x, with and without the loading change.",
    "platforms": [
     "poki"
    ]
@@ -549,6 +548,7 @@
   "Bot win counts show what a fixed policy can do, not what a person can: treat the direction, not the number.",
   "Frame and load times come from headless Chrome with throttling on one busy machine; software graphics is only a stand-in for a weak device.",
   "Today’s old and new builds were measured the same way; last pass’s absolute times came from another setup and are not comparable.",
-  "Playtime of 15 to 40 minutes is a guess from stage sizes."
+  "Playtime of 15 to 40 minutes is a guess from stage sizes.",
+  "The frame times in this pass were taken while the machine was at about 88 % load from another project; the software-graphics slowdown first reported was an artefact of that and has been withdrawn."
  ]
 }
