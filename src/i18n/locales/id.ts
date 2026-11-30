@@ -162,7 +162,8 @@ export default {
       'airship': "Naik ke pesawat!",
       'fly': "Tahan lompat untuk naik",
       'crystal': "Kristal percik: lompat lagi!",
-      'dash': "Dash untuk melewati celah!"
+      'dash': "Dash untuk melewati celah!",
+      'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!"
     },
     'rush': {
       'title': "Serbuan bos"

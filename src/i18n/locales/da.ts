@@ -162,7 +162,8 @@ export default {
       'airship': "Hop op i skibet!",
       'fly': "Hold hop for at stige",
       'crystal': "Gnistkrystal: hop igen!",
-      'dash': "Dash over hullet!"
+      'dash': "Dash over hullet!",
+      'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!"
     },
     'rush': {
       'title': "Boss-ræs"

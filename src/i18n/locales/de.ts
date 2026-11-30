@@ -162,7 +162,8 @@ export default {
       'airship': "Steig in den Gleiter!",
       'fly': "Sprung halten: steigen",
       'crystal': "Funkenkristall: spring nochmal!",
-      'dash': "Dash schließt die Lücke!"
+      'dash': "Dash schließt die Lücke!",
+      'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!"
     },
     'rush': {
       'title': "Boss-Marathon"

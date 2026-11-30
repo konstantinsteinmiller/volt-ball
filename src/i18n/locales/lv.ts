@@ -162,7 +162,8 @@ export default {
       'airship': "Lec kuģītī!",
       'fly': "Turi lēcienu, lai celtos",
       'crystal': "Dzirksteļu kristāls: lec vēlreiz!",
-      'dash': "Izmanto dash, lai tiktu pāri spraugai!"
+      'dash': "Izmanto dash, lai tiktu pāri spraugai!",
+      'charge': "Tur šāvienu līdz galam: pilna uzlāde pārlauž bruņas!"
     },
     'rush': {
       'title': "Bosu maratons"

@@ -162,7 +162,8 @@ export default {
       'airship': "Wskocz do ścigacza!",
       'fly': "Trzymaj skok, by się wznieść",
       'crystal': "Kryształ: skocz jeszcze raz!",
-      'dash': "Użyj doskoku, by pokonać lukę!"
+      'dash': "Użyj doskoku, by pokonać lukę!",
+      'charge': "Przytrzymaj strzał do pełna: pełny ładunek kruszy pancerz!"
     },
     'rush': {
       'title': "Maraton bossów"

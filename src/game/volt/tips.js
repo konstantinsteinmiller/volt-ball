@@ -18,9 +18,9 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { dash: 'dash', punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
+const COACH = { charge: 'beam', dash: 'dash', punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
 const burstTip = (g, second) => {
   const t = g.tips, p = g.player;
@@ -98,6 +98,13 @@ export const FIND = {
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
     return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }] };
+  },
+  // an armored turret in reach: a small shot does nothing to it, only a FULL charge cracks it
+  charge: (g) => {
+    const p = g.player, e = p.onGround && g.world.enemies.find((o) => o.type === 'shooter' && o.alive && !o.child && o.maxHp >= 600 && Math.abs(o.x + o.w / 2 - p.cx) < 520 && Math.abs(o.y + o.h / 2 - p.cy) < 220);
+    if (!e) return null;
+    const x = e.x + e.w / 2, y = e.y + e.h / 2;
+    return { spots: [ball(p), { x, y, r: 84 }], marks: [{ k: 'arrow', x: p.cx + 40 * Math.sign(x - p.cx), y: p.cy - 30, x2: x - 60 * Math.sign(x - p.cx), y2: y }] };
   },
   // a gap wider than the jumps carry (the gap run, mechPassages.js): jump, jump again, dash
   dash: (g) => {

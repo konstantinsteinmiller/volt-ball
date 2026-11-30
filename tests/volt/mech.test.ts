@@ -47,8 +47,8 @@ const ride = (i) => {
 }
 
 describe('the passages', () => {
-  it('stages 1, 4 and 7 each have one', () => {
-    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([1, 4, 7].includes(l.id))
+  it('stages 1, 4, 7 and 8 each have one', () => {
+    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([1, 4, 7, 8].includes(l.id))
   })
   for (const i of STAGES) {
     it(`stage ${i + 1}: walking in boards it, and it can be ridden to the dock`, () => {

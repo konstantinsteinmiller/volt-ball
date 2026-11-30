@@ -27,6 +27,8 @@ const kit = (level, atX, floorY) => {
       plat({ x: X(u + 30 + w), y: Y(v0 + h), w: 30, h, wall: true });
       add('switches', { on: false, x: X(switchU), y: Y(v0 + switchV), door, burst: true });
     },
+    // an explosive barrel: shots and fists set it off (a blast hurts what stands near it, foes included)
+    barrel: (u) => add('breakables', { x: X(u), y: Y(70), w: 48, h: 70, hp: 40, barrel: true }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
     hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
@@ -86,6 +88,27 @@ const staticYard = (atX, floorY, variant) => ({
       k.gateDoor(1240, 'yard-door');
       k.capsule(1380, 40); k.capsule(1560, 40, true);
     }
+  }
+});
+
+/**
+ * THE SIEGE YARD (a mini-boss in the middle of a stage): a fresh suit, then a siege tank on the yard's far side whose plating
+ * shrugs shots off. Fists chip it; the explosive barrels stacked beside it are what it fears (each blast takes about a quarter
+ * of it). Its shells make the approach a dodge. A door waits for its fall. A wrecked suit stays wrecked: finish on foot.
+ */
+const siegeYard = (atX, floorY) => ({
+  atX, floorY, w: 2300, kind: 'siege', build: (k) => {
+    k.beacon(80);
+    k.sign(180);
+    k.suit(300, 2100, { minU: 230, noReboot: true });
+    k.capsule(520, 60, true);
+    k.ledge(640, 170, 150); k.capsule(710, 215);
+    k.barrel(1000); k.barrel(1056);
+    k.barrel(1560); k.barrel(1616);
+    k.foe('tank', 1230, 170, { id: 'siege', siege: true, hp: 3000, w: 200, h: 170, fireMul: 0.7 });
+    k.ledge(1660, 170, 150); k.capsule(1730, 215, true);
+    k.capsule(1500, 60);
+    k.door(1960, 'siege');
   }
 });
 
@@ -170,6 +193,18 @@ const PASSAGES = {
     k.gateDoor(1000, 'static-door');
     k.capsule(1120, 40);
     k.capsule(1320, 40, true);
+  } },
+  // ...and then THE ARMOR YARD: a turret in armor that small shots cannot dent (hold the shot to full, release: the full charge
+  // cracks it), then a shielded walker with real hp: pop the shield with the discharge, finish it with a full charge. A door
+  // waits for the walker.
+  { atX: 5380, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
+    k.hint(240, 200, 'beam');
+    k.capsule(140, 40, true); k.capsule(300, 40);
+    k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64 });
+    k.capsule(560, 40); k.capsule(1000, 40, true);
+    k.foe('shielded', 1180, 40, { id: 'armor-walker', x1: 1100, x2: 1330, hp: 500 });
+    k.door(1560, 'armor-walker');
+    k.capsule(1640, 40, true);
   } }
   ],
   // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
@@ -191,10 +226,12 @@ const PASSAGES = {
     k.capsule(2200, 40);
     k.gate(2330);
   } },
+
   staticYard(5560, 760, 'fuses')],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
   5: [airRaid(5560, 1040, 1, 1)],
-  8: [airRaid(2108, 760, 2, 1)],
+  // stage 8, ahead of the raid: THE SIEGE YARD, a mini-boss (the siege tank) fought with the suit and the yard's explosive barrels
+  8: [airRaid(2108, 760, 2, 1), siegeYard(2108, 760)],
   10: [airRaid(5340, 440, 2, 1), staticYard(5340, 440, 'tower')],
   11: [airRaid(4220, 1140, 2, 2)],
   7: [{ atX: 5260, floorY: 760, w: 2900, build: (k) => {

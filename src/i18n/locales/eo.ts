@@ -162,7 +162,8 @@ export default {
       'airship': "Saltu en la ŝipeton!",
       'fly': "Tenu salton por supreniri",
       'crystal': "Sparkkristalo: resaltu!",
-      'dash': "Ŝprucu por transsalti la breĉon!"
+      'dash': "Ŝprucu por transsalti la breĉon!",
+      'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

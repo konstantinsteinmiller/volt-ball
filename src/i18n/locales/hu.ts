@@ -162,7 +162,8 @@ export default {
       'airship': "Ugorj a siklóba!",
       'fly': "Tartsd az ugrást: emelkedj",
       'crystal': "Szikrakristály: ugorj újra!",
-      'dash': "Száguldj át a résen!"
+      'dash': "Száguldj át a résen!",
+      'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!"
     },
     'rush': {
       'title': "Főellenség-roham"

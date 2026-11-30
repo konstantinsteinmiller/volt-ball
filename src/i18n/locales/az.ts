@@ -162,7 +162,8 @@ export default {
       'airship': "Gəmiyə atıl!",
       'fly': "Qalxmaq üçün tullanmanı saxla",
       'crystal': "Qığılcım kristalı: yenə tullan!",
-      'dash': "Boşluğu keçmək üçün dash et!"
+      'dash': "Boşluğu keçmək üçün dash et!",
+      'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!"
     },
     'rush': {
       'title': "Boss marafonu"

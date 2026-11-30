@@ -162,7 +162,8 @@ export default {
       'airship': "Montez dans l'aéroglisseur !",
       'fly': "Maintenez saut : monter",
       'crystal': "Cristal : ressaute !",
-      'dash': "Fonce en dash pour combler le vide !"
+      'dash': "Fonce en dash pour combler le vide !",
+      'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !"
     },
     'rush': {
       'title': "Ruée des boss"

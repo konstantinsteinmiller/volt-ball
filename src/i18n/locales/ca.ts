@@ -162,7 +162,8 @@ export default {
       'airship': "Salta a la nau!",
       'fly': "Mantén salt per pujar",
       'crystal': "Cristall: torna a saltar!",
-      'dash': "Fes un dash per travessar el buit!"
+      'dash': "Fes un dash per travessar el buit!",
+      'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!"
     },
     'rush': {
       'title': "Marató de caps"

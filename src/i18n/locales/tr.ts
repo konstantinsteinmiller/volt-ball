@@ -162,7 +162,8 @@ export default {
       'airship': "Gemiye atla!",
       'fly': "Yükselmek için zıplayı tut",
       'crystal': "Kıvılcım kristali: yine zıpla!",
-      'dash': "Boşluğu atılarak geç!"
+      'dash': "Boşluğu atılarak geç!",
+      'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!"
     },
     'rush': {
       'title': "Boss maratonu"

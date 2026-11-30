@@ -162,7 +162,8 @@ export default {
       'airship': "Sobe á nave!",
       'fly': "Mantén salto para subir",
       'crystal': "Cristal: salta outra vez!",
-      'dash': "Fai un dash para cruzar o oco!"
+      'dash': "Fai un dash para cruzar o oco!",
+      'charge': "Mantén o tiro ata o final: unha carga completa rompe o blindaxe!"
     },
     'rush': {
       'title': "Maratón de xefes"

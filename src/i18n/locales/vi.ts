@@ -162,7 +162,8 @@ export default {
       'airship': "Nhảy vào phi thuyền!",
       'fly': "Giữ nhảy để bay lên",
       'crystal': "Pha lê tia lửa: nhảy tiếp!",
-      'dash': "Lướt nhanh để vượt qua khoảng trống!"
+      'dash': "Lướt nhanh để vượt qua khoảng trống!",
+      'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!"
     },
     'rush': {
       'title': "Đại chiến trùm"

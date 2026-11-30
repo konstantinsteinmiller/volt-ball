@@ -166,7 +166,8 @@ export default {
       'airship': "Hop into the skimmer!",
       'fly': "Hold jump to climb",
       'crystal': "Spark crystal: jump again!",
-      'dash': "Dash to close the gap!"
+      'dash': "Dash to close the gap!",
+      'charge': "Hold the shot to full: a full charge cracks armor!"
     },
     'rush': {
       'title': "Boss rush"

@@ -162,7 +162,8 @@ export default {
       'airship': "Hoppa in i skeppet!",
       'fly': "Håll hopp för att stiga",
       'crystal': "Gnistkristall: hoppa igen!",
-      'dash': "Dasha över gapet!"
+      'dash': "Dasha över gapet!",
+      'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!"
     },
     'rush': {
       'title': "Bossrusning"

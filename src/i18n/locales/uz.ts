@@ -162,7 +162,8 @@ export default {
       'airship': "Kemaga sakra!",
       'fly': "Ko'tarilish uchun sakrashni ushla",
       'crystal': "Uchqun kristali: yana sakra!",
-      'dash': "Bo'shliqdan o'tish uchun dash qiling!"
+      'dash': "Bo'shliqdan o'tish uchun dash qiling!",
+      'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!"
     },
     'rush': {
       'title': "Boss marafoni"

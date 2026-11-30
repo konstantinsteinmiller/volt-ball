@@ -162,7 +162,8 @@ export default {
       'airship': "¡Sube a la nave!",
       'fly': "Mantén salto para subir",
       'crystal': "Cristal: ¡salta otra vez!",
-      'dash': "¡Usa el dash para cruzar el hueco!"
+      'dash': "¡Usa el dash para cruzar el hueco!",
+      'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!"
     },
     'rush': {
       'title': "Desfile de jefes"

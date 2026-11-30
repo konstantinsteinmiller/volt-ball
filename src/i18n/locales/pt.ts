@@ -162,7 +162,8 @@ export default {
       'airship': "Entre na nave!",
       'fly': "Segure pular para subir",
       'crystal': "Cristal: salta outra vez!",
-      'dash': "Use o dash para cruzar o vão!"
+      'dash': "Use o dash para cruzar o vão!",
+      'charge': "Segure o tiro até o máximo: a carga total quebra a blindagem!"
     },
     'rush': {
       'title': "Corrida de chefes"

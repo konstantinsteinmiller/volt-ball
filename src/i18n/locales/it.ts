@@ -162,7 +162,8 @@ export default {
       'airship': "Salta sulla navetta!",
       'fly': "Tieni salto per salire",
       'crystal': "Cristallo: salta ancora!",
-      'dash': "Scatta per superare il vuoto!"
+      'dash': "Scatta per superare il vuoto!",
+      'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!"
     },
     'rush': {
       'title': "Assalto ai boss"

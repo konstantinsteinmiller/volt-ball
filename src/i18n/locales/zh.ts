@@ -162,7 +162,8 @@ export default {
       'airship': "跳进飞艇！",
       'fly': "按住跳跃上升",
       'crystal': "电花水晶：再跳一次！",
-      'dash': "冲刺越过缺口！"
+      'dash': "冲刺越过缺口！",
+      'charge': "按住射击蓄满：满蓄力能击碎装甲！"
     },
     'rush': {
       'title': "首领连战"

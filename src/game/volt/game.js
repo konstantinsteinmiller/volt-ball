@@ -872,10 +872,10 @@ export class Game {
 
   /** A fuse runner going off: the ball, every foe around it and any crystal feel it. */
   _boom(b) {
-    const w = this.world, p = this.player, R = GT.runnerBlast;
-    this.juice.puff(['rig/bomb-blast'], b.x, b.y - 10, R * 1.5, 0.4); this.juice.kick(5); this.audio.shellImpact?.(true);
+    const w = this.world, p = this.player, R = b.r || GT.runnerBlast;
+    this.juice.puff(['rig/bomb-blast'], b.x, b.y - 10, R * 1.5, 0.4); this.juice.kick(b.r ? 8 : 5); if (b.r) this.juice.blast?.(b.x, b.y, R); this.audio.shellImpact?.(true);
     if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < R && p.hit(GT.runnerDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
-    for (const o of w.enemies) if (o !== b.by && o.alive && Math.hypot(o.x + o.w / 2 - b.x, o.y + o.h / 2 - b.y) < R + o.w / 2) w.damageEnemy(o, 60, 'strike', b.x);
+    for (const o of w.enemies) if (o !== b.by && o.alive && Math.hypot(o.x + o.w / 2 - b.x, o.y + o.h / 2 - b.y) < R + o.w / 2) w.damageEnemy(o, b.dmg || 60, b.kind || 'strike', b.x);
     for (const k of w.breakables) if (k.alive && !k.steel && Math.hypot(k.x + k.w / 2 - b.x, k.y + k.h / 2 - b.y) < R + k.w) w.damageBreakable(k, 800);
   }
 

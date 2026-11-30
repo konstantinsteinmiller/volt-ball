@@ -162,7 +162,8 @@ export default {
       'airship': "Uskoči u letjelicu!",
       'fly': "Drži skok za uspon",
       'crystal': "Kristal: skoči opet!",
-      'dash': "Koristi dash za prelazak procjepa!"
+      'dash': "Koristi dash za prelazak procjepa!",
+      'charge': "Drži pucanj do kraja: puni naboj probija oklop!"
     },
     'rush': {
       'title': "Juriš na šefove"

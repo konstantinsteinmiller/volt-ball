@@ -162,7 +162,8 @@ export default {
       'airship': "Hyppää alukseen!",
       'fly': "Pidä hyppyä noustaksesi",
       'crystal': "Kipinäkide: hyppää uudestaan!",
-      'dash': "Syöksy aukon yli!"
+      'dash': "Syöksy aukon yli!",
+      'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!"
     },
     'rush': {
       'title': "Pomojen putki"
