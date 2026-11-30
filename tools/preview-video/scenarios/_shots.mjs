@@ -129,7 +129,7 @@ export const plugs = async (ctx, ms) => {
 
 /** Leaping through capsules to the secret tank high in the vault tower. */
 export const pickups = async (ctx, ms) => {
-  await stage(ctx, 4)
+  await stage(ctx, 5)
   await ctx.evaluate(() => {
     const P = window.__prism, p = P.player, w = P.world
     const t = w.tanks.filter((k) => /^t5-/.test(k.id)).sort((a, b) => a.y - b.y)[0]
@@ -147,7 +147,7 @@ export const pickups = async (ctx, ms) => {
 
 /** OVERPOWERED: dashing straight through the chargers in the reactor. */
 export const overpowered = async (ctx, ms) => {
-  await stage(ctx, 9)
+  await stage(ctx, 10)
   await ctx.evaluate(() => {
     const P = window.__prism, p = P.player, w = P.world
     const e = w.enemies.find((o) => o.type === 'charger' && o.y > 900 && o.y < 1100) || w.enemies.find((o) => o.type === 'charger')
@@ -196,7 +196,7 @@ export const robot = async (ctx, ms) => {
 
 /** The flyer boss: it dives through the open sky, its chicks out; the ball jumps the dive and fires back. */
 export const diver = async (ctx, ms) => {
-  await stage(ctx, 5)
+  await stage(ctx, 6)
   await ctx.evaluate(() => {
     const P = window.__prism, p = P.player
     const st = (window.__s = { t: 0 })
@@ -314,7 +314,7 @@ export const nearMiss = async (ctx, ms) => {
 
 /** The last shot spent on nothing, with chargers coming. */
 export const overrun = async (ctx, ms) => {
-  await stage(ctx, 9)
+  await stage(ctx, 10)
   await ctx.evaluate(() => {
     const P = window.__prism, p = P.player, w = P.world
     const e = w.enemies.find((o) => o.type === 'charger' && o.y > 900 && o.y < 1100) || w.enemies.find((o) => o.type === 'charger')

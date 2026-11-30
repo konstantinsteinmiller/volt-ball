@@ -10,7 +10,7 @@ export default {
   label: 'One plate left',
 
   async setup(ctx) {
-    await s.boot(ctx, [3, 9, 2])
+    await s.boot(ctx, [3, 10, 2])
   },
 
   async record(ctx) {

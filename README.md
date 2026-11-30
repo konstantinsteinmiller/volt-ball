@@ -2,7 +2,7 @@
 
 You're a tiny fluffy ball of lightning, and your **Volt is EVERYTHING**: your health AND your ammo. Every blast costs you, so wall-jump up high, charge that big shot and make it count. Grab capsules, go OVERPOWERED, hop into a robot suit and punch straight through steel. Then the bosses show up, and at half health they totally lose it.
 
-A 2D action platformer: 12 hand-painted stages, hidden secrets, medals, a ghost of your best run and a boss rush at the end.
+A 2D action platformer: 13 hand-painted stages (one flown on an airship), hidden secrets, medals, a ghost of your best run and a boss rush at the end.
 
 **Play it right now:** [Volt Ball](https://konstantinsteinmiller.github.io/volt-ball/)
 

@@ -84,7 +84,7 @@ const SHOTS = {
   },
   // 3 · Storm Flicker diving through the open sky, its chicks in the air
   3: async () => {
-    await load(5); await hold()
+    await load(6); await hold()
     // (no overcharge here: an OVERPOWERED ball breaks the chicks on touch, and the picture wants them)
     await run(() => { const p = window.__prism.player; window.__prism.world.level.noOvercharge = true; p.x = 620 })
     // wait for helpers, then for a dive that is mid-arena
@@ -104,7 +104,7 @@ const SHOTS = {
   },
   // 4 · high in the vault tower: the drop below, capsules and the secret tank around the ball
   4: async () => {
-    await load(4); await hold()
+    await load(5); await hold()
     const spot = await run(() => {
       const w = window.__prism.world, p = window.__prism.player
       const t = w.tanks.filter((k) => /^t5-/.test(k.id)).sort((a, b) => a.y - b.y)[0]
@@ -123,7 +123,7 @@ const SHOTS = {
   },
   // 5 · OVERPOWERED in the reactor, rushing through two foes
   5: async () => {
-    await load(9); await hold()
+    await load(10); await hold()
     await run(() => {
       const w = window.__prism.world, p = window.__prism.player
       const e = w.enemies.find((o) => o.type === 'charger' && o.y > 900 && o.y < 1100) || w.enemies.find((o) => o.type === 'charger')

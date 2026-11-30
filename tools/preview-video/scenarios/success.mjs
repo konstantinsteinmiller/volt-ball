@@ -11,7 +11,7 @@ export default {
   label: 'The climb to the kill',
 
   async setup(ctx) {
-    await s.boot(ctx, [3, 9, 2])
+    await s.boot(ctx, [3, 10, 2])
     // frame 0 is the first shot, already staged
   },
 

@@ -10,7 +10,7 @@ export default {
   label: 'I had it',
 
   async setup(ctx) {
-    await s.boot(ctx, [3, 4, 5, 9, 2])
+    await s.boot(ctx, [3, 5, 6, 10, 2])
   },
 
   async record(ctx) {

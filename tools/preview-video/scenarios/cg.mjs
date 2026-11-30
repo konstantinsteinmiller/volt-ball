@@ -13,7 +13,7 @@ export default {
   label: 'CrazyGames preview',
 
   async setup(ctx) {
-    await s.boot(ctx, [3, 9, 5, 2, 0])
+    await s.boot(ctx, [3, 10, 6, 2, 0])
     const { width, height } = ctx.page.viewportSize()
     const ratio = width / height
     const cover = ratio > 1 ? '1920x1080' : ratio < 0.6 ? '1080x1920' : '800x1200'

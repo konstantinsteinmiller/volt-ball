@@ -10,7 +10,7 @@ export default {
   label: 'Every trick, then the Dynamo',
 
   async setup(ctx) {
-    await s.boot(ctx, [3, 4, 5, 9, 2, 0])
+    await s.boot(ctx, [3, 5, 6, 10, 2, 0])
   },
 
   async record(ctx) {
