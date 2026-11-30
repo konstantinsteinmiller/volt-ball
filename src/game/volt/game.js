@@ -30,6 +30,14 @@ import { createFrameWatch } from './frameWatch.js';
 import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
+
+// desktop camera: zoom, and the columns (of 6) the hero rides in: the 2nd heading right, the 5th heading left
+const CAM_ZOOM = 0.8;
+const CAM_LANE_R = 0.25, CAM_LANE_L = 0.75;
+const CAM_TURN_HOLD = 0.18;   // s a new heading must hold before the frame starts to swing
+const CAM_SWING_START = 0.05; // screen widths / s at the start of the swing...
+const CAM_SWING_ACCEL = 0.5;  // ...speeding up by this per second...
+const CAM_SWING_MAX = 0.45;   // ...up to here
 import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
@@ -430,6 +438,7 @@ export class Game {
       riding: this.player.ride ? this.player.ride.armor : null,
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
+      progress: this._progress(),
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
       boss: b ? { armor: b.armor, maxArmor: b.maxArmor, bar: Math.round((b.bar ?? 1) * 50) / 50, shielded: false, alive: b.alive } : fortressHud(this.world.flight)
     });
@@ -530,6 +539,9 @@ export class Game {
       const k = this.extraction.phase === 'roll' ? Math.min(1, this.extraction.t / this.extraction.rollTime) : 1;
       scale *= 1 + 0.22 * k * k * (3 - 2 * k);
     }
+    // desktop: pulled back ~20 % (CAM_ZOOM); never further than the stage is tall, so no void shows below the floor
+    const desk = !portrait && !b && this.cssW >= 900;
+    if (desk) scale = Math.max(scale * CAM_ZOOM, Math.min(scale, this.cssH / Math.max(1, this.world.h - (this.world.top || 0))));
     const visW = this.cssW / scale, visH = this.cssH / scale;
     const p = this.player;
     // A calm camera. It does not chase the hero: it holds still while the hero moves inside a box around the middle
@@ -548,8 +560,27 @@ export class Game {
     if (p.cy > cam.fy + dzy) cam.fy = p.cy - dzy; else if (p.cy < cam.fy - dzy) cam.fy = p.cy + dzy;
     // during the extraction the view settles on the dynamo
     const ex = this.extraction;
-    const wantX = ex ? ex.dynamo.x : cam.fx + this.lookX, wantY = ex ? ex.dynamo.y - 90 + visH * 0.02 : cam.fy;
-    cam.sx = cam.sx == null ? wantX : cam.sx + (wantX - cam.sx) * ease(4.5);
+    // desktop framing: the hero rides in the 2nd of 6 columns while heading right and the 5th while heading left. The
+    // frame only swings across after a turn has held for a moment, slowly at first and speeding up (no whiplash).
+    const lane = desk && !ex;
+    let wantX = ex ? ex.dynamo.x : cam.fx + this.lookX;
+    if (lane) {
+      if (cam.dir == null) { cam.dir = p.facing >= 0 ? 1 : -1; cam.anchor = cam.dir > 0 ? CAM_LANE_R : CAM_LANE_L; cam.av = 0; cam.flipT = 0; }
+      if (going && going !== cam.dir) { cam.flipT += dtc; if (cam.flipT > CAM_TURN_HOLD) { cam.dir = going; cam.flipT = 0; cam.av = 0; } } else cam.flipT = 0;
+      const to = cam.dir > 0 ? CAM_LANE_R : CAM_LANE_L, gap = to - cam.anchor;
+      if (Math.abs(gap) > 1e-4) {
+        cam.av = Math.min(CAM_SWING_MAX, (cam.av || 0) + CAM_SWING_ACCEL * dtc);
+        const sp = (CAM_SWING_START + cam.av) * Math.min(1, 0.3 + Math.abs(gap) / 0.12); // eases out into the lane
+        cam.anchor += Math.sign(gap) * Math.min(Math.abs(gap), sp * dtc);
+      } else { cam.anchor = to; cam.av = 0; }
+      wantX = p.cx + (0.5 - cam.anchor) * visW;
+    }
+    const wantY = ex ? ex.dynamo.y - 90 + visH * 0.02 : cam.fy;
+    cam.sx = cam.sx == null ? wantX : cam.sx + (wantX - cam.sx) * ease(lane ? 7 : 4.5);
+    if (lane) { // whatever the ease says, the hero stays inside its column (one sixth of the width, centred on the lane)
+      const left = cam.sx - visW / 2, f = (p.cx - left) / visW, lo = cam.anchor - 1 / 12, hi = cam.anchor + 1 / 12;
+      if (f < lo) cam.sx = p.cx - lo * visW + visW / 2; else if (f > hi) cam.sx = p.cx - hi * visW + visW / 2;
+    }
     // falling (or shooting up) it hurries: at 3.5 a long drop left the camera 400 units behind and the hero off screen
     cam.sy = cam.sy == null ? wantY : cam.sy + (wantY - cam.sy) * ease(3.5 + Math.max(0, Math.abs(p.vy || 0) - 500) / 110);
     // ...and whatever the ease says, the hero stays inside the frame (a frozen lesson must not hold it at the edge)

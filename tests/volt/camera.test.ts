@@ -3,22 +3,51 @@ import { describe, expect, it } from 'vitest'
 import { makeGame, DT } from './bossBot'
 import { LEVELS } from '@/game/volt/levels.js'
 
-// a calm camera: walking left, right, left (or wall-jumping between two pillars) must not swing the view
+// desktop: the hero rides in the 2nd of 6 columns heading right and the 5th heading left, and a turn swings the frame slowly
 describe('camera', () => {
-  it('does not swing when the hero turns on the spot', () => {
-    const g = makeGame(0)
+  const run = (g, dir, secs, onFrame) => {
+    g._moveDir = () => dir
+    for (let t = 0; t < secs; t += DT) { g._step(DT); onFrame?.(t, g.computeView()) }
+  }
+  const frac = (g, v) => (g.player.cx - v.camX) / v.w
+  const setup = () => {
+    const g = makeGame(3)
     delete g.computeView
-    g.cssW = 1000; g.cssH = 640
-    g.player.reset(1500, g.world.spawn.y, 1)
-    for (let k = 0; k < 120; k++) g._step(DT)
-    const start = g.computeView().camX
+    g.cssW = 1280; g.cssH = 720
+    g.introT = 0; g.world.enemies = []; g.tut.retire()
+    g.player.reset(g.world.spawn.x, g.world.spawn.y, 1)
+    return g
+  }
+  it('keeps the hero in column 2 heading right and column 5 heading left', () => {
+    const g = setup()
+    run(g, 1, 3)
+    const r = frac(g, g.computeView())
+    expect(r).toBeGreaterThanOrEqual(1 / 6 - 0.01); expect(r).toBeLessThanOrEqual(2 / 6 + 0.01)
+    run(g, -1, 1.9)
+    const v = g.computeView(), l = frac(g, v)
+    expect(g._cam.dir).toBe(-1)
+    expect(g._cam.anchor).toBeGreaterThan(0.6) // the swing is nearly home (the stage's left edge stops the frame short of the lane)
+    if (v.camX > 1) { expect(l).toBeGreaterThanOrEqual(4 / 6 - 0.01); expect(l).toBeLessThanOrEqual(5 / 6 + 0.01) }
+  })
+  it('swings across slowly at first after a turn, never jumping', () => {
+    const g = setup()
+    run(g, 1, 3)
     const xs = []
-    for (let t = 0, i = 0; t < 4; t += DT, i++) { g.uiMove = Math.floor(t / 0.35) % 2 ? -1 : 1; g._step(DT); if (i % 2 === 0) xs.push(g.computeView().camX) }
-    const spread = Math.max(...xs) - Math.min(...xs)
-    expect(spread).toBeLessThan(90) // the hero itself wiggles about 100+ units; the view barely moves
-    const stepMax = Math.max(...xs.slice(1).map((x, i) => Math.abs(x - xs[i])))
-    expect(stepMax).toBeLessThan(4) // never a jump
-    expect(Math.abs(xs[0] - start)).toBeLessThan(40)
+    run(g, -1, 2.5, (t, v) => xs.push(v.camX))
+    const steps = xs.slice(1).map((x, i) => Math.abs(x - xs[i]))
+    expect(Math.max(...steps)).toBeLessThan(9)
+    const early = Math.abs(xs[Math.round(0.4 / DT)] - xs[0]) // 0.4 s after the turn (0.18 s hold included)
+    const later = Math.abs(xs[Math.round(1.2 / DT)] - xs[Math.round(0.8 / DT)])
+    expect(early).toBeLessThan(later + 40)
+  })
+  it('is zoomed out on desktop only', () => {
+    const g = setup()
+    run(g, 0, 0.5)
+    const wide = g.computeView()
+    g.cssW = 390; g.cssH = 844; g._cam = null
+    const tall = g.computeView()
+    expect(wide.w / wide.h).toBeGreaterThan(1.5)
+    expect(tall.w).toBeLessThan(720)
   })
 })
 
