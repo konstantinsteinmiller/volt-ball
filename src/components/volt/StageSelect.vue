@@ -16,12 +16,13 @@ import { artUrl } from '@/game/volt/art.js'
 
 // the painted look of a card: its stage's backdrop as a preview, a boss's portrait
 const BOSS_PORTRAIT: Record<string, string> = { gunner: 'rig/gunner-ufo', diver: 'rig/diver-body', warden: 'rig/warden-body', overlord: 'rig/overlord-body' }
-type CardLevel = { id: number, backdrop?: string, boss?: { archetype?: string } }
+type CardLevel = { id: number, backdrop?: string, boss?: { archetype?: string }, flight?: unknown }
 const cardBg = (lv: CardLevel): Record<string, string> => {
   const u = artUrl(`bg/${lv.backdrop || 'storm'}`)
   return u ? { '--card-bg': `url("${u}")` } : {}
 }
-const portrait = (lv: CardLevel): string | null => (lv.boss?.archetype ? artUrl(BOSS_PORTRAIT[lv.boss.archetype] ?? '') : null)
+// the airship stage shows the skimmer you fly, smaller than a boss (the card is not a boss card)
+const portrait = (lv: CardLevel): string | null => (lv.boss?.archetype ? artUrl(BOSS_PORTRAIT[lv.boss.archetype] ?? '') : lv.flight ? artUrl('air/ship-fly') : null)
 
 const { t } = useI18n()
 // medals per stage, read from the bests each time the select opens
@@ -58,13 +59,13 @@ const pick = (i: number): void => {
       button.stage(
         v-for="(lv, i) in LEVELS"
         :key="lv.id"
-        :class="{ 'is-boss': !!lv.boss, 'is-current': i === screens.current, 'is-locked': i >= screens.unlocked }"
+        :class="{ 'is-boss': !!lv.boss, 'has-ship': !!lv.flight, 'is-current': i === screens.current, 'is-locked': i >= screens.unlocked }"
         :disabled="i >= screens.unlocked"
         :aria-label="`${i + 1} · ${t(`volt.level.${lv.id}`)}`"
         :style="cardBg(lv)"
         @click="pick(i)"
       )
-        img.portrait(v-if="portrait(lv)" :src="portrait(lv)" alt="" aria-hidden="true" draggable="false")
+        img.portrait(v-if="portrait(lv)" :class="{ 'is-ship': !!lv.flight }" :src="portrait(lv)" alt="" aria-hidden="true" draggable="false")
         span.n {{ i + 1 }}
         span.nm {{ t(`volt.level.${lv.id}`) }}
         span.tag(v-if="lv.boss") {{ t('volt.select.boss') }}

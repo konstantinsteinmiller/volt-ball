@@ -275,7 +275,11 @@ html.art-ui
       filter: drop-shadow(0 0.12em 0 rgba(10, 8, 18, 0.7))
       pointer-events: none
       transition: transform 0.15s
-    &.is-boss .n
+      &.is-ship
+        inset: 17% 0 auto 0
+        height: 34%
+        max-width: 62%
+    &.is-boss .n, &.has-ship .n
       position: absolute
       top: 0.25em
       right: 0.45em

@@ -1107,10 +1107,12 @@ const drawWires = (ctx, world, time, view) => {
       ctx.strokeStyle = 'rgba(91,107,134,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
     } else {
-      ctx.globalCompositeOperation = 'lighter';
       const fresh = clamp(1 - (time - (s._seenAt ??= time)) / 0.6, 0, 1);
-      strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, s.x | 0), { amp: 10 + fresh * 22, w: 1.5 + fresh * 2.5, col: RC.switchOn, core: '#d8fff0', alpha: 0.35 + fresh * 0.6, seg: 18 });
-      ctx.globalCompositeOperation = 'source-over';
+      // a chain of painted bolts laid along the wire (a stroked one if the painting is not in)
+      const wl = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(wl / 110));
+      let painted = true;
+      for (let i = 0; i < n && painted; i++) painted = paintedArc(ctx, x0 + (x1 - x0) * (i / n), y0 + (y1 - y0) * (i / n), x0 + (x1 - x0) * ((i + 1) / n), y0 + (y1 - y0) * ((i + 1) / n), time, i * 3 + (s.x | 0) * 0.11, 0.65 + fresh * 0.35, 1.2 + fresh * 0.8);
+      if (!painted) { ctx.globalCompositeOperation = 'lighter'; strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, s.x | 0), { amp: 10 + fresh * 22, w: 1.5 + fresh * 2.5, col: RC.switchOn, core: '#d8fff0', alpha: 0.35 + fresh * 0.6, seg: 18 }); ctx.globalCompositeOperation = 'source-over'; }
     }
   }
   ctx.restore();
@@ -1140,11 +1142,13 @@ const drawLiveSwitch = (ctx, s, time, ss) => {
   const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 54);
   g.addColorStop(0, `rgba(95,240,224,${0.4 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(95,240,224,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, 54, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over'; // (the painted bolts are inked: they are laid on, not added)
   const tick = (time * 12) | 0;
   for (let k = 0; k < 4; k++) {
     const seed = tick * 7919 + k * 104729 + (s.x | 0), r1 = ((seed * 9301 + 49297) % 233280) / 233280, r2 = ((seed * 4129 + 8191) % 65521) / 65521;
     const a = r1 * TAU, r0 = 9 + r2 * 6, r = 30 + r2 * 26;
-    strokeBolt(ctx, s.x + Math.cos(a) * r0, s.y + Math.sin(a) * r0, s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, seed, { amp: 7 + r2 * 6, w: 1.6, col: RC.switchOn, core: '#eafff8', alpha: 0.55 + 0.4 * r1, seg: 7 });
+    // the painted bolts of the hero (Art Desk, hero-bolts sheet), re-rolled by paintedArc; the stroked arc is the fallback
+    if (!paintedArc(ctx, s.x + Math.cos(a) * r0, s.y + Math.sin(a) * r0, s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, time, k + (s.x | 0) * 0.37, 0.9, 1.25)) strokeBolt(ctx, s.x + Math.cos(a) * r0, s.y + Math.sin(a) * r0, s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, seed, { amp: 7 + r2 * 6, w: 1.6, col: RC.switchOn, core: '#eafff8', alpha: 0.55 + 0.4 * r1, seg: 7 });
   }
   ctx.restore();
   flashSprite(ctx, ss, s.x, s.y, (s.power ? 64 : 54) / ss.meta.h, 1, 'centre', 0.12 + 0.18 * pulse);
