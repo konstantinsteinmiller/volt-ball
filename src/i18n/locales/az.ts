@@ -160,7 +160,8 @@ export default {
       'mimic': "Bəzi kapsullar dişləyir",
       'wheel': "Boşalma onu saxlayır",
       'airship': "Gəmiyə atıl!",
-      'fly': "Qalxmaq üçün tullanmanı saxla"
+      'fly': "Qalxmaq üçün tullanmanı saxla",
+      'crystal': "Qığılcım kristalı: yenə tullan!"
     },
     'rush': {
       'title': "Boss marafonu"

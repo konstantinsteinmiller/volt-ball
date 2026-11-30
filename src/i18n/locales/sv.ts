@@ -160,7 +160,8 @@ export default {
       'mimic': "Vissa kapslar bits",
       'wheel': "En urladdning stoppar den",
       'airship': "Hoppa in i skeppet!",
-      'fly': "Håll hopp för att stiga"
+      'fly': "Håll hopp för att stiga",
+      'crystal': "Gnistkristall: hoppa igen!"
     },
     'rush': {
       'title': "Bossrusning"

@@ -160,7 +160,8 @@ export default {
       'mimic': "Některé kapsle koušou",
       'wheel': "Výboj ho zastaví",
       'airship': "Naskoč do člunu!",
-      'fly': "Drž skok a stoupej"
+      'fly': "Drž skok a stoupej",
+      'crystal': "Jiskrový krystal: skoč znovu!"
     },
     'rush': {
       'title': "Souboj bossů"

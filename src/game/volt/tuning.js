@@ -95,6 +95,7 @@ export const TUNING = {
   crumbleDelay: 0.45,    // a crumbling slab holds this long once stood on
   crumbleBack: 2.6,      // ...and is gone this long
   updraftLift: 4200,     // upward accel inside a storm updraft (beats gravity 2600)
+  crystalRegrow: 2.2,    // a spent spark crystal is back after this many seconds (hazards.js)
   updraftMax: 700,       // the updraft's top rising speed
   strikeWarn: 0.9,       // a sky strike's telegraph
   strikeHit: 0.22,       // ...and how long the bolt stands

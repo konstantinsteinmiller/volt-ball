@@ -91,6 +91,63 @@ export const ROOMS = {
     k.enemy({ type: 'float', x1: 40, x2: 280 }, 120, 180);
     k.capsule(345, 290, true);
   } },
+  // ── spark crystals (hazards.js): no panel to kick off in these, and the ledges are further apart than a double jump ──
+  // FIRST SPARK (teach): nothing hurts. One crystal turns the double jump into the ledge above
+  sparkTeach: { h: 620, build: (k) => {
+    k.trap(0, 14, 360, 14, 0, 0);
+    k.crystal(320, 235);
+    k.slab(60, 470, 170);
+    k.slab(20, 520, 90);
+    k.capsule(145, 560);
+  } },
+  // LADDER (develop): the same, four in a row over a spiked floor
+  sparkLadder: { h: 760, build: (k) => {
+    k.trap(0, 14, 360, 14, 0, 0);
+    k.crystal(330, 230);
+    k.crystal(200, 340);
+    k.crystal(330, 450);
+    k.crystal(190, 560);
+    k.slab(20, 660, 110);
+    k.capsule(260, 690);
+  } },
+  // UPDRAFT AND SPARK (twist): ride the wind column up, then leave it for the chain
+  sparkWind: { h: 880, build: (k) => {
+    k.trap(0, 14, 170, 14, 0, 0);
+    k.updraft(190, 0, 120, 320);
+    k.crystal(130, 520);
+    k.crystal(300, 650);
+    k.slab(20, 780, 110);
+    k.crystal(420, 520);
+    k.capsule(540, 520, true);
+  } },
+  // NEEDLES (test): wide steps, a dash between them, and spike shutters that open and close
+  sparkNeedles: { h: 960, build: (k) => {
+    k.trap(0, 14, 400, 14, 0, 0);
+    k.crystal(310, 230);
+    k.crystal(120, 340);
+    k.trap(200, 470, 120, 14, 2.4, 0);
+    k.crystal(90, 460);
+    k.crystal(290, 560);
+    k.slab(430, 600, 150);
+    k.crystal(330, 730);
+    k.trap(150, 790, 110, 14, 2.4, 1.2);
+    k.crystal(190, 760);
+    k.slab(20, 860, 110);
+    k.capsule(505, 650, true);
+  } },
+  // THE LONG CHAIN (test): five up with a drone patrolling the middle of it; one ledge to breathe on
+  sparkLong: { h: 900, build: (k) => {
+    k.trap(0, 14, 360, 14, 0, 0);
+    k.crystal(320, 230);
+    k.crystal(180, 340);
+    k.crystal(330, 450);
+    k.slab(460, 470, 120);
+    k.crystal(420, 590);
+    k.crystal(250, 690);
+    k.enemy({ type: 'float', x1: 60, x2: 420 }, 200, 570);
+    k.slab(20, 800, 110);
+    k.capsule(525, 520);
+  } },
   // THE SUMMIT (always last): a spring, a refill, a secret above it, and the lip of the far wall
   summit: { h: 360, summit: true, build: (k) => {
     k.beacon(150);
@@ -115,7 +172,7 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     platforms.push(p);
   }
   level.platforms = platforms;
-  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
   for (const e of level.enemies || []) {
     // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the
     // whole length of whatever was put in between
@@ -169,6 +226,7 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
       switch: (o, u, v) => add('switches', { on: false, ...o, x: X(u), y: Y(v) }),
       trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase }),
       capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
+      crystal: (u, v) => add('crystals', { x: X(u), y: Y(v) }),
       beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
       tank: (u, v) => add('tanks', { id: `${rid}-tank`, x: X(u), y: Y(v) }),
       updraft: (u, v0, w, h) => add('updrafts', { x: X(u, w), y: Y(v0 + h), w, h }),

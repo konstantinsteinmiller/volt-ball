@@ -18,7 +18,7 @@
 
 import { MIN_FREEZE, countClick } from './tutorial.js';
 
-export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
 const COACH = { punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
 
@@ -98,6 +98,12 @@ export const FIND = {
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
     return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }] };
+  },
+  // the first spark crystal in reach: touch it, jump again
+  crystal: (g) => {
+    const p = g.player, c = p.onGround && g.world.crystals?.find((q) => !(q.t > 0) && Math.abs(q.x - p.cx) < 300 && p.cy - q.y > 40 && p.cy - q.y < 320);
+    if (!c) return null;
+    return { spots: [{ x: c.x, y: c.y, r: 70 }, ball(p)], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: c.x, y2: c.y, lift: 90 }, { k: 'arrow', x: c.x, y: c.y - 34, x2: c.x, y2: c.y - 130 }] };
   },
   spring: (g) => {
     const p = g.player, s = g.world.platforms.find((q) => q.spring && near(p, q.x, q.x + q.w, 260) && Math.abs(q.y - (p.y + p.h)) < 70);

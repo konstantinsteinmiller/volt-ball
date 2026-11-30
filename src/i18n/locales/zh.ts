@@ -160,7 +160,8 @@ export default {
       'mimic': "有些胶囊会咬人",
       'wheel': "放电能让它停下",
       'airship': "跳进飞艇！",
-      'fly': "按住跳跃上升"
+      'fly': "按住跳跃上升",
+      'crystal': "电花水晶：再跳一次！"
     },
     'rush': {
       'title': "首领连战"

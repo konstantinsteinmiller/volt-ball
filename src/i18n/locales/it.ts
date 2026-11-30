@@ -160,7 +160,8 @@ export default {
       'mimic': "Certe capsule mordono",
       'wheel': "La scarica la blocca",
       'airship': "Salta sulla navetta!",
-      'fly': "Tieni salto per salire"
+      'fly': "Tieni salto per salire",
+      'crystal': "Cristallo: salta ancora!"
     },
     'rush': {
       'title': "Assalto ai boss"

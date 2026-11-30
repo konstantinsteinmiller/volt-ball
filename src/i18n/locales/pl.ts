@@ -160,7 +160,8 @@ export default {
       'mimic': "Niektóre kapsuły gryzą",
       'wheel': "Wyładowanie je zatrzyma",
       'airship': "Wskocz do ścigacza!",
-      'fly': "Trzymaj skok, by się wznieść"
+      'fly': "Trzymaj skok, by się wznieść",
+      'crystal': "Kryształ: skocz jeszcze raz!"
     },
     'rush': {
       'title': "Maraton bossów"

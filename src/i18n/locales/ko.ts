@@ -160,7 +160,8 @@ export default {
       'mimic': "무는 캡슐도 있어",
       'wheel': "방전으로 멈춰",
       'airship': "비행정에 올라타!",
-      'fly': "점프를 눌러 상승"
+      'fly': "점프를 눌러 상승",
+      'crystal': "스파크 수정: 다시 점프!"
     },
     'rush': {
       'title': "보스 러시"

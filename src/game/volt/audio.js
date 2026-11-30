@@ -298,6 +298,7 @@ export class Audio2 {
   enemyHit() { if (this._play('enemy-hit', 1, 0.92 + Math.random() * 0.16)) return; this._noise(0.07, 0.12, 2400, 1.2); this._tone(880, 0.05, 'square', 0.06, 520); } // a metal clank on a survivor
   lastStand() { this._noise(0.4, 0.2, 300, 0.5); this._tone(196, 0.5, 'sawtooth', 0.12, 392); this._tone(784, 0.35, 'triangle', 0.08, 1175); } // a gasp and a rising save
   spring() { if (this._play('jump', 1.1, 0.72)) return; this._tone(180, 0.3, 'sine', 0.16, 620); }
+  crystal() { if (this._play('capsule', 0.8, 1.9)) return; this._tone(1320, 0.09, 'triangle', 0.1, 1980); this._tone(1980, 0.12, 'sine', 0.07, 2640); }
   crumble() { if (this._play('shatter', 0.45, 0.7)) return; this._noise(0.3, 0.16, 400, 0.6); }
   strike() { if (this._play('arrive', 0.9, 1.08)) return; this.beamFire(true); }
   chase() { if (this._play('boss-warning', 0.8, 0.9)) return; this.bossIntro(); }

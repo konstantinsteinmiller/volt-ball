@@ -160,7 +160,8 @@ export default {
       'mimic': "Ada kapsul yang menggigit",
       'wheel': "Ledakan menghentikannya",
       'airship': "Naik ke pesawat!",
-      'fly': "Tahan lompat untuk naik"
+      'fly': "Tahan lompat untuk naik",
+      'crystal': "Kristal percik: lompat lagi!"
     },
     'rush': {
       'title': "Serbuan bos"

@@ -160,7 +160,8 @@ export default {
       'mimic': "Algunes càpsules mosseguen",
       'wheel': "La descàrrega l'atura",
       'airship': "Salta a la nau!",
-      'fly': "Mantén salt per pujar"
+      'fly': "Mantén salt per pujar",
+      'crystal': "Cristall: torna a saltar!"
     },
     'rush': {
       'title': "Marató de caps"

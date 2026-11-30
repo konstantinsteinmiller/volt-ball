@@ -135,6 +135,12 @@ export class Juice {
     this.rings.push({ x, y, r0: 6, r1: 70, life: 0.25, maxLife: 0.25, col: JC.arc, w: 4 });
     this.particles.burst(x, y, 14, { color: JC.beamHot, speedMin: 120, speedMax: 360, grav: 900, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 4, additive: true, drag: 1.2 });
   }
+  crystal(x, y) {
+    this.kick(2);
+    this.rings.push({ x, y, r0: 8, r1: 78, life: 0.26, maxLife: 0.26, col: '#8fe0c8', w: 5 });
+    this.particles.burst(x, y, 16, { color: '#8fe0c8', speedMin: 110, speedMax: 320, lifeMin: 0.2, lifeMax: 0.5, sizeMin: 2, sizeMax: 4, additive: true, drag: 2 });
+  }
+  crystalBack(x, y) { this.particles.burst(x, y, 7, { color: '#8fe0c8', speedMin: 30, speedMax: 100, lifeMin: 0.2, lifeMax: 0.4, sizeMin: 2, sizeMax: 3, additive: true, drag: 2.4 }); }
   crumble(s) {
     this.kick(2);
     for (let i = 0; i < 6; i++) {

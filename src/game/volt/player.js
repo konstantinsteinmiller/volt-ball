@@ -23,6 +23,7 @@ export class Player {
     this.invuln = 0;
     this.alive = true;
     this.hitFlash = 0;
+    this.dashRefreshed = false; // a spark crystal caught during a dash: no cooldown after it
     this.trail = [];      // dash afterimages
     this._ground = null;  // platform currently stood on (for moving-platform carry)
     this.over = false;    // OVERPOWERED state (roadmap #20)
@@ -89,7 +90,7 @@ export class Player {
       this.vx = this.dashDir * M.dashSpeed; this.vy = 0;
       this.dashTimer -= dt;
       if (!this.ride) this.trail.push({ x: this.cx, y: this.cy, a: 1 });
-      if (this.dashTimer <= 0) { this.dashing = false; this.dashCd = M.dashCooldown; this.vx *= 0.4; }
+      if (this.dashTimer <= 0) { this.dashing = false; this.dashCd = this.dashRefreshed ? 0 : M.dashCooldown; this.dashRefreshed = false; this.vx *= 0.4; }
     } else {
       // ── horizontal (3× while OVERPOWERED — roadmap #20) ──
       const target = dir * M.runSpeed * (this.over ? PT.overSpeedMult : 1);

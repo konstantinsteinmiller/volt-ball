@@ -160,7 +160,8 @@ export default {
       'mimic': "Iuj kapsuloj mordas",
       'wheel': "Malŝargo haltigas ĝin",
       'airship': "Saltu en la ŝipeton!",
-      'fly': "Tenu salton por supreniri"
+      'fly': "Tenu salton por supreniri",
+      'crystal': "Sparkkristalo: resaltu!"
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"

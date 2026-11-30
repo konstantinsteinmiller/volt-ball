@@ -160,7 +160,8 @@ export default {
       'mimic': "Có viên nang biết cắn",
       'wheel': "Xả điện làm nó khựng",
       'airship': "Nhảy vào phi thuyền!",
-      'fly': "Giữ nhảy để bay lên"
+      'fly': "Giữ nhảy để bay lên",
+      'crystal': "Pha lê tia lửa: nhảy tiếp!"
     },
     'rush': {
       'title': "Đại chiến trùm"

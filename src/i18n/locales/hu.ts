@@ -160,7 +160,8 @@ export default {
       'mimic': "Van, amelyik kapszula harap",
       'wheel': "A kisülés megállítja",
       'airship': "Ugorj a siklóba!",
-      'fly': "Tartsd az ugrást: emelkedj"
+      'fly': "Tartsd az ugrást: emelkedj",
+      'crystal': "Szikrakristály: ugorj újra!"
     },
     'rush': {
       'title': "Főellenség-roham"

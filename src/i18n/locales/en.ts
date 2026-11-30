@@ -164,7 +164,8 @@ export default {
       'mimic': "Some capsules bite",
       'wheel': "A burst stalls it",
       'airship': "Hop into the skimmer!",
-      'fly': "Hold jump to climb"
+      'fly': "Hold jump to climb",
+      'crystal': "Spark crystal: jump again!"
     },
     'rush': {
       'title': "Boss rush"

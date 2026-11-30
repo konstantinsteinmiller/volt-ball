@@ -160,7 +160,8 @@ export default {
       'mimic': "Nogle kapsler bider",
       'wheel': "Et udladning stopper den",
       'airship': "Hop op i skibet!",
-      'fly': "Hold hop for at stige"
+      'fly': "Hold hop for at stige",
+      'crystal': "Gnistkrystal: hop igen!"
     },
     'rush': {
       'title': "Boss-ræs"

@@ -160,7 +160,8 @@ export default {
       'mimic': "Noen kapsler biter",
       'wheel': "En utladning stopper den",
       'airship': "Hopp inn i farkosten!",
-      'fly': "Hold hopp for å stige"
+      'fly': "Hold hopp for å stige",
+      'crystal': "Gnistkrystall: hopp igjen!"
     },
     'rush': {
       'title': "Bossrush"

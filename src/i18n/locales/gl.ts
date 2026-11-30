@@ -160,7 +160,8 @@ export default {
       'mimic': "Algunhas cápsulas morden",
       'wheel': "A descarga detena",
       'airship': "Sobe á nave!",
-      'fly': "Mantén salto para subir"
+      'fly': "Mantén salto para subir",
+      'crystal': "Cristal: salta outra vez!"
     },
     'rush': {
       'title': "Maratón de xefes"

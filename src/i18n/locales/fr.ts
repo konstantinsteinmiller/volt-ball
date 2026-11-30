@@ -160,7 +160,8 @@ export default {
       'mimic': "Certaines capsules mordent",
       'wheel': "La décharge la bloque",
       'airship': "Montez dans l'aéroglisseur !",
-      'fly': "Maintenez saut : monter"
+      'fly': "Maintenez saut : monter",
+      'crystal': "Cristal : ressaute !"
     },
     'rush': {
       'title': "Ruée des boss"

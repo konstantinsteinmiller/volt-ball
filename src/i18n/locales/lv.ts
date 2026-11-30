@@ -160,7 +160,8 @@ export default {
       'mimic': "Dažas kapsulas kož",
       'wheel': "Izlāde to aptur",
       'airship': "Lec kuģītī!",
-      'fly': "Turi lēcienu, lai celtos"
+      'fly': "Turi lēcienu, lai celtos",
+      'crystal': "Dzirksteļu kristāls: lec vēlreiz!"
     },
     'rush': {
       'title': "Bosu maratons"

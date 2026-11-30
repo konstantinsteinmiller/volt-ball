@@ -85,6 +85,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');
+  add(level.crystals?.length, 'prop/dashcrystal', 'prop/dashcrystal-spent');
   add(plats.some((p) => p.spring), 'prop/spring', 'prop/spring-squash');
   add(plats.some((p) => p.crumble), 'prop/slab');
   add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');

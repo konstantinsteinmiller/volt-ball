@@ -160,7 +160,8 @@ export default {
       'mimic': "Manche Kapseln beißen",
       'wheel': "Entladung stoppt es",
       'airship': "Steig in den Gleiter!",
-      'fly': "Sprung halten: steigen"
+      'fly': "Sprung halten: steigen",
+      'crystal': "Funkenkristall: spring nochmal!"
     },
     'rush': {
       'title': "Boss-Marathon"

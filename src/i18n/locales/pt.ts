@@ -160,7 +160,8 @@ export default {
       'mimic': "Algumas cápsulas mordem",
       'wheel': "A descarga a trava",
       'airship': "Entre na nave!",
-      'fly': "Segure pular para subir"
+      'fly': "Segure pular para subir",
+      'crystal': "Cristal: salta outra vez!"
     },
     'rush': {
       'title': "Corrida de chefes"

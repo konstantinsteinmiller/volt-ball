@@ -160,7 +160,8 @@ export default {
       'mimic': "Jotkin kapselit purevat",
       'wheel': "Purkaus pysäyttää sen",
       'airship': "Hyppää alukseen!",
-      'fly': "Pidä hyppyä noustaksesi"
+      'fly': "Pidä hyppyä noustaksesi",
+      'crystal': "Kipinäkide: hyppää uudestaan!"
     },
     'rush': {
       'title': "Pomojen putki"

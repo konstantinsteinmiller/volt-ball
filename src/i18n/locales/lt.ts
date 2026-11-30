@@ -160,7 +160,8 @@ export default {
       'mimic': "Kai kurios kapsulės kanda",
       'wheel': "Išlydis jį sustabdo",
       'airship': "Šok į laivą!",
-      'fly': "Laikyk šuolį, kad kiltum"
+      'fly': "Laikyk šuolį, kad kiltum",
+      'crystal': "Kibirkšties kristalas: šok vėl!"
     },
     'rush': {
       'title': "Bosų maratonas"

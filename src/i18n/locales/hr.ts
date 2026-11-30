@@ -160,7 +160,8 @@ export default {
       'mimic': "Neke kapsule grizu",
       'wheel': "Izboj ga zaustavlja",
       'airship': "Uskoči u letjelicu!",
-      'fly': "Drži skok za uspon"
+      'fly': "Drži skok za uspon",
+      'crystal': "Kristal: skoči opet!"
     },
     'rush': {
       'title': "Juriš na šefove"

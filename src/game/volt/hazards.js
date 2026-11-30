@@ -4,6 +4,8 @@
 //   spring coils   platform { spring: vy }     landing on it launches you (a double jump still follows)
 //   crumbling slab platform { crumble: true }  shakes when stood on, drops away, comes back
 //   storm updraft  level.updrafts [{x,y,w,h,lift?,max?}]   a column of wind that lifts you
+//   spark crystal  level.crystals [{x,y}]   floats; touching it gives back the air jump and the dash, then it regrows (only
+//                  taken if you have spent one of them)
 //   sky strike     level.strikes [{x,w,period,phase?}]     a telegraphed lightning column: the
 //                  first surface from the sky takes it, so a ledge ABOVE you is shelter; it
 //                  also fries enemies standing in it (lure them in)
@@ -23,9 +25,13 @@ const HT = TUNING;
 export const loadHazards = (world, level) => {
   world.updrafts = (level.updrafts || []).map((u) => ({ lift: HT.updraftLift, max: HT.updraftMax, ...u }));
   world.strikes = (level.strikes || []).map((s) => ({ phase: 0, ...s, t: s.phase || 0, hitDone: false, groundY: null }));
+  world.crystals = (level.crystals || []).map((c) => ({ ...c, t: 0 })); // t: seconds until it is back
   world.grids = (level.grids || []).map((t) => ({ ...t, on: false, charging: false }));
   world.chase = level.chase ? { drain: HT.chaseDrain, ...level.chase, x: level.chase.x0, on: false, done: false } : null;
 };
+
+/** What of a spark crystal catches the ball (a little larger than it looks). */
+export const crystalBox = (c) => ({ x: c.x - 20, y: c.y - 24, w: 40, h: 48 });
 
 /** The top of the first surface a sky strike meets in column [x, x+w). */
 const strikeGround = (world, x, w) => {
@@ -84,6 +90,16 @@ export const updateHazards = (g, dt) => {
     p.inUpdraft = true;
     p.vy = Math.max(p.vy - u.lift * dt, -u.max);
     if (p.vy < 0) p.airJumps = HT.maxAirJumps; // riding the wind restores the double jump
+  }
+
+  // spark crystals: a refill in mid-air
+  for (const c of w.crystals || []) {
+    if (c.t > 0) { c.t = Math.max(0, c.t - dt); if (!c.t) J?.crystalBack?.(c.x, c.y); continue; }
+    if (!p.alive || p.ride || !aabbOverlap(p.box, crystalBox(c))) continue;
+    if (p.airJumps >= HT.maxAirJumps && !p.dashing && !(p.dashCd > 0)) continue; // nothing to give back: it stays
+    p.airJumps = HT.maxAirJumps; p.dashCd = 0; p.dashRefreshed = p.dashing;
+    c.t = HT.crystalRegrow;
+    J?.crystal?.(c.x, c.y); A?.crystal?.();
   }
 
   // sky strikes

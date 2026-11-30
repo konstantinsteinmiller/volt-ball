@@ -3,6 +3,7 @@
 //   front layer (over everything): the strike bolts, the blackout storm wall
 import { strokeBolt, frameSeed, INK_LINE, RC_REF } from './render.js';
 import { strikePhase } from './hazards.js';
+import { TUNING } from './tuning.js';
 import { sprite, drawSprite } from './art.js';
 
 const TAU = Math.PI * 2;
@@ -82,7 +83,32 @@ const drawGrid = (ctx, t, time, player) => {
 /** The beacons stand ON the floor plate, so they are drawn after the platforms (behind them, their foot was sliced off or hung). */
 export const drawBeacons = (ctx, world, time, player) => { for (const t of world.grids || []) drawGrid(ctx, t, time, player); };
 
+// a spark crystal: a floating teal shard; spent, only its outline stays, filling as it regrows
+const CRYSTAL_H = 46;
+const drawCrystal = (ctx, c, time) => {
+  const ready = !(c.t > 0), bob = ready ? Math.sin(time * 3 + c.x * 0.05) * 3 : 0, y = c.y + bob;
+  const e = sprite(ready ? 'prop/dashcrystal' : 'prop/dashcrystal-spent');
+  ctx.save();
+  if (ready) {
+    const gr = ctx.createRadialGradient(c.x, y, 3, c.x, y, 44);
+    gr.addColorStop(0, `rgba(143,224,200,${0.45 + 0.15 * Math.sin(time * 5 + c.x)})`); gr.addColorStop(1, 'rgba(143,224,200,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c.x, y, 44, 0, TAU); ctx.fill();
+  } else ctx.globalAlpha = 0.55;
+  if (e) drawSprite(ctx, e, c.x, y, CRYSTAL_H / e.meta.h, 1, 'center');
+  else {
+    ctx.beginPath(); ctx.moveTo(c.x, y - 23); ctx.lineTo(c.x + 15, y); ctx.lineTo(c.x, y + 23); ctx.lineTo(c.x - 15, y); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7; ctx.stroke();
+    if (ready) { ctx.fillStyle = '#8fe0c8'; ctx.fill(); ctx.fillStyle = '#e9fff8'; ctx.beginPath(); ctx.moveTo(c.x, y - 15); ctx.lineTo(c.x + 5, y - 2); ctx.lineTo(c.x - 6, y); ctx.closePath(); ctx.fill(); } else { ctx.strokeStyle = '#8fe0c8'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  if (!ready) { // the refill: an arc round it, closing as it comes back
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#8fe0c8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(c.x, y, 26, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - c.t / TUNING.crystalRegrow)); ctx.stroke();
+  }
+  ctx.restore();
+};
+
 export const drawHazardsBack = (ctx, world, time, player) => {
+  for (const c of world.crystals || []) drawCrystal(ctx, c, time);
   // updrafts: teal wind ribbons rising in a soft column, chevrons climbing
   for (const u of world.updrafts || []) {
     ctx.save();

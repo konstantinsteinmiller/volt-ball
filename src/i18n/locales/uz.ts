@@ -160,7 +160,8 @@ export default {
       'mimic': "Ba'zi kapsulalar tishlaydi",
       'wheel': "Razryad uni to'xtatadi",
       'airship': "Kemaga sakra!",
-      'fly': "Ko'tarilish uchun sakrashni ushla"
+      'fly': "Ko'tarilish uchun sakrashni ushla",
+      'crystal': "Uchqun kristali: yana sakra!"
     },
     'rush': {
       'title': "Boss marafoni"

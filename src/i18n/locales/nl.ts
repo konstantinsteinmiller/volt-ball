@@ -160,7 +160,8 @@ export default {
       'mimic': "Sommige capsules bijten",
       'wheel': "Een ontlading stopt het",
       'airship': "Stap in de glijder!",
-      'fly': "Houd sprong om te stijgen"
+      'fly': "Houd sprong om te stijgen",
+      'crystal': "Vonkkristal: spring nog eens!"
     },
     'rush': {
       'title': "Baas-marathon"

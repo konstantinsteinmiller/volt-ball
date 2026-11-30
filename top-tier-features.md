@@ -30,7 +30,7 @@ Suggested order (my judgement): spark crystals, static parry, pogo and ghost tri
 - **Why longer playtime:** Players try weapons everywhere and revisit stages with new keys. Classic Mega Man replay: "which order is easiest?"
 - **Effort:** M (S days, M a week or two, L longer) · **Expected impact:** High
 
-## 4. [ ] Spark crystals: refresh the dash in mid-air
+## 4. [x] Spark crystals: refresh the dash in mid-air
 
 - **From:** Celeste dash crystals
 - **What:** Floating crystals give back the air jump and dash on touch, then regrow after a moment. Towers get chains of them over spikes and wind.

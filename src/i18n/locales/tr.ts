@@ -160,7 +160,8 @@ export default {
       'mimic': "Bazı kapsüller ısırır",
       'wheel': "Deşarj onu durdurur",
       'airship': "Gemiye atla!",
-      'fly': "Yükselmek için zıplayı tut"
+      'fly': "Yükselmek için zıplayı tut",
+      'crystal': "Kıvılcım kristali: yine zıpla!"
     },
     'rush': {
       'title': "Boss maratonu"

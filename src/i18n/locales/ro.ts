@@ -160,7 +160,8 @@ export default {
       'mimic': "Unele capsule mușcă",
       'wheel': "Descărcarea o oprește",
       'airship': "Sari în navetă!",
-      'fly': "Ține săritura ca să urci"
+      'fly': "Ține săritura ca să urci",
+      'crystal': "Cristal: sari din nou!"
     },
     'rush': {
       'title': "Maraton de boși"
