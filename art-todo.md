@@ -1,6 +1,6 @@
 # Art todo: what is still drawn by code instead of painted
 
-Audit of 2026-11-30 (roadmap #10). Method: every art key the code asks for was checked against the art index (all present),
+Audit of 2026-11-30 (roadmap #10); a second audit of 2026-12-01 is section 4 at the bottom. Method: every art key the code asks for was checked against the art index (all present),
 every sheet and prompt job in `scripts/art/volt/` was checked for a painted file (none missing), and every drawing function in
 `src/game/volt/render.js` was checked for painted sprites. Nothing is half-painted in the pipeline; what follows is what the
 renderer still draws with canvas strokes and fills.
@@ -54,3 +54,63 @@ Ordered by how much of the screen they take.
 1. Wire up section 1 (no painting needed).
 2. Paint threshold slabs (section 2, item 1), then the beam and burst effects (item 4).
 3. Re-run `node scripts/art/volt/paint.mjs --dry` to queue the new jobs, mind the daily Gemini cap.
+
+## 4. Audit of 2026-12-01 (what would still lift the game's visual consistency)
+
+Painted since the last audit (Art Desk, all in the game): the tutorial check and cross (`fx/check`, `fx/cross`), the coach's mice and
+tapping hand (`ui/mouse-left`, `ui/mouse-right`, `ui/finger`; the old inked shapes remain as the fallback), and the hover thrusters of
+moving platforms (`prop/hover-pod`, `prop/hover-pod-off`). Method: every drawing function in `render.js`, `hazardsRender.js`,
+`extractRender.js` and `flightRender.js` was checked for a painted sprite, and every key in `public/images/art/art.json` was checked for
+a reference in `src/`. Ordered by how much of a normal play session they are on screen, with the cheapest wins first.
+
+### 4a. Already painted, still not drawn by the game (no painting needed, only the drawing code changes)
+
+| Key | Where it is drawn by code instead | Note |
+|---|---|---|
+| `prop/door`, `prop/door-open` | `drawDoors` | the switch-opened steel doors; the new B-side rooms use them a lot (switchyard, locksmith, vaults, exam) |
+| `prop/trap`, `prop/trap-armed` | `drawTraps` | spike shutters: on stages 1-5 and in every B-side room |
+| `prop/blocker` | the phase walls (`blockers` in `drawPlatforms`) | thin walls a dash passes through: B-side rooms 1, 5 and 11 |
+| `boss/*-cracked` (4 files) | `drawBossCracks` | the cracked boss pictures exist; the cracks are drawn as strokes |
+
+### 4b. Needs a painting (most visible first)
+
+1. **Burst vaults** (B-side room of stage 10, `vault` in `bsides.js`): a walled cavity with a switch inside, built from plain slabs and walls
+   today. Wants one painted vault piece (a riveted steel cell with a glowing slit, and a cracked variant) so it reads as "something is in there".
+2. **Switch wires and live-switch arcs** (`drawWires`, `drawLiveSwitch`): strokes and gradients next to painted switches and nodes.
+3. **Threshold slabs** (`drawThreshold`): the Volt-gated bridges of stage 3 (still section 2, item 1).
+4. **Player weapon effects**: the charge beam, the discharge wave, the burst aim and the dial (`drawBeam`, `drawRadial`, `drawBurstAim`,
+   `drawDischargeDial`, `drawBallArcsInk`): the most-seen unpainted effect in play. A painted beam body (three frames, tileable), a
+   wave ring and a dial face would remove the last "vector" look from the hero's attacks.
+5. **Enemy health bars and boss pointer** (`drawEnemyHp`, `drawBossPointer`): plain rectangles and a flat arrow beside painted foes.
+   A small painted bar frame plus a painted off-screen arrow.
+6. **Boss gauge** (`drawBossGauge`): the armor pips next to the boss; the HUD pip art exists for the boss overlay only.
+7. **Locked-exit padlock** (`drawGateLock`) and **grid taps** (`drawGrid` in `hazardsRender.js`).
+8. **Airship effects** (`drawFlightFx`, `drawRocket`): exhaust, rocket trails and the hurt flashes of stage 5.
+9. **Wind ribbons of updrafts** (`drawHazardsBack`): the vent at the foot is painted, the column itself is strokes.
+10. **Scorch marks** (`drawScorches`) and the **ride-in robot glue pieces** (`drawMechBlock`, `drawMechRig`).
+11. **Crumbling-slab fallback marks** (`drawCrumbleMarks`): only seen before `prop/slab` has loaded.
+
+### 4c. Interface pieces that are CSS, not painted
+
+The painted UI kit covers plates, buttons, sockets and the energy and progress bars. Still plain CSS or tech plates, so a little off the
+painted look beside them:
+
+- **The touch joystick** (new, `TouchControls.vue`): a ring and a ball made of gradients. A painted base and knob would match the painted
+  hexagon action buttons.
+- **The four touch action buttons** use `+tech-hex` plus a painted skin only on some skins; worth one painted hexagon per colour.
+- **Key caps** (`.cap` in the key legend, `kbd` on the weapon, tank and Bolt chips, the Controls tab's `.bind-key`): CSS keycaps; one painted
+  keycap (and a wide one for Space) would unify the legend, the chips and the Controls tab.
+- **Options tabs and the key-binding rows** (`OptionsModal.vue`): tab buttons and row plates are flat CSS.
+- **Coach overlay pieces** (`tutorialDraw.ts`): the dim with halftone, the spotlight rings, the dashed arrow (`drawArrow`), the tag
+  plates, the countdown and hold rings and the plate-crack are inked canvas shapes. The check, cross, mice and hand are painted now.
+- **Generic form controls** (`FSwitch`, `FSelect`, `FSlider`): the switch track and knob, the select list and the slider.
+
+### 4d. Left procedural on purpose
+
+Particles, rings, puffs, debris and floating labels (tiny and many per frame), tutorial text marks, the slick-wall fallback.
+
+### 4e. Suggested order
+
+1. Section 4a: four drawing changes, no painting, the B-side rooms look right at once.
+2. Section 4b items 1 (vaults), 4 (weapon effects) and 5 (health bars): the most visible gaps.
+3. Section 4c: one painted keycap and one painted joystick base and knob.
