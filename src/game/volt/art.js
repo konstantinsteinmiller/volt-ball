@@ -126,7 +126,7 @@ export const drawSprite = (ctx, e, x, y, scale, facing = 1, anchor = 'centre') =
   const native = e.meta.faces === 'left' ? -1 : 1;
   const flip = e.meta.faces !== 'front' && facing !== native;
   ctx.save();
-  ctx.translate(x, anchor === 'feet' ? y - h / 2 : y);
+  ctx.translate(x, anchor === 'feet' || anchor === 'bottom' ? y - h / 2 : y); // ('bottom' = 'feet': y is the lower edge; it was silently centred before)
   if (flip) ctx.scale(-1, 1);
   ctx.drawImage(e.img, -w / 2, -h / 2, w, h);
   ctx.restore();
