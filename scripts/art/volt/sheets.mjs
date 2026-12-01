@@ -98,6 +98,7 @@ export const ART_SHEETS = [
   { id: 'machine', source: 'art-sheets/painted/machine', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['machine', 'machine-smashed']] },
   { id: 'marks', source: 'art-sheets/painted/marks', kind: 'fx', mode: 'grid', faces: 'front', captions: false, rows: [['check', 'cross']] },
   { id: 'pointers', source: 'art-sheets/painted/pointers', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['mouse-left', 'mouse-right', 'finger']] },
+  { id: 'hover', source: 'art-sheets/painted/hover', kind: 'prop', mode: 'grid', faces: 'front', captions: false, maxH: 140, rows: [['hover-pod', 'hover-pod-off']] },
   { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },
   {
     id: 'enemies', source: 'art-styles/painted/B-enemies.jpg', kind: 'enemy', mode: 'grid',

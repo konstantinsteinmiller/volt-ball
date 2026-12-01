@@ -441,6 +441,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'hover', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 2 separate painted hover thrusters for the underside of a floating platform in a side-view 2D platformer, in the hand-inked storm comic style',
+      cols: 2, rows: 1,
+      cells: [
+        'HOVER POD, ON: a small chunky slate-metal thruster pod seen from the side, a short rounded drum with riveted collars, its nozzle pointing DOWN and blasting a short cone of bright sulfur-yellow and white flame with a few tiny sparks; thick black ink outline, halftone shading, as tall as it is wide (flame included).',
+        'HOVER POD, OFF: the SAME pod, dead: dull grey-blue metal, the nozzle dark and empty, a faint wisp of smoke, no flame, no glow; thick black ink outline, halftone shading.'
+      ],
+      consistency: 'Both belong together: same pod, same brush hand, thick black ink outline, halftone shading, storm slate, cream and sulfur yellow. NO letters, NO words, NO background scenery, NO ground. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: each pod fills about 75% of its cell height.'
+    })
+  },
+  {
     id: 'bolt', grid: { cols: 3, rows: 1 },
     prompt: sheet({
       intro: 'a sprite sheet of BOLT, a cute little robot storm-dog companion for a side-view 2D platformer, in 3 poses',

@@ -78,6 +78,7 @@ export const stageArt = (level, ctx = {}) => {
   add(plats.some((p) => p.wall && p.w <= 40 && p.h >= 100), 'prop/wall-climb');
   add(true, 'tile/stone', 'prop/girder'); // the masonry and its cream lip are in every stage
   add(plats.some((p) => p.minVolt), 'prop/power-floor');
+  add(plats.some((p) => p.move), 'prop/hover-pod', 'prop/hover-pod-off'); // a lift hangs on two painted thrusters
   add(level.switches?.length, 'prop/switch-post');
   add(level.tutorial?.some((t) => t.skill === 'walljump'), 'ui/hint-arrow', 'ui/hint-arrow-lit');
   add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)

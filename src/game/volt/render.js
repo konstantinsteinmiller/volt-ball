@@ -648,8 +648,19 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   ctx.fillStyle = INK_LINE; ctx.fillRect(p.x, p.y + capH + 1, p.w, 2.5);
   if (!girder) { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2); }
   if (p.move) {
-    ctx.fillStyle = p.power && !world.powered[p.power] ? 'rgba(91,107,134,0.8)' : `rgba(255,210,58,${0.55 + 0.35 * Math.sin(time * 9)})`;
-    ctx.fillRect(p.x + 8, p.y + p.h, 14, 5); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 5);
+    const off = !!(p.power && !world.powered[p.power]);
+    const pod = sprite(off ? 'prop/hover-pod-off' : 'prop/hover-pod');
+    if (pod) { // two painted thrusters hold it up (the right one mirrored); a powered one flickers
+      const ph = 40, pw = (pod.meta.w * ph) / pod.meta.h, fl = off ? 1 : 0.94 + 0.1 * Math.sin(time * 26 + p.x);
+      for (const [x, d] of [[p.x + 6 + pw / 2, 1], [p.x + p.w - 6 - pw / 2, -1]]) {
+        ctx.save(); ctx.translate(x, p.y + p.h - 4); ctx.scale(d, 1);
+        ctx.drawImage(pod.img, -pw / 2, 0, pw, ph * fl);
+        ctx.restore();
+      }
+    } else {
+      ctx.fillStyle = off ? 'rgba(91,107,134,0.8)' : `rgba(255,210,58,${0.55 + 0.35 * Math.sin(time * 9)})`;
+      ctx.fillRect(p.x + 8, p.y + p.h, 14, 5); ctx.fillRect(p.x + p.w - 22, p.y + p.h, 14, 5);
+    }
   }
 };
 

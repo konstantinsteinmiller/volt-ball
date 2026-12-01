@@ -1371,5 +1371,17 @@
   "h": 260,
   "faces": "front",
   "from": "pointers"
+ },
+ "prop/hover-pod": {
+  "w": 83,
+  "h": 140,
+  "faces": "front",
+  "from": "hover"
+ },
+ "prop/hover-pod-off": {
+  "w": 102,
+  "h": 140,
+  "faces": "front",
+  "from": "hover"
  }
 }
