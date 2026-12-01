@@ -107,6 +107,7 @@ export class Game {
     this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
     /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
     this.held = /** @type {null | 'all' | 'sim'} */ (null);
+    this.heroHidden = false; // the first arrival waits (beginSpawn): the hero is not drawn until the lightning lands
     this.cores = new Set(host.cores?.load?.() ?? []); // stages whose golden core is won (cores.ts)
     this.bolt = { unlocked: !!host.bolt?.load?.(), cd: 0, barkT: 2, pulse: 0 }; // Bolt, the robot companion (bolt.js)
     this.tips = new Tips(this, host.tips);        // one-time lessons for the later mechanics
@@ -185,7 +186,7 @@ export class Game {
 
   /** Stop the loop, drop every listener, close audio. Safe to call twice. */
   dispose() {
-    this.stop(); this._ac.abort(); this.audio.dispose?.();
+    this.stop(); this._ac.abort(); clearTimeout(this._spawnT); this.audio.dispose?.();
     if (this.editor.el) this.editor.el.remove();
     if (window.__prism && window.__prism.engine === this) delete window.__prism;
   }
@@ -433,6 +434,16 @@ export class Game {
   }
 
   /** The hero's entrance: a lightning strike to the spot, a squash, a crack of thunder. */
+  /**
+   * The hero's first arrival, `ms` after the loader has gone (owner, 2026-12-01: the landing right out of the loading screen met a
+   * game still catching its breath): the stage stands frozen and empty for a moment, then the lightning ball lands.
+   */
+  beginSpawn(ms = 2000) {
+    this.heroHidden = true; this.held = 'sim';
+    clearTimeout(this._spawnT);
+    this._spawnT = setTimeout(() => { this.heroHidden = false; if (this.held === 'sim') this.held = null; this._arrive(); }, ms);
+  }
+
   _arrive() {
     const p = this.player;
     p.squash = 1;
@@ -680,7 +691,7 @@ export class Game {
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
-      golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
+      heroHidden: this.heroHidden, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
       ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
   }
 

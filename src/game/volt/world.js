@@ -147,6 +147,10 @@ export class World {
     for (const d of this.level.enemies) if (d.bside === id) this.enemies.push(this._foe(d));
     for (const c of this.capsules) if (c.bside === id) c.taken = false;
     for (const c of this.cores) if (c.bside === id) c.taken = false;
+    // the puzzle made again: doors shut, switches off, crumbled slabs whole, lifts back at their clock's start
+    for (const d of this.doors) if (d.bside === id) d.open = false;
+    for (const s of this.switches) if (s.bside === id) { s.on = false; s.onAt = undefined; }
+    for (const p of this.platforms) if (p.bside === id && p.crumble) { p.off = false; p.shakeT = 0; p.backT = 0; }
     this.projectiles = [];
   }
 

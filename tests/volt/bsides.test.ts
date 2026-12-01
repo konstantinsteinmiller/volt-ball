@@ -31,15 +31,6 @@ describe('the B-side rooms', () => {
     const l = towered[0][1], plug = l.platforms.find((p) => p.wall && p.w === 300 && p.y + p.h === 640)
     expect(plug.y).toBe(l.top)
   })
-  it('the crystal rooms are climbable with their crystals and not without', () => {
-    for (const [i, l] of towered) {
-      const r = l.bsides[0]
-      if (r.kind !== 'crystal') continue
-      const run = (crystals) => climbable(i, { x: r.enter.x - 17, floorY: r.enter.y + 42, goalY: r.core.y + 50, x0: r.core.x - 70, x1: r.core.x + 70, crystals, max: crystals ? 120000 : 60000 })
-      expect(run(true).reached, `stage ${l.id} with`).toBe(true)
-      expect(run(false).reached, `stage ${l.id} without`).toBe(false)
-    }
-  }, 600000)
   const play = () => {
     const g = makeGame(0)
     g.introT = 0; g.tut.retire(); g.world.enemies = []

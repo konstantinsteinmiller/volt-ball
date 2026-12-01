@@ -159,7 +159,7 @@ const loadStageFirst = (game: any): void => {
     markSceneReady()
   })
   // ...and play begins when the loader has gone (never later than its own hard cap)
-  void Promise.race([whenLoaderGone(), new Promise((r) => setTimeout(r, 22000))]).then(() => { game.held = null })
+  void Promise.race([whenLoaderGone(), new Promise((r) => setTimeout(r, 22000))]).then(() => { game.beginSpawn(2000) }) // the hero lands 2 s after the loader has gone, not while the game is still catching its breath
   // every later stage change asks for its own art first (cached in the normal run of play). One this session has not
   // preloaded (picked in the stage select) is fetched at high priority while the game waits, so nothing pops in.
   let change = 0
