@@ -42,7 +42,7 @@ import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } fr
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
-import { drawScene } from './render.js';
+import { drawScene, PERF } from './render.js';
 import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
@@ -190,6 +190,8 @@ export class Game {
     // a tier forced by the address stays: the slow-device watch must not overrule it
     this.setting = q && forcedTier(window.location.search) !== null ? 'forced' : q?.setting || 'auto';
     this.slowWatch = null; this.tooSlowWatch = null;
+    // a phone or tablet never pays for the full-screen bloom (#perf-2: it is a third of the frame on a busy stage and the glow is not missed on a small screen)
+    if (window.matchMedia?.('(pointer: coarse)').matches) GT.bloom = false;
     this.setLite(q ? startsLite({ ...q, search: window.location.search }) : false);
     // a device already found too slow starts at the lower resolution (never under Full)
     this.setLowRes(GT.lite && this.setting !== 'full' && !!q?.autoLowRes);
@@ -507,7 +509,9 @@ export class Game {
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     this.acc += gdt;
+    const ps = PERF.on ? performance.now() : 0;
     while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
+    if (PERF.on) PERF.acc.sim = (PERF.acc.sim || 0) + performance.now() - ps;
     if (active && this.phase === 'playing') this.host.onPlayTime?.(gdt); // the ad cadence counts ACTIVE play only
     if (!(active && this.phase === 'playing') && j.freezeT <= 0) this.juice.particles.update(dt);
     // sustained audio layers only live while a stage is being played: a menu,
@@ -1275,6 +1279,7 @@ export class Game {
   installDebugApi() {
     const self = this;
     window.__prism = {
+      perf: PERF, tuning: TUNING,
       get engine() { return self; }, get world() { return self.world; }, get player() { return self.player; }, get tut() { return self.tut; },
       snapshot() {
         const p = self.player, b = self.world.boss;

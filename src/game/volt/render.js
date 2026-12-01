@@ -160,13 +160,19 @@ const drawBossPointer = (ctx, world, view, time) => {
 // Preview videos are "pure gameplay": with ?clean=1 (dev server only) the canvas draws none of its own interface.
 const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('clean') === '1';
 
+// #perf-2: per-section time of a frame, collected only while `PERF.on` (the ?perf=1 probe, tools/perf/volt-probe.mjs)
+export const PERF = { on: false, t: 0, acc: {}, frames: 0, skip: {} };
+const mk = (n) => { if (!PERF.on) return; const t = performance.now(); PERF.acc[n] = (PERF.acc[n] || 0) + t - PERF.t; PERF.t = t; };
+
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;
   HERO.gold = !!st.golden;
   const off = juice.offset();
 
+  if (PERF.on) { PERF.t = performance.now(); PERF.frames++; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawBackdrop(ctx, cssW, cssH, world, view, time);
+  if (PERF.skip.backdrop) { ctx.fillStyle = '#10162a'; ctx.fillRect(0, 0, cssW, cssH); } else drawBackdrop(ctx, cssW, cssH, world, view, time);
+  mk('drawBackdrop');
 
   ctx.save();
   ctx.translate(off.x, off.y);
@@ -174,58 +180,102 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.translate(-view.camX, -view.camY);
 
   drawRails(ctx, world, time, view, player);
+  mk('drawRails');
   drawWires(ctx, world, time, view);
+  mk('drawWires');
   drawSkyRush(ctx, world.flight, view, time); // the airship stage: clouds and wind rushing past
+  mk('drawSkyRush');
   drawHazardsBack(ctx, world, time, player); // grid taps, updrafts, strike warnings (hazards.js)
+  mk('drawHazardsBack');
   drawPlatforms(ctx, world, view, time);
+  mk('drawPlatforms');
   drawBeacons(ctx, world, time, player);
+  mk('drawBeacons');
   drawBreakables(ctx, world, time, view);
+  mk('drawBreakables');
   drawBoltPad(ctx, world, time, view);
+  mk('drawBoltPad');
   drawDoors(ctx, world, time);
+  mk('drawDoors');
   drawWarps(ctx, world, time, view);
+  mk('drawWarps');
   drawTraps(ctx, world, time, view);
+  mk('drawTraps');
   drawSwitches(ctx, world, time, view);
+  mk('drawSwitches');
   drawCapsules(ctx, world, time, view);
+  mk('drawCapsules');
   drawTanks(ctx, world, time);
+  mk('drawTanks');
   drawSigns(ctx, world, time);
+  mk('drawSigns');
   drawDynamo(ctx, world, st.extraction, time);
+  mk('drawDynamo');
   if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
+  mk('drawGateLock');
   drawScorches(ctx, juice);
+  mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
+  mk('drawEnemies');
   drawFoeLinks(ctx, world, player, time);
+  mk('drawFoeLinks');
   drawFlightFx(ctx, world.flight, time);
+  mk('drawFlightFx');
   drawBossExtras(ctx, world, time, view);
+  mk('drawBossExtras');
   drawBoss(ctx, world, time, player);
+  mk('drawBoss');
   if (!CLEAN_FEED) drawBossPointer(ctx, world, view, time);
+  mk('drawBossPointer');
   drawDebris(ctx, juice);
+  mk('drawDebris');
   drawProjectiles(ctx, world);
+  mk('drawProjectiles');
   drawRadial(ctx, world, time, view);
+  mk('drawRadial');
   drawBurstAim(ctx, world, skills, player, time);
+  mk('drawBurstAim');
   drawBeam(ctx, world, time);
+  mk('drawBeam');
   if (!CLEAN_FEED) drawTutorial(ctx, world, time, view);
+  mk('drawTutorial');
   drawAura(ctx, player, st.extraction, time);
+  mk('drawAura');
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
   if (st.ghost && !CLEAN_FEED && !world.flight) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
+  mk('drawBestGhost');
   drawMechs(ctx, world, player, time, view, view.scale * dpr);
+  mk('drawMechs');
   drawShip(ctx, world.flight, player, time);
+  mk('drawShip');
   if (flying(world.flight)) { // the ball sits in the cockpit: drawn at its own size there
     const box = { x: player.x, y: player.y, w: player.w, h: player.h };
     Object.assign(player, cockpit(player));
     drawPlayer(ctx, player, skills, world, time);
     Object.assign(player, box);
   } else drawPlayer(ctx, player, skills, world, time);
+  mk('drawPlayer');
   drawExtractFront(ctx, player, st.extraction, time, juice.reduced);
+  mk('drawExtractFront');
   drawBolts(ctx, juice);
+  mk('drawBolts');
   drawRings(ctx, juice);
+  mk('drawRings');
   drawPuffs(ctx, juice);
+  mk('drawPuffs');
   drawParticles(ctx, juice);
+  mk('drawParticles');
   drawHazardsFront(ctx, world, time, view); // strike bolts, the blackout wall
+  mk('drawHazardsFront');
   if (!CLEAN_FEED) drawLabels(ctx, juice, view);
+  mk('drawLabels');
   if (!CLEAN_FEED) drawCallout(ctx, juice.callouts, player, view, (k) => (juice.tr ? juice.tr(`volt.say.${k}`) : k), juice.reduced);
+  mk('drawCallout');
 
   ctx.restore();
 
   applyBloom(ctx); // roadmap #8
+  mk('applyBloom');
 
   // flash overlay (screen space)
   if (juice.flash > 0) {
@@ -2658,15 +2708,15 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   for (const s of shapes) { path(s); ctx.stroke(); }
   ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.stroke();
   // pass 2: the fills, back to front, so the inner strokes disappear and only the contour stays
-  let shared = null; // reduced effects: one shading for all tufts instead of one built per tuft
+  // one shading per ring of tufts (the tufts of a ring differ by a fifth in length: not visible, and 30 gradients a frame is)
+  let shared = null, sharedBase = -1;
   for (const s of shapes) {
-    let g = shared;
-    if (!g) {
-      g = ctx.createRadialGradient(0, 0, s.r0 * 0.9, 0, 0, s.r1);
-      g.addColorStop(0, midC); g.addColorStop(1, tipC);
-      if (lite) shared = g;
+    if (!shared || (!lite && s.r0 !== sharedBase)) {
+      sharedBase = s.r0;
+      shared = ctx.createRadialGradient(0, 0, s.r0 * 0.9, 0, 0, s.r1);
+      shared.addColorStop(0, midC); shared.addColorStop(1, tipC);
     }
-    ctx.fillStyle = g; path(s); ctx.fill();
+    ctx.fillStyle = shared; path(s); ctx.fill();
   }
   const cg = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.92);
   cg.addColorStop(0, flash ? '#ffffff' : lowV ? '#eceae2' : '#fffdf2'); cg.addColorStop(0.62, midC); cg.addColorStop(1, rimC);
