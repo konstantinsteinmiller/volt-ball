@@ -20,6 +20,7 @@ import { addFoePassage } from './foePassages.js';
 import { SKY_LEVEL } from './skyLevel.js';
 import { TUNING } from './tuning.js';
 import { addBSides } from './bsides.js';
+import { clearWalls } from './clearance.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
@@ -815,6 +816,7 @@ for (const l of LEVELS) addMechPassage(l.id, l);
 for (const l of LEVELS) addFoePassage(l.id, l, openStage);
 // ...and last, the B-side room behind each climb's summit door, appended to the right of the stage (bsides.js)
 for (const l of LEVELS) addBSides(l);
+export const CLEARANCE_CHANGES = LEVELS.flatMap((l) => clearWalls(l)); // no slab or lift touches a pillar (clearance.js)
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
