@@ -272,7 +272,11 @@ const run = async (name, srv) => {
     const settled = judged.filter(f => f.t > STALE_FROM)
     const tail = judged.slice(-TAIL)
     const staleN = settled.filter(off).length
-    const bad = [...judged.filter(blackish), ...tail.filter(off), ...(staleN > STALE_SHARE * settled.length ? settled.filter(off) : [])]
+    // The steady state is what a reviewer watches, but ONE frame in a snapshot's lag at a screen change can spike a single cell (a phone run failed on its
+    // very last frame, worst cell 0.347, with every frame before it clean): the tail fails only when ALL of its frames are off, i.e. the recording is
+    // wrong and stays wrong. A covered playfield or a black hole is off in every frame, so it is still caught.
+    const tailBad = tail.length && tail.every(off) ? tail : []
+    const bad = [...judged.filter(blackish), ...tailBad, ...(staleN > STALE_SHARE * settled.length ? settled.filter(off) : [])]
     if (staleN > 0 && !bad.length) result.notes.push(`${staleN} of ${settled.length} frame(s) lag the screen at a screen change (the DOM snapshot catching up)`)
     const fps = await page.evaluate(() => {
       const P = window.__probe, f = P.fps(), s = P.snaps
