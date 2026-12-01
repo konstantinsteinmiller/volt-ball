@@ -5,10 +5,14 @@
  * is found, so it never clutters a first run.
  */
 import { useI18n } from 'vue-i18n'
+import { primaryCode } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { hud, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+/** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
+const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const icon = artUrl('pickup/tank')
 </script>
 
@@ -22,7 +26,7 @@ const icon = artUrl('pickup/tank')
     img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
     span.can(v-else) E
     span.count ×{{ hud.tanks }}
-    kbd.key T
+    kbd.key {{ keyOf('tank') }}
 </template>
 
 <style scoped lang="sass">

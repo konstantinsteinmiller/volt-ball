@@ -92,7 +92,27 @@ export default {
       'difficulty': "Dificultad",
       'graphics': "Efectos",
       'ghost': "Fantasma del récord",
-      'golden': "Héroe dorado"
+      'golden': "Héroe dorado",
+      'controls': "Controles",
+      'keyboard': {
+        'auto': "Detectar distribución del teclado",
+        'layout': "Distribución del teclado",
+        'detected': "Detectada: {layout}",
+        'bindings': "Asignación de teclas",
+        'press': "Pulsa una tecla… (Esc para cancelar)",
+        'reset': "Restablecer teclas"
+      },
+      'actions': {
+        'jump': "Saltar",
+        'dash': "Impulso",
+        'beam': "Disparo cargado",
+        'radial': "Descarga",
+        'weapon': "Cambiar arma",
+        'tank': "Usar tanque de energía",
+        'bolt': "Llamar a Bolt",
+        'levels': "Menú",
+        'move': "Moverse"
+      }
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -167,7 +187,7 @@ export default {
       'dash': "¡Usa el dash para cruzar el hueco!",
       'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!",
       'rail': "Aterriza en el cable y deslízate: ¡salta al siguiente!",
-      'bolt': "¡Bolt es tuyo! Pulsa B para llamarlo: cae como un trampolín (cuesta Volt)."
+      'bolt': "¡Bolt es tuyo! Pulsa {key} para llamarlo: cae como un trampolín (cuesta Volt)."
     },
     'rush': {
       'title': "Desfile de jefes"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automático",
       'full': "Completos",
       'lite': "Reducidos"
+    },
+    'keys': {
+      'space': "Espacio",
+      'shift': "Mayús",
+      'tab': "Tab",
+      'enter': "Intro",
+      'caps': "Bloq Mayús",
+      'backspace': "Retroceso"
     },
     'weapon': {
       'buster': "Volt Buster",

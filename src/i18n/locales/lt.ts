@@ -92,7 +92,27 @@ export default {
       'difficulty': "Sudėtingumas",
       'graphics': "Efektai",
       'ghost': "Rekordo šmėkla",
-      'golden': "Auksinis didvyris"
+      'golden': "Auksinis didvyris",
+      'controls': "Valdymas",
+      'keyboard': {
+        'auto': "Aptikti klaviatūros išdėstymą",
+        'layout': "Klaviatūros išdėstymas",
+        'detected': "Aptikta: {layout}",
+        'bindings': "Klavišų priskyrimai",
+        'press': "Paspausk klavišą… (Esc – atšaukti)",
+        'reset': "Atstatyti klavišus"
+      },
+      'actions': {
+        'jump': "Šuolis",
+        'dash': "Proveržis",
+        'beam': "Įkrautas šūvis",
+        'radial': "Iškrova",
+        'weapon': "Keisti ginklą",
+        'tank': "Naudoti energijos baką",
+        'bolt': "Šaukti Bolto",
+        'levels': "Meniu",
+        'move': "Judėti"
+      }
     },
     'fx': {
       'overpowered': "PERKROVA",
@@ -167,7 +187,7 @@ export default {
       'dash': "Naudok dash, kad peršoktum tarpą!",
       'charge': "Laikyk šūvį iki galo: pilnas užtaisas pramuša šarvus!",
       'rail': "Nusileisk ant kabelio ir slysk: šok ant kito!",
-      'bolt': "Boltas tavo! Paspausk B, kad jį pašauktum: nukrenta kaip spyruoklė (kainuoja Voltų)."
+      'bolt': "Boltas tavo! Paspausk {key}, kad jį pašauktum: nukrenta kaip spyruoklė (kainuoja Voltų)."
     },
     'rush': {
       'title': "Bosų maratonas"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatiškai",
       'full': "Visi",
       'lite': "Sumažinti"
+    },
+    'keys': {
+      'space': "Tarpas",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

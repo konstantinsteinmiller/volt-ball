@@ -92,7 +92,27 @@ export default {
       'difficulty': "난이도",
       'graphics': "효과",
       'ghost': "최고 기록 고스트",
-      'golden': "황금 영웅"
+      'golden': "황금 영웅",
+      'controls': "조작법",
+      'keyboard': {
+        'auto': "키보드 배열 자동 감지",
+        'layout': "키보드 배열",
+        'detected': "감지됨: {layout}",
+        'bindings': "키 설정",
+        'press': "키를 누르세요… (Esc로 취소)",
+        'reset': "키 초기화"
+      },
+      'actions': {
+        'jump': "점프",
+        'dash': "대시",
+        'beam': "차지 샷",
+        'radial': "방전",
+        'weapon': "무기 교체",
+        'tank': "E탱크 사용",
+        'bolt': "볼트 부르기",
+        'levels': "메뉴",
+        'move': "이동"
+      }
     },
     'fx': {
       'overpowered': "오버파워",
@@ -167,7 +187,7 @@ export default {
       'dash': "대시로 틈을 건너자!",
       'charge': "샷을 끝까지 충전하세요: 풀 차지는 장갑을 깹니다!",
       'rail': "케이블에 착지해 달리세요: 점프해 다음 케이블로!",
-      'bolt': "볼트가 동료가 됐어요! B로 부르면 스프링이 되어 내려와요 (볼트 소모)."
+      'bolt': "볼트가 동료가 됐어요! {key}로 부르면 스프링이 되어 내려와요 (볼트 소모)."
     },
     'rush': {
       'title': "보스 러시"
@@ -200,6 +220,14 @@ export default {
       'auto': "자동",
       'full': "전체",
       'lite': "간소화"
+    },
+    'keys': {
+      'space': "스페이스",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -92,7 +92,27 @@ export default {
       'difficulty': "Zorluk",
       'graphics': "Efektler",
       'ghost': "Rekor hayaleti",
-      'golden': "Altın kahraman"
+      'golden': "Altın kahraman",
+      'controls': "Kontroller",
+      'keyboard': {
+        'auto': "Klavye düzenini algıla",
+        'layout': "Klavye düzeni",
+        'detected': "Algılanan: {layout}",
+        'bindings': "Tuş atamaları",
+        'press': "Bir tuşa bas… (iptal için Esc)",
+        'reset': "Tuşları sıfırla"
+      },
+      'actions': {
+        'jump': "Zıpla",
+        'dash': "Atıl",
+        'beam': "Yüklü atış",
+        'radial': "Deşarj",
+        'weapon': "Silah değiştir",
+        'tank': "Enerji tankı kullan",
+        'bolt': "Bolt’u çağır",
+        'levels': "Menü",
+        'move': "Hareket"
+      }
     },
     'fx': {
       'overpowered': "AŞIRI YÜKLÜ",
@@ -167,7 +187,7 @@ export default {
       'dash': "Boşluğu atılarak geç!",
       'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!",
       'rail': "Kabloya in ve kay: bir sonrakine zıpla!",
-      'bolt': "Bolt senin! Onu çağırmak için B’ye bas: yay olarak iner (Volt harcar)."
+      'bolt': "Bolt senin! Onu çağırmak için {key}’ye bas: yay olarak iner (Volt harcar)."
     },
     'rush': {
       'title': "Boss maratonu"
@@ -200,6 +220,14 @@ export default {
       'auto': "Otomatik",
       'full': "Tam",
       'lite': "Azaltılmış"
+    },
+    'keys': {
+      'space': "Boşluk",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

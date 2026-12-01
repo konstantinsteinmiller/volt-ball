@@ -7,10 +7,14 @@
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { primaryCode } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { hud, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+/** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
+const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const COLORS: Record<string, string> = { buster: 'var(--ui-cyan)', mortar: '#ffb23a', feather: '#7fe9ff', coil: '#c9a0ff' }
 const color = computed(() => COLORS[hud.weapon.id] ?? 'var(--ui-cyan)')
 const icon = computed(() => artUrl(`ui/wpn-${hud.weapon.id}`))
@@ -28,7 +32,7 @@ const icon = computed(() => artUrl(`ui/wpn-${hud.weapon.id}`))
     span.socket(v-else)
     span.name {{ t(`volt.weapon.${hud.weapon.id}`) }}
     span.cost(v-if="hud.weapon.cost") {{ hud.weapon.cost }}%
-    kbd.key Q
+    kbd.key {{ keyOf('weapon') }}
 </template>
 
 <style scoped lang="sass">

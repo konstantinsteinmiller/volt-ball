@@ -43,6 +43,8 @@ import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
 import { drawScene, PERF } from './render.js';
+import { actionForCode } from './keyBindings';
+import { observeKey } from './keyLabels';
 import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
@@ -57,6 +59,7 @@ const bossHintKey = (b) =>
   b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
       : 'volt.hint.boss';                                         // gunner, diver: height plus a full charge
 const GT = TUNING;
+const COARSE = () => !!window.matchMedia?.('(pointer: coarse)').matches; // a touch-first device has no physical layout to learn
 
 export class Game {
   /**
@@ -224,36 +227,38 @@ export class Game {
       const k = e.code;
       if (k === 'F2' && this.host.editor) { this.editor.toggle(); e.preventDefault(); return; } // level editor (#19)
       if (this.editor.enabled) return; // editor open → ignore gameplay keys
+      if (!COARSE()) observeKey(e); // what this keyboard calls its keys (keyLabels.ts): a typed Z on the W key says AZERTY
+      const act = k === 'Escape' ? 'levels' : actionForCode(k); // the player's own bindings (keyBindings.ts; Escape is never rebound)
       if (this.extraction && !e.repeat) { // the charge-up: shot / burst keys pump hard, the movement keys a third as much
-        if (k === 'KeyJ' || k === 'KeyK') this._pump('attack');
-        else if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) { this._pump('move'); e.preventDefault(); }
+        if (act === 'beam' || act === 'radial') this._pump('attack');
+        else if (act === 'left' || act === 'right' || act === 'jump' || act === 'down') { this._pump('move'); e.preventDefault(); }
       }
       // Keymap (smash-hit plan A2). NO Ctrl binding any more: holding Ctrl for the
       // radial while pressing W to jump fired the browser's Ctrl+W and closed the
       // tab — a page cannot block that. Shift is now a dash alias (Shift+W/A/D
       // has no browser meaning).
-      if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = true;
-      else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = true;
-      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) { this.keys.up = true; if (!e.repeat) this._jumpInput(); }
-      else if (['ArrowDown', 'KeyS'].includes(k)) this.keys.down = true;
-      else if (['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'].includes(k)) { if (!e.repeat) this._dashInput(); }
-      else if (k === 'KeyJ') { this.keys.beam = true; if (!e.repeat) this._tap('beam'); this.audio.resume(); }
-      else if (k === 'KeyK') { this.keys.radial = true; if (!e.repeat) this._tap('radial'); this.audio.resume(); }
-      else if (['Escape', 'KeyP'].includes(k)) { if (!e.repeat) this.openLevels(); }
-      else if (k === 'KeyQ') { if (!e.repeat) this.cycleWeapon(); }
-      else if (k === 'KeyT') { if (!e.repeat) this.useTank(); }
-      else if (k === 'KeyB') { if (!e.repeat) this.callBolt(); }
+      if (act === 'left') this.keys.left = true;
+      else if (act === 'right') this.keys.right = true;
+      else if (act === 'jump') { this.keys.up = true; if (!e.repeat) this._jumpInput(); }
+      else if (act === 'down') this.keys.down = true;
+      else if (act === 'dash') { if (!e.repeat) this._dashInput(); }
+      else if (act === 'beam') { this.keys.beam = true; if (!e.repeat) this._tap('beam'); this.audio.resume(); }
+      else if (act === 'radial') { this.keys.radial = true; if (!e.repeat) this._tap('radial'); this.audio.resume(); }
+      else if (act === 'levels') { if (!e.repeat) this.openLevels(); }
+      else if (act === 'weapon') { if (!e.repeat) this.cycleWeapon(); }
+      else if (act === 'tank') { if (!e.repeat) this.useTank(); }
+      else if (act === 'bolt') { if (!e.repeat) this.callBolt(); }
       else return;
       e.preventDefault();
     }, opt);
     window.addEventListener('keyup', (e) => {
-      const k = e.code;
-      if (['ArrowLeft', 'KeyA'].includes(k)) this.keys.left = false;
-      else if (['ArrowRight', 'KeyD'].includes(k)) this.keys.right = false;
-      else if (['Space', 'ArrowUp', 'KeyW'].includes(k)) this.keys.up = false;
-      else if (['ArrowDown', 'KeyS'].includes(k)) this.keys.down = false;
-      else if (k === 'KeyJ') this.keys.beam = false;
-      else if (k === 'KeyK') this.keys.radial = false;
+      const act = actionForCode(e.code);
+      if (act === 'left') this.keys.left = false;
+      else if (act === 'right') this.keys.right = false;
+      else if (act === 'jump') this.keys.up = false;
+      else if (act === 'down') this.keys.down = false;
+      else if (act === 'beam') this.keys.beam = false;
+      else if (act === 'radial') this.keys.radial = false;
     }, opt);
     // A focus loss while a key/button is held would leave a skill charging
     // forever (keyup never arrives) — drop every held input instead.

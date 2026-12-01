@@ -92,7 +92,27 @@ export default {
       'difficulty': "Kesulitan",
       'graphics': "Efek",
       'ghost': "Bayangan rekor",
-      'golden': "Pahlawan emas"
+      'golden': "Pahlawan emas",
+      'controls': "Kontrol",
+      'keyboard': {
+        'auto': "Deteksi tata letak keyboard",
+        'layout': "Tata letak keyboard",
+        'detected': "Terdeteksi: {layout}",
+        'bindings': "Pengaturan tombol",
+        'press': "Tekan tombol… (Esc untuk batal)",
+        'reset': "Atur ulang tombol"
+      },
+      'actions': {
+        'jump': "Lompat",
+        'dash': "Melesat",
+        'beam': "Tembakan isi",
+        'radial': "Lepasan",
+        'weapon': "Ganti senjata",
+        'tank': "Pakai tangki energi",
+        'bolt': "Panggil Bolt",
+        'levels': "Menu",
+        'move': "Gerak"
+      }
     },
     'fx': {
       'overpowered': "KELEBIHAN DAYA",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dash untuk melewati celah!",
       'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!",
       'rail': "Mendarat di kabel dan meluncur: lompat ke kabel berikutnya!",
-      'bolt': "Bolt milikmu! Tekan B untuk memanggilnya: dia jatuh sebagai pegas (butuh Volt)."
+      'bolt': "Bolt milikmu! Tekan {key} untuk memanggilnya: dia jatuh sebagai pegas (butuh Volt)."
     },
     'rush': {
       'title': "Serbuan bos"
@@ -200,6 +220,14 @@ export default {
       'auto': "Otomatis",
       'full': "Penuh",
       'lite': "Dikurangi"
+    },
+    'keys': {
+      'space': "Spasi",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

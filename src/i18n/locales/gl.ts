@@ -92,7 +92,27 @@ export default {
       'difficulty': "Dificultade",
       'graphics': "Efectos",
       'ghost': "Pantasma do récord",
-      'golden': "Heroe dourado"
+      'golden': "Heroe dourado",
+      'controls': "Controis",
+      'keyboard': {
+        'auto': "Detectar a distribución do teclado",
+        'layout': "Distribución do teclado",
+        'detected': "Detectada: {layout}",
+        'bindings': "Asignación de teclas",
+        'press': "Preme unha tecla… (Esc para cancelar)",
+        'reset': "Restablecer as teclas"
+      },
+      'actions': {
+        'jump': "Saltar",
+        'dash': "Arrancada",
+        'beam': "Disparo cargado",
+        'radial': "Descarga",
+        'weapon': "Cambiar de arma",
+        'tank': "Usar tanque de enerxía",
+        'bolt': "Chamar a Bolt",
+        'levels': "Menú",
+        'move': "Moverse"
+      }
     },
     'fx': {
       'overpowered': "SOBRECARGADO",
@@ -167,7 +187,7 @@ export default {
       'dash': "Fai un dash para cruzar o oco!",
       'charge': "Mantén o tiro ata o final: unha carga completa rompe o blindaxe!",
       'rail': "Aterra no cable e esvara: salta ao seguinte!",
-      'bolt': "Bolt é teu! Preme B para chamalo: cae coma unha mola (custa Volt)."
+      'bolt': "Bolt é teu! Preme {key} para chamalo: cae coma unha mola (custa Volt)."
     },
     'rush': {
       'title': "Maratón de xefes"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automático",
       'full': "Completos",
       'lite': "Reducidos"
+    },
+    'keys': {
+      'space': "Espazo",
+      'shift': "Maiús",
+      'tab': "Tab",
+      'enter': "Intro",
+      'caps': "Bloq Maiús",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

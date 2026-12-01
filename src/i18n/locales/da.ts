@@ -92,7 +92,27 @@ export default {
       'difficulty': "Sværhedsgrad",
       'graphics': "Effekter",
       'ghost': "Rekordspøgelse",
-      'golden': "Gylden helt"
+      'golden': "Gylden helt",
+      'controls': "Styring",
+      'keyboard': {
+        'auto': "Find tastaturlayout",
+        'layout': "Tastaturlayout",
+        'detected': "Fundet: {layout}",
+        'bindings': "Tastevalg",
+        'press': "Tryk på en tast… (Esc annullerer)",
+        'reset': "Nulstil taster"
+      },
+      'actions': {
+        'jump': "Hop",
+        'dash': "Spurt",
+        'beam': "Ladet skud",
+        'radial': "Afladning",
+        'weapon': "Skift våben",
+        'tank': "Brug energitank",
+        'bolt': "Kald på Bolt",
+        'levels': "Menu",
+        'move': "Gå"
+      }
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dash over hullet!",
       'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!",
       'rail': "Land på kablet og glid med: hop til det næste!",
-      'bolt': "Bolt er din! Tryk B for at kalde på ham: han lander som en fjeder (koster Volt)."
+      'bolt': "Bolt er din! Tryk {key} for at kalde på ham: han lander som en fjeder (koster Volt)."
     },
     'rush': {
       'title': "Boss-ræs"
@@ -200,6 +220,14 @@ export default {
       'auto': "Auto",
       'full': "Fulde",
       'lite': "Reducerede"
+    },
+    'keys': {
+      'space': "Mellemrum",
+      'shift': "Skift",
+      'tab': "Tab",
+      'enter': "Retur",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

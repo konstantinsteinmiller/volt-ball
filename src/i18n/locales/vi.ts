@@ -92,7 +92,27 @@ export default {
       'difficulty': "Độ khó",
       'graphics': "Hiệu ứng",
       'ghost': "Bóng ma kỷ lục",
-      'golden': "Anh hùng vàng"
+      'golden': "Anh hùng vàng",
+      'controls': "Điều khiển",
+      'keyboard': {
+        'auto': "Tự nhận bố cục bàn phím",
+        'layout': "Bố cục bàn phím",
+        'detected': "Đã nhận: {layout}",
+        'bindings': "Gán phím",
+        'press': "Nhấn một phím… (Esc để hủy)",
+        'reset': "Đặt lại phím"
+      },
+      'actions': {
+        'jump': "Nhảy",
+        'dash': "Lướt",
+        'beam': "Bắn tích lực",
+        'radial': "Phóng điện",
+        'weapon': "Đổi vũ khí",
+        'tank': "Dùng bình năng lượng",
+        'bolt': "Gọi Bolt",
+        'levels': "Menu",
+        'move': "Di chuyển"
+      }
     },
     'fx': {
       'overpowered': "QUÁ TẢI",
@@ -167,7 +187,7 @@ export default {
       'dash': "Lướt nhanh để vượt qua khoảng trống!",
       'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!",
       'rail': "Đáp lên dây cáp để trượt: nhảy sang dây tiếp theo!",
-      'bolt': "Bolt đã về với bạn! Nhấn B để gọi: nó rơi xuống thành lò xo (tốn Volt)."
+      'bolt': "Bolt đã về với bạn! Nhấn {key} để gọi: nó rơi xuống thành lò xo (tốn Volt)."
     },
     'rush': {
       'title': "Đại chiến trùm"
@@ -200,6 +220,14 @@ export default {
       'auto': "Tự động",
       'full': "Đầy đủ",
       'lite': "Giảm bớt"
+    },
+    'keys': {
+      'space': "Dấu cách",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

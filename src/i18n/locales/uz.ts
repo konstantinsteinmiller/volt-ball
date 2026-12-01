@@ -92,7 +92,27 @@ export default {
       'difficulty': "Qiyinlik",
       'graphics': "Effektlar",
       'ghost': "Rekord sharpasi",
-      'golden': "Oltin qahramon"
+      'golden': "Oltin qahramon",
+      'controls': "Boshqaruv",
+      'keyboard': {
+        'auto': "Klaviatura tartibini aniqlash",
+        'layout': "Klaviatura tartibi",
+        'detected': "Aniqlandi: {layout}",
+        'bindings': "Tugmalar",
+        'press': "Tugmani bosing… (bekor qilish uchun Esc)",
+        'reset': "Tugmalarni tiklash"
+      },
+      'actions': {
+        'jump': "Sakrash",
+        'dash': "Otilish",
+        'beam': "Zaryadli o‘q",
+        'radial': "Razryad",
+        'weapon': "Qurolni almashtirish",
+        'tank': "Energiya bakini ishlatish",
+        'bolt': "Boltni chaqirish",
+        'levels': "Menyu",
+        'move': "Yurish"
+      }
     },
     'fx': {
       'overpowered': "O‘TA QUVVAT",
@@ -167,7 +187,7 @@ export default {
       'dash': "Bo'shliqdan o'tish uchun dash qiling!",
       'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!",
       'rail': "Kabelga tushib sirpaning: keyingisiga sakrang!",
-      'bolt': "Bolt endi sizniki! Chaqirish uchun B ni bosing: u prujina bo'lib tushadi (Volt sarflaydi)."
+      'bolt': "Bolt endi sizniki! Chaqirish uchun {key} ni bosing: u prujina bo'lib tushadi (Volt sarflaydi)."
     },
     'rush': {
       'title': "Boss marafoni"
@@ -200,6 +220,14 @@ export default {
       'auto': "Avto",
       'full': "To‘liq",
       'lite': "Kamaytirilgan"
+    },
+    'keys': {
+      'space': "Probel",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -20,6 +20,8 @@ import { useI18n } from 'vue-i18n'
 import { riding, tipState, tutor, voltGame } from '@/game/volt/host'
 import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
+import { primaryCode, type Action } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
   COL, drawArrow, drawCheck, drawCountdown, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
@@ -35,7 +37,13 @@ const cardBox = ref<HTMLElement | null>(null)
 let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
 let mode: InputMode = 'keys'
 let touchShown = false, touchCheckT = 0, keysSeen = false
-const keyText: Record<string, string> = { right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T' }
+// the caps carry the player's own keys, in the letters of this keyboard (refreshed every frame: a rebinding shows at once)
+const keyText: Record<string, string> = { right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T', jump: '' }
+const refreshKeys = (): void => {
+  const kt = (a: Action): string => keyLabel(primaryCode(a), t as KeyWords)
+  keyText.right = kt('right'); keyText.beam = kt('beam'); keyText.radial = kt('radial'); keyText.dash = kt('dash'); keyText.weapon = kt('weapon'); keyText.tank = kt('tank')
+  keyText.jump = primaryCode('jump') === 'Space' ? '' : kt('jump') // '' draws the space bar itself
+}
 
 interface Flight { kind: string; t0: number; amount: number; from?: { x: number; y: number } }
 const flights: Flight[] = []
@@ -62,12 +70,15 @@ const rectOf = (sel: string): DOMRect | null => {
   return r.width > 0 && r.height > 0 ? r : null
 }
 
-const glyphText = (): GlyphText => ({
+const glyphText = (): GlyphText => {
+  refreshKeys()
+  return {
   keys: keyText,
   // aboard the robot the two skill buttons carry its words (as the touch pad does)
   touch: { jump: t('volt.touch.jump'), beam: t(riding.value ? 'volt.touch.punch' : 'volt.touch.beam'), dash: t('volt.touch.dash'), radial: t(riding.value ? 'volt.touch.eject' : 'volt.touch.burst') },
   hold: TUT_TEXT.hold
-})
+  }
+}
 
 const frame = (now: number): void => {
   raf = requestAnimationFrame(frame)
@@ -314,11 +325,6 @@ onMounted(() => {
   window.addEventListener('resize', resize)
   window.addEventListener('keydown', onKey, true)
   window.addEventListener('pointerdown', onPointer, true)
-  // the player's own keyboard layout letters the caps (KeyD is "D" on QWERTY, a different letter elsewhere)
-  const kb = (navigator as any).keyboard
-  kb?.getLayoutMap?.().then((map: Map<string, string>) => {
-    for (const [id, code] of [['right', 'KeyD'], ['beam', 'KeyJ'], ['radial', 'KeyK'], ['dash', 'KeyE']] as const) { const k = map.get(code); if (k) keyText[id] = k.toUpperCase() }
-  }).catch(() => {})
   raf = requestAnimationFrame(frame)
 })
 onBeforeUnmount(() => {

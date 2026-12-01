@@ -92,7 +92,27 @@ export default {
       'difficulty': "Vanskelighetsgrad",
       'graphics': "Effekter",
       'ghost': "Rekordspøkelse",
-      'golden': "Gylden helt"
+      'golden': "Gylden helt",
+      'controls': "Kontroller",
+      'keyboard': {
+        'auto': "Finn tastaturoppsett",
+        'layout': "Tastaturoppsett",
+        'detected': "Funnet: {layout}",
+        'bindings': "Tastevalg",
+        'press': "Trykk en tast… (Esc avbryter)",
+        'reset': "Tilbakestill taster"
+      },
+      'actions': {
+        'jump': "Hopp",
+        'dash': "Rush",
+        'beam': "Ladet skudd",
+        'radial': "Utladning",
+        'weapon': "Bytt våpen",
+        'tank': "Bruk energitank",
+        'bolt': "Kall på Bolt",
+        'levels': "Meny",
+        'move': "Gå"
+      }
     },
     'fx': {
       'overpowered': "OVERLADET",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dash over gapet!",
       'charge': "Hold inne skuddet til det er fullt: en full ladning knuser panser!",
       'rail': "Land på kabelen og gli med: hopp til neste!",
-      'bolt': "Bolt er din! Trykk B for å kalle på ham: han lander som en fjær (koster Volt)."
+      'bolt': "Bolt er din! Trykk {key} for å kalle på ham: han lander som en fjær (koster Volt)."
     },
     'rush': {
       'title': "Bossrush"
@@ -200,6 +220,14 @@ export default {
       'auto': "Auto",
       'full': "Fulle",
       'lite': "Reduserte"
+    },
+    'keys': {
+      'space': "Mellomrom",
+      'shift': "Skift",
+      'tab': "Tab",
+      'enter': "Retur",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

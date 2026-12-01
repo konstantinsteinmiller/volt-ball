@@ -92,7 +92,27 @@ export default {
       'difficulty': "Çətinlik",
       'graphics': "Effektlər",
       'ghost': "Rekord kabusu",
-      'golden': "Qızıl qəhrəman"
+      'golden': "Qızıl qəhrəman",
+      'controls': "İdarəetmə",
+      'keyboard': {
+        'auto': "Klaviatura düzümünü təyin et",
+        'layout': "Klaviatura düzümü",
+        'detected': "Təyin edildi: {layout}",
+        'bindings': "Düymə təyinatları",
+        'press': "Bir düyməyə bas… (ləğv üçün Esc)",
+        'reset': "Düymələri sıfırla"
+      },
+      'actions': {
+        'jump': "Tullan",
+        'dash': "Atılış",
+        'beam': "Yüklü atəş",
+        'radial': "Boşalma",
+        'weapon': "Silahı dəyiş",
+        'tank': "Enerji çənindən istifadə et",
+        'bolt': "Bolt’u çağır",
+        'levels': "Menyu",
+        'move': "Hərəkət"
+      }
     },
     'fx': {
       'overpowered': "İFRAT GÜC",
@@ -167,7 +187,7 @@ export default {
       'dash': "Boşluğu keçmək üçün dash et!",
       'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!",
       'rail': "Kabelə en və sürüş: növbətisinə tullan!",
-      'bolt': "Bolt səninkidir! Onu çağırmaq üçün B-yə bas: yay kimi düşür (Volt xərcləyir)."
+      'bolt': "Bolt səninkidir! Onu çağırmaq üçün {key}-yə bas: yay kimi düşür (Volt xərcləyir)."
     },
     'rush': {
       'title': "Boss marafonu"
@@ -200,6 +220,14 @@ export default {
       'auto': "Avtomatik",
       'full': "Tam",
       'lite': "Azaldılmış"
+    },
+    'keys': {
+      'space': "Boşluq",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

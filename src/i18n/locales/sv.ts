@@ -92,7 +92,27 @@ export default {
       'difficulty': "Svårighetsgrad",
       'graphics': "Effekter",
       'ghost': "Rekordspöke",
-      'golden': "Gyllene hjälten"
+      'golden': "Gyllene hjälten",
+      'controls': "Kontroller",
+      'keyboard': {
+        'auto': "Känn av tangentbordslayout",
+        'layout': "Tangentbordslayout",
+        'detected': "Hittad: {layout}",
+        'bindings': "Tangenter",
+        'press': "Tryck på en tangent… (Esc avbryter)",
+        'reset': "Återställ tangenter"
+      },
+      'actions': {
+        'jump': "Hoppa",
+        'dash': "Rusa",
+        'beam': "Laddat skott",
+        'radial': "Urladdning",
+        'weapon': "Byt vapen",
+        'tank': "Använd energitank",
+        'bolt': "Kalla på Bolt",
+        'levels': "Meny",
+        'move': "Gå"
+      }
     },
     'fx': {
       'overpowered': "ÖVERLADDAD",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dasha över gapet!",
       'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!",
       'rail': "Landa på kabeln och åk med: hoppa till nästa!",
-      'bolt': "Bolt är din! Tryck B för att kalla på honom: han landar som en fjäder (kostar Volt)."
+      'bolt': "Bolt är din! Tryck {key} för att kalla på honom: han landar som en fjäder (kostar Volt)."
     },
     'rush': {
       'title': "Bossrusning"
@@ -200,6 +220,14 @@ export default {
       'auto': "Auto",
       'full': "Fulla",
       'lite': "Reducerade"
+    },
+    'keys': {
+      'space': "Blanksteg",
+      'shift': "Skift",
+      'tab': "Tab",
+      'enter': "Retur",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

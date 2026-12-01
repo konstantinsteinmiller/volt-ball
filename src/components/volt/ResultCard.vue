@@ -11,6 +11,8 @@
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { primaryCode } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import FModal from '@/components/molecules/FModal.vue'
 import FButton from '@/components/atoms/FButton.vue'
 import { screens, voltGame } from '@/game/volt/host'
@@ -21,6 +23,8 @@ import { prependBaseUrl } from '@/utils/function'
 import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+/** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
+const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const r = computed(() => screens.result)
 const open = computed(() => !!screens.result)
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -131,7 +135,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
         .nw-title {{ t('volt.result.newWeapon') }}
         .nw-name {{ t(`volt.weapon.${r.newWeapon}`) }}
         .nw-how
-          kbd Q
+          kbd {{ keyOf('weapon') }}
           span {{ t('volt.hud.weapon') }}
       .acts
         FButton(v-if="r.hasNext" type="warning" size="lg" icon="skip-forward" :label="t('volt.result.next')" @click="go(r.level + 1)")

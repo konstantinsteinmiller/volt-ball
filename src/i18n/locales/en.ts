@@ -96,7 +96,27 @@ export default {
       'difficulty': "Difficulty",
       'graphics': "Effects",
       'ghost': "Best-run ghost",
-      'golden': "Golden hero"
+      'golden': "Golden hero",
+      'controls': "Controls",
+      'keyboard': {
+        'auto': "Detect keyboard layout",
+        'layout': "Keyboard layout",
+        'detected': "Detected: {layout}",
+        'bindings': "Key bindings",
+        'press': "Press a key… (Esc to cancel)",
+        'reset': "Reset keys"
+      },
+      'actions': {
+        'jump': "Jump",
+        'dash': "Dash",
+        'beam': "Charge shot",
+        'radial': "Discharge",
+        'weapon': "Switch weapon",
+        'tank': "Use energy tank",
+        'bolt': "Call Bolt",
+        'levels': "Menu",
+        'move': "Move"
+      }
     },
     'fx': {
       'overpowered': "OVERPOWERED",
@@ -171,7 +191,7 @@ export default {
       'dash': "Dash to close the gap!",
       'charge': "Hold the shot to full: a full charge cracks armor!",
       'rail': "Land on the cable to ride it: jump to hop to the next one!",
-      'bolt': "Bolt is yours! Press B to call him: he drops in as a spring pad (it costs Volt)."
+      'bolt': "Bolt is yours! Press {key} to call him: he drops in as a spring pad (it costs Volt)."
     },
     'rush': {
       'title': "Boss rush"
@@ -204,6 +224,14 @@ export default {
       'auto': "Auto",
       'full': "Full",
       'lite': "Reduced"
+    },
+    'keys': {
+      'space': "Space",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -92,7 +92,27 @@ export default {
       'difficulty': "难度",
       'graphics': "特效",
       'ghost': "最佳纪录幽灵",
-      'golden': "黄金英雄"
+      'golden': "黄金英雄",
+      'controls': "操作说明",
+      'keyboard': {
+        'auto': "自动检测键盘布局",
+        'layout': "键盘布局",
+        'detected': "已检测：{layout}",
+        'bindings': "按键绑定",
+        'press': "请按一个键…（Esc 取消）",
+        'reset': "重置按键"
+      },
+      'actions': {
+        'jump': "跳跃",
+        'dash': "冲刺",
+        'beam': "蓄力射击",
+        'radial': "放电",
+        'weapon': "切换武器",
+        'tank': "使用能量罐",
+        'bolt': "呼叫博尔特",
+        'levels': "菜单",
+        'move': "移动"
+      }
     },
     'fx': {
       'overpowered': "超载",
@@ -167,7 +187,7 @@ export default {
       'dash': "冲刺越过缺口！",
       'charge': "按住射击蓄满：满蓄力能击碎装甲！",
       'rail': "落在电缆上滑行：跳向下一根！",
-      'bolt': "博尔特归你了！按 B 呼叫它：它会变成弹簧垫落下（消耗电量）。"
+      'bolt': "博尔特归你了！按 {key} 呼叫它：它会变成弹簧垫落下（消耗电量）。"
     },
     'rush': {
       'title': "首领连战"
@@ -200,6 +220,14 @@ export default {
       'auto': "自动",
       'full': "完整",
       'lite': "精简"
+    },
+    'keys': {
+      'space': "空格",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -92,7 +92,27 @@ export default {
       'difficulty': "Dificultate",
       'graphics': "Efecte",
       'ghost': "Fantoma recordului",
-      'golden': "Erou auriu"
+      'golden': "Erou auriu",
+      'controls': "Comenzi",
+      'keyboard': {
+        'auto': "Detectează aranjamentul tastaturii",
+        'layout': "Aranjament tastatură",
+        'detected': "Detectat: {layout}",
+        'bindings': "Taste atribuite",
+        'press': "Apasă o tastă… (Esc pentru anulare)",
+        'reset': "Resetează tastele"
+      },
+      'actions': {
+        'jump': "Săritură",
+        'dash': "Avânt",
+        'beam': "Lovitură încărcată",
+        'radial': "Descărcare",
+        'weapon': "Schimbă arma",
+        'tank': "Folosește rezervorul de energie",
+        'bolt': "Cheamă-l pe Bolt",
+        'levels': "Meniu",
+        'move': "Mișcare"
+      }
     },
     'fx': {
       'overpowered': "SUPRAÎNCĂRCAT",
@@ -167,7 +187,7 @@ export default {
       'dash': "Folosește dash-ul ca să treci peste gol!",
       'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!",
       'rail': "Aterizează pe cablu și alunecă: sari pe următorul!",
-      'bolt': "Bolt e al tău! Apasă B ca să-l chemi: aterizează ca un arc (costă Volți)."
+      'bolt': "Bolt e al tău! Apasă {key} ca să-l chemi: aterizează ca un arc (costă Volți)."
     },
     'rush': {
       'title': "Maraton de boși"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automat",
       'full': "Complete",
       'lite': "Reduse"
+    },
+    'keys': {
+      'space': "Spațiu",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

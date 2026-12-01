@@ -92,7 +92,27 @@ export default {
       'difficulty': "Obtížnost",
       'graphics': "Efekty",
       'ghost': "Duch rekordu",
-      'golden': "Zlatý hrdina"
+      'golden': "Zlatý hrdina",
+      'controls': "Ovládání",
+      'keyboard': {
+        'auto': "Rozpoznat rozložení klávesnice",
+        'layout': "Rozložení klávesnice",
+        'detected': "Rozpoznáno: {layout}",
+        'bindings': "Přiřazení kláves",
+        'press': "Stiskni klávesu… (Esc zruší)",
+        'reset': "Obnovit klávesy"
+      },
+      'actions': {
+        'jump': "Skok",
+        'dash': "Výpad",
+        'beam': "Nabitá střela",
+        'radial': "Výboj",
+        'weapon': "Změnit zbraň",
+        'tank': "Použít energetickou nádrž",
+        'bolt': "Zavolat Bolta",
+        'levels': "Menu",
+        'move': "Pohyb"
+      }
     },
     'fx': {
       'overpowered': "PŘETÍŽENÍ",
@@ -167,7 +187,7 @@ export default {
       'dash': "Použij výpad k překonání mezery!",
       'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!",
       'rail': "Dopadni na kabel a jeď: skoč na další!",
-      'bolt': "Bolt je tvůj! Zavolej ho klávesou B: dopadne jako pružina (stojí Volty)."
+      'bolt': "Bolt je tvůj! Zavolej ho klávesou {key}: dopadne jako pružina (stojí Volty)."
     },
     'rush': {
       'title': "Souboj bossů"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automaticky",
       'full': "Plné",
       'lite': "Omezené"
+    },
+    'keys': {
+      'space': "Mezerník",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

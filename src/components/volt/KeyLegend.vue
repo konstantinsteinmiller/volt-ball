@@ -8,20 +8,29 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { screens, tutor, type LegendId } from '@/game/volt/host'
+import { codesFor, primaryCode, type Action } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 
 const { t } = useI18n()
 
-interface Entry { id: LegendId; keys: [string, keyof typeof screens.active][]; alt?: [string, keyof typeof screens.active][]; hold?: boolean; text?: string }
+// Each cap is an ACTION: its label is the key the player has bound, in the letters of this keyboard (keyBindings.ts, keyLabels.ts).
+// `alt` is the other way to do it: a second default key that still works (Shift for the dash), or the mouse.
+type Active = keyof typeof screens.active
+interface Entry { id: LegendId; keys: [Action, Active][]; alt?: { code?: string; text?: string; active: Active }[]; hold?: boolean; text?: string }
 const LEGEND: Record<LegendId, Entry> = {
-  move: { id: 'move', keys: [['A', 'left'], ['D', 'right']] },
-  jump: { id: 'jump', keys: [['Space', 'jump']] },
-  dash: { id: 'dash', keys: [['E', 'dash']], alt: [['Shift', 'dash']] },
-  beam: { id: 'beam', keys: [['J', 'beam']], alt: [['LMB', 'beam']], hold: true },
-  radial: { id: 'radial', keys: [['K', 'radial']], alt: [['RMB', 'radial']], hold: true },
+  move: { id: 'move', keys: [['left', 'left'], ['right', 'right']] },
+  jump: { id: 'jump', keys: [['jump', 'jump']] },
+  dash: { id: 'dash', keys: [['dash', 'dash']], alt: [{ code: 'ShiftLeft', active: 'dash' }] },
+  beam: { id: 'beam', keys: [['beam', 'beam']], alt: [{ text: 'LMB', active: 'beam' }], hold: true },
+  radial: { id: 'radial', keys: [['radial', 'radial']], alt: [{ text: 'RMB', active: 'radial' }], hold: true },
   // aboard the ride-in robot the two skill buttons do its things
-  punch: { id: 'punch', keys: [['J', 'beam']], alt: [['LMB', 'beam']], text: 'volt.touch.punch' },
-  eject: { id: 'eject', keys: [['K', 'radial']], alt: [['RMB', 'radial']], text: 'volt.touch.eject' }
+  punch: { id: 'punch', keys: [['beam', 'beam']], alt: [{ text: 'LMB', active: 'beam' }], text: 'volt.touch.punch' },
+  eject: { id: 'eject', keys: [['radial', 'radial']], alt: [{ text: 'RMB', active: 'radial' }], text: 'volt.touch.eject' }
 }
+const cap = (a: Action): string => keyLabel(primaryCode(a), t as KeyWords)
+/** The alternates still working: a default second key (Shift) only while no rebinding has taken it. */
+const altsOf = (e: Entry): { label: string; active: Active }[] =>
+  (e.alt ?? []).filter((x) => !x.code || codesFor(e.keys[0]![0]).includes(x.code)).map((x) => ({ label: x.text ?? keyLabel(x.code!, t as KeyWords), active: x.active }))
 
 const used = ref<Partial<Record<LegendId, boolean>>>({})
 const hidden = ref(false)
@@ -51,10 +60,10 @@ watch(() => ({ ...screens.active }), (a) => {
   .key-legend(v-if="entries.length" :class="{ 'is-hidden': hidden, 'is-dim': screens.legendDim }")
     .entry(v-for="e in entries" :key="e.id" :class="{ 'is-used': used[e.id], 'is-coach': coached === e.id }")
       .keys
-        span.cap(v-for="k in e.keys" :key="k[0]" :class="{ 'is-on': screens.active[k[1]] }") {{ k[0] }}
-        template(v-if="e.alt")
+        span.cap(v-for="k in e.keys" :key="k[0]" :class="{ 'is-on': screens.active[k[1]] }") {{ cap(k[0]) }}
+        template(v-if="altsOf(e).length")
           span.or /
-          span.cap(v-for="k in e.alt" :key="k[0]" :class="{ 'is-on': screens.active[k[1]] }") {{ k[0] }}
+          span.cap(v-for="k in altsOf(e)" :key="k.label" :class="{ 'is-on': screens.active[k.active] }") {{ k.label }}
       .label {{ t(e.text ?? `volt.legend.${e.id}`) }}{{ e.hold ? ` (${t('volt.legend.hold')})` : '' }}
 </template>
 

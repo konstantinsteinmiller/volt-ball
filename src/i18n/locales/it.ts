@@ -92,7 +92,27 @@ export default {
       'difficulty': "Difficoltà",
       'graphics': "Effetti",
       'ghost': "Fantasma del record",
-      'golden': "Eroe dorato"
+      'golden': "Eroe dorato",
+      'controls': "Comandi",
+      'keyboard': {
+        'auto': "Rileva layout tastiera",
+        'layout': "Layout tastiera",
+        'detected': "Rilevato: {layout}",
+        'bindings': "Assegnazione tasti",
+        'press': "Premi un tasto… (Esc per annullare)",
+        'reset': "Ripristina tasti"
+      },
+      'actions': {
+        'jump': "Salta",
+        'dash': "Scatto",
+        'beam': "Colpo carico",
+        'radial': "Scarica",
+        'weapon': "Cambia arma",
+        'tank': "Usa serbatoio di energia",
+        'bolt': "Chiama Bolt",
+        'levels': "Menu",
+        'move': "Muoviti"
+      }
     },
     'fx': {
       'overpowered': "SOVRACCARICO",
@@ -167,7 +187,7 @@ export default {
       'dash': "Scatta per superare il vuoto!",
       'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!",
       'rail': "Atterra sul cavo e scivola: salta per passare al prossimo!",
-      'bolt': "Bolt è tuo! Premi B per chiamarlo: cade come un trampolino (costa Volt)."
+      'bolt': "Bolt è tuo! Premi {key} per chiamarlo: cade come un trampolino (costa Volt)."
     },
     'rush': {
       'title': "Assalto ai boss"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatico",
       'full': "Completi",
       'lite': "Ridotti"
+    },
+    'keys': {
+      'space': "Spazio",
+      'shift': "Maiusc",
+      'tab': "Tab",
+      'enter': "Invio",
+      'caps': "Bloc Maiusc",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

@@ -92,7 +92,27 @@ export default {
       'difficulty': "Težina",
       'graphics': "Efekti",
       'ghost': "Duh rekorda",
-      'golden': "Zlatni heroj"
+      'golden': "Zlatni heroj",
+      'controls': "Kontrole",
+      'keyboard': {
+        'auto': "Prepoznaj raspored tipkovnice",
+        'layout': "Raspored tipkovnice",
+        'detected': "Prepoznato: {layout}",
+        'bindings': "Dodjela tipki",
+        'press': "Pritisni tipku… (Esc za odustajanje)",
+        'reset': "Vrati tipke"
+      },
+      'actions': {
+        'jump': "Skok",
+        'dash': "Juriš",
+        'beam': "Nabijeni hitac",
+        'radial': "Pražnjenje",
+        'weapon': "Promijeni oružje",
+        'tank': "Iskoristi spremnik energije",
+        'bolt': "Pozovi Bolta",
+        'levels': "Izbornik",
+        'move': "Kretanje"
+      }
     },
     'fx': {
       'overpowered': "PREOPTEREĆENJE",
@@ -167,7 +187,7 @@ export default {
       'dash': "Koristi dash za prelazak procjepa!",
       'charge': "Drži pucanj do kraja: puni naboj probija oklop!",
       'rail': "Doskoči na kabel i klizi: skoči na sljedeći!",
-      'bolt': "Bolt je tvoj! Pritisni B da ga pozoveš: pada kao opruga (košta Volte)."
+      'bolt': "Bolt je tvoj! Pritisni {key} da ga pozoveš: pada kao opruga (košta Volte)."
     },
     'rush': {
       'title': "Juriš na šefove"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatski",
       'full': "Puni",
       'lite': "Smanjeni"
+    },
+    'keys': {
+      'space': "Razmaknica",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

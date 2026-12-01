@@ -92,7 +92,27 @@ export default {
       'difficulty': "Dificultat",
       'graphics': "Efectes",
       'ghost': "Fantasma del rècord",
-      'golden': "Heroi daurat"
+      'golden': "Heroi daurat",
+      'controls': "Controls",
+      'keyboard': {
+        'auto': "Detecta la distribució del teclat",
+        'layout': "Distribució del teclat",
+        'detected': "Detectada: {layout}",
+        'bindings': "Assignació de tecles",
+        'press': "Prem una tecla… (Esc per cancel·lar)",
+        'reset': "Restableix les tecles"
+      },
+      'actions': {
+        'jump': "Saltar",
+        'dash': "Esprint",
+        'beam': "Tret carregat",
+        'radial': "Descàrrega",
+        'weapon': "Canvia d’arma",
+        'tank': "Fes servir el dipòsit d’energia",
+        'bolt': "Crida en Bolt",
+        'levels': "Menú",
+        'move': "Moure’s"
+      }
     },
     'fx': {
       'overpowered': "SOBRECARREGAT",
@@ -167,7 +187,7 @@ export default {
       'dash': "Fes un dash per travessar el buit!",
       'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!",
       'rail': "Aterra al cable i llisca: salta al següent!",
-      'bolt': "En Bolt és teu! Prem B per cridar-lo: cau com una molla (costa Volt)."
+      'bolt': "En Bolt és teu! Prem {key} per cridar-lo: cau com una molla (costa Volt)."
     },
     'rush': {
       'title': "Marató de caps"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automàtic",
       'full': "Complets",
       'lite': "Reduïts"
+    },
+    'keys': {
+      'space': "Espai",
+      'shift': "Maj",
+      'tab': "Tab",
+      'enter': "Retorn",
+      'caps': "Bloq Maj",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

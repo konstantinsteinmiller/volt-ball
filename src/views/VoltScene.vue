@@ -47,6 +47,8 @@ import { gamePixHappyMoment } from '@/utils/gamepixPlugin'
 import DownCard from '@/components/volt/DownCard.vue'
 import { saveDataVersion } from '@/use/useSaveStatus'
 import { prefs, setPref } from '@/use/usePrefs'
+import { primaryCode } from '@/game/volt/keyBindings'
+import { keyLabel, loadKeyboardLayout, type KeyWords } from '@/game/volt/keyLabels'
 import { applyDifficulty } from '@/game/volt/difficulty.js'
 import useUser from '@/use/useUser'
 
@@ -62,6 +64,7 @@ const stopWatchers: (() => void)[] = []
 
 onMounted(() => {
   if (!canvas.value || !root.value) return
+  void loadKeyboardLayout() // what this keyboard calls its keys (the Keyboard API where there is one; typing teaches the rest)
   // the first-play coach: decided from the hydrated save BEFORE the engine writes its first record
   let tutorialRecord = classifyTutorial()
   applyDifficulty(prefs.difficulty) // the stages are built under the chosen difficulty
@@ -71,7 +74,8 @@ onMounted(() => {
     cores: { load: loadCores, save: saveCore },
     bolt: { load: loadBolt, save: saveBolt },
     ui: createUiBridge(),
-    t: (key: string, params?: object) => t(key, (params ?? {}) as Record<string, unknown>),
+    // `{key}` in a line is the Bolt key as bound now ("Press {key} to call him"), in this keyboard's letters
+    t: (key: string, params?: object) => t(key, { key: keyLabel(primaryCode('bolt'), t as KeyWords), ...(params ?? {}) } as Record<string, unknown>),
     isPaused: () => isGamePaused.value,
     load: () => loadVoltProgress(),
     save: (s: { currentLevel: number; unlockedCount: number; tanks?: number; found?: string[] }) =>

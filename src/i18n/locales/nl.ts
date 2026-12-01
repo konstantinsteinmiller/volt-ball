@@ -92,7 +92,27 @@ export default {
       'difficulty': "Moeilijkheid",
       'graphics': "Effecten",
       'ghost': "Spook van je record",
-      'golden': "Gouden held"
+      'golden': "Gouden held",
+      'controls': "Besturing",
+      'keyboard': {
+        'auto': "Toetsenbordindeling detecteren",
+        'layout': "Toetsenbordindeling",
+        'detected': "Gedetecteerd: {layout}",
+        'bindings': "Toetstoewijzing",
+        'press': "Druk op een toets… (Esc om te annuleren)",
+        'reset': "Toetsen herstellen"
+      },
+      'actions': {
+        'jump': "Springen",
+        'dash': "Sprint",
+        'beam': "Geladen schot",
+        'radial': "Ontlading",
+        'weapon': "Wapen wisselen",
+        'tank': "Energietank gebruiken",
+        'bolt': "Roep Bolt",
+        'levels': "Menu",
+        'move': "Bewegen"
+      }
     },
     'fx': {
       'overpowered': "OVERLADEN",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dash om de kloof te overbruggen!",
       'charge': "Houd het schot ingedrukt tot vol: een volle lading kraakt pantser!",
       'rail': "Land op de kabel en glij mee: spring naar de volgende!",
-      'bolt': "Bolt is van jou! Druk op B om hem te roepen: hij landt als veer (kost Volt)."
+      'bolt': "Bolt is van jou! Druk op {key} om hem te roepen: hij landt als veer (kost Volt)."
     },
     'rush': {
       'title': "Baas-marathon"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatisch",
       'full': "Volledig",
       'lite': "Beperkt"
+    },
+    'keys': {
+      'space': "Spatie",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

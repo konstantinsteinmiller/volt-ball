@@ -4,10 +4,14 @@
  * cannot come (on cooldown, or not enough Volt); it pulses when he barks at a hidden stash.
  */
 import { useI18n } from 'vue-i18n'
+import { primaryCode } from '@/game/volt/keyBindings'
+import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { hud, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+/** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
+const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const icon = artUrl('prop/bolt-stand')
 </script>
 
@@ -24,7 +28,7 @@ const icon = artUrl('prop/bolt-stand')
     svg.paw(v-else viewBox="0 0 24 24" aria-hidden="true")
       path(d="M12 13c-3 0-5.5 2-5.5 4.2 0 1.6 1.4 2.3 3 2.3 1 0 1.7-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3-.7 3-2.3C17.5 15 15 13 12 13zM6 11.5a1.9 2.4 0 100-4.8 1.9 2.4 0 000 4.8zm12 0a1.9 2.4 0 100-4.8 1.9 2.4 0 000 4.8zM9.5 8.6a1.9 2.5 0 100-5 1.9 2.5 0 000 5zm5 0a1.9 2.5 0 100-5 1.9 2.5 0 000 5z")
     span.cost -{{ hud.bolt.cost }}
-    kbd.key B
+    kbd.key {{ keyOf('bolt') }}
 </template>
 
 <style scoped lang="sass">

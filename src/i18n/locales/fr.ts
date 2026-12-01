@@ -92,7 +92,27 @@ export default {
       'difficulty': "Difficulté",
       'graphics': "Effets",
       'ghost': "Fantôme du record",
-      'golden': "Héros doré"
+      'golden': "Héros doré",
+      'controls': "Commandes",
+      'keyboard': {
+        'auto': "Détecter la disposition du clavier",
+        'layout': "Disposition du clavier",
+        'detected': "Détectée : {layout}",
+        'bindings': "Touches",
+        'press': "Appuie sur une touche… (Échap pour annuler)",
+        'reset': "Réinitialiser les touches"
+      },
+      'actions': {
+        'jump': "Sauter",
+        'dash': "Ruée",
+        'beam': "Tir chargé",
+        'radial': "Décharge",
+        'weapon': "Changer d’arme",
+        'tank': "Utiliser un réservoir",
+        'bolt': "Appeler Bolt",
+        'levels': "Menu",
+        'move': "Bouger"
+      }
     },
     'fx': {
       'overpowered': "SURPUISSANT",
@@ -167,7 +187,7 @@ export default {
       'dash': "Fonce en dash pour combler le vide !",
       'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !",
       'rail': "Atterris sur le câble pour le suivre : saute vers le suivant !",
-      'bolt': "Bolt est à toi ! Appuie sur B pour l’appeler : il tombe en tremplin (ça coûte du Volt)."
+      'bolt': "Bolt est à toi ! Appuie sur {key} pour l’appeler : il tombe en tremplin (ça coûte du Volt)."
     },
     'rush': {
       'title': "Ruée des boss"
@@ -200,6 +220,14 @@ export default {
       'auto': "Auto",
       'full': "Complets",
       'lite': "Réduits"
+    },
+    'keys': {
+      'space': "Espace",
+      'shift': "Maj",
+      'tab': "Tab",
+      'enter': "Entrée",
+      'caps': "Verr Maj",
+      'backspace': "Retour arr."
     },
     'weapon': {
       'buster': "Volt Buster",

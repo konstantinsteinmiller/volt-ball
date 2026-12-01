@@ -92,7 +92,27 @@ export default {
       'difficulty': "難易度",
       'graphics': "エフェクト",
       'ghost': "ベストのゴースト",
-      'golden': "黄金のヒーロー"
+      'golden': "黄金のヒーロー",
+      'controls': "操作方法",
+      'keyboard': {
+        'auto': "キーボード配列を自動検出",
+        'layout': "キーボード配列",
+        'detected': "検出: {layout}",
+        'bindings': "キー割り当て",
+        'press': "キーを押してください…（Escでキャンセル）",
+        'reset': "キーをリセット"
+      },
+      'actions': {
+        'jump': "ジャンプ",
+        'dash': "ダッシュ",
+        'beam': "チャージショット",
+        'radial': "放電",
+        'weapon': "武器を切り替え",
+        'tank': "Eタンクを使う",
+        'bolt': "ボルトを呼ぶ",
+        'levels': "メニュー",
+        'move': "移動"
+      }
     },
     'fx': {
       'overpowered': "オーバーパワー",
@@ -167,7 +187,7 @@ export default {
       'dash': "ダッシュで隙間を越えよう！",
       'charge': "ショットを満タンまで溜めよう！フルチャージは装甲を砕く！",
       'rail': "ケーブルに着地して滑ろう：ジャンプで次のケーブルへ！",
-      'bolt': "ボルトが仲間に！Bで呼ぶとバネになって降りてくる（ボルトを消費）。"
+      'bolt': "ボルトが仲間に！{key}で呼ぶとバネになって降りてくる（ボルトを消費）。"
     },
     'rush': {
       'title': "ボスラッシュ"
@@ -200,6 +220,14 @@ export default {
       'auto': "自動",
       'full': "フル",
       'lite': "軽量"
+    },
+    'keys': {
+      'space': "スペース",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

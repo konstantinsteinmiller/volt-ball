@@ -92,7 +92,27 @@ export default {
       'difficulty': "Poziom trudności",
       'graphics': "Efekty",
       'ghost': "Duch rekordu",
-      'golden': "Złoty bohater"
+      'golden': "Złoty bohater",
+      'controls': "Sterowanie",
+      'keyboard': {
+        'auto': "Wykrywaj układ klawiatury",
+        'layout': "Układ klawiatury",
+        'detected': "Wykryto: {layout}",
+        'bindings': "Przypisanie klawiszy",
+        'press': "Naciśnij klawisz… (Esc anuluje)",
+        'reset': "Resetuj klawisze"
+      },
+      'actions': {
+        'jump': "Skok",
+        'dash': "Zryw",
+        'beam': "Strzał ładowany",
+        'radial': "Wyładowanie",
+        'weapon': "Zmień broń",
+        'tank': "Użyj zbiornika energii",
+        'bolt': "Przywołaj Bolta",
+        'levels': "Menu",
+        'move': "Ruch"
+      }
     },
     'fx': {
       'overpowered': "PRZECIĄŻENIE",
@@ -167,7 +187,7 @@ export default {
       'dash': "Użyj doskoku, by pokonać lukę!",
       'charge': "Przytrzymaj strzał do pełna: pełny ładunek kruszy pancerz!",
       'rail': "Wylądaj na kablu i jedź: skocz na następny!",
-      'bolt': "Bolt jest twój! Naciśnij B, by go przywołać: spada jako sprężyna (kosztuje Volt)."
+      'bolt': "Bolt jest twój! Naciśnij {key}, by go przywołać: spada jako sprężyna (kosztuje Volt)."
     },
     'rush': {
       'title': "Maraton bossów"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatycznie",
       'full': "Pełne",
       'lite': "Ograniczone"
+    },
+    'keys': {
+      'space': "Spacja",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

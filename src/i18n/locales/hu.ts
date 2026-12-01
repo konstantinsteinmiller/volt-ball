@@ -92,7 +92,27 @@ export default {
       'difficulty': "Nehézség",
       'graphics': "Effektek",
       'ghost': "Rekordszellem",
-      'golden': "Arany hős"
+      'golden': "Arany hős",
+      'controls': "Irányítás",
+      'keyboard': {
+        'auto': "Billentyűzetkiosztás felismerése",
+        'layout': "Billentyűzetkiosztás",
+        'detected': "Felismerve: {layout}",
+        'bindings': "Billentyűk",
+        'press': "Nyomj meg egy billentyűt… (Esc: mégse)",
+        'reset': "Billentyűk visszaállítása"
+      },
+      'actions': {
+        'jump': "Ugrás",
+        'dash': "Roham",
+        'beam': "Töltött lövés",
+        'radial': "Kisülés",
+        'weapon': "Fegyverváltás",
+        'tank': "Energiatartály használata",
+        'bolt': "Bolt hívása",
+        'levels': "Menü",
+        'move': "Mozgás"
+      }
     },
     'fx': {
       'overpowered': "TÚLTÖLTVE",
@@ -167,7 +187,7 @@ export default {
       'dash': "Száguldj át a résen!",
       'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!",
       'rail': "Szállj le a kábelre és csússz: ugorj a következőre!",
-      'bolt': "Bolt a tied! B-vel hívhatod: rugóként esik le (Voltba kerül)."
+      'bolt': "Bolt a tied! {key}-vel hívhatod: rugóként esik le (Voltba kerül)."
     },
     'rush': {
       'title': "Főellenség-roham"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatikus",
       'full': "Teljes",
       'lite': "Csökkentett"
+    },
+    'keys': {
+      'space': "Szóköz",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

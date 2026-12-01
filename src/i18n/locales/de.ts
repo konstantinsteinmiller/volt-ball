@@ -92,7 +92,27 @@ export default {
       'difficulty': "Schwierigkeit",
       'graphics': "Effekte",
       'ghost': "Geist der Bestzeit",
-      'golden': "Goldener Held"
+      'golden': "Goldener Held",
+      'controls': "Steuerung",
+      'keyboard': {
+        'auto': "Tastaturlayout erkennen",
+        'layout': "Tastaturlayout",
+        'detected': "Erkannt: {layout}",
+        'bindings': "Tastenbelegung",
+        'press': "Taste drücken … (Esc bricht ab)",
+        'reset': "Tasten zurücksetzen"
+      },
+      'actions': {
+        'jump': "Springen",
+        'dash': "Sprinten",
+        'beam': "Ladeschuss",
+        'radial': "Entladung",
+        'weapon': "Waffe wechseln",
+        'tank': "Energietank nutzen",
+        'bolt': "Bolt rufen",
+        'levels': "Menü",
+        'move': "Laufen"
+      }
     },
     'fx': {
       'overpowered': "ÜBERLADEN",
@@ -167,7 +187,7 @@ export default {
       'dash': "Dash schließt die Lücke!",
       'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!",
       'rail': "Auf dem Kabel landen und mitfahren: springen für das nächste!",
-      'bolt': "Bolt gehört dir! Mit B rufst du ihn: Er landet als Sprungfeder (kostet Volt)."
+      'bolt': "Bolt gehört dir! Mit {key} rufst du ihn: Er landet als Sprungfeder (kostet Volt)."
     },
     'rush': {
       'title': "Boss-Marathon"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automatisch",
       'full': "Voll",
       'lite': "Reduziert"
+    },
+    'keys': {
+      'space': "Leertaste",
+      'shift': "Umschalt",
+      'tab': "Tab",
+      'enter': "Eingabe",
+      'caps': "Feststell",
+      'backspace': "Rück"
     },
     'weapon': {
       'buster': "Volt Buster",

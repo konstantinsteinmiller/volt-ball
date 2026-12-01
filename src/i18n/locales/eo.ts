@@ -92,7 +92,27 @@ export default {
       'difficulty': "Malfacileco",
       'graphics': "Efektoj",
       'ghost': "Fantomo de la rekordo",
-      'golden': "Ora heroo"
+      'golden': "Ora heroo",
+      'controls': "Regiloj",
+      'keyboard': {
+        'auto': "Detekti klavaran aranĝon",
+        'layout': "Klavara aranĝo",
+        'detected': "Detektita: {layout}",
+        'bindings': "Klavaj asignoj",
+        'press': "Premu klavon… (Esc por nuligi)",
+        'reset': "Restarigi klavojn"
+      },
+      'actions': {
+        'jump': "Salti",
+        'dash': "Ekkuro",
+        'beam': "Ŝargita pafo",
+        'radial': "Malŝargo",
+        'weapon': "Ŝanĝi armilon",
+        'tank': "Uzi energiujon",
+        'bolt': "Voki Bolt",
+        'levels': "Menuo",
+        'move': "Movi"
+      }
     },
     'fx': {
       'overpowered': "SUPERŜARGITA",
@@ -167,7 +187,7 @@ export default {
       'dash': "Ŝprucu por transsalti la breĉon!",
       'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!",
       'rail': "Surteriĝu sur la kablo kaj glitu: saltu al la sekva!",
-      'bolt': "Bolt estas via! Premu B por voki lin: li falas kiel risorto (kostas Voltojn)."
+      'bolt': "Bolt estas via! Premu {key} por voki lin: li falas kiel risorto (kostas Voltojn)."
     },
     'rush': {
       'title': "Ĉefkontraŭula maratono"
@@ -200,6 +220,14 @@ export default {
       'auto': "Aŭtomata",
       'full': "Plenaj",
       'lite': "Malpliigitaj"
+    },
+    'keys': {
+      'space': "Spacetasto",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

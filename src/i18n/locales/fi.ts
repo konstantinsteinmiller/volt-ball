@@ -92,7 +92,27 @@ export default {
       'difficulty': "Vaikeustaso",
       'graphics': "Tehosteet",
       'ghost': "Ennätyksen haamu",
-      'golden': "Kultasankari"
+      'golden': "Kultasankari",
+      'controls': "Ohjaimet",
+      'keyboard': {
+        'auto': "Tunnista näppäimistöasettelu",
+        'layout': "Näppäimistöasettelu",
+        'detected': "Tunnistettu: {layout}",
+        'bindings': "Näppäinkartoitus",
+        'press': "Paina näppäintä… (Esc peruuttaa)",
+        'reset': "Palauta näppäimet"
+      },
+      'actions': {
+        'jump': "Hyppää",
+        'dash': "Syöksy",
+        'beam': "Ladattu laukaus",
+        'radial': "Purkaus",
+        'weapon': "Vaihda asetta",
+        'tank': "Käytä energiasäiliö",
+        'bolt': "Kutsu Bolt",
+        'levels': "Valikko",
+        'move': "Liiku"
+      }
     },
     'fx': {
       'overpowered': "YLIVOIMA",
@@ -167,7 +187,7 @@ export default {
       'dash': "Syöksy aukon yli!",
       'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!",
       'rail': "Laskeudu kaapelille ja liu: hyppää seuraavalle!",
-      'bolt': "Bolt on sinun! Kutsu hänet B:llä: hän putoaa jousena (maksaa Voltteja)."
+      'bolt': "Bolt on sinun! Kutsu hänet {key}:llä: hän putoaa jousena (maksaa Voltteja)."
     },
     'rush': {
       'title': "Pomojen putki"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automaattinen",
       'full': "Täydet",
       'lite': "Kevennetyt"
+    },
+    'keys': {
+      'space': "Väli",
+      'shift': "Vaihto",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

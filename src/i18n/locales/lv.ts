@@ -92,7 +92,27 @@ export default {
       'difficulty': "Grūtības pakāpe",
       'graphics': "Efekti",
       'ghost': "Rekorda spoks",
-      'golden': "Zelta varonis"
+      'golden': "Zelta varonis",
+      'controls': "Vadība",
+      'keyboard': {
+        'auto': "Noteikt tastatūras izkārtojumu",
+        'layout': "Tastatūras izkārtojums",
+        'detected': "Noteikts: {layout}",
+        'bindings': "Taustiņu piesaiste",
+        'press': "Nospied taustiņu… (Esc — atcelt)",
+        'reset': "Atiestatīt taustiņus"
+      },
+      'actions': {
+        'jump': "Lēciens",
+        'dash': "Izrāviens",
+        'beam': "Uzlādēts šāviens",
+        'radial': "Izlāde",
+        'weapon': "Mainīt ieroci",
+        'tank': "Izmantot enerģijas tvertni",
+        'bolt': "Izsaukt Boltu",
+        'levels': "Izvēlne",
+        'move': "Kustība"
+      }
     },
     'fx': {
       'overpowered': "PĀRSLODZE",
@@ -167,7 +187,7 @@ export default {
       'dash': "Izmanto dash, lai tiktu pāri spraugai!",
       'charge': "Tur šāvienu līdz galam: pilna uzlāde pārlauž bruņas!",
       'rail': "Nolaidies uz kabeļa un slīdi: lec uz nākamo!",
-      'bolt': "Bolts ir tavs! Spied B, lai viņu izsauktu: nokrīt kā atspere (maksā Voltus)."
+      'bolt': "Bolts ir tavs! Spied {key}, lai viņu izsauktu: nokrīt kā atspere (maksā Voltus)."
     },
     'rush': {
       'title': "Bosu maratons"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automātiski",
       'full': "Pilni",
       'lite': "Samazināti"
+    },
+    'keys': {
+      'space': "Atstarpe",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",

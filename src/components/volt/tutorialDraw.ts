@@ -183,6 +183,8 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
     ctx.beginPath(); ctx.arc(x, y + 3, s * 0.72, 0, TAU); ctx.fillStyle = INK; ctx.fill()
     ctx.beginPath(); ctx.arc(x, y, s * 0.72, 0, TAU); ctx.fillStyle = lit ? SULFUR : col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
     label(ctx, t, x, y, s * (t.length > 1 ? 0.5 : 0.72), font, lit ? INK : CREAM)
+  } else if (coach === 'jump' && txt.keys.jump) { // jump moved off the space bar: a plain cap with its letter
+    cap(ctx, x, y, Math.max(s * 1.15, s * 0.5 + txt.keys.jump.length * s * 0.4), s * 1.15, lit); label(ctx, txt.keys.jump, x, y, s * 0.6, font)
   } else if (coach === 'jump') { // the space bar: a wide cap with the ⎵ mark drawn (no word)
     cap(ctx, x, y, s * 2.6, s * 1.15, lit)
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round'

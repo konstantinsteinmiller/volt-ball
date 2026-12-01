@@ -92,7 +92,27 @@ export default {
       'difficulty': "Dificuldade",
       'graphics': "Efeitos",
       'ghost': "Fantasma do recorde",
-      'golden': "Herói dourado"
+      'golden': "Herói dourado",
+      'controls': "Controlos",
+      'keyboard': {
+        'auto': "Detetar esquema do teclado",
+        'layout': "Esquema do teclado",
+        'detected': "Detetado: {layout}",
+        'bindings': "Atribuição de teclas",
+        'press': "Prime uma tecla… (Esc para cancelar)",
+        'reset': "Repor teclas"
+      },
+      'actions': {
+        'jump': "Saltar",
+        'dash': "Investida",
+        'beam': "Tiro carregado",
+        'radial': "Descarga",
+        'weapon': "Trocar arma",
+        'tank': "Usar tanque de energia",
+        'bolt': "Chamar o Bolt",
+        'levels': "Menu",
+        'move': "Mover"
+      }
     },
     'fx': {
       'overpowered': "SOBRECARREGADO",
@@ -167,7 +187,7 @@ export default {
       'dash': "Usa o dash para atravessar o vão!",
       'charge': "Mantém o tiro até ao máximo: a carga total parte a blindagem!",
       'rail': "Aterra no cabo e desliza: salta para o seguinte!",
-      'bolt': "O Bolt é teu! Carrega em B para o chamar: cai como uma mola (custa Volt)."
+      'bolt': "O Bolt é teu! Carrega em {key} para o chamar: cai como uma mola (custa Volt)."
     },
     'rush': {
       'title': "Corrida de chefes"
@@ -200,6 +220,14 @@ export default {
       'auto': "Automático",
       'full': "Completos",
       'lite': "Reduzidos"
+    },
+    'keys': {
+      'space': "Espaço",
+      'shift': "Shift",
+      'tab': "Tab",
+      'enter': "Enter",
+      'caps': "Caps Lock",
+      'backspace': "Backspace"
     },
     'weapon': {
       'buster': "Volt Buster",
