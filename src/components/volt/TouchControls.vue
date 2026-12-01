@@ -5,23 +5,40 @@
  * charge, dash and jump are taps). Pointer events with capture, so a thumb
  * that slides off a button still releases it. Hidden on fine-pointer devices.
  */
-import { computed, type Directive } from 'vue'
+import { computed, reactive, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud, riding, tutor, voltGame } from '@/game/volt/host'
 import { LEVELS } from '@/game/volt/levels.js'
 
 const { t } = useI18n()
-const held = { left: false, right: false }
 const pressed = new Set<string>()
 
-const sendMove = (): void => { voltGame.value?.setTouchMove((held.right ? 1 : 0) - (held.left ? 1 : 0)) }
-const pad = (dir: 'left' | 'right', on: boolean, e: PointerEvent): void => {
-  e.preventDefault()
-  held[dir] = on
+// The joystick: a thumb on the base (or sliding off it: pointer capture) steers, the knob follows it and the game gets -1 / 0 / 1.
+// A dead zone in the middle keeps a resting thumb from walking the hero; pushing past a third of the radius runs.
+const DEAD = 0.28
+const knob = reactive({ x: 0, y: 0, on: false })
+let stickId = -1
+const stick = (e: PointerEvent): void => {
   const el = e.currentTarget as HTMLElement
-  el.classList.toggle('is-on', on)
-  if (on) el.setPointerCapture?.(e.pointerId)
-  sendMove()
+  const r = el.getBoundingClientRect(), R = r.width / 2
+  let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + r.height / 2)
+  const len = Math.hypot(dx, dy), reach = R * 0.62
+  if (len > reach) { dx = dx / len * reach; dy = dy / len * reach }
+  knob.x = dx; knob.y = dy
+  voltGame.value?.setTouchMove(Math.abs(dx) / reach < DEAD ? 0 : Math.sign(dx))
+}
+const stickDown = (e: PointerEvent): void => {
+  e.preventDefault()
+  if (stickId >= 0) return
+  stickId = e.pointerId; knob.on = true
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  stick(e)
+}
+const stickMove = (e: PointerEvent): void => { if (e.pointerId === stickId) stick(e) }
+const stickUp = (e: PointerEvent): void => {
+  if (e.pointerId !== stickId) return
+  stickId = -1; knob.on = false; knob.x = knob.y = 0
+  voltGame.value?.setTouchMove(0)
 }
 const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
   e.preventDefault()
@@ -62,17 +79,14 @@ const rise = (on: boolean, e: PointerEvent): void => {
 
 <template lang="pug">
   .touch-controls
-    .pad
-      button.pad-key(
-        :aria-label="t('ui.back')"
-        @pointerdown="pad('left', true, $event)" @pointerup="pad('left', false, $event)" @pointercancel="pad('left', false, $event)"
-      ) ◀
-      button.pad-key(
-        data-coach="right"
-        :data-coaching="tutor.coach === 'right' ? 'on' : undefined"
-        :aria-label="t('ui.forward')"
-        @pointerdown="pad('right', true, $event)" @pointerup="pad('right', false, $event)" @pointercancel="pad('right', false, $event)"
-      ) ▶
+    .stick(
+      data-coach="right"
+      :data-coaching="tutor.coach === 'right' ? 'on' : undefined"
+      role="slider"
+      :aria-label="t('ui.forward')"
+      @pointerdown="stickDown" @pointermove="stickMove" @pointerup="stickUp" @pointercancel="stickUp"
+    )
+      .stick-knob(:class="{ 'is-on': knob.on }" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }")
     .actions
       button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
       button.act.is-burst(v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
@@ -104,23 +118,29 @@ const rise = (on: boolean, e: PointerEvent): void => {
   .touch-controls
     display: flex
 
-.pad
-  display: flex
-  gap: 1.4vmin
-
-.pad-key
-  +tech-plate(color-mix(in srgb, var(--ui-cyan) 70%, transparent), linear-gradient(180deg, rgba(29, 58, 106, 0.6), rgba(10, 18, 36, 0.6)), 0.6rem, var(--ui-rim-w), false)
-  width: clamp(3.5rem, 12vmin, 5.2rem)
-  height: clamp(3.5rem, 12vmin, 5.2rem)
-  display: flex
-  align-items: center
-  justify-content: center
-  font-size: clamp(1.1rem, 4vmin, 1.8rem)
-  color: var(--ui-cyan-hi)
+.stick
+  pointer-events: auto
+  position: relative
+  width: clamp(7.5rem, 29vmin, 11.5rem)
+  aspect-ratio: 1
+  border-radius: 50%
+  background: radial-gradient(circle, rgba(10, 18, 36, 0.35) 0 58%, rgba(77, 232, 255, 0.16) 60% 100%)
+  border: var(--ui-rim-w) solid color-mix(in srgb, var(--ui-cyan) 70%, transparent)
+  box-shadow: inset 0 0 1.2rem rgba(77, 232, 255, 0.18)
+  touch-action: none
+.stick-knob
+  position: absolute
+  inset: 50% auto auto 50%
+  width: 46%
+  aspect-ratio: 1
+  margin: -23% 0 0 -23%
+  border-radius: 50%
+  background: radial-gradient(circle at 50% 35%, var(--ui-cyan-hi), #1f6f9c)
+  border: var(--ui-rim-w) solid #e8fbff
+  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.5)
+  pointer-events: none
   &.is-on
-    --plate-edge: var(--ui-cyan-hi)
-    --plate-fill: linear-gradient(180deg, rgba(77, 232, 255, 0.45), rgba(20, 60, 110, 0.6))
-    transform: scale(0.94)
+    filter: brightness(1.25)
 
 // the first-play coach points at this button: it breathes (the ring and the finger are
 // drawn by TutorialLayer over it, so a class churn here can never clobber them)
@@ -144,13 +164,13 @@ const rise = (on: boolean, e: PointerEvent): void => {
   gap: 1.2vmin
 
 .act
-  width: clamp(3.8rem, 13vmin, 5.8rem)
+  width: clamp(6.1rem, 20.8vmin, 9.3rem)
   aspect-ratio: 1.1547
   display: flex
   align-items: center
   justify-content: center
   // the hexagon narrows toward its points: the label keeps to the middle 60 %
-  font-size: clamp(0.55rem, 1.6vmin, 0.78rem)
+  font-size: clamp(0.8rem, 2.4vmin, 1.1rem)
   letter-spacing: 0
   padding: 0 18%
   text-transform: uppercase
