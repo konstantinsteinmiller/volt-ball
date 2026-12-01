@@ -39,6 +39,16 @@ afterEach(() => {
 })
 
 describe('ad quiet period', () => {
+  it('a tester chord opens the quiet period for a moment, and it closes again', async () => {
+    quietOn()
+    const { ads, quiet } = await importAds()
+    expect(quiet.isAdQuiet()).toBe(true)
+    quiet.grantAdQuietBypass(30_000)
+    expect(quiet.isAdQuiet()).toBe(false)
+    expect(await ads.showRewardedAd()).toBe(true)
+    quiet.grantAdQuietBypass(-1)
+    expect(quiet.isAdQuiet()).toBe(true)
+  })
   it('blocks rewarded and interstitial requests and hides the reward UI', async () => {
     quietOn()
     const { ads } = await importAds()

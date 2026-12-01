@@ -489,7 +489,7 @@ watch(done, (isDone) => {
 // four charge states stacked, each fading in over the one before
 .lb-hero
   position: absolute
-  bottom: 70%
+  bottom: -12%
   left: calc(11.2% + 77.6% * var(--p, 0) / 100)
   width: 22.5%
   aspect-ratio: 1

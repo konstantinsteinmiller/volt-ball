@@ -16,7 +16,8 @@
 // What this deliberately does NOT re-implement: it calls `showMidgameAd()` / `showRewardedAd()`, the same entry points every real
 // placement uses, so the whole ad contract comes along (music hard-stopped, one-shots killed, `isAdShowing` flipped synchronously, the
 // audio-drain wait, errors swallowed, the pause gate dropped and the music restarted in a `finally`). A debug path that opened an ad
-// by another route would test something the players never run. On Poki neither chord bypasses the quiet period (see `useAdQuiet`).
+// by another route would test something the players never run. The chords open the quiet period for their request (twenty taps are no accident), except in the Poki PLAYTEST build,
+// whose recording must never open on an ad (there the quiet period stays closed to every caller).
 //
 // The interstitial must be charged to the cadence clock (`noteExternalInterstitial`): it bypasses the pacing by design, and without
 // the charge the next result card could request one seconds later, inside the window the portal SDK rate-limits on.
@@ -25,6 +26,7 @@
 import { ref, type Ref } from 'vue'
 import { adProviderName, showMidgameAd, showRewardedAd } from '@/use/useAds'
 import { isAdShowing } from '@/use/useGamePause'
+import { grantAdQuietBypass } from '@/use/useAdQuiet'
 import { noteExternalInterstitial } from '@/use/useBreakInterstitial'
 
 export type AdChordKind = 'interstitial' | 'rewarded'
@@ -87,11 +89,15 @@ const resetChord = (c: Chord): void => {
   c.timer = null
 }
 
+/** A deliberate chord may pass the quiet period, except in the Poki playtest build (its recording must not open on an ad). */
+const openQuiet = (): void => { if (!import.meta.env.VITE_APP_POKI_FREE_REWARDS) grantAdQuietBypass(30_000) }
+
 /** Request a midgame interstitial through the normal ad path. Never rejects (`showMidgameAd` swallows backend errors). */
 export const fireDebugInterstitial = async (): Promise<void> => {
   const c = chords.interstitial
   if (c.firing.value) return
   c.firing.value = true
+  openQuiet()
   console.info(`[ads/chord] ▶ debug interstitial requested (provider=${adProviderName})`)
   try {
     await showMidgameAd({ debug: true })
@@ -107,6 +113,7 @@ export const fireDebugRewarded = async (): Promise<boolean> => {
   const c = chords.rewarded
   if (c.firing.value) return false
   c.firing.value = true
+  openQuiet()
   console.info(`[ads/chord] ▶ debug rewarded requested (provider=${adProviderName})`)
   let granted = false
   try {

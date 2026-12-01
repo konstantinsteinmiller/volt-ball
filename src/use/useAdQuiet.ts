@@ -37,7 +37,11 @@ let timer: ReturnType<typeof setInterval> | null = null
 export const adsQuiet = ref(!quietOff())
 
 /** Milliseconds of play still owed before ads may start. 0 once the period is over. */
-export const adQuietLeftMs = (): number => (quietOff() ? 0 : Math.max(0, AD_QUIET_MS - playedMs))
+/** A tester's deliberate HUD chord (useAdDebugChord) opens the quiet period for a moment, so the ad it asks for is really requested. Never set in the Poki playtest build. */
+let bypassUntil = 0
+export const grantAdQuietBypass = (ms: number): void => { bypassUntil = Date.now() + ms }
+
+export const adQuietLeftMs = (): number => (quietOff() || Date.now() < bypassUntil ? 0 : Math.max(0, AD_QUIET_MS - playedMs))
 
 /** Quiet right now? Read at the moment of asking, not from the ref, so a stale ref can never let an ad through. */
 export const isAdQuiet = (): boolean => adQuietLeftMs() > 0
