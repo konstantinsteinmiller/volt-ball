@@ -1,0 +1,146 @@
+[
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 7,
+  "N": 8,
+  "t": 51,
+  "deaths": 1.13
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.75
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 7,
+  "N": 8,
+  "t": 56,
+  "deaths": 3.25
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 3,
+  "N": 8,
+  "t": 29,
+  "deaths": 3.5
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 2,
+  "N": 8,
+  "t": 108,
+  "deaths": 3.63
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 1,
+  "N": 8,
+  "t": 67,
+  "deaths": 11
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 6,
+  "N": 8,
+  "t": 41,
+  "deaths": 4.75
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 6.5
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.13
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15.25
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8.25
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.25
+ }
+]

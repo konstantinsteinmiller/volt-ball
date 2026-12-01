@@ -1,0 +1,146 @@
+[
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 32,
+  "deaths": 0
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 1,
+  "N": 8,
+  "t": 71,
+  "deaths": 9.75
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 8,
+  "N": 8,
+  "t": 29,
+  "deaths": 0
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 44,
+  "deaths": 0.25
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16.5
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.88
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 8,
+  "N": 8,
+  "t": 37,
+  "deaths": 0
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 42,
+  "deaths": 0.5
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17.88
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13.25
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 4,
+  "N": 8,
+  "t": 38,
+  "deaths": 2.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15.5
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 2,
+  "N": 8,
+  "t": 41,
+  "deaths": 5.25
+ }
+]

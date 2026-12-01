@@ -30,10 +30,10 @@
   "severity": "major",
   "category": "balance",
   "title": "[OPEN] The final boss got harder from the floor",
-  "what": "The dodging bot won 12 of 32 floor fights last pass and wins 3 now: 3 of 8 on easy, none above.",
+  "what": "The dodging bot won 3 of 32 floor fights on the finale last pass and 3 now. On the perch route the finale went from 16 to 9 of 32 (medium 7 to 2).",
   "why": "The goal was that every boss can be beaten from the floor.",
   "suggestion": "Try it by hand. If it feels the same, lengthen its stuck time or thin the volleys during the rampage.",
-  "check": "The perch route got easier (10 to 16 of 32).",
+  "check": "The bots are not repeatable: a rerun of the same medium perch cell gave 1 and then 4 of 8. Treat 16 to 9 as a warning, not a measurement.",
   "platforms": [
    "crazygames"
   ],
@@ -44,10 +44,10 @@
   "severity": "major",
   "category": "performance",
   "title": "[PARTLY] Weak machines are still not smooth",
-  "what": "About 29 fps becomes about 21 fps on a 4x slowed phone today, and software graphics about 6 fps; both builds measure the same, so it is the busy test machine and not the game.",
+  "what": "Phone frame time at 4x CPU is lower in 3 of 4 timed stages (median 24.9 to 20.3 ms) but stage 1 is slower (23.1 to 27.0 ms), and desktop is about 14% slower (21.2 to 24.1 ms). The slowest stages on a 4x phone run at about 27 to 32 fps.",
   "why": "A platformer needs a steady rate.",
-  "suggestion": "Measure one real low-end phone and Chromebook.",
-  "check": "Eight leftover dev servers of another project were using about 14 CPU cores during the timing.",
+  "suggestion": "Find what made desktop slower (more objects per stage); measure one real low-end phone and Chromebook.",
+  "check": "Both builds were timed back to back today on one machine; real low-end hardware is still untested.",
   "platforms": [
    "crazygames",
    "poki"
@@ -147,6 +147,57 @@
   "pid": "P-11"
  },
  {
+  "severity": "major",
+  "category": "performance",
+  "title": "[OPEN] Desktop frame time went up about 14%",
+  "what": "Median frame time at 4x CPU on desktop: 21.2 ms with last pass's build, 24.1 ms with today's (stage 1: 26.0 to 31.5, stage 9: 21.5 to 26.9).",
+  "why": "Desktop is the portal's main platform and bloom is still on there.",
+  "suggestion": "Profile stage 1 and 9 with the new per-section timer (tools/perf/volt-probe.mjs); the ground and rail layers are the first suspects.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-12"
+ },
+ {
+  "severity": "major",
+  "category": "release",
+  "title": "[OPEN] Analytics are untested on Poki's side",
+  "what": "Every measure() call reaches the SDK in a Poki dev build, including the quit events from pagehide. Nothing has been seen on Poki's dashboard, and a hard browser kill can drop the quit event.",
+  "why": "The data is the point of the Player Fit test.",
+  "suggestion": "Send a playtest build and read the event counts back before the next release.",
+  "platforms": [
+   "poki"
+  ],
+  "pid": "P-13"
+ },
+ {
+  "severity": "major",
+  "category": "gameplay",
+  "title": "[FIXED] A player was stranded at a steel door",
+  "what": "A robot destroyed before a steel barricade returned at its start, far behind the door, and a robot wrecked for good never returned.",
+  "why": "A rage quit.",
+  "suggestion": "Done: the robot comes back beside the player; a wrecked-for-good one returns at a barricade that is still up. Tests cover stages 1, 4 and 7.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-14"
+ },
+ {
+  "severity": "major",
+  "category": "balance",
+  "title": "[FIXED] The spark-crystal rooms were too hard",
+  "what": "Steps of 110 up and up to 200 sideways asked for perfect timing; a player failed for five minutes.",
+  "why": "Almost nobody would pass them.",
+  "suggestion": "Done: every hop is at most about 90 up and 90 across with extra crystals; a test holds the rule. Worth one human try.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-15"
+ },
+ {
   "severity": "minor",
   "category": "balance",
   "title": "[OPEN] Challenger may be too hard on two bosses and the finale",
@@ -156,7 +207,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-12"
+  "pid": "P-16"
  },
  {
   "severity": "minor",
@@ -169,7 +220,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-13"
+  "pid": "P-17"
  },
  {
   "severity": "minor",
@@ -182,7 +233,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-14"
+  "pid": "P-18"
  },
  {
   "severity": "minor",
@@ -194,7 +245,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-15"
+  "pid": "P-19"
  },
  {
   "severity": "minor",
@@ -207,7 +258,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-16"
+  "pid": "P-20"
  },
  {
   "severity": "minor",
@@ -220,7 +271,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-17"
+  "pid": "P-21"
  },
  {
   "severity": "minor",
@@ -233,7 +284,59 @@
    "crazygames"
   ],
   "evidence": "n2-win.png",
-  "pid": "P-18"
+  "pid": "P-22"
+ },
+ {
+  "severity": "minor",
+  "category": "release",
+  "title": "[OPEN] The boss bots are not repeatable",
+  "what": "The same cell (Final Flicker, perch bot, medium) won 1 of 8 and then 4 of 8 in one process. Anything driven by Math.random inside the engine (bobbing, sparks, some foe timers) is not seeded.",
+  "why": "Balance changes of a few fights cannot be told from noise.",
+  "suggestion": "Route the engine's Math.random through the seeded generator for tests, then rerun.",
+  "platforms": [
+   "crazygames"
+  ],
+  "pid": "P-23"
+ },
+ {
+  "severity": "minor",
+  "category": "layout",
+  "title": "[FIXED] Golden gates floated half a door too low; slabs touched pillars",
+  "what": "The sprite anchor 'bottom' was drawn centred, sinking the B-side doors (and Bolt's stand and spring) by half their height. Slabs and lifts also sat 10 to 20 px from stage 1's pillars.",
+  "why": "They looked misplaced.",
+  "suggestion": "Done: the anchor stands the sprite on its base, and 70 px of clear air is kept beside pillars outside the tower rooms.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "n6-gates.png",
+  "pid": "P-24"
+ },
+ {
+  "severity": "minor",
+  "category": "layout",
+  "title": "[FIXED] Touch button labels ran out of the hexagon",
+  "what": "Long words (SALTAR, IMPULSO) were clipped on the phone buttons.",
+  "why": "Unreadable in some languages.",
+  "suggestion": "Done: the label shrinks to fit and re-fits when the font loads.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "n6-joystick-es.png",
+  "pid": "P-25"
+ },
+ {
+  "severity": "minor",
+  "category": "release",
+  "title": "[FIXED] The Poki recording probe failed on the phone profile",
+  "what": "A dim overlay in the game pulses between dark and light; the probe compared a frame to a screenshot of another instant, and one lagging last frame failed the run.",
+  "why": "deploy:poki stopped at the probe.",
+  "suggestion": "Done: a frame is judged against the darkest neighbouring screenshot and the tail fails only if all its frames are off. Both profiles pass.",
+  "platforms": [
+   "poki"
+  ],
+  "pid": "P-26"
  },
  {
   "severity": "polish",
@@ -246,7 +349,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-19"
+  "pid": "P-27"
  },
  {
   "severity": "polish",
@@ -258,7 +361,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-20"
+  "pid": "P-28"
  },
  {
   "severity": "polish",
@@ -271,7 +374,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-21"
+  "pid": "P-29"
  },
  {
   "severity": "polish",
@@ -284,7 +387,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-22"
+  "pid": "P-30"
  },
  {
   "severity": "polish",
@@ -297,6 +400,6 @@
    "crazygames"
   ],
   "evidence": "n2-art.png",
-  "pid": "P-23"
+  "pid": "P-31"
  }
 ]
