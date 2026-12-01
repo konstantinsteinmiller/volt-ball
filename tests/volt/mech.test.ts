@@ -267,3 +267,49 @@ describe('riding', () => {
     expect(m.x).toBe(m.home.x)
   })
 })
+
+describe('a lost suit never strands the ball at a steel barricade', () => {
+  const steelStages = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.mechs?.length && l.breakables?.some((b) => b.steel))
+  it('there are steel stages to guard (1, 4, 7)', () => { expect(steelStages.map(([, l]) => l.id)).toEqual([1, 4, 7]) })
+  for (const [i, l] of steelStages) {
+    it(`stage ${l.id}: a suit wrecked beyond a barricade is back beside the next one, not at its start`, () => {
+      const g = makeGame(i), w = g.world, p = g.player
+      g.introT = 0
+      const m = w.mechs[0]
+      const gates = w.breakables.filter((b) => b.steel && b.x > m.min && b.x < m.dock).sort((a, b) => a.x - b.x)
+      expect(gates.length).toBeGreaterThan(0)
+      // the ball stands just before the LAST barricade, the suit is lost on the way
+      const last = gates[gates.length - 1]
+      p.x = last.x - 200; p.y = m.y; p.vx = p.vy = 0
+      m.state = 'broken'; m.reboot = 0.01; m.x = p.x - 300
+      for (let t = 0; t < 1; t += DT) g._step(DT)
+      expect(m.state, 'the suit is parked again').toBe('parked')
+      expect(Math.abs(m.x - p.x), 'within a short walk of the ball').toBeLessThan(400)
+      expect(m.x, 'on the near side of the barricade').toBeLessThan(last.x)
+    })
+    it(`stage ${l.id}: a suit wrecked for good comes back when the ball stands at a barricade that is still up`, () => {
+      const g = makeGame(i), w = g.world, p = g.player
+      g.introT = 0
+      const m = w.mechs[0], gate = w.breakables.find((b) => b.steel && b.x > m.min && b.x < m.dock)
+      m.state = 'wrecked'
+      p.x = gate.x - 200; p.y = m.y; p.vx = p.vy = 0
+      for (let t = 0; t < MECH.reboot + 1; t += DT) g._step(DT)
+      expect(m.state).toBe('parked')
+    })
+  }
+})
+
+describe('a shot that bounces off a shield', () => {
+  it('shows the painted ✗ over the foe (stage 1: the shielded drifter before the first switch), and a burst gets through', () => {
+    const g = makeGame(0), w = g.world
+    const e = w.enemies.find((q) => q.type === 'shielded')
+    expect(e.shield).toBe(true)
+    expect(w.damageEnemy(e, 100, 'beam')).toBe(false)
+    expect(e.xMark).toBeGreaterThan(0)
+    expect(e.hp).toBe(e.maxHp) // untouched
+    for (let t = 0; t < 1.2; t += DT) { e.xMark = Math.max(0, e.xMark - DT); e.xAge += DT }
+    expect(e.xMark).toBe(0)
+    w.damageEnemy(e, 100, 'radial') // (skills.js pops the shield itself, then the burst's damage lands)
+    expect(e.hp).toBeLessThan(e.maxHp)
+  })
+})

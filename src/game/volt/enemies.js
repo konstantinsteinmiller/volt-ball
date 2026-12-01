@@ -169,6 +169,7 @@ export const updateEnemies = (world, dt, player) => {
   for (const e of world.enemies) {
     if (!e.alive) continue;
     e.hitFlash = Math.max(0, e.hitFlash - dt * 6);
+    if (e.xMark > 0) { e.xMark -= dt; e.xAge += dt; }
     if (e.nudge) { e.nudge *= Math.exp(-dt * 14); if (Math.abs(e.nudge) < 0.2) e.nudge = 0; } // knockback nudge (render offset)
     e.phase += dt;
     const ox = e.x; // the renderer animates from the real velocity (e.vx below)

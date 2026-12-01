@@ -299,7 +299,11 @@ export class World {
     if (e.siege) dmg = kind === 'blast' ? dmg : kind === 'fist' ? Math.min(dmg, 250) : Math.min(dmg * 0.12, 100);
     if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' || kind === 'max' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
     // Shielded foes are beam/projectile-proof until a Radial pops the shield.
-    if (e.shield && kind !== 'radial') { e.hitFlash = 0.1; return false; }
+    if (e.shield && kind !== 'radial') {
+      e.hitFlash = 0.1;
+      if (kind !== 'fist') { if (!(e.xMark > 0)) e.xAge = 0; e.xMark = 0.9; } // the painted ✗ over the foe (render.js drawRefusal)
+      return false;
+    }
     e.hp -= dmg; e.hitFlash = 0.12;
     e.hitTick = (e.hitTick | 0) + 1; e.lastDmg = dmg; // the engine turns this into a nudge + damage number
     if (e.hp <= 0) { e.alive = false; if (e.type === 'runner') boom(this, e); }

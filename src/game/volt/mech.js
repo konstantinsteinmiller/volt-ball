@@ -38,15 +38,37 @@ export const loadMechs = (world, level) => {
     return {
       x: home.x, y: home.y, w: MECH.w, h: MECH.h, home, vy: 0, face: 1,
       min: m.min ?? 0, dock: m.dock ?? world.w, noReboot: !!m.noReboot,
+      // where a wrecked suit comes back (see stationFor): its start, then a short walk before every steel barricade of its passage
+      stations: [home.x, ...world.breakables.filter((b) => b.steel && b.x > (m.min ?? 0) && b.x < (m.dock ?? world.w)).map((b) => b.x - 150)].sort((a, b) => a - b).map((x) => ({ x, y: home.y })),
       state: 'parked', // 'parked' | 'ridden' | 'spent' (stands at its dock) | 'broken' | 'wrecked' (stays a wreck)
       armor: MECH.armor, hitFlash: 0, near: 0, away: true, reboot: 0, punch: 0, punchHit: false, arm: 0, stride: 0
     };
   });
 };
 
-const park = (m) => {
-  m.x = m.home.x; m.y = m.home.y; m.vy = 0; m.face = 1; m.state = 'parked';
+const park = (m, at = m.home) => {
+  m.x = at.x; m.y = at.y; m.vy = 0; m.face = 1; m.state = 'parked';
   m.armor = MECH.armor; m.hitFlash = 0; m.near = 0; m.away = true; m.reboot = 0; m.punch = 0;
+};
+
+/**
+ * Where a wrecked suit returns (owner, 2026-12-01: a player lost the suit before a steel door and could not go on). Not far back at its
+ * start: on the passage floor a short walk behind the ball (or ahead of it), on clear ground; if the ball is up on a ledge, at the last
+ * station it has passed (beside a steel barricade).
+ */
+export const stationFor = (world, m, p) => {
+  if (Math.abs(m.home.x - p.x) < 450) return m.home; // the ball is still near where it started: back where it stood
+  const onFloor = Math.abs(p.y + p.h - (m.home.y + m.h)) < 70;
+  if (onFloor) {
+    for (const dx of [-150, -280, 150, 280, -420]) {
+      const x = Math.min(Math.max(p.x + dx, m.min), m.dock - m.w);
+      const box = { x, y: m.home.y, w: m.w, h: m.h };
+      if (!world.solids().some((s) => aabbOverlap(box, s))) return { x, y: m.home.y };
+    }
+  }
+  let best = m.stations[0] ?? m.home;
+  for (const s of m.stations) if (s.x <= p.x - 40) best = s;
+  return best;
 };
 
 /** A respawn at `x`: every suit whose passage is still ahead of the ball goes back to where it stood. */
@@ -130,9 +152,11 @@ export const updateMechs = (g, dt) => {
     if (m.state === 'ridden') continue;
     if (m.state === 'broken') {
       m.reboot -= dt;
-      if (m.reboot <= 0) { park(m); g.juice.puff?.(['hit-1', 'hit-2', 'hit-3', 'hit-4'], m.x + m.w / 2, m.y + m.h / 2, 120, 0.4); }
+      if (m.reboot <= 0) { park(m, stationFor(w, m, p)); g.juice.puff?.(['hit-1', 'hit-2', 'hit-3', 'hit-4'], m.x + m.w / 2, m.y + m.h / 2, 120, 0.4); }
       continue;
     }
+    // a suit that was wrecked for good in a fight comes back once the ball stands at a steel barricade that is still up: no dead end
+    if (m.state === 'wrecked' && w.breakables.some((b) => b.alive && b.steel && b.x > m.min && b.x < m.dock && Math.abs(b.x - p.x) < 320)) { m.state = 'broken'; m.reboot = MECH.reboot; }
     // a suit left in the air comes down
     m.vy = Math.min(m.vy + TUNING.gravity * dt, TUNING.maxFall);
     m.y += m.vy * dt;
@@ -140,7 +164,7 @@ export const updateMechs = (g, dt) => {
       if (!aabbOverlap(m, s)) continue;
       if (m.vy >= 0 && m.y + m.h - s.y < s.h / 2 + 24) { m.y = s.y - m.h; m.vy = 0; } else if (m.vy < 0) { m.y = s.y + s.h; m.vy = 0; }
     }
-    if (m.y > w.h + 200) { park(m); continue; }
+    if (m.y > w.h + 200) { park(m, stationFor(w, m, p)); continue; }
     if (m.state !== 'parked' || p.ride || !p.alive) continue;
     const touching = aabbOverlap(p.box, { x: m.x + 12, y: m.y, w: m.w - 24, h: m.h });
     if (!touching) { m.away = true; m.near = 0; continue; }

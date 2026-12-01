@@ -1817,6 +1817,23 @@ const drawEnemies = (ctx, world, time, player, view) => {
       ctx.fillStyle = RC.trap; ctx.fillRect(e.x, e.y - 10, w * frac, 5);
     }
   }
+  // a shot that bounces off a shield (only a burst pops it): the painted ✗ pops over the foe, so "not with this" reads at a glance
+  for (const e of world.enemies) if (e.alive && e.xMark > 0) drawRefusal(ctx, e);
+};
+
+const drawRefusal = (ctx, e) => {
+  const s = Math.max(56, Math.min(90, Math.max(e.w, e.h) * 1.4));
+  const k = Math.min(1, 0.3 + e.xAge * 5), pop = 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2; // ease-out-back
+  const a = e.xMark < 0.3 ? e.xMark / 0.3 : 1;
+  const cx = e.x + e.w / 2 + (e.nudge || 0), cy = e.y + e.h / 2;
+  const spr = sprite('fx/cross');
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
+  if (spr) { const w = s * pop, h = (w * spr.meta.h) / spr.meta.w; ctx.drawImage(spr.img, -w / 2, -h / 2, w, h); }
+  else { // not painted in yet: the inked cross
+    const r = s * 0.3 * pop; ctx.lineCap = 'round';
+    for (const [w, col] of [[r * 0.62, INK_LINE], [r * 0.34, '#e8562a']]) { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(-r, -r); ctx.lineTo(r, r); ctx.moveTo(r, -r); ctx.lineTo(-r, r); ctx.stroke(); }
+  }
+  ctx.restore();
 };
 
 
