@@ -17,6 +17,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { IS_POKI_BUILD } from '@/utils/pokiRecording'
+import { emitPokiAnalytics } from '@/utils/pokiAnalytics'
 import VoltHud from '@/components/volt/VoltHud.vue'
 import BossOverlay from '@/components/volt/BossOverlay.vue'
 import KeyLegend from '@/components/volt/KeyLegend.vue'
@@ -69,6 +70,8 @@ onMounted(() => {
   let tutorialRecord = classifyTutorial()
   applyDifficulty(prefs.difficulty) // the stages are built under the chosen difficulty
   const game = new Game(canvas.value, {
+    // gameplay events for Poki's playtests and the Player Fit test (analytics.js); `?analytics=1` on a dev server prints them instead
+    analytics: IS_POKI_BUILD ? emitPokiAnalytics : (import.meta.env.DEV && /[?&]analytics=1/.test(location.search)) ? (c: string, w: string, a: string) => console.debug('[analytics]', c, w, a) : undefined,
     tutorial: { load: () => tutorialRecord, save: (r: typeof tutorialRecord) => { tutorialRecord = r; saveTutorial(r) } },
     tips: { load: loadTips, save: saveTips },
     cores: { load: loadCores, save: saveCore },

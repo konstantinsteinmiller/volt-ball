@@ -46,12 +46,13 @@ export class Player {
   spend(c) { this.volt = Math.max(this.volt - c, -PT.voltMax); }
   addVolt(d) { this.volt = Math.min(this.volt + d, PT.voltOverMax); } // capsules can overcharge past 100% (roadmap #20)
 
-  hit(amount) {
+  hit(amount, src = 'enemy') {
     if (!this.alive || this.invuln > 0 || this.dashing) return false;
     // in the robot a hit wears its armor, never the ball (mech.js answers it: false = the ball was not hurt)
     if (this.ride) { this.ride.armor--; this.invuln = MECH.hitInvuln; this.mechHit = true; return false; }
     this.volt = Math.max(this.volt - amount, -PT.voltMax);
     this.invuln = PT.hitInvuln; this.hitFlash = 1;
+    this.lastHitSrc = src; this.lastHitAt = performance.now(); // what hurt last (analytics: the cause of a death)
     return true; // death is decided by the debt grace timer in game._step
   }
   _die() { this.alive = false; }

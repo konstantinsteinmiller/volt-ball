@@ -45,6 +45,7 @@ import { LEVELS } from './levels.js';
 import { drawScene, PERF } from './render.js';
 import { actionForCode } from './keyBindings';
 import { observeKey } from './keyLabels';
+import { Analytics } from './analytics.js';
 import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial } from './tutorial.js';
@@ -73,6 +74,8 @@ export class Game {
    */
   constructor(canvas, host) {
     this.host = host; this.ui = host.ui;
+    this.an = host.analytics ? new Analytics(host.analytics) : null; // gameplay events for Poki's playtests (analytics.js); null elsewhere
+    this.an?.sessionStart(COARSE());
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.dpr = 1;
     this._ac = new AbortController(); // every listener the engine adds dies with dispose()
     this.world = new World(); this.player = new Player(); this.skills = new Skills();
@@ -260,6 +263,12 @@ export class Game {
       else if (act === 'beam') this.keys.beam = false;
       else if (act === 'radial') this.keys.radial = false;
     }, opt);
+    // Poki's playtests: where the player leaves from. The tab going to the background is a `leave` (they may come back); the page
+    // closing (pagehide) is the `quit` and ends the attempt. pagehide also fires on a mobile tab being discarded.
+    if (this.an) {
+      window.addEventListener('pagehide', () => { const q = this._anWhere(); this.an.quit(q.progress, q.phase); }, opt);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.an.leave(this._anWhere().progress); }, opt);
+    }
     // A focus loss while a key/button is held would leave a skill charging
     // forever (keyup never arrives) — drop every held input instead.
     const releaseAll = () => {
@@ -337,7 +346,7 @@ export class Game {
     this.audio.resume();
     if (this.phase !== 'playing') return;
     if (this.extraction) return; // the dynamo has the ball
-    this.player.tryJump();
+    this.player.tryJump(); this.an?.input();
     this.tut.press('jump'); this.tips.press('jump');
     this.jumpFlash = this.time;
   }
@@ -345,7 +354,7 @@ export class Game {
   _dashInput() {
     this.audio.resume();
     if (this.phase !== 'playing' || this.extraction) return;
-    this.player.tryDash();
+    this.player.tryDash(); this.an?.input();
     this.tut.press('dash'); this.tips.press('dash');
     this.dashFlash = this.time;
   }
@@ -393,6 +402,7 @@ export class Game {
     this.input.beamHeld = this.input.radialHeld = false;
     this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
+    this.an?.levelStart(LEVELS[i].id, this.world.capsules.filter((c) => !c.bside && !c.bolt && !c.drop)); // a new attempt (analytics.js)
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
     this.run = createRecorder(); this.best = this.world.boss || this.world.flight ? null : loadGhost(LEVELS[i].id, this.world);
@@ -514,6 +524,8 @@ export class Game {
     if (!active || this.tut.timeScale * this.tips.timeScale === 0) this.tapped.beam = this.tapped.radial = false;
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
+    // analytics: ACTIVE play seconds (not paused, not frozen by a lesson, not behind the loader) and the first press of the attempt
+    if (this.an && active && this.phase === 'playing' && !this.held) { this.an.play(dt, gdt > 0); if (!this.an.sawInput && this._anyInput()) this.an.input(); }
     this.acc += gdt;
     const ps = PERF.on ? performance.now() : 0;
     while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
@@ -544,6 +556,17 @@ export class Game {
       this.ctx.restore();
     }
     requestAnimationFrame((t2) => this._frame(t2));
+  }
+
+  _anyInput() {
+    const k = this.keys, P = this.pad;
+    return !!(this._moveDir() || k.up || k.beam || k.radial || this.uiHold.beam || this.uiHold.radial || this.mouse.beam || this.mouse.radial || this.uiRise || P.move || P.beam || P.radial);
+  }
+
+  /** Where the player is, for the events sent as the page goes away: tens of % along the stage, and what the screen shows. */
+  _anWhere() {
+    const w = this.world, x = this.player.cx;
+    return { progress: w.w > 0 ? x / w.w : 0, phase: this.host.isPaused() ? 'paused' : this.phase };
   }
 
   isPortrait() { return this.cssH > this.cssW * 1.1; }
@@ -961,11 +984,11 @@ export class Game {
     }
     for (const b of w.bombs.splice(0)) {
       this.juice.puff(['rig/bomb-blast'], b.x, b.y - 20, 130, 0.35); this.juice.kick(3); this.audio.shellImpact?.(true);
-      if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < GT.bombRadius && p.hit(GT.bombDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+      if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < GT.bombRadius && p.hit(GT.bombDrain, 'enemy')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
     }
     for (const b of (w.booms || []).splice(0)) this._boom(b);
     for (const e of (w.bites || []).splice(0)) {
-      if (p.alive && !p.over && p.hit(GT.mimicDrain)) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vx = Math.sign(p.cx - (e.x + e.w / 2) || 1) * 200; p.vy = -200; }
+      if (p.alive && !p.over && p.hit(GT.mimicDrain, 'enemy')) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vx = Math.sign(p.cx - (e.x + e.w / 2) || 1) * 200; p.vy = -200; }
     }
     for (const e of w.enemies) if (e.shower) { // a popped capacitor lets all its charge go
       e.shower = false;
@@ -980,7 +1003,7 @@ export class Game {
   _boom(b) {
     const w = this.world, p = this.player, R = b.r || GT.runnerBlast;
     this.juice.puff(['rig/bomb-blast'], b.x, b.y - 10, R * 1.5, 0.4); this.juice.kick(b.r ? 8 : 5); if (b.r) this.juice.blast?.(b.x, b.y, R); this.audio.shellImpact?.(true);
-    if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < R && p.hit(GT.runnerDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+    if (p.alive && Math.hypot(p.cx - b.x, p.cy - b.y) < R && p.hit(GT.runnerDrain, 'enemy')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
     for (const o of w.enemies) if (o !== b.by && o.alive && Math.hypot(o.x + o.w / 2 - b.x, o.y + o.h / 2 - b.y) < R + o.w / 2) w.damageEnemy(o, b.dmg || 60, b.kind || 'strike', b.x);
     for (const k of w.breakables) if (k.alive && !k.steel && Math.hypot(k.x + k.w / 2 - b.x, k.y + k.h / 2 - b.y) < R + k.w) w.damageBreakable(k, 800);
   }
@@ -996,7 +1019,7 @@ export class Game {
     if (this.fortIntroT > 0 && (this.fortIntroT -= 1 / 120) <= 0) this.ui.hideBossIntro();
     if (w.laserHit) {
       const l = w.laserHit; w.laserHit = null;
-      if (p.hit(l.dmg)) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); }
+      if (p.hit(l.dmg, 'hazard')) { this.stats.hits++; this.ui.hurt(); this.juice.hit(p.cx, p.cy); this.audio.hit(); }
     }
     if (w.bailed) {
       w.bailed = false; this.flightStage = null;
@@ -1041,7 +1064,7 @@ export class Game {
       if (pr.from === 'player') continue;
       if (aabbOverlap({ x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 }, p.box)) {
         if (pr.leash && !p.dashing && !p.ride && !p.over && pr.leash.alive) this.world.tether = { foe: pr.leash, t: GT.tetherTime, len: Math.max(GT.tetherLen, Math.abs(p.cx - (pr.leash.x + pr.leash.w / 2))) };
-        if (p.hit(pr.dmg)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+        if (p.hit(pr.dmg, 'enemy')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
         w.projectiles.splice(i, 1);
       }
     }
@@ -1087,7 +1110,7 @@ export class Game {
       this._save();
     }
     // traps
-    for (const t of w.traps) if (t.armed && !p.ride && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
+    for (const t of w.traps) if (t.armed && !p.ride && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain, 'trap')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
     // enemies (contact)
     for (const e of w.enemies) {
       if (!e.alive || (e.noContact && !p.over)) continue;
@@ -1100,7 +1123,7 @@ export class Game {
             e.alive = false; this.juice.kick(2); this.juice.enemyDie(e.x + e.w / 2, e.y + e.h / 2);
             if (++p.overKills >= GT.overKills) { p.over = false; p.volt = GT.voltMax; this.juice.flashScreen('#fff2a0', 0.35); this.audio.fizz?.(); }
           }
-        } else if (p.hit(e.contact ?? GT.enemyContactDrain)) {
+        } else if (p.hit(e.contact ?? GT.enemyContactDrain, 'enemy')) {
           this.stats.hits++; this.ui.hurt();
           this.juice.hit(p.cx, p.cy); this.audio.hit(); const kn = Math.sign(p.cx - (e.x + e.w / 2)) || 1; p.vx = kn * GT.enemyContactKnock; p.vy = -260;
         }
@@ -1112,7 +1135,7 @@ export class Game {
     const bs = w.boss && w.boss.alive ? w.boss.state : null;
     const hard = bs === 'dive' || bs === 'dash' || bs === 'plunge' || bs === 'rush';
     const drain = hard ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) * (bs === 'plunge' ? GT.slamMult : 1) : GT.enemyContactDrain;
-    if (w.boss && w.boss.alive && bs !== 'grounded' && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit(drain)) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    if (w.boss && w.boss.alive && bs !== 'grounded' && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit(drain, 'boss')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
     // dead enemies → chain-lightning from the player to the corpse + burst (once)
     // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
     for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {
@@ -1176,6 +1199,7 @@ export class Game {
   _die() {
     if (this.phase !== 'playing') return;
     const p = this.player;
+    this.an?.death(this._deathCause());
     const dx = p.cx, dy = p.cy;
     this.audio.death(); this.audio.silenceHum && this.audio.silenceHum();
     if (this.world.flight && this.flightStage) {
@@ -1227,6 +1251,13 @@ export class Game {
     this.juice.say('oof');
   }
 
+  /** What ended the life, for analytics: the world's edge, the last thing that hurt (within 8 s), or an empty tank of Volt. */
+  _deathCause() {
+    const p = this.player;
+    if (p.y > this.world.h + 100) return 'fall';
+    return p.lastHitSrc && performance.now() - p.lastHitAt < 8000 ? p.lastHitSrc : 'volt';
+  }
+
   /** The rewarded video was watched: back at the last ground touched, full Volt, once per run. */
   continueRun() {
     if (this.phase !== 'down') return;
@@ -1252,6 +1283,7 @@ export class Game {
 
   _win(boss) {
     if (this.phase !== 'playing') return;
+    this.an?.levelEnd('complete');
     if (this.rush) {
       if (this._rushOn()) return;
       const r = this.rush; this.rush = null;

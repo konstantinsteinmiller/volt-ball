@@ -115,7 +115,7 @@ export const updateHazards = (g, dt) => {
       s.groundY = gy;
       J?.strike?.(s.x + s.w / 2, gy); A?.strike?.();
       const col = { x: s.x, y: w.top || 0, w: s.w, h: gy - (w.top || 0) };
-      if (p.alive && aabbOverlap(p.box, col) && !p.over && p.hit(s.drain ?? HT.strikeDrain)) {
+      if (p.alive && aabbOverlap(p.box, col) && !p.over && p.hit(s.drain ?? HT.strikeDrain, 'hazard')) {
         J?.hit?.(p.cx, p.cy); A?.hit?.(); if (g.stats) g.stats.hits++; g.ui?.hurt?.();
       }
       // (a boss's own marked strike spares its helpers; the stage's storm rods fry whatever stands in them)
