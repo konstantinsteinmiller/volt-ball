@@ -34,6 +34,8 @@ for (let rep = 0; rep < reps; rep++) for (const variant of variants) for (const 
     const e = p.engine, T = p.tuning
     for (const v of variant.split('+')) {
       if (v === 'nobloom') T.bloom = false
+      if (v === 'bloomon') T.bloom = true
+      if (v === 'thin2') e.juice.particles.thin = 2
       if (v === 'lite') e.setLite(true)
       if (v === 'nohud') { const st = document.createElement('style'); st.textContent = 'body *:not(canvas):not(.volt-scene){visibility:hidden!important} .touch-controls,.touch-controls *{visibility:hidden!important}'; document.head.append(st) }
       if (v === 'noanim') { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}'; document.head.append(st) }
