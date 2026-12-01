@@ -166,7 +166,7 @@ const mk = (n) => { if (!PERF.on) return; const t = performance.now(); PERF.acc[
 
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;
-  HERO.gold = !!st.golden;
+  HERO.gold = !!st.golden; HERO.px = view.scale * dpr;
   const off = juice.offset();
 
   if (PERF.on) { PERF.t = performance.now(); PERF.frames++; }
@@ -2509,7 +2509,7 @@ const refreshArcs = (p, world, time) => {
 //  - its lightning GRIPS the surface it touches (floor, wall) with short live bolts,
 //  - the face stays upright and looks where it is going; it blinks, squints when
 //    hit, frowns while charging and droops when the Volt runs low.
-const HERO = { roll: 0, x: NaN, t: -1, gold: false };
+const HERO = { roll: 0, x: NaN, t: -1, gold: false, px: 1 }; // px: canvas pixels per world unit (the baked ball is drawn at that resolution)
 const HERO_R = 0.64;         // ball radius in box-heights (the box is 34×42)
 const BALL_SEEDS = [11, 37, 73]; // the inner lightning keeps its shape so the roll reads
 
@@ -2663,7 +2663,9 @@ const drawBallArcsInk = (ctx, R, time, vf, p, lowV, flash) => {
 // The hero's body: a ball of static-electric FLUFF, drawn in code so it can breathe. Two rings of soft inked tufts
 // around a cream core; the tufts sway and puff on their own clocks, stand up when overcharged, go limp and grey
 // when drained, and flatten on a hit. The ring turns with the roll; the lightning arcs and the face do not.
-const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
+const fluffLive = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0, loop = false) => {
+  // loop: the sway runs at whole multiples of the loop's base frequency, so time T lands back on time 0 (the baked ball, below)
+  const W = TAU / FLUFF_T, fq = (f) => (loop ? Math.max(1, Math.round(f / W)) * W : f);
   const over = !!p.over;
   const form = HERO.form || 0;
   const puff = form ? 1.2 + form * 0.14 + HERO.power * 0.2 : (lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2) * (1 + cf * 0.28 + rf * 0.18);
@@ -2686,10 +2688,10 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   const shapes = [];
   for (const g of rings) for (let i = 0; i < g.n; i++) {
     const h = hash1(i * 9.7 + g.ph), a = ((i + g.off) / g.n) * TAU + roll;
-    const sway = Math.sin(time * (2.2 + h * 1.6) + i * 1.7 + g.ph) * 0.14;
+    const sway = Math.sin(time * fq(2.2 + h * 1.6) + i * 1.7 + g.ph) * 0.14;
     // powering up, the tufts on top stand tall like a fighter's hair
     const hair = form ? 1 + Math.max(0, -Math.sin(a)) ** 2 * (0.7 + form * 0.7) * (0.7 + h * 0.6) : 1;
-    const len = R * g.len * (0.7 + h * 0.6) * puff * (1 + 0.12 * Math.sin(time * 3.1 + i)) * hair;
+    const len = R * g.len * (0.7 + h * 0.6) * puff * (1 + 0.12 * Math.sin(time * fq(3.1) + i)) * hair;
     shapes.push({ a: a + sway * 0.4, bw: (TAU / g.n) * 0.62, r0: R * g.base, r1: R * g.base + len, bend: sway });
   }
   const path = (s) => {
@@ -2725,6 +2727,49 @@ const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
   ctx.strokeStyle = 'rgba(120,80,10,0.35)'; ctx.lineWidth = Math.max(1.5, R * 0.04); ctx.lineCap = 'round';
   for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + roll * 1.0 + 0.4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62); ctx.lineTo(Math.cos(a + 0.12) * R * 0.8, Math.sin(a + 0.12) * R * 0.8); ctx.stroke(); }
 };
+
+// The BAKED ball (#perf-2): the live fluff is ~100 path calls and 30 gradients a frame. In its everyday states (normal, drained, overcharged,
+// golden: no charge, no flash, no suit) the sway is a loop, so it is drawn once per loop step into small canvases and replayed as two
+// cross-faded images, turned by the roll. Charging, a hit flash and the suit forms draw live; so does a device that cannot make the canvases.
+const FLUFF_N = 16, FLUFF_T = 4.8, FLUFF_HALF = 1.75, FLUFF_SETS = 8;
+const _fluffSets = new Map();
+let _fluffPx = 0, _fluffBakes = 0;
+const fluffSet = (R, p, lowV, vfq, px) => {
+  if (px !== _fluffPx) { _fluffSets.clear(); _fluffPx = px; }
+  const key = `${Math.round(R * 10)}|${lowV ? 'low' : p.over ? 'over' : HERO.gold ? 'gold' : 'n'}|${vfq}|${TUNING.lite ? 1 : 0}`;
+  let set = _fluffSets.get(key);
+  if (set) { _fluffSets.delete(key); _fluffSets.set(key, set); return set; } // most recent last
+  if (_fluffSets.size >= FLUFF_SETS) _fluffSets.delete(_fluffSets.keys().next().value);
+  set = { frames: new Array(FLUFF_N).fill(null), S: Math.ceil(2 * FLUFF_HALF * R * px), vf: vfq / 2, px, lowV, over: !!p.over, gold: HERO.gold };
+  _fluffSets.set(key, set);
+  return set;
+};
+const bakeFluffFrame = (set, k, R, p) => {
+  const c = document.createElement('canvas'); c.width = c.height = set.S;
+  const x = c.getContext('2d'); if (!x) return null;
+  x.translate(set.S / 2, set.S / 2); x.scale(set.px, set.px);
+  const wasGold = HERO.gold; HERO.gold = set.gold;
+  fluffLive(x, R, 0, (k / FLUFF_N) * FLUFF_T, set.vf, p, set.lowV, false, 0, 0, true);
+  HERO.gold = wasGold;
+  _fluffBakes++;
+  return c;
+};
+const fluffBody = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0) => {
+  if (flash || cf > 0 || rf > 0 || HERO.form || PERF.skip.bake) return fluffLive(ctx, R, roll, time, vf, p, lowV, flash, cf, rf);
+  const px = Math.min(3, Math.max(1, Math.round(HERO.px * 4) / 4));
+  const set = fluffSet(R, p, lowV, lowV || p.over ? 0 : Math.round(clamp(vf, 0, 1) * 2), px);
+  const ph = ((time % FLUFF_T) + FLUFF_T) % FLUFF_T / FLUFF_T * FLUFF_N, k0 = Math.floor(ph) % FLUFF_N, f = ph - Math.floor(ph), k1 = (k0 + 1) % FLUFF_N;
+  if (!set.frames[k0]) set.frames[k0] = bakeFluffFrame(set, k0, R, p); // at most one new frame a draw
+  else if (!set.frames[k1]) set.frames[k1] = bakeFluffFrame(set, k1, R, p);
+  const a = set.frames[k0], b = set.frames[k1];
+  if (!a) return fluffLive(ctx, R, roll, time, vf, p, lowV, flash, cf, rf);
+  const half = set.S / 2 / px;
+  ctx.save(); ctx.rotate(roll);
+  ctx.drawImage(a, -half, -half, half * 2, half * 2);
+  if (b && f > 0.02) { ctx.globalAlpha = f; ctx.drawImage(b, -half, -half, half * 2, half * 2); }
+  ctx.restore();
+};
+export const fluffStats = () => ({ sets: _fluffSets.size, bakes: _fluffBakes });
 
 const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   const R = p.h * HERO_R;

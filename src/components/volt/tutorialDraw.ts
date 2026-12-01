@@ -5,6 +5,16 @@
 // copies in cream/sulfur with thick ink outlines. Everything is screen space (css px).
 
 import { heroGhostCanvas } from '@/game/volt/render.js'
+import { sprite } from '@/game/volt/art.js'
+
+/** The painted mark (fx/check, fx/cross), centred on x, y and `w` wide; false until it is in, then the inked strokes below stand in. */
+const paintedMark = (ctx: CanvasRenderingContext2D, key: string, x: number, y: number, w: number, a: number): boolean => {
+  const e = sprite(key) as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  if (!e) return false
+  const h = w * e.meta.h / e.meta.w
+  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(e.img, x - w / 2, y - h / 2, w, h); ctx.restore()
+  return true
+}
 
 export const INK = '#120e1a'
 const CREAM = '#fffdf2'
@@ -235,6 +245,7 @@ export const drawTag = (ctx: CanvasRenderingContext2D, text: string, x: number, 
 
 /** A check stamp: a lesson learned. */
 export const drawCheck = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, a: number): void => {
+  if (paintedMark(ctx, 'fx/check', x, y, s * 2.3, a)) return
   ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
   const path = (): void => { ctx.beginPath(); ctx.moveTo(x - s * 0.5, y); ctx.lineTo(x - s * 0.12, y + s * 0.38); ctx.lineTo(x + s * 0.55, y - s * 0.42) }
   path(); ctx.strokeStyle = INK; ctx.lineWidth = s * 0.34; ctx.stroke()
@@ -288,6 +299,7 @@ export const drawMark = (ctx: CanvasRenderingContext2D, kind: 'arc' | 'arrow' | 
 /** A red inked ✗: the boss shrugs off a shot that is not a full charge. */
 export const drawCross = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, a: number): void => {
   if (!(s > 1)) return
+  if (paintedMark(ctx, 'fx/cross', x, y, s * 2.4, a)) return
   ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'
   const path = (): void => { ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s) }
   path(); ctx.strokeStyle = INK; ctx.lineWidth = s * 0.62; ctx.stroke()

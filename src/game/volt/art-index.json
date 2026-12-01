@@ -1341,5 +1341,17 @@
   "h": 256,
   "faces": "front",
   "from": "warp"
+ },
+ "fx/check": {
+  "w": 259,
+  "h": 256,
+  "faces": "front",
+  "from": "marks"
+ },
+ "fx/cross": {
+  "w": 239,
+  "h": 256,
+  "faces": "front",
+  "from": "marks"
  }
 }

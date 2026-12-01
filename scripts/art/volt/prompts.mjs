@@ -414,6 +414,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'marks', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 2 separate painted tutorial marks for a side-view 2D platformer, in the hand-inked storm comic style',
+      cols: 2, rows: 1,
+      cells: [
+        'CHECKMARK: ONE fat, chunky, hand-brushed tick mark (a short left stroke and a long right stroke, tapered brush ends, slightly uneven like a comic-book inker drew it) in bright sulfur yellow with a lighter cream highlight along the top edge, halftone shading on the underside, a thick black ink outline, a few tiny yellow electric sparks around it.',
+        'CROSS: ONE fat, chunky, hand-brushed X mark made of two crossing brush strokes in warm red-orange with a lighter highlight, halftone shading, a thick black ink outline, a few tiny sparks.'
+      ],
+      consistency: 'Both belong together: same brush hand, thick black ink outline, halftone shading, storm style. NO letters, NO words, NO background scenery, NO ground. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: each mark fills about 80% of its cell.'
+    })
+  },
+  {
     id: 'bolt', grid: { cols: 3, rows: 1 },
     prompt: sheet({
       intro: 'a sprite sheet of BOLT, a cute little robot storm-dog companion for a side-view 2D platformer, in 3 poses',
