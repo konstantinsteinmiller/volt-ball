@@ -5,7 +5,7 @@
  * charge, dash and jump are taps). Pointer events with capture, so a thumb
  * that slides off a button still releases it. Hidden on fine-pointer devices.
  */
-import { computed } from 'vue'
+import { computed, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud, riding, tutor, voltGame } from '@/game/volt/host'
 import { LEVELS } from '@/game/volt/levels.js'
@@ -38,6 +38,18 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
 }
 // aboard the airship JUMP is HELD to climb, and says so
 const flightStage = computed(() => !!(LEVELS as { id: number, flight?: unknown }[]).find((l) => l.id === hud.levelId)?.flight)
+// a long word in some language ("SALTAR") must not run out of the hexagon: shrink the label until it fits the middle of the button
+const vFit: Directive<HTMLElement> = {
+  mounted: (el) => fit(el), updated: (el) => fit(el)
+}
+const fit = (el: HTMLElement): void => {
+  el.style.fontSize = ''
+  const room = el.clientWidth * 0.62
+  const r = document.createRange(); r.selectNodeContents(el)
+  let size = parseFloat(getComputedStyle(el).fontSize)
+  for (let i = 0; i < 12 && size > 6 && r.getBoundingClientRect().width > room; i++) { size -= 0.5; el.style.fontSize = size + 'px' }
+}
+
 const rise = (on: boolean, e: PointerEvent): void => {
   e.preventDefault()
   const el = e.currentTarget as HTMLElement
@@ -61,10 +73,10 @@ const rise = (on: boolean, e: PointerEvent): void => {
         @pointerdown="pad('right', true, $event)" @pointerup="pad('right', false, $event)" @pointercancel="pad('right', false, $event)"
       ) ▶
     .actions
-      button.act.is-beam(data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
-      button.act.is-burst(data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
-      button.act.is-dash(data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
-      button.act.is-jump(data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)") {{ flightStage ? t('volt.touch.rise') : t('volt.touch.jump') }}
+      button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
+      button.act.is-burst(v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
+      button.act.is-dash(v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
+      button.act.is-jump(v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)") {{ flightStage ? t('volt.touch.rise') : t('volt.touch.jump') }}
 </template>
 
 <style scoped lang="sass">
@@ -141,6 +153,7 @@ const rise = (on: boolean, e: PointerEvent): void => {
   letter-spacing: 0
   padding: 0 18%
   text-transform: uppercase
+  white-space: nowrap
   color: var(--ui-ink)
   &.is-on, &:active
     transform: scale(0.92)
