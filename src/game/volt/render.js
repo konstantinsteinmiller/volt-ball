@@ -1665,13 +1665,14 @@ const RIGS = {
       const rev = winding || rushing ? 1 : 0.25;
       part(ctx, 'charger-drill', bodyH * 0.42, bodyH * 0.06, bodyH * 0.42, 0, 1, 1 - rev * 0.12 * Math.abs(Math.sin(time * 70)));
       part(ctx, 'charger-body', 0, 0, bodyH);
-      ctx.restore();
-      part(ctx, 'charger-leg', H * 0.12, hipY, legH, swing);
-      if (winding || rushing) { // sparks off the drill tip
+      if (winding || rushing) { // sparks off the drill tip: found from the drill's own picture (its pivot is at 8 % of its width), in the tilted frame it is drawn in
+        const dh = bodyH * 0.42, tipX = bodyH * 0.42 + 0.92 * partW('charger-drill', dh), tipY = bodyH * 0.06;
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        strokeBolt(ctx, bodyH * 0.85, by, bodyH * 0.85 + 22, by - 10 + Math.random() * 20, frameSeed(time, (e.x | 0) + 5), { amp: 6, w: 1.2, col: RC.arc, core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+        strokeBolt(ctx, tipX - 4, tipY, tipX + 26, tipY - 14 + Math.random() * 28, frameSeed(time, (e.x | 0) + 5), { amp: 7, w: 1.3, col: RC.arc, core: '#fff8dc', alpha: 0.95, seg: 5, thin: true });
         ctx.restore();
       }
+      ctx.restore();
+      part(ctx, 'charger-leg', H * 0.12, hipY, legH, swing);
     }
   },
   // the guard: a hovering heavy on jets, legs dangling, the arm swaying, its shield in front
