@@ -40,14 +40,15 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
 const flightStage = computed(() => !!(LEVELS as { id: number, flight?: unknown }[]).find((l) => l.id === hud.levelId)?.flight)
 // a long word in some language ("SALTAR") must not run out of the hexagon: shrink the label until it fits the middle of the button
 const vFit: Directive<HTMLElement> = {
-  mounted: (el) => fit(el), updated: (el) => fit(el)
+  mounted: (el) => { fit(el); void document.fonts?.ready.then(() => fit(el)); new ResizeObserver(() => fit(el)).observe(el) }, updated: (el) => fit(el)
 }
 const fit = (el: HTMLElement): void => {
+  if (!el.clientWidth) return
   el.style.fontSize = ''
-  const room = el.clientWidth * 0.62
+  const room = el.clientWidth * 0.5
   const r = document.createRange(); r.selectNodeContents(el)
   let size = parseFloat(getComputedStyle(el).fontSize)
-  for (let i = 0; i < 12 && size > 6 && r.getBoundingClientRect().width > room; i++) { size -= 0.5; el.style.fontSize = size + 'px' }
+  for (let i = 0; i < 24 && size > 6 && r.getBoundingClientRect().width > room; i++) { size -= 0.5; el.style.fontSize = size + 'px' }
 }
 
 const rise = (on: boolean, e: PointerEvent): void => {
