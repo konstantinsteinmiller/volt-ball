@@ -16,6 +16,7 @@
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { IS_POKI_BUILD } from '@/utils/pokiRecording'
 import VoltHud from '@/components/volt/VoltHud.vue'
 import BossOverlay from '@/components/volt/BossOverlay.vue'
 import KeyLegend from '@/components/volt/KeyLegend.vue'
@@ -192,8 +193,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template lang="pug">
-  .volt-scene(ref="root")
-    canvas.volt-canvas(ref="canvas")
+  .volt-scene(ref="root" :class="{ 'is-rec': IS_POKI_BUILD }")
+    canvas.volt-canvas(ref="canvas" data-rec-layer="field")
     .stage-loading(v-if="stageLoading" role="progressbar" aria-busy="true")
       i
     VoltHud(@stages="voltGame?.openLevels()" @options="showOptions = true" @editor="voltGame?.toggleEditor()")
@@ -216,6 +217,10 @@ onBeforeUnmount(() => {
   touch-action: none
   user-select: none
   -webkit-user-select: none
+
+  // Poki's playtest recorder lays a DOM snapshot over the canvas layer: an opaque scene colour would cover the whole playfield
+  &.is-rec
+    background: transparent
 
 .stage-loading
   position: absolute

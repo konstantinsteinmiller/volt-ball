@@ -201,7 +201,7 @@ const FIRST_IDLE_MS = 400
 /**
  * Machine speed, measured before the first snapshot: the SDK's html-to-image pass copies every computed property of every node onto a
  * clone (getPropertyValue + setProperty, ~700 per node). This times the same work on a few nodes. The result is stored on
- * `window.__pokiRecCalibMs` for the probe. A machine this slow (see SLOW_CALIB_MS) never gets in-play snapshots: they would freeze it for seconds.
+ * `window.__pokiRecCalibMs` for the probe. A machine this slow (see SLOW_CALIB_MS) gets in-play snapshots only rarely (SLOW_PLAY_MS): they would freeze it for seconds.
  */
 export const calibrateSnapshotCost = (): number => {
   try {
@@ -218,6 +218,9 @@ export const calibrateSnapshotCost = (): number => {
 const SLOW_CALIB_MS = 45 // 1x dev machine: 16-27 ms (snapshot 0.2-0.5 s); a 4x slower CPU reads ~100 ms (snapshot 4.4 s)
 let playGapK = 1
 let playHtmlOff = false
+/** A game that is always in play still needs its HUD in the video: on a slow or busy machine the DOM snapshot comes only every SLOW_PLAY_MS. */
+let slowMachine = false
+const SLOW_PLAY_MS = 14000
 let idleHtmlOff = false
 /** What the last snapshot cost (ms of long task): the next one waits at least 4x that, so the recorder never holds the game more than a fifth of the time. */
 let lastCostMs = 0
@@ -271,7 +274,7 @@ const startHtml = (): void => {
   }
   const calib = calibrateSnapshotCost()
   ;(window as unknown as { __pokiRecCalibMs?: number }).__pokiRecCalibMs = calib
-  if (calib >= SLOW_CALIB_MS) { playHtmlOff = true; FRAME_MS = 1000 / 15 } // a slow machine: no in-play DOM snapshots, half the composite rate
+  if (calib >= SLOW_CALIB_MS) { slowMachine = true; FRAME_MS = 1000 / 15 } // a slow (or busy) machine: a rare in-play DOM snapshot, half the composite rate
   const startedAt = performance.now()
   lastHtmlAt = startedAt
   htmlTimer = setInterval(() => {
@@ -293,6 +296,7 @@ const startHtml = (): void => {
       return
     }
     if (playHtmlOff) return
+    if (slowMachine) { if (since >= SLOW_PLAY_MS * playGapK) requestHtml(); return }
     const k = playGapK
     if ((structDirty && since >= PLAY_STRUCT_MS * k) || (textDirty && since >= PLAY_TEXT_MS * k) || since >= PLAY_IDLE_MS * k) requestHtml()
   }, HTML_TICK_MS)

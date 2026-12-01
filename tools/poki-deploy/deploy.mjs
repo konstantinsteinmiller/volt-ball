@@ -150,7 +150,7 @@ if (!QA_ONLY) {
 if (!QA_ONLY && !flag('skip-rec-probe')) {
   step('Playtest recording probe')
   try {
-    execSync(`node "${join(ROOT, 'tools/poki-recorder/probe.mjs')}" --dist "${join(ROOT, cfg.dist)}" --secs 30`, { cwd: ROOT, stdio: 'inherit' })
+    execSync(`node "${join(ROOT, 'tools/poki-recorder/probe.mjs')}" --dist "${join(ROOT, cfg.dist)}" --secs 40`, { cwd: ROOT, stdio: 'inherit' })
     pass('recorded frames match the screen', 'desktop + phone')
   } catch {
     die('Poki playtest recordings would not show the game', 'see the probe output above (frames + report.json); --skip-rec-probe to bypass')

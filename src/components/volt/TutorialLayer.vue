@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
 
 <template lang="pug">
   .tutorial-layer
-    canvas.tut-canvas(ref="cv")
+    canvas.tut-canvas(ref="cv" data-rec-layer="tutorial")
     .tut-badge(v-if="tutor.badge" ref="badgeBox" :key="tutor.badge" :class="`is-${tutor.badge}`")
       span.side.is-life
         svg(viewBox="0 0 24 24" aria-hidden="true")
