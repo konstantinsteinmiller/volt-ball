@@ -254,7 +254,10 @@ const run = async (name, srv) => {
     const judged = result.frames.filter(f => f.t > 10)
     // a black recording of this (dark-themed) game only differs from the screen by ~0.16, so the bar is the black share: a
     // recorded frame may not be more than 4 points blacker than the screen it records (the phone build missing its toolbar: +14)
-    const blackish = (f) => f.dark > f.shotDark + 0.04
+    // The screenshot is taken a moment away from the recorded frame, and a dim overlay (the coach's lightbox, a vignette) pulses between ~0 and ~7 % near-black in
+    // this game: so a frame is judged against the darkest screenshot beside it (previous, same, next), never against one instant. A black recording is ~90 %.
+    const nearShot = (f) => { const i = result.frames.indexOf(f); return Math.max(...[i - 1, i, i + 1].map((k) => result.frames[k]?.shotDark ?? 0)) }
+    const blackish = (f) => f.dark > nearShot(f) + 0.04
     const off = (f) => f.diff > 0.09 || f.worstCell > WORST_CELL
     // A black or blank recording fails outright. The DOM layer is a ~1 fps snapshot that costs 0.5-3 s to take, so at a SCREEN CHANGE (a story card closing,
     // the duel opening) the video lags the screen for about one snapshot: that is inherent in the SDK's recorder, not a defect. So the frames that differ
