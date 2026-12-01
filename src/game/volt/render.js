@@ -239,7 +239,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawBeam');
   if (!CLEAN_FEED) drawTutorial(ctx, world, time, view);
   mk('drawTutorial');
-  drawAura(ctx, player, st.extraction, time);
+  if (!st.heroHidden) drawAura(ctx, player, st.extraction, time);
   mk('drawAura');
   HERO.form = formOf(st.extraction); HERO.power = st.extraction?.p || 0; // the hero shows how full the dynamo is
   if (st.ghost && !CLEAN_FEED && !world.flight) drawBestGhost(ctx, st.ghost, time, view, dpr, player.h);
@@ -248,7 +248,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawMechs');
   drawShip(ctx, world.flight, player, time);
   mk('drawShip');
-  if (flying(world.flight)) { // the ball sits in the cockpit: drawn at its own size there
+  if (st.heroHidden) { /* not yet: the lightning has not landed */ } else if (flying(world.flight)) { // the ball sits in the cockpit: drawn at its own size there
     const box = { x: player.x, y: player.y, w: player.w, h: player.h };
     Object.assign(player, cockpit(player));
     drawPlayer(ctx, player, skills, world, time);
@@ -651,10 +651,11 @@ const drawInkSlab = (ctx, p, world, view, time) => {
     const off = !!(p.power && !world.powered[p.power]);
     const pod = sprite(off ? 'prop/hover-pod-off' : 'prop/hover-pod');
     if (pod) { // two painted thrusters hold it up (the right one mirrored); a powered one flickers
-      const ph = 40, pw = (pod.meta.w * ph) / pod.meta.h, fl = off ? 1 : 0.94 + 0.1 * Math.sin(time * 26 + p.x);
+      const ph = 40, pw = (pod.meta.w * ph) / pod.meta.h; // (still: a thruster that grows and shrinks 4 times a second made some players dizzy; only a slow glow breathes)
       for (const [x, d] of [[p.x + 6 + pw / 2, 1], [p.x + p.w - 6 - pw / 2, -1]]) {
         ctx.save(); ctx.translate(x, p.y + p.h - 4); ctx.scale(d, 1);
-        ctx.drawImage(pod.img, -pw / 2, 0, pw, ph * fl);
+        ctx.drawImage(pod.img, -pw / 2, 0, pw, ph);
+        if (!off) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.12 + 0.08 * Math.sin(time * 2.2 + p.x * 0.01); ctx.drawImage(pod.img, -pw / 2, 0, pw, ph); }
         ctx.restore();
       }
     } else {
