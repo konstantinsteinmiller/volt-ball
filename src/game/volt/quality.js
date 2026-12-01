@@ -10,6 +10,10 @@
 //             WebGL 1 only, a low-memory phone, a basic Chromebook
 //   in play   a device that measures slow: median frame above 40 ms (under 25 fps)
 // A drop found in play is remembered, and never undone by itself (picking Auto again clears it).
+//
+// #perf-2 (owner's decision, 2026-12-01): a phone KNOWN to be very weak (weak GPU, software renderer, WebGL 1 only, little memory) starts
+// at the 2x cap straight away instead of waiting to be measured slow, and keeps one spark in three; a mid-range phone keeps the full look
+// with half the sparks. The Full setting overrides all of it.
 
 /** Software rasterisers (what a blocklisted GPU falls back to; WARP is Windows' own). */
 export const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render|lavapipe|\bwarp\b/i;
@@ -42,6 +46,14 @@ export const weakReason = (d) => {
   if (/\bCrOS\b/.test(ua) && !STRONG_GPU.test(gpu) && ((d.cores || 8) <= 4 || (d.memory || 8) <= 4)) return 'basic-chromebook';
   return null;
 };
+
+const PHONE = /Android|iPhone|iPod|Mobile/i;
+/** A phone whose graphics are known to be weak: it starts at 2 canvas pixels per CSS pixel and thins the sparks to a third (#perf-2). */
+export const veryWeakPhone = (d) => PHONE.test(d.ua || '') && ['software-gpu', 'weak-gpu', 'webgl1-only', 'low-memory'].includes(weakReason(d));
+/** A mid-range phone (few cores or little memory): the full look with half the sparks. */
+export const mediumPhone = (d) => PHONE.test(d.ua || '') && ((d.cores || 8) <= 6 || (d.memory || 8) <= 4);
+/** How many sparks are dropped between two that are kept: 0 none, 1 every other, 2 two of three. */
+export const sparkThinning = (d, lite) => (lite ? (veryWeakPhone(d) ? 2 : 1) : mediumPhone(d) ? 1 : 0);
 
 /** Ask the browser about itself. Throwaway WebGL contexts, released at once; every failure counts as "unknown". */
 export const readDevice = () => {

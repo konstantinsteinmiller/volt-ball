@@ -27,7 +27,7 @@ import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
 import { stepShip, updateFlight, resumeFlight, flying, fortressHud } from './flight.js';
 import { createFrameWatch } from './frameWatch.js';
-import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, startsLite } from './quality.js';
+import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, readDevice, sparkThinning, startsLite, veryWeakPhone } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
 
@@ -192,9 +192,10 @@ export class Game {
     this.slowWatch = null; this.tooSlowWatch = null;
     // a phone or tablet never pays for the full-screen bloom (#perf-2: it is a third of the frame on a busy stage and the glow is not missed on a small screen)
     if (window.matchMedia?.('(pointer: coarse)').matches) GT.bloom = false;
-    this.setLite(q ? startsLite({ ...q, search: window.location.search }) : false);
-    // a device already found too slow starts at the lower resolution (never under Full)
-    this.setLowRes(GT.lite && this.setting !== 'full' && !!q?.autoLowRes);
+    this.device = q ? readDevice() : { ua: '' };
+    this.setLite(q ? startsLite({ ...q, search: window.location.search, device: () => this.device }) : false);
+    // a device already found too slow, or a phone known to be very weak, starts at the lower resolution (never under Full)
+    this.setLowRes(GT.lite && this.setting !== 'full' && (!!q?.autoLowRes || veryWeakPhone(this.device)));
   }
   /** At most 2 canvas pixels per CSS pixel (quality.js): only a device under 20 fps with reduced effects on. */
   setLowRes(on) {
@@ -203,7 +204,7 @@ export class Game {
     if (this.cssW) this.resize();
   }
   setLite(on) {
-    GT.lite = !!on; this.juice.particles.thin = !!on;
+    GT.lite = !!on; this.juice.particles.thin = this.setting === 'full' ? 0 : sparkThinning(this.device || { ua: '' }, !!on);
     this.host.onLite?.(GT.lite);
   }
 

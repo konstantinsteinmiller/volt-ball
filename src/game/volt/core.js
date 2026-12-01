@@ -86,7 +86,7 @@ export class ParticlePool {
     this.head = 0;
   }
   spawn(o) {
-    if (this.thin && (this.skip = !this.skip)) return; // reduced effects: every other spark (the caller still rolled it)
+    if (this.thin && (this.skip = ((this.skip | 0) + 1) % (this.thin + 1)) !== 0) return; // reduced effects: thin = n drops n sparks between two kept (the caller still rolled it)
     const q = this.p[this.head];
     this.head = (this.head + 1) % this.cap;
     q.x = o.x; q.y = o.y;

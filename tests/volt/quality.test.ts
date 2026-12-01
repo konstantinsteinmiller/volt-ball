@@ -1,7 +1,7 @@
 // @ts-nocheck
 // The reduced-effects tier: who gets it, and what never changes with it.
 import { describe, expect, it } from 'vitest'
-import { TOO_SLOW, canvasDpr, createSlowWatch, startsLite, weakReason } from '@/game/volt/quality.js'
+import { TOO_SLOW, canvasDpr, createSlowWatch, mediumPhone, sparkThinning, startsLite, veryWeakPhone, weakReason } from '@/game/volt/quality.js'
 import { makeGame } from './bossBot'
 
 const run = (ms, secs, watch = createSlowWatch()) => {
@@ -75,5 +75,32 @@ describe('the setting decides', () => {
     expect(startsLite({ setting: 'lite', device: strong })).toBe(true)
     expect(startsLite({ setting: 'full', search: '?lite=1', device: strong })).toBe(true)
     expect(startsLite({ search: '?lite=0', device: weak })).toBe(false)
+  })
+})
+
+describe('very weak phones start at 2x pixels and thin the sparks (#perf-2)', () => {
+  const phone = 'Mozilla/5.0 (Linux; Android 11; SM-A105F) Mobile'
+  const desktop = 'Mozilla/5.0 (Windows NT 10.0) Chrome/120'
+  it('a phone with a known-weak GPU or little memory is very weak; a desktop with the same GPU is not', () => {
+    expect(veryWeakPhone({ ua: phone, renderer: 'Mali-T720' })).toBe(true)
+    expect(veryWeakPhone({ ua: phone, memory: 2 })).toBe(true)
+    expect(veryWeakPhone({ ua: phone, renderer: 'Adreno (TM) 740', memory: 8, cores: 8 })).toBe(false)
+    expect(veryWeakPhone({ ua: desktop, renderer: 'Mali-T720' })).toBe(false)
+  })
+  it('a mid-range phone thins half, a very weak one two of three, a strong phone and a desktop none', () => {
+    const mid = { ua: phone, renderer: 'Adreno (TM) 619', memory: 4, cores: 8 }
+    expect(mediumPhone(mid)).toBe(true)
+    expect(sparkThinning(mid, false)).toBe(1)
+    expect(sparkThinning({ ua: phone, renderer: 'Mali-T720' }, true)).toBe(2)
+    expect(sparkThinning({ ua: desktop, memory: 16, cores: 16 }, false)).toBe(0)
+    expect(sparkThinning({ ua: desktop, memory: 16, cores: 16 }, true)).toBe(1)
+  })
+  it('the pool keeps one spark in three at thin = 2', () => {
+    const g = makeGame(0)
+    const pool = g.juice.particles
+    pool.thin = 2
+    let kept = 0
+    for (let i = 0; i < 30; i++) { const h = pool.head; pool.spawn({ x: 0, y: 0 }); if (pool.head !== h) kept++ }
+    expect(kept).toBe(10)
   })
 })
