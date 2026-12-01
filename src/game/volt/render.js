@@ -1990,6 +1990,15 @@ const warpRune = (ctx, x, y, r, time, alpha, into = true) => {
   alpha = clamp(alpha, 0, 1); if (alpha <= 0.01) return;
   const rx = r * 0.9, ry = r * 0.34, base = y; // y is the floor line under the boss
   ctx.save(); ctx.translate(x, base); ctx.lineCap = 'round';
+  const gate = sprite('fx/warp-gate'), beam = sprite('fx/warp-column');
+  if (gate) {
+    // the painted gate and its column of light (the code drawing below stands in until they are loaded)
+    ctx.globalAlpha = alpha;
+    if (beam) { const bh = r * 2.1, bw = bh * beam.meta.w / beam.meta.h; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha * 0.8; ctx.drawImage(beam.img, -bw / 2, -bh + ry * 0.2, bw, bh); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalAlpha = alpha;
+    const gw = rx * 2.15, gh = gw * gate.meta.h / gate.meta.w;
+    ctx.drawImage(gate.img, -gw / 2, -gh / 2, gw, gh);
+  } else {
   // a column of light standing in the gate
   const col = ctx.createLinearGradient(0, 0, 0, -r * 1.7);
   col.addColorStop(0, `rgba(127,216,255,${0.5 * alpha})`); col.addColorStop(1, 'rgba(127,216,255,0)');
@@ -2001,9 +2010,10 @@ const warpRune = (ctx, x, y, r, time, alpha, into = true) => {
   for (const [c, w, k] of [[INK_LINE, 11, 1], ['#7fd8ff', 5, 1], [INK_LINE, 8, 0.62], ['#e9fbff', 3, 0.62]]) {
     ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(0, 0, rx * k, ry * k, 0, 0, TAU); ctx.stroke();
   }
+  }
   // rune ticks, turning around the rim
   ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 3;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; !gate && i < 12; i++) {
     const a = (i / 12) * TAU + time * 1.8, c = Math.cos(a), sn = Math.sin(a);
     ctx.beginPath(); ctx.moveTo(c * rx * 0.74, sn * ry * 0.74); ctx.lineTo(c * rx * 0.9, sn * ry * 0.9); ctx.stroke();
   }

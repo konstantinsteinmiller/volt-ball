@@ -1299,5 +1299,47 @@
   "h": 256,
   "faces": "front",
   "from": "bside"
+ },
+ "prop/pylon": {
+  "w": 152,
+  "h": 256,
+  "faces": "front",
+  "from": "rails"
+ },
+ "prop/cable": {
+  "w": 531,
+  "h": 76,
+  "faces": "front",
+  "from": "rails"
+ },
+ "prop/bolt-stand": {
+  "w": 239,
+  "h": 256,
+  "faces": "right",
+  "from": "bolt"
+ },
+ "prop/bolt-spring": {
+  "w": 227,
+  "h": 256,
+  "faces": "right",
+  "from": "bolt"
+ },
+ "prop/bolt-cage": {
+  "w": 244,
+  "h": 256,
+  "faces": "right",
+  "from": "bolt"
+ },
+ "fx/warp-gate": {
+  "w": 598,
+  "h": 256,
+  "faces": "front",
+  "from": "warp"
+ },
+ "fx/warp-column": {
+  "w": 106,
+  "h": 256,
+  "faces": "front",
+  "from": "warp"
  }
 }

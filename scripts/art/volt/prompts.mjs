@@ -401,6 +401,19 @@ export const JOBS = [
     })
   },
   {
+    id: 'warp', grid: { cols: 2, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 2 separate painted pieces for a game TELEPORT effect of a mechanical beetle boss, in the hand-inked storm comic style',
+      cols: 2, rows: 1,
+      cells: [
+        'WARP GATE: a teleport portal lying flat on the ground seen from a low side angle, so it is a wide flat ELLIPSE about three times as wide as tall: a thick dark slate metal rim with riveted segments and carved rune notches, inside it a glowing swirling cyan and white vortex of light spiraling to a bright white centre, small electric sparks at the rim.',
+        'WARP COLUMN: a tall narrow beam of cyan and white light rising straight up from a point, widest at the bottom and fading to nothing at the top, with thin bright streak lines, sparkles and a few small floating light motes inside it.'
+      ],
+      consistency: 'Both belong together: same cyan electric light, thick black ink outline on the metal parts, halftone shading, storm style. NO letters, NO words, NO text anywhere. NO ground, NO shadow, NO background scenery. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: the gate fills about 85% of the width of its cell; the column fills about 85% of the height of its cell.'
+    })
+  },
+  {
     id: 'bolt', grid: { cols: 3, rows: 1 },
     prompt: sheet({
       intro: 'a sprite sheet of BOLT, a cute little robot storm-dog companion for a side-view 2D platformer, in 3 poses',

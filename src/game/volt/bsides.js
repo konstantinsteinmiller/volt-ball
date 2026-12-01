@@ -104,6 +104,11 @@ export const addBSides = (level) => {
   k.plat({ x: x1 - 40, y: floorY - 1400, w: 40, h: 1400 + (level.h - floorY), wall: true, bound: true });
   const top = floorY - (r.height || 760) - 120;
   level.top = Math.min(level.top || 0, top);
+  // the stage's walls that were built up to the old ceiling (y = 0: the plug wall of stage 1, the bounds) now reach the new one,
+  // or a climb above them walks over the wall that is meant to seal the corridor (and the gate guardian behind it)
+  for (const list of ['platforms', 'blockers', 'doors', 'breakables']) for (const o of level[list] || []) {
+    if (o.y === 0 && !o.bside && o.h > 0 && !o.move && level.top < 0) { o.h += -level.top; o.y = level.top; }
+  }
   (level.bsides || (level.bsides = [])).push({ id, kind, n, x0, x1, enter: { x: x0 + 40 + r.enter.u, y: floorY - 42 }, core: { x: x0 + 40 + r.core.u, y: floorY - r.core.v }, door: doors[0].id });
   (level.cores || (level.cores = [])).push({ id: `core-${level.id}`, stage: level.id, bside: id, x: x0 + 40 + r.core.u, y: floorY - r.core.v });
   doors[0].to = id;

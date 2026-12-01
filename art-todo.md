@@ -24,6 +24,8 @@ Also repainted: the Bastion Flicker (warden) as three matching parts (`warden-pa
 
 - **Bolt (`bolt` sheet: `prop/bolt-stand`, `prop/bolt-spring`, `prop/bolt-cage`)**: queued for 01:25 on 2026-12-01 (after the rails sheet; Gemini's usage resets 01:12). Steps: `DAILY_CAP=999 node scripts/art/volt/paint.mjs bolt`, check the result (text, divider lines), `node scripts/art/volt/slice.mjs bolt`, add `add(level.breakables?.some((b) => b.cage) || level.passages?.some((p) => p.kind === 'kennel'), 'prop/bolt-stand', 'prop/bolt-spring', 'prop/bolt-cage');` to `stageArt` in `assetPlan.js` (and the same stand/spring pair for every stage with a `bolt` stash). A plain ink robot dog is drawn until then.
 
+## 1c. Painted on 2026-12-01 (Art Desk): `prop/pylon` + `prop/cable` (rails sheet), Bolt (`prop/bolt-stand`, `bolt-spring`, `bolt-cage`), the Warden's warp gate (`fx/warp-gate`, `fx/warp-column`; the sheet painted two gates, the lower one was painted over before slicing). All wired in assetPlan. Nothing queued.
+
 ## 2. No painting exists at all (canvas drawing only)
 
 Ordered by how much of the screen they take.

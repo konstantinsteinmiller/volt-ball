@@ -23,6 +23,14 @@ describe('the B-side rooms', () => {
       for (const p of l.platforms.filter((q) => q.bside === r.id)) expect(p.x, `stage ${l.id} platform`).toBeGreaterThanOrEqual(r.x0 - 1)
     }
   })
+  it('a tower above the stage never lets the player climb over a wall built up to the old ceiling', () => {
+    for (const [, l] of towered) {
+      expect(l.top, `stage ${l.id}`).toBeLessThan(0)
+      for (const list of ['platforms', 'blockers', 'doors', 'breakables']) for (const o of l[list] || []) if (!o.bside) expect(o.y === 0 && !o.move, `stage ${l.id} ${list} at ${o.x}`).toBe(false)
+    }
+    const l = towered[0][1], plug = l.platforms.find((p) => p.wall && p.w === 300 && p.y + p.h === 640)
+    expect(plug.y).toBe(l.top)
+  })
   it('the crystal rooms are climbable with their crystals and not without', () => {
     for (const [i, l] of towered) {
       const r = l.bsides[0]

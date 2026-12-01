@@ -31,7 +31,7 @@ const FOE_ART = {
 const BOSS_ART = {
   gunner: ['rig/gunner-ufo', 'rig/gunner-cannon', 'rig/ufo-flame', 'rig/bomb', 'rig/tank-shell'],
   diver: ['rig/diver-body', 'rig/diver-wing', 'pickup/feather', 'rig/chick-body', 'rig/chick-wing'],
-  warden: ['rig/warden-body', 'rig/warden-pincer', 'rig/beetle-wing', 'pickup/boomerang', 'fx/strike-rune'], // (the rune: its warp)
+  warden: ['rig/warden-body', 'rig/beetle-wing', 'pickup/boomerang', 'fx/warp-gate', 'fx/warp-column'], // (the rune: its warp)
   // the overlord's swarm are flying gun drones
   overlord: ['rig/overlord-body', 'rig/jetpack', 'rig/booster-flame', ...FOE_ART.float, 'pickup/bullet', 'rig/turret-gun'] // the barrel: a downed drone sheds one (juice.js)
 };
@@ -85,6 +85,9 @@ export const stageArt = (level, ctx = {}) => {
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
   add(level.breakables?.some((b) => b.machine), 'prop/machine', 'prop/machine-smashed');
   add(level.warps?.length, 'prop/bdoor', 'prop/bcore');
+  add(level.rails?.length, 'prop/pylon', 'prop/cable');
+  add(level.breakables?.some((b) => b.cage), 'prop/bolt-cage');
+  add(level.id >= 4 || level.tanks?.some((t) => t.bolt), 'prop/bolt-stand', 'prop/bolt-spring'); // Bolt: freed in stage 4, called from then on
   add(level.breakables?.some((b) => b.barrel), 'prop/barrel');
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');
