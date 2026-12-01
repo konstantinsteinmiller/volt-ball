@@ -85,6 +85,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');
   add(level.breakables?.some((b) => b.machine), 'prop/machine', 'prop/machine-smashed');
   add(level.warps?.length, 'prop/bdoor', 'prop/bcore');
+  add(true, 'ui/mouse-left', 'ui/mouse-right', 'ui/finger'); // the coach's mouse and tapping hand
   add(true, 'fx/check', 'fx/cross'); // the coach's tick and the boss's shrug (small)
   add(level.rails?.length, 'prop/pylon', 'prop/cable');
   add(level.breakables?.some((b) => b.cage), 'prop/bolt-cage');

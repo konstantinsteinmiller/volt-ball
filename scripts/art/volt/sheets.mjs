@@ -97,6 +97,7 @@ export const ART_SHEETS = [
   { id: 'barrel', source: 'art-sheets/painted/barrel', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['barrel']] },
   { id: 'machine', source: 'art-sheets/painted/machine', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['machine', 'machine-smashed']] },
   { id: 'marks', source: 'art-sheets/painted/marks', kind: 'fx', mode: 'grid', faces: 'front', captions: false, rows: [['check', 'cross']] },
+  { id: 'pointers', source: 'art-sheets/painted/pointers', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['mouse-left', 'mouse-right', 'finger']] },
   { id: 'setpieces', source: 'art-sheets/painted/setpieces', kind: 'prop', faces: 'front', captions: false, rows: [['spring', 'spring-squash', 'vent'], [null, 'slab']] },
   {
     id: 'enemies', source: 'art-styles/painted/B-enemies.jpg', kind: 'enemy', mode: 'grid',

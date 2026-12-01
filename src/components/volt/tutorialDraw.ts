@@ -142,6 +142,13 @@ const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c
 }
 const mouse = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, lit: boolean, right = false): void => {
   const w = s * 0.8, h = s * 1.15
+  const ps = sprite(right ? 'ui/mouse-right' : 'ui/mouse-left') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  if (ps) { // the painted mouse: its pressed button glows; lit adds a flash on top
+    const ph = h * 1.35, pw = ph * ps.meta.w / ps.meta.h
+    ctx.save(); ctx.drawImage(ps.img, x - pw / 2, y - ph / 2, pw, ph)
+    if (lit) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(ps.img, x - pw / 2, y - ph / 2, pw, ph) }
+    ctx.restore(); return
+  }
   roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.fillStyle = CREAM; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
   ctx.save(); roundRect(ctx, x - w / 2, y - h / 2, w, h, w / 2); ctx.clip()
   ctx.fillStyle = lit ? SULFUR : '#e8dcc0'; ctx.fillRect(right ? x : x - w / 2, y - h / 2, w / 2, h * 0.42); ctx.restore()
@@ -228,6 +235,13 @@ export const drawFinger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: n
   ctx.globalAlpha = 1
   // the finger: a rounded cream stroke with an ink contour, coming in from the lower right
   const fx = cx + side * lift * 0.6, fy = cy + lift
+  const hand = sprite('ui/finger') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  if (hand) { // the painted hand: its fingertip (top left of the picture) lands on the button, mirrored when it comes from the left
+    const hh = Math.max(rect.width, rect.height) * 1.35, hw = hh * hand.meta.w / hand.meta.h
+    ctx.translate(fx, fy); ctx.scale(side, 1)
+    ctx.drawImage(hand.img, -hw * 0.2, -hh * 0.06, hw, hh)
+    ctx.restore(); return
+  }
   const L = Math.max(rect.width, rect.height) * 0.75, W = Math.max(14, rect.width * 0.2)
   ctx.lineCap = 'round'
   ctx.strokeStyle = INK; ctx.lineWidth = W + 6; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + side * L * 0.55, fy + L); ctx.stroke()

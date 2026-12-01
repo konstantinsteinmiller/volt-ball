@@ -427,6 +427,20 @@ export const JOBS = [
     })
   },
   {
+    id: 'pointers', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 3 separate painted tutorial pointer icons for a side-view 2D platformer, in the hand-inked storm comic style',
+      cols: 3, rows: 1,
+      cells: [
+        'MOUSE, LEFT BUTTON: a computer mouse seen from above, upright (the cable end at the top), a chubby rounded cream-white body with two button halves split by a line near the top: the LEFT button half glowing bright sulfur yellow, the right half plain cream; thick black ink outline, halftone shading on the lower body, a few tiny yellow sparks.',
+        'MOUSE, RIGHT BUTTON: the SAME mouse, seen from above, upright, with the RIGHT button half glowing bright teal-cyan and the left half plain cream; thick black ink outline, halftone shading, a few tiny cyan sparks.',
+        'TAPPING FINGER: a cartoon hand with ONE extended index finger pointing diagonally up and to the LEFT, the fingertip at the top-left of the picture, the other fingers curled into a fist and the wrist cut off at the bottom-right; chubby cream skin with a small nail, thick black ink outline, halftone shading, a tiny burst of sulfur-yellow sparks at the fingertip.'
+      ],
+      consistency: 'All three belong together: same brush hand, thick black ink outline, halftone shading, storm style, matching the rest of the game. NO letters, NO words, NO background scenery, NO ground, NO shadow. Each drawing alone, fully separate on flat magenta, with a wide band of plain magenta between and around them. Do NOT draw a dividing line between the cells.',
+      scale: 'SIZE: each icon fills about 80% of its cell height.'
+    })
+  },
+  {
     id: 'bolt', grid: { cols: 3, rows: 1 },
     prompt: sheet({
       intro: 'a sprite sheet of BOLT, a cute little robot storm-dog companion for a side-view 2D platformer, in 3 poses',

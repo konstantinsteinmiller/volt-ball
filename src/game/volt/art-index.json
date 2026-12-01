@@ -1353,5 +1353,23 @@
   "h": 256,
   "faces": "front",
   "from": "marks"
+ },
+ "ui/mouse-left": {
+  "w": 159,
+  "h": 260,
+  "faces": "front",
+  "from": "pointers"
+ },
+ "ui/mouse-right": {
+  "w": 163,
+  "h": 260,
+  "faces": "front",
+  "from": "pointers"
+ },
+ "ui/finger": {
+  "w": 215,
+  "h": 260,
+  "faces": "front",
+  "from": "pointers"
  }
 }
