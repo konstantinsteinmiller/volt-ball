@@ -148,19 +148,6 @@
  },
  {
   "severity": "major",
-  "category": "performance",
-  "title": "[OPEN] Desktop frame time went up about 14%",
-  "what": "Median frame time at 4x CPU on desktop: 21.2 ms with last pass's build, 24.1 ms with today's (stage 1: 26.0 to 31.5, stage 9: 21.5 to 26.9).",
-  "why": "Desktop is the portal's main platform and bloom is still on there.",
-  "suggestion": "Profile stage 1 and 9 with the new per-section timer (tools/perf/volt-probe.mjs); the ground and rail layers are the first suspects.",
-  "platforms": [
-   "crazygames",
-   "poki"
-  ],
-  "pid": "P-12"
- },
- {
-  "severity": "major",
   "category": "release",
   "title": "[OPEN] Analytics are untested on Poki's side",
   "what": "Every measure() call reaches the SDK in a Poki dev build, including the quit events from pagehide. Nothing has been seen on Poki's dashboard, and a hard browser kill can drop the quit event.",
@@ -169,7 +156,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-13"
+  "pid": "P-12"
  },
  {
   "severity": "major",
@@ -182,7 +169,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-14"
+  "pid": "P-13"
  },
  {
   "severity": "major",
@@ -195,7 +182,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-15"
+  "pid": "P-14"
  },
  {
   "severity": "minor",
@@ -207,7 +194,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-16"
+  "pid": "P-15"
  },
  {
   "severity": "minor",
@@ -220,7 +207,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-17"
+  "pid": "P-16"
  },
  {
   "severity": "minor",
@@ -233,7 +220,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-18"
+  "pid": "P-17"
  },
  {
   "severity": "minor",
@@ -245,7 +232,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-19"
+  "pid": "P-18"
  },
  {
   "severity": "minor",
@@ -258,7 +245,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-20"
+  "pid": "P-19"
  },
  {
   "severity": "minor",
@@ -271,7 +258,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-21"
+  "pid": "P-20"
  },
  {
   "severity": "minor",
@@ -284,7 +271,7 @@
    "crazygames"
   ],
   "evidence": "n2-win.png",
-  "pid": "P-22"
+  "pid": "P-21"
  },
  {
   "severity": "minor",
@@ -296,7 +283,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-23"
+  "pid": "P-22"
  },
  {
   "severity": "minor",
@@ -310,7 +297,7 @@
    "poki"
   ],
   "evidence": "n6-gates.png",
-  "pid": "P-24"
+  "pid": "P-23"
  },
  {
   "severity": "minor",
@@ -324,7 +311,7 @@
    "poki"
   ],
   "evidence": "n6-joystick-es.png",
-  "pid": "P-25"
+  "pid": "P-24"
  },
  {
   "severity": "minor",
@@ -336,7 +323,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-26"
+  "pid": "P-25"
  },
  {
   "severity": "polish",
@@ -349,7 +336,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-27"
+  "pid": "P-26"
  },
  {
   "severity": "polish",
@@ -361,20 +348,20 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-28"
+  "pid": "P-27"
  },
  {
   "severity": "polish",
   "category": "audio",
-  "title": "[OPEN] The hero says OUCH while the robot takes the hit",
+  "title": "[FIXED] The hero said OUCH while the robot took the hit",
   "what": "Not changed since last pass.",
   "why": "Muddles what armor means.",
-  "suggestion": "Use a clank without the callout while riding.",
+  "suggestion": "Done: a hit on the suit still shakes, flashes and sparks, but sends no OUCH callout (tests/volt/mech.test.ts).",
   "platforms": [
    "crazygames",
    "poki"
   ],
-  "pid": "P-29"
+  "pid": "P-28"
  },
  {
   "severity": "polish",
@@ -387,7 +374,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-30"
+  "pid": "P-29"
  },
  {
   "severity": "polish",
@@ -400,6 +387,20 @@
    "crazygames"
   ],
   "evidence": "n2-art.png",
+  "pid": "P-30"
+ },
+ {
+  "severity": "polish",
+  "category": "performance",
+  "title": "[WITHDRAWN] Desktop frame time went up about 14%",
+  "what": "Three alternating rounds first showed 21.2 ms (last pass's build) against 24.1 ms (today's). Five more alternating rounds on desktop gave 25.0 ms against 24.5 ms (stage 1: 25.0 / 25.3, stage 4: 23.2 / 21.7, stage 9: 24.1 / 22.0, stage 12: 26.7 / 20.9), and a CPU profile of stage 1 shows the new build idle 20% of the time against 1.6% for the old one.",
+  "why": "There is no slowdown: the first gap was run-to-run noise on one machine.",
+  "suggestion": "None.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "check": "Both builds ran side by side on dev servers; each single run still varies by up to a third.",
   "pid": "P-31"
  }
 ]

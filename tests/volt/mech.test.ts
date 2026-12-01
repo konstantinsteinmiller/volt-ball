@@ -313,3 +313,23 @@ describe('a shot that bounces off a shield', () => {
     expect(e.hp).toBeLessThan(e.maxHp)
   })
 })
+
+describe('the robot takes the hit, the hero does not say OUCH', () => {
+  it('a hit on the suit shakes and flashes but sends no OUCH callout; a hit on the ball does', () => {
+    const { g, p, m } = enter(0)
+    const said: string[] = []
+    g.juice.say = (k: string) => said.push(k)
+    g.juice.hit(p.cx, p.cy, true)
+    expect(said).toEqual([])
+    g.juice.hit(p.cx, p.cy)
+    expect(said).toEqual(['ouch'])
+    // through the real step: aboard, a hit wears the armor and says nothing
+    said.length = 0
+    g.world.mechs[0].state = 'parked'
+    p.x = m.x + 10; p.y = m.y; for (let t = 0; t < 1; t += DT) g._step(DT)
+    expect(p.ride).toBeTruthy()
+    p.invuln = 0; p.hit(10)
+    for (let t = 0; t < 0.2; t += DT) g._step(DT)
+    expect(said).not.toContain('ouch')
+  })
+})

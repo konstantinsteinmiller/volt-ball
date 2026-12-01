@@ -283,8 +283,9 @@ export class Juice {
     this.particles.burst(x, y, 10, { color: JC.beamHot, speedMin: 120, speedMax: 420, lifeMin: 0.1, lifeMax: 0.3, sizeMin: 2, sizeMax: 4, additive: true, drag: 2 });
     this.particles.burst(x, y, 18, { color: (type === 'charger' || type === 'shooter') ? JC.enemy2 : JC.enemy, speedMin: 90, speedMax: 360, grav: 600, lifeMin: 0.3, lifeMax: 0.8, sizeMin: 2, sizeMax: 6, drag: 0.8 });
   }
-  hit(x, y) {
-    this.say('ouch');
+  /** `suit`: the robot took it, not the ball: the shake, the flash and the sparks, but the hero does not say OUCH. */
+  hit(x, y, suit = false) {
+    if (!suit) this.say('ouch');
     this.kick(TUNING.shakeHit);
     this.flashScreen('#ff3b4e', 0.16);
     this.particles.burst(x, y, 16, { color: JC.trap, speedMin: 80, speedMax: 360, lifeMin: 0.2, lifeMax: 0.6, sizeMin: 2, sizeMax: 5, additive: true, drag: 1.5 });

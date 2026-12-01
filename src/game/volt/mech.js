@@ -179,7 +179,7 @@ export const updateMechs = (g, dt) => {
   m.stride += Math.abs(p.vx) * dt / 34;
   if (p.mechHit) {
     p.mechHit = false; m.hitFlash = 1;
-    g.juice.hit(p.cx, p.cy); g.audio.shellImpact?.(false); g.juice.kick(3);
+    g.juice.hit(p.cx, p.cy, true); g.audio.shellImpact?.(false); g.juice.kick(3);
     if (m.armor <= 0) { eject(g, 'broken'); return; }
   }
   // its passage ends here
