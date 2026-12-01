@@ -92,6 +92,9 @@ export const ROOMS = {
     k.capsule(345, 290, true);
   } },
   // ── spark crystals (hazards.js): no panel to kick off in these, and the ledges are further apart than a double jump ──
+  // EASE (owner, 2026-12-01: "almost nobody will solve it"): a jump rises 149, a crystal catches within ~45 of its centre, so a crystal 110 above
+  // the last asked for the apex of every jump and a 130-190 sideways swing on top. Every step is now at most ~90 up and ~90 sideways, with
+  // an extra crystal where the old one was far: a late or early jump still catches the next one (tests/volt/crystalEase.test.ts holds the rule).
   // FIRST SPARK (teach): nothing hurts. One crystal turns the double jump into the ledge above
   sparkTeach: { h: 620, build: (k) => {
     k.trap(0, 14, 360, 14, 0, 0);
@@ -103,10 +106,11 @@ export const ROOMS = {
   // LADDER (develop): the same, four in a row over a spiked floor
   sparkLadder: { h: 760, build: (k) => {
     k.trap(0, 14, 360, 14, 0, 0);
-    k.crystal(330, 230);
-    k.crystal(200, 340);
-    k.crystal(330, 450);
-    k.crystal(190, 560);
+    k.crystal(300, 205);
+    k.crystal(235, 295);
+    k.crystal(300, 385);
+    k.crystal(235, 475);
+    k.crystal(170, 565);
     k.slab(20, 660, 110);
     k.capsule(260, 690);
   } },
@@ -115,7 +119,9 @@ export const ROOMS = {
     k.trap(0, 14, 170, 14, 0, 0);
     k.updraft(190, 0, 120, 320);
     k.crystal(130, 520);
-    k.crystal(300, 650);
+    k.crystal(215, 590);
+    k.crystal(290, 660);
+    k.crystal(210, 725);
     k.slab(20, 780, 110);
     k.crystal(420, 520);
     k.capsule(540, 520, true);
@@ -123,27 +129,31 @@ export const ROOMS = {
   // NEEDLES (test): wide steps, a dash between them, and spike shutters that open and close
   sparkNeedles: { h: 960, build: (k) => {
     k.trap(0, 14, 400, 14, 0, 0);
-    k.crystal(310, 230);
-    k.crystal(120, 340);
+    k.crystal(300, 215);
+    k.crystal(230, 300);
+    k.crystal(160, 385);
     k.trap(200, 470, 120, 14, 2.4, 0);
-    k.crystal(90, 460);
-    k.crystal(290, 560);
+    k.crystal(95, 470);
+    k.crystal(185, 555);
+    k.crystal(275, 635);
     k.slab(430, 600, 150);
-    k.crystal(330, 730);
+    k.crystal(350, 715);
     k.trap(150, 790, 110, 14, 2.4, 1.2);
-    k.crystal(190, 760);
+    k.crystal(300, 795);
+    k.crystal(215, 845);
     k.slab(20, 860, 110);
     k.capsule(505, 650, true);
   } },
   // THE LONG CHAIN (test): five up with a drone patrolling the middle of it; one ledge to breathe on
   sparkLong: { h: 900, build: (k) => {
     k.trap(0, 14, 360, 14, 0, 0);
-    k.crystal(320, 230);
-    k.crystal(180, 340);
-    k.crystal(330, 450);
+    k.crystal(310, 215);
+    k.crystal(245, 300);
+    k.crystal(310, 385);
     k.slab(460, 470, 120);
-    k.crystal(420, 590);
-    k.crystal(250, 690);
+    k.crystal(415, 585);
+    k.crystal(335, 675);
+    k.crystal(250, 755);
     k.enemy({ type: 'float', x1: 60, x2: 420 }, 200, 570);
     k.slab(20, 800, 110);
     k.capsule(525, 520);

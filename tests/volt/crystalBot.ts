@@ -6,7 +6,7 @@ import { makeGame } from './bossBot'
 import { updateHazards } from '@/game/volt/hazards.js'
 import { aabbOverlap } from '@/game/volt/core.js'
 
-const DT = 1 / 120, STEP = 12 // 0.1 s per decision
+const DT = 1 / 120 // a decision every 0.1 s by default (`step` frames of 1/120 s: a larger one is a clumsier player)
 const FIELDS = ['x', 'y', 'vx', 'vy', 'facing', 'onGround', 'wallDir', 'sliding', 'airJumps', 'coyote', 'jumpBuffer', 'dashing', 'dashTimer', 'dashCd', 'dashDir', 'dashRefreshed', 'inUpdraft']
 const ACTIONS = []
 for (const dir of [0, -1, 1]) for (const btn of ['', 'jump', 'dash']) ACTIONS.push([dir, btn])
@@ -15,7 +15,7 @@ for (const dir of [0, -1, 1]) for (const btn of ['', 'jump', 'dash']) ACTIONS.pu
  * Search level `index` from a stand at (x, floorY) for a stand on ground at or above `goalY` inside [x0, x1].
  * `crystals: false` removes them (the room must then be out of reach). Returns { reached, nodes }.
  */
-export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, dash = true, across = false, max = 60000 }) => {
+export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, dash = true, across = false, max = 60000, step = 12 }) => {
   const g = makeGame(index, 1), w = g.world, p = g.player
   w.enemies = []; w.strikes = []
   if (!crystals) w.crystals = []
@@ -44,7 +44,7 @@ export const climbable = (index, { x, floorY, goalY, x0, x1, crystals = true, da
       if (btn === 'jump') p.tryJump()
       else if (btn === 'dash') { if (!dash) continue; p.tryDash() }
       let dead = false
-      for (let i = 0; i < STEP && !dead; i++) {
+      for (let i = 0; i < step && !dead; i++) {
         w.time += DT
         p.update(DT, { moveDir: dir }, w)
         updateHazards(g, DT)
