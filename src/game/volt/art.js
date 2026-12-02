@@ -132,6 +132,27 @@ export const drawSprite = (ctx, e, x, y, scale, facing = 1, anchor = 'centre') =
   ctx.restore();
 };
 
+/**
+ * A painted BAND (a strip painted edge to edge, its ends cut flat: fx/beam-1, fx/laser, fx/hp-frame) laid from x0 to x1,
+ * centred on yC, `h` tall: tiles of the painting, every second one mirrored so the seams meet themselves, shifted by
+ * `scroll` world units (a beam's energy runs along it). Clipped to the span. false = not painted (the caller draws).
+ */
+export const drawBand = (ctx, key, x0, x1, yC, h, scroll = 0) => {
+  const s = sprite(key);
+  if (!s || !(h > 0)) return false;
+  const lo = Math.min(x0, x1), hi = Math.max(x0, x1), tw = s.meta.w * (h / s.meta.h);
+  if (!(tw > 1) || hi - lo < 1) return true;
+  ctx.save(); ctx.beginPath(); ctx.rect(lo, yC - h / 2 - 1, hi - lo, h + 2); ctx.clip();
+  const off = ((scroll % (tw * 2)) + tw * 2) % (tw * 2); // a whole mirrored pair, so the flip pattern never jumps
+  let i = Math.floor((lo - off) / tw);
+  for (let x = off + i * tw; x < hi; x += tw, i++) {
+    if (i & 1) { ctx.save(); ctx.translate(x + tw, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, 0, yC - h / 2, tw + 0.5, h); ctx.restore(); }
+    else ctx.drawImage(s.img, x, yC - h / 2, tw + 0.5, h);
+  }
+  ctx.restore();
+  return true;
+};
+
 /** A white hit flash over a sprite: the same draw, additive, at `amount` (0..1). */
 export const flashSprite = (ctx, e, x, y, scale, facing, anchor, amount) => {
   if (amount <= 0) return;

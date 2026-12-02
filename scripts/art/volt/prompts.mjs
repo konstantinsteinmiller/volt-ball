@@ -596,6 +596,60 @@ export const JOBS = [
       scale: 'SIZE: each icon fills about 75% of its cell.'
     })
   },
+  // art-todo 4b (2026-12-02): the hero's attack effects and the small in-world signs that were still canvas strokes
+  {
+    id: 'hero-fx', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 8 GAME EFFECT AND SIGN SPRITES for a cute action platformer, each a single bold drawing',
+      cols: 4, rows: 2,
+      cells: [
+        'BEAM MUZZLE FLARE: a round, crackling burst of lightning where a laser beam leaves its gun: a white-hot round core, a ring of short jagged sulfur-yellow spikes all around it, a few tiny sparks. Round and compact.',
+        'BEAM IMPACT SPLASH: a beam of lightning hitting a wall that is to the RIGHT: a jagged splash fanning out up, down and back to the LEFT, white-hot centre on the right side, sulfur-yellow forks, small flying chips. Flat on its right side where the wall is.',
+        'TAP WAVE RING: ONE thin perfect circle drawn as a ring of crackling sulfur-yellow lightning with a white inner lip and a black ink contour, like a shockwave seen flat on. The INSIDE of the ring is plain background (nothing drawn inside it). The ring line is thin: about one twelfth of the circle\'s width.',
+        'BIG WAVE RING: ONE perfect circle drawn as a ring of crackling teal lightning with a white inner lip and a black ink contour, a bit thicker than the yellow ring. The INSIDE of the ring is plain background (nothing drawn inside it).',
+        'PRESSURE DIAL FACE: a round dial seen flat on: a thick dark teal ring track with a black ink contour, and EIGHT short stubby triangular spikes evenly spaced around the OUTSIDE of the ring, pointing outward, dark teal. The INSIDE of the ring is plain background. No needle, no numbers.',
+        'BOSS POINTER ARROW: one chunky arrowhead pointing to the RIGHT, rust orange with a cream highlight and a tiny sulfur lightning bolt on it, very thick black ink outline, like a warning sign that says "the boss is that way".',
+        'PADLOCK: one chunky closed padlock seen from the front: a rust-red body with rivets and a dark keyhole, a thick steel-grey shackle on top, thick black ink outline.',
+        'SCORCH MARK: a burnt splat seen flat on a wall: a jagged star of black soot and charred dark brown, with a few small glowing orange embers in its centre. Irregular, flat, no depth.'
+      ],
+      consistency: 'All 8 share one hand: Storm Ink comic style, chunky shapes, very thick black ink outline, bold flat colours with a little halftone shading, centred, the same visual weight. Each drawing ALONE. NO frame, NO background shape, NO text, NO shadow.',
+      scale: 'SIZE: each drawing fills about 75% of its cell (the rings and the dial: about 85%, perfectly round).'
+    })
+  },
+  {
+    id: 'fx-strips', grid: { cols: 1, rows: 4 },
+    prompt: sheet({
+      intro: 'a sheet of 4 LONG HORIZONTAL STRIPS for a cute action platformer, each one band that runs the FULL WIDTH of the image so the game can tile it end to end',
+      cols: 1, rows: 4,
+      cells: [
+        'HERO BEAM BODY, FRAME A: a thick horizontal band of lightning running edge to edge: a white-hot cream core along its middle, sulfur-yellow and amber edges, jagged little forks crawling along its top and bottom edges, a black ink contour along the top and bottom. Its LEFT and RIGHT ends are cut off flat at the image edges. Same thickness all the way along.',
+        'HERO BEAM BODY, FRAME B: the SAME band as frame A, same colours, thickness and position, but its forks and core flicker in different places (the next frame of the same beam). Ends cut off flat at the image edges.',
+        'ENEMY LASER BODY: a thick horizontal band of an enemy laser running edge to edge: a pale cream-pink core, hot red and rust-orange edges, a black ink contour along the top and bottom, a few small sparks. Ends cut off flat at the image edges. Same thickness all along.',
+        'HEALTH BAR FRAME: one long, thin, empty bar frame running edge to edge: a dark slate inner groove (EMPTY, dark, no fill), a riveted steel rim with a thick black ink contour. Its LEFT and RIGHT ends cut off flat at the image edges.'
+      ],
+      consistency: 'All 4 strips share one hand: Storm Ink comic style, thick black ink contours, flat colours with a little halftone shading. Each strip is centred vertically in its row and fills about 45% of the row\'s height. Plain magenta between the strips. NO frame, NO text.',
+      scale: 'SIZE: every strip runs the full width of the image, edge to edge, and is about 45% of its row\'s height.'
+    })
+  },
+  {
+    id: 'world-pieces', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 8 GAME PROPS AND MARKERS for a cute action platformer, each a single bold drawing',
+      cols: 4, rows: 2,
+      cells: [
+        'STEEL VAULT CELL: a squat riveted steel box seen square from the front, storm-slate plates with heavy bolts at the corners, one narrow horizontal slit in its front glowing teal, as if something powered is locked inside.',
+        'STEEL VAULT CELL, BLOWN OPEN: the SAME box, same size and position, its front plate cracked and bent outward, the slit torn wide open, teal sparks spilling out.',
+        'POWERED FLOOR, SWITCHED OFF: a long flat metal floor slab seen square from the side, dull grey-slate and unlit, faint dark yellow hazard ticks along its top edge, a thick black ink outline. Long and thin: about five times as wide as it is tall.',
+        'ARMOR PIP, FULL: one slanted parallelogram plate (leaning right), bright sulfur yellow with a cream highlight stripe across its top, thick black ink outline. Small and simple, about twice as wide as tall.',
+        'ARMOR PIP, EMPTY: the SAME slanted parallelogram plate, same size, but empty: dark slate inside, a thin cream rim, thick black ink outline.',
+        'WIND RIBBON: a TALL vertical column of curling teal and white wind ribbons rising straight up, like an updraft, its TOP and BOTTOM ends cut off flat at the cell edges so it can be tiled upward. About a third as wide as it is tall.',
+        'LOCK-ON RETICLE: a targeting marker seen flat on: four thick teal corner brackets around an empty square centre, a small lightning spark at each corner, thick black ink outline. The centre is plain background.',
+        'SMOKE PUFF: one round billowing puff of dark slate smoke with a lighter grey top and a thick black ink outline, solid and opaque, like comic smoke.'
+      ],
+      consistency: 'All 8 share one hand: Storm Ink comic style, chunky shapes, very thick black ink outline, bold flat colours with a little halftone shading, centred, the same visual weight. Each drawing ALONE. NO frame, NO background shape, NO text, NO shadow.',
+      scale: 'SIZE: each drawing fills about 75% of its cell (the wind ribbon runs the full cell height).'
+    })
+  },
   // the touch buttons and the level-select button (owner, 2026-12-02): an icon that says SUPER CLEARLY what each one does. Each
   // icon takes its button's colour (beam gold, burst teal, dash cream, jump sky blue). Row 2: what the same buttons turn into
   // aboard the robot (punch, eject) and the airship (rise).

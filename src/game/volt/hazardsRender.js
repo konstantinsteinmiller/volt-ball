@@ -124,6 +124,20 @@ export const drawHazardsBack = (ctx, world, time, player) => {
       const base = world.platforms.find((q) => !q.wall && q.x < u.x + u.w && q.x + q.w > u.x && q.y > u.y && q.y <= u.y + u.h);
       if (base) drawSprite(ctx, vent, u.x + u.w / 2, base.y + 5, Math.min(u.w, 120) / vent.meta.w, 1, 'feet');
     }
+    // the painted wind (world-pieces): ribbons tiled up the column and rising through it; the inked chevrons until it is in
+    const wind = sprite('prop/wind');
+    if (wind) {
+      const tw = Math.min(u.w, 160), th = tw * (wind.meta.h / wind.meta.w), cols = Math.max(1, Math.round(u.w / tw)), cw = u.w / cols;
+      const rise = (time * 170) % th;
+      ctx.beginPath(); ctx.rect(u.x, u.y, u.w, u.h); ctx.clip();
+      ctx.globalAlpha = 0.78;
+      for (let c = 0; c < cols; c++) {
+        const x = u.x + c * cw + (cw - tw) / 2, lag = (c * th * 0.37) % th; // neighbouring ribbons out of step
+        for (let y = u.y + u.h - ((rise + lag) % th); y > u.y - th; y -= th) ctx.drawImage(wind.img, x, y, tw, th + 0.5); // (tiles move UP as time runs)
+      }
+      ctx.restore();
+      continue;
+    }
     ctx.lineCap = 'round';
     const n = Math.max(2, Math.round(u.w / 34));
     for (let i = 0; i < n; i++) {

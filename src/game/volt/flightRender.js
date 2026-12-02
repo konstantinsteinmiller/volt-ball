@@ -2,7 +2,7 @@
 // air/* art), lasers, rockets, the fortress and the crash. Clouds rush past so the flight is felt. Every piece has an inked
 // stand-in until its painting is in.
 
-import { sprite } from './art.js';
+import { sprite, drawBand } from './art.js';
 import { flying, SHIP } from './flight.js';
 
 const TAU = Math.PI * 2;
@@ -84,8 +84,11 @@ export const drawShip = (ctx, f, player, time) => {
 const smoke = (ctx, x, y, time, n) => {
   for (let i = 0; i < n; i++) {
     const k = (time * 0.6 + i / n) % 1;
+    const px = x + Math.sin(time * 2 + i * 2) * 8 + i * 6 - 12, py = y - k * 90, r = 8 + k * 18;
+    const puff = sprite('prop/smoke'); // the painted puff (world-pieces), else a soft grey disc
+    if (puff) { ctx.save(); ctx.globalAlpha = 0.85 * (1 - k); ctx.drawImage(puff.img, px - r, py - r, r * 2, r * 2); ctx.restore(); continue; }
     ctx.fillStyle = `rgba(120,126,142,${0.5 * (1 - k)})`;
-    ctx.beginPath(); ctx.arc(x + Math.sin(time * 2 + i * 2) * 8 + i * 6 - 12, y - k * 90, 8 + k * 18, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
   }
 };
 
@@ -127,7 +130,8 @@ export const drawFlightFx = (ctx, f, time) => {
       ctx.beginPath(); ctx.moveTo(x1, l.y); ctx.lineTo(x0, l.y); ctx.stroke(); ctx.setLineDash([]);
     } else {
       const k = 1 + Math.sin(time * 60) * 0.15;
-      for (const [col, w] of [[INK, 24], ['#ff5a4a', 18], ['#ffd2a8', 8]]) { ctx.strokeStyle = col; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x1, l.y); ctx.lineTo(x0, l.y); ctx.stroke(); }
+      // the painted laser body (fx-strips), its energy running away from the gun; else three stroked bands
+      if (!drawBand(ctx, 'fx/laser', x1, x0, l.y, 26 * k, -time * 1400)) for (const [col, w] of [[INK, 24], ['#ff5a4a', 18], ['#ffd2a8', 8]]) { ctx.strokeStyle = col; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x1, l.y); ctx.lineTo(x0, l.y); ctx.stroke(); }
     }
   }
   ctx.restore();

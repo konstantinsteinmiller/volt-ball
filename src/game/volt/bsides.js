@@ -54,6 +54,8 @@ const kitOf = (level, x0, floorY, id) => {
       plat({ x: X(u), y: Y(v0 + h), w: 30, h, wall: true });
       plat({ x: X(u + 30 + w), y: Y(v0 + h), w: 30, h, wall: true });
       k.sw(name, switchU, v0 + switchV, { burst: true });
+      // the box the painted vault cell covers (render.js drawVaults): lid, walls and the cavity between them
+      add('vaults', { x: X(u), y: Y(v0 + h + 30), w: w + 60, h: h + 30, door: `${id}-${name}` });
     }
   };
   return k;

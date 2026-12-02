@@ -1431,5 +1431,125 @@
   "h": 256,
   "faces": "front",
   "from": "control-icons"
+ },
+ "fx/beam-muzzle": {
+  "w": 254,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/beam-impact": {
+  "w": 246,
+  "h": 256,
+  "faces": "right",
+  "from": "hero-fx"
+ },
+ "fx/ring-tap": {
+  "w": 257,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/ring-big": {
+  "w": 249,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/dial-face": {
+  "w": 255,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/boss-pointer": {
+  "w": 267,
+  "h": 233,
+  "faces": "right",
+  "from": "hero-fx"
+ },
+ "fx/padlock": {
+  "w": 184,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/scorch": {
+  "w": 232,
+  "h": 256,
+  "faces": "front",
+  "from": "hero-fx"
+ },
+ "fx/beam-1": {
+  "w": 1310,
+  "h": 163,
+  "faces": "front",
+  "from": "fx-strips"
+ },
+ "fx/beam-2": {
+  "w": 1310,
+  "h": 159,
+  "faces": "front",
+  "from": "fx-strips"
+ },
+ "fx/laser": {
+  "w": 1309,
+  "h": 146,
+  "faces": "front",
+  "from": "fx-strips"
+ },
+ "fx/hp-frame": {
+  "w": 1313,
+  "h": 115,
+  "faces": "front",
+  "from": "fx-strips"
+ },
+ "prop/vault": {
+  "w": 254,
+  "h": 241,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/vault-open": {
+  "w": 272,
+  "h": 241,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/power-floor-off": {
+  "w": 316,
+  "h": 43,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/pip-full": {
+  "w": 250,
+  "h": 168,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/pip-empty": {
+  "w": 249,
+  "h": 168,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/wind": {
+  "w": 94,
+  "h": 256,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/lock-on": {
+  "w": 247,
+  "h": 256,
+  "faces": "front",
+  "from": "world-pieces"
+ },
+ "prop/smoke": {
+  "w": 241,
+  "h": 224,
+  "faces": "front",
+  "from": "world-pieces"
  }
 }

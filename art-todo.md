@@ -72,7 +72,28 @@ a reference in `src/`. Ordered by how much of a normal play session they are on 
 | `prop/blocker` | the phase walls (`blockers` in `drawPlatforms`) | thin walls a dash passes through: B-side rooms 1, 5 and 11 |
 | `boss/*-cracked` (4 files) | `drawBossCracks` | the cracked boss pictures exist; the cracks are drawn as strokes |
 
-### 4b. Needs a painting (most visible first)
+### 4b. Needs a painting (most visible first) — DONE 2026-12-02
+
+Painted with the Art Desk in three sheets (`hero-fx`, `fx-strips`, `world-pieces`; prompts in `scripts/art/volt/prompts.mjs`) and wired in
+behind the code drawings, which stay as the fallback; checked in the game on desktop (all SHARP):
+
+| Item | Painted (key) | Where it is drawn |
+|---|---|---|
+| 1 burst vaults | `prop/vault`, `prop/vault-open` | `drawVaults` over each vault box (`bsides.js` records it); open once its switch is on |
+| 2 switch wires / live arcs | (no painting) | dormant wire = the painted power-line cable `prop/cable`; live wires and switches already used the hero's painted bolts |
+| 3 threshold slabs | `prop/power-floor-off` | `drawThreshold`, below the line |
+| 4 hero weapon effects | `fx/beam-1`, `fx/beam-2`, `fx/beam-muzzle`, `fx/beam-impact`, `fx/ring-tap`, `fx/ring-big`, `fx/dial-face`, `prop/lock-on` | `drawBeam` (band via `art.js drawBand`, flare, wall splash), `drawRadial`, `drawDischargeDial`, `drawBurstAim` lock-ons |
+| 5 health bars / boss pointer | `fx/hp-frame`, `fx/boss-pointer` | `drawEnemyHp` (3-slice), `drawBossPointer` |
+| 6 boss gauge | `prop/pip-full`, `prop/pip-empty` | `drawBossGauge` |
+| 7 padlock (grid taps were already painted) | `fx/padlock` | `drawGateLock` |
+| 8 airship effects | `fx/laser`, `prop/smoke` | `drawFlightFx` lasers, `smoke()`; the rocket flame already used `rig/booster-flame` |
+| 9 updraft wind | `prop/wind` | `drawHazardsBack`, tiled up the column and rising |
+| 10 scorch marks | `fx/scorch` | `drawScorches` |
+
+Left procedural on purpose: the hero's own lightning arcs (`drawBallArcsInk`: they change colour with the hero's state, as the code-drawn
+hero does), the robot's glue pieces (`drawMechBlock` is only the fallback before the rig paints in) and the crumble fallback marks
+(item 11: only seen before `prop/slab` has loaded). The original list follows.
+
 
 1. **Burst vaults** (B-side room of stage 10, `vault` in `bsides.js`): a walled cavity with a switch inside, built from plain slabs and walls
    today. Wants one painted vault piece (a riveted steel cell with a glowing slit, and a cracked variant) so it reads as "something is in there".

@@ -100,6 +100,17 @@ export const stageArt = (level, ctx = {}) => {
   add(plats.some((p) => p.spring), 'prop/spring', 'prop/spring-squash');
   add(plats.some((p) => p.crumble), 'prop/slab');
   add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');
+  // art-todo 4b (2026-12-02): the hero's attacks are in every stage (beam body, muzzle, wall splash, the wave rings, the dial, the
+  // burn marks and the burst's lock-on), and what each stage shows of the rest
+  add(true, 'fx/beam-1', 'fx/beam-2', 'fx/beam-muzzle', 'fx/beam-impact', 'fx/ring-tap', 'fx/ring-big', 'fx/dial-face', 'fx/scorch', 'prop/lock-on');
+  add(level.enemies?.length || level.boss, 'fx/hp-frame');
+  add(level.boss, 'fx/boss-pointer', 'prop/pip-full', 'prop/pip-empty');
+  add(level.enemies?.some((e) => e.guardian), 'fx/padlock');
+  add(plats.some((p) => p.minVolt), 'prop/power-floor-off');
+  add(level.updrafts?.length, 'prop/wind');
+  add(level.vaults?.length, 'prop/vault', 'prop/vault-open');
+  add(level.switches?.length, 'prop/cable'); // the dormant wire to what a switch powers
+  add(level.flight, 'fx/laser', 'prop/smoke');
   if (ctx.weapons > 1) {
     out.add('ui/wpn-buster');
     for (const [i, id] of ['mortar', 'feather', 'coil'].entries()) if (ctx.weapons > i + 1) out.add(`ui/wpn-${id}`);

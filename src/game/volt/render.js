@@ -9,7 +9,7 @@
 
 import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
-import { ART, sprite, drawSprite, flashSprite } from './art.js';
+import { ART, sprite, drawSprite, flashSprite, drawBand } from './art.js';
 import { drawHazardsBack, drawHazardsFront, drawBeacons } from './hazardsRender.js';
 import { radialReach, radialTargets } from './skills.js';
 import { drawDynamo, drawAura, drawExtractFront, FORMS, tinted } from './extractRender.js';
@@ -150,6 +150,8 @@ const drawBossPointer = (ctx, world, view, time) => {
   const x = side < 0 ? view.camX + 34 : view.camX + view.w - 34;
   const y = clamp(b.y + b.h / 2, view.camY + 60, view.camY + view.h - 60);
   const k = 1 + 0.12 * Math.sin(time * 8);
+  const arrow = INK && sprite('fx/boss-pointer');
+  if (arrow) { drawSprite(ctx, arrow, x, y, (52 * k) / arrow.meta.h, side); return; } // the painted arrow (hero-fx), pointing the boss's way
   ctx.save(); ctx.translate(x, y); ctx.scale(side * k, k);
   ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -22); ctx.lineTo(-4, 0); ctx.lineTo(-12, 22); ctx.closePath();
   ctx.lineJoin = 'round'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 8; ctx.stroke();
@@ -203,6 +205,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawTraps(ctx, world, time, view);
   mk('drawTraps');
   drawSwitches(ctx, world, time, view);
+  drawVaults(ctx, world, time, view);
   mk('drawSwitches');
   drawCapsules(ctx, world, time, view);
   mk('drawCapsules');
@@ -809,6 +812,8 @@ const drawThreshold = (ctx, p, world, time) => {
   ctx.save();
   let painted = false;
   if (!p.off && p.h < 60) { ctx.globalAlpha = a; painted = tilePainted(ctx, 'prop/power-floor', p, null); }
+  // switched off (below its line): the painted dead slab (world-pieces), a ghost of the bar you could stand on
+  else if (p.off && p.h < 60) { ctx.globalAlpha = 0.7; painted = tilePainted(ctx, 'prop/power-floor-off', p, null); }
   if (painted) { /* the painted bar says it; the number below still names the line */ } else if (p.off) {
     ctx.globalAlpha = a; ctx.strokeStyle = RC.voltHi; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
     ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2); ctx.setLineDash([]);
@@ -1285,9 +1290,18 @@ const drawWires = (ctx, world, time, view) => {
     const seg = view ? clipToView(s.x, s.y, t.x, t.y, view) : [s.x, s.y, t.x, t.y];
     if (!seg) continue;
     const [x0, y0, x1, y1] = seg;
-    if (!s.on) { // dormant conduit: a faint dashed line shows cause → effect
-      ctx.strokeStyle = 'rgba(91,107,134,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+    if (!s.on) { // dormant conduit: shows cause → effect. The painted power-line cable, thin and dim; else a faint dashed line
+      const cable = INK && sprite('prop/cable');
+      if (cable) {
+        const len = Math.hypot(x1 - x0, y1 - y0), thick = 9, sl = cable.meta.w * (thick / cable.meta.h);
+        ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
+        ctx.beginPath(); ctx.rect(0, -thick, len, thick * 2); ctx.clip();
+        for (let i = 0; i * sl < len; i++) ctx.drawImage(cable.img, i * sl, -thick / 2, sl + 1, thick);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = 'rgba(91,107,134,0.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+      }
     } else {
       const fresh = clamp(1 - (time - (s._seenAt ??= time)) / 0.6, 0, 1);
       // a chain of painted bolts laid along the wire (a stroked one if the painting is not in)
@@ -1298,6 +1312,23 @@ const drawWires = (ctx, world, time, view) => {
     }
   }
   ctx.restore();
+};
+// The burst vaults (bsides.js vault): a painted riveted cell over the walled cavity, a teal slit glowing "something is in
+// there"; once a discharge has flipped the switch inside, the cell is blown open. The plain slabs show until it is painted.
+const drawVaults = (ctx, world, time, view) => {
+  const closed = INK && sprite('prop/vault'), open = closed && sprite('prop/vault-open');
+  if (!open) return;
+  for (const v of world.level?.vaults || []) {
+    if (!inView(view, v.x, v.y, v.w, v.h)) continue;
+    const sw = world.switches.find((s) => s.door === v.door && s.burst), spr = sw && sw.on ? open : closed;
+    ctx.drawImage(spr.img, v.x - 6, v.y - 6, v.w + 12, v.h + 12);
+    if (!(sw && sw.on)) { // the slit breathes
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18 + 0.14 * Math.sin(time * 3 + v.x * 0.01);
+      const g = ctx.createRadialGradient(v.x + v.w / 2, v.y + v.h / 2, 2, v.x + v.w / 2, v.y + v.h / 2, v.w * 0.5);
+      g.addColorStop(0, 'rgba(95,240,224,0.9)'); g.addColorStop(1, 'rgba(95,240,224,0)');
+      ctx.fillStyle = g; ctx.fillRect(v.x, v.y, v.w, v.h); ctx.restore();
+    }
+  }
 };
 // A switch never hangs in the air: where a floor lies just under it, it stands on a post.
 const drawSwitchStand = (ctx, world, s) => {
@@ -1419,13 +1450,17 @@ const drawGateLock = (ctx, world, e, time) => {
   for (let i = 0; i < 3; i++) { const x = e.x + 6 + i * ((e.w - 12) / 2); ctx.beginPath(); ctx.moveTo(x, e.y + 6); ctx.lineTo(x, e.y + e.h - 4); ctx.stroke(); }
   ctx.strokeStyle = '#6a7390'; ctx.lineWidth = 3;
   for (let i = 0; i < 3; i++) { const x = e.x + 6 + i * ((e.w - 12) / 2); ctx.beginPath(); ctx.moveTo(x, e.y + 6); ctx.lineTo(x, e.y + e.h - 4); ctx.stroke(); }
-  // the padlock
+  // the padlock (painted, hero-fx; it throbs a little while the guardian stands), else the inked one
   const w = 34, h = 28, top = cy - h * 0.3;
+  const lock = INK && sprite('fx/padlock');
+  if (lock) drawSprite(ctx, lock, cx, top + h * 0.35, (50 * (1 + 0.05 * pulse)) / lock.meta.h, 1);
+  else {
   ctx.lineWidth = 8; ctx.strokeStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top, w * 0.3, Math.PI, 0); ctx.stroke();
   ctx.lineWidth = 4; ctx.strokeStyle = '#cdd3e6'; ctx.beginPath(); ctx.arc(cx, top, w * 0.3, Math.PI, 0); ctx.stroke();
   ctx.fillStyle = INK_LINE; roundRect(ctx, cx - w / 2 - 3, top - 2, w + 6, h + 6, 8); ctx.fill();
   ctx.fillStyle = pulse > 0.5 ? '#ff7a4c' : '#e8562a'; roundRect(ctx, cx - w / 2, top + 1, w, h, 6); ctx.fill();
   ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top + h * 0.45, 4, 0, TAU); ctx.fill(); ctx.fillRect(cx - 1.5, top + h * 0.45, 3, 9);
+  }
   // the tether to the guardian
   const g = world.enemies.find((o) => o.guardian && o.alive);
   if (g && Math.hypot(g.x + g.w / 2 - cx, g.y + g.h / 2 - cy) < 700) {
@@ -1489,8 +1524,13 @@ const drawSigns = (ctx, world, time) => {
 const drawScorches = (ctx, juice) => {
   if (!juice.scorches.length) return;
   ctx.save();
+  const mark = INK && sprite('fx/scorch');
   for (const s of juice.scorches) {
     const a = clamp(s.life / s.maxLife, 0, 1);
+    if (mark) { // the painted burn on the wall (hero-fx), each turned its own way; the hot glow below fades off it first
+      ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.6); ctx.translate(s.x, s.y); ctx.rotate(hash1((s.x | 0) * 7 + (s.y | 0)) * TAU);
+      const d = s.r * 1.5; ctx.drawImage(mark.img, -d / 2, -d / 2, d, d); ctx.restore();
+    }
     const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
     g.addColorStop(0, `rgba(255,240,200,${0.7 * a * a})`); g.addColorStop(0.4, `rgba(255,140,60,${0.35 * a})`); g.addColorStop(1, 'rgba(40,20,10,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
@@ -1753,6 +1793,17 @@ const drawEnemyHp = (ctx, e, time) => {
   if (e.maxHp <= 40 && time - (e._hpShownAt ?? -9) > 2.5) return;
   const w = Math.max(36, e.w), x = e.x + e.w / 2 - w / 2, y = e.y - 18, f = clamp(e.hp / e.maxHp, 0, 1);
   ctx.fillStyle = INK_LINE; roundRect(ctx, x - 3, y - 3, w + 6, 11, 4); ctx.fill();
+  // the painted bar frame (fx-strips), rounded off by the ink plate under it; the fill sits in its groove
+  const fr = INK && sprite('fx/hp-frame');
+  if (fr) { // three slices: the painted frame's two ends kept, its riveted middle stretched to the foe's width
+    const sw = fr.img.width, sh = fr.img.height, cap = Math.round(sw * 0.03), H = 12, cw = cap * (H / sh), X0 = x - 3, W = w + 6;
+    ctx.drawImage(fr.img, 0, 0, cap, sh, X0, y - 3.5, cw, H);
+    ctx.drawImage(fr.img, cap, 0, sw - cap * 2, sh, X0 + cw, y - 3.5, W - cw * 2, H);
+    ctx.drawImage(fr.img, sw - cap, 0, cap, sh, X0 + W - cw, y - 3.5, cw, H);
+    ctx.fillStyle = f > 0.5 ? '#1fb3a6' : f > 0.25 ? '#ffd23a' : '#e8562a'; ctx.fillRect(x + 1, y + 1, (w - 2) * f, 3);
+    ctx.fillStyle = 'rgba(255,253,242,0.55)'; ctx.fillRect(x + 1, y + 1, (w - 2) * f, 1);
+    return;
+  }
   ctx.fillStyle = '#2a3350'; ctx.fillRect(x, y, w, 5);
   ctx.fillStyle = f > 0.5 ? '#1fb3a6' : f > 0.25 ? '#ffd23a' : '#e8562a'; ctx.fillRect(x, y, w * f, 5);
   ctx.fillStyle = 'rgba(255,253,242,0.55)'; ctx.fillRect(x, y, w * f, 1.5);
@@ -1931,6 +1982,17 @@ const drawBossGauge = (ctx, b, cx, top, time) => {
     const intact = i < b.armor;
     const fresh = !intact && i === b.armor && b.hitFlash > 0;
     const wearing = intact && i === b.armor - 1 && (b.bar ?? 1) < 1; // the bar being worn down shows what is left of it
+    // the painted pips (world-pieces): an empty slot, the full plate over it (cut to what is left), white for a fresh crack
+    const pipE = INK && sprite('prop/pip-empty'), pipF = pipE && sprite('prop/pip-full');
+    if (pipF) {
+      ctx.drawImage(pipE.img, x - 2, y - 2, pw + 4, ph + 4);
+      if (intact) {
+        if (wearing) { ctx.save(); ctx.beginPath(); ctx.rect(x - 2, y - 3, (pw + 4) * clamp(b.bar, 0, 1), ph + 6); ctx.clip(); }
+        ctx.drawImage(pipF.img, x - 2, y - 2, pw + 4, ph + 4);
+        if (wearing) ctx.restore();
+      } else if (fresh) flashSprite(ctx, pipF, x + pw / 2, y + ph / 2, (ph + 4) / pipF.meta.h, 1, 'centre', 1);
+      continue;
+    }
     ctx.beginPath(); ctx.moveTo(x + 4, y); ctx.lineTo(x + pw, y); ctx.lineTo(x + pw - 4, y + ph); ctx.lineTo(x, y + ph); ctx.closePath();
     ctx.fillStyle = fresh ? '#ffffff' : '#2a3350'; ctx.fill();
     if (intact) {
@@ -2425,14 +2487,22 @@ const drawBeam = (ctx, world, time) => {
     const bh = b.h * (b.max ? 0.62 : 0.55) * (0.55 + 0.45 * a), top = yC - bh / 2;
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = Math.min(1, a * 1.4);
-    ctx.fillStyle = INK_LINE; ctx.fillRect(b.x, top - 3, b.w, bh + 6);
-    ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2 + 3, 0, TAU); ctx.fill(); // the muzzle cap
-    const bg = ctx.createLinearGradient(0, top, 0, top + bh);
-    bg.addColorStop(0, '#ffb000'); bg.addColorStop(0.22, '#ffd23a'); bg.addColorStop(0.5, '#fffdf2'); bg.addColorStop(0.78, '#ffd23a'); bg.addColorStop(1, '#ffb000');
-    ctx.fillStyle = bg; ctx.fillRect(b.x, top, b.w, bh);
-    ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2, 0, TAU); ctx.fill();
-    const ht = halftone(ctx);
-    if (ht) { ctx.globalAlpha = a * 0.35; ctx.fillStyle = ht; ctx.fillRect(b.x, top, b.w, bh * 0.22); ctx.fillRect(b.x, top + bh * 0.78, b.w, bh * 0.22); }
+    // the painted beam body (fx-strips: two frames that flicker, the energy running along the shot), else the inked gradient band
+    const frame = Math.floor(time * 18) & 1 ? 'fx/beam-2' : 'fx/beam-1';
+    if (drawBand(ctx, frame, b.x0, b.x0 + b.dir * Math.max(...(b.rows || [{ len: b.len }]).map((r) => r.len)), yC, bh * 1.25, b.dir * time * 900)) {
+      const mz = sprite('fx/beam-muzzle');
+      // the flare at the gun: a small burst just in front of the ball (at Max Power the band is huge; the flare is not)
+      if (mz) { const fs = Math.min(bh * 1.4, 96); drawSprite(ctx, mz, b.x0 + b.dir * fs * 0.45, yC, fs / mz.meta.h, b.dir); }
+    } else {
+      ctx.fillStyle = INK_LINE; ctx.fillRect(b.x, top - 3, b.w, bh + 6);
+      ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2 + 3, 0, TAU); ctx.fill(); // the muzzle cap
+      const bg = ctx.createLinearGradient(0, top, 0, top + bh);
+      bg.addColorStop(0, '#ffb000'); bg.addColorStop(0.22, '#ffd23a'); bg.addColorStop(0.5, '#fffdf2'); bg.addColorStop(0.78, '#ffd23a'); bg.addColorStop(1, '#ffb000');
+      ctx.fillStyle = bg; ctx.fillRect(b.x, top, b.w, bh);
+      ctx.beginPath(); ctx.arc(b.x0, yC, bh / 2, 0, TAU); ctx.fill();
+      const ht = halftone(ctx);
+      if (ht) { ctx.globalAlpha = a * 0.35; ctx.fillStyle = ht; ctx.fillRect(b.x, top, b.w, bh * 0.22); ctx.fillRect(b.x, top + bh * 0.78, b.w, bh * 0.22); }
+    }
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
     // lightning crawling along the body edges, and arcs to every foe it struck
     for (let k = 0; k < 4; k++) {
@@ -2461,6 +2531,14 @@ const drawBeam = (ctx, world, time) => {
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yC, r * (b.max ? 2.2 : 1), 0, TAU); ctx.fill();
   }
   ctx.restore();
+  // where the beam's middle stops on a wall: the painted splash against it (beams that run out of reach just fade)
+  const imp = INK && b.len < b.w - 2 && sprite('fx/beam-impact');
+  if (imp) {
+    const bh = b.h * (b.max ? 0.62 : 0.55);
+    ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.4);
+    drawSprite(ctx, imp, x1 - b.dir * bh * 0.35, yC, (bh * 1.9) / imp.meta.h, b.dir);
+    ctx.restore();
+  }
 };
 
 // ── The burst, aimed: where it will reach and what it will hit ───────────────────────────────────────────
@@ -2505,6 +2583,8 @@ const drawBurstAim = (ctx, world, skills, player, time) => {
     ctx.setLineDash([6, 10]); ctx.lineDashOffset = -time * 120; ctx.strokeStyle = 'rgba(47,230,200,0.6)'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(t.x, t.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.save(); ctx.translate(t.x, t.y); ctx.rotate((1 - snap) * 0.8 + Math.sin(time * 6) * 0.04);
+    const ret = INK && sprite('prop/lock-on'); // the painted reticle (world-pieces), snapping in like the inked brackets did
+    if (ret) { ctx.drawImage(ret.img, -s, -s, s * 2, s * 2); if (full) flashSprite(ctx, ret, 0, 0, (s * 2) / ret.meta.h, 1, 'centre', 0.35); ctx.restore(); continue; }
     for (const [c, w] of [[INK_LINE, 8], [full ? '#ffffff' : '#2fe6c8', 3.5]]) {
       ctx.strokeStyle = c; ctx.lineWidth = w;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(sx * s, sy * (s - arm)); ctx.lineTo(sx * s, sy * s); ctx.lineTo(sx * (s - arm), sy * s); ctx.stroke(); }
@@ -2525,20 +2605,32 @@ const drawRadial = (ctx, world, time, view) => {
   const band = Math.max(9, Math.min(40, r.r * (big ? 0.1 : 0.16))) * (0.65 + life01 * 0.6); // thins as it spreads, never to a hairline // thins as it spreads
   const main = big ? '#1fd3b6' : '#ffd23a', pale = big ? '#c8fff0' : '#fff2a8', dark = big ? '#0b6f78' : '#a86a00';
   ctx.save();
-  // the dark ink contour first, so the light sits on top of a line
-  ctx.globalAlpha = a * 0.95; ctx.lineJoin = 'round';
-  ctx.strokeStyle = INK_LINE; ctx.lineWidth = band + 7; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = dark; ctx.lineWidth = band + 2; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  // the painted ring (hero-fx: gold for a tap, teal for a big wave), scaled to the front; else the inked band below
+  const ringArt = INK && sprite(big ? 'fx/ring-big' : 'fx/ring-tap');
+  if (!ringArt) {
+    // the dark ink contour first, so the light sits on top of a line
+    ctx.globalAlpha = a * 0.95; ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = band + 7; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = dark; ctx.lineWidth = band + 2; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+  }
   ctx.globalCompositeOperation = 'lighter';
   // the wake: a gradient that trails inside the front
   const w0 = Math.max(0, r.r - Math.max(60, r.r * 0.45));
   const wg = ctx.createRadialGradient(r.x, r.y, w0, r.x, r.y, r.r);
   wg.addColorStop(0, big ? 'rgba(31,211,182,0)' : 'rgba(255,210,58,0)'); wg.addColorStop(1, big ? 'rgba(31,211,182,0.42)' : 'rgba(255,210,58,0.4)');
   ctx.globalAlpha = a * 0.85; ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
-  // the band, then the white lip on its leading edge
-  ctx.globalAlpha = a; ctx.strokeStyle = main; ctx.lineWidth = band; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
-  ctx.globalAlpha = a * 0.9; ctx.strokeStyle = pale; ctx.lineWidth = Math.max(2, band * 0.38);
-  ctx.beginPath(); ctx.arc(r.x, r.y, r.r + band * 0.16, 0, TAU); ctx.stroke();
+  // the band, then the white lip on its leading edge (or the painted ring, laid on with its own ink)
+  if (ringArt) {
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+    ctx.translate(r.x, r.y); ctx.rotate(time * 0.6); // it turns slowly: the painted crackle never sits still
+    const d = (r.r + band * 0.5) * 2;
+    ctx.drawImage(ringArt.img, -d / 2, -d / 2, d, d);
+    ctx.restore();
+  } else {
+    ctx.globalAlpha = a; ctx.strokeStyle = main; ctx.lineWidth = band; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = a * 0.9; ctx.strokeStyle = pale; ctx.lineWidth = Math.max(2, band * 0.38);
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r + band * 0.16, 0, TAU); ctx.stroke();
+  }
   // echo rings that follow the front
   for (let k = 1; k <= (big ? 2 : 1); k++) {
     const er = r.r - k * (big ? 46 : 30) * (0.6 + grow * 0.6); if (er < 6) continue;
@@ -2592,10 +2684,15 @@ const drawDischargeDial = (ctx, R, rf, time) => {
   g.addColorStop(0, 'rgba(31,211,182,0)'); g.addColorStop(0.7, `rgba(31,211,182,${0.14 + rf * 0.2})`); g.addColorStop(1, 'rgba(31,211,182,0)');
   ctx.globalAlpha = appear; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Rr * 1.15, 0, TAU); ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
-  // the ink dial: a dark track, a teal arc that fills clockwise with the hold, an ink contour
+  // the ink dial: a dark track, a teal arc that fills clockwise with the hold, an ink contour. The painted dial face (hero-fx)
+  // is the track and its eight dark spikes; the fill, the notch and the spikes that stand up as it fills are drawn on top.
   ctx.globalAlpha = appear;
-  ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(7, R * 0.3); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = deep; ctx.lineWidth = Math.max(4, R * 0.17); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
+  const face = INK && sprite('fx/dial-face');
+  if (face) { const d = (Rr + R * 0.42) * 2; ctx.drawImage(face.img, -d / 2, -d / 2, d, d); }
+  else {
+    ctx.strokeStyle = INK_LINE; ctx.lineWidth = Math.max(7, R * 0.3); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = deep; ctx.lineWidth = Math.max(4, R * 0.17); ctx.beginPath(); ctx.arc(0, 0, Rr, 0, TAU); ctx.stroke();
+  }
   ctx.strokeStyle = col; ctx.lineWidth = Math.max(4, R * 0.17);
   ctx.beginPath(); ctx.arc(0, 0, Rr, -Math.PI / 2, -Math.PI / 2 + rf * TAU); ctx.stroke();
   ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = appear * 0.7; ctx.lineWidth = Math.max(1.5, R * 0.05);
@@ -2607,6 +2704,7 @@ const drawDischargeDial = (ctx, R, rf, time) => {
   // eight spikes that stand up as it fills, then flare at full
   for (let i = 0; i < 8; i++) {
     const a = -Math.PI / 2 + (i / 8) * TAU, lit = rf * 8 > i;
+    if (face && !lit) continue; // the painted face carries the resting spikes
     const h = R * (lit ? 0.3 + 0.3 * rf + (full ? 0.18 * Math.abs(Math.sin(time * 30 + i)) : 0) : 0.12);
     const x0 = Math.cos(a) * (Rr + R * 0.12), y0 = Math.sin(a) * (Rr + R * 0.12), x1 = Math.cos(a) * (Rr + R * 0.12 + h), y1 = Math.sin(a) * (Rr + R * 0.12 + h);
     const nx = -Math.sin(a) * R * 0.1, ny = Math.cos(a) * R * 0.1;
