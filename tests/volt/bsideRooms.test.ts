@@ -20,9 +20,9 @@ const leg = (id, a, b, extra = {}) => {
 const door = (id, name) => `${frame(id).r.id}-${name}`
 
 const LEGS = {
-  1: [
+  15: [ // (the old stage 1's room: the generator yard's since the split)
     ['to the switch ledge', { u: 90 }, { v: 190, u0: 60, u1: 180 }],
-    ['through the door, the phase wall and over the crumbling slabs', { u: 90 }, { u0: 1380, u1: 1700 }, { open: [door(1, 'a')] }],
+    ['through the door, the phase wall and over the crumbling slabs', { u: 90 }, { u0: 1380, u1: 1700 }, { open: [door(15, 'a')] }],
     ['on the lift to the last ledge', { u: 1640 }, { v: 300, u0: 1960, u1: 2180 }],
     ['to the core', { u: 2000, v: 300 }, { v: 300, u0: 2300, u1: 2520 }]
   ],
@@ -65,7 +65,7 @@ const LEGS = {
 }
 
 describe('every B-side room can be finished', () => {
-  it('there is a room for each summit, and a plan for each', () => { expect(Object.keys(LEGS).map(Number)).toEqual(Object.keys(BSIDE_OF).map(Number)) })
+  it('there is a room for each summit, and a plan for each', () => { expect(Object.keys(LEGS).map(Number).map((id) => LEVELS[index(id)].bsideKey ?? id).sort((x, y) => x - y)).toEqual(Object.keys(BSIDE_OF).map(Number)) }) // (the generator yard, id 15, keeps the old stage 1 room)
   for (const [id, legs] of Object.entries(LEGS)) for (const [name, a, b, extra] of legs) {
     it(`stage ${id}: ${name}`, () => {
       const r = leg(Number(id), a, b, extra)
@@ -77,8 +77,8 @@ describe('every B-side room can be finished', () => {
 // (a dash refunds the air jump, so a skilled player can chain dashes over a pit without its crystals: only the locks are tested shut)
 describe('and not without what each room is built around', () => {
   const NO = [
-    ['stage 1: the first door shuts the way', 1, 1, { open: [] }],
-    ['stage 1: the phase wall needs a dash', 1, 1, { open: [door(1, 'a')], dash: false }],
+    ['stage 1 (now the generator yard): the first door shuts the way', 15, 1, { open: [] }],
+    ['stage 1 (now the generator yard): the phase wall needs a dash', 15, 1, { open: [door(15, 'a')], dash: false }],
     ['stage 4: the pit needs its crystals', 4, 0, { crystals: false }],
     ['stage 5: the pocket needs a dash through its phase wall', 5, 2, { dash: false }],
     ['stage 5: the locked door shuts the way to the core', 5, 3, { open: [] }],
@@ -97,7 +97,7 @@ describe('and not without what each room is built around', () => {
 
 describe('the rooms are built from sound pieces', () => {
   it('every platform, door and blocker of a room has a positive size and lies inside the level', () => {
-    for (const id of Object.keys(BSIDE_OF).map(Number)) {
+    for (const id of LEVELS.filter((q) => q.bsides?.length).map((q) => q.id)) {
       const l = LEVELS[index(id)], r = l.bsides[0]
       for (const list of ['platforms', 'doors', 'blockers']) for (const o of l[list] || []) {
         if (o.bside !== r.id) continue

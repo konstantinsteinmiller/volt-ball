@@ -18,7 +18,7 @@ export const BRAND_KEYS: readonly string[] = [
 
 /**
  * Proper nouns that a language may write exactly as English does: the four
- * boss characters (Gunner, Storm Flicker, Bastion Flicker, The Final Flicker),
+ * boss characters (Gunner, Storm Flutter, Bastion Flicker, The Final Flicker),
  * both as boss names and as the names of their arenas. Exempt from the
  * identical-to-English and script checks.
  */

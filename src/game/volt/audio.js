@@ -17,9 +17,9 @@ const PENTA = [1, 1.125, 1.25, 1.5, 1.6875]; // major pentatonic ratios: combos 
 // sounds under the rare, big ones.
 const SFX = ['jump', 'land', 'roll', 'dash', 'wallslide', 'walljump', 'arrive', 'charge', 'charge-full', 'shot', 'shot-max', 'burst', 'fizz',
   'weapon-switch', 'capsule', 'capsule-big', 'tank', 'hurt', 'death', 'enemy-hit', 'enemy-die', 'turret-fire', 'tank-fire', 'shell-impact',
-  'charger-rev', 'shatter', 'switch', 'gate', 'boss-warning', 'boss-crack', 'boss-death'];
+  'charger-rev', 'shatter', 'switch', 'gate', 'boss-warning', 'boss-crack', 'boss-death', 'flutter-laugh'];
 const SFX_GAIN = {
-  roll: 0.22, jump: 0.5, land: 0.55, walljump: 0.55, capsule: 0.55, 'enemy-hit': 0.5, wallslide: 0.4, charge: 0.55, 'charge-full': 0.6,
+  'flutter-laugh': 0.75, roll: 0.22, jump: 0.5, land: 0.55, walljump: 0.55, capsule: 0.55, 'enemy-hit': 0.5, wallslide: 0.4, charge: 0.55, 'charge-full': 0.6,
   shot: 0.65, fizz: 0.5, 'weapon-switch': 0.5, 'turret-fire': 0.5, 'tank-fire': 0.6, 'shell-impact': 0.6, 'charger-rev': 0.55, switch: 0.6
 };
 let SFX_BASE = '/';
@@ -323,6 +323,35 @@ export class Audio2 {
   land(v) { const k = Math.min(1, v / 1400); if (this._play('land', 0.4 + k * 0.7)) return; this._noise(0.08 + k * 0.08, 0.06 + k * 0.14, 260, 0.8); }
   shatter() { if (this._play('shatter')) return; this._noise(0.35, 0.22, 2600, 0.7); this._tone(1800, 0.25, 'triangle', 0.08, 2600); }
   fizz() { if (this._play('fizz')) return; this._noise(0.12, 0.1, 3200, 2); this._tone(140, 0.12, 'square', 0.06, 90); }
+  /**
+   * The Storm Flutter's mocking cackle (roadmap #11). The recording (sound lab cue `flutter-laugh`: a designed ElevenLabs voice,
+   * an evil robotic cartoon bird, with a robot edge; tools/sound-lab/flutter-laugh.mjs) — one laugh in every language. Until it
+   * has loaded, a synthesised "HA-HA-HA-HAAA": a buzzing reed through "ah" formants with a falling pitch. Sfx bus: mute and ads
+   * silence both.
+   */
+  laugh() {
+    if (this._play('flutter-laugh')) return;
+    if (this.muted || this.gated || !this._ensure()) return;
+    const ctx = this.ctx, t0 = ctx.currentTime + 0.02;
+    const notes = [[620, 0.1], [590, 0.1], [560, 0.1], [600, 0.11], [700, 0.34]];
+    let at = t0;
+    for (const [f, d] of notes) {
+      const o = ctx.createOscillator(), wob = ctx.createOscillator(), wg = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * (d > 0.2 ? 0.55 : 0.8), at + d);
+      wob.frequency.value = 38; wg.gain.value = f * 0.06; wob.connect(wg).connect(o.frequency); // the throaty flutter
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+      const mix = ctx.createGain(); mix.gain.value = 1;
+      for (const [ff, q, k] of [[850, 5, 1], [1250, 6, 0.6], [2600, 8, 0.25]]) { // the "ah": its formants
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q;
+        const kg = ctx.createGain(); kg.gain.value = k * 2.2; o.connect(bp).connect(kg).connect(mix);
+      }
+      mix.connect(g).connect(this.sfx);
+      o.start(at); wob.start(at); o.stop(at + d + 0.03); wob.stop(at + d + 0.03);
+      at += d + 0.045;
+    }
+    // the breath at the start of the laugh
+    this._noise(0.08, 0.05, 1800, 0.8);
+  }
   bossIntro() { if (this._play('boss-warning')) return; this._tone(110, 0.9, 'sawtooth', 0.14, 55); this._noise(0.6, 0.12, 300, 0.5); }
   win() { if (this._play('gate')) return; const n = [659, 784, 988, 1319]; n.forEach((f, i) => setTimeout(() => this._tone(f, 0.45, 'triangle', 0.18), i * 100)); }
 

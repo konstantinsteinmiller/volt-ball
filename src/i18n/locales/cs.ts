@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Práh",
       '5': "Zapečetěný trezor",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Běh kondenzátoru",
       '8': "Rozvodna",
       '9': "Bastion Flicker",
       '10': "Kaskáda",
       '11': "Těsně před tavením",
       '12': "The Final Flicker",
-      '13': "Nálet"
+      '13': "Nálet",
+      '14': "Běh přes propasti",
+      '15': "Generátorový dvůr",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Bouřný potápěč",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Strážce relé",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Změnit zbraň",
       'tank': "Použít energetickou nádrž",
       'bolt': "Zavolat Bolta",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Plná energie",
+      'tankHintTouch': "Klepni: plná energie",
+      'progress': "Úroveň {n} z {total}",
     },
     'legend': {
       'move': "Pohyb",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGETICKÁ NÁDRŽ",
       'tankUsed': "PLNÁ SÍLA",
       'lastStand': "POSLEDNÍ ŠANCE",
-      'rampage': "Zuřivost!"
+      'rampage': "Zuřivost!",
+      'tankAuto': "NÁDRŽ TĚ ZACHRÁNILA!",
     },
     'tut': {
       'hold': "DRŽ",
@@ -214,7 +220,8 @@ export default {
       'bside': "STRANA B!",
       'core': "ZLATÉ JÁDRO!",
       'nohit': "ŽÁDNÝ ZÁSAH!",
-      'woof': "HAF!"
+      'woof': "HAF!",
+      'taunt': "CHYŤ MĚ, JESTLI TO DOKÁŽEŠ! CHA CHA CHA!",
     },
     'graphics': {
       'auto': "Automaticky",

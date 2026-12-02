@@ -11,9 +11,11 @@ export const PROGRESS_KEY = 'volt_progress'
 
 export interface VoltProgress { version: 1; currentLevel: number; unlockedCount: number; tanks?: number; found?: string[]; layout?: number }
 
-/** Which stage order the saved positions refer to. 2: the airship stage went in at position 5 (index 4). */
-export const LAYOUT = 2
+/** Which stage order the saved positions refer to. 2: the airship stage went in at position 5 (index 4).
+ *  3: stage 1 was split in three (fit test 0.5.1): two stages went in right after it, at indexes 1 and 2. */
+export const LAYOUT = 3
 const ADDED_AT = 4
+const SPLIT_AFTER = 0, SPLIT_ADDED = 2
 
 const isProgress = (v: unknown): v is Partial<VoltProgress> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -27,9 +29,16 @@ export const loadVoltProgress = (): Partial<VoltProgress> | null => {
   if (Array.isArray(v.found)) out.found = (v.found as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 64)
   // a save from before the airship stage: the positions at and past it moved one along. A player who had already got past
   // it keeps every stage they had open, and finds the new one open too.
-  if (((v as { layout?: number }).layout ?? 1) < LAYOUT) {
+  const layout = (v as { layout?: number }).layout ?? 1
+  if (layout < 2) {
     if ((out.currentLevel ?? 0) >= ADDED_AT) out.currentLevel! += 1
     if ((out.unlockedCount ?? 1) > ADDED_AT) out.unlockedCount! += 1
+  }
+  // a save from before the split: a player who had cleared the old stage 1 keeps every stage they had, and finds the two new
+  // ones open; one who never cleared it starts the new, shorter stage 1
+  if (layout < 3) {
+    if ((out.currentLevel ?? 0) > SPLIT_AFTER) out.currentLevel! += SPLIT_ADDED
+    if ((out.unlockedCount ?? 1) > SPLIT_AFTER + 1) out.unlockedCount! += SPLIT_ADDED
   }
   return out
 }

@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Drempel",
       '5': "Verzegelde kluis",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Condensatorrun",
       '8': "Onderstation",
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Naar de meltdown",
       '12': "The Final Flicker",
-      '13': "Luchtaanval"
+      '13': "Luchtaanval",
+      '14': "Klovenloop",
+      '15': "Generatorwerf",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Stormduiker",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Relaiswachter",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Wapen wisselen",
       'tank': "Energietank gebruiken",
       'bolt': "Roep Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Volle energie",
+      'tankHintTouch': "Tik: volle energie",
+      'progress': "Level {n} van {total}",
     },
     'legend': {
       'move': "Bewegen",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIETANK",
       'tankUsed': "VOLLE KRACHT",
       'lastStand': "LAATSTE REDDING",
-      'rampage': "Razernij!"
+      'rampage': "Razernij!",
+      'tankAuto': "GERED DOOR DE TANK!",
     },
     'tut': {
       'hold': "HOUD VAST",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-KANT!",
       'core': "GOUDEN KERN!",
       'nohit': "GEEN TREFFERS!",
-      'woof': "WOEF!"
+      'woof': "WOEF!",
+      'taunt': "VANG ME DAN, ALS JE KAN! HA HA HA!",
     },
     'graphics': {
       'auto': "Automatisch",

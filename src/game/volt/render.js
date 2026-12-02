@@ -14,7 +14,7 @@ import { drawHazardsBack, drawHazardsFront, drawBeacons } from './hazardsRender.
 import { radialReach, radialTargets } from './skills.js';
 import { drawDynamo, drawAura, drawExtractFront, FORMS, tinted } from './extractRender.js';
 import { formOf } from './extract.js';
-import { drawCallout } from './callouts.js';
+import { drawCallout, bake as bakeCallout, TAUNT } from './callouts.js';
 import { isNewFoe } from './newFoes.js';
 import { drawNewFoe, drawFoeLinks } from './foeRender.js';
 import { AIR, flying } from './flight.js';
@@ -172,6 +172,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (PERF.on) { PERF.t = performance.now(); PERF.frames++; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (PERF.skip.backdrop) { ctx.fillStyle = '#10162a'; ctx.fillRect(0, 0, cssW, cssH); } else drawBackdrop(ctx, cssW, cssH, world, view, time);
+  if (st.flyby) drawFlyby(ctx, cssW, cssH, st.flyby, time); // the sky hook: behind the playfield, in front of the skyline
   mk('drawBackdrop');
 
   ctx.save();
@@ -276,6 +277,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
 
   applyBloom(ctx); // roadmap #8
   mk('applyBloom');
+  if (st.flyby && !CLEAN_FEED) drawTaunt(ctx, cssW, cssH, st.flyby, (k) => (juice.tr ? juice.tr(k) : k)); // its words: over the world
 
   // flash overlay (screen space)
   if (juice.flash > 0) {
@@ -2034,8 +2036,76 @@ const drawBossRig = (ctx, b, time, player, cx, cy, anger, arenaH) => {
   let gaugeAt = cy < b._arenaH * 0.45 ? cy + H * (b.archetype === 'gunner' ? 0.98 : 0.72) : cy - H * 0.55;
   // the overlord is drawn lifted off the floor: its gauge rides above the crown as drawn
   if (b.archetype === 'overlord' && cy >= b._arenaH * 0.45) gaugeAt = cy + Math.min(b.h * 0.5 - H * 0.08, (b._arenaH - 80 - H * 0.3) - cy) - H * 1.04;
-  drawBossGauge(ctx, b, cx, gaugeAt, time);
+  if (!b.flyby) drawBossGauge(ctx, b, cx, gaugeAt, time);
   return true;
+};
+
+// THE SKY HOOK (fit test 0.5.1: a fifth of the players left in the first minute). Early in stage 1 the Storm Flutter — the
+// diver, a boss of the run — sweeps across the storm sky behind the playfield, swoops low, throws a bolt into the skyline and
+// is gone ahead, the way the hero is going; on the stage after each boss, the NEXT boss does the same (roadmap #11). It is
+// background: it touches nothing. Each boss flies in its own painted rig (no new art); until those pieces are in, its single
+// picture stands in; with neither, the sky stays as it is.
+const FLY_BOSS = { archetype: 'diver', flyby: true, x: 0, h: 100, armor: 1, maxArmor: 1, hitFlash: 0, telegraph: 0, state: 'hover', diveDir: 1 };
+/** The art a boss's fly-by draws with: its rig pieces and, as the stand-in, its single picture. */
+export const flybyArt = (archetype) => [...(BOSS_RIGS[archetype] || []).map((k) => `rig/${k}`), `boss/${archetype}`];
+/** Its pose at the bottom of the swoop: the diver dives, the overlord lunges on its rocket pack, the others keep flying. */
+const SWOOP_STATE = { diver: 'dive', overlord: 'dash' };
+/** The share of the crossing the taunt is up for. */
+export const TAUNT_FROM = 0.2, TAUNT_TO = 0.82;
+export const flybyPath = (u, W, H) => {
+  const swoop = Math.sin(u * Math.PI);
+  return { x: lerp(-0.2, 1.2, u) * W, y: H * (0.09 + 0.24 * swoop * swoop), swoop };
+};
+// THE TAUNT (roadmap #11, the stage after the first boss): a speech bubble rides above the bird for most of its crossing, its
+// tail down at the beak. The bird flies BEHIND the playfield; its words do not — they are drawn on top of the world (screen
+// space, after the scene), kept clear of the HUD band and the screen's edges. Painted once; it pops in and fades out like the
+// hero's callouts.
+const drawTaunt = (ctx, W, H, f, tr) => {
+  if (!f || !f.taunt || f.t < 0) return;
+  const u = f.t / f.dur;
+  if (u <= TAUNT_FROM || u >= TAUNT_TO) return;
+  const { x, y } = flybyPath(u, W, H), size = Math.min(W, H) * 0.24;
+  f.tauntImg ||= bakeCallout(TAUNT, tr('volt.say.taunt'));
+  const { canvas, w, h } = f.tauntImg, a = u - TAUNT_FROM;
+  const pop = a < 0.03 ? 0.3 + (a / 0.03) * 0.95 : a < 0.05 ? 1.25 - ((a - 0.03) / 0.02) * 0.25 : 1;
+  const out = Math.min(1, (TAUNT_TO - u) / 0.06);
+  const k = Math.min(1, (W * 0.46) / w) * pop * (0.6 + 0.4 * out); // never wider than about half the screen
+  const hw = (w * k) / 2, hh = (h * k) / 2;
+  const bx = clamp(x + w * k * 0.32, hw + 8, W - hw - 8);
+  const by = clamp(y - size * 0.62 - hh, hh + Math.min(110, H * 0.16), H - hh - 8); // (below the HUD's top band)
+  ctx.save(); ctx.globalAlpha = out; ctx.translate(bx, by); ctx.rotate(-0.06); ctx.scale(k, k);
+  ctx.drawImage(canvas, -w / 2, -h / 2, w, h);
+  ctx.restore();
+};
+
+const drawFlyby = (ctx, W, H, f, time) => {
+  if (!f || f.t < 0 || f.t >= f.dur) return;
+  const u = f.t / f.dur, { x, y } = flybyPath(u, W, H);
+  const size = Math.min(W, H) * 0.24; // the painted bird's height on screen
+  // the bolt it throws at the skyline at the bottom of its swoop (drawn first: it leaves from under the body)
+  if (f.bolt > 0) {
+    const k = clamp(f.bolt / 0.35, 0, 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const fg = ctx.createRadialGradient(f.boltX, H * 0.72, 0, f.boltX, H * 0.72, W * 0.4);
+    fg.addColorStop(0, `rgba(150,200,255,${0.28 * k})`); fg.addColorStop(1, 'rgba(150,200,255,0)');
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+    strokeBolt(ctx, f.boltX0, f.boltY0, f.boltX, H * 0.74, f.seed, { amp: 40, w: 2.4, col: '#7fb8ff', core: '#ffffff', alpha: 0.9 * k, branches: 4, seg: 18 });
+    ctx.restore();
+  }
+  const b = FLY_BOSS;
+  b.archetype = f.archetype || 'diver';
+  b.state = u > 0.3 && u < 0.56 ? (SWOOP_STATE[b.archetype] || 'hover') : 'hover';
+  b.x = x; // (the saucer tilts into its own drift)
+  ctx.save();
+  ctx.translate(x, y);
+  const s = size / (b.h * 1.45);
+  ctx.scale(s, s);
+  ctx.globalAlpha = 0.95;
+  if (!drawBossRig(ctx, b, time, null, 0, 0, 0, 1e6)) {
+    const e = sprite(`boss/${b.archetype}`);
+    if (e) drawSprite(ctx, e, 0, 0, (b.h * 1.45) / e.meta.h, 1);
+  }
+  ctx.restore();
 };
 
 // ── Power lines (rails.js): the cable the hero grinds along, with a pylon at each end ─────────────────────────────────────

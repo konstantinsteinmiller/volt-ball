@@ -75,7 +75,7 @@ const pick = (i: number): void => {
         span.nm {{ t(`volt.level.${lv.id}`) }}
         span.tag(v-if="lv.boss") {{ t('volt.select.boss') }}
         img.secret(v-if="tankIcon && i < screens.unlocked && secret(lv)" :src="tankIcon" :class="`is-${secret(lv)}`" alt="" aria-hidden="true" draggable="false")
-        img.core(v-if="coreIcon && i < screens.unlocked && hasSide(lv)" :src="coreIcon" :class="cores.has(lv.id) ? 'is-won' : 'is-open'" alt="" aria-hidden="true" draggable="false")
+        img.core(v-if="coreIcon && i < screens.unlocked && hasSide(lv)" :src="coreIcon" :class="cores.has(lv.bsideKey ?? lv.id) ? 'is-won' : 'is-open'" alt="" aria-hidden="true" draggable="false")
         span.tally(v-if="i < screens.unlocked && (lv.tanks?.length ?? 0) > 1" aria-hidden="true") {{ tally(lv) }}
         span.medals(v-if="i < screens.unlocked && medals[lv.id]?.some(Boolean)" :aria-label="t('volt.medal.title')")
           i(v-for="(on, k) in medals[lv.id]" :key="k" :class="[['is-speed', 'is-power', 'is-untouched'][k], { 'is-on': on }]")

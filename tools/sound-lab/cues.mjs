@@ -199,5 +199,13 @@ export const CUES = [
     s('Giant robot exploding: rumbling booms, metal debris and a thunder finale', 3.0),
     s('Series of punchy blasts into a massive shockwave and sizzling tail', 3.0),
     s('Big cartoon boss explosion with sparkling debris and a victorious ring', 3.0),
-    s('Overloading reactor whine into a colossal electric explosion', 3.0)] }
+    s('Overloading reactor whine into a colossal electric explosion', 3.0)] },
+  // ── the Storm Flutter's taunt (roadmap #11): its takes are MADE, not prompted here — a designed ElevenLabs voice laughing, plus
+  // two Sound Effects takes, each with the robot edge: tools/sound-lab/flutter-laugh.mjs. gen.mjs skips a `made` cue.
+  { id: 'flutter-laugh', made: 'tools/sound-lab/flutter-laugh.mjs', title: 'Storm Flutter laughs', note: 'The boss bird mocks the hero as it flies over stage 6 ("Catch me if you can! HA HA HA!"): an evil, robotic bird cackle, about 2-3 s.', prompts: [
+    { text: 'Designed voice (evil robotic cartoon bird): [mischievously] Heh heh heh... [cackles] HA HA HAAA! + robot edge', seconds: 2.8 },
+    { text: 'Designed voice: [mocking laughter] Hehehehe! Ha ha ha ha ha! + robot edge', seconds: 2.8 },
+    { text: 'Designed voice: [mocking laughter] HA HA HA HA HA HA! + robot edge', seconds: 2.8 },
+    { text: 'Sound effect: small robot bird villain, fast squawking cackle + robot edge', seconds: 2.2 },
+    { text: 'Sound effect: evil cartoon villain bird cackling, metallic vocoder edge + robot edge', seconds: 2.2 }] }
 ]

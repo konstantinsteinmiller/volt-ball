@@ -42,7 +42,8 @@ import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } fr
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
-import { drawScene, PERF } from './render.js';
+import { drawScene, PERF, flybyPath, flybyArt, TAUNT_FROM } from './render.js';
+import { loadArt } from './art.js';
 import { actionForCode } from './keyBindings';
 import { observeKey } from './keyLabels';
 import { Analytics } from './analytics.js';
@@ -62,13 +63,28 @@ const bossHintKey = (b) =>
 const GT = TUNING;
 const COARSE = () => !!window.matchMedia?.('(pointer: coarse)').matches; // a touch-first device has no physical layout to learn
 
+/** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
+const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
+/**
+ * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
+ * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
+ */
+export const flybyFor = (i) => {
+  if (LEVELS[i]?.id === 1) return 'diver';
+  if (i < 1 || !LEVELS[i - 1]?.boss || LEVELS[i]?.boss) return null;
+  for (let j = i + 1; j < LEVELS.length; j++) if (LEVELS[j].boss) return LEVELS[j].boss.archetype;
+  return null;
+};
+/** The stage right after the FIRST boss: the Storm Flutter crosses again, and this time it mocks the hero (bubble + cackle). */
+export const tauntsAt = (i) => i > 0 && i === LEVELS.findIndex((l) => l.boss) + 1;
+
 export class Game {
   /**
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
    *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean, bolt?: { load: () => boolean, save: (on: boolean) => void },
-   *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void },
+   *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void }, analytics?: (category: string, what: string, action: string) => void,
    *           tips?: { load: () => string[], save: (r: string[]) => void },
    *           cores?: { load: () => number[], save: (stage: number) => void } }} host
    */
@@ -145,14 +161,19 @@ export class Game {
     this._hud();
   }
 
-  useTank() {
+  /** Drink a carried tank: Volt to 100 %. `auto`: the bar was about to flatline and a tank was carried — it saves the life
+   *  by itself (fit test 0.5.1: players carried tanks and died of an empty bar anyway; the save shows what a tank is for). */
+  useTank(auto = false) {
     const p = this.player, s = this.prism_state;
     if (this.phase !== 'playing' || !p.alive || (s.tanks | 0) <= 0) return false;
     if (p.volt >= GT.voltMax) { this.audio.fizz(); return false; } // a refused input answers
     s.tanks = (s.tanks | 0) - 1;
     p.volt = GT.voltMax; p.debtTimer = GT.debtGrace;
-    this.juice.capsule(p.cx, p.cy, true); this.juice.flashScreen('#aef2ff', 0.25);
-    this.juice.spawnLabel('volt.fx.tankUsed', p.cx, p.cy - 40, '#7fe9ff', 30);
+    if (auto) p.invuln = Math.max(p.invuln, 1.2); // a moment to get out of whatever was draining it
+    this.an?.tank(auto ? 'auto' : 'manual');
+    this.juice.capsule(p.cx, p.cy, true); this.juice.flashScreen('#aef2ff', auto ? 0.45 : 0.25);
+    if (auto) this.juice.kick(5);
+    this.juice.spawnLabel(auto ? 'volt.fx.tankAuto' : 'volt.fx.tankUsed', p.cx, p.cy - 40, '#7fe9ff', 30);
     this.audio.capsule(true, 4);
     this._save(); this._hud();
     return true;
@@ -404,11 +425,19 @@ export class Game {
     this.input.beamHeld = this.input.radialHeld = false;
     this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
-    this.an?.levelStart(LEVELS[i].id, this.world.capsules.filter((c) => !c.bside && !c.bolt && !c.drop)); // a new attempt (analytics.js)
+    this.an?.levelStart(i + 1, this.world.capsules.filter((c) => !c.bside && !c.bolt && !c.drop)); // a new attempt (analytics.js)
     this.cp = { x: this.world.spawn.x, y: this.world.spawn.y };
     this.cpUsed = false; this.continued = false; this.ui.hideDown?.();
     this.run = createRecorder(); this.best = this.world.boss || this.world.flight ? null : loadGhost(LEVELS[i].id, this.world);
     this.fortIntroT = 0; this.flightStage = null;
+    // THE SKY HOOK (render.js drawFlyby): a few seconds into the stage, a boss sweeps across the sky — once a session per stage
+    this.flyby = null;
+    const sky = this.rush || this.world.flight || (this._flybys ||= new Set()).has(i) ? null : flybyFor(i);
+    if (sky) {
+      this._flybys.add(i);
+      this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -FLYBY.delay, dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
+      void loadArt(flybyArt(sky)).catch(() => {}); // its rig pieces: fetched now, small, never blocking
+    }
     this.bside = null; this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
@@ -495,6 +524,9 @@ export class Game {
       riding: this.player.ride ? this.player.ride.armor : null,
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
+      // the low-Volt helper (TankHint.vue): on the first stages, a tank carried and the bar under 30 %, it says what the tank does
+      tankHint: !!lv.gentle && (this.prism_state.tanks | 0) > 0 && this.phase === 'playing' && this.player.alive && !this.player.over && !this.player.ride && this.player.volt < 30,
+      levelTotal: LEVELS.length,
       progress: this._progress(),
       bolt: this.bolt.unlocked ? { cd: this.bolt.cd, cost: BOLT.cost, ready: this.bolt.cd <= 0 && this.player.volt >= BOLT.cost, pulse: this.bolt.pulse } : null,
       weapon: { id: this.arsenal.current, cost: this.arsenal.weapon.cost || 0, count: unlockedWeapons(this.prism_state.unlockedCount).length },
@@ -538,6 +570,9 @@ export class Game {
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     // analytics: ACTIVE play seconds (not paused, not frozen by a lesson, not behind the loader) and the first press of the attempt
     if (this.an && active && this.phase === 'playing' && !this.held) { this.an.play(dt, gdt > 0); if (!this.an.sawInput && this._anyInput()) this.an.input(); }
+    // (real time, not the world's: it also crosses while a first lesson holds the world still — the player who has not pressed
+    // anything yet is the one it is for)
+    if (this.flyby && active && this.phase === 'playing' && !this.held) this._stepFlyby(dt);
     this.acc += gdt;
     const ps = PERF.on ? performance.now() : 0;
     while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
@@ -575,10 +610,25 @@ export class Game {
     return !!(this._moveDir() || k.up || k.beam || k.radial || this.uiHold.beam || this.uiHold.radial || this.mouse.beam || this.mouse.radial || this.uiRise || P.move || P.beam || P.radial);
   }
 
+  /** The sky hook's clock: it waits out its delay, throws its bolt at the bottom of the swoop, and is gone. */
+  _stepFlyby(dt) {
+    const f = this.flyby;
+    f.t += dt;
+    if (f.bolt > 0) f.bolt = Math.max(0, f.bolt - dt);
+    if (!f.struck && f.t >= f.dur * FLYBY.strikeAt) {
+      f.struck = true;
+      const { x, y } = flybyPath(f.t / f.dur, this.cssW, this.cssH);
+      f.boltX0 = x; f.boltY0 = y + Math.min(this.cssW, this.cssH) * 0.06; f.boltX = x + this.cssW * 0.12; f.bolt = 0.35;
+      this.audio.strike?.(); this.juice.kick(4); this.juice.flashScreen('#cfe6ff', 0.12);
+    }
+    if (f.taunt && !f.laughed && f.t >= f.dur * TAUNT_FROM) { f.laughed = true; this.audio.laugh?.(); } // the cackle as the bubble pops
+    if (f.t >= f.dur) this.flyby = null;
+  }
+
   /** Where the player is, for the events sent as the page goes away: tens of % along the stage, and what the screen shows. */
   _anWhere() {
-    const w = this.world, x = this.player.cx;
-    return { progress: w.w > 0 ? x / w.w : 0, phase: this.host.isPaused() ? 'paused' : this.phase };
+    const w = this.world, x = this.player.cx, toExit = this._progress(); // (the way to the exit: the B-side room past it does not count)
+    return { progress: toExit ?? (w.w > 0 ? x / w.w : 0), phase: this.host.isPaused() ? 'paused' : this.phase };
   }
 
   isPortrait() { return this.cssH > this.cssW * 1.1; }
@@ -693,7 +743,7 @@ export class Game {
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
-      heroHidden: this.heroHidden, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
+      heroHidden: this.heroHidden, flyby: this.flyby, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
       ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
   }
 
@@ -864,7 +914,7 @@ export class Game {
     // counts down to flatline. Climb back to ≥0 (capsules) to reset it.
     const p = this.player;
     if (p.alive) {
-      if (p.volt < 0) { p.debtTimer -= dt; if (p.volt <= -GT.voltMax || p.debtTimer <= 0) p.alive = false; }
+      if (p.volt < 0) { p.debtTimer -= dt; if ((p.volt <= -GT.voltMax || p.debtTimer <= 0) && !this.useTank(true)) p.alive = false; }
       else p.debtTimer = GT.debtGrace;
     }
     // Debt is legible (plan A1): a heartbeat that quickens toward flatline (the red
@@ -1212,7 +1262,7 @@ export class Game {
   _die() {
     if (this.phase !== 'playing') return;
     const p = this.player;
-    this.an?.death(this._deathCause());
+    this.an?.death(this._deathCause(), this._anWhere().progress);
     const dx = p.cx, dy = p.cy;
     this.audio.death(); this.audio.silenceHum && this.audio.silenceHum();
     if (this.world.flight && this.flightStage) {
@@ -1233,6 +1283,14 @@ export class Game {
     // Second death on a normal stage, a rewarded ad ready, no continue used yet
     // this run: freeze on the spot and let the player choose (roadmap Phase 3) —
     // a video to continue right here at full Volt, or restart the stage.
+    // THE FIRST STAGES FORGIVE (fit test 0.5.1: a second death sent a first-timer back to the start of a 16 400-unit stage 1,
+    // and 94 % never cleared it). On a `gentle` stage every life comes back at the furthest of the last ground touched and the
+    // last lit beacon: never a restart, never the continue screen.
+    if (this.world.level?.gentle && !this.world.boss) {
+      const lit = this._beacon();
+      if (lit && (!this.cp || lit.x >= this.cp.x)) { this.juice.death(dx, dy); this._toBeacon(lit); return; }
+      this.cpUsed = false; // → the checkpoint respawn below, every time
+    }
     if (!this.world.boss && this.cpUsed && !this.continued && this.host.canContinue?.()) {
       this.juice.death(dx, dy);
       this.phase = 'down'; this.host.onPhase?.('down');
@@ -1258,7 +1316,7 @@ export class Game {
     const cp = this.cp || this.world.spawn;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
     p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
-    p.volt = GT.checkpointVolt;
+    p.volt = this.world.level?.gentle ? GT.gentleVolt : GT.checkpointVolt;
     p.invuln = 1.0; // brief mercy invuln on respawn
     this._arrive();
     this.juice.say('oof');

@@ -9,7 +9,7 @@ import { stageArt } from '@/game/volt/assetPlan.js'
 import { DT, makeGame } from './bossBot'
 
 const flat = () => {
-  const g = makeGame(0); g.introT = 0
+  const g = makeGame(3); g.introT = 0; g.tut.retire() // (a long stage with no first-play lessons: the first three are short and gentle now)
   g.world.enemies = []; g.world.traps = []; g.world.breakables = []; g.world.mechs = []
   g.world.platforms = [{ x: 0, y: 720, w: 3000, h: 200 }]
   g.player.reset(900, 678, 1)
@@ -27,9 +27,9 @@ describe('which stages carry them', () => {
     }
   })
   it('their paintings are loaded with their stage', () => {
-    expect(stageArt(LEVELS[5])).toEqual(expect.arrayContaining(['rig/bomber-body', 'rig/swarm-bug']))
-    expect(stageArt(LEVELS[7])).toEqual(expect.arrayContaining(['rig/brute-body', 'prop/mech-wrecked']))
-    expect(stageArt(LEVELS[6])).toContain('rig/chick-body')
+    expect(stageArt(LEVELS[7])).toEqual(expect.arrayContaining(['rig/bomber-body', 'rig/swarm-bug']))
+    expect(stageArt(LEVELS[9])).toEqual(expect.arrayContaining(['rig/brute-body', 'prop/mech-wrecked']))
+    expect(stageArt(LEVELS[8])).toContain('rig/chick-body')
   })
 })
 
@@ -85,7 +85,7 @@ describe('the swarm', () => {
 
 describe('the Diver and its chicks', () => {
   it('spawns up to three that follow, barely hurt and drop no energy', () => {
-    const g = makeGame(6); g.introT = 0
+    const g = makeGame(8); g.introT = 0
     step(g, 14, () => { g.player.volt = 100; g.player.invuln = 1 })
     const chicks = g.world.enemies.filter((e) => e.type === 'chick' && e.alive)
     expect(chicks.length).toBeGreaterThanOrEqual(1)
@@ -108,7 +108,7 @@ describe('every boss', () => {
     })
     return { seen, raged, mines, wind, barrage, cross }
   }
-  for (const [lv, name] of [[2, 'Gunner'], [6, 'Storm Flicker'], [9, 'Bastion Flicker'], [12, 'The Final Flicker']]) {
+  for (const [lv, name] of [[4, 'Gunner'], [8, 'Storm Flutter'], [11, 'Bastion Flicker'], [14, 'The Final Flicker']]) {
     it(`${name} slams, gets stuck on the floor, and rages once for 8 seconds below half`, () => {
       const r = states(lv, 60, 0.6)
       expect(r.seen.has('plunge'), 'slams').toBe(true)
@@ -119,7 +119,7 @@ describe('every boss', () => {
     it(`${name} does not rage while it is above half`, () => { expect(states(lv, 12).raged).toBe(0) })
   }
   it('each has its own new attacks', () => {
-    const gunner = states(2, 90, 0.45), diver = states(6, 90, 0.45), warden = states(9, 200, 0.45)
+    const gunner = states(4, 90, 0.45), diver = states(8, 90, 0.45), warden = states(11, 200, 0.45)
     expect(gunner.mines, 'mines').toBeGreaterThan(0)
     expect(gunner.barrage, 'walking barrage').toBeGreaterThan(0)
     expect(diver.wind, 'gust').toBeGreaterThan(0)
@@ -128,7 +128,7 @@ describe('every boss', () => {
   it('a slam hits 35 percent harder than it did', () => { expect(T.slamMult).toBe(1.35) })
   it('a shot from the floor wins back less than one from a perch', () => {
     const caps = (y) => {
-      const g = makeGame(2); g.world.capsules = []
+      const g = makeGame(4); g.world.capsules = []
       g.player.y = y
       bossTakeHit(g.world, null, null, g.player, 1)
       return g.world.capsules.reduce((t, c) => t + (c.big ? 30 : 10), 0)
@@ -139,7 +139,7 @@ describe('every boss', () => {
 
 describe('the foreman (stage 7)', () => {
   const arena = () => {
-    const g = makeGame(7); g.introT = 0
+    const g = makeGame(9); g.introT = 0
     const pas = g.world.level.passages.find((p) => p.kind === 'boss')
     const boss = g.world.enemies.find((e) => e.type === 'brute')
     const m = g.world.mechs.find((q) => q.noReboot)

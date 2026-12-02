@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Llindar",
       '5': "Cambra segellada",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Cursa del condensador",
       '8': "Subestació",
       '9': "Bastion Flicker",
       '10': "Cascada",
       '11': "Cap a la fusió",
       '12': "The Final Flicker",
-      '13': "Atac aeri"
+      '13': "Atac aeri",
+      '14': "Cursa d'escletxes",
+      '15': "Pati dels generadors",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Cabussador de tempestes",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Guardià de relés",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Canvia d’arma",
       'tank': "Fes servir el dipòsit d’energia",
       'bolt': "Crida en Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Energia plena",
+      'tankHintTouch': "Toca: energia plena",
+      'progress': "Fase {n} de {total}",
     },
     'legend': {
       'move': "Moure’s",
@@ -122,7 +127,8 @@ export default {
       'tank': "DIPÒSIT D’ENERGIA",
       'tankUsed': "ENERGIA AL MÀXIM",
       'lastStand': "ÚLTIMA OPORTUNITAT",
-      'rampage': "Fúria!"
+      'rampage': "Fúria!",
+      'tankAuto': "EL TANC T'HA SALVAT!",
     },
     'tut': {
       'hold': "MANTÉN",
@@ -214,7 +220,8 @@ export default {
       'bside': "CARA B!",
       'core': "NUCLI D'OR!",
       'nohit': "CAP COP!",
-      'woof': "GUAU!"
+      'woof': "GUAU!",
+      'taunt': "ATRAPA'M SI POTS! HA HA HA!",
     },
     'graphics': {
       'auto': "Automàtic",

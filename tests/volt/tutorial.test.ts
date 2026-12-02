@@ -234,7 +234,7 @@ describe('first-play coach', () => {
   })
 
   it('stage 2 teaches the dash at the low ceiling (the run goes on to the first boss)', () => {
-    const { g, box } = tutGame(1, { v: 1, done: ['move', 'double', 'energy', 'walljump', 'hurt', 'low'], over: false })
+    const { g, box } = tutGame(3, { v: 1, done: ['move', 'double', 'energy', 'walljump', 'hurt', 'low'], over: false }) // Conductor: fourth since the split
     const t = run(g, (gg, st) => obedient(gg, st), 14, (gg) => gg.tut.done.has('dash'))
     expect(t).toBeLessThan(14)
     run(g, () => ({ move: 1 }), 1.2)
@@ -247,7 +247,7 @@ describe('first-play coach', () => {
   const ALL_BUT_ARMOR = ['move', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash']
 
   it('the first boss: after the name plate it freezes on the boss, and only a cracked plate completes it', () => {
-    const { g, box } = makeGameAt(2, ALL_BUT_ARMOR)
+    const { g, box } = makeGameAt(4, ALL_BUT_ARMOR)
     g.introT = TUNING.bossIntroTime // the name plate is up: no lesson under it
     for (let i = 0; i < 30; i++) frame(g, {})
     expect(g.tut.cur).toBe(null)
@@ -271,7 +271,7 @@ describe('first-play coach', () => {
   })
 
   it('the boss lesson never dead-locks: a player who touches nothing gets the clock back', () => {
-    const { g } = makeGameAt(2, ALL_BUT_ARMOR)
+    const { g } = makeGameAt(4, ALL_BUT_ARMOR)
     let frozen = 0
     for (let i = 0; i < 60 * 12; i++) { frame(g, {}); if (g.tut.timeScale < 0.01) frozen++ }
     expect(frozen).toBeGreaterThan(0)
@@ -280,7 +280,7 @@ describe('first-play coach', () => {
   })
 
   it('beating the first boss ends the run for good', () => {
-    const { g, box } = makeGameAt(2, ALL_BUT_ARMOR)
+    const { g, box } = makeGameAt(4, ALL_BUT_ARMOR)
     g._win(true)
     expect(g.tut.active).toBe(false)
     expect(box.rec.over).toBe(true)
@@ -305,7 +305,7 @@ describe('first-play coach', () => {
   })
 
   it('every ghost demo performs its move with the real physics', () => {
-    const lv0 = makeGame(0), lv1 = makeGame(1)
+    const lv0 = makeGame(0), lv1 = makeGame(3)
     const at = (x, y, extra = {}) => ({ x, y, w: 34, h: 42, vx: 0, vy: 0, facing: 1, airJumps: 1, onGround: true, ...extra, get cx() { return this.x + 17 } })
     expect(DEMOS.move(lv0.world, at(110, 678)).ok).toBe(true)
     // from anywhere the lesson can freeze: one jump before the step, one more in the air, onto the block

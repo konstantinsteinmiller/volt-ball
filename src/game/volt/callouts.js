@@ -30,6 +30,8 @@ export const CALLOUTS = {
   nohit: { pri: 5, cool: 1, style: 'bubble', fill: '#fff4e0', ink: '#c2361f', size: 30, silent: true }
 };
 const LIFE = 1.15, SMALL_GAP = 1.6;
+/** The Storm Flutter's taunt from the sky (roadmap #11): a speech bubble in the bird's own colours. */
+export const TAUNT = { style: 'bubble', fill: '#fff1d6', ink: '#c2361f', size: 30 };
 
 export const createCallouts = () => ({ cur: null, clock: 0, last: {}, quietUntil: 0 });
 
@@ -54,8 +56,8 @@ export const clearCallout = (c) => { c.cur = null; };
 const INK = '#0a0812';
 const TAU = Math.PI * 2;
 
-/** Paint one callout (box + words) into its own canvas, at 2x for crispness. */
-const bake = (def, text) => {
+/** Paint one callout (box + words) into its own canvas, at 2x for crispness. (Also the flying boss's taunt: render.js drawFlyby.) */
+export const bake = (def, text) => {
   const k = 2, size = def.size;
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `${size}px ${CALLOUT_FONT}`;

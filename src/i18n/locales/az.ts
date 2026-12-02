@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Hədd",
       '5': "Möhürlü seyf",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensator qaçışı",
       '8': "Yarımstansiya",
       '9': "Bastion Flicker",
       '10': "Kaskad",
       '11': "Ərimə həddində",
       '12': "The Final Flicker",
-      '13': "Səma basqını"
+      '13': "Səma basqını",
+      '14': "Boşluq qaçışı",
+      '15': "Generator meydançası",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Fırtına dalğıcı",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Rele keşikçisi",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Silahı dəyiş",
       'tank': "Enerji çənindən istifadə et",
       'bolt': "Bolt’u çağır",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Tam enerji",
+      'tankHintTouch': "Toxun: tam enerji",
+      'progress': "Mərhələ {n} / {total}",
     },
     'legend': {
       'move': "Hərəkət",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERJİ ÇƏNİ",
       'tankUsed': "TAM GÜC",
       'lastStand': "SON ŞANS",
-      'rampage': "Qəzəb!"
+      'rampage': "Qəzəb!",
+      'tankAuto': "TANK XİLAS ETDİ!",
     },
     'tut': {
       'hold': "SAXLA",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-TƏRƏF!",
       'core': "QIZIL NÜVƏ!",
       'nohit': "VURULMA YOX!",
-      'woof': "HAV!"
+      'woof': "HAV!",
+      'taunt': "BACARIRSANSA, TUT MƏNİ! HA HA HA!",
     },
     'graphics': {
       'auto': "Avtomatik",

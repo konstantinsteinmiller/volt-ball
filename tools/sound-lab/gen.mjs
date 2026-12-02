@@ -34,6 +34,7 @@ mkdirSync(out, { recursive: true })
 const manifest = []
 for (const cue of CUES) {
   if (only?.length && !only.includes(cue.id)) continue
+  if (cue.made) { console.log(`${cue.id}: made by ${cue.made}, not prompted here`); continue }
   for (let i = 0; i < Math.min(takes, cue.prompts.length); i++) {
     const p = cue.prompts[i]
     const file = `${cue.id}-${i + 1}.mp3`

@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "ขีดจำกัด",
       '5': "ห้องนิรภัยผนึก",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "วิ่งตัวเก็บประจุ",
       '8': "สถานีไฟฟ้าย่อย",
       '9': "Bastion Flicker",
       '10': "น้ำตก",
       '11': "ใกล้หลอมละลาย",
       '12': "The Final Flicker",
-      '13': "บุกน่านฟ้า"
+      '13': "บุกน่านฟ้า",
+      '14': "วิ่งข้ามช่องว่าง",
+      '15': "ลานเครื่องปั่นไฟ",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "นักดำพายุ",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "ผู้พิทักษ์รีเลย์",
@@ -44,7 +46,10 @@ export default {
       'weapon': "เปลี่ยนอาวุธ",
       'tank': "ใช้ถังพลังงาน",
       'bolt': "เรียกโบลต์",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "พลังงานเต็ม",
+      'tankHintTouch': "แตะ: พลังงานเต็ม",
+      'progress': "ด่าน {n} จาก {total}",
     },
     'legend': {
       'move': "เดิน",
@@ -122,7 +127,8 @@ export default {
       'tank': "ถังพลังงาน",
       'tankUsed': "พลังเต็ม",
       'lastStand': "โอกาสสุดท้าย",
-      'rampage': "คลั่ง!"
+      'rampage': "คลั่ง!",
+      'tankAuto': "ถังพลังช่วยไว้!",
     },
     'tut': {
       'hold': "กดค้าง",
@@ -214,7 +220,8 @@ export default {
       'bside': "ด้าน B!",
       'core': "แกนทองคำ!",
       'nohit': "ไม่โดนเลย!",
-      'woof': "โฮ่ง!"
+      'woof': "โฮ่ง!",
+      'taunt': "จับให้ได้สิ! ฮ่า ฮ่า ฮ่า!",
     },
     'graphics': {
       'auto': "อัตโนมัติ",

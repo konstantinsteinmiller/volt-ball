@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "阈值",
       '5': "封印金库",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "电容疾驰",
       '8': "变电站",
       '9': "Bastion Flicker",
       '10': "级联",
       '11': "熔毁边缘",
       '12': "The Final Flicker",
-      '13': "天空突袭"
+      '13': "天空突袭",
+      '14': "裂隙奔跑",
+      '15': "发电机厂",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "风暴俯冲者",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "继电守卫",
@@ -44,7 +46,10 @@ export default {
       'weapon': "切换武器",
       'tank': "使用能量罐",
       'bolt': "呼叫博尔特",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "能量全满",
+      'tankHintTouch': "点击：能量全满",
+      'progress': "第 {n} / {total} 关",
     },
     'legend': {
       'move': "移动",
@@ -122,7 +127,8 @@ export default {
       'tank': "能量罐",
       'tankUsed': "能量全满",
       'lastStand': "绝境求生",
-      'rampage': "狂暴！"
+      'rampage': "狂暴！",
+      'tankAuto': "能量罐救了你！",
     },
     'tut': {
       'hold': "按住",
@@ -214,7 +220,8 @@ export default {
       'bside': "B面！",
       'core': "黄金核心！",
       'nohit': "无伤！",
-      'woof': "汪！"
+      'woof': "汪！",
+      'taunt': "有本事来抓我啊！哈哈哈！",
     },
     'graphics': {
       'auto': "自动",

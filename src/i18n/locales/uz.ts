@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Ostona",
       '5': "Muhrlangan xazina",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensator yugurishi",
       '8': "Podstansiya",
       '9': "Bastion Flicker",
       '10': "Kaskad",
       '11': "Erish arafasida",
       '12': "The Final Flicker",
-      '13': "Osmon hujumi"
+      '13': "Osmon hujumi",
+      '14': "Jarlik yugurishi",
+      '15': "Generator hovlisi",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Bo‘ron g‘avvosi",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Rele qo‘riqchisi",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Qurolni almashtirish",
       'tank': "Energiya bakini ishlatish",
       'bolt': "Boltni chaqirish",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Toʻliq energiya",
+      'tankHintTouch': "Bosing: toʻliq energiya",
+      'progress': "Bosqich {n} / {total}",
     },
     'legend': {
       'move': "Yurish",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIYA BAKI",
       'tankUsed': "TO‘LIQ QUVVAT",
       'lastStand': "SO'NGGI IMKONIYAT",
-      'rampage': "Gʻazab!"
+      'rampage': "Gʻazab!",
+      'tankAuto': "BAK QUTQARDI!",
     },
     'tut': {
       'hold': "BOSIB TUR",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-TOMON!",
       'core': "OLTIN YADRO!",
       'nohit': "URILMASDAN!",
-      'woof': "HAV!"
+      'woof': "HAV!",
+      'taunt': "QOʻLINGDAN KELSA, USHLAB OL! HA HA HA!",
     },
     'graphics': {
       'auto': "Avto",

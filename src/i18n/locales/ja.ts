@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "しきい値",
       '5': "封印の金庫",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "キャパシターラン",
       '8': "変電所",
       '9': "Bastion Flicker",
       '10': "カスケード",
       '11': "メルトダウン前夜",
       '12': "The Final Flicker",
-      '13': "空の強襲"
+      '13': "空の強襲",
+      '14': "ギャップラン",
+      '15': "発電機ヤード",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "ストームダイバー",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "リレーの番人",
@@ -44,7 +46,10 @@ export default {
       'weapon': "武器を切り替え",
       'tank': "Eタンクを使う",
       'bolt': "ボルトを呼ぶ",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "エネルギー全回復",
+      'tankHintTouch': "タップ：エネルギー全回復",
+      'progress': "ステージ {n}/{total}",
     },
     'legend': {
       'move': "移動",
@@ -122,7 +127,8 @@ export default {
       'tank': "Eタンク",
       'tankUsed': "フルパワー",
       'lastStand': "ラストスタンド",
-      'rampage': "大暴れ！"
+      'rampage': "大暴れ！",
+      'tankAuto': "Eタンクで復活！",
     },
     'tut': {
       'hold': "長押し",
@@ -214,7 +220,8 @@ export default {
       'bside': "Bサイド！",
       'core': "黄金のコア！",
       'nohit': "ノーヒット！",
-      'woof': "ワン！"
+      'woof': "ワン！",
+      'taunt': "つかまえてみな！ハハハ！",
     },
     'graphics': {
       'auto': "自動",

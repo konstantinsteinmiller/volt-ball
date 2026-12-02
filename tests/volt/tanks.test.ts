@@ -10,7 +10,10 @@ const grab = (g) => { const t = g.world.tanks[0]; g.player.x = t.x - g.player.w 
 
 describe('energy tanks', () => {
   it('stages 1, 4 and 5 each hide one', () => {
-    for (const lvl of [0, 1, 3, 5]) expect(makeGame(lvl).world.tanks.filter((t) => !t.bolt).length).toBe(2) // the stage's own and the one at the top of its climb
+    for (const lvl of [3, 5, 7]) expect(makeGame(lvl).world.tanks.filter((t) => !t.bolt).length).toBe(2) // the stage's own and the one at the top of its climb
+    // stage 1 (since the split): its secret one and one on the path nobody can miss; the generator yard: the one atop its climb
+    expect(makeGame(0).world.tanks.map((t) => t.id).sort()).toEqual(['p1', 's1'])
+    expect(makeGame(2).world.tanks.filter((t) => !t.bolt)).toHaveLength(1)
   })
   it('picking one up carries it, marks it found and saves at once', () => {
     let saved = null

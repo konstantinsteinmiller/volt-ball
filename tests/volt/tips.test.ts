@@ -40,7 +40,7 @@ describe('mechanic tips', () => {
     expect(g.tips.render).toBe(null)
   })
   it('the beacon tip: freezes at the first beacon, releases by itself, never repeats', () => {
-    const { g, box } = tipGame(1, TIP_IDS.filter((t) => t !== 'beacon'))
+    const { g, box } = tipGame(3, TIP_IDS.filter((t) => t !== 'beacon'))
     put(g, 1560, 958); step(g, 2)
     expect(g.tips.render?.id).toBe('beacon')
     expect(g.tips.timeScale).toBe(0)
@@ -52,7 +52,7 @@ describe('mechanic tips', () => {
     expect(g.tips.render).toBe(null)
   })
   it('an input after the countdown hands the clock back, one before it does not', () => {
-    const { g } = tipGame(1)
+    const { g } = tipGame(3)
     put(g, 1560, 958); step(g, 2)
     step(g, 45)
     g.tips.press('jump'); step(g, 1)
@@ -64,7 +64,7 @@ describe('mechanic tips', () => {
     expect(g.tips.timeScale).toBe(1)
   })
   it('three clicks in a row dismiss a tip during its countdown; two, or slow ones, do not', () => {
-    const { g } = tipGame(1)
+    const { g } = tipGame(3)
     put(g, 1560, 958); step(g, 2)
     g.tips.click(); step(g, 3); g.tips.click(); step(g, 3)
     expect(g.tips.timeScale).toBe(0) // two are not enough
@@ -74,8 +74,8 @@ describe('mechanic tips', () => {
     expect(g.tips.timeScale).toBe(1)
   })
   const MET = [
-    ['threshold', 3, 380, 718], ['surge', 3, 2560, 718], ['updraft', 3, 4800, 700], ['spring', 1, 3780, 958],
-    ['crumble', 1, 4120, 958], ['switch', 8, 600, 318], ['phase', 5, 480, 998], ['burst', 1, 1640, 958]
+    ['threshold', 5, 380, 718], ['surge', 5, 2560, 718], ['updraft', 5, 4800, 700], ['spring', 3, 3780, 958],
+    ['crumble', 3, 4120, 958], ['switch', 10, 600, 318], ['phase', 7, 480, 998], ['burst', 3, 1640, 958]
   ]
   for (const [id, lv, x, y] of MET) {
     it(`${id}: arms where it is first met`, () => {
@@ -86,7 +86,7 @@ describe('mechanic tips', () => {
     })
   }
   it('the robot tips: hop in beside the empty suit, then the fist once aboard', () => {
-    const { g } = tipGame(0, TIP_IDS.filter((t) => t !== 'mech' && t !== 'punch'))
+    const { g } = tipGame(2, TIP_IDS.filter((t) => t !== 'mech' && t !== 'punch')) // the robot's yard: the generator yard since the split
     const m = g.world.mechs[0]
     put(g, m.x - 160, m.y + m.h - 42); step(g, 2)
     expect(g.tips.render?.id).toBe('mech')
@@ -99,8 +99,8 @@ describe('mechanic tips', () => {
   })
   it('there is no relay tip any more: bosses have health bars, not shields', () => { expect(TIP_IDS).not.toContain('relay') })
   it('the weapon tip stays as a pointer until the weapon is switched', () => {
-    const { g } = tipGame(3, TIP_IDS.filter((t) => t !== 'weapon'))
-    g.prism_state.unlockedCount = 4
+    const { g } = tipGame(5, TIP_IDS.filter((t) => t !== 'weapon'))
+    g.prism_state.unlockedCount = 6
     g.time = 1; put(g, 120, 718); step(g, 2)
     expect(g.tips.render?.id).toBe('weapon')
     step(g, 60 * 13)
@@ -121,7 +121,7 @@ describe('mechanic tips', () => {
     expect(g.world.exitLocked).toBe(false)
   })
   it('skip retires every tip', () => {
-    const { g, box } = tipGame(1)
+    const { g, box } = tipGame(3)
     put(g, 1560, 958); step(g, 2)
     g.tips.retire()
     expect(g.tips.timeScale).toBe(1)

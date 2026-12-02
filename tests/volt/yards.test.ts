@@ -7,8 +7,8 @@ import { DT, makeGame } from './bossBot'
 const yards = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.passages?.some((p) => p.kind === 'discharge'))
 
 describe('the static yards', () => {
-  it('one on stages 1, 4, 7 and 10', () => {
-    expect(yards.map(([, l]) => l.id)).toEqual([1, 4, 7, 10])
+  it('one in the gap run (id 14, out of the old stage 1) and on stages 4, 7 and 10', () => {
+    expect(yards.map(([, l]) => l.id)).toEqual([14, 4, 7, 10])
   })
   for (const [i, l] of yards) {
     const pas = l.passages.find((p) => p.kind === 'discharge')

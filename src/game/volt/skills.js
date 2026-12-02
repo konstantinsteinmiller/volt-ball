@@ -86,7 +86,7 @@ export class Skills {
     const cost = isMax ? ST.costBeamMax : lerp(ST.costBeamTap, ST.costBeamMax, frac);
     if (!player.canSpend(Math.min(cost, 0.0001))) { audio?.fizz(); return; } // a refused shot answers
     const thick = isMax ? view.h * ST.beamMaxThick : lerp(ST.beamChargeThickMin, ST.beamChargeThickMax, frac);
-    const dmg = isMax ? ST.beamMaxDmg : lerp(ST.beamTapDmg, ST.beamMaxDmg * 0.5, frac);
+    const dmg = isMax ? ST.beamMaxDmg : lerp(ST.beamTapDmg, ST.beamChargeDmgMax, frac);
     const dir = player.facing;
     const x0 = player.cx, yC = player.cy;
     const reach = isMax ? view.w : lerp(player.fly ? 640 : 300, view.w, frac); // aboard the airship even a tap carries across the sky
@@ -119,13 +119,20 @@ export class Skills {
       if (world.damageEnemy(e, dmg, isMax ? 'max' : 'beam', player.cx)) killed = true;
       if ((e.hitTick | 0) !== tick) struck = true;
     }
-    for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) world.damageBreakable(b, dmg); }
+    let walled = false; // a crystal plug, a generator or a barrel took it: the shot did its job
+    for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) { world.damageBreakable(b, dmg); walled = true; } }
     if (world.boss && world.boss.alive && touches(world.boss)) { hits.push({ x: world.boss.x + world.boss.w / 2, y: world.boss.y + world.boss.h / 2 }); bossTakeHit(world, juice, audio, player, isMax ? 1 : frac); struck = true; } // every shot hurts, in proportion to its charge
     if (killed && isMax) juice?.hitstop(ST.hitstopKill); // hitstop on a Max Power kill (roadmap #5)
     if (struck && isMax) juice?.impact?.(dir); // once per shot, however many it went through
 
+    // A BIG SHOT PAYS IN TWO PARTS (owner, 2026-12-02): a full charge, or one past half, costs `bigShotBase` of its price up front
+    // and the rest only when it hits — a foe, the boss, or a breakable wall. The beam is hitscan, so both are known here and it is
+    // ONE payment: a miss costs two thirds, a hit the full price. (No refund afterwards: nothing to cap, nothing to stack.)
+    const big = isMax || frac > ST.bigShotAbove;
+    const due = big && !hits.length && !walled ? cost * ST.bigShotBase : cost;
+    this.lastCost = due;
     // spend AFTER firing: an unaffordable shot is fatal (GDD warning), unless the last stand catches it once
-    player.spend(this._pay(player, cost, juice, audio));
+    player.spend(this._pay(player, due, juice, audio));
     player.fireT = 0.2;
     world.beamBlast = { x: band.x, y: band.y, w: band.w, h: band.h, dir, x0, yC, len, rows, hits, frac: isMax ? 1 : frac, life: isMax ? ST.beamMaxDuration : 0.18, maxLife: isMax ? ST.beamMaxDuration : 0.18, max: isMax };
     pulverise(world); // the shots already in the band die with the release

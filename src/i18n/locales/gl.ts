@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Limiar",
       '5': "Cofre selado",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Carreira do condensador",
       '8': "Subestación",
       '9': "Bastion Flicker",
       '10': "Fervenza",
       '11': "Cara á fusión",
       '12': "The Final Flicker",
-      '13': "Asalto aéreo"
+      '13': "Asalto aéreo",
+      '14': "Carreira de fendas",
+      '15': "Patio dos xeradores",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Mergullador da tormenta",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Gardián de relés",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Cambiar de arma",
       'tank': "Usar tanque de enerxía",
       'bolt': "Chamar a Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Enerxía completa",
+      'tankHintTouch': "Toca: enerxía completa",
+      'progress': "Fase {n} de {total}",
     },
     'legend': {
       'move': "Moverse",
@@ -122,7 +127,8 @@ export default {
       'tank': "TANQUE DE ENERXÍA",
       'tankUsed': "ENERXÍA AO MÁXIMO",
       'lastStand': "ÚLTIMA OPORTUNIDADE",
-      'rampage': "Furia!"
+      'rampage': "Furia!",
+      'tankAuto': "O TANQUE SALVOUTE!",
     },
     'tut': {
       'hold': "MANTÉN",
@@ -214,7 +220,8 @@ export default {
       'bside': "CARA B!",
       'core': "NÚCLEO DOURADO!",
       'nohit': "SEN GOLPES!",
-      'woof': "GUAU!"
+      'woof': "GUAU!",
+      'taunt': "COLLEME SE PODES! HA HA HA!",
     },
     'graphics': {
       'auto': "Automático",

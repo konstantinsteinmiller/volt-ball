@@ -18,6 +18,7 @@ import WeaponChip from './WeaponChip.vue'
 import TankChip from './TankChip.vue'
 import BoltChip from './BoltChip.vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
+import { LEVELS } from '@/game/volt/levels.js'
 
 const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
 const { t } = useI18n()
@@ -28,6 +29,10 @@ const hasAds = adProviderName !== 'noop'
 const badgeTap = (): void => { if (hasAds) registerAdChordTap('rewarded') }
 const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') registerAdChordTap('interstitial') }
 
+// The run's progress strip: one pip per stage, the bosses as diamonds. A first-timer sees at once that the game goes on and how
+// far the next boss is (fit test 0.5.1: 94 % never saw a second stage, nothing on screen said there was one).
+const pips = (LEVELS as { boss?: unknown }[]).map((l) => !!l.boss)
+
 </script>
 
 <template lang="pug">
@@ -35,7 +40,10 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
     FHudButton.hud-btn(tone="blue" icon="menu" :aria-label="t('volt.hud.stages')" @click="emit('stages')")
     .stage-plate(@pointerdown="badgeTap")
       .stage-num {{ hud.levelNum }}
-      .stage-name {{ t(`volt.level.${hud.levelId}`) }}
+      .stage-text
+        .stage-name {{ t(`volt.level.${hud.levelId}`) }}
+        .stage-pips(role="img" :aria-label="t('volt.hud.progress', { n: hud.levelNum, total: pips.length })")
+          span.pip(v-for="(boss, i) in pips" :key="i" :class="{ 'is-boss': boss, 'is-done': i < hud.levelNum - 1, 'is-here': i === hud.levelNum - 1 }")
     WeaponChip
     TankChip
     BoltChip
@@ -80,6 +88,43 @@ const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') 
   align-items: center
   justify-content: center
   color: var(--ui-ink)
+
+.stage-text
+  display: flex
+  flex-direction: column
+  gap: 0.2em
+  min-width: 0
+
+.stage-pips
+  display: flex
+  align-items: center
+  gap: 0.18em
+  line-height: 0
+
+.pip
+  flex: 0 0 auto
+  width: 0.42em
+  height: 0.42em
+  background: color-mix(in srgb, var(--ui-text) 22%, transparent)
+  &.is-boss
+    width: 0.5em
+    height: 0.5em
+    transform: rotate(45deg)
+    background: color-mix(in srgb, #ff5a6e 45%, transparent)
+  &.is-done
+    background: var(--ui-cyan)
+  &.is-here
+    background: var(--ui-gold-hi)
+    box-shadow: 0 0 0.35em var(--ui-gold-hi)
+    animation: pip-here 1.4s ease-in-out infinite
+
+@keyframes pip-here
+  50%
+    opacity: 0.55
+
+@media (prefers-reduced-motion: reduce)
+  .pip.is-here
+    animation: none
 
 .stage-name
   letter-spacing: 0.08em

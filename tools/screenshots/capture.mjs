@@ -82,7 +82,7 @@ const SHOTS = {
     await bare(true); await shot('2-robot-punch')
     await run(() => clearInterval(window.__pin)); await release(); await zoom(null)
   },
-  // 3 · Storm Flicker diving through the open sky, its chicks in the air
+  // 3 · Storm Flutter diving through the open sky, its chicks in the air
   3: async () => {
     await load(6); await hold()
     // (no overcharge here: an OVERPOWERED ball breaks the chicks on touch, and the picture wants them)

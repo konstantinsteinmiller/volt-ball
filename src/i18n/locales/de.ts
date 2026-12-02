@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Schwelle",
       '5': "Versiegelter Tresor",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensatorlauf",
       '8': "Umspannwerk",
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Kernschmelze",
       '12': "The Final Flicker",
-      '13': "Luftangriff"
+      '13': "Luftangriff",
+      '14': "Lückenlauf",
+      '15': "Generatorhof",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Sturmtaucher",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Relaiswächter",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Waffe wechseln",
       'tank': "Energietank nutzen",
       'bolt': "Bolt rufen",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Volle Energie",
+      'tankHintTouch': "Tippen: volle Energie",
+      'progress': "Level {n} von {total}",
     },
     'legend': {
       'move': "Laufen",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIETANK",
       'tankUsed': "VOLLE ENERGIE",
       'lastStand': "LETZTE RETTUNG",
-      'rampage': "Raserei!"
+      'rampage': "Raserei!",
+      'tankAuto': "TANK-RETTUNG!",
     },
     'tut': {
       'hold': "HALTEN",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-SEITE!",
       'core': "GOLDKERN!",
       'nohit': "KEIN TREFFER!",
-      'woof': "WUFF!"
+      'woof': "WUFF!",
+      'taunt': "FANG MICH DOCH! HA HA HA!",
     },
     'graphics': {
       'auto': "Automatisch",

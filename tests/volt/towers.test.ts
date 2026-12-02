@@ -11,8 +11,8 @@ const DT = 1 / 120
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers)
 
 describe('the climbs', () => {
-  it('stages 1, 2, 4, 5, 7, 8, 10 and 11 have one; stage 5 climbs higher than 2, and 8 higher than 5', () => {
-    expect(towered.map(([, l]) => l.id)).toEqual([1, 2, 4, 5, 7, 8, 10, 11])
+  it('the generator yard (id 15, the old stage 1 climb), stages 2, 4, 5, 7, 8, 10 and 11 have one; 5 climbs higher than 2, 8 than 5', () => {
+    expect(towered.map(([, l]) => l.id)).toEqual([15, 2, 4, 5, 7, 8, 10, 11])
     const h = (id) => LEVELS.find((l) => l.id === id).towers[0].lip
     expect(h(2)).toBeGreaterThan(1500)
     expect(h(5)).toBeGreaterThan(h(2) + 500)
@@ -59,7 +59,7 @@ describe('the climbs', () => {
     }
   })
   it('the camera follows up into a tower', () => {
-    const g = makeGame(1), t = LEVELS[1].towers[0]
+    const g = makeGame(3), t = LEVELS[3].towers[0]
     delete g.computeView
     g.cssW = 1280; g.cssH = 720; g.introT = 0; g._cam = null
     g.player.reset(t.x + 400, t.floorY - t.lip, 1)

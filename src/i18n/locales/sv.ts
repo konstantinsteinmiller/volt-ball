@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Tröskel",
       '5': "Förseglat valv",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensatorlopp",
       '8': "Ställverk",
       '9': "Bastion Flicker",
       '10': "Kaskad",
       '11': "Mot härdsmälta",
       '12': "The Final Flicker",
-      '13': "Luftraid"
+      '13': "Luftraid",
+      '14': "Klyftloppet",
+      '15': "Generatorgården",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Stormdykare",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Reläväktare",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Byt vapen",
       'tank': "Använd energitank",
       'bolt': "Kalla på Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Full energi",
+      'tankHintTouch': "Tryck: full energi",
+      'progress': "Bana {n} av {total}",
     },
     'legend': {
       'move': "Gå",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGITANK",
       'tankUsed': "FULL KRAFT",
       'lastStand': "SISTA CHANSEN",
-      'rampage': "Raseri!"
+      'rampage': "Raseri!",
+      'tankAuto': "TANKEN RÄDDADE DIG!",
     },
     'tut': {
       'hold': "HÅLL",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-SIDA!",
       'core': "GULDKÄRNA!",
       'nohit': "INGA TRÄFFAR!",
-      'woof': "VOFF!"
+      'woof': "VOFF!",
+      'taunt': "TA MIG OM DU KAN! HA HA HA!",
     },
     'graphics': {
       'auto': "Auto",

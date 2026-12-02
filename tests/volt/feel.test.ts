@@ -127,7 +127,7 @@ describe('nothing walks into a cut', () => {
 })
 
 describe('a boss on a portrait phone', () => {
-  for (const lv of [2, 6, 9, 12]) {
+  for (const lv of [4, 8, 11, 14]) {
     it(`stage ${lv + 1}: hero and boss are both wholly on screen as the room opens, and from far corners`, () => {
       const g = makeGame(lv)
       delete g.computeView

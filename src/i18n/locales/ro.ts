@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Prag",
       '5': "Seif sigilat",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Cursa condensatorului",
       '8': "Substație",
       '9': "Bastion Flicker",
       '10': "Cascadă",
       '11': "Spre topire",
       '12': "The Final Flicker",
-      '13': "Raid aerian"
+      '13': "Raid aerian",
+      '14': "Cursa peste prăpăstii",
+      '15': "Curtea generatoarelor",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Scufundător de furtună",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Paznicul releelor",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Schimbă arma",
       'tank': "Folosește rezervorul de energie",
       'bolt': "Cheamă-l pe Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Energie plină",
+      'tankHintTouch': "Atinge: energie plină",
+      'progress': "Nivelul {n} din {total}",
     },
     'legend': {
       'move': "Mișcare",
@@ -122,7 +127,8 @@ export default {
       'tank': "REZERVOR DE ENERGIE",
       'tankUsed': "PUTERE MAXIMĂ",
       'lastStand': "ULTIMA ȘANSĂ",
-      'rampage': "Furie!"
+      'rampage': "Furie!",
+      'tankAuto': "SALVAT DE REZERVOR!",
     },
     'tut': {
       'hold': "ȚINE",
@@ -214,7 +220,8 @@ export default {
       'bside': "FAȚA B!",
       'core': "NUCLEU DE AUR!",
       'nohit': "FĂRĂ LOVITURI!",
-      'woof': "HAM!"
+      'woof': "HAM!",
+      'taunt': "PRINDE-MĂ DACĂ POȚI! HA HA HA!",
     },
     'graphics': {
       'auto': "Automat",

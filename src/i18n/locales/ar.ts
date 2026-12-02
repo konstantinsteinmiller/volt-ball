@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "العتبة",
       '5': "الخزنة المختومة",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "سباق المكثف",
       '8': "المحطة الفرعية",
       '9': "Bastion Flicker",
       '10': "الشلال",
       '11': "نحو الانصهار",
       '12': "The Final Flicker",
-      '13': "غارة السماء"
+      '13': "غارة السماء",
+      '14': "سباق الفجوات",
+      '15': "ساحة المولدات",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "غواص العاصفة",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "حارس المرحّلات",
@@ -44,7 +46,10 @@ export default {
       'weapon': "تبديل السلاح",
       'tank': "استخدم خزان الطاقة",
       'bolt': "استدعاء بولت",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "طاقة كاملة",
+      'tankHintTouch': "انقر: طاقة كاملة",
+      'progress': "المرحلة {n} من {total}",
     },
     'legend': {
       'move': "تحرّك",
@@ -122,7 +127,8 @@ export default {
       'tank': "خزان طاقة",
       'tankUsed': "طاقة كاملة",
       'lastStand': "الفرصة الأخيرة",
-      'rampage': "هيجان!"
+      'rampage': "هيجان!",
+      'tankAuto': "أنقذك الخزان!",
     },
     'tut': {
       'hold': "اضغط مطولًا",
@@ -214,7 +220,8 @@ export default {
       'bside': "الوجه ب!",
       'core': "النواة الذهبية!",
       'nohit': "بلا إصابات!",
-      'woof': "هاو!"
+      'woof': "هاو!",
+      'taunt': "امسكني إن استطعت! ها ها ها!",
     },
     'graphics': {
       'auto': "تلقائي",

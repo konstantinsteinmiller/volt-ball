@@ -8,7 +8,7 @@ import { TUNING as T } from '@/game/volt/tuning.js'
 const DT = 1 / 120
 /** A boss pinned in place, so only the attack under test touches it. */
 const arena = () => {
-  const g = makeGame(2); g.introT = 0
+  const g = makeGame(4); g.introT = 0
   const b = g.world.boss
   b.armor = b.maxArmor = 20
   g.world.enemies = []
@@ -34,7 +34,7 @@ describe('attack balance against bosses', () => {
   it('one Boomer Coil throw bites at most twice (out and back), however long it overlaps the boss', async () => {
     const enemies = await import('@/game/volt/enemies.js')
     const { g, b, w, p } = arena()
-    g.prism_state.unlockedCount = 12
+    g.prism_state.unlockedCount = 14
     g.arsenal.current = 'coil'
     p.reset(b.x - 60, b.y + 40, 1); p.volt = 100
     g.arsenal.update(DT, true, { player: p, world: w })

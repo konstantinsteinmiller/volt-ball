@@ -20,7 +20,7 @@ describe('volt progress in the save blob', () => {
   it('a save from before the rename (volt_flicker_state) is carried over once', async () => {
     window.localStorage.setItem('volt_flicker_state', JSON.stringify({ volt_progress: { version: 1, currentLevel: 4, unlockedCount: 5 } }))
     const progress = await import('@/game/volt/progress') // the first import of the state module runs the migration
-    expect(progress.loadVoltProgress()?.unlockedCount).toBe(6) // ...and read with the airship stage counted in
+    expect(progress.loadVoltProgress()?.unlockedCount).toBe(8) // ...and read with the airship stage and the split of stage 1 counted in
     expect(window.localStorage.getItem('volt_flicker_state')).toBeNull()
     expect(JSON.parse(window.localStorage.getItem('volt_ball_state') ?? '{}').volt_progress.currentLevel).toBe(4)
   })
@@ -32,12 +32,26 @@ describe('volt progress in the save blob', () => {
       const p = progress.loadVoltProgress()!
       return [p.currentLevel, p.unlockedCount]
     }
-    expect(read(2, 3)).toEqual([2, 3]) // before the new stage: untouched
-    expect(read(3, 4)).toEqual([3, 4]) // on stage 4: clearing it opens the new one
-    expect(read(4, 5)).toEqual([5, 6]) // on the old stage 5, now 6: still there, and the new one open
-    expect(read(11, 12)).toEqual([12, 13])
+    // (a save this old is from before the split of stage 1 too: everything past stage 1 moves two further along)
+    expect(read(2, 3)).toEqual([4, 5]) // before the airship stage: only the split moves it
+    expect(read(3, 4)).toEqual([5, 6]) // on stage 4: clearing it opens the airship stage
+    expect(read(4, 5)).toEqual([7, 8]) // on the old stage 5: still there, and the new ones open
+    expect(read(11, 12)).toEqual([14, 15])
     state.setState(progress.PROGRESS_KEY, { version: 1, layout: progress.LAYOUT, currentLevel: 4, unlockedCount: 5 })
     expect(progress.loadVoltProgress()).toMatchObject({ currentLevel: 4, unlockedCount: 5 }) // once, never twice
+  })
+
+  it('a save from before the split of stage 1 (layout 2) keeps its place, and finds the two new stages open', async () => {
+    const { state, progress } = await load()
+    const read = (currentLevel: number, unlockedCount: number) => {
+      state.setState(progress.PROGRESS_KEY, { version: 1, layout: 2, currentLevel, unlockedCount })
+      const p = progress.loadVoltProgress()!
+      return [p.currentLevel, p.unlockedCount]
+    }
+    expect(read(0, 1)).toEqual([0, 1]) // never cleared the old stage 1: starts the new, shorter one
+    expect(read(0, 2)).toEqual([0, 4]) // cleared it, replaying it: the two stages it became are open too
+    expect(read(1, 2)).toEqual([3, 4]) // on Conductor: still on Conductor
+    expect(read(5, 6)).toEqual([7, 8])
   })
 
   it('a fresh player has no progress record', async () => {
@@ -50,7 +64,7 @@ describe('volt progress in the save blob', () => {
     progress.saveVoltProgress({ version: 1, currentLevel: 2, unlockedCount: 3 })
     state.flushPersist()
     const blob = JSON.parse(window.localStorage.getItem('volt_ball_state') ?? '{}')
-    expect(blob.volt_progress).toEqual({ version: 1, layout: 2, currentLevel: 2, unlockedCount: 3, tanks: 0, found: [] })
+    expect(blob.volt_progress).toEqual({ version: 1, layout: 3, currentLevel: 2, unlockedCount: 3, tanks: 0, found: [] })
     const keys = Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i) as string)
     expect(keys.filter((k) => k !== 'volt_ball_state' && !k.startsWith('__save'))).toEqual([])
   })

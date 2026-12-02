@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Ambang",
       '5': "Brankas Tersegel",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Lari Kapasitor",
       '8': "Gardu Induk",
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Menuju Lebur",
       '12': "The Final Flicker",
-      '13': "Serbuan Langit"
+      '13': "Serbuan Langit",
+      '14': "Lari Celah",
+      '15': "Halaman Generator",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Penyelam badai",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Penjaga relai",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Ganti senjata",
       'tank': "Pakai tangki energi",
       'bolt': "Panggil Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Energi penuh",
+      'tankHintTouch': "Ketuk: energi penuh",
+      'progress': "Tahap {n} dari {total}",
     },
     'legend': {
       'move': "Gerak",
@@ -122,7 +127,8 @@ export default {
       'tank': "TANGKI ENERGI",
       'tankUsed': "DAYA PENUH",
       'lastStand': "PENYELAMAT TERAKHIR",
-      'rampage': "Mengamuk!"
+      'rampage': "Mengamuk!",
+      'tankAuto': "DISELAMATKAN TANGKI!",
     },
     'tut': {
       'hold': "TAHAN",
@@ -214,7 +220,8 @@ export default {
       'bside': "SISI B!",
       'core': "INTI EMAS!",
       'nohit': "TANPA KENA!",
-      'woof': "GUK!"
+      'woof': "GUK!",
+      'taunt': "TANGKAP AKU KALAU BISA! HA HA HA!",
     },
     'graphics': {
       'auto': "Otomatis",

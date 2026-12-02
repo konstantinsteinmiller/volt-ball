@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Próg",
       '5': "Zapieczętowany skarbiec",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Bieg kondensatora",
       '8': "Podstacja",
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Ku stopieniu",
       '12': "The Final Flicker",
-      '13': "Nalot"
+      '13': "Nalot",
+      '14': "Bieg nad przepaściami",
+      '15': "Plac generatorów",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Burzowy nurek",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Strażnik przekaźników",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Zmień broń",
       'tank': "Użyj zbiornika energii",
       'bolt': "Przywołaj Bolta",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Pełna energia",
+      'tankHintTouch': "Dotknij: pełna energia",
+      'progress': "Poziom {n} z {total}",
     },
     'legend': {
       'move': "Ruch",
@@ -122,7 +127,8 @@ export default {
       'tank': "ZBIORNIK ENERGII",
       'tankUsed': "PEŁNA MOC",
       'lastStand': "OSTATNIA SZANSA",
-      'rampage': "Szał!"
+      'rampage': "Szał!",
+      'tankAuto': "ZBIORNIK CIĘ URATOWAŁ!",
     },
     'tut': {
       'hold': "PRZYTRZYMAJ",
@@ -214,7 +220,8 @@ export default {
       'bside': "STRONA B!",
       'core': "ZŁOTY RDZEŃ!",
       'nohit': "BEZ TRAFIEŃ!",
-      'woof': "HAU!"
+      'woof': "HAU!",
+      'taunt': "ZŁAP MNIE, JEŚLI DASZ RADĘ! HA HA HA!",
     },
     'graphics': {
       'auto': "Automatycznie",

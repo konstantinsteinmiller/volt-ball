@@ -30,12 +30,12 @@ describe('stage art', () => {
     expect(first.some((k) => k.includes('overlord'))).toBe(false)
   })
   it('queues the rest in play order, once each, and ends with everything', () => {
-    const crit = stageArt(LEVELS[3]), rest = backgroundArt(LEVELS, 3, KEYS)
+    const crit = stageArt(LEVELS[5]), rest = backgroundArt(LEVELS, 5, KEYS)
     expect(new Set(rest).size).toBe(rest.length)
     expect(rest.some((k) => crit.includes(k))).toBe(false)
     expect(new Set([...crit, ...rest])).toEqual(new Set([...KEYS, ...crit]))
     // the next stage's backdrop comes before an earlier stage's
-    expect(rest.indexOf(`bg/${LEVELS[5].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
+    expect(rest.indexOf(`bg/${LEVELS[7].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
   })
   it('only the entered stage’s backdrops are part of its start; the others wait for the sound', async () => {
     const first = stageArt(LEVELS[0]).filter(isBackdrop)
@@ -71,7 +71,8 @@ describe('stage art', () => {
   it('the boot priming leaves the far-off art for later, like the scene does', async () => {
     const { readFileSync } = await import('node:fs')
     expect(readFileSync('src/game/volt/bootArt.ts', 'utf8')).toMatch(/filter\(\(k\) => !late\.has\(k\)\)/)
-    const late = lateArt(LEVELS[0])
+    expect(lateArt(LEVELS[0])).toContain('prop/extractor-off')
+    const late = lateArt(LEVELS[2]) // (the robot's yard is the generator yard's since stage 1 was split)
     for (const k of ['prop/extractor-off', 'rig/mech-body', 'prop/mech-gate']) expect(late, k).toContain(k)
   })
   it('names real sound cues', () => { expect(FIRST_SFX.length).toBeGreaterThan(8) })

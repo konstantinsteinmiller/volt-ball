@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Seuil",
       '5': "Coffre scellé",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Course du condensateur",
       '8': "Sous-station",
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Fusion imminente",
       '12': "The Final Flicker",
-      '13': "Raid aérien"
+      '13': "Raid aérien",
+      '14': "Course des gouffres",
+      '15': "Cour des générateurs",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Plongeur des orages",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Gardien relais",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Changer d’arme",
       'tank': "Utiliser un réservoir",
       'bolt': "Appeler Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Énergie pleine",
+      'tankHintTouch': "Touchez : énergie pleine",
+      'progress': "Niveau {n} sur {total}",
     },
     'legend': {
       'move': "Bouger",
@@ -122,7 +127,8 @@ export default {
       'tank': "RÉSERVOIR D’ÉNERGIE",
       'tankUsed': "PLEINE PUISSANCE",
       'lastStand': "DERNIER SURSAUT",
-      'rampage': "Fureur !"
+      'rampage': "Fureur !",
+      'tankAuto': "SAUVÉ PAR LE RÉSERVOIR !",
     },
     'tut': {
       'hold': "MAINTENIR",
@@ -214,7 +220,8 @@ export default {
       'bside': "FACE B !",
       'core': "NOYAU D’OR !",
       'nohit': "AUCUN COUP !",
-      'woof': "OUAF !"
+      'woof': "OUAF !",
+      'taunt': "ATTRAPE-MOI SI TU PEUX ! HA HA HA !",
     },
     'graphics': {
       'auto': "Auto",

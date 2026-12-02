@@ -25,7 +25,7 @@ import { clearWalls } from './clearance.js';
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 21;
+export const LEVELS_REV = 22;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -65,27 +65,26 @@ const bossArena = (id, name, tier, archetype) => mk({
 });
 
 export const LEVELS = [
-  // ══ SMASH-HIT VERTICAL SLICE (plan D) — levels 1–3 rebuilt in four beats:
-  //    TEACH (safe) → DEVELOP (with enemies) → TWIST (new use) → TEST (mastery).
-  //    Rules: no damage near spawn · enemies stand on terrain features · capsules
-  //    are rewards, not a carpet · each stage ends at an extraction gate / boss.
+  // ══ THE FIRST HOUR, SPLIT IN THREE (fit test 0.5.1, 2 Dec 2026) ══
+  // Stage 1 used to teach EVERYTHING in one 16 400-unit run — move, double jump, wall-jump, the dash gap run, the static yard,
+  // the armor yard, the perch turret, a tower, the generator yard, five crystal plugs — and 94 % of 619 players never cleared it.
+  // It is now three stages, each one lesson set and its own clear: SPARK (id 1) keeps the opening the tutorial is drawn on,
+  // GAP RUN (id 14) carries the dash / discharge / charge yards, GENERATOR YARD (id 15) the rest of the old stage.
+  // All three are `gentle`: every life respawns at the last checkpoint, never a full restart (game.js _die).
 
-  // ── 1 ── SPARK — run, jump, wall-jump, then the charged shot FROM HEIGHT ──
+  // ── 1 ── SPARK — run, jump, double jump, wall-jump, the first foe ──────────
   //  TEACH   hop a step, clear a gap (its pit is shallow + rewarded, not lethal),
   //          climb a two-wall CHIMNEY by wall-jumping → big capsule on top.
-  //  DEVELOP a walker patrols a raised ledge: get level with it to hit it.
-  //  TWIST   an armored turret on a pillar can't be hit from the floor. Climb
-  //          the stairs to the PERCH and land a FULL charge across the gap
-  //          (jump its shots while you charge). It drops the Volt you spent.
-  //  TEST    a crystal plug seals the only corridor (a wall to the ceiling):
-  //          only a Max Power shot breaks it, with a charger rushing you first.
+  //  TEST    a walker guards the gate on the far floor: two taps and the way out opens.
+  //  The geometry up to x 1920 is the old stage 1's, unchanged: the tutorial's ghosts and arm zones are drawn on it.
   mk({
-    id: 1, name: 'Spark', w: 4300, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
-    noOvercharge: true, // OVERPOWERED is taught on stage 4: here a full player's capsules stop at 100 %
+    id: 1, name: 'Spark', w: 2700, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
+    noOvercharge: true, // OVERPOWERED is taught later: here a full player's capsules stop at 100 %
+    gentle: true,
     legend: ['move', 'jump', 'beam'],
     platforms: [
       { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
-      { x: 4276, y: 0, w: 24, h: 900, wall: true, bound: true },
+      { x: 2676, y: 0, w: 24, h: 900, wall: true, bound: true },
       { x: 0, y: 720, w: 700, h: 180 },                  // A  (T720)
       { x: 420, y: 668, w: 120, h: 52 },                 // hop step
       { x: 600, y: 490, w: 90, h: 230, slick: true },    // DOUBLE-JUMP GATE: 230 tall = past one jump (149), inside two (298); a slick face: nothing to wall-jump
@@ -94,44 +93,93 @@ export const LEVELS = [
       { x: 1380, y: 300, w: 24, h: 340, wall: true },    // CHIMNEY left wall (walk under at 640..720)
       { x: 1500, y: 380, w: 420, h: 340, wall: true },   // CHIMNEY right face = block (top T380)
       { x: 1240, y: 230, w: 110, h: 16 },                // SECRET ledge above the chimney (double jump up-left off the block): energy tank
-      { x: 1920, y: 720, w: 2380, h: 180 },              // C  long floor to the exit
-      { x: 2160, y: 600, w: 300, h: 120 },               // walker ledge (T600)
-      { x: 2560, y: 600, w: 120, h: 22 },                // stair 1
-      { x: 2700, y: 480, w: 110, h: 22 },                // stair 2
-      { x: 2830, y: 380, w: 190, h: 22 },                // PERCH (T380)
-      { x: 3160, y: 420, w: 90, h: 300 },                // turret pillar (T420)
-      { x: 3700, y: 0, w: 300, h: 640, wall: true },     // TEST: ceiling-high wall over the corridor
-      // the HIGH ROUTE (SMB3's optional sky path): from the perch, girders hop over the
-      // turret's pillar to the wall — under fire, but paid in Volt for the plug
-      { x: 3060, y: 280, w: 80, h: 16 },
-      { x: 3290, y: 250, w: 120, h: 16 },
-      { x: 3500, y: 300, w: 130, h: 16 }
+      { x: 1920, y: 720, w: 780, h: 180 }                // C  the gate floor
     ],
-    breakables: [{ x: 3720, y: 640, w: 30, h: 80, hp: 600 }], // crystal plug — Max Power only
-    tanks: [{ id: 's1', x: 1295, y: 196 }],
+    // the secret tank above the chimney, and one on the path that nobody can miss: every player carries a tank by the time
+    // the bar first runs low, and the low-Volt helper shows what it does (TankHint.vue)
+    tanks: [{ id: 's1', x: 1295, y: 196 }, { id: 'p1', x: 1180, y: 686 }],
     capsules: [
       { x: 330, y: 690 }, { x: 780, y: 790 },            // run-in · pit reward
       { x: 645, y: 446 },                                // on the gate: the reward for two jumps
       { x: 1600, y: 340, big: true },                    // chimney summit
-      { x: 2310, y: 560 },                               // walker ledge
-      { x: 2925, y: 340 },                               // perch
-      { x: 3560, y: 690 },                               // before the plug
-      { x: 3100, y: 245 }, { x: 3350, y: 215 },          // high route
-      { x: 3565, y: 262, big: true },                    // high route payoff: fuel for the plug
-      { x: 4000, y: 690, big: true }                     // through the plug
+      { x: 2080, y: 690 }
     ],
     enemies: [
-      { x: 1000, y: 680, type: 'patrol', x1: 960, x2: 1300 },      // TEACH: the first foe, alone on open ground
-      { x: 2200, y: 560, type: 'patrol', x1: 2170, x2: 2410 },     // DEVELOP: on the ledge (get level with it)
-      { x: 2250, y: 470, type: 'float', x1: 2180, x2: 2440 },      // ...and a drone over it: the two combine
-      { x: 3185, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
-      { x: 3500, y: 680, type: 'charger', x1: 3330, x2: 3680 },    // TEST: rusher at the plug
-      { x: 4040, y: 656, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN: the gate stays sealed until it falls
+      { x: 1000, y: 680, type: 'patrol', x1: 960, x2: 1300 },                    // TEACH: the first foe, alone on open ground
+      { x: 2300, y: 680, type: 'patrol', x1: 2200, x2: 2440, guardian: true }    // the GUARDIAN: two taps
     ],
-    grids: [{ x: 2010, y: 720 }],   // one beacon, past the first third: a fall near the end never costs the lesson twice
-    exit: { x: 4150, y: 600, w: 56, h: 120 },
+    grids: [{ x: 2010, y: 720 }],
+    exit: { x: 2560, y: 600, w: 56, h: 120 },
     signs: [{ x: 548, y: 720, kind: 'double' }],            // a reminder that outlasts the lesson: two jumps here
-    tutorial: [{ x: 2780, y: 330, skill: 'beam' }, { x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
+    tutorial: [{ x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
+  }),
+
+  // ── 2 ── GAP RUN — the dash, the discharge, the charge (three yards) ───────
+  //  A short floor, then the three lesson yards of mechPassages.js (stage 14): two pits only a dash closes, a door whose switch
+  //  sits sealed in a vault (the discharge goes through walls), an armored turret and a shielded walker. A shielded walker guards
+  //  the gate: pop it with the discharge, finish it with a shot.
+  mk({
+    id: 14, name: 'Gap Run', w: 1400, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
+    noOvercharge: true,
+    gentle: true,
+    legend: ['dash', 'radial', 'beam'],
+    platforms: [
+      { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
+      { x: 1376, y: 0, w: 24, h: 900, wall: true, bound: true },
+      { x: 0, y: 720, w: 1400, h: 180 }
+    ],
+    capsules: [{ x: 260, y: 690 }, { x: 760, y: 690 }, { x: 900, y: 690, big: true }],
+    enemies: [{ x: 1050, y: 680, type: 'shielded', x1: 980, x2: 1180, guardian: true }],
+    grids: [{ x: 300, y: 720 }, { x: 700, y: 720 }],
+    exit: { x: 1250, y: 600, w: 56, h: 120 },
+    tutorial: []
+  }),
+
+  // ── 3 ── GENERATOR YARD — height, the full charge, the climb, the robot ────
+  //  The old stage 1 from its walker ledge on, moved 1520 left (x 1920 → 400) behind a short safe run-in. A walker and a drone on a ledge; the PERCH and
+  //  its turret (land a charge across the gap); the high route; the climb (towers.js); the robot's GENERATOR YARD
+  //  (mechPassages.js); a crystal plug, a charger, and the gate's guardian turret.
+  mk({
+    id: 15, name: 'Generator Yard', w: 2780, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
+    noOvercharge: true,
+    gentle: true,
+    bsideKey: 1, // its B-side room is the old stage 1's: found cores keep their ids
+    legend: ['beam', 'jump'],
+    platforms: [
+      { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
+      { x: 2756, y: 0, w: 24, h: 900, wall: true, bound: true },
+      { x: 0, y: 720, w: 2780, h: 180 },                 // C  long floor to the exit
+      { x: 640, y: 600, w: 300, h: 120 },                // walker ledge (T600)
+      { x: 1040, y: 600, w: 120, h: 22 },                 // stair 1
+      { x: 1180, y: 480, w: 110, h: 22 },                 // stair 2
+      { x: 1310, y: 380, w: 190, h: 22 },                // PERCH (T380)
+      { x: 1640, y: 420, w: 90, h: 300 },                // turret pillar (T420)
+      { x: 2180, y: 0, w: 300, h: 640, wall: true },     // TEST: ceiling-high wall over the corridor
+      // the HIGH ROUTE (SMB3's optional sky path): from the perch, girders hop over the turret's pillar to the wall
+      { x: 1540, y: 280, w: 80, h: 16 },
+      { x: 1770, y: 250, w: 120, h: 16 },
+      { x: 1980, y: 300, w: 130, h: 16 }
+    ],
+    breakables: [{ x: 2200, y: 640, w: 30, h: 80, hp: 600 }], // crystal plug
+    capsules: [
+      { x: 500, y: 690 },
+      { x: 790, y: 560 },                                // walker ledge
+      { x: 1405, y: 340 },                               // perch
+      { x: 2040, y: 690 },                               // before the plug
+      { x: 1580, y: 245 }, { x: 1830, y: 215 },          // high route
+      { x: 2045, y: 262, big: true },                    // high route payoff
+      { x: 2480, y: 690, big: true }                     // through the plug
+    ],
+    enemies: [
+      { x: 680, y: 560, type: 'patrol', x1: 650, x2: 890 },       // DEVELOP: on the ledge (get level with it)
+      { x: 730, y: 470, type: 'float', x1: 660, x2: 920 },        // ...and a drone over it: the two combine
+      { x: 1665, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
+      { x: 1980, y: 680, type: 'charger', x1: 1810, x2: 2160 },   // TEST: rusher at the plug
+      { x: 2520, y: 656, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN: the gate stays sealed until it falls
+    ],
+    grids: [{ x: 490, y: 720 }, { x: 1900, y: 720 }],
+    exit: { x: 2630, y: 600, w: 56, h: 120 },
+    tutorial: [{ x: 1260, y: 330, skill: 'beam' }]
   }),
 
   // ── 2 ── CONDUCTOR — dash, the radial THROUGH walls, conductors ───────────
@@ -410,7 +458,7 @@ export const LEVELS = [
     tutorial: []
   }),
 
-  // ── 6 ── BOSS II: Storm Flicker (diver — charge-dives your height) ────
+  // ── 6 ── BOSS II: Storm Flutter (diver — charge-dives your height) ────
   // Tier-default 4 plates. Its dive costs 16 % (bossDiveDrain): the height lock is
   // telegraphed, so the fight is "read the lane, get out of it, punish the
   // recovery climb". Sim (tests/volt/bossFight, a bot that holds its charge and
@@ -419,7 +467,7 @@ export const LEVELS = [
     // The diver locks your HEIGHT and dives that lane. Two storm updrafts at the walls
     // are the escape hatches: ride one to change lanes fast (and climb to the high
     // perches without a double jump), then punish its recovery climb from up there.
-    const l = bossArena(6, 'Storm Flicker', 2, 'diver');
+    const l = bossArena(6, 'Storm Flutter', 2, 'diver');
     l.updrafts = [{ x: 30, y: 150, w: 80, h: 530 }, { x: 1290, y: 150, w: 80, h: 530 }];
     return l;
   })(),
@@ -788,8 +836,8 @@ export const LEVELS = [
   })()
 ];
 
-// the airship stage goes in after stage 4: fifth in play order, with its own id (skyLevel.js)
-LEVELS.splice(4, 0, mk(SKY_LEVEL));
+// the airship stage goes in after stage 4 (id 4): seventh in play order since stage 1 was split in three, with its own id (skyLevel.js)
+LEVELS.splice(LEVELS.findIndex((l) => l.id === 4) + 1, 0, mk(SKY_LEVEL));
 
 // ── THE CLIMBS ────────────────────────────────────────────────────────────
 // Every traversal stage goes UP somewhere (towers.js). Stage 2 has the first real tower, stages 5 and 8 longer and harder ones
@@ -797,7 +845,8 @@ LEVELS.splice(4, 0, mk(SKY_LEVEL));
 // Stages 10 and 11 end on a tall spire of spark crystals.
 // Cut at a spot where no patrol, door or moving platform straddles the line.
 const TOWERS = [
-  [1, { id: 't1', atX: 3660, floorY: 720, rooms: ['chimney', 'summit'] }],
+  // (the old stage 1's climb, now in the generator yard: 3660 in the old stage's frame, moved 1520 left with the rest of it)
+  [15, { id: 't1', atX: 2140, floorY: 720, rooms: ['chimney', 'summit'] }],
   [2, { id: 't2', atX: 3880, floorY: 1000, rooms: ['chimney', 'gauntlet', 'hatch', 'crumble', 'summit'] }],
   [4, { id: 't4', atX: 2000, floorY: 760, rooms: ['chimney', 'crumble', 'summit'] }],
   [5, { id: 't5', atX: 2880, floorY: 1040, rooms: ['chimney', 'gauntlet', 'lift', 'hatch', 'locks', 'crumble', 'summit'] }],
@@ -820,15 +869,17 @@ export const CLEARANCE_CHANGES = LEVELS.flatMap((l) => clearWalls(l)); // no sla
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.
-const BACKDROPS = { 13: 'sky', 1: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
+const BACKDROPS = { 13: 'sky', 1: 'storm', 14: 'storm', 15: 'storm', 2: 'conductor', 3: 'storm', 4: 'threshold', 5: 'vault', 6: 'sky', 7: 'threshold', 8: 'conductor', 9: 'bastion', 10: 'reactor', 11: 'reactor', 12: 'throne' };
 // stages that share a painting get their own light, so progress is seen
-const TINTS = { 13: 'rgba(190,110,40,0.2)', 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
+const TINTS = { 14: 'rgba(14,110,120,0.16)', 15: 'rgba(170,90,20,0.14)', 13: 'rgba(190,110,40,0.2)', 7: 'rgba(14,110,120,0.22)', 8: 'rgba(70,30,130,0.22)', 11: 'rgba(170,36,20,0.14)' };
 for (const l of LEVELS) { l.backdrop = BACKDROPS[l.id] || 'storm'; l.tint = TINTS[l.id] || null; }
 
 // THE GATE GUARDIANS GROW WITH THE RUN: stage by stage in play order each one is bigger (it fills more of the screen and
 // is easier to read as "the" obstacle), tougher, fires sooner and, from the middle of the run, in longer bursts. The feet stay on
 // the ground the author placed them on.
-LEVELS.forEach((l, i) => {
+// (the three stages stage 1 was split into all count as the first step: from stage 4 on the growth runs as it always did)
+LEVELS.forEach((l, at) => {
+  const i = Math.max(0, at - 2);
   for (const e of l.enemies || []) {
     if (!e.guardian) continue;
     const w0 = e.w || 40, h0 = e.h || 40, s = 1 + 0.075 * i, w = Math.round(w0 * s), h = Math.round(h0 * s);
@@ -846,4 +897,4 @@ export const levelCount = () => LEVELS.length;
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
  */
-export const PAR = { 13: 170, 1: 120, 2: 240, 3: 60, 4: 275, 5: 335, 6: 60, 7: 350, 8: 440, 9: 70, 10: 375, 11: 405, 12: 120 };
+export const PAR = { 13: 170, 1: 60, 14: 150, 15: 210, 2: 240, 3: 60, 4: 275, 5: 335, 6: 60, 7: 350, 8: 440, 9: 70, 10: 375, 11: 405, 12: 120 };

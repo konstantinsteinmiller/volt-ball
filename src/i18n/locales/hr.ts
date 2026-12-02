@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Prag",
       '5': "Zapečaćeni trezor",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Utrka kondenzatora",
       '8': "Trafostanica",
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Pred taljenjem",
       '12': "The Final Flicker",
-      '13': "Zračni prepad"
+      '13': "Zračni prepad",
+      '14': "Trka preko provalija",
+      '15': "Dvorište generatora",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Olujni ronilac",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Čuvar releja",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Promijeni oružje",
       'tank': "Iskoristi spremnik energije",
       'bolt': "Pozovi Bolta",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Puna energija",
+      'tankHintTouch': "Dodirni: puna energija",
+      'progress': "Razina {n} od {total}",
     },
     'legend': {
       'move': "Kretanje",
@@ -122,7 +127,8 @@ export default {
       'tank': "SPREMNIK ENERGIJE",
       'tankUsed': "PUNA SNAGA",
       'lastStand': "POSLJEDNJA ŠANSA",
-      'rampage': "Bijes!"
+      'rampage': "Bijes!",
+      'tankAuto': "SPREMNIK TE SPASIO!",
     },
     'tut': {
       'hold': "DRŽI",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-STRANA!",
       'core': "ZLATNA JEZGRA!",
       'nohit': "BEZ POGODAKA!",
-      'woof': "VAU!"
+      'woof': "VAU!",
+      'taunt': "UHVATI ME AKO MOŽEŠ! HA HA HA!",
     },
     'graphics': {
       'auto': "Automatski",

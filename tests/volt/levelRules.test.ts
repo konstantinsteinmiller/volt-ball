@@ -48,9 +48,9 @@ describe('level rules', () => {
 })
 
 describe('OVERPOWERED is taught on stage 4, not before', () => {
-  it('stages 1–3 refuel to 100 % and no further', async () => {
+  it('the stages before Threshold refuel to 100 % and no further', async () => {
     const { makeGame } = await import('./bossBot')
-    for (const lvl of [0, 1, 2]) {
+    for (const lvl of [0, 1, 2, 3, 4]) { // (stage 1 became three: the gentle three, Conductor and the Gunner)
       const g = makeGame(lvl); g.introT = 0; g.world.enemies = []
       g.player.volt = 95
       const c = g.world.capsules.find((q) => q.big) || g.world.capsules[0]
@@ -62,7 +62,7 @@ describe('OVERPOWERED is taught on stage 4, not before', () => {
   })
   it('stage 4 still lets the overcharge cache tip you OVERPOWERED', async () => {
     const { makeGame } = await import('./bossBot')
-    const g = makeGame(3)
+    const g = makeGame(5)
     expect(g.world.level.noOvercharge).toBeFalsy()
   })
 })

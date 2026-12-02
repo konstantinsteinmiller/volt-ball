@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "임계점",
       '5': "봉인된 금고",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "축전기 질주",
       '8': "변전소",
       '9': "Bastion Flicker",
       '10': "캐스케이드",
       '11': "멜트다운 직전",
       '12': "The Final Flicker",
-      '13': "하늘 강습"
+      '13': "하늘 강습",
+      '14': "틈새 질주",
+      '15': "발전기 야드",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "폭풍 다이버",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "릴레이 수호자",
@@ -44,7 +46,10 @@ export default {
       'weapon': "무기 교체",
       'tank': "E탱크 사용",
       'bolt': "볼트 부르기",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "에너지 완전 회복",
+      'tankHintTouch': "탭: 에너지 완전 회복",
+      'progress': "스테이지 {n}/{total}",
     },
     'legend': {
       'move': "이동",
@@ -122,7 +127,8 @@ export default {
       'tank': "E탱크",
       'tankUsed': "풀 파워",
       'lastStand': "최후의 버팀",
-      'rampage': "폭주!"
+      'rampage': "폭주!",
+      'tankAuto': "탱크가 구했다!",
     },
     'tut': {
       'hold': "길게 누르기",
@@ -214,7 +220,8 @@ export default {
       'bside': "B사이드!",
       'core': "황금 코어!",
       'nohit': "노히트!",
-      'woof': "멍!"
+      'woof': "멍!",
+      'taunt': "잡을 수 있으면 잡아 봐! 하하하!",
     },
     'graphics': {
       'auto': "자동",

@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Slenkstis",
       '5': "Užantspauduota saugykla",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensatoriaus bėgimas",
       '8': "Pastotė",
       '9': "Bastion Flicker",
       '10': "Kaskada",
       '11': "Prie lydymosi ribos",
       '12': "The Final Flicker",
-      '13': "Oro antpuolis"
+      '13': "Oro antpuolis",
+      '14': "Prarajų bėgimas",
+      '15': "Generatorių kiemas",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Audros naras",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Relių sargas",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Keisti ginklą",
       'tank': "Naudoti energijos baką",
       'bolt': "Šaukti Bolto",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Pilna energija",
+      'tankHintTouch': "Bakstelėk: pilna energija",
+      'progress': "Lygis {n} iš {total}",
     },
     'legend': {
       'move': "Judėti",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIJOS BAKAS",
       'tankUsed': "PILNA GALIA",
       'lastStand': "PASKUTINIS ŠANSAS",
-      'rampage': "Įniršis!"
+      'rampage': "Įniršis!",
+      'tankAuto': "BAKAS IŠGELBĖJO!",
     },
     'tut': {
       'hold': "LAIKYK",
@@ -214,7 +220,8 @@ export default {
       'bside': "B PUSĖ!",
       'core': "AUKSINĖ ŠERDIS!",
       'nohit': "BE SMŪGIŲ!",
-      'woof': "AUU!"
+      'woof': "AUU!",
+      'taunt': "PAGAUK, JEI GALI! CHA CHA CHA!",
     },
     'graphics': {
       'auto': "Automatiškai",

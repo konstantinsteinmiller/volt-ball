@@ -126,7 +126,10 @@ export const ARM = {
   dash: (p) => p.onGround && p.x + p.w >= 880 && p.x + p.w < 900
 };
 /** The stage (level index) each lesson belongs to. */
-export const STAGE_OF = { move: 0, double: 0, energy: 0, walljump: 0, hurt: [0, 1], low: [0, 1], dash: 1, armor: 2 };
+// (stage 1 was split in three: Conductor, the dash lesson's stage, is index 3 now and the first boss index 4)
+export const STAGE_OF = { move: 0, double: 0, energy: 0, walljump: 0, hurt: [0, 1, 2, 3], low: [0, 1, 2, 3], dash: 3, armor: 4 };
+/** The first boss's arena: its fall ends the tutorial run. */
+export const FIRST_BOSS_AT = 4;
 const inStage = (id, i) => { const s = STAGE_OF[id]; return Array.isArray(s) ? s.includes(i) : s === i; };
 
 const BLOCK_TOP = 380; // stage 1: the chimney's right block
@@ -181,7 +184,7 @@ export class Tutorial {
     this._ui();
   }
   /** The run ends at the first boss's fall (its armor lesson is the last beat). */
-  onWin(i) { if (this.on && i >= 2) { this.on = false; this._save(); } this._end(); this._ui(); }
+  onWin(i) { if (this.on && i >= FIRST_BOSS_AT) { this.on = false; this._save(); } this._end(); this._ui(); }
   /** A jump / dash press from any device (keys, touch, pad). */
   press(kind) { if (this.on) this._q.push(kind); }
   /** A mouse click or a tap anywhere: three in a row end a freeze before its countdown has run out. */
@@ -332,8 +335,8 @@ export class Tutorial {
         this.badgeKind = 'both'; this.badgeT = 3.5; this.payback = 8;
       }
     }
-    if (lv === 1 && !has('dash') && E.dashed) this._finish('dash', !this.cur || this.cur.id !== 'dash');
-    if (lv === 2 && !has('armor')) {
+    if (lv === STAGE_OF.dash && !has('dash') && E.dashed) this._finish('dash', !this.cur || this.cur.id !== 'dash');
+    if (lv === FIRST_BOSS_AT && !has('armor')) {
       const b = w.boss;
       if (b && this._armor != null && b.armor < this._armor) { this._finish('armor'); this.fx.push({ kind: 'crack' }); }
       // the refused answer: a partial shot that reaches the boss tinks off it with a red ✗

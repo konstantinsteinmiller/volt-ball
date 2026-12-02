@@ -33,7 +33,7 @@ describe('callouts', () => {
     expect(c.cur).toBe(null)
   })
   it('entering the overcharged state shouts', () => {
-    const g = makeGame(3); g.introT = 0; g.world.enemies = []
+    const g = makeGame(5); g.introT = 0; g.world.enemies = []
     g.player.volt = 130
     g._step(1 / 120)
     expect(g.player.over).toBe(true)

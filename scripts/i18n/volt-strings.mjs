@@ -2,7 +2,7 @@
 // merge (scripts/i18n/merge-volt.mjs) writes into src/i18n/locales/*.ts.
 //
 // One row per language, values in KEYS order. Names stay untranslated on
-// purpose: the boss names (Gunner, Storm Flicker, Bastion Flicker, The Final
+// purpose: the boss names (Gunner, Storm Flutter, Bastion Flicker, The Final
 // Flicker) are characters, and "Volt" is the game's resource — a brand term in
 // every language, like "Mana" or "HP".
 
@@ -127,8 +127,8 @@ export const KEYS = [
 
 /** Keys whose value is the same in every language (names / brand terms). */
 export const FIXED = {
-  'level.3': 'Gunner', 'level.6': 'Storm Flicker', 'level.9': 'Bastion Flicker', 'level.12': 'The Final Flicker',
-  'boss.3.name': 'Gunner', 'boss.6.name': 'Storm Flicker', 'boss.9.name': 'Bastion Flicker', 'boss.12.name': 'The Final Flicker', 'boss.13.name': 'Iron Nimbus',
+  'level.3': 'Gunner', 'level.6': 'Storm Flutter', 'level.9': 'Bastion Flicker', 'level.12': 'The Final Flicker',
+  'boss.3.name': 'Gunner', 'boss.6.name': 'Storm Flutter', 'boss.9.name': 'Bastion Flicker', 'boss.12.name': 'The Final Flicker', 'boss.13.name': 'Iron Nimbus',
   'hud.volt': 'Volt',
   // boss weapons are proper nouns like the bosses that carry them
   'weapon.buster': 'Volt Buster', 'weapon.mortar': 'Arc Mortar', 'weapon.feather': 'Storm Feather', 'weapon.coil': 'Boomer Coil'

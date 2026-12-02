@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Slieksnis",
       '5': "Aizzīmogotā glabātava",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensatora skrējiens",
       '8': "Apakšstacija",
       '9': "Bastion Flicker",
       '10': "Kaskāde",
       '11': "Pie kušanas robežas",
       '12': "The Final Flicker",
-      '13': "Gaisa uzlidojums"
+      '13': "Gaisa uzlidojums",
+      '14': "Plaisu skrējiens",
+      '15': "Ģeneratoru pagalms",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Vētras nirējs",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Releju sargs",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Mainīt ieroci",
       'tank': "Izmantot enerģijas tvertni",
       'bolt': "Izsaukt Boltu",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Pilna enerģija",
+      'tankHintTouch': "Pieskaries: pilna enerģija",
+      'progress': "Līmenis {n} no {total}",
     },
     'legend': {
       'move': "Kustība",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERĢIJAS TVERTNE",
       'tankUsed': "PILNA JAUDA",
       'lastStand': "PĒDĒJĀ IESPĒJA",
-      'rampage': "Trakums!"
+      'rampage': "Trakums!",
+      'tankAuto': "TVERTNE IZGLĀBA!",
     },
     'tut': {
       'hold': "TURI",
@@ -214,7 +220,8 @@ export default {
       'bside': "B PUSE!",
       'core': "ZELTA KODOLS!",
       'nohit': "BEZ SITIENIEM!",
-      'woof': "VAU!"
+      'woof': "VAU!",
+      'taunt': "NOĶER MANI, JA VARI! HA HA HA!",
     },
     'graphics': {
       'auto': "Automātiski",

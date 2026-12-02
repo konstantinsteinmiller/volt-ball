@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Terskel",
       '5': "Forseglet hvelv",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensatorløp",
       '8': "Transformatorstasjon",
       '9': "Bastion Flicker",
       '10': "Kaskade",
       '11': "Mot nedsmelting",
       '12': "The Final Flicker",
-      '13': "Luftangrep"
+      '13': "Luftangrep",
+      '14': "Kløftløpet",
+      '15': "Generatorgården",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Stormdykker",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Reléverge",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Bytt våpen",
       'tank': "Bruk energitank",
       'bolt': "Kall på Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Full energi",
+      'tankHintTouch': "Trykk: full energi",
+      'progress': "Brett {n} av {total}",
     },
     'legend': {
       'move': "Gå",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGITANK",
       'tankUsed': "FULL KRAFT",
       'lastStand': "SISTE SJANSE",
-      'rampage': "Raseri!"
+      'rampage': "Raseri!",
+      'tankAuto': "TANKEN REDDET DEG!",
     },
     'tut': {
       'hold': "HOLD",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-SIDE!",
       'core': "GULLKJERNE!",
       'nohit': "INGEN TREFF!",
-      'woof': "VOFF!"
+      'woof': "VOFF!",
+      'taunt': "TA MEG HVIS DU KAN! HA HA HA!",
     },
     'graphics': {
       'auto': "Auto",

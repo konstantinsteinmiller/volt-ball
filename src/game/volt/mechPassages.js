@@ -231,10 +231,11 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
 const PASSAGES = {
   // stage 2, mid-level: THE SIEGE ROOM (a mini-boss behind a boss door), cut in at the long floor after the lift
   2: [siegeRoom(1960, 1000)],
-  // stage 1: THE GENERATOR YARD. Two machines, each locking a way up: smash it and its lift starts. Walkers and a charger
+  // stage 15 (the generator yard, third in play order): THE GENERATOR YARD. Two machines, each locking a way up: smash it and its lift starts. Walkers and a charger
   // first (the fists answer them), a steel barricade, then the yard: a wall too high to climb, a lift that is dead until the
   // generator beside it falls, a gun deck, a second generator on it, a second lift up to a bridge high over the last wall.
-  1: [{ atX: 4970, floorY: 720, w: 3300, build: (k) => {
+  // (4970 in the old stage 1's frame, after its climb: that stage moved 1520 left when it was split, fit test 0.5.1)
+  15: [{ atX: 3450, floorY: 720, w: 3300, build: (k) => {
     k.sign(80);
     k.suit(230, 3150);
     k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
@@ -271,10 +272,10 @@ const PASSAGES = {
     k.beacon(2900);
     k.foe('tank', 2970, 96, { hp: 600, w: 96, h: 96 });
     k.gate(3040);
-  } },
-  // stage 1, after the chimney: THE GAP RUN. Two pits wider than a double jump: the dash closes the last stretch.
-  // (cut in AFTER the robot passage's own cut further on: positions are measured on the stage as it stands then)
-  { atX: 1960, floorY: 720, w: 1920, kind: 'dash', noFloor: true, build: (k) => {
+  } }],
+  // stage 14 (GAP RUN, second in play order): the three lesson yards that sat in the old stage 1 after its chimney.
+  // THE GAP RUN. Two pits wider than a double jump: the dash closes the last stretch.
+  14: [{ atX: 400, floorY: 720, w: 1920, kind: 'dash', noFloor: true, build: (k) => {
     k.ground(0, 300);
     k.capsule(150, 40);
     k.pit(300, 540); k.dashgap(300, 540);           // a jump and a double jump carry less than this: the dash adds the rest
@@ -287,7 +288,8 @@ const PASSAGES = {
   } },
   // ...and right behind it THE STATIC YARD: a shielded walker and a door whose switch sits sealed in a vault. Hold the burst:
   // the discharge goes through the walls, pops the shield and flips the switch.
-  { atX: 3880, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
+  { atX: 2320, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
+    k.beacon(120);                                   // a checkpoint at each yard's door (the first stages never restart)
     k.hint(300, 200, 'radial');
     k.foe('shielded', 380, 40, { x1: 300, x2: 520 });
     k.vault(640, 130, 120, 735, 50, 'static-door');
@@ -298,7 +300,8 @@ const PASSAGES = {
   // ...and then THE ARMOR YARD: a turret in armor that small shots cannot dent (hold the shot to full, release: the full charge
   // cracks it), then a shielded walker with real hp: pop the shield with the discharge, finish it with a full charge. A door
   // waits for the walker.
-  { atX: 5380, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
+  { atX: 3820, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
+    k.beacon(80);
     k.hint(240, 200, 'beam');
     k.capsule(140, 40, true); k.capsule(300, 40);
     k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64 });

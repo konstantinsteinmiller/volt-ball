@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Ngưỡng",
       '5': "Kho niêm phong",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Chạy tụ điện",
       '8': "Trạm biến áp",
       '9': "Bastion Flicker",
       '10': "Thác đổ",
       '11': "Cận nóng chảy",
       '12': "The Final Flicker",
-      '13': "Đột kích trên không"
+      '13': "Đột kích trên không",
+      '14': "Chạy qua vực",
+      '15': "Bãi máy phát",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Thợ lặn bão",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Hộ vệ rơ-le",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Đổi vũ khí",
       'tank': "Dùng bình năng lượng",
       'bolt': "Gọi Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Đầy năng lượng",
+      'tankHintTouch': "Chạm: đầy năng lượng",
+      'progress': "Màn {n}/{total}",
     },
     'legend': {
       'move': "Di chuyển",
@@ -122,7 +127,8 @@ export default {
       'tank': "BÌNH NĂNG LƯỢNG",
       'tankUsed': "ĐẦY NĂNG LƯỢNG",
       'lastStand': "CƠ HỘI CUỐI",
-      'rampage': "Cuồng nộ!"
+      'rampage': "Cuồng nộ!",
+      'tankAuto': "BÌNH NĂNG LƯỢNG ĐÃ CỨU BẠN!",
     },
     'tut': {
       'hold': "GIỮ",
@@ -214,7 +220,8 @@ export default {
       'bside': "MẶT B!",
       'core': "LÕI VÀNG!",
       'nohit': "KHÔNG TRÚNG ĐÒN!",
-      'woof': "GÂU!"
+      'woof': "GÂU!",
+      'taunt': "BẮT ĐƯỢC TA THÌ BẮT ĐI! HA HA HA!",
     },
     'graphics': {
       'auto': "Tự động",

@@ -1,12 +1,12 @@
 // @ts-nocheck
-// The dash passage on stage 1 (the gap run): each gap is crossed with a jump, a double jump and a dash, and NOT without the
+// The dash passage on stage 2 (the gap run, out of the old stage 1): each gap is crossed with a jump, a double jump and a dash, and NOT without the
 // dash — whatever the timing of the two jumps (a brute-force over both timings, on the real movement).
 import { describe, expect, it } from 'vitest'
 import { LEVELS } from '@/game/volt/levels.js'
 import { DT, makeGame } from './bossBot'
 import { TIP_IDS } from '@/game/volt/tips.js'
 
-const g = makeGame(0)
+const g = makeGame(1)
 g.introT = 0; g.world.enemies = []; g.world.traps = []; g.tut.retire()
 g._moveDir = () => 1
 
@@ -34,9 +34,9 @@ const crosses = (gap, withDash) => {
   return false
 }
 
-describe('the gap run (stage 1)', () => {
-  const lv = LEVELS[0]
-  it('is cut in after the chimney with two gaps', () => {
+describe('the gap run (stage 2, Gap Run — out of the old stage 1 since the split)', () => {
+  const lv = LEVELS[1]
+  it('is the first yard of the gap run, with two gaps', () => {
     expect(lv.passages.find((p) => p.kind === 'dash')).toBeTruthy()
     expect(lv.dashGaps).toHaveLength(2)
   })
@@ -48,7 +48,7 @@ describe('the gap run (stage 1)', () => {
   })
   it('the dash tip freezes the first time the hero stands before a gap, and the yard teaches the burst', () => {
     const box = { seen: TIP_IDS.filter((t) => t !== 'dash') }
-    const t = makeGame(0, 1, undefined, { tips: { load: () => box.seen, save: (r) => { box.seen = r } } })
+    const t = makeGame(1, 1, undefined, { tips: { load: () => box.seen, save: (r) => { box.seen = r } } })
     t.introT = 0; t.world.enemies = []
     const gap = t.world.dashGaps[0]
     t.player.reset(gap.x - 150, gap.y - t.player.h, 1); t.player.onGround = true; t.tips.wait = 0

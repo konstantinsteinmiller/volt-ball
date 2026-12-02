@@ -6,7 +6,7 @@ import { TUNING } from '@/game/volt/tuning.js'
 
 describe('boss health bars: every hit counts in proportion', () => {
   it('half a charge takes half a bar, a tap a sliver, a full charge a whole bar', () => {
-    const g = makeGame(2), b = g.world.boss, n = b.armor
+    const g = makeGame(4), b = g.world.boss, n = b.armor
     bossTakeHit(g.world, null, null, g.player, 0.5)
     expect(b.armor).toBe(n); expect(b.bar).toBeCloseTo(0.5, 5)
     bossTakeHit(g.world, null, null, g.player, 0.03)
@@ -16,17 +16,17 @@ describe('boss health bars: every hit counts in proportion', () => {
     expect(b.bar).toBeGreaterThan(0.4)
   })
   it('wearing it down drops energy: enough to pay for the shots that did it', () => {
-    const g = makeGame(2), b = g.world.boss
+    const g = makeGame(4), b = g.world.boss
     g.world.capsules = []
     bossTakeHit(g.world, null, null, g.player, 1)
     const volt = g.world.capsules.reduce((t, c) => t + (c.big ? 30 : 10), 0)
     expect(volt).toBeGreaterThanOrEqual(TUNING.costBeamMax) // a full shot costs 35: the bar pays for it
   })
   it('no boss carries a shield any more', () => {
-    for (const lvl of [2, 6, 9, 12]) { const g = makeGame(lvl); expect(g.world.boss.shielded).toBe(false); expect(g.world.enemies.some((e) => e.type === 'relay')).toBe(false) }
+    for (const lvl of [4, 8, 11, 14]) { const g = makeGame(lvl); expect(g.world.boss.shielded).toBe(false); expect(g.world.enemies.some((e) => e.type === 'relay')).toBe(false) }
   })
   it('a perch charger still wins every boss, so the new moves are beatable', () => {
-    for (const lvl of [2, 6, 9]) expect(fight(makeGame(lvl, 3), perchCharger, 300).won, 'level ' + lvl).toBe(true)
+    for (const lvl of [4, 8, 11]) expect(fight(makeGame(lvl, 3), perchCharger, 300).won, 'level ' + lvl).toBe(true)
   })
 })
 
@@ -63,7 +63,7 @@ describe('boss weapons have real jobs', () => {
     expect(w.projectiles.filter((q) => q.from === 'enemy').length).toBe(0)
   })
   it('a feather wears a boss down for a twentieth of a bar and flies on', () => {
-    const g = makeGame(2); g.introT = 0
+    const g = makeGame(4); g.introT = 0
     const w = g.world, b = w.boss
     w.projectiles.push({ x: b.x + 40, y: b.y + 40, vx: 0, vy: 0, r: 7, dmg: 20, chip: 0.05, from: 'player', kind: 'feather', pierce: true, hits: [], life: 0.9, alive: true })
     w.update(1 / 120)

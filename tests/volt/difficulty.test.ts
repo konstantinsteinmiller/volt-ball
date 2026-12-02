@@ -15,7 +15,7 @@ describe('difficulty presets', () => {
     for (const k of Object.keys(base)) if (typeof base[k] === 'number') expect(TUNING[k], k).toBe(base[k])
   })
   it('each step up hits harder and adds boss armour', () => {
-    const at = (d) => { applyDifficulty(d); return { dive: TUNING.bossDiveDrain, wind: TUNING.bossTelegraph, plates: makeGame(2).world.boss.maxArmor } }
+    const at = (d) => { applyDifficulty(d); return { dive: TUNING.bossDiveDrain, wind: TUNING.bossTelegraph, plates: makeGame(4).world.boss.maxArmor } }
     const [e, m, h, c] = DIFFICULTIES.map(at)
     expect(m.dive).toBeGreaterThan(e.dive); expect(h.dive).toBeGreaterThan(m.dive); expect(c.dive).toBeGreaterThan(h.dive)
     expect(m.wind).toBeLessThan(e.wind); expect(c.wind).toBeLessThan(h.wind)
@@ -35,7 +35,7 @@ describe('portrait sky drones', () => {
       expect(Math.abs(e.x - w.spawn.x)).toBeGreaterThan(400)
     }
   })
-  it('a boss arena gets none', () => { expect(skyDrones(makeGame(2).world)).toEqual([]) })
+  it('a boss arena gets none', () => { expect(skyDrones(makeGame(4).world)).toEqual([]) })
   it('the world builds them like its own foes', () => {
     const w = makeGame(0).world, n = w.enemies.length
     w.addSkyFoes(skyDrones(w))

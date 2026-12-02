@@ -11,7 +11,7 @@ describe('camera', () => {
   }
   const frac = (g, v) => (g.player.cx - v.camX) / v.w
   const setup = () => {
-    const g = makeGame(3)
+    const g = makeGame(5)
     delete g.computeView
     g.cssW = 1280; g.cssH = 720
     g.introT = 0; g.world.enemies = []; g.tut.retire()

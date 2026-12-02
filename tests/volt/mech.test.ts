@@ -7,7 +7,7 @@ import { MECH } from '@/game/volt/mech.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { DT, makeGame } from './bossBot'
 
-const STAGES = [3, 7] // (stage 1 is the generator yard: its own tests below)
+const STAGES = [5, 9] // stages 4 and 7 in play order (the generator yard, the old stage 1, has its own tests below)
 
 const enter = (i) => {
   const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages[0]
@@ -47,8 +47,8 @@ const ride = (i) => {
 }
 
 describe('the passages', () => {
-  it('stages 1, 2, 4 and 7 each have one', () => {
-    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([1, 2, 4, 7].includes(l.id))
+  it('the generator yard (out of the old stage 1), stages 2, 4 and 7 each have one', () => {
+    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([15, 2, 4, 7].includes(l.id))
   })
   for (const i of STAGES) {
     it(`stage ${i + 1}: walking in boards it, and it can be ridden to the dock`, () => {
@@ -75,10 +75,10 @@ describe('the passages', () => {
   }
 })
 
-// stage 1: the generator yard: two machines, each starting the lift that carries the suit up
-describe('the generator yard (stage 1)', () => {
+// the generator yard (id 15, third in play order since stage 1 was split): two machines, each starting the lift that carries the suit up
+describe('the generator yard (stage 3, id 15)', () => {
   const yard = () => {
-    const e = enter(0)
+    const e = enter(2)
     e.g.world.enemies = []; e.g.world.traps = []
     return e
   }
@@ -193,7 +193,7 @@ describe('the crags need the robot, and never strand the ball', () => {
 
 describe('riding', () => {
   const aboard = () => {
-    const e = enter(0), st = { prevJump: false }
+    const e = enter(2), st = { prevJump: false }
     for (let t = 0; t < 3 && !e.p.ride; t += DT) step(e.g, st, { move: 1 })
     expect(e.p.ride).toBe(e.m)
     e.g.world.enemies = []
@@ -270,7 +270,7 @@ describe('riding', () => {
 
 describe('a lost suit never strands the ball at a steel barricade', () => {
   const steelStages = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.mechs?.length && l.breakables?.some((b) => b.steel))
-  it('there are steel stages to guard (1, 4, 7)', () => { expect(steelStages.map(([, l]) => l.id)).toEqual([1, 4, 7]) })
+  it('there are steel stages to guard (the generator yard, id 15, and 4, 7)', () => { expect(steelStages.map(([, l]) => l.id)).toEqual([15, 4, 7]) })
   for (const [i, l] of steelStages) {
     it(`stage ${l.id}: a suit wrecked beyond a barricade is back beside the next one, not at its start`, () => {
       const g = makeGame(i), w = g.world, p = g.player
@@ -300,8 +300,8 @@ describe('a lost suit never strands the ball at a steel barricade', () => {
 })
 
 describe('a shot that bounces off a shield', () => {
-  it('shows the painted ✗ over the foe (stage 1: the shielded drifter before the first switch), and a burst gets through', () => {
-    const g = makeGame(0), w = g.world
+  it('shows the painted ✗ over the foe (the static yard shielded walker), and a burst gets through', () => {
+    const g = makeGame(1), w = g.world
     const e = w.enemies.find((q) => q.type === 'shielded')
     expect(e.shield).toBe(true)
     expect(w.damageEnemy(e, 100, 'beam')).toBe(false)
@@ -316,7 +316,7 @@ describe('a shot that bounces off a shield', () => {
 
 describe('the robot takes the hit, the hero does not say OUCH', () => {
   it('a hit on the suit shakes and flashes but sends no OUCH callout; a hit on the ball does', () => {
-    const { g, p, m } = enter(0)
+    const { g, p, m } = enter(2)
     const said: string[] = []
     g.juice.say = (k: string) => said.push(k)
     g.juice.hit(p.cx, p.cy, true)

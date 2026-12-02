@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { makeGame } from './bossBot'
 import { TUNING } from '../../src/game/volt/tuning.js'
 
-const fullShot = (g: any) => {
+/** A full shot. `atFoe` (the default): a target stands in front, so the miss refund stays out of these sums. */
+const fullShot = (g: any, atFoe = true) => {
+  if (atFoe && !g.world.enemies.some((e: any) => e.dummy && e.alive)) {
+    const d = g.world._foe({ x: g.player.x + 140 * g.player.facing, y: g.player.y - 10, type: 'patrol', hp: 99999 }); d.dummy = true; g.world.enemies.push(d)
+  }
   g.skills.beamCharge = TUNING.beamMaxHold
   g.skills._fireBeam({ player: g.player, world: g.world, juice: g.juice, audio: null, view: g.computeView() })
 }
@@ -16,6 +20,13 @@ describe('last stand', () => {
     fullShot(g)
     expect(g.player.volt).toBe(5)
     expect(g.player.lastStand).toBe(false)
+  })
+  it('an emptying full shot that misses (two thirds of the price) is saved the same way', () => {
+    const g = makeGame(0, 1)
+    g.world.enemies = []; g.world.breakables = []
+    g.player.volt = 20 // two thirds of a full shot is still more than 20: it would empty the bar
+    fullShot(g, false)
+    expect(g.player.volt).toBe(5)
   })
   it('the second one is not saved', () => {
     const g = makeGame(0, 1)

@@ -21,7 +21,7 @@ describe.runIf(process.env.HEATMAP)('L3 first-timer death heatmap', () => {
     const out = {}
     for (const [name, pol] of Object.entries(POLICIES)) {
       const runs = []
-      for (let seed = 1; seed <= 10; seed++) runs.push(fight(makeGame(Number(process.env.BOSS_LEVEL) || 2, seed * 31, Number(process.env.ARMOR) || undefined), pol, 150))
+      for (let seed = 1; seed <= 10; seed++) runs.push(fight(makeGame(Number(process.env.BOSS_LEVEL) || 4, seed * 31, Number(process.env.ARMOR) || undefined), pol, 150))
       const deaths = runs.flatMap((r) => r.deaths)
       const cells = {}
       for (const d of deaths) { const k = `${Math.floor(d.x / 100) * 100},${Math.floor(d.y / 100) * 100}`; cells[k] = (cells[k] || 0) + 1 }

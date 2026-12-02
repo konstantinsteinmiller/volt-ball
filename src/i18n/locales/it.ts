@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Soglia",
       '5': "Caveau sigillato",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Corsa del condensatore",
       '8': "Sottostazione",
       '9': "Bastion Flicker",
       '10': "Cascata",
       '11': "Verso la fusione",
       '12': "The Final Flicker",
-      '13': "Raid nei cieli"
+      '13': "Raid nei cieli",
+      '14': "Corsa dei crepacci",
+      '15': "Cortile dei generatori",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Tuffatore della tempesta",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Guardiano dei relè",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Cambia arma",
       'tank': "Usa serbatoio di energia",
       'bolt': "Chiama Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Energia piena",
+      'tankHintTouch': "Tocca: energia piena",
+      'progress': "Livello {n} di {total}",
     },
     'legend': {
       'move': "Muoviti",
@@ -122,7 +127,8 @@ export default {
       'tank': "SERBATOIO DI ENERGIA",
       'tankUsed': "ENERGIA PIENA",
       'lastStand': "ULTIMA RISORSA",
-      'rampage': "Furia!"
+      'rampage': "Furia!",
+      'tankAuto': "IL SERBATOIO TI HA SALVATO!",
     },
     'tut': {
       'hold': "TIENI",
@@ -214,7 +220,8 @@ export default {
       'bside': "LATO B!",
       'core': "NUCLEO D'ORO!",
       'nohit': "NIENTE COLPI!",
-      'woof': "BAU!"
+      'woof': "BAU!",
+      'taunt': "PRENDIMI SE CI RIESCI! AH AH AH!",
     },
     'graphics': {
       'auto': "Automatico",

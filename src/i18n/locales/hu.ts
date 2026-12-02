@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Küszöb",
       '5': "Lepecsételt páncélterem",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondenzátorfutam",
       '8': "Alállomás",
       '9': "Bastion Flicker",
       '10': "Kaszkád",
       '11': "Az olvadás szélén",
       '12': "The Final Flicker",
-      '13': "Légi roham"
+      '13': "Légi roham",
+      '14': "Szakadékfutás",
+      '15': "Generátorudvar",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Viharbúvár",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Reléőr",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Fegyverváltás",
       'tank': "Energiatartály használata",
       'bolt': "Bolt hívása",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Teljes energia",
+      'tankHintTouch': "Koppints: teljes energia",
+      'progress': "{n}. pálya / {total}",
     },
     'legend': {
       'move': "Mozgás",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIATARTÁLY",
       'tankUsed': "TELJES ERŐ",
       'lastStand': "UTOLSÓ ESÉLY",
-      'rampage': "Tombolás!"
+      'rampage': "Tombolás!",
+      'tankAuto': "A TANK MEGMENTETT!",
     },
     'tut': {
       'hold': "TARTSD",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-OLDAL!",
       'core': "ARANYMAG!",
       'nohit': "EGY TALÁLAT SEM!",
-      'woof': "VAFF!"
+      'woof': "VAFF!",
+      'taunt': "KAPJ EL, HA TUDSZ! HA HA HA!",
     },
     'graphics': {
       'auto': "Automatikus",

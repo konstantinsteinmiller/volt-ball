@@ -12,15 +12,15 @@ const step = (g, n, input = {}) => { for (let i = 0; i < n; i++) { g.dbgHold.bea
 describe('arsenal', () => {
   it('only the Volt Buster until the Gunner falls', () => {
     expect(unlockedWeapons(1).map((w) => w.id)).toEqual(['buster'])
-    expect(unlockedWeapons(3).map((w) => w.id)).toEqual(['buster'])
-    expect(unlockedWeapons(4).map((w) => w.id)).toEqual(['buster', 'mortar'])
-    expect(unlockedWeapons(8).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
-    expect(unlockedWeapons(11).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
+    expect(unlockedWeapons(5).map((w) => w.id)).toEqual(['buster'])
+    expect(unlockedWeapons(6).map((w) => w.id)).toEqual(['buster', 'mortar'])
+    expect(unlockedWeapons(10).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
+    expect(unlockedWeapons(13).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
   })
 
   it('Storm Feather: three piercing darts, each enemy hit once per dart', () => {
     const g = makeGame(0); g.introT = 0
-    g.prism_state.unlockedCount = 8
+    g.prism_state.unlockedCount = 10
     g.cycleWeapon(); g.cycleWeapon()
     expect(g.arsenal.current).toBe('feather')
     const p = g.player
@@ -41,14 +41,14 @@ describe('arsenal', () => {
   it('Q does nothing with one weapon; with the mortar it cycles and back', () => {
     const g = makeGame(0)
     g.cycleWeapon(); expect(g.arsenal.current).toBe('buster')
-    g.prism_state.unlockedCount = 4
+    g.prism_state.unlockedCount = 6
     g.cycleWeapon(); expect(g.arsenal.current).toBe('mortar')
     g.cycleWeapon(); expect(g.arsenal.current).toBe('buster')
   })
 
   it('a shell costs its Volt, arcs under gravity and bursts on landing', () => {
     const g = makeGame(0); g.introT = 0
-    g.prism_state.unlockedCount = 4; g.cycleWeapon()
+    g.prism_state.unlockedCount = 6; g.cycleWeapon()
     g.world.enemies = []
     g.player.volt = 100
     step(g, 1, { beam: true })
@@ -77,7 +77,7 @@ describe('arsenal', () => {
 
   it('switching while the buster charges drops the shot instead of firing it', () => {
     const g = makeGame(0); g.introT = 0
-    g.prism_state.unlockedCount = 4
+    g.prism_state.unlockedCount = 6
     g.world.enemies = []
     step(g, 120, { beam: true }) // charging
     expect(g.skills.beamCharge).toBeGreaterThan(0.5)
@@ -87,9 +87,9 @@ describe('arsenal', () => {
   })
 
   it('beating the Gunner reports the mortar as a new weapon', () => {
-    const g = makeGame(2)
+    const g = makeGame(4)
     let res = null; g.ui.showResult = (r) => { res = r }
-    g.prism_state.unlockedCount = 3
+    g.prism_state.unlockedCount = 5
     g._win(true)
     expect(res.newWeapon).toBe('mortar')
   })
@@ -98,7 +98,7 @@ describe('arsenal', () => {
     const g = makeGame(0); g.introT = 0
     g.world.platforms = [{ x: 0, y: 800, w: 5000, h: 100, dx: 0, dy: 0 }]; g.world.breakables = []; g.world.doors = []; g.world.blockers = []; g.world.enemies = []
     const p = g.player; p.x = 1000; p.y = 800 - p.h; p.vx = p.vy = 0; p.facing = 1
-    g.prism_state.unlockedCount = 11
+    g.prism_state.unlockedCount = 13
     while (g.arsenal.current !== 'coil') g.cycleWeapon()
     step(g, 1, { beam: true })
     const c = g.world.projectiles.find((q) => q.kind === 'coil')

@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Sojlo",
       '5': "Sigelita trezorejo",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensila kuro",
       '8': "Transformejo",
       '9': "Bastion Flicker",
       '10': "Kaskado",
       '11': "Antaŭ la fandiĝo",
       '12': "The Final Flicker",
-      '13': "Ĉiela atako"
+      '13': "Ĉiela atako",
+      '14': "Kurado super fendoj",
+      '15': "Generatora korto",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Ŝtorma plonĝanto",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Relejgardisto",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Ŝanĝi armilon",
       'tank': "Uzi energiujon",
       'bolt': "Voki Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Plena energio",
+      'tankHintTouch': "Tuŝu: plena energio",
+      'progress': "Nivelo {n} el {total}",
     },
     'legend': {
       'move': "Movi",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIUJO",
       'tankUsed': "PLENA POVO",
       'lastStand': "LASTA ŜANCO",
-      'rampage': "Furiozo!"
+      'rampage': "Furiozo!",
+      'tankAuto': "LA TANKO SAVIS VIN!",
     },
     'tut': {
       'hold': "TENU",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-FLANKO!",
       'core': "ORA KERNO!",
       'nohit': "NENIU BATO!",
-      'woof': "BUB!"
+      'woof': "BUB!",
+      'taunt': "KAPTU MIN, SE VI POVAS! HA HA HA!",
     },
     'graphics': {
       'auto': "Aŭtomata",

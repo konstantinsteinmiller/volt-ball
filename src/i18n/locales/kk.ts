@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Шек",
       '5': "Мөрленген қойма",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Конденсатор жүгірісі",
       '8': "Қосалқы станса",
       '9': "Bastion Flicker",
       '10': "Каскад",
       '11': "Балқу шегінде",
       '12': "The Final Flicker",
-      '13': "Аспан шабуылы"
+      '13': "Аспан шабуылы",
+      '14': "Шатқал жүгірісі",
+      '15': "Генератор алаңы",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Дауыл сүңгуірі",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Реле күзетшісі",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Қаруды ауыстыру",
       'tank': "Энергия багын қолдану",
       'bolt': "Болтты шақыру",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Толық энергия",
+      'tankHintTouch': "Түрту: толық энергия",
+      'progress': "Кезең {n} / {total}",
     },
     'legend': {
       'move': "Қозғалу",
@@ -122,7 +127,8 @@ export default {
       'tank': "ЭНЕРГИЯ БАГЫ",
       'tankUsed': "ТОЛЫҚ ҚУАТ",
       'lastStand': "СОҢҒЫ МҮМКІНДІК",
-      'rampage': "Ашу!"
+      'rampage': "Ашу!",
+      'tankAuto': "БАК ҚҰТҚАРДЫ!",
     },
     'tut': {
       'hold': "БАСЫП ТҰР",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-ЖАҒЫ!",
       'core': "АЛТЫН ЯДРО!",
       'nohit': "СОҚҚЫСЫЗ!",
-      'woof': "ҒАВ!"
+      'woof': "ҒАВ!",
+      'taunt': "ҰСТАП КӨР! ХА ХА ХА!",
     },
     'graphics': {
       'auto': "Авто",

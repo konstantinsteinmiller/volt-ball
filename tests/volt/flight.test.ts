@@ -18,12 +18,12 @@ const aboard = () => {
 }
 
 describe('where it sits', () => {
-  it('is the fifth stage, with its own id, and the boss weapons still unlock at their bosses', () => {
-    expect(SKY).toBe(4)
-    expect(LEVELS.map((l) => l.id)).toEqual([1, 2, 3, 4, 13, 5, 6, 7, 8, 9, 10, 11, 12])
+  it('follows stage 4 (seventh since stage 1 was split in three), with its own id, and the boss weapons still unlock at their bosses', () => {
+    expect(SKY).toBe(6)
+    expect(LEVELS.map((l) => l.id)).toEqual([1, 14, 15, 2, 3, 4, 13, 5, 6, 7, 8, 9, 10, 11, 12])
     expect(PAR[13]).toBeGreaterThan(60)
     const bosses = LEVELS.map((l, i) => (l.boss ? i : -1)).filter((i) => i >= 0)
-    expect(bosses).toEqual([2, 6, 9, 12])
+    expect(bosses).toEqual([4, 8, 11, 14])
     bosses.slice(0, 3).forEach((i, n) => expect(unlockedWeapons(i + 2)).toHaveLength(n + 2))
     expect(stageArt(LEVELS[SKY])).toEqual(expect.arrayContaining(['air/ship-fly', 'air/fort', 'anim/gunship']))
   })

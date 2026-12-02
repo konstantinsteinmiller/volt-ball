@@ -15,7 +15,7 @@ export const TUNING = {
   capsuleSmall: 10,
   capsuleBig: 30,
   costDash: 0.5,         // dash is cheap now
-  costBeamTap: 2.5,
+  costBeamTap: 1.5,      // (was 2.5 at 10 damage: a first-timer tapping at a turret ran dry long before it fell — fit test 0.5.1)
   costBeamMax: 35,       // Max Power Discharge (the charge stops at what you can afford: chargeReserve)
   lastStandBelow: 25,    // LAST STAND: an emptying shot fired under this much Volt...
   lastStandLeft: 5,      // ...leaves you here instead of killing you, once...
@@ -121,9 +121,21 @@ export const TUNING = {
   beamMinHold: 0.5,      // legacy threshold (unused since beam is charge-scaled)
   beamMaxHold: 2.5,      // full Max Power
   beamTapSpeed: 1500,    // tap projectile speed (u/s)
-  beamTapDmg: 10,
+  beamTapDmg: 25,
   beamTapRange: 360,
-  beamMaxDmg: 1000,      // 100× base
+  beamMaxDmg: 1000,      // 40× a tap
+  // a charge short of Max Power tops out here. Damage per Volt rises with the charge — tap 16.7, half 17.1, full 28.6 — so
+  // holding stays the smart play while tapping still gets a first-timer through
+  beamChargeDmgMax: 600,
+  bigShotBase: 2 / 3,     // a full charge, or one past half, costs this share of its price up front; the last third only on a hit
+  bigShotAbove: 0.5,      // (the charge fraction a shot must be past to count as big)
+  // A foe or crystal wall tougher than a part charge (above `softenAbove`) only ever fell to a full Max Power: first-timers
+  // tapped at it until they ran dry (fit test 0.5.1: 40 % of sessions died of an empty bar in stage 1). They keep this
+  // share of their health, so taps and part charges take them too. Mini-bosses with their own rules (brute, siege) keep theirs.
+  softenAbove: 500,
+  softenMul: 0.62,
+  // the first stages forgive: every life respawns at the last checkpoint with this much Volt, never a full restart
+  gentleVolt: 60,
   recoilBeamMin: 220,    // feature #3: knockback from a low charge
   recoilBeamMax: 950,    // knockback from a Max Power shot (beam-jump)
   recoilBeamLift: 0.2,   // fraction of recoil applied upward (gain air)

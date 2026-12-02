@@ -92,7 +92,7 @@ export const stageArt = (level, ctx = {}) => {
   add(true, 'fx/check', 'fx/cross'); // the coach's tick and the boss's shrug (small)
   add(level.rails?.length, 'prop/pylon', 'prop/cable');
   add(level.breakables?.some((b) => b.cage), 'prop/bolt-cage');
-  add(level.id >= 4 || level.tanks?.some((t) => t.bolt), 'prop/bolt-stand', 'prop/bolt-spring'); // Bolt: freed in stage 4, called from then on
+  add((level.id >= 4 && !level.gentle) || level.tanks?.some((t) => t.bolt), 'prop/bolt-stand', 'prop/bolt-spring'); // Bolt: freed in stage 4, called from then on
   add(level.breakables?.some((b) => b.barrel), 'prop/barrel');
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');

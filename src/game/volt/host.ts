@@ -34,6 +34,10 @@ export const hud = reactive({
   weapon: { id: 'buster', cost: 0, count: 1 } as WeaponHud,
   /** Energy tanks carried (the HUD chip shows from 1). */
   tanks: 0,
+  /** The low-Volt helper is up: a first stage, a tank carried, the bar under 30 % (TankHint.vue). */
+  tankHint: false,
+  /** How many stages the run has (the progress strip). */
+  levelTotal: 15,
   /** Bolt, the robot companion, once freed: his call button's state (bolt.js). */
   bolt: null as { cd: number; cost: number; ready: boolean; pulse: number } | null,
   /** How far the hero is on the way to the extraction device, 0..1, or null (no exit). */
@@ -94,10 +98,13 @@ export const voltGame = shallowRef<Game | null>(null)
 
 /** The `host.ui` object the engine expects (see game.js header). */
 export const createUiBridge = () => ({
-  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; riding?: number | null; progress?: number | null; bolt?: { cd: number; cost: number; ready: boolean; pulse: number } | null }): void {
+  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; tankHint?: boolean; levelTotal?: number; riding?: number | null; progress?: number | null; bolt?: { cd: number; cost: number; ready: boolean; pulse: number } | null }): void {
     const aboard = m.riding != null
     if (riding.value !== aboard) riding.value = aboard
     if (m.tanks != null && hud.tanks !== m.tanks) hud.tanks = m.tanks
+    const th0 = !!m.tankHint
+    if (hud.tankHint !== th0) hud.tankHint = th0
+    if (m.levelTotal != null && hud.levelTotal !== m.levelTotal) hud.levelTotal = m.levelTotal
     const bo = m.bolt ?? null
     if (!bo) { if (hud.bolt) hud.bolt = null } else if (!hud.bolt || hud.bolt.ready !== bo.ready || hud.bolt.pulse !== bo.pulse || Math.abs(hud.bolt.cd - bo.cd) > 0.25) hud.bolt = { ...bo }
     const pr = m.progress ?? null

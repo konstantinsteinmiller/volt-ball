@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Kynnys",
       '5': "Sinetöity holvi",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondensaattorijuoksu",
       '8': "Sähköasema",
       '9': "Bastion Flicker",
       '10': "Kaskadi",
       '11': "Kohti sulamista",
       '12': "The Final Flicker",
-      '13': "Taivasisku"
+      '13': "Taivasisku",
+      '14': "Kuilujuoksu",
+      '15': "Generaattoripiha",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Myrskysukeltaja",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Releen vartija",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Vaihda asetta",
       'tank': "Käytä energiasäiliö",
       'bolt': "Kutsu Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Täysi energia",
+      'tankHintTouch': "Napauta: täysi energia",
+      'progress': "Taso {n}/{total}",
     },
     'legend': {
       'move': "Liiku",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERGIASÄILIÖ",
       'tankUsed': "TÄYSI TEHO",
       'lastStand': "VIIMEINEN MAHDOLLISUUS",
-      'rampage': "Raivo!"
+      'rampage': "Raivo!",
+      'tankAuto': "TANKKI PELASTI!",
     },
     'tut': {
       'hold': "PIDÄ",
@@ -214,7 +220,8 @@ export default {
       'bside': "B-PUOLI!",
       'core': "KULTAYDIN!",
       'nohit': "EI OSUMIA!",
-      'woof': "HAU!"
+      'woof': "HAU!",
+      'taunt': "OTA KIINNI JOS SAAT! HAH HAH HAA!",
     },
     'graphics': {
       'auto': "Automaattinen",

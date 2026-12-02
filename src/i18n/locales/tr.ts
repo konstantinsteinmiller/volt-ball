@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "Eşik",
       '5': "Mühürlü Kasa",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Kondansatör Koşusu",
       '8': "Trafo İstasyonu",
       '9': "Bastion Flicker",
       '10': "Şelale",
       '11': "Erime Eşiği",
       '12': "The Final Flicker",
-      '13': "Gök Baskını"
+      '13': "Gök Baskını",
+      '14': "Boşluk Koşusu",
+      '15': "Jeneratör Sahası",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "Fırtına dalgıcı",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Röle muhafızı",
@@ -44,7 +46,10 @@ export default {
       'weapon': "Silah değiştir",
       'tank': "Enerji tankı kullan",
       'bolt': "Bolt’u çağır",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Tam enerji",
+      'tankHintTouch': "Dokun: tam enerji",
+      'progress': "Bölüm {n} / {total}",
     },
     'legend': {
       'move': "Hareket",
@@ -122,7 +127,8 @@ export default {
       'tank': "ENERJİ TANKI",
       'tankUsed': "TAM GÜÇ",
       'lastStand': "SON ŞANS",
-      'rampage': "Öfke!"
+      'rampage': "Öfke!",
+      'tankAuto': "TANK KURTARDI!",
     },
     'tut': {
       'hold': "BASILI TUT",
@@ -214,7 +220,8 @@ export default {
       'bside': "B YÜZÜ!",
       'core': "ALTIN ÇEKİRDEK!",
       'nohit': "VURULMAK YOK!",
-      'woof': "HAV!"
+      'woof': "HAV!",
+      'taunt': "YAKALAYABİLİRSEN YAKALA! HA HA HA!",
     },
     'graphics': {
       'auto': "Otomatik",

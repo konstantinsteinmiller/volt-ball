@@ -190,10 +190,11 @@ export const addBSides = (level) => {
   const doors = level.warps || [];
   const tower = (level.towers || [])[0];
   if (!doors.length || !tower) return level;
-  const [kind, n] = BSIDE_OF[level.id] || ['needle', 1];
+  const key = level.bsideKey ?? level.id; // the generator yard (id 15) keeps the old stage 1's room and core ids
+  const [kind, n] = BSIDE_OF[key] || ['needle', 1];
   const floorY = tower.floorY;
   const x0 = level.w + 60;
-  const id = `bside-${level.id}`;
+  const id = `bside-${key}`;
   const k = kitOf(level, x0 + 40, floorY, id);
   const r = BUILDERS[kind](k, n);
   const x1 = x0 + 40 + r.w + 60;
@@ -208,7 +209,7 @@ export const addBSides = (level) => {
     if (o.y === 0 && !o.bside && o.h > 0 && !o.move && level.top < 0) { o.h += -level.top; o.y = level.top; }
   }
   (level.bsides || (level.bsides = [])).push({ id, kind, n, x0, x1, enter: { x: x0 + 40 + r.enter.u, y: floorY - 42 }, core: { x: x0 + 40 + r.core.u, y: floorY - r.core.v }, door: doors[0].id });
-  (level.cores || (level.cores = [])).push({ id: `core-${level.id}`, stage: level.id, bside: id, x: x0 + 40 + r.core.u, y: floorY - r.core.v });
+  (level.cores || (level.cores = [])).push({ id: `core-${key}`, stage: key, bside: id, x: x0 + 40 + r.core.u, y: floorY - r.core.v });
   doors[0].to = id;
   level.w = x1;
   return level;

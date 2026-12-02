@@ -3,6 +3,11 @@
  * Carried energy tanks (Mega Man 2's E-tanks): a canister and the count. Tap it
  * (or T / the gamepad's Y) to refill Volt to 100 %. Hidden until the first tank
  * is found, so it never clutters a first run.
+ *
+ * THE LOW-VOLT HELPER (fit test 0.5.1: players carried tanks and died of an empty bar anyway — nothing said a tank is a full
+ * refill on demand). On the first stages, with a tank carried and the bar under 30 %, the chip pulses and a callout under it
+ * reads "[T] Full energy" (touch: "Tap: full energy"). It never stops the game. (A tank also saves a life by itself when the bar
+ * would flatline: game.js useTank(auto).)
  */
 import { useI18n } from 'vue-i18n'
 import { primaryCode } from '@/game/volt/keyBindings'
@@ -17,20 +22,30 @@ const icon = artUrl('pickup/tank')
 </script>
 
 <template lang="pug">
-  button.tank-chip(
-    v-if="hud.tanks > 0"
-    type="button"
-    :aria-label="`${t('volt.hud.tank')} (${hud.tanks})`"
-    @click="voltGame?.useTank()"
-  )
-    img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
-    span.can(v-else) E
-    span.count ×{{ hud.tanks }}
-    kbd.key {{ keyOf('tank') }}
+  .tank-wrap(v-if="hud.tanks > 0")
+    button.tank-chip(
+      type="button"
+      :class="{ 'is-hint': hud.tankHint }"
+      :aria-label="`${t('volt.hud.tank')} (${hud.tanks})`"
+      @click="voltGame?.useTank()"
+    )
+      img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
+      span.can(v-else) E
+      span.count ×{{ hud.tanks }}
+      kbd.key {{ keyOf('tank') }}
+    .tank-hint(v-if="hud.tankHint" role="status")
+      span.hint-keys
+        kbd.hint-key {{ keyOf('tank') }}
+        |  {{ t('volt.hud.tankHint') }}
+      span.hint-touch {{ t('volt.hud.tankHintTouch') }}
 </template>
 
 <style scoped lang="sass">
 @use '@/assets/css/tech' as *
+
+.tank-wrap
+  position: relative
+  display: flex
 
 .tank-chip
   +tech-plate(#7fe9ff, tech-fill(#7fe9ff, 16%), 0.5rem)
@@ -76,7 +91,53 @@ const icon = artUrl('pickup/tank')
   border-radius: 3px
   color: var(--ui-dim)
 
+.tank-chip.is-hint
+  animation: tank-pulse 0.9s ease-in-out infinite
+
+@keyframes tank-pulse
+  50%
+    transform: scale(1.12)
+    filter: brightness(1.5) drop-shadow(0 0 0.5em #7fe9ff)
+
+// the callout right under the chip (a tech plate clips its corners, so no arrow): it never takes a tap from the game
+.tank-hint
+  +tech-plate(#7fe9ff, tech-fill(#7fe9ff, 30%), 0.4rem)
+  position: absolute
+  top: calc(100% + 0.7em)
+  left: 50%
+  transform: translateX(-50%)
+  padding: 0.3em 0.7em
+  font-size: clamp(0.7rem, 2.1vmin, 1rem)
+  color: #ffffff
+  white-space: nowrap
+  text-shadow: var(--ui-text-outline)
+  pointer-events: none
+  animation: hint-in 0.25s ease-out both
+
+.hint-key
+  font: inherit
+  padding: 0 0.45em
+  border: 2px solid #ffffff
+  border-radius: 4px
+  background: rgba(0, 0, 0, 0.35)
+
+.hint-touch
+  display: none
+
+@keyframes hint-in
+  from
+    opacity: 0
+    transform: translate(-50%, -0.4em)
+
+@media (prefers-reduced-motion: reduce)
+  .tank-chip.is-hint, .tank-hint
+    animation: none
+
 @media (pointer: coarse)
   .key
     display: none
+  .hint-keys
+    display: none
+  .hint-touch
+    display: inline
 </style>

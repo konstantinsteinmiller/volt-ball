@@ -10,14 +10,16 @@ export default {
       '3': "Gunner",
       '4': "Threshold",
       '5': "Sealed Vault",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "Capacitor Run",
       '8': "Substation",
       '9': "Bastion Flicker",
       '10': "Cascade",
       '11': "Meltdown Approach",
       '12': "The Final Flicker",
-      '13': "Sky Raid"
+      '13': "Sky Raid",
+      '14': "Gap Run",
+      '15': "Generator Yard",
     },
     'boss': {
       '3': {
@@ -26,7 +28,7 @@ export default {
       },
       '6': {
         'title': "Storm diver",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "Relay warden",
@@ -48,7 +50,10 @@ export default {
       'weapon': "Switch weapon",
       'tank': "Use energy tank",
       'bolt': "Call Bolt",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "Full energy",
+      'tankHintTouch': "Tap: full energy",
+      'progress': "Stage {n} of {total}",
     },
     'legend': {
       'move': "Move",
@@ -126,7 +131,8 @@ export default {
       'tank': "ENERGY TANK",
       'tankUsed': "FULL POWER",
       'lastStand': "LAST STAND",
-      'rampage': "Rampage!"
+      'rampage': "Rampage!",
+      'tankAuto': "TANK SAVE!",
     },
     'tut': {
       'hold': "HOLD",
@@ -218,7 +224,8 @@ export default {
       'bside': "B-SIDE!",
       'core': "GOLDEN CORE!",
       'nohit': "NO HITS!",
-      'woof': "WOOF!"
+      'woof': "WOOF!",
+      'taunt': "CATCH ME IF YOU CAN! HA HA HA!",
     },
     'graphics': {
       'auto': "Auto",

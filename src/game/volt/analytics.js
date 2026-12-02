@@ -1,33 +1,45 @@
 // analytics.js — gameplay events for Poki's playtests and the Player Fit test (roadmap #Analytics-1).
 //
 // Poki's SDK takes `measure(category, what, action)`: three LABELS, no numbers, `/` and `^` forbidden, and a `start` must be followed by
-// exactly one `complete` or `fail`. So every number is bucketed into a label, and the stage is always `what` (L01 … L13) so a dashboard
-// can slice any event by stage. The tracker knows nothing of Poki: it is handed an `emit(category, what, action)`.
+// exactly one `complete` or `fail`. So every number is bucketed into a label, and the stage is always `what` (S01 … S15, its place in
+// PLAY ORDER) so a dashboard can slice any event by stage. The tracker knows nothing of Poki: it is handed an `emit(category, what, action)`.
+//
+// LABEL RULES learnt from the 0.5.1 fit test (P4D's events page, 2 Dec 2026):
+//  · labels that START WITH A LETTER arrive (c20, p30, n5, hidden_during). The digit-range labels this file used to send for time and
+//    first input (`0-15`, `60-120`, `0-1` …) never showed up — only `480+`, `8+` and `never` did — so every bucket is letter-first now.
+//  · nothing sent from `pagehide` arrived (quit, quit_in, summary, and the attempt's last time / capsules). They are still sent, best
+//    effort, but what must survive is sent DURING play: `played / m3 / S04` when the session's active play passes each minute mark.
+//  · stage labels were the stage ID (L01 …), which stopped matching play order once stages were inserted; they are S + play position.
 //
 // What it sends (one attempt = from a stage being loaded to its end: cleared, left, restarted, or the page going away):
 //   session / start / desktop|touch       the page opened
 //   session / first / yes|no              (a first visit, from the save: set by the host)
-//   level   / L07 / start                 an attempt began              ┐ exactly one of these two follows every start:
-//   level   / L07 / complete | fail       it ended: cleared, or not    ┘ fail = died out, left, restarted, closed the tab
-//   reach   / L07 / first                 the first time this session the stage was loaded (the highest one = how far the session got)
-//   first_input / L07 / 0-1|1-2|2-4|4-8|8+|never   seconds from the stage being playable to the first press (never: ended without one)
-//   time    / L07 / 0-15|15-30|30-60|60-120|120-240|240-480|480+   seconds of ACTIVE play in the attempt (paused / menus do not count)
-//   capsules/ L07 / c0 … c100             the share of the stage's capsules this attempt took, in tens
-//   death   / L07 / enemy|boss|trap|hazard|fall|volt     what ended a life (fall = below the world's edge; volt = ran dry with no hit to blame)
-//   leave   / L07 / p40                   the tab went to the background: how far along the stage (tens of %) — NOT the end of the attempt
-//   quit    / L07 / p40                   the page is closing (pagehide): the stage and how far along
-//   quit_in / playing|paused|down|won / L07   what the player was looking at when the page closed
-//   summary / maxlevel / L07              the highest stage reached this session
-//   summary / deaths / n0 … n20+          deaths this session
-//   summary / attempts / n1 … n20+        attempts this session
-//   summary / seconds / <time bucket>     active play this session
+//   level   / S07 / start                 an attempt began              ┐ exactly one of these two follows every start:
+//   level   / S07 / complete | fail       it ended: cleared, or not    ┘ fail = died out, left, restarted, closed the tab
+//   reach   / S07 / first                 the first time this session the stage was loaded (the highest one = how far the session got)
+//   played  / m1|m2|m3|m5|m8|m10|m15 / S07   the session's ACTIVE play passed that many minutes, on this stage (sent live)
+//   first_input / S07 / i0|i1|i2|i4|i8|never   seconds from the stage being playable to the first press (lower edge of the bucket)
+//   time    / S07 / s0|s15|s30|s60|s120|s240|s480   seconds of ACTIVE play in the attempt (lower edge; paused / menus do not count)
+//   capsules/ S07 / c0 … c100             the share of the stage's capsules this attempt took, in tens
+//   death   / S07 / enemy|boss|trap|hazard|fall|volt     what ended a life (fall = below the world's edge; volt = ran dry with no hit to blame)
+//   death_at/ S07 / p0 … p100             how far along the stage that life ended (tens of %)
+//   tank    / S07 / manual|auto           an energy tank was drunk: by the player, or by itself to save a life on an empty bar
+//   leave   / S07 / p40                   the tab went to the background: how far along the stage (tens of %) — NOT the end of the attempt
+//   quit    / S07 / p40                   the page is closing (pagehide, best effort): the stage and how far along
+//   quit_in / playing|paused|down|won / S07   what the player was looking at when the page closed (best effort)
+//   summary / maxlevel / S07              the highest stage reached this session (best effort)
+//   summary / deaths / n0 … n20+          deaths this session (best effort)
+//   summary / attempts / n1 … n20+        attempts this session (best effort)
+//   summary / seconds / <time bucket>     active play this session (best effort)
 
-export const lv = (id) => `L${String(id | 0).padStart(2, '0')}`;
+export const lv = (pos) => `S${String(pos | 0).padStart(2, '0')}`;
 const bucket = (v, edges, labels) => { for (let i = 0; i < edges.length; i++) if (v < edges[i]) return labels[i]; return labels[labels.length - 1]; };
-export const timeBucket = (s) => bucket(s, [15, 30, 60, 120, 240, 480], ['0-15', '15-30', '30-60', '60-120', '120-240', '240-480', '480+']);
-export const inputBucket = (s) => bucket(s, [1, 2, 4, 8], ['0-1', '1-2', '2-4', '4-8', '8+']);
+export const timeBucket = (s) => bucket(s, [15, 30, 60, 120, 240, 480], ['s0', 's15', 's30', 's60', 's120', 's240', 's480']);
+export const inputBucket = (s) => bucket(s, [1, 2, 4, 8], ['i0', 'i1', 'i2', 'i4', 'i8']);
 export const tens = (frac) => `${Math.round(Math.min(1, Math.max(0, frac)) * 10) * 10}`;
 export const countBucket = (n) => (n > 20 ? 'n20+' : `n${n}`);
+/** The minute marks of active play reported live (`played / m<N> / S..`): the fit test's 3–8 minute window in detail. */
+export const MINUTES = [1, 2, 3, 5, 8, 10, 15];
 
 export class Analytics {
   /** @param {(category: string, what: string, action: string) => void} emit */
@@ -37,6 +49,7 @@ export class Analytics {
     this.seen = new Set();      // stages already reached this session
     this.maxLevel = 0;
     this.deaths = 0; this.attempts = 0; this.seconds = 0;
+    this.minute = 0;            // the next MINUTES mark to report
     this.att = null;            // the attempt in progress
     this.lastId = 0;            // the stage last played (a player closing the tab on the result card has no attempt any more)
     this.closed = false;
@@ -53,7 +66,7 @@ export class Analytics {
     if (first != null) this.send('session', 'first', first ? 'yes' : 'no');
   }
 
-  /** A stage was loaded: a new attempt. The one before it, if it never ended, ends as a fail (restart, left, died out). */
+  /** A stage was loaded: a new attempt (`id` = its place in play order, 1-based). The one before it, if it never ended, ends as a fail. */
   levelStart(id, capsules) {
     if (this.att) this.levelEnd('fail');
     this.attempts++;
@@ -69,7 +82,10 @@ export class Analytics {
     const a = this.att;
     if (!a) return;
     a.real += dt; // the clock the first press is read on: it runs while a first-play lesson holds the stage still (the player is reading it)
-    if (live) { a.t += dt; this.seconds += dt; }
+    if (live) {
+      a.t += dt; this.seconds += dt;
+      while (this.minute < MINUTES.length && this.seconds >= MINUTES[this.minute] * 60) this.send('played', `m${MINUTES[this.minute++]}`, lv(a.id));
+    }
   }
 
   /** The first press of the attempt (move, jump, dash, a shot): once. */
@@ -81,12 +97,17 @@ export class Analytics {
   }
   get sawInput() { return !this.att || this.att.first != null; }
 
-  death(cause) {
+  /** A life ended: what ended it, and (when known) how far along the stage, 0..1. */
+  death(cause, progress = null) {
     const a = this.att;
     if (!a) return;
     a.died++; this.deaths++;
     this.send('death', lv(a.id), cause);
+    if (progress != null) this.send('death_at', lv(a.id), `p${tens(progress)}`);
   }
+
+  /** An energy tank was drunk: `manual` (the player) or `auto` (it saved a life on an empty bar). */
+  tank(kind) { if (this.att) this.send('tank', lv(this.att.id), kind); }
 
   /** The attempt is over: `complete` (cleared) or `fail`. Its time and its capsules go with it. */
   levelEnd(kind) {

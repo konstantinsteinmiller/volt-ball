@@ -67,16 +67,20 @@ describe('stages 1–3: every route clears, every gate holds', () => {
     const r = run(0, 1300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.y + p.h <= 381 && p.x >= 1500, 6);
     expect(!r.ok, at(r)).toBe(true)
   })
-  it('L1 develop: get up on the walker ledge', () => {
-    const r = run(0, 2000, 678, (p, st) => ({ move: 1, jump: p.onGround ? (p.x + p.w > 2130 && p.x < 2170) : (p.vy > 0 && !st.dj && (st.dj = true)) }), (p) => p.onGround && p.y + p.h <= 601 && p.x > 2200, 4);
+  it('L1 (since the split): block top → down onto the gate floor → the exit', () => {
+    const r = run(0, 1600, 338, (p) => ({ move: 1 }), (p) => p.onGround && p.x + p.w > 2560, 5, (w) => { w.enemies = []; });
     expect(r.ok, at(r)).toBe(true)
   })
-  it('L1 twist: climb the stairs to the perch', () => {
+  it('L1→stage 3 develop: get up on the walker ledge', () => {
+    const r = run(2, 480, 678, (p, st) => ({ move: 1, jump: p.onGround ? (p.x + p.w > 610 && p.x < 650) : (p.vy > 0 && !st.dj && (st.dj = true)) }), (p) => p.onGround && p.y + p.h <= 601 && p.x > 680, 4);
+    expect(r.ok, at(r)).toBe(true)
+  })
+  it('L1→stage 3 twist: climb the stairs to the perch', () => {
     // stairs → perch, one platform at a time with a target-seeking hop bot:
     // walk under the next step, jump, double-jump at the apex if still below
     // its top, steer onto it, stop once standing on it.
-    const steps = [{ x: 2560, y: 600, w: 120 }, { x: 2700, y: 480, w: 110 }, { x: 2830, y: 380, w: 190 }];
-    const r = run(0, 2480, 678, (p, st) => {
+    const steps = [{ x: 1040, y: 600, w: 120 }, { x: 1180, y: 480, w: 110 }, { x: 1310, y: 380, w: 190 }];
+    const r = run(2, 960, 678, (p, st) => {
       const on = (s) => p.onGround && Math.abs(p.y + p.h - s.y) < 2 && p.x + p.w > s.x && p.x < s.x + s.w;
       while (st.k < steps.length && on(steps[st.k])) st.k++;
       const s = steps[Math.min(st.k ?? 0, steps.length - 1)];
@@ -86,42 +90,42 @@ describe('stages 1–3: every route clears, every gate holds', () => {
       if (p.onGround) { st.dj = false; return { move: Math.abs(tx - cx) > 70 ? Math.sign(tx - cx) : (below ? Math.sign(tx - cx) || 1 : 0), jump: below && Math.abs(tx - cx) < 150 }; }
       const dj = !st.dj && p.vy > -40 && below; if (dj) st.dj = true;
       return { move: below && p.x + p.w > s.x - 4 && p.x < s.x + s.w + 4 && p.y + p.h > s.y ? 0 : Math.sign(tx - cx), jump: dj };
-    }, (p, w) => p.onGround && p.y + p.h <= 381 && p.x >= 2830 && p.x < 3020, 8);
+    }, (p, w) => p.onGround && p.y + p.h <= 381 && p.x >= 1310 && p.x < 1500, 8);
     expect(r.ok, at(r)).toBe(true)
   })
-  it('L1 twist: perch → turret pillar', () => {
-    const r = run(0, 2960, 338, (p) => ({ move: 1, jump: p.onGround && p.x + p.w > 3010 }), (p) => p.onGround && p.x >= 3160 && p.y + p.h <= 421, 3);
+  it('L1→stage 3 twist: perch → turret pillar', () => {
+    const r = run(2, 1440, 338, (p) => ({ move: 1, jump: p.onGround && p.x + p.w > 1490 }), (p) => p.onGround && p.x >= 1640 && p.y + p.h <= 421, 3);
     expect(r.ok, at(r)).toBe(true)
   })
-  it('L1 test: the crystal plug blocks the corridor', () => {
-    const r = run(0, 3600, 678, (p) => ({ move: 1 }), (p) => p.x + p.w > 3721, 3);
+  it('L1→stage 3 test: the crystal plug blocks the corridor', () => {
+    const r = run(2, 2080, 678, (p) => ({ move: 1 }), (p) => p.x + p.w > 2201, 3);
     expect(!r.ok, at(r)).toBe(true)
   })
-  it('L1 test: plug broken → exit reachable', () => {
-    const r = run(0, 3600, 678, (p) => ({ move: 1 }), (p) => p.x > 4150, 4, (w) => { w.breakables[0].alive = false; });
+  it('L1→stage 3 test: plug broken → exit reachable', () => {
+    const r = run(2, 2080, 678, (p) => ({ move: 1 }), (p) => p.x > 2630, 4, (w) => { w.breakables[0].alive = false; });
     expect(r.ok, at(r)).toBe(true)
   })
 
   // ── L2 Conductor ──
   it('L2 teach: DASH crosses the low-ceiling pit', () => {
-    const r = run(1, 700, 918, (p, st) => ({ move: 1, dash: p.x + p.w >= 895 && !st.d && (st.d = true) }), (p) => p.onGround && p.x > 1110 && p.y + p.h <= 1001, 3);
+    const r = run(3, 700, 918, (p, st) => ({ move: 1, dash: p.x + p.w >= 895 && !st.d && (st.d = true) }), (p) => p.onGround && p.x > 1110 && p.y + p.h <= 1001, 3);
     expect(r.ok, at(r)).toBe(true)
   })
   it('L2 teach: plain jumping does NOT cross it', () => {
-    const r = run(1, 700, 918, (p) => ({ move: 1, jump: p.x + p.w >= 890 }), (p) => p.onGround && p.x > 1110 && p.y + p.h <= 1001, 3);
+    const r = run(3, 700, 918, (p) => ({ move: 1, jump: p.x + p.w >= 890 }), (p) => p.onGround && p.x > 1110 && p.y + p.h <= 1001, 3);
     expect(!r.ok, at(r)).toBe(true)
   })
   it('L2 teach: the dash pit is escapable (safe)', () => {
-    const r = run(1, 1110, 1040, (p, st) => ({ move: -1, jump: st.t % 0.5 < 0.05 }), (p) => p.onGround && p.y + p.h <= 961 && p.x < 900, 4);
+    const r = run(3, 1110, 1040, (p, st) => ({ move: -1, jump: st.t % 0.5 < 0.05 }), (p) => p.onGround && p.y + p.h <= 961 && p.x < 900, 4);
     expect(r.ok, at(r)).toBe(true)
   })
   it('L2 develop: the tall wall blocks without power', () => {
-    const r = run(1, 1500, 958, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > 1740, 8);
+    const r = run(3, 1500, 958, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > 1740, 8);
     expect(!r.ok, at(r)).toBe(true)
   })
   it('L2 develop: powered lift carries you over the wall', () => {
     // power the lift, ride it up, step right over the wall
-    const r = run(1, 1580, 938, (p, st) => {
+    const r = run(3, 1580, 938, (p, st) => {
       const lift = st.w.platforms.find((q) => q.power === 'lift');
       if (lift.y < 420 && p._ground === lift) st.go = true;
       if (st.go) return { move: 1, jump: p._ground === lift };
@@ -130,7 +134,7 @@ describe('stages 1–3: every route clears, every gate holds', () => {
     expect(r.ok, at(r)).toBe(true)
   })
   it('L2 twist: powered bridge crosses the lethal pit', () => {
-    const r = run(1, 2560, 958, (p, st) => {
+    const r = run(3, 2560, 958, (p, st) => {
       const br = st.w.platforms.find((q) => q.power === 'bridge');
       if (p._ground === br) return { move: br.x > 2900 ? 1 : 0, jump: br.x > 2900 && p.x + p.w > br.x + br.w - 10 };
       return { move: 1, jump: p.x + p.w > 2635 && p.onGround && br.x < 2680 };
@@ -138,17 +142,17 @@ describe('stages 1–3: every route clears, every gate holds', () => {
     expect(r.ok, at(r)).toBe(true)
   })
   it('L2 test: wall-jump the chimney to the turret block', () => {
-    const r = run(1, 3120, 958, chimney(1, 3246), (p) => p.onGround && p.y + p.h <= 621 && p.x >= 3340, 10);
+    const r = run(3, 3120, 958, chimney(1, 3246), (p) => p.onGround && p.y + p.h <= 621 && p.x >= 3340, 10);
     expect(r.ok, at(r)).toBe(true)
   })
   it('L2 test: block top → down onto the act III floor', () => {
-    const r = run(1, 3360, 578, (p) => ({ move: 1 }), (p) => p.onGround && p.x > 3700 && p.y + p.h <= 1001, 4, (w) => { w.enemies = []; });
+    const r = run(3, 3360, 578, (p) => ({ move: 1 }), (p) => p.onGround && p.x > 3700 && p.y + p.h <= 1001, 4, (w) => { w.enemies = []; });
     expect(r.ok, at(r)).toBe(true)
   })
 
   // ── L3 Gunner ──
   it('L3: high perch reachable from the 280 perch', () => {
-    const r = run(2, 380, 238, (p, st) => {
+    const r = run(4, 380, 238, (p, st) => {
       if (p.onGround) { st.dj = false; return { move: -1, jump: p.x < 350 }; }
       const dj = !st.dj && p.vy > -80; if (dj) st.dj = true;
       return { move: -1, jump: dj };

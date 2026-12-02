@@ -12,6 +12,11 @@ import { createFlight } from './flight.js';
 import { loadRails } from './rails.js';
 import { aabbOverlap, TAU, clamp, rng } from './core.js';
 
+/** Health past what a part charge deals is cut (TUNING.softenAbove / softenMul): nothing short of the robot's own rules is
+ *  Max-Power-only any more. Steel (fists only), the foreman and the siege tank keep their own mechanics. */
+export const softHp = (hp, def = {}) =>
+  hp > TUNING.softenAbove && !def.steel && !def.siege && def.type !== 'brute' ? Math.round(hp * TUNING.softenMul) : hp;
+
 export class World {
   constructor() { this.reset(); }
 
@@ -64,7 +69,7 @@ export class World {
     this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
-      x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp || TUNING.breakableHp, maxHp: b.hp || TUNING.breakableHp, alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel, cage: !!b.cage
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: softHp(b.hp || TUNING.breakableHp, b), maxHp: softHp(b.hp || TUNING.breakableHp, b), alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel, cage: !!b.cage
     }));
     this.doors = level.doors.map((d) => ({ ...d, open: false }));
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
@@ -133,7 +138,7 @@ export class World {
       const foe = {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
-        hp: Math.round(defHp * TUNING.enemyHpScale), maxHp: Math.round(defHp * TUNING.enemyHpScale), shield: e.type === 'shielded' || !!e.shield,
+        hp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), maxHp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), shield: e.type === 'shielded' || !!e.shield,
         dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
         noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
       };

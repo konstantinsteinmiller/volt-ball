@@ -6,14 +6,16 @@ export default {
       '3': "Gunner",
       '4': "दहलीज़",
       '5': "सील तिजोरी",
-      '6': "Storm Flicker",
+      '6': "Storm Flutter",
       '7': "कैपेसिटर दौड़",
       '8': "सबस्टेशन",
       '9': "Bastion Flicker",
       '10': "झरना",
       '11': "मेल्टडाउन की ओर",
       '12': "The Final Flicker",
-      '13': "आकाश धावा"
+      '13': "आकाश धावा",
+      '14': "दरार दौड़",
+      '15': "जनरेटर यार्ड",
     },
     'boss': {
       '3': {
@@ -22,7 +24,7 @@ export default {
       },
       '6': {
         'title': "तूफ़ानी गोताख़ोर",
-        'name': "Storm Flicker"
+        'name': "Storm Flutter"
       },
       '9': {
         'title': "रिले रक्षक",
@@ -44,7 +46,10 @@ export default {
       'weapon': "हथियार बदलें",
       'tank': "ऊर्जा टैंक इस्तेमाल करें",
       'bolt': "बोल्ट को बुलाओ",
-      'volt': "Volt"
+      'volt': "Volt",
+      'tankHint': "पूरी ऊर्जा",
+      'tankHintTouch': "टैप करें: पूरी ऊर्जा",
+      'progress': "स्टेज {n} / {total}",
     },
     'legend': {
       'move': "चलें",
@@ -122,7 +127,8 @@ export default {
       'tank': "ऊर्जा टैंक",
       'tankUsed': "पूरी ऊर्जा",
       'lastStand': "आख़िरी मौका",
-      'rampage': "तांडव!"
+      'rampage': "तांडव!",
+      'tankAuto': "टैंक ने बचाया!",
     },
     'tut': {
       'hold': "दबाए रखें",
@@ -214,7 +220,8 @@ export default {
       'bside': "बी-साइड!",
       'core': "सुनहरा कोर!",
       'nohit': "कोई वार नहीं!",
-      'woof': "भौं!"
+      'woof': "भौं!",
+      'taunt': "पकड़ सको तो पकड़ो! हा हा हा!",
     },
     'graphics': {
       'auto': "ऑटो",

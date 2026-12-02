@@ -27,14 +27,14 @@ describe('boss rush', () => {
     g.startRush()
     g.introT = 0; g.time = 7; g.phase = 'playing'; g.player.alive = false; g._die()
     expect(g.rush.i).toBe(0); expect(g.rush.time).toBeCloseTo(7)
-    g.loadLevel(1)
+    g.loadLevel(3)
     expect(g.rush).toBe(null)
   })
 })
 
 describe('chain kills pay', () => {
   it('a second kill inside the window shows its count and sends a capsule', () => {
-    const g = makeGame(3); g.introT = 0
+    const g = makeGame(5); g.introT = 0
     const [a, b] = g.world.enemies
     const n = g.world.capsules.length
     a.alive = false; g._step(1 / 120)
@@ -48,7 +48,11 @@ describe('chain kills pay', () => {
 describe('every platforming stage hides an energy tank', () => {
   it('has its own, plus one at the top of its climb where it has one, each with a unique id', () => {
     const ids = []
-    for (const l of LEVELS) if (!l.boss) { expect((l.tanks || []).filter((t) => !t.bolt).length, `stage ${l.id}`).toBe(1 + (l.towers || []).length); ids.push(...l.tanks.map((t) => t.id)) }
+    for (const l of LEVELS) if (!l.boss && !l.gentle) { expect((l.tanks || []).filter((t) => !t.bolt).length, `stage ${l.id}`).toBe(1 + (l.towers || []).length); ids.push(...l.tanks.map((t) => t.id)) }
+    // the three stages the old stage 1 became share its tanks: the secret one, the one atop the climb, and one on the path
+    const gentle = LEVELS.filter((l) => l.gentle).flatMap((l) => (l.tanks || []).filter((t) => !t.bolt))
+    expect(gentle.map((t) => t.id).sort()).toEqual(['p1', 's1', 't1-1-tank'].sort())
+    ids.push(...gentle.map((t) => t.id))
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

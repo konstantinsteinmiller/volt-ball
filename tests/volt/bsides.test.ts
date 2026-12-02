@@ -11,7 +11,7 @@ const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers?.length)
 
 describe('the B-side rooms', () => {
   it('every climb has a door at its summit and a room behind it, to the right of the stage', () => {
-    expect(towered.map(([, l]) => l.id)).toEqual(Object.keys(BSIDE_OF).map(Number))
+    expect(towered.map(([, l]) => l.bsideKey ?? l.id)).toEqual(Object.keys(BSIDE_OF).map(Number)) // (the generator yard keeps the old stage 1's room)
     for (const [, l] of towered) {
       const r = l.bsides[0], d = l.warps[0], c = l.cores[0]
       expect(d.to, `stage ${l.id}`).toBe(r.id)
@@ -32,7 +32,7 @@ describe('the B-side rooms', () => {
     expect(plug.y).toBe(l.top)
   })
   const play = () => {
-    const g = makeGame(0)
+    const g = makeGame(2)
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], r = g.world.bsides[0]
     return { g, d, r, p: g.player }
@@ -59,7 +59,7 @@ describe('the B-side rooms', () => {
   })
   it('the golden core is kept for good, saved, and sends the hero back with it', () => {
     const saved = []
-    const g = makeGame(0, 1, undefined, { cores: { load: () => [], save: (s) => saved.push(s) } })
+    const g = makeGame(2, 1, undefined, { cores: { load: () => [], save: (s) => saved.push(s) } })
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], c = g.world.cores[0], p = g.player
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true

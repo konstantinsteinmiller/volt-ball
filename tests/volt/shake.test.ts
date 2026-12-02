@@ -54,7 +54,7 @@ describe('full-charge impact shake: when', () => {
     expect(shoot(g)).toHaveBeenCalledTimes(1)
   })
   it('a boss hit counts', () => {
-    const g = makeGame(2)
+    const g = makeGame(4)
     g.world.enemies = []; g.world.solids = () => []
     const b = g.world.boss, p = g.player
     b.x = p.cx + 200; b.y = p.cy - b.h / 2; p.facing = 1; p.volt = TUNING.voltMax
