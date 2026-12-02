@@ -41,6 +41,10 @@ const extra = (d.scoresExtra ?? []).map((x) => {
   return `<div class="card score"><div class="lab">${esc(x.label)}</div><b style="color:${scoreCol(x.score)}">${x.score}<small>/10</small> ${dlt === null ? '' : `<small style="color:${dc}">${dlt > 0 ? '+' : ''}${dlt} vs ${x.before}</small>`}</b>${meter(x.score)}<p>${esc(x.why)}</p></div>`
 }).join('')
 
+// optional: "what changed since the last pass" (changedSince: { title, intro, items: [{ label, text }] })
+const cs = d.changedSince
+const changed = cs ? `<h2>${esc(cs.title ?? 'What changed since the last pass')}</h2>${cs.intro ? `<p class="n">${esc(cs.intro)}</p>` : ''}<div class="grid">${(cs.items ?? []).map((x) => `<div class="card"><div class="lab">${esc(x.label)}</div><p>${esc(x.text)}</p></div>`).join('')}</div>` : ''
+
 const PL = [['poki', 'Poki'], ['crazygames', 'CrazyGames'], ['youtubePlayables', 'YouTube Playables']]
 const platforms = PL.filter(([k]) => d.platforms?.[k]).map(([k, label]) => {
   const p = d.platforms[k]
@@ -94,6 +98,7 @@ td .chk{margin-top:6px;padding:6px 8px;border-left:3px solid var(--ok);backgroun
 <h1>Volt Ball: playtest report</h1>
 <p class="n">${esc(t.model)} at ${esc(t.effort)} effort, ${t.blind ? 'blind' : 'not blind (read the docs first)'}. ${esc(t.minutesPlayed)} min, ${esc(t.duelsPlayed)}, reached: ${esc(t.reached)}. Devices: ${(t.devices ?? []).map(esc).join(', ')}.</p>
 <div class="kpis"><div class="card"><b>${findings.length}</b><span class="n">findings</span></div><div class="card"><b style="color:var(--bad)">${count('blocker')}</b><span class="n">blockers</span></div><div class="card"><b style="color:var(--warn)">${count('major')}</b><span class="n">major</span></div><div class="card"><b>${esc(d.estimatedRealMinutes)}</b><span class="n">min a real player would stay (tester's estimate)</span></div></div>
+${changed}
 <h2>Scores</h2><div class="grid">${scores}</div>
 ${keyTimes ? `<h2>How the first minute progressed</h2><div class="scroll"><table><tr><th>metric</th><th>last report</th><th>now</th><th>note</th></tr>${keyTimes}</table></div>` : ''}
 ${extra ? `<h2>Score lines against the last report</h2><div class="grid">${extra}</div>` : ''}

@@ -1,0 +1,146 @@
+[
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 34,
+  "deaths": 0.25
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.38
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 5,
+  "N": 8,
+  "t": 36,
+  "deaths": 0.75
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 7,
+  "N": 8,
+  "t": 44,
+  "deaths": 1.5
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.38
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 2,
+  "N": 8,
+  "t": 45,
+  "deaths": 1.5
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 6,
+  "N": 8,
+  "t": 60,
+  "deaths": 3.25
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.63
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 1,
+  "N": 8,
+  "t": 43,
+  "deaths": 2.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 1,
+  "N": 8,
+  "t": 90,
+  "deaths": 10
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 21.88
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 4
+ }
+]

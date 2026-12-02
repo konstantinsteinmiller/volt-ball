@@ -1,0 +1,679 @@
+{
+ "tester": {
+  "model": "Claude Sonnet 5.5 (automated, sixth pass, 2026-12-01)",
+  "effort": "medium",
+  "blind": false,
+  "minutesPlayed": "0 human",
+  "duelsPlayed": "512 boss bot fights (4 bosses x 4 play styles x 4 difficulties x 8 seeds) on today's game; the last report's build (commit 90d9331) rebuilt and timed against today's in 3 alternating rounds on stages 1, 4, 9 and 12, desktop and phone, plus 5 + 3 load runs per build; 13 stages timed in one run each; the full test suite (1066 tests)",
+  "reached": "all 13 stages by script, plus the new B-side rooms, Bolt, power-line rails, crystal rooms and the siege room by test; not by hand",
+  "devices": [
+   "Chrome desktop 1280x720",
+   "phone portrait 390x844 @3x",
+   "phone landscape 844x390 @3x",
+   "CPU 4x slowdown",
+   "500 KB/s network (load runs)"
+  ]
+ },
+ "scores": {
+  "funFactor": {
+   "score": 7.5,
+   "why": "Unchanged on purpose. A lot is new (a robot dog, golden B-side rooms, power-line rides, crystal spires, an airship stage), but a script cannot judge fun and no person has played it."
+  },
+  "guidance": {
+   "score": 8.5,
+   "why": "Keys on screen now follow the player's own layout and bindings, the coach has painted mouse and finger icons, and a bounced shot shows a painted X. Nobody new has tried it."
+  },
+  "controls": {
+   "score": 9,
+   "why": "Up from 8.5: a floating joystick (any thumb in the left half), action buttons 60% bigger, labels fitted to the buttons, and a desktop key-rebinding tab with layout detection. Not tried on a real phone or a real AZERTY keyboard."
+  },
+  "visualsAndJuice": {
+   "score": 9,
+   "why": "New painted pieces hold the style; all four screenshots probe sharp. The golden gates were floating half a door too low: fixed today."
+  },
+  "firstMinute": {
+   "score": 7.5,
+   "why": "Playable time on a fast link is 0.3 s longer than last pass's build in today's runs (1.34 s against 0.98 s); slow-link runs are inconclusive."
+  },
+  "overallSmashHitReadiness": {
+   "score": 8,
+   "why": "More to do and better controls, and Poki now collects gameplay events. The score will not move honestly without player data."
+  }
+ },
+ "keyTimes": [
+  {
+   "metric": "Boss wins from the floor, dodging bot (0.2 s late)",
+   "before": "60 of 128",
+   "now": "52 of 128",
+   "note": "Gunner 23 to 19, Storm Flicker 19 to 22, Bastion 15 to 8, Final Flicker 3 to 3 (of 32 each). The bots are not repeatable: the same cell won 1 and then 4 of 8, so a gap of a few is noise."
+  },
+  {
+   "metric": "Boss wins from the perch bot",
+   "before": "92 of 128",
+   "now": "87 of 128",
+   "note": "Final Flicker 16 to 9 (medium 7 to 2; a rerun of that cell gave 1 and 4 of 8), Bastion 21 to 22, Storm Flicker 23 to 24, Gunner 32 to 32"
+  },
+  {
+   "metric": "Standing and charging on the floor",
+   "before": "mostly loses (5 of 128)",
+   "now": "mostly loses (2 of 128)",
+   "note": "as intended"
+  },
+  {
+   "metric": "Frame time, desktop 1280x720, 4x CPU (stages 1, 4, 9, 12)",
+   "before": "25.0 ms",
+   "now": "24.5 ms",
+   "note": "median of 5 alternating rounds (a first run of 3 said 21.2 to 24.1: noise). Stage 1: 25.0 to 25.3, stage 4: 23.2 to 21.7, stage 9: 24.1 to 22.0, stage 12: 26.7 to 20.9"
+  },
+  {
+   "metric": "Frame time, phone 390x844 @3x, 4x CPU (stages 1, 4, 9, 12)",
+   "before": "24.9 ms",
+   "now": "20.3 ms",
+   "note": "same method. Stage 1: 23.1 to 27.0 (slower), stage 4: 21.0 to 18.5, stage 9: 51.3 to 17.9 (the old build had one bad run), stage 12: 26.6 to 19.5"
+  },
+  {
+   "metric": "Frame rate, today's build, all 13 stages, 4x CPU, one run each",
+   "before": "not measured",
+   "now": "desktop 24 to 52 fps, phone 27 to 56 fps",
+   "note": "the slowest are stage 3 and 9 on desktop (about 30 fps) and stage 12 on phone (27 fps); one run per stage, so read it as a sketch"
+  },
+  {
+   "metric": "Canvas calls per frame (a new work counter)",
+   "before": "not measured",
+   "now": "260 to 1020",
+   "note": "stage 4 on phone: 644. The counter does not move with machine load, so it can prove a saving later; the baked hero alone cut 18% on one stage"
+  },
+  {
+   "metric": "Playable, no throttle (production build)",
+   "before": "0.98 s",
+   "now": "1.34 s",
+   "note": "median of 5, alternating, defined as the stage drawn and the debug API ready: not the same definition as last report's 3.05 s"
+  },
+  {
+   "metric": "Playable, 500 KB/s + 4x CPU",
+   "before": "2.84 s",
+   "now": "2.46 s",
+   "note": "median of 3: inconclusive (single runs 2.4 to 4.8 s)"
+  },
+  {
+   "metric": "Web build size, unzipped",
+   "before": "11 MB",
+   "now": "11 MB",
+   "note": "portal builds and zips not re-measured this pass"
+  },
+  {
+   "metric": "Tests",
+   "before": "921",
+   "now": "1066 pass, 5 skipped",
+   "note": "including the new keyboard, clearance, crystal, robot, analytics and probe-rule tests"
+  }
+ ],
+ "scoresExtra": [
+  {
+   "label": "Fun",
+   "score": 7.5,
+   "before": 7.5,
+   "why": "Cannot be certified without people."
+  },
+  {
+   "label": "Controls clarity",
+   "score": 9,
+   "before": 8.5,
+   "why": "Joystick, bigger buttons, rebinding and layout-aware key labels. Untested on a real phone or keyboard."
+  },
+  {
+   "label": "Onboarding",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Painted coach icons and keys in the player's letters; a stranded-robot dead end and a too-hard crystal room were fixed. Nothing re-tested with a person."
+  },
+  {
+   "label": "Visual polish",
+   "score": 9,
+   "before": 9,
+   "why": "Painted checkmark, cross, mouse icons, finger, pylons, cables, Bolt and the warp gate; golden gates fixed. No new faults in the screenshots taken."
+  },
+  {
+   "label": "Level design and variety",
+   "score": 9,
+   "before": 9,
+   "why": "B-side rooms with golden cores, Bolt, power-line rails, spark-crystal spires, a siege boss room. Crystal rooms now climb in short hops. Judgement, not measurement."
+  },
+  {
+   "label": "Boss design",
+   "score": 8,
+   "before": 8.5,
+   "why": "The dodging floor bot won 52 of 128 fights (60 last pass), the perch bot 87 of 128 (92). The bots are not repeatable (one cell won 1 and then 4 of 8 on the same settings), so this may be noise; the Warden's floor results (15 to 8) and the finale's perch results (16 to 9) are what to look at."
+  },
+  {
+   "label": "Performance",
+   "score": 7,
+   "before": 6.5,
+   "why": "Phone frame time is lower in 3 of 4 timed stages (median 24.9 ms to 20.3 ms); desktop is level (25.0 to 24.5 ms over 5 rounds). No bloom on touch devices, a baked hero, 2x cap and fewer sparks on very weak phones. One machine; no real low-end phone."
+  },
+  {
+   "label": "Audio",
+   "score": 8.5,
+   "before": 8.5,
+   "why": "Unchanged, not re-listened to."
+  },
+  {
+   "label": "Retention and replay",
+   "score": 7.5,
+   "before": 7,
+   "why": "Golden cores and B-side rooms, Bolt's hidden stashes and ghost races give a reason to return; nothing measured yet."
+  },
+  {
+   "label": "Release readiness",
+   "score": 8,
+   "before": 8,
+   "why": "The Poki recording probe passes on desktop and phone, analytics events are in, 1066 tests pass. Portal builds were not re-audited this pass; live ads and the Poki dashboard are untested."
+  }
+ ],
+ "platforms": {
+  "crazygames": {
+   "readiness": 8.5,
+   "verdict": "Ready to submit for a Basic Launch once you have played it through: covers, videos and texts exist. New content since the last report has not been re-captured.",
+   "blockers": [
+    "No human playtest",
+    "Live ad SDK flow untested",
+    "Portal builds not re-audited this pass"
+   ]
+  },
+  "poki": {
+   "readiness": 8,
+   "verdict": "The recording probe passes on desktop and phone and gameplay events are collected. The risks are the load time and the weak-phone frame rate.",
+   "blockers": [
+    "Real low-end phone untested",
+    "No human playtest",
+    "Analytics events not yet seen on Poki's dashboard (the quit event is best effort)"
+   ]
+  },
+  "youtubePlayables": {
+   "readiness": 5.5,
+   "verdict": "Weak fit for a precision platformer; not re-verified.",
+   "blockers": [
+    "Not re-verified"
+   ]
+  }
+ },
+ "newFeaturesTitle": "Added since the last report (30 November): checked",
+ "newFeatures": [
+  {
+   "label": "New stages and things to find",
+   "text": "An airship stage (Sky Raid, now stage 5), B-side rooms behind golden doors with a golden core each, Bolt the robot dog (a spring pad on call, barks at hidden stashes), power cables to ride and zip lines, spark-crystal spires, a siege boss room with gate doors on stage 2."
+  },
+  {
+   "label": "Phone controls",
+   "text": "A floating joystick instead of left/right buttons (any thumb in the left half plants it), action buttons 60% bigger, labels shrunk to fit the hexagons in every language."
+  },
+  {
+   "label": "Keyboard",
+   "text": "A Controls tab on desktop: rebind every key, layout detection (AZERTY, QWERTZ, QWERTY) from the keyboard API or from typing; the legend, the coach, the chips and the Bolt line show the player's own keys."
+  },
+  {
+   "label": "Speed on weak phones",
+   "text": "No full-screen bloom on touch devices, a baked animated hero, a 2x pixel cap and a third of the sparks on phones known to be weak. A frame-cost probe and a canvas-call counter measure it."
+  },
+  {
+   "label": "Fixes from player reports",
+   "text": "A lost robot comes back beside the player instead of at its start; spark-crystal rooms climb in short hops; slabs and lifts keep clear of pillars; the golden doors stand on their slabs; a bounced shot shows a painted X; stage 1's plug wall can no longer be jumped over."
+  },
+  {
+   "label": "Poki",
+   "text": "Gameplay events per stage (starts, clears, deaths by cause, time, capsule share, first-input delay, highest stage, where the session ends). The recording probe passes on desktop and phone."
+  },
+  {
+   "label": "What a 10/10 still needs",
+   "text": "Five blind human sessions, a real low-end phone and laptop, real player data from Poki, and a reason to return."
+  }
+ ],
+ "wouldQuitAt": "Likely spots, none observed in a person: the final boss from the floor; the crystal rooms if they are still too hard; the wait on a slow connection; a weak phone below 25 fps.",
+ "estimatedRealMinutes": "15-40",
+ "timeline": [
+  {
+   "t": "Stage 4, desktop",
+   "feeling": "fun",
+   "what": "Stage 4 after today's changes: painted art, key legend, progress gauge. No console errors.",
+   "shot": "n6-desktop.png"
+  },
+  {
+   "t": "Stage 4, phone portrait",
+   "feeling": "fun",
+   "what": "Floating joystick resting away from the edge; bigger action buttons.",
+   "shot": "n6-portrait.png"
+  },
+  {
+   "t": "Stage 4, phone landscape",
+   "feeling": "fun",
+   "what": "Same stage in landscape at 844x390.",
+   "shot": "n6-landscape.png"
+  },
+  {
+   "t": "Sky Raid, desktop",
+   "feeling": "fun",
+   "what": "The airship stage, now stage 5.",
+   "shot": "n6-skyraid.png"
+  },
+  {
+   "t": "Controls tab (AZERTY typed)",
+   "feeling": "fun",
+   "what": "Detected: AZERTY; the move keys read Q and D; Jump rebound to V.",
+   "shot": "n6-controls-azerty.png"
+  },
+  {
+   "t": "Controls tab, Spanish",
+   "feeling": "fun",
+   "what": "Long action names and key words (Espacio, Mayús) fit.",
+   "shot": "n6-controls-es.png"
+  },
+  {
+   "t": "Golden gates, all 8 stages",
+   "feeling": "fun",
+   "what": "Each gate stands on its girder (they were half a door too low).",
+   "shot": "n6-gates.png"
+  },
+  {
+   "t": "Bounced shot",
+   "feeling": "fun",
+   "what": "A painted X over the shielded foe in stage 1: only a burst gets through.",
+   "shot": "n6-xmark.png"
+  },
+  {
+   "t": "Spanish joystick",
+   "feeling": "fun",
+   "what": "Joystick and fitted button labels (RAYO, ONDA, IMPULSO, SALTAR).",
+   "shot": "n6-joystick-es.png"
+  }
+ ],
+ "findings": [
+  {
+   "severity": "major",
+   "category": "release",
+   "title": "[OPEN] No player data and no human playtest",
+   "what": "Every score here is a script’s estimate. The new bosses and foes have never been played by a tester.",
+   "why": "Difficulty, feel and quit points are unknown.",
+   "suggestion": "Play it yourself, then five blind sessions; pick a telemetry destination.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "layout",
+   "title": "[FIXED] On tall phones the hero sat level with the touch buttons",
+   "what": "Where the floor is the bottom of the world (seen on stages 5 and 11), the ground line is at the very bottom of the screen and the hero walks right beside BEAM and DASH.",
+   "why": "Thumbs cover the action.",
+   "suggestion": "Done: a tall screen may look a little below the level; a test holds ground play above the buttons on every stage.",
+   "check": "Measured: hero feet at 795 of 844 CSS px on stage 5.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[OPEN] The final boss got harder from the floor",
+   "what": "The dodging bot won 3 of 32 floor fights on the finale last pass and 3 now. On the perch route the finale went from 16 to 9 of 32 (medium 7 to 2).",
+   "why": "The goal was that every boss can be beaten from the floor.",
+   "suggestion": "Try it by hand. If it feels the same, lengthen its stuck time or thin the volleys during the rampage.",
+   "check": "The bots are not repeatable: a rerun of the same medium perch cell gave 1 and then 4 of 8. Treat 16 to 9 as a warning, not a measurement.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n5-final.png"
+  },
+  {
+   "severity": "minor",
+   "category": "balance",
+   "title": "[OPEN] Challenger may be too hard on two bosses and the finale",
+   "what": "Storm Flicker 1 of 8 (was 5), Bastion 1 of 8, Final Flicker 0 of 8 for the best bot.",
+   "why": "A mode nobody finishes reads as broken.",
+   "suggestion": "Test by hand; ease the slam frequency on challenger if needed.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "performance",
+   "title": "[PARTLY] Weak machines are still not smooth",
+   "what": "Phone frame time at 4x CPU is lower in 3 of 4 timed stages (median 24.9 to 20.3 ms) but stage 1 is slower (23.1 to 27.0 ms), and desktop is about 14% slower (21.2 to 24.1 ms). The slowest stages on a 4x phone run at about 27 to 32 fps.",
+   "why": "A platformer needs a steady rate.",
+   "suggestion": "Find what made desktop slower (more objects per stage); measure one real low-end phone and Chromebook.",
+   "check": "Both builds were timed back to back today on one machine; real low-end hardware is still untested.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "performance",
+   "title": "[WITHDRAWN] Software graphics slowdown after an early stage change",
+   "what": "Reported earlier today as 25 to 40 % slower after the new loading order. It was measurement error: the test machine was overloaded by leftover dev servers of another project.",
+   "why": "Not a fault in the game.",
+   "suggestion": "Nothing to do.",
+   "check": "Re-measured on a quiet machine with equal canvas sizes: 23 to 25 ms at 2x and 41 to 46 ms at 3x, with and without the loading change.",
+   "platforms": [
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "performance",
+   "title": "[OPEN] First load is long on slow connections",
+   "what": "Around 10 s at 500 KB/s with a slow CPU.",
+   "why": "Poki grades load-to-play.",
+   "suggestion": "Commit the smaller images and re-encode the two music loops.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "release",
+   "title": "[PARTLY] Build size depends on uncommitted images",
+   "what": "7.65 MiB with the recompressed images on disk, 9.30 MiB as committed.",
+   "why": "A fresh checkout builds over budget.",
+   "suggestion": "Look at them, then commit them. Details in reports/build-size/report.html.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "controls",
+   "title": "[OPEN] The robot’s high block needs a timed second jump",
+   "what": "Unchanged since last pass.",
+   "why": "A child may bounce off it several times.",
+   "suggestion": "Lower it to about 290 if a first player struggles.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "retention",
+   "title": "[PARTLY] Little that brings players back tomorrow",
+   "what": "Medals, secrets, a best-run ghost.",
+   "why": "Retention is the stated target.",
+   "suggestion": "Overcharge cards or daily time trials from top-tier-features.md.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "layout",
+   "title": "[PARTLY] The final boss is slightly cut at the right edge in portrait",
+   "what": "At the start of the fight its jetpack leaves the screen; its body is in.",
+   "why": "Looks unframed.",
+   "suggestion": "Add the painted width to the framing box.",
+   "platforms": [
+    "poki"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "audio",
+   "title": "[FIXED] The hero said OUCH while the robot took the hit",
+   "what": "Not changed since last pass.",
+   "why": "Muddles what armor means.",
+   "suggestion": "Done: a hit on the suit still shakes, flashes and sparks, but sends no OUCH callout (tests/volt/mech.test.ts).",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "polish",
+   "category": "text",
+   "title": "[OPEN] Translations are not native-reviewed",
+   "what": "Unchanged.",
+   "why": "Comic slang is easy to get wrong.",
+   "suggestion": "A native check for the main markets.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "controls",
+   "title": "[FIXED] The game screen lost its touch rules during this session",
+   "what": "A style block for the new spinner was inserted into the container’s rule.",
+   "why": "Would have broken touch on phones.",
+   "suggestion": "Done, with a test. Found by a build warning.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "controls",
+   "title": "[FIXED] Short clicks did nothing",
+   "what": "Presses under 0.1 s, or shorter than one frame, fired nothing.",
+   "why": "The game felt unresponsive.",
+   "suggestion": "Done: every release fires.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "layout",
+   "title": "[FIXED] The camera lost a falling hero",
+   "what": "It trailed by up to about 400 units, and a lesson freeze held the hero at the screen edge.",
+   "why": "Blind landings.",
+   "suggestion": "Done: faster on falls and clamped to the frame; robot tips wait for the ground.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "balance",
+   "title": "[FIXED] The charger hid under the ball",
+   "what": "After the first hit it tracked directly beneath, which read as clipping.",
+   "why": "Annoying and unfair-looking.",
+   "suggestion": "Done: weight, a stand-off, a ram on landing, a bounce on contact.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "visuals",
+   "title": "[FIXED] See-through skylines; robot arm out of its socket",
+   "what": "A fade made buildings transparent; the robot’s arms drifted from the shoulders and one stayed bright on a parked suit.",
+   "why": "Looked broken.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "level design",
+   "title": "[FIXED] Levels were flat",
+   "what": "Climbs added and painted.",
+   "why": "Variety.",
+   "suggestion": "Play them.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n2-towers.png"
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[FIXED] Standing still beat the finale; boomerang and energy exploits",
+   "what": "Camping is punished; one hit per boomerang pass; only the charged shot earns energy back.",
+   "why": "Fair fights.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "juice",
+   "title": "[FIXED] The burst was hard to read",
+   "what": "Reach ring and lock-ons.",
+   "why": "Players use what they understand.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n2-burst.png"
+  },
+  {
+   "severity": "minor",
+   "category": "retention",
+   "title": "[FIXED] The win screen barely rewarded",
+   "what": "Medal targets and a secrets map.",
+   "why": "A reason to replay.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n2-win.png"
+  },
+  {
+   "severity": "polish",
+   "category": "visuals",
+   "title": "[FIXED] Cut-off checkpoint sparks, hanging beacon and switch, code-drawn pieces",
+   "what": "All painted and seated on the floor.",
+   "why": "Consistency.",
+   "suggestion": "Done.",
+   "platforms": [
+    "crazygames"
+   ],
+   "evidence": "n2-art.png"
+  },
+  {
+   "severity": "polish",
+   "category": "performance",
+   "title": "[WITHDRAWN] Desktop frame time went up about 14%",
+   "what": "Three alternating rounds first showed 21.2 ms (last pass's build) against 24.1 ms (today's). Five more alternating rounds on desktop gave 25.0 ms against 24.5 ms (stage 1: 25.0 / 25.3, stage 4: 23.2 / 21.7, stage 9: 24.1 / 22.0, stage 12: 26.7 / 20.9), and a CPU profile of stage 1 shows the new build idle 20% of the time against 1.6% for the old one.",
+   "why": "There is no slowdown: the first gap was run-to-run noise on one machine.",
+   "suggestion": "None.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "check": "Both builds ran side by side on dev servers; each single run still varies by up to a third."
+  },
+  {
+   "severity": "minor",
+   "category": "release",
+   "title": "[OPEN] The boss bots are not repeatable",
+   "what": "The same cell (Final Flicker, perch bot, medium) won 1 of 8 and then 4 of 8 in one process. Anything driven by Math.random inside the engine (bobbing, sparks, some foe timers) is not seeded.",
+   "why": "Balance changes of a few fights cannot be told from noise.",
+   "suggestion": "Route the engine's Math.random through the seeded generator for tests, then rerun.",
+   "platforms": [
+    "crazygames"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "release",
+   "title": "[OPEN] Analytics are untested on Poki's side",
+   "what": "Every measure() call reaches the SDK in a Poki dev build, including the quit events from pagehide. Nothing has been seen on Poki's dashboard, and a hard browser kill can drop the quit event.",
+   "why": "The data is the point of the Player Fit test.",
+   "suggestion": "Send a playtest build and read the event counts back before the next release.",
+   "platforms": [
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "gameplay",
+   "title": "[FIXED] A player was stranded at a steel door",
+   "what": "A robot destroyed before a steel barricade returned at its start, far behind the door, and a robot wrecked for good never returned.",
+   "why": "A rage quit.",
+   "suggestion": "Done: the robot comes back beside the player; a wrecked-for-good one returns at a barricade that is still up. Tests cover stages 1, 4 and 7.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "major",
+   "category": "balance",
+   "title": "[FIXED] The spark-crystal rooms were too hard",
+   "what": "Steps of 110 up and up to 200 sideways asked for perfect timing; a player failed for five minutes.",
+   "why": "Almost nobody would pass them.",
+   "suggestion": "Done: every hop is at most about 90 up and 90 across with extra crystals; a test holds the rule. Worth one human try.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ]
+  },
+  {
+   "severity": "minor",
+   "category": "layout",
+   "title": "[FIXED] Golden gates floated half a door too low; slabs touched pillars",
+   "what": "The sprite anchor 'bottom' was drawn centred, sinking the B-side doors (and Bolt's stand and spring) by half their height. Slabs and lifts also sat 10 to 20 px from stage 1's pillars.",
+   "why": "They looked misplaced.",
+   "suggestion": "Done: the anchor stands the sprite on its base, and 70 px of clear air is kept beside pillars outside the tower rooms.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n6-gates.png"
+  },
+  {
+   "severity": "minor",
+   "category": "layout",
+   "title": "[FIXED] Touch button labels ran out of the hexagon",
+   "what": "Long words (SALTAR, IMPULSO) were clipped on the phone buttons.",
+   "why": "Unreadable in some languages.",
+   "suggestion": "Done: the label shrinks to fit and re-fits when the font loads.",
+   "platforms": [
+    "crazygames",
+    "poki"
+   ],
+   "evidence": "n6-joystick-es.png"
+  },
+  {
+   "severity": "minor",
+   "category": "release",
+   "title": "[FIXED] The Poki recording probe failed on the phone profile",
+   "what": "A dim overlay in the game pulses between dark and light; the probe compared a frame to a screenshot of another instant, and one lagging last frame failed the run.",
+   "why": "deploy:poki stopped at the probe.",
+   "suggestion": "Done: a frame is judged against the darkest neighbouring screenshot and the tail fails only if all its frames are off. Both profiles pass.",
+   "platforms": [
+    "poki"
+   ]
+  }
+ ],
+ "praise": [
+  "All 13 stages are timed and none failed to load; the route tests for the traversal stages pass.",
+  "1066 tests pass; the Poki recording probe passes on desktop and phone.",
+  "Phone frame time is lower in 3 of 4 timed stages and desktop is level; the hero is baked, bloom is off on touch devices.",
+  "Every key on screen follows the player's own layout and bindings.",
+  "No console errors in the browser runs (desktop, phone portrait and landscape)."
+ ],
+ "harnessLimits": [
+  "A script cannot judge fun, feel, music, comedy or fairness. Judgement scores are estimates.",
+  "Bot win counts show what a fixed policy can do, not what a person can: treat the direction, not the number. They are also not repeatable (see the finding), so a difference of a few fights is noise.",
+  "Frame and load times come from headless-free Chrome with throttling on one machine; the old and new builds were timed back to back, but one busy minute can move a single run by a third (the old build's stage 9 phone run was one).",
+  "Last pass's absolute times came from another setup. The playable-time definition changed (stage drawn plus debug API), so only the old/new comparison made today counts.",
+  "Portal builds, store art and videos were not re-captured or re-audited this pass.",
+  "Playtime of 15 to 40 minutes is a guess from stage sizes."
+ ]
+}

@@ -30,10 +30,10 @@
   "severity": "major",
   "category": "balance",
   "title": "[OPEN] The final boss got harder from the floor",
-  "what": "The dodging bot won 3 of 32 floor fights on the finale last pass and 3 now. On the perch route the finale went from 16 to 9 of 32 (medium 7 to 2).",
+  "what": "The dodging bot won 3 of 32 floor fights on the finale two passes ago, 3 last pass and 3 now. On the perch route the finale went from 16 (two passes ago) to 9 (last pass) to 7 now (medium 7, then 2, then 1 of 8).",
   "why": "The goal was that every boss can be beaten from the floor.",
   "suggestion": "Try it by hand. If it feels the same, lengthen its stuck time or thin the volleys during the rampage.",
-  "check": "The bots are not repeatable: a rerun of the same medium perch cell gave 1 and then 4 of 8. Treat 16 to 9 as a warning, not a measurement.",
+  "check": "Rerun today on the same fight code: the finale moved by one fight in five of its 16 cells (perch 9 to 7). So noise is about one or two fights a cell; the fall from 16 is larger than that but was never explained, and nothing in this pass touched the fights. Warning, not a measurement.",
   "platforms": [
    "crazygames"
   ],
@@ -44,10 +44,10 @@
   "severity": "major",
   "category": "performance",
   "title": "[PARTLY] Weak machines are still not smooth",
-  "what": "Phone frame time at 4x CPU is lower in 3 of 4 timed stages (median 24.9 to 20.3 ms) but stage 1 is slower (23.1 to 27.0 ms), and desktop is about 14% slower (21.2 to 24.1 ms). The slowest stages on a 4x phone run at about 27 to 32 fps.",
+  "what": "In 80 alternating runs at 4x CPU the new tree shows no consistent change from the previous commit (see the table: 3 of 4 stages favour the new build on desktop, 2 of 4 on phone, all inside the load noise). In the quietest round both ran at 17 to 20 ms. The slowest of the nine other stages in one run each are stage 3 on desktop (33 fps) and stage 2 on phone (42 fps).",
   "why": "A platformer needs a steady rate.",
-  "suggestion": "Find what made desktop slower (more objects per stage); measure one real low-end phone and Chromebook.",
-  "check": "Both builds were timed back to back today on one machine; real low-end hardware is still untested.",
+  "suggestion": "Measure one real low-end phone and Chromebook; re-time on a quiet machine to settle the 2-of-4 stages. The canvas-call counter is the load-proof way to show savings.",
+  "check": "The old build is the parent of the golden-gate commit, rebuilt today; both were timed alternating on one busy machine. Real low-end hardware is still untested.",
   "platforms": [
    "crazygames",
    "poki"
@@ -58,7 +58,7 @@
   "severity": "major",
   "category": "performance",
   "title": "[OPEN] First load is long on slow connections",
-  "what": "Around 10 s at 500 KB/s with a slow CPU.",
+  "what": "At 500 KB/s with 4x CPU the stage is playable after 7.1 to 12.5 s (previous commit) and 7.5 to 11.2 s (now); the hero appears about 1.7 s later now.",
   "why": "Poki grades load-to-play.",
   "suggestion": "Commit the smaller images and re-encode the two music loops.",
   "platforms": [
@@ -185,16 +185,31 @@
   "pid": "P-14"
  },
  {
+  "severity": "major",
+  "category": "gameplay",
+  "title": "[FIXED] The arrival lightning struck an empty stage under the loader",
+  "what": "The bolt fired at load, two seconds before the hero was drawn.",
+  "why": "Looked broken and wasted the best first-second moment.",
+  "suggestion": "Done: the bolt waits for the hero's landing (a new test, spawnDelay).",
+  "check": "Screenshot sequence: no hero at loader end, strike on the hero at about 1.5 s (n7-spawn-lightning.png). 2 of 2 spawn tests pass.",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "evidence": "n7-spawn-lightning.png",
+  "pid": "P-15"
+ },
+ {
   "severity": "minor",
   "category": "balance",
   "title": "[OPEN] Challenger may be too hard on two bosses and the finale",
-  "what": "Storm Flicker 1 of 8 (was 5), Bastion 1 of 8, Final Flicker 0 of 8 for the best bot.",
+  "what": "Best bot on challenger today: Storm Flicker 2 of 8, Bastion 1 of 8, Final Flicker 0 of 8 (Gunner 8 of 8 from the perch).",
   "why": "A mode nobody finishes reads as broken.",
   "suggestion": "Test by hand; ease the slam frequency on challenger if needed.",
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-15"
+  "pid": "P-16"
  },
  {
   "severity": "minor",
@@ -207,7 +222,8 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-16"
+  "check": "Today's production builds from committed files: 9,840,383 bytes (previous commit) and 9,845,784 bytes (now). Reports/build-size/report.html was not re-run.",
+  "pid": "P-17"
  },
  {
   "severity": "minor",
@@ -220,7 +236,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-17"
+  "pid": "P-18"
  },
  {
   "severity": "minor",
@@ -232,7 +248,7 @@
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-18"
+  "pid": "P-19"
  },
  {
   "severity": "minor",
@@ -245,7 +261,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-19"
+  "pid": "P-20"
  },
  {
   "severity": "minor",
@@ -258,7 +274,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-20"
+  "pid": "P-21"
  },
  {
   "severity": "minor",
@@ -271,19 +287,19 @@
    "crazygames"
   ],
   "evidence": "n2-win.png",
-  "pid": "P-21"
+  "pid": "P-22"
  },
  {
   "severity": "minor",
   "category": "release",
-  "title": "[OPEN] The boss bots are not repeatable",
-  "what": "The same cell (Final Flicker, perch bot, medium) won 1 of 8 and then 4 of 8 in one process. Anything driven by Math.random inside the engine (bobbing, sparks, some foe timers) is not seeded.",
-  "why": "Balance changes of a few fights cannot be told from noise.",
-  "suggestion": "Route the engine's Math.random through the seeded generator for tests, then rerun.",
+  "title": "[PARTLY] The boss bots are mostly repeatable",
+  "what": "Rerun on unchanged fight code: 59 of 64 cells matched the last run exactly, 5 differed by one fight, all five on the Final Flicker (the earlier 1-then-4-of-8 swing of one cell was bigger). Anything driven by Math.random inside the engine is not seeded.",
+  "why": "A change of a couple of fights on the finale cannot be told from noise; the other three bosses are steady.",
+  "suggestion": "Seed the engine's Math.random in the bot harness for the finale, then rerun.",
   "platforms": [
    "crazygames"
   ],
-  "pid": "P-22"
+  "pid": "P-23"
  },
  {
   "severity": "minor",
@@ -297,7 +313,7 @@
    "poki"
   ],
   "evidence": "n6-gates.png",
-  "pid": "P-23"
+  "pid": "P-24"
  },
  {
   "severity": "minor",
@@ -311,7 +327,7 @@
    "poki"
   ],
   "evidence": "n6-joystick-es.png",
-  "pid": "P-24"
+  "pid": "P-25"
  },
  {
   "severity": "minor",
@@ -323,7 +339,63 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-25"
+  "pid": "P-26"
+ },
+ {
+  "severity": "minor",
+  "category": "balance",
+  "title": "[OPEN] The eight B-side rooms are proven finishable, not proven fair",
+  "what": "A search over the real movement finishes every leg of every room and the locks stay shut without their key, but the search is perfect and the rooms were never played by a person.",
+  "why": "A room that is technically possible but cruel is the kind of thing players quit over.",
+  "suggestion": "Play each once by hand; use the legs' search depth (how many nodes it needed) as a first hint at which is the hardest.",
+  "check": "36 tests pass; 8 rooms drawn with no console errors; the locksmith room has 3 switches and a locked door.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "evidence": "n7-bside-5.png",
+  "pid": "P-27"
+ },
+ {
+  "severity": "minor",
+  "category": "first minute",
+  "title": "[OPEN] The hero now appears about 1.4 s after the stage is playable",
+  "what": "By design the hero is hidden and the world frozen for 2 s after the loader goes. Time to playable is unchanged (2.90 s against 2.97 s) but the hero shows at 4.35 s.",
+  "why": "Poki grades load-to-play; a frozen, hero-less stage can read as \"still loading\".",
+  "suggestion": "Watch a first-time player once. If the wait is felt, cut it to 1 s or let the first input skip it.",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "evidence": "n7-spawn-0.png",
+  "pid": "P-28"
+ },
+ {
+  "severity": "minor",
+  "category": "performance",
+  "title": "[OPEN] Stage 1 first load grew by five paintings",
+  "what": "Stage 1 now needs 115 paintings (110 before): the painted door and trap pieces (21.9 KB) and one more. The first-load test was loosened from 50% to 60% of all paintings.",
+  "why": "Every extra piece is on the load-to-play path of the first stage.",
+  "suggestion": "Fetch the trap and door pieces after the first frame on stages that do not show them in the first screen (stage 1 has a door but no trap in view).",
+  "platforms": [
+   "poki",
+   "crazygames"
+  ],
+  "pid": "P-29"
+ },
+ {
+  "severity": "minor",
+  "category": "performance",
+  "title": "[OPEN] The boss stage draws more canvas calls than before",
+  "what": "Stage 12 canvas calls per frame: 854 to 913 on desktop (+7%) and 736 to 839 on phone (+14%), while stages 1, 4 and 9 fell by 14 to 35%.",
+  "why": "The one stage where the new drawing costs more is a boss fight on a weak phone.",
+  "suggestion": "Find which of the painted arcs or the cracked-boss swap adds the calls (the probe prints calls by kind) and batch or cap them.",
+  "check": "The counter is load-proof; the cause is not isolated.",
+  "platforms": [
+   "crazygames",
+   "poki"
+  ],
+  "pid": "P-30"
  },
  {
   "severity": "polish",
@@ -336,7 +408,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-26"
+  "pid": "P-31"
  },
  {
   "severity": "polish",
@@ -348,7 +420,7 @@
   "platforms": [
    "poki"
   ],
-  "pid": "P-27"
+  "pid": "P-32"
  },
  {
   "severity": "polish",
@@ -361,7 +433,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-28"
+  "pid": "P-33"
  },
  {
   "severity": "polish",
@@ -374,7 +446,7 @@
    "crazygames",
    "poki"
   ],
-  "pid": "P-29"
+  "pid": "P-34"
  },
  {
   "severity": "polish",
@@ -387,7 +459,7 @@
    "crazygames"
   ],
   "evidence": "n2-art.png",
-  "pid": "P-30"
+  "pid": "P-35"
  },
  {
   "severity": "polish",
@@ -401,6 +473,34 @@
    "poki"
   ],
   "check": "Both builds ran side by side on dev servers; each single run still varies by up to a third.",
-  "pid": "P-31"
+  "pid": "P-36"
+ },
+ {
+  "severity": "polish",
+  "category": "visuals",
+  "title": "[OPEN] The tall stage 1 door reads as a bare steel column",
+  "what": "In the one shot taken beside it (n7-props-1.png) the 40 by 1340 door shows as a plain column; its lintel and sill are far off screen.",
+  "why": "If the painted door is meant to read as a door, a tall slab stretches it to a pole.",
+  "suggestion": "Look at it in play; cap the stretched middle band or add a light and a lock mark in the middle.",
+  "check": "One screenshot; not confirmed to be the painted piece rather than the old shutter.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "n7-props-1.png",
+  "pid": "P-37"
+ },
+ {
+  "severity": "polish",
+  "category": "visuals",
+  "title": "[OPEN] Three regions of two B-side rooms probe SOFT",
+  "what": "Locksmith (two lower regions) and the cathedral (one) fall under the sharp line (acutance drop 0.12 to 0.17); every full image is SHARP overall.",
+  "why": "Low edge counts (plain sky and floor) fake softness; a stretched canvas would show in every region.",
+  "suggestion": "Nothing unless a live probe shows a canvas ratio under 1.",
+  "check": "blur-probe image on all twelve new shots; the live probe was not rerun.",
+  "platforms": [
+   "crazygames"
+  ],
+  "evidence": "n7-bside-8.png",
+  "pid": "P-38"
  }
 ]

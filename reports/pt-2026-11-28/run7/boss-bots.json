@@ -1,0 +1,578 @@
+[
+ {
+  "diff": "easy",
+  "boss": "gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 20,
+  "deaths": 0
+ },
+ {
+  "diff": "easy",
+  "boss": "gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.63
+ },
+ {
+  "diff": "easy",
+  "boss": "gunner",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.88
+ },
+ {
+  "diff": "easy",
+  "boss": "gunner",
+  "pol": "floorFighter",
+  "wins": 6,
+  "N": 8,
+  "t": 32,
+  "deaths": 1
+ },
+ {
+  "diff": "medium",
+  "boss": "gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 21,
+  "deaths": 0.13
+ },
+ {
+  "diff": "medium",
+  "boss": "gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14.38
+ },
+ {
+  "diff": "medium",
+  "boss": "gunner",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11
+ },
+ {
+  "diff": "medium",
+  "boss": "gunner",
+  "pol": "floorFighter",
+  "wins": 6,
+  "N": 8,
+  "t": 35,
+  "deaths": 1.25
+ },
+ {
+  "diff": "hard",
+  "boss": "gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 23,
+  "deaths": 0.38
+ },
+ {
+  "diff": "hard",
+  "boss": "gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17.5
+ },
+ {
+  "diff": "hard",
+  "boss": "gunner",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15.25
+ },
+ {
+  "diff": "hard",
+  "boss": "gunner",
+  "pol": "floorFighter",
+  "wins": 5,
+  "N": 8,
+  "t": 32,
+  "deaths": 1.88
+ },
+ {
+  "diff": "challenger",
+  "boss": "gunner",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 105,
+  "deaths": 2.88
+ },
+ {
+  "diff": "challenger",
+  "boss": "gunner",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 20.25
+ },
+ {
+  "diff": "challenger",
+  "boss": "gunner",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16.25
+ },
+ {
+  "diff": "challenger",
+  "boss": "gunner",
+  "pol": "floorFighter",
+  "wins": 2,
+  "N": 8,
+  "t": 38,
+  "deaths": 4.5
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 32,
+  "deaths": 0
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 1,
+  "N": 8,
+  "t": 71,
+  "deaths": 9.75
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12
+ },
+ {
+  "diff": "easy",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 8,
+  "N": 8,
+  "t": 29,
+  "deaths": 0
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 44,
+  "deaths": 0.25
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16.5
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.88
+ },
+ {
+  "diff": "medium",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 8,
+  "N": 8,
+  "t": 37,
+  "deaths": 0
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 42,
+  "deaths": 0.5
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17.88
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13.25
+ },
+ {
+  "diff": "hard",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 4,
+  "N": 8,
+  "t": 38,
+  "deaths": 2.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15.5
+ },
+ {
+  "diff": "challenger",
+  "boss": "diver",
+  "pol": "floorFighter",
+  "wins": 2,
+  "N": 8,
+  "t": 41,
+  "deaths": 5.25
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 34,
+  "deaths": 0.25
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.38
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 5,
+  "N": 8,
+  "t": 36,
+  "deaths": 0.75
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 7,
+  "N": 8,
+  "t": 44,
+  "deaths": 1.5
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 13
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 11.38
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 2,
+  "N": 8,
+  "t": 45,
+  "deaths": 1.5
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 6,
+  "N": 8,
+  "t": 60,
+  "deaths": 3.25
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.63
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 1,
+  "N": 8,
+  "t": 43,
+  "deaths": 2.75
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 1,
+  "N": 8,
+  "t": 90,
+  "deaths": 10
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 21.88
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 16.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 4
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 6,
+  "N": 8,
+  "t": 51,
+  "deaths": 1.25
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.5
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 8,
+  "N": 8,
+  "t": 53,
+  "deaths": 1.75
+ },
+ {
+  "diff": "easy",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 3,
+  "N": 8,
+  "t": 29,
+  "deaths": 3.5
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 1,
+  "N": 8,
+  "t": 71,
+  "deaths": 3.75
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.13
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 5,
+  "N": 8,
+  "t": 41,
+  "deaths": 5.75
+ },
+ {
+  "diff": "medium",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 6.5
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.13
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 15.25
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19
+ },
+ {
+  "diff": "hard",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8.25
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 17
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 19.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "overlord",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.25
+ }
+]
