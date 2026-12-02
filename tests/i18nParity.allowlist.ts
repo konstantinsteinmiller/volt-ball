@@ -22,7 +22,8 @@ export const BRAND_KEYS: readonly string[] = [
  * both as boss names and as the names of their arenas. Exempt from the
  * identical-to-English and script checks.
  */
-export const PROPER_NOUN_KEY = /^volt\.level\.(3|6|9|12)$|^volt\.boss\.\d+\.name$|^volt\.weapon\.\w+$/
+// (the weapon names were here too until 2026-12-02: the owner wants them translated, so the parity test now holds them to it)
+export const PROPER_NOUN_KEY = /^volt\.level\.(3|6|9|12)$|^volt\.boss\.\d+\.name$/
 
 /**
  * Per locale: keys whose value is the same word in the language as in English.

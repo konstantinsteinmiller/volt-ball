@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Volt blaster",
+      'mortar': "Yoy minomyoti",
+      'feather': "Boʻron pati",
+      'coil': "Bumerang gʻaltagi"
     }
   },
   'ui': {

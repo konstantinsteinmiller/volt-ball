@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Volta Blastilo",
+      'mortar': "Arka Mortero",
+      'feather': "Ŝtorma Plumo",
+      'coil': "Bumeranga Bobeno"
     }
   },
   'ui': {

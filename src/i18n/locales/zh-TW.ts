@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "伏特爆破槍",
+      'mortar': "電弧迫擊砲",
+      'feather': "風暴之羽",
+      'coil': "迴旋線圈"
     }
   },
   'ui': {

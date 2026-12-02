@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Βολτ Μπλάστερ",
+      'mortar': "Όλμος Τόξου",
+      'feather': "Φτερό Καταιγίδας",
+      'coil': "Πηνίο Μπούμερανγκ"
     }
   },
   'ui': {

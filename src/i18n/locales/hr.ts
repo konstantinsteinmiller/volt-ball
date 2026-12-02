@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Volt blaster",
+      'mortar': "Lučni minobacač",
+      'feather': "Olujno pero",
+      'coil': "Bumerang-zavojnica"
     }
   },
   'ui': {

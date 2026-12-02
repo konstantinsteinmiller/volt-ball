@@ -14,8 +14,8 @@ import { TUNING } from './tuning.js';
 
 /**
  * The arsenal, in switch order. `unlockLevel` is the LEVEL INDEX whose clear
- * unlocks the weapon (beating the boss there). Names are proper nouns, like
- * the boss names, and live in i18n as `volt.weapon.<id>`.
+ * unlocks the weapon (beating the boss there). Names live in i18n as `volt.weapon.<id>`,
+ * translated in every language (not kept English like the boss names).
  */
 export const WEAPONS = [
   { id: 'buster', unlockLevel: -1 },

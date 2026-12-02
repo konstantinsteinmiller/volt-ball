@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Súng Volt",
+      'mortar': "Súng Cối Hồ Quang",
+      'feather': "Lông Vũ Bão Tố",
+      'coil': "Cuộn Dây Boomerang"
     }
   },
   'ui': {

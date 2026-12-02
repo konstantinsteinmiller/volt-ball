@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "مدفع فولت",
+      'mortar': "هاون القوس",
+      'feather': "ريشة العاصفة",
+      'coil': "ملف البومرانغ"
     }
   },
   'ui': {

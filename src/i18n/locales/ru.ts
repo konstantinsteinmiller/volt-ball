@@ -237,10 +237,10 @@ export default {
       'backspace': "Backspace"
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Вольт-бластер",
+      'mortar': "Дуговой миномёт",
+      'feather': "Штормовое перо",
+      'coil': "Катушка-бумеранг"
     }
   },
   'ui': {

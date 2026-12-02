@@ -237,10 +237,10 @@ export default {
       'backspace': "Retour arr."
     },
     'weapon': {
-      'buster': "Volt Buster",
-      'mortar': "Arc Mortar",
-      'feather': "Storm Feather",
-      'coil': "Boomer Coil"
+      'buster': "Blaster Volt",
+      'mortar': "Mortier à Arc",
+      'feather': "Plume d'Orage",
+      'coil': "Bobine Boomerang"
     }
   },
   'ui': {

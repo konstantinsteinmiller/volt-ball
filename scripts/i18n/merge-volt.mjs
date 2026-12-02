@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { KEYS, FIXED, ALIAS, T } from './volt-strings.mjs'
+import { KEYS, FIXED, ALIAS, T, WEAPON } from './volt-strings.mjs'
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '../../src/i18n/locales')
 const DROP = ['tof', 'prologue', 'volt', 'ui'] // predecessor namespaces + our own (re-inserted fresh)
@@ -60,6 +60,7 @@ const nest = (lang) => {
   const flat = {}
   KEYS.forEach((k, i) => { flat[k] = row[i] })
   for (const [k, v] of Object.entries(FIXED)) flat[k] = v
+  ;['buster', 'mortar', 'feather', 'coil'].forEach((id, i) => { if (WEAPON[lang]) flat[`weapon.${id}`] = WEAPON[lang][i] })
   for (const [k, src] of Object.entries(ALIAS)) flat[k] = flat[src]
   const tree = {}
   for (const [k, v] of Object.entries(flat)) {

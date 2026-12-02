@@ -129,9 +129,51 @@ export const KEYS = [
 export const FIXED = {
   'level.3': 'Gunner', 'level.6': 'Storm Flutter', 'level.9': 'Bastion Flicker', 'level.12': 'The Final Flicker',
   'boss.3.name': 'Gunner', 'boss.6.name': 'Storm Flutter', 'boss.9.name': 'Bastion Flicker', 'boss.12.name': 'The Final Flicker', 'boss.13.name': 'Iron Nimbus',
-  'hud.volt': 'Volt',
-  // boss weapons are proper nouns like the bosses that carry them
-  'weapon.buster': 'Volt Buster', 'weapon.mortar': 'Arc Mortar', 'weapon.feather': 'Storm Feather', 'weapon.coil': 'Boomer Coil'
+  'hud.volt': 'Volt'
+}
+
+/** The boss weapons' names per language (buster, mortar, feather, coil): translated since 2026-12-02 — the owner wants them
+ *  read in the player's language, unlike the bosses' own names. */
+export const WEAPON = {
+  ar: ["مدفع فولت", "هاون القوس", "ريشة العاصفة", "ملف البومرانغ"],
+  az: ["Volt Blaster", "Qövs Minaatanı", "Fırtına Lələyi", "Bumeranq Sarğısı"],
+  bg: ["Волт Бластер", "Дъгов минохвъргач", "Бурено перо", "Бумеранг намотка"],
+  ca: ["Blàster Volt", "Morter d'Arc", "Ploma de Tempesta", "Bobina Bumerang"],
+  cs: ["Volt blaster", "Obloukový minomet", "Bouřkové pero", "Bumerangová cívka"],
+  da: ["Volt-blaster", "Buemorter", "Stormfjer", "Boomerangspole"],
+  de: ["Volt-Blaster", "Bogenmörser", "Sturmfeder", "Bumerangspule"],
+  el: ["Βολτ Μπλάστερ", "Όλμος Τόξου", "Φτερό Καταιγίδας", "Πηνίο Μπούμερανγκ"],
+  en: ["Volt Buster", "Arc Mortar", "Storm Feather", "Boomer Coil"],
+  eo: ["Volta Blastilo", "Arka Mortero", "Ŝtorma Plumo", "Bumeranga Bobeno"],
+  es: ["Bláster Volt", "Mortero de Arco", "Pluma de Tormenta", "Bobina Bumerán"],
+  fi: ["Volttiblasteri", "Kaarikranaatinheitin", "Myrskysulka", "Bumerangikela"],
+  fr: ["Blaster Volt", "Mortier à Arc", "Plume d'Orage", "Bobine Boomerang"],
+  gl: ["Bláster Volt", "Morteiro de Arco", "Pluma da Tempestade", "Bobina Bumerán"],
+  hi: ["वोल्ट ब्लास्टर", "आर्क मोर्टार", "तूफ़ानी पंख", "बूमरैंग कॉइल"],
+  hr: ["Volt blaster", "Lučni minobacač", "Olujno pero", "Bumerang-zavojnica"],
+  hu: ["Volt-blaszter", "Ívmozsár", "Vihartoll", "Bumerángtekercs"],
+  id: ["Blaster Volt", "Mortir Busur", "Bulu Badai", "Kumparan Bumerang"],
+  it: ["Blaster Volt", "Mortaio ad Arco", "Piuma di Tempesta", "Bobina Boomerang"],
+  ja: ["ボルトバスター", "アーク迫撃砲", "ストームフェザー", "ブーメランコイル"],
+  kk: ["Вольт-бластер", "Доғалы миномёт", "Дауыл қауырсыны", "Бумеранг орамы"],
+  ko: ["볼트 버스터", "아크 박격포", "폭풍 깃털", "부메랑 코일"],
+  lt: ["Volt blasteris", "Lanko minosvaidis", "Audros plunksna", "Bumerango ritė"],
+  lv: ["Volt blasteris", "Loka mīnmetējs", "Vētras spalva", "Bumeranga spole"],
+  nb: ["Volt-blaster", "Buemorter", "Stormfjær", "Bumerangspole"],
+  nl: ["Volt-blaster", "Boogmortier", "Stormveer", "Boemerangspoel"],
+  pl: ["Blaster Volt", "Moździerz łukowy", "Pióro burzy", "Cewka bumerang"],
+  "pt-PT": ["Blaster Volt", "Morteiro de Arco", "Pena da Tempestade", "Bobina Bumerangue"],
+  pt: ["Blaster Volt", "Morteiro de Arco", "Pena da Tempestade", "Bobina Bumerangue"],
+  ro: ["Blaster Volt", "Mortier cu Arc", "Pana Furtunii", "Bobina Bumerang"],
+  ru: ["Вольт-бластер", "Дуговой миномёт", "Штормовое перо", "Катушка-бумеранг"],
+  sv: ["Volt-blaster", "Bågmörsare", "Stormfjäder", "Bumerangspole"],
+  th: ["วอลต์บลาสเตอร์", "ปืนครกอาร์ก", "ขนนกพายุ", "ขดลวดบูมเมอแรง"],
+  tr: ["Volt Blaster", "Ark Havanı", "Fırtına Tüyü", "Bumerang Bobini"],
+  uk: ["Вольт-бластер", "Дуговий міномет", "Штормове перо", "Котушка-бумеранг"],
+  uz: ["Volt blaster", "Yoy minomyoti", "Boʻron pati", "Bumerang gʻaltagi"],
+  vi: ["Súng Volt", "Súng Cối Hồ Quang", "Lông Vũ Bão Tố", "Cuộn Dây Boomerang"],
+  "zh-TW": ["伏特爆破槍", "電弧迫擊砲", "風暴之羽", "迴旋線圈"],
+  zh: ["伏特爆破枪", "电弧迫击炮", "风暴之羽", "回旋线圈"]
 }
 
 /** Keys that reuse another key's text in every language. */
