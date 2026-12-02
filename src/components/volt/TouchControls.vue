@@ -5,7 +5,7 @@
  * charge, dash and jump are taps). Pointer events with capture, so a thumb
  * that slides off a button still releases it. Hidden on fine-pointer devices.
  */
-import { computed, reactive, type Directive } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hud, riding, tutor, voltGame } from '@/game/volt/host'
 import { LEVELS } from '@/game/volt/levels.js'
@@ -48,6 +48,23 @@ const stickUp = (e: PointerEvent): void => {
   stickId = -1; knob.on = false; knob.x = knob.y = 0; knob.cx = knob.cy = -1
   voltGame.value?.setTouchMove(0)
 }
+// THE STICK STEPS ASIDE (owner, 2026-12-02): while the hero is on screen near the stick, it fades to 40 % so the hero is never
+// hidden under it. Checked ~8 times a second from the engine's own camera — no per-frame Vue update (the HUD was profiled for that).
+const stickEl = ref<HTMLElement | null>(null)
+const near = ref(false)
+const NEAR_PAD = 56 // css px around the base: the ball's own size plus a little air
+let nearTimer: ReturnType<typeof setInterval> | null = null
+const checkNear = (): void => {
+  const g = voltGame.value as { player?: { cx: number, cy: number }, _view?: { camX: number, camY: number, scale: number } } | null
+  const el = stickEl.value
+  if (!g?.player || !g._view || !el) { near.value = false; return }
+  const r = el.getBoundingClientRect(), v = g._view
+  const hx = (g.player.cx - v.camX) * v.scale, hy = (g.player.cy - v.camY) * v.scale
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+  near.value = Math.hypot(hx - cx, hy - cy) < r.width / 2 + NEAR_PAD
+}
+onMounted(() => { nearTimer = setInterval(checkNear, 120) })
+onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer) })
 const baseStyle = computed(() => (knob.cx < 0 ? undefined : { left: `${knob.cx}px`, top: `${knob.cy}px`, bottom: 'auto', transform: 'translate(-50%, -50%)' }))
 const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
   e.preventDefault()
@@ -92,9 +109,10 @@ const rise = (on: boolean, e: PointerEvent): void => {
       @pointerdown="stickDown" @pointermove="stickMove" @pointerup="stickUp" @pointercancel="stickUp"
     )
       .stick(
+        ref="stickEl"
         data-coach="right"
         :data-coaching="tutor.coach === 'right' ? 'on' : undefined"
-        :class="{ 'is-held': knob.on }"
+        :class="{ 'is-held': knob.on, 'is-near': near }"
         :style="baseStyle"
         role="slider"
         :aria-label="t('ui.forward')"
@@ -152,8 +170,12 @@ const rise = (on: boolean, e: PointerEvent): void => {
   box-shadow: inset 0 0 1.2rem rgba(77, 232, 255, 0.18)
   pointer-events: none
   opacity: 0.8
+  transition: opacity 0.2s ease-out
   &.is-held
     opacity: 1
+  // the hero is close by: the stick steps aside (held or not)
+  &.is-near
+    opacity: 0.4
 .stick-knob
   position: absolute
   inset: 50% auto auto 50%

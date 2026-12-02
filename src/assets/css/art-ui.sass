@@ -154,10 +154,18 @@ html.art-ui
       background: linear-gradient(180deg, #f4ecd6, #d9cba6)
       color: #241805
   // the three plates share one height and one rim (the weapon's colour lives in its painted icon, not in an outline)
-  .stage-plate, .weapon-chip, .tank-chip
+  .stage-plate, .weapon-chip, .tank-chip, .bolt-chip
     align-self: stretch
     min-height: 44px
     box-sizing: border-box
+    // landscape phones (owner, 2026-12-02): one height about 25 % under the 54 px they stretched to, so the top bar takes less
+    // of a ~390 px tall playfield
+    @media (orientation: landscape) and (max-height: 500px)
+      align-self: center
+      min-height: 2.5rem
+      height: 2.5rem
+      padding-top: 0
+      padding-bottom: 0
   .stage-num
     clip-path: none
     border: 0

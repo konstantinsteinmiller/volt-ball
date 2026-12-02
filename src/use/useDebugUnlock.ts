@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { readonly, ref } from 'vue'
 import { toggleDebug } from '@/use/useMatch'
 
 // `cheat` stays a top-level localStorage flag — it's an explicit dev toggle
@@ -17,6 +17,8 @@ const setCheat = (on: boolean): void => {
  *  sequence below so a tester can enable the +coins / stage-jump keys live,
  *  no reload needed (the keydown handler gates on `isCheat` at press time). */
 export const toggleCheat = (): void => setCheat(!isCheat.value)
+/** Cheat mode is on (the `cmarc` sequence; persisted). Read-only for the UI: the HUD's level-editor button shows only with it. */
+export const cheatOn = readonly(isCheat)
 
 // ─── Always-on key-sequence cheat: type "cmarc" to flip debug mode. ──────
 //

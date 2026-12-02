@@ -19,11 +19,15 @@ import TankChip from './TankChip.vue'
 import BoltChip from './BoltChip.vue'
 import { computed } from 'vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
+import { cheatOn } from '@/use/useDebugUnlock'
 import { LEVELS, stretchOf } from '@/game/volt/levels.js'
 
 const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
 const { t } = useI18n()
-const isDev = import.meta.env.DEV
+// The info button opens the level editor (F2). Never in normal play: only on a dev server on THIS machine with cheat mode on
+// (owner, 2026-12-02).
+const isLocalhost = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname)
+const showEditor = computed(() => import.meta.env.DEV && isLocalhost && cheatOn.value)
 
 // the hidden ad checks (useAdDebugChord): 20 taps in 25 s on the level badge or, mid-level, the energy bar. No counter is shown.
 const hasAds = adProviderName !== 'noop'
@@ -56,7 +60,7 @@ const pips = computed(() => {
     BoltChip
     VoltMeter.volt-row(@pointerdown="barTap")
     .hud-buttons
-      FHudButton.hud-btn(v-if="isDev" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")
+      FHudButton.hud-btn(v-if="showEditor" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")
       FHudButton.hud-btn(tone="blue" :icon="isMuted ? 'sound-off' : 'sound'" :aria-label="t('options.soundEffects')" @click="toggleMute()")
       FHudButton.hud-btn(tone="blue" icon="settings" :aria-label="t('options.title')" @click="emit('options')")
       FHudButton.hud-btn(tone="blue" icon="pause" :aria-label="t('ui.pause')" @click="emit('stages')")
@@ -159,5 +163,19 @@ const pips = computed(() => {
   .volt-row
     order: 10
     flex: 1 1 100%
+
+// Landscape phones (owner, 2026-12-02): the playfield is only ~390 px tall, so the top bar gives some back. The hex buttons are
+// about 30 % smaller (54 → 38 px), and the badges — stage, weapon, carried tanks, Bolt — share ONE height, about 25 % under the
+// tallest (54 → 40 px; that height lives with the painted plates' shared height, art-ui.sass). Desktop and portrait keep theirs.
+@media (orientation: landscape) and (max-height: 500px)
+  .hud-btn
+    width: 2.375rem
+    height: 2.375rem
+    min-width: 2.375rem
+    min-height: 2.375rem
+  .stage-plate
+    gap: 0.4em
+  .stage-num
+    width: 1.9em
 
 </style>
