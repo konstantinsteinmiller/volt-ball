@@ -189,6 +189,7 @@ export default {
       'wheel': "放电能让它停下",
       'airship': "跳进飞艇！",
       'fly': "按住跳跃上升",
+      'flyTouch': "按住摇杆向上以爬升",
       'crystal': "电花水晶：再跳一次！",
       'dash': "冲刺越过缺口！",
       'charge': "按住射击蓄满：满蓄力能击碎装甲！",

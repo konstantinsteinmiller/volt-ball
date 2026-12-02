@@ -24,7 +24,7 @@ import { primaryCode, type Action } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, drawArrow, drawCheck, drawCountdown, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, drawArrow, drawCheck, drawCountdown, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -70,6 +70,9 @@ const rectOf = (sel: string): DOMRect | null => {
   return r.width > 0 && r.height > 0 ? r : null
 }
 
+// a tip that names the jump INPUT says the stick on a touch screen (jump is a flick of the stick there)
+const TOUCH_TIP: Record<string, string> = { fly: 'flyTouch' }
+const tipText = (id: string): string => (touchShown && TOUCH_TIP[id] ? TOUCH_TIP[id]! : id)
 const glyphText = (): GlyphText => {
   refreshKeys()
   return {
@@ -118,7 +121,8 @@ const frame = (now: number): void => {
   }
   if (g.pad?.active && (g.pad.move || g.pad.beam || g.pad.radial || g.pad.prevJump || g.pad.prevDash)) mode = 'pad'
   const m: InputMode = mode === 'touch' && !touchShown ? 'keys' : mode
-  const btn = R.coach && m === 'touch' ? rectOf(`.touch-controls [data-coach="${R.coach}"]`) : null
+  // on a touch screen the coach points at the real control: a button, or for the jump, the stick (it is flicked up)
+  const btn = R.coach && m === 'touch' ? rectOf(R.coach === 'jump' ? '.touch-controls .stick' : `.touch-controls [data-coach="${R.coach}"]`) : null
   const bar = rectOf('.volt-track')
 
   // the extraction: the two inputs that pump it, alternately lit (and a finger on each touch button)
@@ -182,7 +186,8 @@ const frame = (now: number): void => {
       drawTag(ctx, gt.hold, gx, gy - s * 2 - 14, COL.CREAM, font, Math.round(s * 0.7)) // above the ring: never over the ball
     }
     drawGlyph(ctx, m, R.coach, gx, gy, s, pulse > 0.6 || R.holdProg > 0, gt, font)
-    if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold, R.holdProg)
+    if (btn && R.coach === 'jump') drawFlick(ctx, btn, calm ? 0.3 : clock)
+    else if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold, R.holdProg)
   }
 
   // ── THE ONE BAR: the charge pours out of the bar into the ball ──
@@ -348,7 +353,7 @@ onBeforeUnmount(() => {
         svg(viewBox="0 0 24 24" aria-hidden="true")
           path(d="M13.5 1.5 4 13.5h6.2L9 22.5l10-12.6h-6.4z")
         span.word {{ t('volt.tut.ammo') }}
-    .tip-card(v-if="tipState.id" ref="cardBox" :key="tipState.id" role="status") {{ t(`volt.tip.${tipState.id}`) }}
+    .tip-card(v-if="tipState.id" ref="cardBox" :key="tipState.id" role="status") {{ t(`volt.tip.${tipText(tipState.id)}`) }}
     button.tut-skip(
       v-if="(tutor.active && tutor.lesson) || (tipState.id && tipState.frozen)"
       ref="skipBox"

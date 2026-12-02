@@ -189,6 +189,7 @@ export default {
       'wheel': "A descarga a trava",
       'airship': "Entre na nave!",
       'fly': "Segure pular para subir",
+      'flyTouch': "Segure o joystick para cima para subir",
       'crystal': "Cristal: salta outra vez!",
       'dash': "Use o dash para cruzar o vão!",
       'charge': "Segure o tiro até o máximo: a carga total quebra a blindagem!",

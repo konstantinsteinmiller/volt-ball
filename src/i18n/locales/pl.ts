@@ -189,6 +189,7 @@ export default {
       'wheel': "Wyładowanie je zatrzyma",
       'airship': "Wskocz do ścigacza!",
       'fly': "Trzymaj skok, by się wznieść",
+      'flyTouch': "Trzymaj gałkę w górze, by się wznosić",
       'crystal': "Kryształ: skocz jeszcze raz!",
       'dash': "Użyj doskoku, by pokonać lukę!",
       'charge': "Przytrzymaj strzał do pełna: pełny ładunek kruszy pancerz!",

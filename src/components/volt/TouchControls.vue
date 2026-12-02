@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /**
- * Touch pad for phones and tablets: a left/right pad under the left thumb and
- * four hexagon action buttons under the right (beam and burst are HOLD to
- * charge, dash and jump are taps). Pointer events with capture, so a thumb
- * that slides off a button still releases it. Hidden on fine-pointer devices.
+ * Touch pad for phones and tablets: the stick under the left thumb MOVES and JUMPS (flick it up), and three hexagon action
+ * buttons under the right: beam and burst are HOLD to charge, dash a tap. So a charged shot can be held with the right thumb
+ * while the left one jumps and steers — the two-thumb answer to "jump, then release the charge mid-air" (owner, 2026-12-02:
+ * a separate jump button made that impossible). Pointer events with capture, so a thumb that slides off still releases.
+ * Hidden on fine-pointer devices.
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { hud, riding, tutor, voltGame } from '@/game/volt/host'
-import { LEVELS } from '@/game/volt/levels.js'
+import { riding, tutor, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
+import { stickJump } from '@/game/volt/stickJump'
 
 const { t } = useI18n()
 const pressed = new Set<string>()
@@ -18,7 +19,15 @@ const pressed = new Set<string>()
 // nobody has to find a small base in the corner. The knob follows the thumb, and the game gets -1 / 0 / 1: a dead zone in the middle keeps a
 // resting thumb from walking the hero, pushing past it runs. The base waits near the corner, away from the screen edge, until it is used.
 const DEAD = 0.28
-const knob = reactive({ x: 0, y: 0, on: false, cx: -1, cy: -1 })
+// FLICK UP TO JUMP: the thresholds and the cone live in stickJump.ts (tested there)
+const knob = reactive({ x: 0, y: 0, on: false, cx: -1, cy: -1, up: false, pop: 0 })
+const haptic = (): void => { try { navigator.vibrate?.(9) } catch { /* not allowed here: the jump is felt on screen */ } }
+const setUp = (on: boolean): void => {
+  if (on === knob.up) return
+  knob.up = on
+  if (on) { voltGame.value?.touchJump(); knob.pop++; haptic() }
+  voltGame.value?.setTouchRise(on)
+}
 let stickId = -1
 let reach = 40
 const stickMoveTo = (e: PointerEvent): void => {
@@ -27,6 +36,8 @@ const stickMoveTo = (e: PointerEvent): void => {
   if (len > reach) { dx = dx / len * reach; dy = dy / len * reach }
   knob.x = dx; knob.y = dy
   voltGame.value?.setTouchMove(Math.abs(dx) / reach < DEAD ? 0 : Math.sign(dx))
+  const next = stickJump(knob.up, dx, dy, reach)
+  if (next) setUp(next === 'fire')
 }
 const stickDown = (e: PointerEvent): void => {
   e.preventDefault()
@@ -47,6 +58,7 @@ const stickMove = (e: PointerEvent): void => { if (e.pointerId === stickId) stic
 const stickUp = (e: PointerEvent): void => {
   if (e.pointerId !== stickId) return
   stickId = -1; knob.on = false; knob.x = knob.y = 0; knob.cx = knob.cy = -1
+  setUp(false)
   voltGame.value?.setTouchMove(0)
 }
 // THE STICK STEPS ASIDE (owner, 2026-12-02): while the hero is on screen near the stick, it fades to 40 % so the hero is never
@@ -82,11 +94,9 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
 }
 // THE PAINTED ICONS (owner, 2026-12-02: "SUPER CLEARLY" what each button does; control-icons sheet). Each button shows its
 // action's icon, and its word becomes the accessible name; with the art layer off or a painting missing, the word shows as before.
-const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash'), jump: artUrl('ui/ctl-jump'), rise: artUrl('ui/ctl-rise') }
+const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash') }
 const beamAct = computed(() => (riding.value ? 'punch' : 'beam') as 'punch' | 'beam')
 const burstAct = computed(() => (riding.value ? 'eject' : 'burst') as 'eject' | 'burst')
-// aboard the airship JUMP is HELD to climb, and says so
-const flightStage = computed(() => !!(LEVELS as { id: number, flight?: unknown }[]).find((l) => l.id === hud.levelId)?.flight)
 // a long word in some language ("SALTAR") must not run out of the hexagon: shrink the label until it fits the middle of the button
 const vFit: Directive<HTMLElement> = {
   mounted: (el) => { fit(el); void document.fonts?.ready.then(() => fit(el)); new ResizeObserver(() => fit(el)).observe(el) }, updated: (el) => fit(el)
@@ -100,13 +110,6 @@ const fit = (el: HTMLElement): void => {
   for (let i = 0; i < 24 && size > 6 && r.getBoundingClientRect().width > room; i++) { size -= 0.5; el.style.fontSize = size + 'px' }
 }
 
-const rise = (on: boolean, e: PointerEvent): void => {
-  e.preventDefault()
-  const el = e.currentTarget as HTMLElement
-  el.classList.toggle('is-on', on)
-  if (on) { el.setPointerCapture?.(e.pointerId); voltGame.value?.touchJump() }
-  voltGame.value?.setTouchRise(on)
-}
 </script>
 
 <template lang="pug">
@@ -117,12 +120,14 @@ const rise = (on: boolean, e: PointerEvent): void => {
       .stick(
         ref="stickEl"
         data-coach="right"
-        :data-coaching="tutor.coach === 'right' ? 'on' : undefined"
-        :class="{ 'is-held': knob.on, 'is-near': near }"
+        :data-coaching="tutor.coach === 'right' || tutor.coach === 'jump' ? 'on' : undefined"
+        :class="{ 'is-held': knob.on, 'is-near': near, 'is-up': knob.up }"
         :style="baseStyle"
         role="slider"
         :aria-label="t('ui.forward')"
       )
+        //- the jump zone at the top of the base: a chevron that lights while the stick is up and pops on every flick
+        .stick-up(:key="knob.pop" :class="{ 'is-lit': knob.up, 'is-pop': knob.pop > 0 }")
         .stick-knob(:class="{ 'is-on': knob.on }" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }")
     .actions
       button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
@@ -137,10 +142,6 @@ const rise = (on: boolean, e: PointerEvent): void => {
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t('volt.touch.dash') }}
-      button.act.is-jump(v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" :aria-label="t(flightStage ? 'volt.touch.rise' : 'volt.touch.jump')" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)")
-        span.act-face(v-if="ICON[flightStage ? 'rise' : 'jump']")
-          img.act-icon(:class="flightStage ? 'i-rise' : 'i-jump'" :src="ICON[flightStage ? 'rise' : 'jump']" alt="" aria-hidden="true" draggable="false")
-        template(v-else) {{ t(flightStage ? 'volt.touch.rise' : 'volt.touch.jump') }}
 </template>
 
 <style scoped lang="sass">
@@ -194,6 +195,32 @@ const rise = (on: boolean, e: PointerEvent): void => {
   // the hero is close by: the stick steps aside (held or not)
   &.is-near
     opacity: 0.4
+.stick-up
+  position: absolute
+  left: 50%
+  top: 9%
+  width: 26%
+  height: 13%
+  transform: translateX(-50%)
+  clip-path: polygon(50% 0, 100% 70%, 82% 100%, 50% 45%, 18% 100%, 0 70%)
+  background: color-mix(in srgb, var(--ui-cyan-hi) 45%, transparent)
+  pointer-events: none
+  transition: background 0.12s ease-out
+  &.is-lit
+    background: #ffffff
+    filter: drop-shadow(0 0 0.35rem var(--ui-cyan-hi))
+  &.is-pop
+    animation: stick-up-pop 0.28s ease-out
+@keyframes stick-up-pop
+  0%
+    transform: translateX(-50%) translateY(0) scale(1)
+  40%
+    transform: translateX(-50%) translateY(-28%) scale(1.35)
+  100%
+    transform: translateX(-50%) translateY(0) scale(1)
+@media (prefers-reduced-motion: reduce)
+  .stick-up.is-pop
+    animation: none
 .stick-knob
   position: absolute
   inset: 50% auto auto 50%
@@ -256,8 +283,17 @@ const rise = (on: boolean, e: PointerEvent): void => {
 .actions
   margin-left: auto
   display: grid
+  // jump lives on the stick now: three buttons in an L around the right thumb, the held beam where the thumb rests (bottom
+  // right), the burst above it, the dash beside it
   grid-template-columns: repeat(2, auto)
+  grid-template-areas: '. burst' 'dash beam'
   gap: 1.2vmin
+.is-beam
+  grid-area: beam
+.is-burst
+  grid-area: burst
+.is-dash
+  grid-area: dash
 
 .act
   position: relative
@@ -276,8 +312,6 @@ const rise = (on: boolean, e: PointerEvent): void => {
   &.is-on, &:active
     transform: scale(0.92)
     filter: brightness(1.3)
-.is-jump
-  +tech-hex(#e8fbff, radial-gradient(circle at 50% 35%, var(--ui-cyan-hi), #2a9fd0), var(--ui-rim-w))
 .is-dash
   +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #c9b4ff, #6a3fd0), var(--ui-rim-w))
 .is-beam

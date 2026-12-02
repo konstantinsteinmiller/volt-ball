@@ -189,6 +189,7 @@ export default {
       'wheel': "La scarica la blocca",
       'airship': "Salta sulla navetta!",
       'fly': "Tieni salto per salire",
+      'flyTouch': "Tieni la levetta in alto per salire",
       'crystal': "Cristallo: salta ancora!",
       'dash': "Scatta per superare il vuoto!",
       'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!",

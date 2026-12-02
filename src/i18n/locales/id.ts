@@ -189,6 +189,7 @@ export default {
       'wheel': "Ledakan menghentikannya",
       'airship': "Naik ke pesawat!",
       'fly': "Tahan lompat untuk naik",
+      'flyTouch': "Tahan stik ke atas untuk naik",
       'crystal': "Kristal percik: lompat lagi!",
       'dash': "Dash untuk melewati celah!",
       'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!",

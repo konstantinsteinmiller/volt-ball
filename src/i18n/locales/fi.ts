@@ -189,6 +189,7 @@ export default {
       'wheel': "Purkaus pysäyttää sen",
       'airship': "Hyppää alukseen!",
       'fly': "Pidä hyppyä noustaksesi",
+      'flyTouch': "Pidä tikkua ylhäällä noustaksesi",
       'crystal': "Kipinäkide: hyppää uudestaan!",
       'dash': "Syöksy aukon yli!",
       'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!",

@@ -189,6 +189,7 @@ export default {
       'wheel': "Descărcarea o oprește",
       'airship': "Sari în navetă!",
       'fly': "Ține săritura ca să urci",
+      'flyTouch': "Ține joystick-ul în sus ca să urci",
       'crystal': "Cristal: sari din nou!",
       'dash': "Folosește dash-ul ca să treci peste gol!",
       'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!",

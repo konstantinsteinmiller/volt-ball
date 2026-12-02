@@ -189,6 +189,7 @@ export default {
       'wheel': "Izboj ga zaustavlja",
       'airship': "Uskoči u letjelicu!",
       'fly': "Drži skok za uspon",
+      'flyTouch': "Drži palicu gore za penjanje",
       'crystal': "Kristal: skoči opet!",
       'dash': "Koristi dash za prelazak procjepa!",
       'charge': "Drži pucanj do kraja: puni naboj probija oklop!",

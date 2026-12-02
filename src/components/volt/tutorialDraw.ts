@@ -171,7 +171,12 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
   if (!(s > 2)) return // a pop still easing in from nothing
   ctx.save()
   if (mode === 'touch') {
-    if (coach === 'right') {
+    if (coach === 'jump') { // jump lives on the stick: its base, the knob pushed up, and a fat up arrow (no word)
+      ctx.beginPath(); ctx.arc(x, y + 3, s * 0.85, 0, TAU); ctx.fillStyle = INK; ctx.fill()
+      ctx.beginPath(); ctx.arc(x, y, s * 0.85, 0, TAU); ctx.fillStyle = lit ? '#2a6f9c' : '#1d3f63'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+      ctx.beginPath(); ctx.arc(x, y - s * 0.32, s * 0.4, 0, TAU); ctx.fillStyle = lit ? '#9ff3ff' : '#4fc3e8'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke()
+      upArrow(ctx, x, y - s * 1.2, s * 0.42, lit ? SULFUR : CREAM)
+    } else if (coach === 'right') {
       roundRect(ctx, x - s * 0.75, y - s * 0.75 + 3, s * 1.5, s * 1.5, 8); ctx.fillStyle = INK; ctx.fill()
       roundRect(ctx, x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, 8); ctx.fillStyle = lit ? '#9ff3ff' : '#4a7fb8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
       arrow(ctx, x + s * 0.05, y, s * 0.38, lit ? INK : CREAM)
@@ -217,6 +222,55 @@ export const drawHoldRing = (ctx: CanvasRenderingContext2D, x: number, y: number
     ctx.strokeStyle = prog >= 1 ? (Math.sin(time * 30) > 0 ? CREAM : SULFUR) : SULFUR
     ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + prog * TAU); ctx.stroke()
   }
+  ctx.restore()
+}
+
+/** A fat inked arrow pointing up, its tip at (x, y - h). */
+const upArrow = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, fill: string): void => {
+  ctx.beginPath()
+  ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.8, y); ctx.lineTo(x + h * 0.34, y); ctx.lineTo(x + h * 0.34, y + h * 0.75)
+  ctx.lineTo(x - h * 0.34, y + h * 0.75); ctx.lineTo(x - h * 0.34, y); ctx.lineTo(x - h * 0.8, y); ctx.closePath()
+  ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke()
+}
+
+/**
+ * The jump lesson on a touch screen: a finger lands on the stick and FLICKS it up, again and again, with an arrow growing
+ * along the flick (jump moved from a button onto the stick: owner, 2026-12-02). `rect` is the stick's base.
+ */
+export const drawFlick = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number): void => {
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, R = Math.min(rect.width, rect.height) / 2
+  const cyc = (time * 0.9) % 1
+  // land (0–.18), flick up (.18–.42), hold at the top (.42–.7), lift away (.7–1)
+  const k = cyc < 0.18 ? 0 : cyc < 0.42 ? (cyc - 0.18) / 0.24 : 1
+  const ease = 1 - (1 - k) * (1 - k)
+  const lift = cyc < 0.18 ? 16 * (1 - cyc / 0.18) : cyc > 0.7 ? 16 * ((cyc - 0.7) / 0.3) : 0
+  const fx = cx, fy = cy - ease * R * 0.62
+  ctx.save()
+  // the trail of the flick, and the arrow it grows into
+  if (k > 0 && cyc <= 0.86) {
+    ctx.globalAlpha = cyc > 0.7 ? 1 - (cyc - 0.7) / 0.16 : 1
+    ctx.strokeStyle = SULFUR; ctx.lineWidth = 6; ctx.lineCap = 'round'
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(fx, fy); ctx.stroke()
+    upArrow(ctx, cx, fy - R * 0.12, R * 0.34 * (0.6 + 0.4 * ease), SULFUR)
+    ctx.globalAlpha = 1
+  }
+  // the press ring where the thumb lands
+  const pr = cyc < 0.3 ? cyc / 0.3 : 1
+  ctx.globalAlpha = 1 - pr; ctx.strokeStyle = SULFUR; ctx.lineWidth = 4
+  ctx.beginPath(); ctx.arc(cx, cy, R * (0.35 + pr * 0.4), 0, TAU); ctx.stroke()
+  ctx.globalAlpha = 1
+  // the finger (the painted hand when it is in), coming up from below the stick
+  const hand = sprite('ui/finger') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  if (hand) {
+    const hh = R * 2 * 1.35, hw = hh * hand.meta.w / hand.meta.h
+    ctx.translate(fx + lift * 0.4, fy + lift)
+    ctx.drawImage(hand.img, -hw * 0.2, -hh * 0.06, hw, hh)
+    ctx.restore(); return
+  }
+  const L = R * 1.5, W = Math.max(14, R * 0.4), x0 = fx + lift * 0.4, y0 = fy + lift
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = INK; ctx.lineWidth = W + 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + L * 0.35, y0 + L); ctx.stroke()
+  ctx.strokeStyle = CREAM; ctx.lineWidth = W; ctx.stroke()
   ctx.restore()
 }
 

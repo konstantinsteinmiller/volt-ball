@@ -189,6 +189,7 @@ export default {
       'wheel': "Výboj ho zastaví",
       'airship': "Naskoč do člunu!",
       'fly': "Drž skok a stoupej",
+      'flyTouch': "Drž páčku nahoře a stoupej",
       'crystal': "Jiskrový krystal: skoč znovu!",
       'dash': "Použij výpad k překonání mezery!",
       'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!",

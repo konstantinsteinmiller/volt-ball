@@ -189,6 +189,7 @@ export default {
       'wheel': "Xả điện làm nó khựng",
       'airship': "Nhảy vào phi thuyền!",
       'fly': "Giữ nhảy để bay lên",
+      'flyTouch': "Giữ cần điều khiển hướng lên để bay lên",
       'crystal': "Pha lê tia lửa: nhảy tiếp!",
       'dash': "Lướt nhanh để vượt qua khoảng trống!",
       'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!",

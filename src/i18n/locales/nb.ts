@@ -189,6 +189,7 @@ export default {
       'wheel': "En utladning stopper den",
       'airship': "Hopp inn i farkosten!",
       'fly': "Hold hopp for å stige",
+      'flyTouch': "Hold spaken oppe for å stige",
       'crystal': "Gnistkrystall: hopp igjen!",
       'dash': "Dash over gapet!",
       'charge': "Hold inne skuddet til det er fullt: en full ladning knuser panser!",

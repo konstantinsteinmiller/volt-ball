@@ -189,6 +189,7 @@ export default {
       'wheel': "Malŝargo haltigas ĝin",
       'airship': "Saltu en la ŝipeton!",
       'fly': "Tenu salton por supreniri",
+      'flyTouch': "Tenu la stirstangon supren por grimpi",
       'crystal': "Sparkkristalo: resaltu!",
       'dash': "Ŝprucu por transsalti la breĉon!",
       'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!",

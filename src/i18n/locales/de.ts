@@ -189,6 +189,7 @@ export default {
       'wheel': "Entladung stoppt es",
       'airship': "Steig in den Gleiter!",
       'fly': "Sprung halten: steigen",
+      'flyTouch': "Stick nach oben halten zum Steigen",
       'crystal': "Funkenkristall: spring nochmal!",
       'dash': "Dash schließt die Lücke!",
       'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!",

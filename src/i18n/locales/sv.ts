@@ -189,6 +189,7 @@ export default {
       'wheel': "En urladdning stoppar den",
       'airship': "Hoppa in i skeppet!",
       'fly': "Håll hopp för att stiga",
+      'flyTouch': "Håll spaken uppåt för att stiga",
       'crystal': "Gnistkristall: hoppa igen!",
       'dash': "Dasha över gapet!",
       'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!",

@@ -189,6 +189,7 @@ export default {
       'wheel': "Deşarj onu durdurur",
       'airship': "Gemiye atla!",
       'fly': "Yükselmek için zıplayı tut",
+      'flyTouch': "Yükselmek için çubuğu yukarıda tut",
       'crystal': "Kıvılcım kristali: yine zıpla!",
       'dash': "Boşluğu atılarak geç!",
       'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!",

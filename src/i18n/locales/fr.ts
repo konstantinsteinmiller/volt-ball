@@ -189,6 +189,7 @@ export default {
       'wheel': "La décharge la bloque",
       'airship': "Montez dans l'aéroglisseur !",
       'fly': "Maintenez saut : monter",
+      'flyTouch': "Maintiens le joystick vers le haut pour monter",
       'crystal': "Cristal : ressaute !",
       'dash': "Fonce en dash pour combler le vide !",
       'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !",

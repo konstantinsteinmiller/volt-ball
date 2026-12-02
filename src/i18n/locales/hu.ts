@@ -189,6 +189,7 @@ export default {
       'wheel': "A kisülés megállítja",
       'airship': "Ugorj a siklóba!",
       'fly': "Tartsd az ugrást: emelkedj",
+      'flyTouch': "Tartsd felfelé a kart az emelkedéshez",
       'crystal': "Szikrakristály: ugorj újra!",
       'dash': "Száguldj át a résen!",
       'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!",

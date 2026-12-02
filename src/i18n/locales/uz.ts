@@ -189,6 +189,7 @@ export default {
       'wheel': "Razryad uni to'xtatadi",
       'airship': "Kemaga sakra!",
       'fly': "Ko'tarilish uchun sakrashni ushla",
+      'flyTouch': "Koʻtarilish uchun dastakni yuqorida ushlab tur",
       'crystal': "Uchqun kristali: yana sakra!",
       'dash': "Bo'shliqdan o'tish uchun dash qiling!",
       'charge': "Zarbani oxirigacha bosib turing: toʻliq zaryad zirhni sindiradi!",

@@ -189,6 +189,7 @@ export default {
       'wheel': "La descàrrega l'atura",
       'airship': "Salta a la nau!",
       'fly': "Mantén salt per pujar",
+      'flyTouch': "Mantén el joystick amunt per pujar",
       'crystal': "Cristall: torna a saltar!",
       'dash': "Fes un dash per travessar el buit!",
       'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!",

@@ -189,6 +189,7 @@ export default {
       'wheel': "Izlāde to aptur",
       'airship': "Lec kuģītī!",
       'fly': "Turi lēcienu, lai celtos",
+      'flyTouch': "Turi sviru augšā, lai celtos",
       'crystal': "Dzirksteļu kristāls: lec vēlreiz!",
       'dash': "Izmanto dash, lai tiktu pāri spraugai!",
       'charge': "Tur šāvienu līdz galam: pilna uzlāde pārlauž bruņas!",
