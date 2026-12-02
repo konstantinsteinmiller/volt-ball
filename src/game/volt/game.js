@@ -33,6 +33,8 @@ import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_R
 
 // desktop camera: zoom, and the columns (of 6) the hero rides in: the 2nd heading right, the 5th heading left
 const CAM_ZOOM = 0.8;
+/** Portrait phones (owner, 2026-12-02): the view pulls back another 30 % so what is coming from the side shows in time. */
+const PORTRAIT_ZOOM = 0.7;
 const CAM_LANE_R = 0.25, CAM_LANE_L = 0.75;
 const CAM_TURN_HOLD = 0.18;   // s a new heading must hold before the frame starts to swing
 const CAM_SWING_START = 0.05; // screen widths / s at the start of the swing...
@@ -666,6 +668,9 @@ export class Game {
     // desktop: pulled back ~20 % (CAM_ZOOM); never further than the stage is tall, so no void shows below the floor
     const desk = !portrait && !b && this.cssW >= 900;
     if (desk) scale = Math.max(scale * CAM_ZOOM, Math.min(scale, this.cssH / Math.max(1, this.world.h - (this.world.top || 0))));
+    // portrait: 30 % further out (a narrow screen saw too little ahead). The view's bottom stays where it was (camY below), so the
+    // extra height is sky above the stage, never a void under the floor. A boss room frames hero and boss on its own.
+    if (portrait && !b) scale *= PORTRAIT_ZOOM;
     // the ZIP LINE pulls the view back another 20 % on every device, and eases back in after the jump off (rails.js)
     {
       const zdt = clamp(this.time - (this._zt ?? this.time), 0, 0.1); this._zt = this.time;
@@ -691,9 +696,10 @@ export class Game {
     if (p.cy > cam.fy + dzy) cam.fy = p.cy - dzy; else if (p.cy < cam.fy - dzy) cam.fy = p.cy + dzy;
     // during the extraction the view settles on the dynamo
     const ex = this.extraction;
-    // desktop framing: the hero rides in the 2nd of 6 columns while heading right and the 5th while heading left. The
-    // frame only swings across after a turn has held for a moment, slowly at first and speeding up (no whiplash).
-    const lane = desk && !ex;
+    // the framing: the hero rides in the 2nd of 6 columns while heading right and the 5th while heading left, so most of the
+    // screen shows what is ahead. The frame only swings across after a turn has held for a moment, slowly at first and speeding
+    // up (no whiplash). Desktop, and portrait phones too (owner, 2026-12-02: the hero drifted to the right edge there).
+    const lane = (desk || (portrait && !b)) && !ex;
     let wantX = ex ? ex.dynamo.x : cam.fx + this.lookX;
     if (lane) {
       if (cam.dir == null) { cam.dir = p.facing >= 0 ? 1 : -1; cam.anchor = cam.dir > 0 ? CAM_LANE_R : CAM_LANE_L; cam.av = 0; cam.flipT = 0; }
