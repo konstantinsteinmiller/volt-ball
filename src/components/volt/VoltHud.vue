@@ -63,7 +63,6 @@ const pips = computed(() => {
       FHudButton.hud-btn(v-if="showEditor" tone="slate" icon="info" aria-label="Level editor (F2)" @click="emit('editor')")
       FHudButton.hud-btn(tone="blue" :icon="isMuted ? 'sound-off' : 'sound'" :aria-label="t('options.soundEffects')" @click="toggleMute()")
       FHudButton.hud-btn(tone="blue" icon="settings" :aria-label="t('options.title')" @click="emit('options')")
-      FHudButton.hud-btn(tone="blue" icon="pause" :aria-label="t('ui.pause')" @click="emit('stages')")
 </template>
 
 <style scoped lang="sass">
@@ -158,8 +157,19 @@ const pips = computed(() => {
   .volt-hud
     flex-wrap: wrap
     row-gap: 1vmin
+  // the badge is too narrow here for a name beside the gem: a smaller gem, the stretch's pips under it (owner, 2026-12-02)
   .stage-plate
-    flex: 1 1 0
+    flex: 0 0 auto
+    flex-direction: column
+    justify-content: center
+    gap: 0.25em
+    padding: 0.2em 0.5em
+  .stage-num
+    width: 1.55em
+  .stage-name
+    display: none
+  .stage-pips
+    justify-content: center
   .volt-row
     order: 10
     flex: 1 1 100%
