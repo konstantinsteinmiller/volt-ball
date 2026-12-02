@@ -6,7 +6,7 @@ You're a tiny ball of lightning, and every shot costs your life. Wall-jump, zap,
 
 ## Description (max 500 chars)
 
-Okay, so you're a fluffy ball of pure electricity, and your Volt is EVERYTHING: your health AND your ammo. Every blast costs you. So you wall-jump up high, charge that big shot and make it count. Grab capsules, go OVERPOWERED, hop into a robot suit and punch straight through steel. Then the bosses show up, and at half health they totally lose it. 13 stages, one of them a flight on an airship, hidden secrets, a boss rush at the end. How far can you get before you fizzle out?
+Okay, so you're a fluffy ball of pure electricity, and your Volt is EVERYTHING: your health AND your ammo. Every blast costs you. So you wall-jump up high, charge that big shot and make it count. Grab capsules, go OVERPOWERED, hop into a robot suit and punch straight through steel. Then the bosses show up, and at half health they totally lose it. 15 stages, one of them a flight on an airship, hidden secrets, a boss rush at the end. How far can you get before you fizzle out?
 
 ## How to Play
 

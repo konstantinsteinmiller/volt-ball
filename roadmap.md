@@ -21,6 +21,11 @@
 - [x] #8 Introduce a new mini-boss fight in the middle of level 2 that can be fought with a robot exoskeleton suit and other gadgets like exploding barrels, the robot exoskeleton can be destroyed and then breaks apart and falls to the ground while the player jumps out of it and keeps fighting. Add this mini-boss passage as and additional level passage and dont replace existing level elements, add a gate door entry like in MegaMan 2 or MegaMan X, that leads the player into this isolated boss room mid level, exits this rooms with such a corridor and gate like in MegaMan too.
 - [x] #9 add a small screen shake on hitting enemies or bosses with a fully charged shot, the screen shake should not go overboard, check c:/users/konst/chaos-arena project, it had a useScreenshake composable just as Nexusorbiter or Spin&Mow.
 - [x] #10 are there any unpainted assets left in the game? list them in art-todo.md
+- [x] #11 rename "Storm Flicker" to "Storm Flutter". Make the boss fly-by like on level 1 for every level after a boss level, the next boss is shorty previewed like the first boss on level 1.
+
+- [x] #keyboard-layout  build a controls key-rebinding tab on desktop like in   
+  __p/mega-droid project, also add the automatic keyboard layout detection like implemented in mega-droid and make the game UI show the adjusted     
+  keys instead e.g. in tutorial screens and whenever keyboard keys are displayed as helpers to the player, that should help players to find the right controls faster than trying out all keys. Make it as elaborate as with Mega Droid game project.
 
 - [x] #120 The game needs better ULTRA-HIGH-CTR(20%+) cover images painted with
   Gemini for all the platforms (800x800, 1920x1080, 1080x1920(only jpg), 800x1200(only webp), 1360x850(only with logo, only jpg), 800x450(only with logo, only webp), 400x225(only with logo, only jpg),
@@ -38,4 +43,39 @@
   videos should be in full-hd, hd and the requested 1080x1620.mp4 format as at __p/trials-of-faith/preview-videos.
 - [x] #Screen-1 Do create 5 different screenshots, 1 with hud at the start of stage 1 before the player moves, the other 4 of different action scenarios: 1 of the ride-in robot punching through a steel barricade, 1 of a boss fight mid-attack (e.g. Storm Flicker diving in the open sky), 1 of a tall tower climb with a long drop below and some shiny energy capsules and a secret tank around the player to pickup, and 1 of the OVERPOWERED rush through enemies. Use different stages so every screenshot has its own backdrop. Put all screens into promotion/screenshots.
 - [x] #Description also create a description.md with a short description (max 150 chars), a description (max 500 chars) and a "how to play" section and a "controls" section, make the texts sound like an excited young adult and not like an AI writer. Update Readme.md
-- [x] #ad-trigger-1 create a 20 click/tap chord on the total levelBadge (within 25 seconds) triggers a rewarded ad on ad-Provider builds (no counters shown), similarly trigger an interstitial ad when 20 click/taps on the energy bar of the player during a level gameplay.
+- [x] #ad-trigger-1 create a 20 click/tap chord on the levelBadge (within 25 seconds) triggers a rewarded ad on ad-Provider builds (no counters shown), similarly trigger an interstitial ad when 20 click/taps on the energy bar of the player during a level gameplay.
+- [x] #perf-2 instrumentalise the code to measure cycles on        
+  mobile 4x throttles weak mobile phones. What easy     
+  way is there to bring the game from 6-7 fps to 30+.   
+  e.g. painting less collectables? generate less tiles  
+  around the players viewport? calculate all item       
+  positions underground in a webworker before the run,  
+  or even for the next run ahead in time? remove        
+  polish animations? less particles? Give me real       
+  solutions and then implement and test them. This is   
+  such a simple game, it should run butter smooth 
+give me a report and open a structured report in      
+  brave that details code time spent and optimizations  
+  options that can cut features and therefore times spent per frame. 
+  First of all I think we can safely move the background art and parallax art onto a background canvas that renders once per level and is not overwritten, instead the foreground canvas is cleared with transparent pixels and only paints the moving characters, enemies and other dynamic parts in the game that have more than one state, that should already reduce the paint time by a lot. Then you could reduce particle density for weak/medium phones and weak desktop devices like chromebooks.
+
+- [x] #Analytics-1 please add a full gameplay events recording for Pokis playtests e.g.    
+  Player Fit test, so we can gather large scale data on when the player   
+  quits the game, how often in total per session and  how often on each   
+  level is the player dying. how many capsules they connect in %  
+  per level. how often   
+  they die from enemies per level, how often they die from falling        
+  below the worlds edge per level, how much time they spend per level,    
+  how long they need for the first input since spawn in seconds per       
+  level, highest level reached per player session, at witch point in the  
+  game, level and position the player quits the game session (before      
+  tab or game viewport teardown hooked). all this events should fire      
+  during the Player fit test to get Big Data analysis to be able to       
+  optimize levels and gameplay behaviour. I want to use this data         
+  collection with the next and following Poki builds
+
+- [x] #Event-Analysis I ran a Player Fit Test was an average playtime of 3 minutes 53 seconds. In order for this game to be successful it needs to reach a minimum of 8 minutes' average playtime (which is the new goal). Analyze the game events page as we had added the analytics events. Find out why the players are quitting at certain moments and how we can avoid that. Is it something in the level design that we can change to make the game more interesting to play? Is it some point in the level that is frustrating or some point in the level that is so boring that people quit? How can we raise the average playtime and keep more players engaged because I can see a lot of players are playing for 5 to 10 minutes? A big cohort is actually playing exactly 5 minutes. How can we keep early quitters from quitting? The lightning strike entrance is already a cool start but maybe it needs some kind of attention hook. Maybe something in the background flying around or maybe some other cool shit that is happening early, which surprises the player and keeps him interested in the game to try out.
+
+- [ ] #playtest-2 run an opus high effort subagent that reruns the        
+  playtest from file:///C:/Users/konst/Documents/__p/volt-flicker/reports/  
+  pt-2026-11-28/report.html and update the report and opens in brave
