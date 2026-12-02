@@ -118,6 +118,9 @@ export const lateArt = (level) => {
   const out = [];
   if (level.mechs?.length && level.mechs.every((m) => far(m.x))) out.push(...MECH_ART);
   if (level.exit && far(level.exit.x)) out.push('prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
+  // the painted doors and spike shutters: only when none is near the start (they were five pieces on stage 1's first load)
+  if (level.doors?.length && level.doors.every((d) => far(d.x))) out.push('prop/door', 'prop/door-open');
+  if (level.traps?.length && level.traps.every((t) => far(t.x))) out.push('prop/trap', 'prop/trap-armed');
   if (level.strikes?.length && !level.boss && level.strikes.every((s) => far(s.x))) out.push('fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst');
   return out;
 };

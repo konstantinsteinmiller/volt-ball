@@ -860,6 +860,9 @@ const paintedDoor = (ctx, art, d, h, alpha) => {
   ctx.drawImage(art.img, 0, 0, iw, DOOR_CUT.top * k, x, d.y - 6, w, topH);
   ctx.drawImage(art.img, 0, DOOR_CUT.mid0 * k, iw, (DOOR_CUT.mid1 - DOOR_CUT.mid0) * k, x, d.y - 6 + topH, w, Math.max(1, h + 6 - topH - botH));
   ctx.drawImage(art.img, 0, ih - DOOR_CUT.bot * k, iw, DOOR_CUT.bot * k, x, d.y + h - botH, w, botH);
+  // a tall slab is built of door-high sections: a lintel band every so often, so it reads as a door and not a pole
+  const sect = Math.max(220, w * 4.5), band = Math.min(topH * 0.7, 22);
+  for (let y = d.y + sect; y < d.y + h - botH - sect * 0.4; y += sect) ctx.drawImage(art.img, 0, 10 * k, iw, 30 * k, x, y - band / 2, w, band);
   ctx.restore();
 };
 const drawDoors = (ctx, world, time) => {

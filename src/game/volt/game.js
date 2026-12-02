@@ -600,7 +600,8 @@ export class Game {
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
     // portrait: a boss room pulls back as far as it takes to hold hero AND boss (viewport.js)
     const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
-    const span = b ? { lo: Math.min(this.player.x, b.x), hi: Math.max(this.player.x + this.player.w, b.x + b.w) } : null;
+    // (the painted boss is wider than its box: the finale's jetpack left the right edge; a fifth of its width each side is framed too)
+    const span = b ? { lo: Math.min(this.player.x, b.x - b.w * 0.2), hi: Math.max(this.player.x + this.player.w, b.x + b.w * 1.2) } : null;
     if (b) {
       const need = clamp(span.hi - span.lo + PORTRAIT_BOSS_PAD * 2, PORTRAIT_BOSS_W, PORTRAIT_BOSS_MAX);
       const dtw = this._bwT == null || this.bossW == null ? 1 : clamp(this.time - this._bwT, 0, 0.1); this._bwT = this.time;
