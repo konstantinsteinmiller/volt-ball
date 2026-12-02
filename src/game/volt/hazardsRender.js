@@ -12,17 +12,20 @@ const TAU = Math.PI * 2;
 // cable droops to a socket lamp — slate while dormant, a pulsing sulfur-teal heart once
 // tapped — and while it charges you, lightning runs from the lamp to the hero
 // the painted beacon (prop/grid-*): `ax` is the base centre in sprite pixels, so
-// the three states stand on the same spot although their flags and sparks differ
-const GRID_ART = { off: ['prop/grid-off', 87], on: ['prop/grid-on', 99], charge: ['prop/grid-charge', 91] };
+// the three states stand on the same spot although their flags and sparks differ; `base` is the painted base's width in sprite
+// pixels. The three paintings share one height, but the charging one's sparks reach higher, so its pylon is painted smaller inside
+// that height (base 138 against 150): each state is scaled by its base, so the pylon never shrinks as it starts to charge.
+const GRID_ART = { off: ['prop/grid-off', 87, 150], on: ['prop/grid-on', 99, 149], charge: ['prop/grid-charge', 91, 138] };
+const GRID_BASE = 150;
 
 const drawGridPainted = (ctx, t, time, player) => {
-  const [key, ax] = GRID_ART[t.charging ? 'charge' : t.on ? 'on' : 'off'];
+  const [key, ax, base] = GRID_ART[t.charging ? 'charge' : t.on ? 'on' : 'off'];
   const e = sprite(key);
   // ask for all three, so the first touch never flashes the code pylon
   for (const [k] of Object.values(GRID_ART)) sprite(k);
   if (!e) return false;
   // the painted base is seen slightly from above (its corners sit higher than its front lip): set it down onto the floor plate's lip
-  const H = 150, SINK = 7, s = H / e.meta.h, lx = t.x, ly = t.y + SINK - H * 0.8;
+  const H = 150, SINK = 7, s = (H / e.meta.h) * (GRID_BASE / base), lx = t.x, ly = t.y + SINK - H * 0.8;
   if (t.on) {
     const pulse = 0.7 + 0.3 * Math.sin(time * (t.charging ? 18 : 5));
     const gr = ctx.createRadialGradient(lx, ly, 4, lx, ly, 78);
