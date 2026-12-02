@@ -1,0 +1,182 @@
+[
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 3451,
+  "heroMs": 5001,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2303,
+  "heroMs": 3810,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 98,
+  "imageBytesBeforePlayable": 1537458,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2159,
+  "heroMs": 3695,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 227,
+  "imageBytesBeforePlayable": 3774784,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 2463,
+  "heroMs": 3985,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 2196,
+  "heroMs": 3759,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2111,
+  "heroMs": 3622,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 227,
+  "imageBytesBeforePlayable": 3774784,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2137,
+  "heroMs": 3666,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 227,
+  "imageBytesBeforePlayable": 3774784,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 2120,
+  "heroMs": 3653,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 2151,
+  "heroMs": 3693,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2131,
+  "heroMs": 3659,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 227,
+  "imageBytesBeforePlayable": 3774784,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": false,
+  "playableMs": 2139,
+  "heroMs": 3660,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 227,
+  "imageBytesBeforePlayable": 3774784,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": false,
+  "playableMs": 2074,
+  "heroMs": 3605,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 219,
+  "imageBytesBeforePlayable": 3667446,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": true,
+  "playableMs": 7441,
+  "heroMs": 9089,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 130,
+  "imageBytesBeforePlayable": 1892364,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": true,
+  "playableMs": 6469,
+  "heroMs": 8194,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 89,
+  "imageBytesBeforePlayable": 1486010,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": true,
+  "playableMs": 6212,
+  "heroMs": 7887,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 89,
+  "imageBytesBeforePlayable": 1486010,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": true,
+  "playableMs": 6879,
+  "heroMs": 8562,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 123,
+  "imageBytesBeforePlayable": 1797752,
+  "errs": []
+ },
+ {
+  "build": "old",
+  "slow": true,
+  "playableMs": 7064,
+  "heroMs": 8789,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 123,
+  "imageBytesBeforePlayable": 1797752,
+  "errs": []
+ },
+ {
+  "build": "new",
+  "slow": true,
+  "playableMs": 7081,
+  "heroMs": 8763,
+  "title": "Volt Ball",
+  "imagesBeforePlayable": 89,
+  "imageBytesBeforePlayable": 1486010,
+  "errs": []
+ }
+]

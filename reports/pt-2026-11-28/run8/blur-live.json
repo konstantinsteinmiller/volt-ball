@@ -1,0 +1,86 @@
+[
+ {
+  "build": "old",
+  "vp": "390x844",
+  "dpr": 3,
+  "code": 0,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s",
+   "ratio 1.00 at 0.5 s  ok",
+   "ratio 1.00 at 1.1 s  ok",
+   "ratio 1.00 at 1.1 s  ok"
+  ],
+  "overall": "OVERALL SHARP (mean acutance drop 0.205; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s\ncanvas #0: 819 px for 273 css px → ratio 1.00 at 0.5 s  ok\ncanvas #2: 1170 px for 390 css px → ratio 1.00 at 1.1 s  ok\ncanvas #3: 1170 px for 390 css px → ratio 1.00 at 1.1 s  ok\ncanvas #1: 1170 px for 390 css px → ratio 1.00 at 2.8 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-old-390x844\\blur-probe-390x844@3.png\n0,0                acutance 0.806 drop 0.243 (6707 edges)  detail 0.729  SHARP\n1,0                acutance 0.771 drop 0.240 (2251 edges)  detail 0.551  SHARP\n2,0                acutance 0.664 drop 0.193 (4314 edges)  detail 0.493  SHARP\n0,1                acutance 0.748 drop 0.229 (6766 edges)  detail 0.698  SHARP\n1,1                acutance 0.522 drop 0.124 (2424 edges)  detail 0.335  SOFT\n2,1                acutance 0.572 drop 0.124 (1884 edges)  detail 0.425  SOFT\n0,2                acutance 0.737 drop 0.225 (9002 edges)  detail 0.982  SHARP\n1,2                acutance 0.762 drop 0.241 (14235 edges)  detail 0.897  SHARP\n2,2                acutance 0.735 drop 0.226 (8990 edges)  detail 0.991  SHARP\nOVERALL SHARP (mean acutance drop 0.205; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ {
+  "build": "new",
+  "vp": "390x844",
+  "dpr": 3,
+  "code": 2,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s",
+   "ratio 1.00 at 0.4 s  ok",
+   "ratio 1.00 at 0.9 s  ok",
+   "ratio 1.00 at 0.9 s  ok"
+  ],
+  "overall": "OVERALL SOFT (mean acutance drop 0.178; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s\ncanvas #0: 819 px for 273 css px → ratio 1.00 at 0.4 s  ok\ncanvas #2: 1170 px for 390 css px → ratio 1.00 at 0.9 s  ok\ncanvas #3: 1170 px for 390 css px → ratio 1.00 at 0.9 s  ok\ncanvas #1: 1170 px for 390 css px → ratio 1.00 at 2.6 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-new-390x844\\blur-probe-390x844@3.png\n0,0                acutance 0.773 drop 0.220 (3802 edges)  detail 0.750  SHARP\n1,0                acutance 0.612 drop 0.158 (1947 edges)  detail 0.472  SOFT\n2,0                acutance 0.576 drop 0.139 (1722 edges)  detail 0.423  SOFT\n0,1                acutance 0.744 drop 0.209 (3572 edges)  detail 0.643  SHARP\n1,1                acutance 0.332 drop 0.003 (186 edges)  detail 0.317  BLURRY\n2,1                acutance 0.681 drop 0.185 (3305 edges)  detail 0.575  SHARP\n0,2                acutance 0.780 drop 0.232 (11260 edges)  detail 1.011  SHARP\n1,2                acutance 0.785 drop 0.235 (15769 edges)  detail 0.913  SHARP\n2,2                acutance 0.779 drop 0.223 (10082 edges)  detail 1.078  SHARP\nOVERALL SOFT (mean acutance drop 0.178; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ {
+  "build": "old",
+  "vp": "844x390",
+  "dpr": 3,
+  "code": 2,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s",
+   "ratio 1.00 at 0.5 s  ok",
+   "ratio 1.00 at 1.0 s  ok",
+   "ratio 1.00 at 1.0 s  ok"
+  ],
+  "overall": "OVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s\ncanvas #0: 819 px for 273 css px → ratio 1.00 at 0.5 s  ok\ncanvas #2: 2532 px for 844 css px → ratio 1.00 at 1.0 s  ok\ncanvas #3: 2532 px for 844 css px → ratio 1.00 at 1.0 s  ok\ncanvas #1: 2532 px for 844 css px → ratio 1.00 at 2.9 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-old-844x390\\blur-probe-844x390@3.png\n0,0                acutance 0.705 drop 0.204 (6775 edges)  detail 0.610  SHARP\n1,0                acutance 0.450 drop 0.074 (2386 edges)  detail 0.447  BLURRY\n2,0                acutance 0.594 drop 0.150 (10328 edges)  detail 0.551  SOFT\n0,1                acutance 0.592 drop 0.141 (6019 edges)  detail 0.546  SOFT\n1,1                acutance 0.651 drop 0.154 (4902 edges)  detail 0.652  SOFT\n2,1                acutance 0.543 drop 0.103 (2700 edges)  detail 0.449  BLURRY\n0,2                acutance 0.779 drop 0.221 (11108 edges)  detail 1.021  SHARP\n1,2                acutance 0.785 drop 0.230 (15314 edges)  detail 0.862  SHARP\n2,2                acutance 0.792 drop 0.225 (9592 edges)  detail 1.049  SHARP\nOVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ {
+  "build": "new",
+  "vp": "844x390",
+  "dpr": 3,
+  "code": 2,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s",
+   "ratio 1.00 at 0.4 s  ok",
+   "ratio 1.00 at 0.8 s  ok",
+   "ratio 1.00 at 0.8 s  ok"
+  ],
+  "overall": "OVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 3)), worst over 20 s\ncanvas #0: 819 px for 273 css px → ratio 1.00 at 0.4 s  ok\ncanvas #2: 2532 px for 844 css px → ratio 1.00 at 0.8 s  ok\ncanvas #3: 2532 px for 844 css px → ratio 1.00 at 0.8 s  ok\ncanvas #1: 2532 px for 844 css px → ratio 1.00 at 2.5 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-new-844x390\\blur-probe-844x390@3.png\n0,0                acutance 0.707 drop 0.174 (5950 edges)  detail 0.600  SOFT\n1,0                acutance 0.455 drop 0.079 (2410 edges)  detail 0.448  BLURRY\n2,0                acutance 0.562 drop 0.125 (7946 edges)  detail 0.515  SOFT\n0,1                acutance 0.614 drop 0.164 (6615 edges)  detail 0.557  SOFT\n1,1                acutance 0.651 drop 0.154 (4902 edges)  detail 0.652  SOFT\n2,1                acutance 0.576 drop 0.119 (3093 edges)  detail 0.472  BLURRY\n0,2                acutance 0.781 drop 0.226 (12301 edges)  detail 1.006  SHARP\n1,2                acutance 0.780 drop 0.225 (15438 edges)  detail 0.862  SHARP\n2,2                acutance 0.794 drop 0.228 (10006 edges)  detail 1.046  SHARP\nOVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ {
+  "build": "old",
+  "vp": "1280x720",
+  "dpr": 1,
+  "code": 0,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 1)), worst over 20 s",
+   "ratio 1.00 at 0.5 s  ok",
+   "ratio 1.00 at 0.8 s  ok",
+   "ratio 1.00 at 0.8 s  ok"
+  ],
+  "overall": "OVERALL SHARP (mean acutance drop 0.224; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 1)), worst over 20 s\ncanvas #0: 384 px for 384 css px → ratio 1.00 at 0.5 s  ok\ncanvas #2: 1280 px for 1280 css px → ratio 1.00 at 0.8 s  ok\ncanvas #3: 1280 px for 1280 css px → ratio 1.00 at 0.8 s  ok\ncanvas #1: 1280 px for 1280 css px → ratio 1.00 at 2.4 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-old-1280x720\\blur-probe-1280x720@1.png\n0,0                acutance 0.760 drop 0.194 (2199 edges)  detail 0.778  SHARP\n1,0                acutance 0.584 drop 0.149 (1526 edges)  detail 0.633  SOFT\n2,0                acutance 0.642 drop 0.178 (5728 edges)  detail 0.740  SOFT\n0,1                acutance 0.630 drop 0.151 (2409 edges)  detail 0.714  SOFT\n1,1                acutance 0.814 drop 0.215 (1593 edges)  detail 0.744  SHARP\n2,1                acutance 0.657 drop 0.165 (2123 edges)  detail 0.719  SOFT\n0,2                acutance 0.964 drop 0.321 (5283 edges)  detail 0.944  SHARP\n1,2                acutance 0.915 drop 0.293 (5502 edges)  detail 0.890  SHARP\n2,2                acutance 1.030 drop 0.348 (3687 edges)  detail 0.965  SHARP\nOVERALL SHARP (mean acutance drop 0.224; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ {
+  "build": "new",
+  "vp": "1280x720",
+  "dpr": 1,
+  "code": 0,
+  "ratio": [
+   "ratio (drawing px ÷ (css px × dpr 1)), worst over 20 s",
+   "ratio 1.00 at 0.4 s  ok",
+   "ratio 1.00 at 0.8 s  ok",
+   "ratio 1.00 at 0.8 s  ok"
+  ],
+  "overall": "OVERALL SHARP (mean acutance drop 0.224; sharp ≥ 0.18, blurry < 0.12)",
+  "tail": "CPU throttled 4× (--throttle 1 to turn off)\ntitle: Volt Ball — check it is the game you meant (a stale server answers happily)\n# canvas backing-store ratio (drawing px ÷ (css px × dpr 1)), worst over 20 s\ncanvas #0: 384 px for 384 css px → ratio 1.00 at 0.4 s  ok\ncanvas #2: 1280 px for 1280 css px → ratio 1.00 at 0.8 s  ok\ncanvas #3: 1280 px for 1280 css px → ratio 1.00 at 0.8 s  ok\ncanvas #1: 1280 px for 1280 css px → ratio 1.00 at 2.3 s  ok\nscreenshot: C:\\Users\\konst\\AppData\\Local\\Temp\\claude\\cf52bb9cee2150a1\\69de19d4-83e4-4d28-ad03-940418b113e9\\scratchpad\\live\\live-new-1280x720\\blur-probe-1280x720@1.png\n0,0                acutance 0.760 drop 0.191 (2201 edges)  detail 0.782  SHARP\n1,0                acutance 0.584 drop 0.149 (1526 edges)  detail 0.633  SOFT\n2,0                acutance 0.635 drop 0.174 (5559 edges)  detail 0.734  SOFT\n0,1                acutance 0.636 drop 0.157 (2429 edges)  detail 0.720  SOFT\n1,1                acutance 0.814 drop 0.217 (1595 edges)  detail 0.744  SHARP\n2,1                acutance 0.658 drop 0.165 (2123 edges)  detail 0.719  SOFT\n0,2                acutance 0.970 drop 0.321 (5173 edges)  detail 0.947  SHARP\n1,2                acutance 0.927 drop 0.299 (5442 edges)  detail 0.894  SHARP\n2,2                acutance 1.020 drop 0.345 (3890 edges)  detail 0.972  SHARP\nOVERALL SHARP (mean acutance drop 0.224; sharp ≥ 0.18, blurry < 0.12)"
+ }
+]

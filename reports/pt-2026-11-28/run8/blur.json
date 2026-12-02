@@ -1,0 +1,929 @@
+{
+ "f30-desktop-00-playable.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.217,
+  "out": "# f30-desktop-00-playable.png\n0,0                acutance 0.758 drop 0.184 (2568 edges)  detail 0.789  SHARP\n1,0                acutance 0.598 drop 0.156 (1733 edges)  detail 0.633  SOFT\n2,0                acutance 0.626 drop 0.169 (5697 edges)  detail 0.729  SOFT\n0,1                acutance 0.612 drop 0.130 (2214 edges)  detail 0.716  SOFT\n1,1                acutance 0.785 drop 0.185 (1966 edges)  detail 0.754  SHARP\n2,1                acutance 0.659 drop 0.161 (2938 edges)  detail 0.725  SOFT\n0,2                acutance 1.016 drop 0.336 (4434 edges)  detail 0.979  SHARP\n1,2                acutance 0.926 drop 0.290 (5637 edges)  detail 0.899  SHARP\n2,2                acutance 1.028 drop 0.345 (4369 edges)  detail 0.980  SHARP\nOVERALL SHARP (mean acutance drop 0.217; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-desktop-02-flyby.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.228,
+  "out": "# f30-desktop-02-flyby.png\n0,0                acutance 0.758 drop 0.203 (2312 edges)  detail 0.776  SHARP\n1,0                acutance 0.685 drop 0.201 (3395 edges)  detail 0.690  SHARP\n2,0                acutance 0.632 drop 0.172 (5187 edges)  detail 0.735  SOFT\n0,1                acutance 0.630 drop 0.151 (2237 edges)  detail 0.716  SOFT\n1,1                acutance 0.805 drop 0.236 (1972 edges)  detail 0.745  SHARP\n2,1                acutance 0.659 drop 0.169 (1646 edges)  detail 0.718  SOFT\n0,2                acutance 0.957 drop 0.306 (4648 edges)  detail 0.948  SHARP\n1,2                acutance 0.906 drop 0.286 (4860 edges)  detail 0.884  SHARP\n2,2                acutance 0.994 drop 0.328 (3516 edges)  detail 0.961  SHARP\nOVERALL SHARP (mean acutance drop 0.228; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-desktop-01-hero.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.212,
+  "out": "# f30-desktop-01-hero.png\n0,0                acutance 0.680 drop 0.174 (4178 edges)  detail 0.753  SOFT\n1,0                acutance 0.598 drop 0.156 (1733 edges)  detail 0.633  SOFT\n2,0                acutance 0.625 drop 0.167 (5675 edges)  detail 0.729  SOFT\n0,1                acutance 0.586 drop 0.133 (3911 edges)  detail 0.693  SOFT\n1,1                acutance 0.782 drop 0.183 (1971 edges)  detail 0.753  SHARP\n2,1                acutance 0.659 drop 0.162 (2940 edges)  detail 0.725  SOFT\n0,2                acutance 0.911 drop 0.299 (6672 edges)  detail 0.928  SHARP\n1,2                acutance 0.923 drop 0.288 (5638 edges)  detail 0.898  SHARP\n2,2                acutance 1.032 drop 0.345 (4278 edges)  detail 0.979  SHARP\nOVERALL SHARP (mean acutance drop 0.212; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-desktop-03-lesson-double.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.19,
+  "out": "# f30-desktop-03-lesson-double.png\n0,0                acutance 0.712 drop 0.148 (683 edges)  detail 0.748  SOFT\n1,0                acutance 0.605 drop 0.159 (653 edges)  detail 0.661  SOFT\n2,0                acutance 0.672 drop 0.161 (2178 edges)  detail 0.725  SOFT\n0,1                acutance 0.681 drop 0.128 (1253 edges)  detail 0.716  SOFT\n1,1                acutance 0.848 drop 0.228 (2198 edges)  detail 0.765  SHARP\n2,1                acutance 0.617 drop 0.160 (761 edges)  detail 0.703  SOFT\n0,2                acutance 0.884 drop 0.257 (3142 edges)  detail 0.894  SHARP\n1,2                acutance 0.858 drop 0.253 (3831 edges)  detail 0.855  SHARP\n2,2                acutance 0.849 drop 0.218 (1656 edges)  detail 0.911  SHARP\nOVERALL SHARP (mean acutance drop 0.190; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-desktop-04-15s.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.229,
+  "out": "# f30-desktop-04-15s.png\n0,0                acutance 0.869 drop 0.246 (1568 edges)  detail 0.800  SHARP\n1,0                acutance 0.760 drop 0.236 (4686 edges)  detail 0.890  SHARP\n2,0                acutance 0.651 drop 0.178 (3044 edges)  detail 0.704  SOFT\n0,1                acutance 0.729 drop 0.187 (1708 edges)  detail 0.713  SHARP\n1,1                acutance 0.744 drop 0.189 (955 edges)  detail 0.729  SHARP\n2,1                acutance 0.911 drop 0.296 (3202 edges)  detail 0.940  SHARP\n0,2                acutance 0.889 drop 0.291 (3527 edges)  detail 0.882  SHARP\n1,2                acutance 0.889 drop 0.276 (4076 edges)  detail 0.900  SHARP\n2,2                acutance 0.663 drop 0.166 (1132 edges)  detail 0.787  SOFT\nOVERALL SHARP (mean acutance drop 0.229; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-desktop-05-30s.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 9,
+  "drop": 0.254,
+  "out": "# f30-desktop-05-30s.png\n0,0                acutance 0.909 drop 0.245 (2637 edges)  detail 0.962  SHARP\n1,0                acutance 0.737 drop 0.208 (7467 edges)  detail 0.878  SHARP\n2,0                acutance 0.801 drop 0.236 (2405 edges)  detail 0.814  SHARP\n0,1                acutance 0.826 drop 0.231 (4434 edges)  detail 0.823  SHARP\n1,1                acutance 0.980 drop 0.315 (4916 edges)  detail 0.973  SHARP\n2,1                acutance 0.590 drop 0.139 (3586 edges)  detail 0.672  SOFT\n0,2                acutance 0.957 drop 0.308 (4539 edges)  detail 0.929  SHARP\n1,2                acutance 0.914 drop 0.295 (4559 edges)  detail 0.898  SHARP\n2,2                acutance 0.956 drop 0.312 (5252 edges)  detail 0.969  SHARP\nOVERALL SHARP (mean acutance drop 0.254; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-00-playable.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.143,
+  "out": "# f30-landscape-00-playable.png\n0,0                acutance 0.688 drop 0.162 (6750 edges)  detail 0.600  SOFT\n1,0                acutance 0.451 drop 0.073 (2992 edges)  detail 0.450  BLURRY\n2,0                acutance 0.506 drop 0.096 (8679 edges)  detail 0.478  BLURRY\n0,1                acutance 0.544 drop 0.107 (4807 edges)  detail 0.515  BLURRY\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.654  SOFT\n2,1                acutance 0.563 drop 0.119 (7643 edges)  detail 0.506  BLURRY\n0,2                acutance 0.788 drop 0.220 (11508 edges)  detail 1.046  SHARP\n1,2                acutance 0.751 drop 0.214 (11057 edges)  detail 0.962  SHARP\n2,2                acutance 0.665 drop 0.170 (16185 edges)  detail 0.802  SOFT\nOVERALL SOFT (mean acutance drop 0.143; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-01-hero.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.147,
+  "out": "# f30-landscape-01-hero.png\n0,0                acutance 0.674 drop 0.162 (8073 edges)  detail 0.612  SOFT\n1,0                acutance 0.454 drop 0.076 (2997 edges)  detail 0.450  BLURRY\n2,0                acutance 0.506 drop 0.096 (8679 edges)  detail 0.478  BLURRY\n0,1                acutance 0.584 drop 0.139 (6948 edges)  detail 0.553  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.550 drop 0.113 (7347 edges)  detail 0.497  BLURRY\n0,2                acutance 0.774 drop 0.222 (14248 edges)  detail 1.009  SHARP\n1,2                acutance 0.750 drop 0.214 (11083 edges)  detail 0.962  SHARP\n2,2                acutance 0.662 drop 0.168 (15945 edges)  detail 0.798  SOFT\nOVERALL SOFT (mean acutance drop 0.147; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-02-flyby.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.159,
+  "out": "# f30-landscape-02-flyby.png\n0,0                acutance 0.711 drop 0.185 (5702 edges)  detail 0.597  SHARP\n1,0                acutance 0.546 drop 0.126 (6026 edges)  detail 0.513  SOFT\n2,0                acutance 0.576 drop 0.134 (6265 edges)  detail 0.516  SOFT\n0,1                acutance 0.604 drop 0.155 (6526 edges)  detail 0.555  SOFT\n1,1                acutance 0.637 drop 0.150 (5427 edges)  detail 0.651  SOFT\n2,1                acutance 0.589 drop 0.135 (5200 edges)  detail 0.503  SOFT\n0,2                acutance 0.689 drop 0.183 (14267 edges)  detail 0.866  SHARP\n1,2                acutance 0.726 drop 0.200 (8807 edges)  detail 0.954  SHARP\n2,2                acutance 0.651 drop 0.162 (13239 edges)  detail 0.794  SOFT\nOVERALL SOFT (mean acutance drop 0.159; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-03-lesson-double.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.172,
+  "out": "# f30-landscape-03-lesson-double.png\n0,0                acutance 0.766 drop 0.204 (2686 edges)  detail 0.574  SHARP\n1,0                acutance 0.644 drop 0.179 (1988 edges)  detail 0.474  SOFT\n2,0                acutance 0.647 drop 0.169 (5604 edges)  detail 0.544  SOFT\n0,1                acutance 0.652 drop 0.182 (4598 edges)  detail 0.559  SHARP\n1,1                acutance 0.640 drop 0.160 (7913 edges)  detail 0.650  SOFT\n2,1                acutance 0.596 drop 0.142 (2894 edges)  detail 0.485  SOFT\n0,2                acutance 0.677 drop 0.185 (13881 edges)  detail 0.813  SHARP\n1,2                acutance 0.687 drop 0.181 (6950 edges)  detail 0.882  SHARP\n2,2                acutance 0.631 drop 0.147 (7932 edges)  detail 0.769  SOFT\nOVERALL SOFT (mean acutance drop 0.172; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-04-15s.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.154,
+  "out": "# f30-landscape-04-15s.png\n0,0                acutance 0.693 drop 0.167 (6674 edges)  detail 0.602  SOFT\n1,0                acutance 0.590 drop 0.158 (7416 edges)  detail 0.582  SOFT\n2,0                acutance 0.501 drop 0.094 (8730 edges)  detail 0.476  BLURRY\n0,1                acutance 0.551 drop 0.118 (5794 edges)  detail 0.511  BLURRY\n1,1                acutance 0.621 drop 0.132 (5791 edges)  detail 0.639  SOFT\n2,1                acutance 0.535 drop 0.105 (7310 edges)  detail 0.485  BLURRY\n0,2                acutance 0.762 drop 0.221 (11593 edges)  detail 1.019  SHARP\n1,2                acutance 0.735 drop 0.214 (11131 edges)  detail 0.928  SHARP\n2,2                acutance 0.659 drop 0.177 (16208 edges)  detail 0.786  SOFT\nOVERALL SOFT (mean acutance drop 0.154; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-landscape-05-30s.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.183,
+  "out": "# f30-landscape-05-30s.png\n0,0                acutance 0.782 drop 0.232 (7507 edges)  detail 0.711  SHARP\n1,0                acutance 0.696 drop 0.170 (17463 edges)  detail 0.710  SOFT\n2,0                acutance 0.647 drop 0.161 (10041 edges)  detail 0.607  SOFT\n0,1                acutance 0.546 drop 0.120 (4339 edges)  detail 0.478  BLURRY\n1,1                acutance 0.720 drop 0.203 (10684 edges)  detail 0.746  SHARP\n2,1                acutance 0.718 drop 0.201 (13662 edges)  detail 0.953  SHARP\n0,2                acutance 0.721 drop 0.215 (9196 edges)  detail 0.783  SHARP\n1,2                acutance 0.718 drop 0.202 (8439 edges)  detail 0.810  SHARP\n2,2                acutance 0.598 drop 0.146 (14664 edges)  detail 0.701  SOFT\nOVERALL SHARP (mean acutance drop 0.183; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-00-playable.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.146,
+  "out": "# f30-phone-00-playable.png\n0,0                acutance 0.783 drop 0.220 (4051 edges)  detail 0.752  SHARP\n1,0                acutance 0.606 drop 0.159 (2219 edges)  detail 0.460  SOFT\n2,0                acutance 0.314 drop -0.002 (1334 edges)  detail 0.258  BLURRY\n0,1                acutance 0.723 drop 0.176 (2919 edges)  detail 0.618  SOFT\n1,1                acutance 0.329 drop 0.006 (267 edges)  detail 0.276  BLURRY\n2,1                acutance 0.658 drop 0.172 (3870 edges)  detail 0.572  SOFT\n0,2                acutance 0.762 drop 0.222 (11165 edges)  detail 1.029  SHARP\n1,2                acutance 0.733 drop 0.193 (13385 edges)  detail 0.932  SHARP\n2,2                acutance 0.667 drop 0.168 (15841 edges)  detail 0.881  SOFT\nOVERALL SOFT (mean acutance drop 0.146; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-01-hero.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.146,
+  "out": "# f30-phone-01-hero.png\n0,0                acutance 0.756 drop 0.201 (5011 edges)  detail 0.744  SHARP\n1,0                acutance 0.596 drop 0.151 (2338 edges)  detail 0.462  SOFT\n2,0                acutance 0.314 drop -0.002 (1334 edges)  detail 0.258  BLURRY\n0,1                acutance 0.651 drop 0.172 (8517 edges)  detail 0.627  SOFT\n1,1                acutance 0.360 drop 0.032 (617 edges)  detail 0.315  BLURRY\n2,1                acutance 0.657 drop 0.172 (3872 edges)  detail 0.573  SOFT\n0,2                acutance 0.751 drop 0.227 (15411 edges)  detail 0.968  SHARP\n1,2                acutance 0.733 drop 0.193 (13423 edges)  detail 0.932  SHARP\n2,2                acutance 0.667 drop 0.168 (15841 edges)  detail 0.881  SOFT\nOVERALL SOFT (mean acutance drop 0.146; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-02-flyby.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.172,
+  "out": "# f30-phone-02-flyby.png\n0,0                acutance 0.721 drop 0.203 (5348 edges)  detail 0.717  SHARP\n1,0                acutance 0.599 drop 0.149 (4443 edges)  detail 0.511  SOFT\n2,0                acutance 0.624 drop 0.177 (1198 edges)  detail 0.423  SOFT\n0,1                acutance 0.742 drop 0.220 (3093 edges)  detail 0.633  SHARP\n1,1                acutance 0.512 drop 0.093 (980 edges)  detail 0.401  BLURRY\n2,1                acutance 0.687 drop 0.183 (2927 edges)  detail 0.572  SHARP\n0,2                acutance 0.700 drop 0.197 (15105 edges)  detail 0.891  SHARP\n1,2                acutance 0.668 drop 0.164 (13454 edges)  detail 0.810  SOFT\n2,2                acutance 0.654 drop 0.159 (12744 edges)  detail 0.873  SOFT\nOVERALL SOFT (mean acutance drop 0.172; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-03-lesson-double.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.196,
+  "out": "# f30-phone-03-lesson-double.png\n0,0                acutance 0.746 drop 0.198 (1581 edges)  detail 0.585  SHARP\n1,0                acutance 0.677 drop 0.185 (1933 edges)  detail 0.479  SHARP\n2,0                acutance 0.710 drop 0.219 (2075 edges)  detail 0.539  SHARP\n0,1                acutance 0.699 drop 0.214 (357 edges)  detail 0.404  SHARP\n1,1                acutance 0.679 drop 0.196 (1688 edges)  detail 0.479  SHARP\n2,1                acutance 0.732 drop 0.221 (3918 edges)  detail 0.653  SHARP\n0,2                acutance 0.720 drop 0.203 (7530 edges)  detail 0.930  SHARP\n1,2                acutance 0.645 drop 0.168 (14769 edges)  detail 0.774  SOFT\n2,2                acutance 0.645 drop 0.165 (7786 edges)  detail 0.761  SOFT\nOVERALL SHARP (mean acutance drop 0.196; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-04-15s.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.198,
+  "out": "# f30-phone-04-15s.png\n0,0                acutance 0.661 drop 0.170 (4260 edges)  detail 0.511  SOFT\n1,0                acutance 0.579 drop 0.141 (2289 edges)  detail 0.453  SOFT\n2,0                acutance 0.869 drop 0.348 (656 edges)  detail 0.696  SHARP\n0,1                acutance 0.681 drop 0.205 (1980 edges)  detail 0.479  SHARP\n1,1                acutance 0.688 drop 0.202 (6241 edges)  detail 0.646  SHARP\n2,1                acutance 0.620 drop 0.156 (1083 edges)  detail 0.427  SOFT\n0,2                acutance 0.771 drop 0.209 (9981 edges)  detail 1.037  SHARP\n1,2                acutance 0.694 drop 0.190 (15107 edges)  detail 0.875  SHARP\n2,2                acutance 0.654 drop 0.163 (12232 edges)  detail 0.764  SOFT\nOVERALL SHARP (mean acutance drop 0.198; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "f30-phone-05-30s.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.186,
+  "out": "# f30-phone-05-30s.png\n0,0                acutance 0.735 drop 0.202 (6336 edges)  detail 0.670  SHARP\n1,0                acutance 0.680 drop 0.179 (8540 edges)  detail 0.595  SOFT\n2,0                acutance 0.643 drop 0.156 (4990 edges)  detail 0.451  SOFT\n0,1                acutance 0.711 drop 0.222 (10372 edges)  detail 0.685  SHARP\n1,1                acutance 0.748 drop 0.220 (9898 edges)  detail 0.962  SHARP\n2,1                acutance 0.641 drop 0.168 (7378 edges)  detail 0.765  SOFT\n0,2                acutance 0.768 drop 0.230 (10871 edges)  detail 0.961  SHARP\n1,2                acutance 0.615 drop 0.156 (4936 edges)  detail 0.642  SOFT\n2,2                acutance 0.586 drop 0.141 (14462 edges)  detail 0.644  SOFT\nOVERALL SHARP (mean acutance drop 0.186; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-door-vault.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.23,
+  "out": "# ft-desktop-door-vault.png\n0,0                acutance 0.864 drop 0.206 (2069 edges)  detail 0.836  SHARP\n1,0                acutance 0.819 drop 0.231 (4908 edges)  detail 1.082  SHARP\n2,0                acutance 0.712 drop 0.204 (3292 edges)  detail 0.786  SHARP\n0,1                acutance 0.676 drop 0.157 (2159 edges)  detail 0.675  SOFT\n1,1                acutance 0.698 drop 0.162 (860 edges)  detail 0.856  SOFT\n2,1                acutance 0.647 drop 0.163 (1513 edges)  detail 0.665  SOFT\n0,2                acutance 1.005 drop 0.331 (5227 edges)  detail 0.970  SHARP\n1,2                acutance 0.947 drop 0.294 (6361 edges)  detail 0.947  SHARP\n2,2                acutance 0.976 drop 0.323 (5078 edges)  detail 0.973  SHARP\nOVERALL SHARP (mean acutance drop 0.230; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-finale.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.212,
+  "out": "# ft-desktop-finale.png\n0,0                acutance 0.721 drop 0.180 (6680 edges)  detail 0.765  SOFT\n1,0                acutance 0.740 drop 0.194 (3549 edges)  detail 0.811  SHARP\n2,0                acutance 0.704 drop 0.202 (6382 edges)  detail 0.750  SHARP\n0,1                acutance 0.683 drop 0.176 (4166 edges)  detail 0.765  SOFT\n1,1                acutance 0.723 drop 0.166 (2833 edges)  detail 0.784  SOFT\n2,1                acutance 0.683 drop 0.183 (6245 edges)  detail 0.725  SHARP\n0,2                acutance 0.880 drop 0.313 (4708 edges)  detail 0.855  SHARP\n1,2                acutance 0.855 drop 0.221 (3976 edges)  detail 0.796  SHARP\n2,2                acutance 0.807 drop 0.270 (5684 edges)  detail 0.809  SHARP\nOVERALL SHARP (mean acutance drop 0.212; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-flyby-12.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 9,
+  "drop": 0.245,
+  "out": "# ft-desktop-flyby-12.png\n0,0                acutance 0.896 drop 0.249 (4713 edges)  detail 0.880  SHARP\n1,0                acutance 0.921 drop 0.259 (5080 edges)  detail 1.027  SHARP\n2,0                acutance 0.883 drop 0.258 (3482 edges)  detail 0.936  SHARP\n0,1                acutance 0.766 drop 0.202 (3775 edges)  detail 0.826  SHARP\n1,1                acutance 0.722 drop 0.206 (5617 edges)  detail 0.707  SHARP\n2,1                acutance 0.790 drop 0.231 (1535 edges)  detail 0.720  SHARP\n0,2                acutance 0.910 drop 0.285 (3865 edges)  detail 0.912  SHARP\n1,2                acutance 0.864 drop 0.254 (3678 edges)  detail 0.902  SHARP\n2,2                acutance 0.855 drop 0.265 (3683 edges)  detail 0.878  SHARP\nOVERALL SHARP (mean acutance drop 0.245; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-flyby-9.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.242,
+  "out": "# ft-desktop-flyby-9.png\n0,0                acutance 0.822 drop 0.216 (3687 edges)  detail 0.830  SHARP\n1,0                acutance 0.945 drop 0.301 (3466 edges)  detail 1.063  SHARP\n2,0                acutance 0.806 drop 0.232 (2095 edges)  detail 0.833  SHARP\n0,1                acutance 0.650 drop 0.137 (1353 edges)  detail 0.856  SOFT\n1,1                acutance 0.709 drop 0.195 (1890 edges)  detail 0.806  SHARP\n2,1                acutance 0.660 drop 0.120 (1656 edges)  detail 0.745  SOFT\n0,2                acutance 1.005 drop 0.340 (4292 edges)  detail 0.984  SHARP\n1,2                acutance 1.006 drop 0.338 (2757 edges)  detail 0.976  SHARP\n2,2                acutance 0.900 drop 0.297 (3405 edges)  detail 0.954  SHARP\nOVERALL SHARP (mean acutance drop 0.242; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-result.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 9,
+  "drop": 0.273,
+  "out": "# ft-desktop-result.png\n0,0                acutance 0.885 drop 0.341 (174 edges)  detail 0.587  SHARP\n1,0                acutance 0.755 drop 0.206 (1614 edges)  detail 0.673  SHARP\n2,0                acutance 0.984 drop 0.461 (120 edges)  detail 0.556  SHARP\n0,1                acutance 0.848 drop 0.173 (1225 edges)  detail 0.834  SOFT\n1,1                acutance 0.846 drop 0.218 (5494 edges)  detail 0.813  SHARP\n2,1                acutance 1.012 drop 0.251 (1142 edges)  detail 0.886  SHARP\n0,2                acutance 0.960 drop 0.293 (475 edges)  detail 0.755  SHARP\n1,2                acutance 0.960 drop 0.305 (1571 edges)  detail 0.783  SHARP\n2,2                acutance 0.800 drop 0.203 (532 edges)  detail 0.710  SHARP\nOVERALL SHARP (mean acutance drop 0.273; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-strip-0.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 7 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 7,
+  "drop": 0.266,
+  "out": "# ft-desktop-strip-0.png\n0,0                acutance 0.939 drop 0.309 (679 edges)  detail 0.838  SHARP\n1,0                acutance 1.089 drop 0.350 (275 edges)  detail 1.061  SHARP\n2,0                acutance 1.339 drop 0.190 (188 edges)  detail 1.418  SHARP\n0,1                acutance 0.832 drop 0.241 (365 edges)  detail 0.883  SHARP\n1,1                acutance 0.846 drop 0.239 (384 edges)  detail 0.917  SHARP\n2,1                acutance 1.196 drop 0.381 (622 edges)  detail 1.145  SHARP\n0,2                acutance 0.616 drop 0.036 (17 edges)  detail 0.909  FLAT\n1,2                acutance 0.585 drop 0.148 (109 edges)  detail 0.660  SOFT\n2,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.644  FLAT\nOVERALL SHARP (mean acutance drop 0.266; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-strip-14.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.226,
+  "out": "# ft-desktop-strip-14.png\n0,0                acutance 0.926 drop 0.286 (688 edges)  detail 0.850  SHARP\n1,0                acutance 0.965 drop 0.327 (618 edges)  detail 0.821  SHARP\n2,0                acutance 0.980 drop 0.243 (346 edges)  detail 1.061  SHARP\n0,1                acutance 0.814 drop 0.259 (502 edges)  detail 0.868  SHARP\n1,1                acutance 0.766 drop 0.249 (518 edges)  detail 0.847  SHARP\n2,1                acutance 0.865 drop 0.245 (262 edges)  detail 0.869  SHARP\n0,2                acutance 0.611 drop 0.155 (390 edges)  detail 0.763  SOFT\n1,2                acutance 0.586 drop 0.143 (233 edges)  detail 0.691  SOFT\n2,2                acutance 0.549 drop 0.124 (163 edges)  detail 0.598  SOFT\nOVERALL SHARP (mean acutance drop 0.226; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-strip-4.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 7 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 7,
+  "drop": 0.307,
+  "out": "# ft-desktop-strip-4.png\n0,0                acutance 0.939 drop 0.315 (685 edges)  detail 0.847  SHARP\n1,0                acutance 1.137 drop 0.406 (237 edges)  detail 1.103  SHARP\n2,0                acutance 1.277 drop 0.370 (181 edges)  detail 1.468  SHARP\n0,1                acutance 0.870 drop 0.292 (497 edges)  detail 0.891  SHARP\n1,1                acutance 1.023 drop 0.334 (214 edges)  detail 1.000  SHARP\n2,1                acutance 0.886 drop 0.289 (182 edges)  detail 0.983  SHARP\n0,2                acutance 0.851 drop 0.276 (29 edges)  detail 1.030  FLAT\n1,2                acutance 0.596 drop 0.143 (112 edges)  detail 0.655  SOFT\n2,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.689  FLAT\nOVERALL SHARP (mean acutance drop 0.307; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-strip-5.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.216,
+  "out": "# ft-desktop-strip-5.png\n0,0                acutance 0.943 drop 0.287 (700 edges)  detail 0.838  SHARP\n1,0                acutance 0.888 drop 0.285 (610 edges)  detail 0.851  SHARP\n2,0                acutance 0.999 drop 0.184 (277 edges)  detail 1.314  SHARP\n0,1                acutance 0.815 drop 0.225 (381 edges)  detail 0.882  SHARP\n1,1                acutance 0.860 drop 0.230 (328 edges)  detail 0.954  SHARP\n2,1                acutance 1.152 drop 0.346 (554 edges)  detail 1.137  SHARP\n0,2                acutance 0.610 drop 0.083 (105 edges)  detail 0.769  BLURRY\n1,2                acutance 0.600 drop 0.164 (309 edges)  detail 0.633  SOFT\n2,2                acutance 0.584 drop 0.136 (76 edges)  detail 0.672  SOFT\nOVERALL SHARP (mean acutance drop 0.216; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-tank-autosave.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.237,
+  "out": "# ft-desktop-tank-autosave.png\n0,0                acutance 0.849 drop 0.213 (2949 edges)  detail 0.871  SHARP\n1,0                acutance 0.937 drop 0.282 (3127 edges)  detail 1.078  SHARP\n2,0                acutance 0.689 drop 0.196 (6105 edges)  detail 0.808  SHARP\n0,1                acutance 0.636 drop 0.138 (2629 edges)  detail 0.713  SOFT\n1,1                acutance 0.782 drop 0.183 (1984 edges)  detail 0.752  SHARP\n2,1                acutance 0.658 drop 0.162 (2934 edges)  detail 0.726  SOFT\n0,2                acutance 0.996 drop 0.330 (5498 edges)  detail 0.968  SHARP\n1,2                acutance 0.925 drop 0.289 (5626 edges)  detail 0.899  SHARP\n2,2                acutance 1.029 drop 0.342 (4227 edges)  detail 0.974  SHARP\nOVERALL SHARP (mean acutance drop 0.237; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-tank-hint.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.235,
+  "out": "# ft-desktop-tank-hint.png\n0,0                acutance 0.916 drop 0.232 (4003 edges)  detail 0.867  SHARP\n1,0                acutance 0.870 drop 0.223 (2791 edges)  detail 1.061  SHARP\n2,0                acutance 0.700 drop 0.210 (5755 edges)  detail 0.834  SHARP\n0,1                acutance 0.643 drop 0.156 (2478 edges)  detail 0.739  SOFT\n1,1                acutance 0.784 drop 0.185 (1988 edges)  detail 0.752  SHARP\n2,1                acutance 0.661 drop 0.165 (2849 edges)  detail 0.739  SOFT\n0,2                acutance 0.970 drop 0.318 (5505 edges)  detail 0.964  SHARP\n1,2                acutance 0.924 drop 0.289 (5633 edges)  detail 0.899  SHARP\n2,2                acutance 1.025 drop 0.339 (4154 edges)  detail 0.981  SHARP\nOVERALL SHARP (mean acutance drop 0.235; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-desktop-taunt-5.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.252,
+  "out": "# ft-desktop-taunt-5.png\n0,0                acutance 0.790 drop 0.228 (8251 edges)  detail 0.813  SHARP\n1,0                acutance 1.020 drop 0.314 (2879 edges)  detail 1.133  SHARP\n2,0                acutance 0.881 drop 0.268 (1724 edges)  detail 1.031  SHARP\n0,1                acutance 0.683 drop 0.165 (2657 edges)  detail 0.838  SOFT\n1,1                acutance 0.661 drop 0.146 (984 edges)  detail 0.841  SOFT\n2,1                acutance 0.676 drop 0.156 (3079 edges)  detail 0.835  SOFT\n0,2                acutance 1.067 drop 0.356 (5284 edges)  detail 1.036  SHARP\n1,2                acutance 1.006 drop 0.303 (4547 edges)  detail 0.966  SHARP\n2,2                acutance 1.038 drop 0.334 (5284 edges)  detail 1.024  SHARP\nOVERALL SHARP (mean acutance drop 0.252; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-finale.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.164,
+  "out": "# ft-landscape-finale.png\n0,0                acutance 0.676 drop 0.187 (13351 edges)  detail 0.638  SHARP\n1,0                acutance 0.648 drop 0.101 (5914 edges)  detail 0.611  BLURRY\n2,0                acutance 0.613 drop 0.141 (9864 edges)  detail 0.588  SOFT\n0,1                acutance 0.583 drop 0.137 (8973 edges)  detail 0.575  SOFT\n1,1                acutance 0.656 drop 0.189 (6862 edges)  detail 0.597  SHARP\n2,1                acutance 0.579 drop 0.143 (15180 edges)  detail 0.572  SOFT\n0,2                acutance 0.748 drop 0.220 (10996 edges)  detail 0.754  SHARP\n1,2                acutance 0.753 drop 0.214 (9980 edges)  detail 0.662  SHARP\n2,2                acutance 0.608 drop 0.143 (16203 edges)  detail 0.638  SOFT\nOVERALL SOFT (mean acutance drop 0.164; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-flyby-12.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.177,
+  "out": "# ft-landscape-flyby-12.png\n0,0                acutance 0.815 drop 0.249 (8990 edges)  detail 0.775  SHARP\n1,0                acutance 0.731 drop 0.171 (15741 edges)  detail 0.781  SOFT\n2,0                acutance 0.761 drop 0.201 (6156 edges)  detail 0.768  SHARP\n0,1                acutance 0.642 drop 0.157 (11956 edges)  detail 0.612  SOFT\n1,1                acutance 0.631 drop 0.153 (10535 edges)  detail 0.599  SOFT\n2,1                acutance 0.542 drop 0.113 (11431 edges)  detail 0.518  BLURRY\n0,2                acutance 0.723 drop 0.205 (11873 edges)  detail 0.828  SHARP\n1,2                acutance 0.702 drop 0.199 (9338 edges)  detail 0.801  SHARP\n2,2                acutance 0.600 drop 0.146 (14400 edges)  detail 0.643  SOFT\nOVERALL SOFT (mean acutance drop 0.177; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-flyby-9.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.167,
+  "out": "# ft-landscape-flyby-9.png\n0,0                acutance 0.752 drop 0.209 (8610 edges)  detail 0.726  SHARP\n1,0                acutance 0.759 drop 0.172 (10262 edges)  detail 0.757  SOFT\n2,0                acutance 0.685 drop 0.157 (5833 edges)  detail 0.570  SOFT\n0,1                acutance 0.599 drop 0.109 (3266 edges)  detail 0.612  BLURRY\n1,1                acutance 0.580 drop 0.123 (4896 edges)  detail 0.586  SOFT\n2,1                acutance 0.648 drop 0.168 (8234 edges)  detail 0.591  SOFT\n0,2                acutance 0.750 drop 0.201 (11659 edges)  detail 0.974  SHARP\n1,2                acutance 0.739 drop 0.205 (6895 edges)  detail 0.908  SHARP\n2,2                acutance 0.629 drop 0.157 (12786 edges)  detail 0.720  SOFT\nOVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-result.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 9,
+  "drop": 0.275,
+  "out": "# ft-landscape-result.png\n0,0                acutance 0.805 drop 0.317 (4262 edges)  detail 0.859  SHARP\n1,0                acutance 0.749 drop 0.247 (9566 edges)  detail 0.758  SHARP\n2,0                acutance 0.837 drop 0.356 (3551 edges)  detail 0.931  SHARP\n0,1                acutance 0.689 drop 0.203 (6160 edges)  detail 0.700  SHARP\n1,1                acutance 0.656 drop 0.188 (11979 edges)  detail 0.667  SHARP\n2,1                acutance 0.717 drop 0.213 (6693 edges)  detail 0.747  SHARP\n0,2                acutance 0.840 drop 0.320 (2054 edges)  detail 1.097  SHARP\n1,2                acutance 0.840 drop 0.350 (1680 edges)  detail 1.184  SHARP\n2,2                acutance 0.804 drop 0.285 (2543 edges)  detail 0.964  SHARP\nOVERALL SHARP (mean acutance drop 0.275; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-strip-0.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.208,
+  "out": "# ft-landscape-strip-0.png\n0,0                acutance 0.783 drop 0.223 (2308 edges)  detail 0.761  SHARP\n1,0                acutance 1.002 drop 0.163 (951 edges)  detail 0.915  SOFT\n2,0                acutance 0.855 drop 0.093 (1224 edges)  detail 0.856  BLURRY\n0,1                acutance 0.802 drop 0.278 (1674 edges)  detail 0.779  SHARP\n1,1                acutance 0.817 drop 0.275 (1027 edges)  detail 0.767  SHARP\n2,1                acutance 0.819 drop 0.287 (1940 edges)  detail 0.819  SHARP\n0,2                acutance 0.659 drop 0.113 (302 edges)  detail 0.593  BLURRY\n1,2                acutance 0.621 drop 0.136 (384 edges)  detail 0.535  SOFT\n2,2                acutance 0.890 drop 0.301 (1367 edges)  detail 0.897  SHARP\nOVERALL SHARP (mean acutance drop 0.208; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-strip-14.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.179,
+  "out": "# ft-landscape-strip-14.png\n0,0                acutance 0.801 drop 0.234 (2342 edges)  detail 0.779  SHARP\n1,0                acutance 0.898 drop 0.202 (1707 edges)  detail 0.842  SHARP\n2,0                acutance 0.725 drop 0.142 (1267 edges)  detail 0.752  SOFT\n0,1                acutance 0.802 drop 0.285 (1602 edges)  detail 0.774  SHARP\n1,1                acutance 0.756 drop 0.267 (1330 edges)  detail 0.740  SHARP\n2,1                acutance 0.755 drop 0.287 (583 edges)  detail 0.673  SHARP\n0,2                acutance 0.517 drop 0.109 (875 edges)  detail 0.558  BLURRY\n1,2                acutance 0.404 drop 0.049 (741 edges)  detail 0.383  BLURRY\n2,2                acutance 0.378 drop 0.036 (192 edges)  detail 0.364  BLURRY\nOVERALL SOFT (mean acutance drop 0.179; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-strip-4.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.228,
+  "out": "# ft-landscape-strip-4.png\n0,0                acutance 0.797 drop 0.239 (2281 edges)  detail 0.782  SHARP\n1,0                acutance 1.140 drop 0.240 (752 edges)  detail 1.046  SHARP\n2,0                acutance 0.847 drop 0.130 (836 edges)  detail 0.860  SOFT\n0,1                acutance 0.820 drop 0.291 (1707 edges)  detail 0.792  SHARP\n1,1                acutance 0.909 drop 0.350 (599 edges)  detail 0.808  SHARP\n2,1                acutance 0.813 drop 0.360 (416 edges)  detail 0.788  SHARP\n0,2                acutance 0.876 drop 0.279 (189 edges)  detail 0.762  SHARP\n1,2                acutance 0.409 drop 0.050 (190 edges)  detail 0.404  BLURRY\n2,2                acutance 0.518 drop 0.114 (108 edges)  detail 0.538  BLURRY\nOVERALL SHARP (mean acutance drop 0.228; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-strip-5.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.23,
+  "out": "# ft-landscape-strip-5.png\n0,0                acutance 0.785 drop 0.224 (2556 edges)  detail 0.777  SHARP\n1,0                acutance 0.954 drop 0.207 (1239 edges)  detail 0.943  SHARP\n2,0                acutance 0.750 drop 0.095 (1087 edges)  detail 0.809  BLURRY\n0,1                acutance 0.794 drop 0.277 (1548 edges)  detail 0.774  SHARP\n1,1                acutance 0.861 drop 0.354 (822 edges)  detail 0.838  SHARP\n2,1                acutance 0.840 drop 0.313 (1621 edges)  detail 0.829  SHARP\n0,2                acutance 0.639 drop 0.164 (328 edges)  detail 0.620  SOFT\n1,2                acutance 0.427 drop 0.060 (421 edges)  detail 0.392  BLURRY\n2,2                acutance 1.013 drop 0.374 (852 edges)  detail 0.939  SHARP\nOVERALL SHARP (mean acutance drop 0.230; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-tank-autosave.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.167,
+  "out": "# ft-landscape-tank-autosave.png\n0,0                acutance 0.756 drop 0.200 (8602 edges)  detail 0.677  SHARP\n1,0                acutance 0.799 drop 0.189 (10584 edges)  detail 0.764  SHARP\n2,0                acutance 0.597 drop 0.121 (11125 edges)  detail 0.575  SOFT\n0,1                acutance 0.597 drop 0.146 (7307 edges)  detail 0.552  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.548 drop 0.111 (7315 edges)  detail 0.491  BLURRY\n0,2                acutance 0.782 drop 0.221 (12665 edges)  detail 1.029  SHARP\n1,2                acutance 0.752 drop 0.215 (11072 edges)  detail 0.964  SHARP\n2,2                acutance 0.663 drop 0.168 (15980 edges)  detail 0.795  SOFT\nOVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-tank-hint.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.175,
+  "out": "# ft-landscape-tank-hint.png\n0,0                acutance 0.802 drop 0.248 (12418 edges)  detail 0.738  SHARP\n1,0                acutance 0.794 drop 0.216 (11715 edges)  detail 0.756  SHARP\n2,0                acutance 0.630 drop 0.145 (11388 edges)  detail 0.607  SOFT\n0,1                acutance 0.581 drop 0.128 (7365 edges)  detail 0.567  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.545 drop 0.109 (6987 edges)  detail 0.509  BLURRY\n0,2                acutance 0.782 drop 0.218 (11927 edges)  detail 1.047  SHARP\n1,2                acutance 0.751 drop 0.214 (11100 edges)  detail 0.965  SHARP\n2,2                acutance 0.663 drop 0.168 (15995 edges)  detail 0.800  SOFT\nOVERALL SOFT (mean acutance drop 0.175; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-landscape-taunt-5.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.187,
+  "out": "# ft-landscape-taunt-5.png\n0,0                acutance 0.665 drop 0.175 (17266 edges)  detail 0.655  SOFT\n1,0                acutance 0.748 drop 0.179 (11353 edges)  detail 0.746  SOFT\n2,0                acutance 0.713 drop 0.177 (6361 edges)  detail 0.881  SOFT\n0,1                acutance 0.639 drop 0.162 (10904 edges)  detail 0.688  SOFT\n1,1                acutance 0.714 drop 0.205 (7047 edges)  detail 0.678  SHARP\n2,1                acutance 0.586 drop 0.133 (13865 edges)  detail 0.626  SOFT\n0,2                acutance 0.832 drop 0.257 (10473 edges)  detail 1.152  SHARP\n1,2                acutance 0.751 drop 0.211 (9162 edges)  detail 0.971  SHARP\n2,2                acutance 0.682 drop 0.182 (15539 edges)  detail 0.866  SHARP\nOVERALL SHARP (mean acutance drop 0.187; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-finale.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.144,
+  "out": "# ft-phone-finale.png\n0,0                acutance 0.603 drop 0.148 (8088 edges)  detail 0.473  SOFT\n1,0                acutance 0.503 drop 0.103 (5876 edges)  detail 0.408  BLURRY\n2,0                acutance 0.517 drop 0.106 (2684 edges)  detail 0.398  BLURRY\n0,1                acutance 0.356 drop 0.026 (1984 edges)  detail 0.264  BLURRY\n1,1                acutance 0.362 drop 0.032 (3365 edges)  detail 0.267  BLURRY\n2,1                acutance 0.442 drop 0.049 (4486 edges)  detail 0.343  BLURRY\n0,2                acutance 0.926 drop 0.333 (7928 edges)  detail 0.963  SHARP\n1,2                acutance 0.862 drop 0.295 (11380 edges)  detail 0.804  SHARP\n2,2                acutance 0.718 drop 0.205 (19042 edges)  detail 0.747  SHARP\nOVERALL SOFT (mean acutance drop 0.144; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-flyby-12.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.187,
+  "out": "# ft-phone-flyby-12.png\n0,0                acutance 0.808 drop 0.229 (11406 edges)  detail 0.763  SHARP\n1,0                acutance 0.663 drop 0.163 (11786 edges)  detail 0.648  SOFT\n2,0                acutance 0.803 drop 0.261 (2103 edges)  detail 0.642  SHARP\n0,1                acutance 0.779 drop 0.216 (6139 edges)  detail 0.774  SHARP\n1,1                acutance 0.495 drop 0.098 (12347 edges)  detail 0.478  BLURRY\n2,1                acutance 0.608 drop 0.131 (4092 edges)  detail 0.613  SOFT\n0,2                acutance 0.764 drop 0.233 (11790 edges)  detail 0.935  SHARP\n1,2                acutance 0.679 drop 0.179 (14116 edges)  detail 0.800  SOFT\n2,2                acutance 0.676 drop 0.172 (14664 edges)  detail 0.776  SOFT\nOVERALL SHARP (mean acutance drop 0.187; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-flyby-9.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.158,
+  "out": "# ft-phone-flyby-9.png\n0,0                acutance 0.772 drop 0.212 (9142 edges)  detail 0.726  SHARP\n1,0                acutance 0.704 drop 0.189 (6672 edges)  detail 0.597  SHARP\n2,0                acutance 0.636 drop 0.166 (2437 edges)  detail 0.424  SOFT\n0,1                acutance 0.811 drop 0.207 (2426 edges)  detail 0.654  SHARP\n1,1                acutance 0.445 drop 0.060 (3548 edges)  detail 0.335  BLURRY\n2,1                acutance 0.341 drop 0.009 (743 edges)  detail 0.310  BLURRY\n0,2                acutance 0.783 drop 0.239 (13387 edges)  detail 0.991  SHARP\n1,2                acutance 0.741 drop 0.197 (12023 edges)  detail 0.899  SHARP\n2,2                acutance 0.618 drop 0.144 (10913 edges)  detail 0.735  SOFT\nOVERALL SOFT (mean acutance drop 0.158; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-result.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 3,
+  "drop": 0.222,
+  "out": "# ft-phone-result.png\n0,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.640  FLAT\n1,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.579  FLAT\n2,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.834  FLAT\n0,1                acutance 0.759 drop 0.226 (8931 edges)  detail 0.768  SHARP\n1,1                acutance 0.739 drop 0.216 (17168 edges)  detail 0.719  SHARP\n2,1                acutance 0.752 drop 0.223 (8741 edges)  detail 0.776  SHARP\n0,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.840  FLAT\n1,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.736  FLAT\n2,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.611  FLAT\nOVERALL SHARP (mean acutance drop 0.222; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-strip-0.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 8 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 8,
+  "drop": 0.233,
+  "out": "# ft-phone-strip-0.png\n0,0                acutance 0.756 drop 0.211 (2897 edges)  detail 0.735  SHARP\n1,0                acutance 0.686 drop 0.200 (1627 edges)  detail 0.666  SHARP\n2,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.981  FLAT\n0,1                acutance 0.856 drop 0.270 (1763 edges)  detail 0.781  SHARP\n1,1                acutance 0.856 drop 0.272 (2093 edges)  detail 0.822  SHARP\n2,1                acutance 0.763 drop 0.247 (1221 edges)  detail 0.704  SHARP\n0,2                acutance 0.959 drop 0.318 (522 edges)  detail 0.867  SHARP\n1,2                acutance 1.010 drop 0.348 (799 edges)  detail 0.847  SHARP\n2,2                acutance 0.313 drop 0.001 (213 edges)  detail 0.258  BLURRY\nOVERALL SHARP (mean acutance drop 0.233; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-strip-14.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 5,
+  "drop": 0.237,
+  "out": "# ft-phone-strip-14.png\n0,0                acutance 0.748 drop 0.223 (3345 edges)  detail 0.700  SHARP\n1,0                acutance 0.679 drop 0.190 (1248 edges)  detail 0.650  SHARP\n2,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.349  FLAT\n0,1                acutance 0.828 drop 0.258 (1432 edges)  detail 0.661  SHARP\n1,1                acutance 0.765 drop 0.267 (888 edges)  detail 0.785  SHARP\n2,1                acutance 0.757 drop 0.246 (1221 edges)  detail 0.695  SHARP\n0,2                acutance 0.324 drop -0.007 (22 edges)  detail 0.236  FLAT\n1,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.358  FLAT\n2,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.313  FLAT\nOVERALL SHARP (mean acutance drop 0.237; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-strip-4.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 5,
+  "drop": 0.243,
+  "out": "# ft-phone-strip-4.png\n0,0                acutance 0.762 drop 0.218 (3107 edges)  detail 0.734  SHARP\n1,0                acutance 0.686 drop 0.200 (1627 edges)  detail 0.658  SHARP\n2,0                acutance 0.000 drop 0.000 (0 edges)  detail 0.318  FLAT\n0,1                acutance 0.858 drop 0.279 (1305 edges)  detail 0.749  SHARP\n1,1                acutance 0.778 drop 0.270 (902 edges)  detail 0.803  SHARP\n2,1                acutance 0.764 drop 0.247 (1220 edges)  detail 0.709  SHARP\n0,2                acutance 0.333 drop 0.333 (1 edges)  detail 0.374  FLAT\n1,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.629  FLAT\n2,2                acutance 0.000 drop 0.000 (0 edges)  detail 0.506  FLAT\nOVERALL SHARP (mean acutance drop 0.243; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-strip-5.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.193,
+  "out": "# ft-phone-strip-5.png\n0,0                acutance 0.751 drop 0.208 (3295 edges)  detail 0.728  SHARP\n1,0                acutance 0.681 drop 0.190 (1467 edges)  detail 0.617  SHARP\n2,0                acutance 0.310 drop -0.001 (344 edges)  detail 0.245  BLURRY\n0,1                acutance 0.854 drop 0.255 (2012 edges)  detail 0.784  SHARP\n1,1                acutance 0.865 drop 0.277 (2271 edges)  detail 0.780  SHARP\n2,1                acutance 0.728 drop 0.224 (2051 edges)  detail 0.642  SHARP\n0,2                acutance 0.920 drop 0.255 (859 edges)  detail 0.702  SHARP\n1,2                acutance 0.985 drop 0.325 (844 edges)  detail 0.734  SHARP\n2,2                acutance 0.309 drop -0.001 (219 edges)  detail 0.264  BLURRY\nOVERALL SHARP (mean acutance drop 0.193; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-tank-autosave.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.169,
+  "out": "# ft-phone-tank-autosave.png\n0,0                acutance 0.817 drop 0.233 (5952 edges)  detail 0.770  SHARP\n1,0                acutance 0.773 drop 0.222 (5039 edges)  detail 0.663  SHARP\n2,0                acutance 0.528 drop 0.112 (2555 edges)  detail 0.411  BLURRY\n0,1                acutance 0.722 drop 0.190 (4575 edges)  detail 0.637  SHARP\n1,1                acutance 0.329 drop 0.006 (267 edges)  detail 0.276  BLURRY\n2,1                acutance 0.654 drop 0.170 (3834 edges)  detail 0.572  SOFT\n0,2                acutance 0.762 drop 0.222 (11193 edges)  detail 1.030  SHARP\n1,2                acutance 0.733 drop 0.193 (13400 edges)  detail 0.934  SHARP\n2,2                acutance 0.667 drop 0.168 (15847 edges)  detail 0.883  SOFT\nOVERALL SOFT (mean acutance drop 0.169; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-tank-hint.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.167,
+  "out": "# ft-phone-tank-hint.png\n0,0                acutance 0.850 drop 0.244 (6963 edges)  detail 0.851  SHARP\n1,0                acutance 0.782 drop 0.207 (7672 edges)  detail 0.709  SHARP\n2,0                acutance 0.601 drop 0.116 (2807 edges)  detail 0.547  BLURRY\n0,1                acutance 0.685 drop 0.164 (4103 edges)  detail 0.623  SOFT\n1,1                acutance 0.365 drop 0.021 (316 edges)  detail 0.284  BLURRY\n2,1                acutance 0.655 drop 0.172 (3844 edges)  detail 0.581  SOFT\n0,2                acutance 0.751 drop 0.222 (13410 edges)  detail 0.994  SHARP\n1,2                acutance 0.730 drop 0.192 (13329 edges)  detail 0.938  SHARP\n2,2                acutance 0.666 drop 0.168 (15733 edges)  detail 0.886  SOFT\nOVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "ft-phone-taunt-5.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.148,
+  "out": "# ft-phone-taunt-5.png\n0,0                acutance 0.709 drop 0.180 (15456 edges)  detail 0.686  SHARP\n1,0                acutance 0.741 drop 0.200 (7221 edges)  detail 0.625  SHARP\n2,0                acutance 0.505 drop 0.102 (4154 edges)  detail 0.389  BLURRY\n0,1                acutance 0.735 drop 0.190 (4459 edges)  detail 0.625  SHARP\n1,1                acutance 0.343 drop 0.014 (3267 edges)  detail 0.273  BLURRY\n2,1                acutance 0.338 drop 0.011 (1161 edges)  detail 0.300  BLURRY\n0,2                acutance 0.793 drop 0.248 (11607 edges)  detail 1.060  SHARP\n1,2                acutance 0.761 drop 0.212 (13040 edges)  detail 0.977  SHARP\n2,2                acutance 0.673 drop 0.175 (15015 edges)  detail 0.846  SOFT\nOVERALL SOFT (mean acutance drop 0.148; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-01.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.236,
+  "out": "# st-desktop-01.png\n0,0                acutance 0.840 drop 0.208 (2932 edges)  detail 0.863  SHARP\n1,0                acutance 0.937 drop 0.281 (3130 edges)  detail 1.078  SHARP\n2,0                acutance 0.681 drop 0.191 (6011 edges)  detail 0.803  SHARP\n0,1                acutance 0.618 drop 0.133 (2270 edges)  detail 0.719  SOFT\n1,1                acutance 0.782 drop 0.183 (1969 edges)  detail 0.754  SHARP\n2,1                acutance 0.658 drop 0.162 (2934 edges)  detail 0.725  SOFT\n0,2                acutance 0.998 drop 0.336 (5375 edges)  detail 0.973  SHARP\n1,2                acutance 0.925 drop 0.289 (5629 edges)  detail 0.899  SHARP\n2,2                acutance 1.027 drop 0.345 (4398 edges)  detail 0.979  SHARP\nOVERALL SHARP (mean acutance drop 0.236; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-02.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.224,
+  "out": "# st-desktop-02.png\n0,0                acutance 0.891 drop 0.235 (2574 edges)  detail 0.875  SHARP\n1,0                acutance 0.974 drop 0.295 (2798 edges)  detail 1.116  SHARP\n2,0                acutance 0.663 drop 0.179 (5303 edges)  detail 0.758  SOFT\n0,1                acutance 0.653 drop 0.166 (2062 edges)  detail 0.743  SOFT\n1,1                acutance 0.630 drop 0.124 (605 edges)  detail 0.666  SOFT\n2,1                acutance 0.588 drop 0.121 (1293 edges)  detail 0.658  SOFT\n0,2                acutance 1.000 drop 0.333 (5224 edges)  detail 0.976  SHARP\n1,2                acutance 0.884 drop 0.271 (5217 edges)  detail 0.854  SHARP\n2,2                acutance 0.926 drop 0.295 (3295 edges)  detail 0.869  SHARP\nOVERALL SHARP (mean acutance drop 0.224; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-03.png": {
+  "code": 0,
+  "overall": "SHARP (1 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 1,
+  "regions": 9,
+  "drop": 0.259,
+  "out": "# st-desktop-03.png\n0,0                acutance 0.905 drop 0.234 (2853 edges)  detail 0.844  SHARP\n1,0                acutance 0.968 drop 0.302 (2848 edges)  detail 1.100  SHARP\n2,0                acutance 0.683 drop 0.193 (6263 edges)  detail 0.762  SHARP\n0,1                acutance 0.617 drop 0.148 (1921 edges)  detail 0.726  SOFT\n1,1                acutance 0.823 drop 0.266 (1913 edges)  detail 0.785  SHARP\n2,1                acutance 0.746 drop 0.187 (1969 edges)  detail 0.786  SHARP\n0,2                acutance 1.014 drop 0.340 (5018 edges)  detail 0.978  SHARP\n1,2                acutance 0.995 drop 0.310 (6216 edges)  detail 0.987  SHARP\n2,2                acutance 1.046 drop 0.350 (3941 edges)  detail 0.978  SHARP\nOVERALL SHARP (mean acutance drop 0.259; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-04.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.225,
+  "out": "# st-desktop-04.png\n0,0                acutance 0.730 drop 0.174 (4980 edges)  detail 0.797  SOFT\n1,0                acutance 1.106 drop 0.261 (1679 edges)  detail 1.188  SHARP\n2,0                acutance 0.873 drop 0.258 (1794 edges)  detail 1.026  SHARP\n0,1                acutance 0.652 drop 0.146 (1493 edges)  detail 0.712  SOFT\n1,1                acutance 0.679 drop 0.191 (454 edges)  detail 0.872  SHARP\n2,1                acutance 0.784 drop 0.162 (286 edges)  detail 1.031  SOFT\n0,2                acutance 0.938 drop 0.313 (5318 edges)  detail 0.899  SHARP\n1,2                acutance 0.891 drop 0.281 (5286 edges)  detail 0.876  SHARP\n2,2                acutance 0.828 drop 0.244 (3905 edges)  detail 0.816  SHARP\nOVERALL SHARP (mean acutance drop 0.225; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-05.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.222,
+  "out": "# st-desktop-05.png\n0,0                acutance 0.822 drop 0.214 (5613 edges)  detail 0.892  SHARP\n1,0                acutance 0.973 drop 0.282 (1014 edges)  detail 1.042  SHARP\n2,0                acutance 0.674 drop 0.167 (4147 edges)  detail 0.770  SOFT\n0,1                acutance 0.763 drop 0.211 (5858 edges)  detail 0.791  SHARP\n1,1                acutance 0.672 drop 0.134 (2825 edges)  detail 0.810  SOFT\n2,1                acutance 0.629 drop 0.148 (4943 edges)  detail 0.730  SOFT\n0,2                acutance 0.856 drop 0.318 (4585 edges)  detail 0.849  SHARP\n1,2                acutance 0.798 drop 0.217 (4546 edges)  detail 0.742  SHARP\n2,2                acutance 0.859 drop 0.306 (3882 edges)  detail 0.820  SHARP\nOVERALL SHARP (mean acutance drop 0.222; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-06.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.253,
+  "out": "# st-desktop-06.png\n0,0                acutance 0.765 drop 0.184 (4463 edges)  detail 0.807  SHARP\n1,0                acutance 1.133 drop 0.342 (1960 edges)  detail 1.204  SHARP\n2,0                acutance 0.888 drop 0.263 (1761 edges)  detail 1.033  SHARP\n0,1                acutance 0.702 drop 0.187 (2904 edges)  detail 0.842  SHARP\n1,1                acutance 0.661 drop 0.146 (984 edges)  detail 0.841  SOFT\n2,1                acutance 0.676 drop 0.156 (3079 edges)  detail 0.835  SOFT\n0,2                acutance 1.071 drop 0.359 (5314 edges)  detail 1.038  SHARP\n1,2                acutance 1.007 drop 0.303 (4546 edges)  detail 0.966  SHARP\n2,2                acutance 1.038 drop 0.334 (5284 edges)  detail 1.024  SHARP\nOVERALL SHARP (mean acutance drop 0.253; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-07.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.218,
+  "out": "# st-desktop-07.png\n0,0                acutance 0.732 drop 0.185 (4423 edges)  detail 0.832  SHARP\n1,0                acutance 0.926 drop 0.267 (3319 edges)  detail 1.090  SHARP\n2,0                acutance 0.698 drop 0.176 (3917 edges)  detail 0.785  SOFT\n0,1                acutance 0.615 drop 0.154 (3541 edges)  detail 0.760  SOFT\n1,1                acutance 0.657 drop 0.184 (1947 edges)  detail 0.693  SHARP\n2,1                acutance 0.579 drop 0.153 (261 edges)  detail 0.699  SOFT\n0,2                acutance 0.868 drop 0.286 (3972 edges)  detail 0.882  SHARP\n1,2                acutance 0.908 drop 0.309 (3028 edges)  detail 0.865  SHARP\n2,2                acutance 0.805 drop 0.250 (1815 edges)  detail 0.798  SHARP\nOVERALL SHARP (mean acutance drop 0.218; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-08.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.203,
+  "out": "# st-desktop-08.png\n0,0                acutance 0.741 drop 0.176 (4634 edges)  detail 0.789  SOFT\n1,0                acutance 1.062 drop 0.295 (1986 edges)  detail 1.210  SHARP\n2,0                acutance 0.899 drop 0.309 (2311 edges)  detail 0.924  SHARP\n0,1                acutance 0.602 drop 0.118 (2158 edges)  detail 0.700  BLURRY\n1,1                acutance 0.599 drop 0.118 (1852 edges)  detail 0.672  BLURRY\n2,1                acutance 0.743 drop 0.196 (1964 edges)  detail 0.755  SHARP\n0,2                acutance 0.781 drop 0.224 (5322 edges)  detail 0.837  SHARP\n1,2                acutance 0.753 drop 0.208 (4930 edges)  detail 0.771  SHARP\n2,2                acutance 0.724 drop 0.186 (4948 edges)  detail 0.779  SHARP\nOVERALL SHARP (mean acutance drop 0.203; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-09.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.233,
+  "out": "# st-desktop-09.png\n0,0                acutance 0.785 drop 0.215 (6317 edges)  detail 0.782  SHARP\n1,0                acutance 0.903 drop 0.264 (1266 edges)  detail 0.963  SHARP\n2,0                acutance 0.795 drop 0.229 (1839 edges)  detail 0.814  SHARP\n0,1                acutance 0.733 drop 0.211 (6924 edges)  detail 0.794  SHARP\n1,1                acutance 0.690 drop 0.162 (3648 edges)  detail 0.780  SOFT\n2,1                acutance 0.669 drop 0.157 (3998 edges)  detail 0.761  SOFT\n0,2                acutance 0.848 drop 0.295 (6190 edges)  detail 0.885  SHARP\n1,2                acutance 0.850 drop 0.225 (3739 edges)  detail 0.792  SHARP\n2,2                acutance 0.892 drop 0.339 (3753 edges)  detail 0.893  SHARP\nOVERALL SHARP (mean acutance drop 0.233; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-10.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.244,
+  "out": "# st-desktop-10.png\n0,0                acutance 0.823 drop 0.211 (3406 edges)  detail 0.819  SHARP\n1,0                acutance 1.161 drop 0.359 (1819 edges)  detail 1.229  SHARP\n2,0                acutance 0.805 drop 0.231 (2122 edges)  detail 0.829  SHARP\n0,1                acutance 0.649 drop 0.135 (1339 edges)  detail 0.854  SOFT\n1,1                acutance 0.657 drop 0.168 (651 edges)  detail 0.846  SOFT\n2,1                acutance 0.662 drop 0.123 (1633 edges)  detail 0.745  SOFT\n0,2                acutance 1.010 drop 0.335 (4076 edges)  detail 0.985  SHARP\n1,2                acutance 1.006 drop 0.333 (2589 edges)  detail 0.968  SHARP\n2,2                acutance 0.899 drop 0.301 (3711 edges)  detail 0.956  SHARP\nOVERALL SHARP (mean acutance drop 0.244; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-11.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.26,
+  "out": "# st-desktop-11.png\n0,0                acutance 0.772 drop 0.192 (4465 edges)  detail 0.849  SHARP\n1,0                acutance 1.062 drop 0.296 (2118 edges)  detail 1.178  SHARP\n2,0                acutance 0.854 drop 0.263 (1807 edges)  detail 0.844  SHARP\n0,1                acutance 0.651 drop 0.144 (1205 edges)  detail 0.732  SOFT\n1,1                acutance 0.869 drop 0.317 (1777 edges)  detail 0.897  SHARP\n2,1                acutance 0.701 drop 0.172 (1530 edges)  detail 0.677  SOFT\n0,2                acutance 0.971 drop 0.320 (4496 edges)  detail 0.926  SHARP\n1,2                acutance 0.976 drop 0.308 (4174 edges)  detail 0.940  SHARP\n2,2                acutance 0.979 drop 0.329 (4299 edges)  detail 0.923  SHARP\nOVERALL SHARP (mean acutance drop 0.260; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-12.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.212,
+  "out": "# st-desktop-12.png\n0,0                acutance 0.767 drop 0.198 (6471 edges)  detail 0.807  SHARP\n1,0                acutance 0.770 drop 0.201 (2205 edges)  detail 0.927  SHARP\n2,0                acutance 0.720 drop 0.193 (2748 edges)  detail 0.764  SHARP\n0,1                acutance 0.677 drop 0.176 (6997 edges)  detail 0.738  SOFT\n1,1                acutance 0.737 drop 0.151 (1739 edges)  detail 0.807  SOFT\n2,1                acutance 0.770 drop 0.172 (1516 edges)  detail 0.804  SOFT\n0,2                acutance 0.837 drop 0.288 (5640 edges)  detail 0.831  SHARP\n1,2                acutance 0.817 drop 0.206 (4911 edges)  detail 0.743  SHARP\n2,2                acutance 0.889 drop 0.319 (3850 edges)  detail 0.849  SHARP\nOVERALL SHARP (mean acutance drop 0.212; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-13.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 9,
+  "drop": 0.249,
+  "out": "# st-desktop-13.png\n0,0                acutance 0.922 drop 0.258 (4138 edges)  detail 0.893  SHARP\n1,0                acutance 1.063 drop 0.294 (2856 edges)  detail 1.100  SHARP\n2,0                acutance 0.892 drop 0.264 (3344 edges)  detail 0.936  SHARP\n0,1                acutance 0.764 drop 0.201 (3775 edges)  detail 0.826  SHARP\n1,1                acutance 0.700 drop 0.188 (4880 edges)  detail 0.692  SHARP\n2,1                acutance 0.790 drop 0.230 (1536 edges)  detail 0.720  SHARP\n0,2                acutance 0.925 drop 0.281 (3683 edges)  detail 0.919  SHARP\n1,2                acutance 0.868 drop 0.259 (3664 edges)  detail 0.900  SHARP\n2,2                acutance 0.857 drop 0.267 (4139 edges)  detail 0.874  SHARP\nOVERALL SHARP (mean acutance drop 0.249; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-14.png": {
+  "code": 0,
+  "overall": "SHARP",
+  "ov": "SHARP",
+  "soft": 0,
+  "regions": 9,
+  "drop": 0.27,
+  "out": "# st-desktop-14.png\n0,0                acutance 0.891 drop 0.276 (4375 edges)  detail 0.862  SHARP\n1,0                acutance 0.981 drop 0.306 (4437 edges)  detail 1.054  SHARP\n2,0                acutance 0.897 drop 0.322 (3930 edges)  detail 0.970  SHARP\n0,1                acutance 0.756 drop 0.211 (3968 edges)  detail 0.840  SHARP\n1,1                acutance 0.714 drop 0.205 (4614 edges)  detail 0.743  SHARP\n2,1                acutance 0.872 drop 0.301 (1698 edges)  detail 0.827  SHARP\n0,2                acutance 0.902 drop 0.287 (3591 edges)  detail 0.899  SHARP\n1,2                acutance 0.887 drop 0.254 (3255 edges)  detail 0.898  SHARP\n2,2                acutance 0.861 drop 0.266 (5059 edges)  detail 0.895  SHARP\nOVERALL SHARP (mean acutance drop 0.270; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-desktop-15.png": {
+  "code": 0,
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.211,
+  "out": "# st-desktop-15.png\n0,0                acutance 0.721 drop 0.179 (6672 edges)  detail 0.765  SOFT\n1,0                acutance 0.722 drop 0.165 (2613 edges)  detail 0.824  SOFT\n2,0                acutance 0.668 drop 0.175 (4477 edges)  detail 0.729  SOFT\n0,1                acutance 0.682 drop 0.177 (6437 edges)  detail 0.757  SOFT\n1,1                acutance 0.733 drop 0.187 (4498 edges)  detail 0.782  SHARP\n2,1                acutance 0.685 drop 0.171 (3073 edges)  detail 0.740  SOFT\n0,2                acutance 0.819 drop 0.284 (6386 edges)  detail 0.829  SHARP\n1,2                acutance 0.819 drop 0.226 (6009 edges)  detail 0.793  SHARP\n2,2                acutance 0.913 drop 0.338 (3545 edges)  detail 0.863  SHARP\nOVERALL SHARP (mean acutance drop 0.211; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-01.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.166,
+  "out": "# st-landscape-01.png\n0,0                acutance 0.756 drop 0.200 (8602 edges)  detail 0.676  SHARP\n1,0                acutance 0.800 drop 0.190 (10586 edges)  detail 0.764  SHARP\n2,0                acutance 0.595 drop 0.121 (11105 edges)  detail 0.574  SOFT\n0,1                acutance 0.590 drop 0.138 (5978 edges)  detail 0.543  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.542 drop 0.108 (7180 edges)  detail 0.488  BLURRY\n0,2                acutance 0.785 drop 0.222 (12346 edges)  detail 1.032  SHARP\n1,2                acutance 0.751 drop 0.214 (11063 edges)  detail 0.961  SHARP\n2,2                acutance 0.665 drop 0.169 (16112 edges)  detail 0.796  SOFT\nOVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-02.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.166,
+  "out": "# st-landscape-02.png\n0,0                acutance 0.789 drop 0.232 (7979 edges)  detail 0.695  SHARP\n1,0                acutance 0.824 drop 0.199 (9653 edges)  detail 0.776  SHARP\n2,0                acutance 0.636 drop 0.143 (8244 edges)  detail 0.578  SOFT\n0,1                acutance 0.590 drop 0.136 (6605 edges)  detail 0.559  SOFT\n1,1                acutance 0.537 drop 0.108 (1220 edges)  detail 0.432  BLURRY\n2,1                acutance 0.556 drop 0.123 (4965 edges)  detail 0.478  SOFT\n0,2                acutance 0.777 drop 0.218 (13231 edges)  detail 1.016  SHARP\n1,2                acutance 0.720 drop 0.192 (9355 edges)  detail 0.914  SHARP\n2,2                acutance 0.609 drop 0.146 (12467 edges)  detail 0.697  SOFT\nOVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-03.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.188,
+  "out": "# st-landscape-03.png\n0,0                acutance 0.789 drop 0.236 (8855 edges)  detail 0.699  SHARP\n1,0                acutance 0.818 drop 0.203 (9585 edges)  detail 0.776  SHARP\n2,0                acutance 0.653 drop 0.152 (9353 edges)  detail 0.608  SOFT\n0,1                acutance 0.568 drop 0.122 (4730 edges)  detail 0.533  SOFT\n1,1                acutance 0.721 drop 0.197 (7427 edges)  detail 0.754  SHARP\n2,1                acutance 0.663 drop 0.182 (6466 edges)  detail 0.580  SHARP\n0,2                acutance 0.784 drop 0.221 (12354 edges)  detail 1.028  SHARP\n1,2                acutance 0.784 drop 0.216 (11985 edges)  detail 1.067  SHARP\n2,2                acutance 0.659 drop 0.163 (15557 edges)  detail 0.799  SOFT\nOVERALL SHARP (mean acutance drop 0.188; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-04.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.176,
+  "out": "# st-landscape-04.png\n0,0                acutance 0.741 drop 0.213 (9643 edges)  detail 0.663  SHARP\n1,0                acutance 0.883 drop 0.220 (7391 edges)  detail 0.871  SHARP\n2,0                acutance 0.748 drop 0.196 (6060 edges)  detail 0.961  SHARP\n0,1                acutance 0.621 drop 0.151 (3688 edges)  detail 0.535  SOFT\n1,1                acutance 0.554 drop 0.130 (2366 edges)  detail 0.769  SOFT\n2,1                acutance 0.624 drop 0.171 (4830 edges)  detail 0.982  SOFT\n0,2                acutance 0.718 drop 0.191 (13797 edges)  detail 0.904  SHARP\n1,2                acutance 0.709 drop 0.175 (10277 edges)  detail 0.920  SOFT\n2,2                acutance 0.584 drop 0.134 (13486 edges)  detail 0.641  SOFT\nOVERALL SOFT (mean acutance drop 0.176; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-05.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.16,
+  "out": "# st-landscape-05.png\n0,0                acutance 0.690 drop 0.191 (12085 edges)  detail 0.652  SHARP\n1,0                acutance 0.733 drop 0.116 (3967 edges)  detail 0.713  BLURRY\n2,0                acutance 0.678 drop 0.183 (8887 edges)  detail 0.652  SHARP\n0,1                acutance 0.635 drop 0.159 (6029 edges)  detail 0.634  SOFT\n1,1                acutance 0.581 drop 0.160 (5599 edges)  detail 0.678  SOFT\n2,1                acutance 0.543 drop 0.123 (12258 edges)  detail 0.564  SOFT\n0,2                acutance 0.663 drop 0.176 (16139 edges)  detail 0.695  SOFT\n1,2                acutance 0.689 drop 0.181 (11096 edges)  detail 0.660  SHARP\n2,2                acutance 0.621 drop 0.150 (13712 edges)  detail 0.657  SOFT\nOVERALL SOFT (mean acutance drop 0.160; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-06.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.197,
+  "out": "# st-landscape-06.png\n0,0                acutance 0.731 drop 0.205 (9643 edges)  detail 0.713  SHARP\n1,0                acutance 0.883 drop 0.228 (7187 edges)  detail 0.857  SHARP\n2,0                acutance 0.711 drop 0.177 (6406 edges)  detail 0.879  SOFT\n0,1                acutance 0.650 drop 0.170 (10539 edges)  detail 0.693  SOFT\n1,1                acutance 0.714 drop 0.205 (7047 edges)  detail 0.678  SHARP\n2,1                acutance 0.586 drop 0.133 (13865 edges)  detail 0.626  SOFT\n0,2                acutance 0.831 drop 0.257 (10465 edges)  detail 1.149  SHARP\n1,2                acutance 0.751 drop 0.211 (9162 edges)  detail 0.970  SHARP\n2,2                acutance 0.682 drop 0.182 (15539 edges)  detail 0.866  SHARP\nOVERALL SHARP (mean acutance drop 0.197; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-07.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.153,
+  "out": "# st-landscape-07.png\n0,0                acutance 0.724 drop 0.204 (9603 edges)  detail 0.725  SHARP\n1,0                acutance 0.800 drop 0.189 (8676 edges)  detail 0.806  SHARP\n2,0                acutance 0.652 drop 0.152 (6772 edges)  detail 0.644  SOFT\n0,1                acutance 0.569 drop 0.122 (7412 edges)  detail 0.575  SOFT\n1,1                acutance 0.499 drop 0.083 (1736 edges)  detail 0.502  BLURRY\n2,1                acutance 0.561 drop 0.123 (4374 edges)  detail 0.548  SOFT\n0,2                acutance 0.740 drop 0.219 (11287 edges)  detail 0.765  SHARP\n1,2                acutance 0.647 drop 0.155 (9176 edges)  detail 0.711  SOFT\n2,2                acutance 0.581 drop 0.133 (11137 edges)  detail 0.624  SOFT\nOVERALL SOFT (mean acutance drop 0.153; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-08.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.166,
+  "out": "# st-landscape-08.png\n0,0                acutance 0.767 drop 0.231 (8681 edges)  detail 0.701  SHARP\n1,0                acutance 0.873 drop 0.218 (6947 edges)  detail 0.890  SHARP\n2,0                acutance 0.791 drop 0.226 (5942 edges)  detail 0.783  SHARP\n0,1                acutance 0.542 drop 0.101 (5769 edges)  detail 0.506  BLURRY\n1,1                acutance 0.470 drop 0.083 (3767 edges)  detail 0.555  BLURRY\n2,1                acutance 0.615 drop 0.148 (6234 edges)  detail 0.592  SOFT\n0,2                acutance 0.680 drop 0.188 (12517 edges)  detail 0.779  SHARP\n1,2                acutance 0.648 drop 0.172 (11325 edges)  detail 0.715  SOFT\n2,2                acutance 0.568 drop 0.127 (15367 edges)  detail 0.616  SOFT\nOVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-09.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.17,
+  "out": "# st-landscape-09.png\n0,0                acutance 0.693 drop 0.185 (10769 edges)  detail 0.670  SHARP\n1,0                acutance 0.834 drop 0.139 (2990 edges)  detail 0.752  SOFT\n2,0                acutance 0.608 drop 0.139 (13406 edges)  detail 0.616  SOFT\n0,1                acutance 0.558 drop 0.130 (8829 edges)  detail 0.583  SOFT\n1,1                acutance 0.634 drop 0.176 (5220 edges)  detail 0.670  SOFT\n2,1                acutance 0.662 drop 0.186 (9597 edges)  detail 0.645  SHARP\n0,2                acutance 0.701 drop 0.198 (13694 edges)  detail 0.766  SHARP\n1,2                acutance 0.746 drop 0.216 (8769 edges)  detail 0.693  SHARP\n2,2                acutance 0.631 drop 0.158 (12935 edges)  detail 0.689  SOFT\nOVERALL SOFT (mean acutance drop 0.170; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-10.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.179,
+  "out": "# st-landscape-10.png\n0,0                acutance 0.780 drop 0.230 (8429 edges)  detail 0.735  SHARP\n1,0                acutance 0.884 drop 0.226 (6972 edges)  detail 0.860  SHARP\n2,0                acutance 0.692 drop 0.163 (6058 edges)  detail 0.581  SOFT\n0,1                acutance 0.626 drop 0.141 (3720 edges)  detail 0.622  SOFT\n1,1                acutance 0.562 drop 0.111 (2139 edges)  detail 0.577  BLURRY\n2,1                acutance 0.667 drop 0.180 (8910 edges)  detail 0.609  SOFT\n0,2                acutance 0.750 drop 0.201 (11511 edges)  detail 0.973  SHARP\n1,2                acutance 0.737 drop 0.203 (6786 edges)  detail 0.905  SHARP\n2,2                acutance 0.630 drop 0.158 (12871 edges)  detail 0.724  SOFT\nOVERALL SOFT (mean acutance drop 0.179; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-11.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.189,
+  "out": "# st-landscape-11.png\n0,0                acutance 0.769 drop 0.222 (8813 edges)  detail 0.691  SHARP\n1,0                acutance 0.892 drop 0.264 (13384 edges)  detail 0.869  SHARP\n2,0                acutance 0.758 drop 0.193 (4570 edges)  detail 0.692  SHARP\n0,1                acutance 0.624 drop 0.134 (2606 edges)  detail 0.548  SOFT\n1,1                acutance 0.647 drop 0.185 (5283 edges)  detail 0.598  SHARP\n2,1                acutance 0.646 drop 0.176 (5149 edges)  detail 0.595  SOFT\n0,2                acutance 0.729 drop 0.193 (12616 edges)  detail 0.939  SHARP\n1,2                acutance 0.727 drop 0.185 (10005 edges)  detail 0.946  SHARP\n2,2                acutance 0.622 drop 0.149 (14671 edges)  detail 0.733  SOFT\nOVERALL SHARP (mean acutance drop 0.189; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-12.png": {
+  "code": 2,
+  "overall": "SOFT (3 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.174,
+  "out": "# st-landscape-12.png\n0,0                acutance 0.720 drop 0.205 (14302 edges)  detail 0.704  SHARP\n1,0                acutance 0.639 drop 0.104 (5868 edges)  detail 0.670  BLURRY\n2,0                acutance 0.684 drop 0.185 (7947 edges)  detail 0.646  SHARP\n0,1                acutance 0.549 drop 0.122 (14953 edges)  detail 0.544  SOFT\n1,1                acutance 0.715 drop 0.228 (3606 edges)  detail 0.706  SHARP\n2,1                acutance 0.668 drop 0.183 (6723 edges)  detail 0.634  SHARP\n0,2                acutance 0.710 drop 0.196 (11162 edges)  detail 0.761  SHARP\n1,2                acutance 0.697 drop 0.191 (12462 edges)  detail 0.625  SHARP\n2,2                acutance 0.634 drop 0.155 (13777 edges)  detail 0.670  SOFT\nOVERALL SOFT (mean acutance drop 0.174; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-13.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.184,
+  "out": "# st-landscape-13.png\n0,0                acutance 0.836 drop 0.260 (8107 edges)  detail 0.782  SHARP\n1,0                acutance 0.876 drop 0.228 (8582 edges)  detail 0.871  SHARP\n2,0                acutance 0.757 drop 0.198 (6208 edges)  detail 0.767  SHARP\n0,1                acutance 0.641 drop 0.156 (11958 edges)  detail 0.613  SOFT\n1,1                acutance 0.616 drop 0.143 (9127 edges)  detail 0.587  SOFT\n2,1                acutance 0.540 drop 0.112 (11447 edges)  detail 0.518  BLURRY\n0,2                acutance 0.730 drop 0.211 (11841 edges)  detail 0.833  SHARP\n1,2                acutance 0.705 drop 0.203 (9406 edges)  detail 0.801  SHARP\n2,2                acutance 0.596 drop 0.143 (14886 edges)  detail 0.639  SOFT\nOVERALL SHARP (mean acutance drop 0.184; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-14.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.172,
+  "out": "# st-landscape-14.png\n0,0                acutance 0.777 drop 0.234 (12360 edges)  detail 0.841  SHARP\n1,0                acutance 0.804 drop 0.206 (11387 edges)  detail 0.862  SHARP\n2,0                acutance 0.732 drop 0.201 (10491 edges)  detail 0.830  SHARP\n0,1                acutance 0.578 drop 0.118 (10889 edges)  detail 0.575  BLURRY\n1,1                acutance 0.560 drop 0.119 (7946 edges)  detail 0.542  BLURRY\n2,1                acutance 0.594 drop 0.142 (12770 edges)  detail 0.595  SOFT\n0,2                acutance 0.693 drop 0.189 (10247 edges)  detail 0.821  SHARP\n1,2                acutance 0.711 drop 0.201 (9570 edges)  detail 0.833  SHARP\n2,2                acutance 0.594 drop 0.139 (16332 edges)  detail 0.662  SOFT\nOVERALL SOFT (mean acutance drop 0.172; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-landscape-15.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.166,
+  "out": "# st-landscape-15.png\n0,0                acutance 0.668 drop 0.185 (13160 edges)  detail 0.609  SHARP\n1,0                acutance 0.639 drop 0.109 (7180 edges)  detail 0.600  BLURRY\n2,0                acutance 0.635 drop 0.162 (9649 edges)  detail 0.586  SOFT\n0,1                acutance 0.555 drop 0.131 (12228 edges)  detail 0.539  SOFT\n1,1                acutance 0.655 drop 0.187 (6125 edges)  detail 0.596  SHARP\n2,1                acutance 0.594 drop 0.144 (10241 edges)  detail 0.581  SOFT\n0,2                acutance 0.695 drop 0.191 (15690 edges)  detail 0.719  SHARP\n1,2                acutance 0.749 drop 0.213 (10184 edges)  detail 0.664  SHARP\n2,2                acutance 0.653 drop 0.170 (13182 edges)  detail 0.677  SOFT\nOVERALL SOFT (mean acutance drop 0.166; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-01.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.168,
+  "out": "# st-phone-01.png\n0,0                acutance 0.808 drop 0.226 (5947 edges)  detail 0.762  SHARP\n1,0                acutance 0.769 drop 0.220 (5027 edges)  detail 0.660  SHARP\n2,0                acutance 0.522 drop 0.104 (2551 edges)  detail 0.403  BLURRY\n0,1                acutance 0.738 drop 0.193 (3120 edges)  detail 0.625  SHARP\n1,1                acutance 0.329 drop 0.006 (267 edges)  detail 0.276  BLURRY\n2,1                acutance 0.653 drop 0.170 (3865 edges)  detail 0.572  SOFT\n0,2                acutance 0.766 drop 0.229 (13268 edges)  detail 0.999  SHARP\n1,2                acutance 0.733 drop 0.193 (13395 edges)  detail 0.931  SHARP\n2,2                acutance 0.667 drop 0.168 (15841 edges)  detail 0.881  SOFT\nOVERALL SOFT (mean acutance drop 0.168; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-02.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.169,
+  "out": "# st-phone-02.png\n0,0                acutance 0.819 drop 0.236 (6023 edges)  detail 0.774  SHARP\n1,0                acutance 0.800 drop 0.232 (4781 edges)  detail 0.685  SHARP\n2,0                acutance 0.642 drop 0.157 (1736 edges)  detail 0.440  SOFT\n0,1                acutance 0.791 drop 0.204 (2455 edges)  detail 0.654  SHARP\n1,1                acutance 0.559 drop 0.107 (982 edges)  detail 0.391  BLURRY\n2,1                acutance 0.320 drop -0.006 (261 edges)  detail 0.269  BLURRY\n0,2                acutance 0.766 drop 0.227 (13019 edges)  detail 1.001  SHARP\n1,2                acutance 0.739 drop 0.198 (13769 edges)  detail 0.929  SHARP\n2,2                acutance 0.667 drop 0.167 (14671 edges)  detail 0.865  SOFT\nOVERALL SOFT (mean acutance drop 0.169; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-03.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.168,
+  "out": "# st-phone-03.png\n0,0                acutance 0.809 drop 0.227 (7693 edges)  detail 0.721  SHARP\n1,0                acutance 0.800 drop 0.231 (4816 edges)  detail 0.690  SHARP\n2,0                acutance 0.678 drop 0.171 (1910 edges)  detail 0.402  SOFT\n0,1                acutance 0.746 drop 0.171 (2761 edges)  detail 0.665  SOFT\n1,1                acutance 0.328 drop 0.003 (629 edges)  detail 0.261  BLURRY\n2,1                acutance 0.573 drop 0.121 (1548 edges)  detail 0.427  SOFT\n0,2                acutance 0.774 drop 0.231 (13150 edges)  detail 1.006  SHARP\n1,2                acutance 0.739 drop 0.194 (12548 edges)  detail 0.949  SHARP\n2,2                acutance 0.671 drop 0.167 (15693 edges)  detail 0.866  SOFT\nOVERALL SOFT (mean acutance drop 0.168; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-04.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.137,
+  "out": "# st-phone-04.png\n0,0                acutance 0.721 drop 0.187 (9664 edges)  detail 0.653  SHARP\n1,0                acutance 0.686 drop 0.186 (7200 edges)  detail 0.558  SHARP\n2,0                acutance 0.550 drop 0.125 (2897 edges)  detail 0.406  SOFT\n0,1                acutance 0.637 drop 0.127 (3711 edges)  detail 0.536  SOFT\n1,1                acutance 0.318 drop 0.008 (1161 edges)  detail 0.257  BLURRY\n2,1                acutance 0.323 drop 0.009 (958 edges)  detail 0.267  BLURRY\n0,2                acutance 0.782 drop 0.238 (13070 edges)  detail 0.983  SHARP\n1,2                acutance 0.751 drop 0.201 (12110 edges)  detail 0.931  SHARP\n2,2                acutance 0.656 drop 0.156 (13450 edges)  detail 0.816  SOFT\nOVERALL SOFT (mean acutance drop 0.137; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-05.png": {
+  "code": 2,
+  "overall": "SOFT (6 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 6,
+  "regions": 9,
+  "drop": 0.164,
+  "out": "# st-phone-05.png\n0,0                acutance 0.629 drop 0.152 (8836 edges)  detail 0.580  SOFT\n1,0                acutance 0.615 drop 0.146 (5804 edges)  detail 0.539  SOFT\n2,0                acutance 0.561 drop 0.104 (3954 edges)  detail 0.419  BLURRY\n0,1                acutance 0.652 drop 0.165 (11425 edges)  detail 0.640  SOFT\n1,1                acutance 0.607 drop 0.135 (8987 edges)  detail 0.624  SOFT\n2,1                acutance 0.696 drop 0.212 (1855 edges)  detail 0.412  SHARP\n0,2                acutance 0.728 drop 0.211 (10791 edges)  detail 0.944  SHARP\n1,2                acutance 0.704 drop 0.200 (13915 edges)  detail 0.804  SHARP\n2,2                acutance 0.619 drop 0.152 (12321 edges)  detail 0.689  SOFT\nOVERALL SOFT (mean acutance drop 0.164; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-06.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.153,
+  "out": "# st-phone-06.png\n0,0                acutance 0.812 drop 0.219 (7576 edges)  detail 0.699  SHARP\n1,0                acutance 0.757 drop 0.209 (5356 edges)  detail 0.604  SHARP\n2,0                acutance 0.514 drop 0.110 (4187 edges)  detail 0.399  BLURRY\n0,1                acutance 0.689 drop 0.178 (7574 edges)  detail 0.631  SOFT\n1,1                acutance 0.343 drop 0.014 (3267 edges)  detail 0.273  BLURRY\n2,1                acutance 0.338 drop 0.011 (1161 edges)  detail 0.300  BLURRY\n0,2                acutance 0.794 drop 0.248 (11485 edges)  detail 1.058  SHARP\n1,2                acutance 0.761 drop 0.212 (13049 edges)  detail 0.975  SHARP\n2,2                acutance 0.673 drop 0.175 (15026 edges)  detail 0.845  SOFT\nOVERALL SOFT (mean acutance drop 0.153; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-07.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.156,
+  "out": "# st-phone-07.png\n0,0                acutance 0.811 drop 0.228 (6077 edges)  detail 0.648  SHARP\n1,0                acutance 0.822 drop 0.239 (4761 edges)  detail 0.587  SHARP\n2,0                acutance 0.596 drop 0.136 (2304 edges)  detail 0.404  SOFT\n0,1                acutance 0.814 drop 0.221 (2910 edges)  detail 0.732  SHARP\n1,1                acutance 0.346 drop 0.009 (1461 edges)  detail 0.260  BLURRY\n2,1                acutance 0.335 drop 0.002 (1258 edges)  detail 0.256  BLURRY\n0,2                acutance 0.798 drop 0.246 (11850 edges)  detail 0.954  SHARP\n1,2                acutance 0.708 drop 0.187 (10442 edges)  detail 0.831  SHARP\n2,2                acutance 0.604 drop 0.136 (13008 edges)  detail 0.699  SOFT\nOVERALL SOFT (mean acutance drop 0.156; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-08.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.156,
+  "out": "# st-phone-08.png\n0,0                acutance 0.814 drop 0.219 (7711 edges)  detail 0.707  SHARP\n1,0                acutance 0.744 drop 0.201 (5592 edges)  detail 0.559  SHARP\n2,0                acutance 0.576 drop 0.138 (3151 edges)  detail 0.629  SOFT\n0,1                acutance 0.825 drop 0.177 (2277 edges)  detail 0.631  SOFT\n1,1                acutance 0.316 drop 0.002 (896 edges)  detail 0.271  BLURRY\n2,1                acutance 0.399 drop 0.069 (1453 edges)  detail 0.648  BLURRY\n0,2                acutance 0.767 drop 0.238 (11359 edges)  detail 0.938  SHARP\n1,2                acutance 0.713 drop 0.196 (11426 edges)  detail 0.841  SHARP\n2,2                acutance 0.653 drop 0.163 (13477 edges)  detail 0.740  SOFT\nOVERALL SOFT (mean acutance drop 0.156; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-09.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.141,
+  "out": "# st-phone-09.png\n0,0                acutance 0.637 drop 0.155 (8653 edges)  detail 0.554  SOFT\n1,0                acutance 0.590 drop 0.132 (6139 edges)  detail 0.476  SOFT\n2,0                acutance 0.508 drop 0.084 (4989 edges)  detail 0.387  BLURRY\n0,1                acutance 0.626 drop 0.152 (10641 edges)  detail 0.659  SOFT\n1,1                acutance 0.562 drop 0.128 (13010 edges)  detail 0.552  SOFT\n2,1                acutance 0.486 drop 0.079 (4523 edges)  detail 0.402  BLURRY\n0,2                acutance 0.740 drop 0.219 (11843 edges)  detail 0.933  SHARP\n1,2                acutance 0.684 drop 0.187 (14112 edges)  detail 0.809  SHARP\n2,2                acutance 0.579 drop 0.130 (14406 edges)  detail 0.651  SOFT\nOVERALL SOFT (mean acutance drop 0.141; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-10.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.162,
+  "out": "# st-phone-10.png\n0,0                acutance 0.813 drop 0.233 (7589 edges)  detail 0.723  SHARP\n1,0                acutance 0.824 drop 0.242 (4319 edges)  detail 0.633  SHARP\n2,0                acutance 0.648 drop 0.166 (2530 edges)  detail 0.434  SOFT\n0,1                acutance 0.840 drop 0.223 (2271 edges)  detail 0.656  SHARP\n1,1                acutance 0.346 drop 0.013 (1755 edges)  detail 0.281  BLURRY\n2,1                acutance 0.341 drop 0.009 (743 edges)  detail 0.312  BLURRY\n0,2                acutance 0.772 drop 0.231 (13315 edges)  detail 0.986  SHARP\n1,2                acutance 0.742 drop 0.197 (12026 edges)  detail 0.897  SHARP\n2,2                acutance 0.618 drop 0.144 (10910 edges)  detail 0.734  SOFT\nOVERALL SOFT (mean acutance drop 0.162; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-11.png": {
+  "code": 0,
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 2,
+  "regions": 9,
+  "drop": 0.222,
+  "out": "# st-phone-11.png\n0,0                acutance 0.815 drop 0.254 (9506 edges)  detail 0.705  SHARP\n1,0                acutance 0.829 drop 0.244 (5661 edges)  detail 0.645  SHARP\n2,0                acutance 0.792 drop 0.232 (1897 edges)  detail 0.505  SHARP\n0,1                acutance 0.879 drop 0.286 (2184 edges)  detail 0.617  SHARP\n1,1                acutance 0.731 drop 0.215 (1065 edges)  detail 0.505  SHARP\n2,1                acutance 0.853 drop 0.238 (1999 edges)  detail 0.689  SHARP\n0,2                acutance 0.750 drop 0.220 (7862 edges)  detail 0.985  SHARP\n1,2                acutance 0.681 drop 0.176 (8769 edges)  detail 0.894  SOFT\n2,2                acutance 0.599 drop 0.135 (13127 edges)  detail 0.760  SOFT\nOVERALL SHARP (mean acutance drop 0.222; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-12.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.156,
+  "out": "# st-phone-12.png\n0,0                acutance 0.632 drop 0.163 (7044 edges)  detail 0.519  SOFT\n1,0                acutance 0.513 drop 0.102 (5070 edges)  detail 0.432  BLURRY\n2,0                acutance 0.609 drop 0.157 (2253 edges)  detail 0.439  SOFT\n0,1                acutance 0.562 drop 0.125 (10760 edges)  detail 0.524  SOFT\n1,1                acutance 0.537 drop 0.112 (9741 edges)  detail 0.481  BLURRY\n2,1                acutance 0.627 drop 0.178 (3822 edges)  detail 0.492  SOFT\n0,2                acutance 0.736 drop 0.221 (14903 edges)  detail 0.881  SHARP\n1,2                acutance 0.691 drop 0.187 (12780 edges)  detail 0.806  SHARP\n2,2                acutance 0.626 drop 0.155 (13598 edges)  detail 0.701  SOFT\nOVERALL SOFT (mean acutance drop 0.156; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-13.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.197,
+  "out": "# st-phone-13.png\n0,0                acutance 0.835 drop 0.236 (9887 edges)  detail 0.772  SHARP\n1,0                acutance 0.799 drop 0.237 (5413 edges)  detail 0.667  SHARP\n2,0                acutance 0.795 drop 0.265 (2142 edges)  detail 0.642  SHARP\n0,1                acutance 0.782 drop 0.220 (6144 edges)  detail 0.777  SHARP\n1,1                acutance 0.470 drop 0.085 (11247 edges)  detail 0.458  BLURRY\n2,1                acutance 0.608 drop 0.131 (4080 edges)  detail 0.613  SOFT\n0,2                acutance 0.774 drop 0.236 (11682 edges)  detail 0.938  SHARP\n1,2                acutance 0.679 drop 0.179 (14118 edges)  detail 0.798  SOFT\n2,2                acutance 0.689 drop 0.181 (14676 edges)  detail 0.790  SHARP\nOVERALL SHARP (mean acutance drop 0.197; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-14.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.194,
+  "out": "# st-phone-14.png\n0,0                acutance 0.837 drop 0.240 (9474 edges)  detail 0.772  SHARP\n1,0                acutance 0.779 drop 0.230 (7103 edges)  detail 0.722  SHARP\n2,0                acutance 0.823 drop 0.284 (5480 edges)  detail 0.795  SHARP\n0,1                acutance 0.721 drop 0.178 (5992 edges)  detail 0.769  SOFT\n1,1                acutance 0.534 drop 0.109 (10680 edges)  detail 0.559  BLURRY\n2,1                acutance 0.625 drop 0.128 (5938 edges)  detail 0.667  SOFT\n0,2                acutance 0.767 drop 0.237 (13630 edges)  detail 0.925  SHARP\n1,2                acutance 0.683 drop 0.180 (11743 edges)  detail 0.825  SHARP\n2,2                acutance 0.654 drop 0.162 (12353 edges)  detail 0.775  SOFT\nOVERALL SHARP (mean acutance drop 0.194; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "st-phone-15.png": {
+  "code": 2,
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 7,
+  "regions": 9,
+  "drop": 0.145,
+  "out": "# st-phone-15.png\n0,0                acutance 0.671 drop 0.176 (6500 edges)  detail 0.553  SOFT\n1,0                acutance 0.562 drop 0.125 (5664 edges)  detail 0.423  SOFT\n2,0                acutance 0.600 drop 0.117 (3354 edges)  detail 0.360  BLURRY\n0,1                acutance 0.563 drop 0.114 (8577 edges)  detail 0.555  BLURRY\n1,1                acutance 0.529 drop 0.109 (9274 edges)  detail 0.480  BLURRY\n2,1                acutance 0.483 drop 0.103 (3414 edges)  detail 0.363  BLURRY\n0,2                acutance 0.715 drop 0.206 (14421 edges)  detail 0.859  SHARP\n1,2                acutance 0.687 drop 0.190 (15300 edges)  detail 0.761  SHARP\n2,2                acutance 0.656 drop 0.167 (13254 edges)  detail 0.709  SOFT\nOVERALL SOFT (mean acutance drop 0.145; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-landscape-jump-charge.png": {
+  "code": 2,
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.171,
+  "out": "# touch-landscape-jump-charge.png\n0,0                acutance 0.753 drop 0.197 (8453 edges)  detail 0.675  SHARP\n1,0                acutance 0.799 drop 0.192 (10744 edges)  detail 0.766  SHARP\n2,0                acutance 0.594 drop 0.119 (10955 edges)  detail 0.580  BLURRY\n0,1                acutance 0.669 drop 0.190 (11651 edges)  detail 0.625  SHARP\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.550 drop 0.113 (7347 edges)  detail 0.494  BLURRY\n0,2                acutance 0.783 drop 0.221 (12063 edges)  detail 1.045  SHARP\n1,2                acutance 0.750 drop 0.213 (11097 edges)  detail 0.962  SHARP\n2,2                acutance 0.659 drop 0.169 (17551 edges)  detail 0.792  SOFT\nOVERALL SOFT (mean acutance drop 0.171; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-landscape-release-midair.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.171,
+  "out": "# touch-landscape-release-midair.png\n0,0                acutance 0.752 drop 0.196 (8448 edges)  detail 0.674  SHARP\n1,0                acutance 0.796 drop 0.191 (10823 edges)  detail 0.763  SHARP\n2,0                acutance 0.611 drop 0.137 (11192 edges)  detail 0.574  SOFT\n0,1                acutance 0.647 drop 0.179 (10878 edges)  detail 0.611  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.547 drop 0.110 (7292 edges)  detail 0.491  BLURRY\n0,2                acutance 0.779 drop 0.220 (12322 edges)  detail 1.036  SHARP\n1,2                acutance 0.749 drop 0.213 (11108 edges)  detail 0.961  SHARP\n2,2                acutance 0.663 drop 0.168 (16010 edges)  detail 0.796  SOFT\nOVERALL SOFT (mean acutance drop 0.171; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-landscape-stick-near.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.168,
+  "out": "# touch-landscape-stick-near.png\n0,0                acutance 0.754 drop 0.199 (8639 edges)  detail 0.675  SHARP\n1,0                acutance 0.800 drop 0.189 (10577 edges)  detail 0.764  SHARP\n2,0                acutance 0.595 drop 0.121 (11087 edges)  detail 0.574  SOFT\n0,1                acutance 0.599 drop 0.153 (6435 edges)  detail 0.544  SOFT\n1,1                acutance 0.622 drop 0.130 (5994 edges)  detail 0.653  SOFT\n2,1                acutance 0.549 drop 0.112 (7323 edges)  detail 0.492  BLURRY\n0,2                acutance 0.788 drop 0.224 (12216 edges)  detail 1.036  SHARP\n1,2                acutance 0.751 drop 0.214 (11075 edges)  detail 0.961  SHARP\n2,2                acutance 0.663 drop 0.168 (15977 edges)  detail 0.795  SOFT\nOVERALL SOFT (mean acutance drop 0.168; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-phone-jump-charge.png": {
+  "code": 0,
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 4,
+  "regions": 9,
+  "drop": 0.19,
+  "out": "# touch-phone-jump-charge.png\n0,0                acutance 0.804 drop 0.224 (5986 edges)  detail 0.759  SHARP\n1,0                acutance 0.768 drop 0.220 (4991 edges)  detail 0.659  SHARP\n2,0                acutance 0.510 drop 0.096 (2465 edges)  detail 0.411  BLURRY\n0,1                acutance 0.723 drop 0.176 (2919 edges)  detail 0.618  SOFT\n1,1                acutance 0.740 drop 0.238 (5614 edges)  detail 0.640  SHARP\n2,1                acutance 0.655 drop 0.171 (3844 edges)  detail 0.572  SOFT\n0,2                acutance 0.763 drop 0.223 (10733 edges)  detail 1.034  SHARP\n1,2                acutance 0.729 drop 0.193 (13614 edges)  detail 0.928  SHARP\n2,2                acutance 0.661 drop 0.168 (17589 edges)  detail 0.873  SOFT\nOVERALL SHARP (mean acutance drop 0.190; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-phone-release-midair.png": {
+  "code": 0,
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "ov": "SHARP",
+  "soft": 3,
+  "regions": 9,
+  "drop": 0.191,
+  "out": "# touch-phone-release-midair.png\n0,0                acutance 0.813 drop 0.231 (5945 edges)  detail 0.769  SHARP\n1,0                acutance 0.771 drop 0.221 (5027 edges)  detail 0.662  SHARP\n2,0                acutance 0.580 drop 0.113 (2861 edges)  detail 0.421  BLURRY\n0,1                acutance 0.727 drop 0.180 (4113 edges)  detail 0.653  SHARP\n1,1                acutance 0.687 drop 0.208 (2335 edges)  detail 0.504  SHARP\n2,1                acutance 0.655 drop 0.172 (3885 edges)  detail 0.573  SOFT\n0,2                acutance 0.764 drop 0.223 (10802 edges)  detail 1.034  SHARP\n1,2                acutance 0.731 drop 0.199 (15533 edges)  detail 0.914  SHARP\n2,2                acutance 0.667 drop 0.168 (15841 edges)  detail 0.881  SOFT\nOVERALL SHARP (mean acutance drop 0.191; sharp ≥ 0.18, blurry < 0.12)"
+ },
+ "touch-phone-stick-near.png": {
+  "code": 2,
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "ov": "SOFT",
+  "soft": 5,
+  "regions": 9,
+  "drop": 0.167,
+  "out": "# touch-phone-stick-near.png\n0,0                acutance 0.816 drop 0.233 (5997 edges)  detail 0.767  SHARP\n1,0                acutance 0.772 drop 0.222 (5009 edges)  detail 0.662  SHARP\n2,0                acutance 0.531 drop 0.109 (2568 edges)  detail 0.412  BLURRY\n0,1                acutance 0.723 drop 0.176 (2919 edges)  detail 0.618  SOFT\n1,1                acutance 0.329 drop 0.006 (267 edges)  detail 0.276  BLURRY\n2,1                acutance 0.654 drop 0.169 (3817 edges)  detail 0.572  SOFT\n0,2                acutance 0.768 drop 0.230 (13774 edges)  detail 0.998  SHARP\n1,2                acutance 0.731 drop 0.191 (13044 edges)  detail 0.932  SHARP\n2,2                acutance 0.667 drop 0.168 (15841 edges)  detail 0.881  SOFT\nOVERALL SOFT (mean acutance drop 0.167; sharp ≥ 0.18, blurry < 0.12)"
+ }
+}

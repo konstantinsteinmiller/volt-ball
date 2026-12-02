@@ -1,5 +1,289 @@
 [
  {
+  "name": "Spark",
+  "id": 1,
+  "width": 2700,
+  "exitX": 2560,
+  "from": 110,
+  "ok": true,
+  "traverseSecs": 6.1,
+  "nodes": 1490,
+  "legs": [
+   {
+    "to": 1000,
+    "ok": true,
+    "secs": 2.4,
+    "nodes": 298,
+    "at": [
+     1128,
+     720
+    ]
+   },
+   {
+    "to": 1500,
+    "ok": true,
+    "secs": 1.4,
+    "nodes": 622,
+    "at": [
+     1518,
+     380
+    ]
+   },
+   {
+    "to": 2000,
+    "ok": true,
+    "secs": 1.3,
+    "nodes": 451,
+    "at": [
+     2174,
+     720
+    ]
+   },
+   {
+    "to": 2500,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 118,
+    "at": [
+     2593,
+     720
+    ]
+   },
+   {
+    "to": 2560,
+    "ok": true,
+    "secs": 0.1,
+    "nodes": 1,
+    "at": [
+     2596,
+     720
+    ]
+   }
+  ],
+  "foes": [
+   {
+    "type": "patrol",
+    "x": 1000,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "patrol",
+    "x": 2300,
+    "hp": 36,
+    "guardian": true,
+    "shielded": false
+   }
+  ],
+  "walls": [],
+  "capsules": 5,
+  "cpuSecs": 0,
+  "combat": {
+   "foes": 2,
+   "hpTotal": 48,
+   "tapsToKillAll": 3,
+   "voltIfAllTaps": 4.5,
+   "tap": [
+    25,
+    1.5
+   ],
+   "full": [
+    1000,
+    35
+   ],
+   "part": [
+    600
+   ],
+   "capsuleVolt": 10,
+   "par": null
+  }
+ },
+ {
+  "name": "Gap Run",
+  "id": 14,
+  "width": 6520,
+  "exitX": 6370,
+  "from": 110,
+  "ok": true,
+  "traverseSecs": 13,
+  "nodes": 2181,
+  "legs": [
+   {
+    "to": 1000,
+    "ok": true,
+    "secs": 1.6,
+    "nodes": 136,
+    "at": [
+     1002,
+     840
+    ]
+   },
+   {
+    "to": 1500,
+    "ok": true,
+    "secs": 1.3,
+    "nodes": 370,
+    "at": [
+     1570,
+     840
+    ]
+   },
+   {
+    "to": 2000,
+    "ok": true,
+    "secs": 1.7,
+    "nodes": 649,
+    "at": [
+     2171,
+     640
+    ]
+   },
+   {
+    "to": 2500,
+    "ok": true,
+    "secs": 0.7,
+    "nodes": 55,
+    "at": [
+     2500,
+     720
+    ]
+   },
+   {
+    "to": 3000,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 73,
+    "at": [
+     3012,
+     570
+    ]
+   },
+   {
+    "to": 3500,
+    "ok": true,
+    "secs": 1.1,
+    "nodes": 91,
+    "at": [
+     3595,
+     720
+    ]
+   },
+   {
+    "to": 4000,
+    "ok": true,
+    "secs": 1.2,
+    "nodes": 190,
+    "at": [
+     4058,
+     720
+    ]
+   },
+   {
+    "to": 4500,
+    "ok": true,
+    "secs": 1.1,
+    "nodes": 100,
+    "at": [
+     4641,
+     720
+    ]
+   },
+   {
+    "to": 5000,
+    "ok": true,
+    "secs": 1.1,
+    "nodes": 136,
+    "at": [
+     5225,
+     720
+    ]
+   },
+   {
+    "to": 5500,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 235,
+    "at": [
+     5572,
+     720
+    ]
+   },
+   {
+    "to": 6000,
+    "ok": true,
+    "secs": 1.1,
+    "nodes": 127,
+    "at": [
+     6139,
+     720
+    ]
+   },
+   {
+    "to": 6370,
+    "ok": true,
+    "secs": 0.3,
+    "nodes": 19,
+    "at": [
+     6336,
+     720
+    ]
+   }
+  ],
+  "foes": [
+   {
+    "type": "shielded",
+    "x": 6170,
+    "hp": 36,
+    "guardian": true,
+    "shielded": true
+   },
+   {
+    "type": "shielded",
+    "x": 2700,
+    "hp": 36,
+    "guardian": false,
+    "shielded": true
+   },
+   {
+    "type": "shooter",
+    "x": 4620,
+    "hp": 558,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shielded",
+    "x": 5000,
+    "hp": 500,
+    "guardian": false,
+    "shielded": true
+   }
+  ],
+  "walls": [],
+  "capsules": 13,
+  "cpuSecs": 0,
+  "combat": {
+   "foes": 4,
+   "hpTotal": 1130,
+   "tapsToKillAll": 47,
+   "voltIfAllTaps": 70.5,
+   "tap": [
+    25,
+    1.5
+   ],
+   "full": [
+    1000,
+    35
+   ],
+   "part": [
+    600
+   ],
+   "capsuleVolt": 10,
+   "par": null
+  }
+ },
+ {
   "name": "Generator Yard",
   "id": 15,
   "width": 9760,
@@ -313,7 +597,7 @@
    }
   ],
   "capsules": 20,
-  "cpuSecs": 54,
+  "cpuSecs": 127,
   "combat": {
    "foes": 14,
    "hpTotal": 3372,

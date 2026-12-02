@@ -1,0 +1,257 @@
+[
+ {
+  "i": 1,
+  "name": "Spark",
+  "id": 1,
+  "boss": false,
+  "heroCss": [
+   77,
+   268
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 2700,
+  "fps": 60.4,
+  "worst": 19,
+  "shot": "st-landscape-01.png",
+  "errs": []
+ },
+ {
+  "i": 2,
+  "name": "Gap Run",
+  "id": 14,
+  "boss": false,
+  "heroCss": [
+   77,
+   268
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 6520,
+  "fps": 60.1,
+  "worst": 17,
+  "shot": "st-landscape-02.png",
+  "errs": []
+ },
+ {
+  "i": 3,
+  "name": "Generator Yard",
+  "id": 15,
+  "boss": false,
+  "heroCss": [
+   77,
+   268
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 9760,
+  "fps": 60,
+  "worst": 33,
+  "shot": "st-landscape-03.png",
+  "errs": []
+ },
+ {
+  "i": 4,
+  "name": "Conductor",
+  "id": 2,
+  "boss": false,
+  "heroCss": [
+   77,
+   292
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 12680,
+  "fps": 60.4,
+  "worst": 17,
+  "shot": "st-landscape-04.png",
+  "errs": []
+ },
+ {
+  "i": 5,
+  "name": "Gunner",
+  "id": 3,
+  "boss": true,
+  "heroCss": [
+   174,
+   338
+  ],
+  "scale": 0.513,
+  "buttonsTop": 208,
+  "w": 1400,
+  "fps": 60.3,
+  "worst": 17,
+  "shot": "st-landscape-05.png",
+  "errs": []
+ },
+ {
+  "i": 6,
+  "name": "Threshold",
+  "id": 4,
+  "boss": false,
+  "heroCss": [
+   83,
+   231
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 23640,
+  "fps": 59.7,
+  "worst": 34,
+  "shot": "st-landscape-06.png",
+  "errs": []
+ },
+ {
+  "i": 7,
+  "name": "Sky Raid",
+  "id": 13,
+  "boss": false,
+  "heroCss": [
+   83,
+   353
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 10300,
+  "fps": 60.5,
+  "worst": 17,
+  "shot": "st-landscape-07.png",
+  "errs": []
+ },
+ {
+  "i": 8,
+  "name": "Sealed Vault",
+  "id": 5,
+  "boss": false,
+  "heroCss": [
+   83,
+   341
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 14540,
+  "fps": 60.4,
+  "worst": 17,
+  "shot": "st-landscape-08.png",
+  "errs": []
+ },
+ {
+  "i": 9,
+  "name": "Storm Flutter",
+  "id": 6,
+  "boss": true,
+  "heroCss": [
+   164,
+   338
+  ],
+  "scale": 0.513,
+  "buttonsTop": 208,
+  "w": 1400,
+  "fps": 59.4,
+  "worst": 50,
+  "shot": "st-landscape-09.png",
+  "errs": []
+ },
+ {
+  "i": 10,
+  "name": "Capacitor Run",
+  "id": 7,
+  "boss": false,
+  "heroCss": [
+   83,
+   292
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 24470,
+  "fps": 60.4,
+  "worst": 19,
+  "shot": "st-landscape-10.png",
+  "errs": []
+ },
+ {
+  "i": 11,
+  "name": "Substation",
+  "id": 8,
+  "boss": false,
+  "heroCss": [
+   83,
+   292
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 20300,
+  "fps": 60.5,
+  "worst": 17,
+  "shot": "st-landscape-11.png",
+  "errs": []
+ },
+ {
+  "i": 12,
+  "name": "Bastion Flicker",
+  "id": 9,
+  "boss": true,
+  "heroCss": [
+   174,
+   335
+  ],
+  "scale": 0.513,
+  "buttonsTop": 208,
+  "w": 1400,
+  "fps": 60.3,
+  "worst": 19,
+  "shot": "st-landscape-12.png",
+  "errs": []
+ },
+ {
+  "i": 13,
+  "name": "Cascade",
+  "id": 10,
+  "boss": false,
+  "heroCss": [
+   83,
+   341
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 19560,
+  "fps": 60.4,
+  "worst": 17,
+  "shot": "st-landscape-13.png",
+  "errs": []
+ },
+ {
+  "i": 14,
+  "name": "Meltdown Approach",
+  "id": 11,
+  "boss": false,
+  "heroCss": [
+   102,
+   341
+  ],
+  "scale": 0.609,
+  "buttonsTop": 208,
+  "w": 19020,
+  "fps": 59.7,
+  "worst": 33,
+  "shot": "st-landscape-14.png",
+  "errs": []
+ },
+ {
+  "i": 15,
+  "name": "The Final Flicker",
+  "id": 12,
+  "boss": true,
+  "heroCss": [
+   174,
+   338
+  ],
+  "scale": 0.513,
+  "buttonsTop": 208,
+  "w": 1400,
+  "fps": 60.3,
+  "worst": 17,
+  "shot": "st-landscape-15.png",
+  "errs": []
+ }
+]

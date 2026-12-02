@@ -1,0 +1,257 @@
+[
+ {
+  "i": 1,
+  "name": "Spark",
+  "id": 1,
+  "boss": false,
+  "heroCss": [
+   72,
+   595
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 2700,
+  "fps": 60.1,
+  "worst": 18,
+  "shot": "st-phone-01.png",
+  "errs": []
+ },
+ {
+  "i": 2,
+  "name": "Gap Run",
+  "id": 14,
+  "boss": false,
+  "heroCss": [
+   72,
+   595
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 6520,
+  "fps": 60.2,
+  "worst": 18,
+  "shot": "st-phone-02.png",
+  "errs": []
+ },
+ {
+  "i": 3,
+  "name": "Generator Yard",
+  "id": 15,
+  "boss": false,
+  "heroCss": [
+   72,
+   595
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 9760,
+  "fps": 59.7,
+  "worst": 33,
+  "shot": "st-phone-03.png",
+  "errs": []
+ },
+ {
+  "i": 4,
+  "name": "Conductor",
+  "id": 2,
+  "boss": false,
+  "heroCss": [
+   72,
+   617
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 12680,
+  "fps": 60.3,
+  "worst": 17,
+  "shot": "st-phone-04.png",
+  "errs": []
+ },
+ {
+  "i": 5,
+  "name": "Gunner",
+  "id": 3,
+  "boss": true,
+  "heroCss": [
+   136,
+   638
+  ],
+  "scale": 0.629,
+  "buttonsTop": 662,
+  "w": 1400,
+  "fps": 60.3,
+  "worst": 17,
+  "shot": "st-phone-05.png",
+  "errs": []
+ },
+ {
+  "i": 6,
+  "name": "Threshold",
+  "id": 4,
+  "boss": false,
+  "heroCss": [
+   78,
+   561
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 23640,
+  "fps": 60.2,
+  "worst": 18,
+  "shot": "st-phone-06.png",
+  "errs": []
+ },
+ {
+  "i": 7,
+  "name": "Sky Raid",
+  "id": 13,
+  "boss": false,
+  "heroCss": [
+   78,
+   674
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 10300,
+  "fps": 60.2,
+  "worst": 17,
+  "shot": "st-phone-07.png",
+  "errs": []
+ },
+ {
+  "i": 8,
+  "name": "Sealed Vault",
+  "id": 5,
+  "boss": false,
+  "heroCss": [
+   78,
+   663
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 14540,
+  "fps": 60.4,
+  "worst": 18,
+  "shot": "st-phone-08.png",
+  "errs": []
+ },
+ {
+  "i": 9,
+  "name": "Storm Flutter",
+  "id": 6,
+  "boss": true,
+  "heroCss": [
+   134,
+   643
+  ],
+  "scale": 0.629,
+  "buttonsTop": 662,
+  "w": 1400,
+  "fps": 60.2,
+  "worst": 18,
+  "shot": "st-phone-09.png",
+  "errs": []
+ },
+ {
+  "i": 10,
+  "name": "Capacitor Run",
+  "id": 7,
+  "boss": false,
+  "heroCss": [
+   78,
+   617
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 24470,
+  "fps": 60.1,
+  "worst": 28,
+  "shot": "st-phone-10.png",
+  "errs": []
+ },
+ {
+  "i": 11,
+  "name": "Substation",
+  "id": 8,
+  "boss": false,
+  "heroCss": [
+   78,
+   617
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 20300,
+  "fps": 60.5,
+  "worst": 17,
+  "shot": "st-phone-11.png",
+  "errs": []
+ },
+ {
+  "i": 12,
+  "name": "Bastion Flicker",
+  "id": 9,
+  "boss": true,
+  "heroCss": [
+   116,
+   645
+  ],
+  "scale": 0.629,
+  "buttonsTop": 662,
+  "w": 1400,
+  "fps": 60.5,
+  "worst": 21,
+  "shot": "st-phone-12.png",
+  "errs": []
+ },
+ {
+  "i": 13,
+  "name": "Cascade",
+  "id": 10,
+  "boss": false,
+  "heroCss": [
+   78,
+   663
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 19560,
+  "fps": 60.3,
+  "worst": 21,
+  "shot": "st-phone-13.png",
+  "errs": []
+ },
+ {
+  "i": 14,
+  "name": "Meltdown Approach",
+  "id": 11,
+  "boss": false,
+  "heroCss": [
+   95,
+   663
+  ],
+  "scale": 0.569,
+  "buttonsTop": 662,
+  "w": 19020,
+  "fps": 60.1,
+  "worst": 18,
+  "shot": "st-phone-14.png",
+  "errs": []
+ },
+ {
+  "i": 15,
+  "name": "The Final Flicker",
+  "id": 12,
+  "boss": true,
+  "heroCss": [
+   131,
+   648
+  ],
+  "scale": 0.602,
+  "buttonsTop": 662,
+  "w": 1400,
+  "fps": 59.3,
+  "worst": 50,
+  "shot": "st-phone-15.png",
+  "errs": []
+ }
+]

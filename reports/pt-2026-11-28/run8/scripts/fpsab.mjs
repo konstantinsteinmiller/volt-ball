@@ -14,7 +14,7 @@ const COND = { fast: { cpu: 1 }, cpu4: { cpu: 4 }, swgpu: { cpu: 1, swgpu: true 
 const srv = { old: await serveDist(oldDist), new: await serveDist(newDist) }
 const results = []
 async function one(build, prof, cond, round) {
-  const b = await launch(prof, COND[cond])
+  const b = await launch(prof, { swgpu: !!COND[cond].swgpu }) // boot unthrottled (a 4x boot took ~3 min headless); the throttle goes on before the stages
   try {
     const { page } = b
     await page.addInitScript(() => {
@@ -25,7 +25,9 @@ async function one(build, prof, cond, round) {
     if ((await page.title()) !== 'Volt Ball') throw new Error('wrong app')
     await waitPlayable(page)
     await page.waitForFunction(() => !window.__prism.engine.heroHidden && !window.__prism.engine.held, null, { timeout: 30000 })
-    const map = await page.evaluate(() => { const p = window.__prism, m = {}; for (let i = 0; i < 20; i++) { try { p.loadLevel(i) } catch { break } const id = p.engine.world.level?.id; if (id == null || m[id] != null) break; m[id] = i } return m })
+    // play index of each stage id in each build (read once from the builds: 580b9f4 has 13 stages, the current tree 15)
+    const map = build === 'old' ? { 1: 0, 4: 3, 8: 8, 12: 12, 2: 1 } : { 1: 0, 4: 5, 8: 10, 12: 14, 2: 3, 14: 1, 15: 2 }
+    if (COND[cond].cpu > 1) await b.cdp.send('Emulation.setCPUThrottlingRate', { rate: COND[cond].cpu })
     for (const id of ids) {
       const idx = map[id]; if (idx == null) continue
       await page.evaluate((l) => { const p = window.__prism; p.loadLevel(l); p.skipIntro?.(); p.engine.tut?.retire?.(); p.engine.tips?.retire?.(); p.setVolt(9999) }, idx)
@@ -42,7 +44,7 @@ async function one(build, prof, cond, round) {
         return { avg: +(t.reduce((x, y) => x + y, 0) / t.length).toFixed(2), med: +t[t.length >> 1].toFixed(2), p95: +t[(t.length * 0.95) | 0].toFixed(2), frames, calls: Math.round(ct), lite: !!p.tuning?.lite }
       }, 4)
       results.push({ round, cond, prof, build, id, idx, ...r, errs: b.errs.slice(0, 3) })
-      console.log(`r${round} ${cond} ${prof} ${build} id${id}: avg ${r.avg} med ${r.med} p95 ${r.p95} calls ${r.calls}${b.errs.length ? ' ERR ' + b.errs[0] : ''}`)
+      console.log(new Date().toISOString().slice(11, 19), `r${round} ${cond} ${prof} ${build} id${id}: avg ${r.avg} med ${r.med} p95 ${r.p95} calls ${r.calls}${b.errs.length ? ' ERR ' + b.errs[0] : ''}`)
     }
   } catch (e) { console.log('FAIL', build, prof, cond, String(e.message).slice(0, 160)); results.push({ round, cond, prof, build, error: String(e.message).slice(0, 160) }) }
   finally { await b.close() }
