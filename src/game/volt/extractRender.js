@@ -14,8 +14,13 @@ export const FORMS = [null,
 ];
 const TAU = Math.PI * 2;
 const H = 260; // the dynamo's height in world units
-// where the lightning leaves the pylons: the painting's insulator balls, or the code drawing's
-const tips = () => (sprite('prop/extractor-on') ? { x: 31, y: 236, low: 52, lowY: 120 } : { x: 66, y: 180, low: 92, lowY: 40 });
+// The painting's dais ends 18 px (of 420) above its bottom edge: below it only a narrow pipe stub reaches down. Standing on the
+// stub's tip left the dais floating over the floor (owner, 2026-12-02), so the painted unit is set down by the stub and a little
+// more, into the floor plate's lip, as the painted checkpoint is. The code drawing stands on its own base.
+const SINK = (18 / 420) * H + 6;
+const sinkOf = () => (sprite('prop/extractor-on') ? SINK : 0);
+// where the lightning leaves the pylons: the painting's insulator balls, or the code drawing's (heights above the unit's foot)
+const tips = () => (sprite('prop/extractor-on') ? { x: 31, y: 236 - SINK, low: 52, lowY: 120 - SINK } : { x: 66, y: 180, low: 92, lowY: 40 });
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 const _glows = new Map();
@@ -49,7 +54,7 @@ export const tinted = (key, img, col) => {
 /** The painted unit, or until it is painted: a riveted dais with two coil pylons curving into a cradle. */
 const drawUnit = (ctx, x, y, state, time) => {
   const s = sprite(`prop/extractor-${state}`);
-  if (s) { drawSprite(ctx, s, x, y, H / s.meta.h, 1, 'feet'); return; }
+  if (s) { drawSprite(ctx, s, x, y + sinkOf(), H / s.meta.h, 1, 'feet'); return; }
   const lit = state !== 'off', full = state === 'full';
   ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (const side of [-1, 1]) { // the pylons
