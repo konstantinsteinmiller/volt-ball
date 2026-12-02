@@ -651,9 +651,9 @@ export class Game {
     // and a camera that follows the hero pushed them up under the HUD
     if (!portrait && this.world.boss) scale = Math.min(scale, this.cssH / this.world.h);
     // portrait: a boss room pulls back as far as it takes to hold hero AND boss (viewport.js)
-    const b = portrait && this.world.boss && this.world.boss.alive ? this.world.boss : null;
+    const fb = this.world.boss && this.world.boss.alive ? this.world.boss : null, b = portrait ? fb : null;
     // (the painted boss is wider than its box: the finale's jetpack left the right edge; a fifth of its width each side is framed too)
-    const span = b ? { lo: Math.min(this.player.x, b.x - b.w * 0.2), hi: Math.max(this.player.x + this.player.w, b.x + b.w * 1.2) } : null;
+    const span = fb ? { lo: Math.min(this.player.x, fb.x - fb.w * 0.2), hi: Math.max(this.player.x + this.player.w, fb.x + fb.w * 1.2) } : null;
     if (b) {
       const need = clamp(span.hi - span.lo + PORTRAIT_BOSS_PAD * 2, PORTRAIT_BOSS_W, PORTRAIT_BOSS_MAX);
       const dtw = this._bwT == null || this.bossW == null ? 1 : clamp(this.time - this._bwT, 0, 0.1); this._bwT = this.time;
@@ -726,8 +726,11 @@ export class Game {
       cam.sy = clamp(cam.sy, p.cy - visH * ((portrait ? 0.74 : 0.7) - at), p.cy + visH * (at - 0.24));
     }
     let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
-    if (b) { // the middle of the two, but the hero never closer than a thumb's width to an edge
-      const want = clamp(clamp((span.lo + span.hi) / 2 - visW / 2, p.cx - visW + 60, p.cx - 60), 0, Math.max(0, this.world.w - visW));
+    // the middle of the two, but the hero never closer than a thumb's width to an edge. Landscape too (playtest-2: at 1280x720 the
+    // room is a little wider than the screen, and a camera on the hero cut the finale's boss, clinging to the far wall, in half)
+    if (fb && (b || !ex)) {
+      const m = clamp((visW - (span.hi - span.lo)) / 2, 0, 44); // the hero's margin gives way when the two only just fit
+      const want = clamp(clamp((span.lo + span.hi) / 2 - visW / 2, p.x + p.w + m - visW, p.x - m), 0, Math.max(0, this.world.w - visW));
       this.bossCam = this.bossCam == null ? want : this.bossCam + (want - this.bossCam) * ease(5);
       camX = this.bossCam;
     }

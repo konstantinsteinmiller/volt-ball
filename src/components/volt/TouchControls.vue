@@ -30,11 +30,18 @@ const setUp = (on: boolean): void => {
 }
 let stickId = -1
 let reach = 40
+// the push is measured from where the thumb LANDED, never from the drawn base: a base kept on screen near an edge sits a little
+// away from the thumb, and measured from it a thumb landing high in the zone jumped, one at the left edge walked (playtest-2)
+let ox = 0, oy = 0
 const stickMoveTo = (e: PointerEvent): void => {
-  let dx = e.clientX - knob.cx, dy = e.clientY - knob.cy
+  let dx = e.clientX - ox, dy = e.clientY - oy
   const len = Math.hypot(dx, dy)
   if (len > reach) { dx = dx / len * reach; dy = dy / len * reach }
-  knob.x = dx; knob.y = dy
+  // the knob is drawn under the thumb, kept inside the base's ring
+  let kx = ox + dx - knob.cx, ky = oy + dy - knob.cy
+  const kl = Math.hypot(kx, ky), kr = reach * 1.15
+  if (kl > kr) { kx = kx / kl * kr; ky = ky / kl * kr }
+  knob.x = kx; knob.y = ky
   voltGame.value?.setTouchMove(Math.abs(dx) / reach < DEAD ? 0 : Math.sign(dx))
   const next = stickJump(knob.up, dx, dy, reach)
   if (next) setUp(next === 'fire')
@@ -48,9 +55,10 @@ const stickDown = (e: PointerEvent): void => {
   const R = (base?.getBoundingClientRect().width ?? 120) / 2
   reach = R * 0.62
   stickId = e.pointerId; knob.on = true
-  // the base is planted under the thumb, kept whole inside the zone
+  ox = e.clientX; oy = e.clientY
+  // the base is drawn under the thumb, kept whole on the screen (its top may reach above the zone: it is only a drawing)
   knob.cx = Math.min(Math.max(e.clientX, z.left + R + 8), z.right - R - 8)
-  knob.cy = Math.min(Math.max(e.clientY, z.top + R + 8), z.bottom - R - 8)
+  knob.cy = Math.min(Math.max(e.clientY, R + 8), z.bottom - R - 8)
   zone.setPointerCapture?.(e.pointerId)
   stickMoveTo(e)
 }
@@ -148,6 +156,9 @@ const fit = (el: HTMLElement): void => {
 @use '@/assets/css/tech' as *
 
 .touch-controls
+  // one action button's width: the stick zone ends where the buttons begin (playtest-2: in portrait the dash button reached 13 px
+  // into the zone, so a left thumb pressed dash)
+  --act-w: clamp(6.1rem, 20.8vmin, 9.3rem)
   position: absolute
   inset: auto 0 0 0
   z-index: 12
@@ -173,7 +184,7 @@ const fit = (el: HTMLElement): void => {
   position: fixed
   left: 0
   bottom: 0
-  width: 50vw
+  width: min(50vw, calc(100vw - 2 * var(--act-w) - 1.2vmin - 2vmin - env(safe-area-inset-right) - 0.75rem))
   height: 78vh
   pointer-events: auto
   touch-action: none
@@ -297,7 +308,7 @@ const fit = (el: HTMLElement): void => {
 
 .act
   position: relative
-  width: clamp(6.1rem, 20.8vmin, 9.3rem)
+  width: var(--act-w)
   aspect-ratio: 1.1547
   display: flex
   align-items: center

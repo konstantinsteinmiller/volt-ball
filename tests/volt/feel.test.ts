@@ -148,6 +148,28 @@ describe('a boss on a portrait phone', () => {
   }
 })
 
+describe('a boss on a desktop screen', () => {
+  // playtest-2: at 1280x720 the room is a little wider than the screen, and a camera on the hero cut the finale's boss (clinging to
+  // the far wall) and its armour pips off at the right. The painting reaches a fifth of the box past each side.
+  for (const lv of [4, 8, 11, 14]) {
+    it(`stage ${lv + 1}: the painted boss stays on screen with the hero at the far wall`, () => {
+      const g = makeGame(lv)
+      delete g.computeView
+      g.cssW = 1280; g.cssH = 720
+      const w = g.world, p = g.player, b = w.boss
+      for (const [hx, bx] of [[40, w.w - b.w - 80], [w.w - p.w - 40, 80]]) {
+        p.x = hx; b.x = bx
+        let v
+        for (let i = 0; i < 240; i++) { g.time += DT; v = g.computeView() }
+        expect(b.x - b.w * 0.2, 'boss painting, left').toBeGreaterThanOrEqual(v.camX - 1)
+        expect(b.x + b.w * 1.2, 'boss painting, right').toBeLessThanOrEqual(v.camX + v.w + 1)
+        expect(p.x, 'hero left').toBeGreaterThanOrEqual(v.camX - 1)
+        expect(p.x + p.w, 'hero right').toBeLessThanOrEqual(v.camX + v.w + 1)
+      }
+    })
+  }
+})
+
 describe('the hint in the world', () => {
   it('is gone inside the HUD band and whole below it', () => {
     expect(hintFade(40, false)).toBe(0)

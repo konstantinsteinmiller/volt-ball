@@ -2324,7 +2324,10 @@ const drawBoss = (ctx, world, time, player) => {
     if (vanish > 0) warpRune(ctx, cx, cy + b.h / 2, b.w * (0.6 + 0.3 * vanish), time, 0.9 * vanish);
     if (b.appearT > 0) warpRune(ctx, cx, cy + b.h / 2, b.w * (0.95 - 0.25 * appear), time, 0.9 * (1 - appear), false);
   }
-  ctx.save(); ctx.globalAlpha *= warpA;
+  // the painting is wider than the box (a fifth of the box each side): a boss clinging to a side wall is drawn that much inward, so
+  // its jetpack and its armour pips stay inside the room the camera shows (playtest-2: the finale ran off the right at 1280x720)
+  const over = b.w * 0.2, inX = Math.max(0, over - b.x) - Math.max(0, b.x + b.w + over - world.w);
+  ctx.save(); ctx.globalAlpha *= warpA; if (inX) ctx.translate(inX, 0);
   const rigged = drawBossRig(ctx, b, time, player, cx, cy, anger, world.h);
   ctx.restore();
   if (rigged || bs) {

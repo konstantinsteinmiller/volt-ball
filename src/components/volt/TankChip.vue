@@ -33,7 +33,8 @@ const icon = artUrl('pickup/tank')
       span.can(v-else) E
       span.count ×{{ hud.tanks }}
       kbd.key {{ keyOf('tank') }}
-    .tank-hint(v-if="hud.tankHint" role="status")
+    //- the callout is a button too: "Tap: full energy" must do what it says (playtest-2)
+    button.tank-hint(v-if="hud.tankHint" type="button" aria-live="polite" @click="voltGame?.useTank()")
       span.hint-keys
         kbd.hint-key {{ keyOf('tank') }}
         |  {{ t('volt.hud.tankHint') }}
@@ -99,7 +100,7 @@ const icon = artUrl('pickup/tank')
     transform: scale(1.12)
     filter: brightness(1.5) drop-shadow(0 0 0.5em #7fe9ff)
 
-// the callout right under the chip (a tech plate clips its corners, so no arrow): it never takes a tap from the game
+// the callout right under the chip (a tech plate clips its corners, so no arrow): tapping it uses a tank, like the chip
 .tank-hint
   +tech-plate(#7fe9ff, tech-fill(#7fe9ff, 30%), 0.4rem)
   position: absolute
@@ -111,8 +112,12 @@ const icon = artUrl('pickup/tank')
   color: #ffffff
   white-space: nowrap
   text-shadow: var(--ui-text-outline)
-  pointer-events: none
+  font-family: inherit
+  min-height: 44px
+  cursor: pointer
   animation: hint-in 0.25s ease-out both
+  &:active
+    filter: brightness(1.3)
 
 .hint-key
   font: inherit

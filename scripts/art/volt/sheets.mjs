@@ -93,7 +93,7 @@ export const ART_SHEETS = [
   { id: 'fx-strips', source: 'art-sheets/painted/fx-strips', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['beam-1'], ['beam-2'], ['laser'], ['hp-frame']] },
   { id: 'world-pieces', source: 'art-sheets/painted/world-pieces', kind: 'prop', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['vault', 'vault-open', 'power-floor-off', 'pip-full'], ['pip-empty', 'wind', 'lock-on', 'smoke']] },
   // the touch buttons and the level-select button: one icon per action (prompts.mjs control-icons)
-  { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], ['ctl-jump', 'ctl-punch', 'ctl-eject', 'ctl-rise']] },
+  { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], [null, 'ctl-punch', 'ctl-eject', null]] },
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
   { id: 'warden-parts', source: 'art-sheets/painted/warden-parts', kind: 'rig', mode: 'grid', faces: 'right', captions: false, rows: [['warden-body', 'beetle-wing', 'warden-pincer']] },
   { id: 'bside', source: 'art-sheets/painted/bside', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['bdoor', 'bcore']] },
