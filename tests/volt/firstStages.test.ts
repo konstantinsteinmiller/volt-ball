@@ -3,7 +3,7 @@
 // sessions died of an empty bar there). Stage 1 was split in three; nothing is Max-Power-only; the first stages never restart;
 // a carried tank saves a life by itself and a helper says what it does; a boss crosses the sky early in stage 1.
 import { describe, expect, it } from 'vitest'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, stretchOf } from '@/game/volt/levels.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { softHp } from '@/game/volt/world.js'
 import { DT, makeGame } from './bossBot'
@@ -24,6 +24,13 @@ describe('the split of stage 1', () => {
     expect(g.world.enemies.length).toBeLessThanOrEqual(3)
     expect(Math.max(...g.world.enemies.map((e) => e.hp))).toBeLessThanOrEqual(TUNING.beamTapDmg * 2)
     expect(g.world.tanks.some((t) => t.id === 'p1')).toBe(true) // the tank on the path nobody can miss
+  })
+  it('the progress strip shows only the stretch to the next boss (a phone badge has no room for the whole run)', () => {
+    expect(stretchOf(0)).toEqual({ from: 0, to: 4 }) // four stages and the Gunner
+    expect(stretchOf(4)).toEqual({ from: 0, to: 4 }) // on the Gunner itself
+    expect(stretchOf(5)).toEqual({ from: 5, to: 8 }) // after it: the next stretch, to the Storm Flutter
+    expect(stretchOf(14)).toEqual({ from: 12, to: 14 }) // the finale
+    for (let i = 0; i < LEVELS.length; i++) { const { from, to } = stretchOf(i); expect(to - from + 1).toBeLessThanOrEqual(5) }
   })
   it('the bosses still open in the same order, two places further on', () => {
     expect(LEVELS.map((l, i) => (l.boss ? i : -1)).filter((i) => i >= 0)).toEqual([4, 8, 11, 14])

@@ -17,8 +17,9 @@ import VoltMeter from './VoltMeter.vue'
 import WeaponChip from './WeaponChip.vue'
 import TankChip from './TankChip.vue'
 import BoltChip from './BoltChip.vue'
+import { computed } from 'vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, stretchOf } from '@/game/volt/levels.js'
 
 const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
 const { t } = useI18n()
@@ -29,9 +30,15 @@ const hasAds = adProviderName !== 'noop'
 const badgeTap = (): void => { if (hasAds) registerAdChordTap('rewarded') }
 const barTap = (): void => { if (hasAds && voltGame.value?.phase === 'playing') registerAdChordTap('interstitial') }
 
-// The run's progress strip: one pip per stage, the bosses as diamonds. A first-timer sees at once that the game goes on and how
-// far the next boss is (fit test 0.5.1: 94 % never saw a second stage, nothing on screen said there was one).
-const pips = (LEVELS as { boss?: unknown }[]).map((l) => !!l.boss)
+// The progress strip: the stretch of stages up to the NEXT boss — one square per stage, the boss as a red diamond (stage 1:
+// four squares and the Gunner). A first-timer sees at once that the game goes on and how far the next boss is (fit test 0.5.1:
+// 94 % never saw a second stage). Only the current stretch, never the whole run: the run outgrows a phone's badge (15 pips ran
+// past it) and will keep growing.
+const bossAt = (LEVELS as { boss?: unknown }[]).map((l) => !!l.boss)
+const pips = computed(() => {
+  const at = hud.levelNum - 1, { from, to } = stretchOf(at)
+  return Array.from({ length: to - from + 1 }, (_, k) => ({ boss: bossAt[from + k], done: from + k < at, here: from + k === at }))
+})
 
 </script>
 
@@ -42,8 +49,8 @@ const pips = (LEVELS as { boss?: unknown }[]).map((l) => !!l.boss)
       .stage-num {{ hud.levelNum }}
       .stage-text
         .stage-name {{ t(`volt.level.${hud.levelId}`) }}
-        .stage-pips(role="img" :aria-label="t('volt.hud.progress', { n: hud.levelNum, total: pips.length })")
-          span.pip(v-for="(boss, i) in pips" :key="i" :class="{ 'is-boss': boss, 'is-done': i < hud.levelNum - 1, 'is-here': i === hud.levelNum - 1 }")
+        .stage-pips(role="img" :aria-label="t('volt.hud.progress', { n: hud.levelNum, total: bossAt.length })")
+          span.pip(v-for="(p, i) in pips" :key="i" :class="{ 'is-boss': p.boss, 'is-done': p.done, 'is-here': p.here }")
     WeaponChip
     TankChip
     BoltChip

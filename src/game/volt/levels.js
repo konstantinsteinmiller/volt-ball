@@ -893,6 +893,16 @@ LEVELS.forEach((l, at) => {
 export const levelCount = () => LEVELS.length;
 
 /**
+ * The stretch of stages the HUD's progress strip shows for play position `at`: from the stage after the last boss before it to
+ * the next boss at or after it (or the end of the run). Stage 1: 0..4 (four stages and the Gunner).
+ */
+export const stretchOf = (at) => {
+  let from = at; while (from > 0 && !LEVELS[from - 1].boss) from--;
+  let to = at; while (to < LEVELS.length - 1 && !LEVELS[to].boss) to++;
+  return { from, to };
+};
+
+/**
  * Par seconds per stage id for the SPEED medal (roadmap Phase 5). Set from the
  * route bots' clear times plus room for a human first-try learning curve
  * (boss pars from the 10-seed sims, tests/volt/bossFight).
