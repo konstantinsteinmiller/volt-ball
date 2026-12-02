@@ -107,6 +107,7 @@ export class Game {
     this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
     /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
     this.held = /** @type {null | 'all' | 'sim'} */ (null);
+    this._holdArrive = true; // no arrival lightning at load: it is painted with the hero, when beginSpawn lets them land (the bolt used to strike an empty stage under the loader, 2 s early)
     this.heroHidden = false; // the first arrival waits (beginSpawn): the hero is not drawn until the lightning lands
     this.cores = new Set(host.cores?.load?.() ?? []); // stages whose golden core is won (cores.ts)
     this.bolt = { unlocked: !!host.bolt?.load?.(), cd: 0, barkT: 2, pulse: 0 }; // Bolt, the robot companion (bolt.js)
@@ -421,7 +422,7 @@ export class Game {
     this.ui.showKeymap(lv.legend || null);
     if (this.world.boss) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else this.ui.hideBoss();
-    if (!this.world.boss) this._arrive();
+    if (!this.world.boss && !this._holdArrive) this._arrive();
     this.tut.onLevel(i); this.tips.onLevel(i);
     this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
     this.audio.music(this.world.boss ? 'boss' : 'run'); this.audio.musicDuck(1);
@@ -441,7 +442,7 @@ export class Game {
   beginSpawn(ms = 2000) {
     this.heroHidden = true; this.held = 'sim';
     clearTimeout(this._spawnT);
-    this._spawnT = setTimeout(() => { this.heroHidden = false; if (this.held === 'sim') this.held = null; this._arrive(); }, ms);
+    this._spawnT = setTimeout(() => { this._holdArrive = false; this.heroHidden = false; if (this.held === 'sim') this.held = null; this._arrive(); }, ms);
   }
 
   _arrive() {

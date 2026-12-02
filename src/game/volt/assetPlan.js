@@ -80,6 +80,8 @@ export const stageArt = (level, ctx = {}) => {
   add(plats.some((p) => p.minVolt), 'prop/power-floor');
   add(plats.some((p) => p.move), 'prop/hover-pod', 'prop/hover-pod-off'); // a lift hangs on two painted thrusters
   add(level.switches?.length, 'prop/switch-post');
+  add(level.doors?.some((d) => d.w <= d.h), 'prop/door', 'prop/door-open'); // the steel doors (a hatch is its own piece)
+  add(level.traps?.length, 'prop/trap', 'prop/trap-armed');
   add(level.tutorial?.some((t) => t.skill === 'walljump'), 'ui/hint-arrow', 'ui/hint-arrow-lit');
   add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');

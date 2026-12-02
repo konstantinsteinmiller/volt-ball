@@ -1,7 +1,7 @@
 // hazardsRender.js — Storm Ink drawing for the set pieces of hazards.js.
 //   back layer  (under the hero): updraft columns, sky-strike warnings
 //   front layer (over everything): the strike bolts, the blackout storm wall
-import { strokeBolt, frameSeed, INK_LINE, RC_REF } from './render.js';
+import { strokeBolt, zapArc, frameSeed, INK_LINE, RC_REF } from './render.js';
 import { strikePhase } from './hazards.js';
 import { TUNING } from './tuning.js';
 import { sprite, drawSprite } from './art.js';
@@ -31,9 +31,9 @@ const drawGridPainted = (ctx, t, time, player) => {
   }
   drawSprite(ctx, e, t.x + (e.meta.w / 2 - ax) * s, t.y + SINK, s, 1, 'feet');
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  if (!t.on && ((time * 1.3) % 1) < 0.12) strokeBolt(ctx, lx + 12, ly, lx + 30, ly + 18, frameSeed(time, (t.x | 0) + 3), { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+  if (!t.on && ((time * 1.3) % 1) < 0.12) zapArc(ctx, lx + 12, ly, lx + 30, ly + 18, time, ((t.x | 0) % 97) + 3, { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
   if (t.charging && player) { // the tap feeding the hero
-    for (let k = 0; k < 2; k++) strokeBolt(ctx, lx, ly, player.cx, player.cy, frameSeed(time, (t.x | 0) + 40 + k), { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
+    for (let k = 0; k < 2; k++) zapArc(ctx, lx, ly, player.cx, player.cy, time, ((t.x | 0) % 97) + 40 + k, { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
   }
   ctx.restore();
   return true;
@@ -70,12 +70,12 @@ const drawGrid = (ctx, t, time, player) => {
   if (on) { ctx.fillStyle = '#5ff0e0'; ctx.beginPath(); ctx.arc(lx - 3, ly - 3, 3, 0, TAU); ctx.fill(); }
   else if (((time * 1.3) % 1) < 0.12) { // dormant: an idle spark now and then says "live"
     ctx.globalCompositeOperation = 'lighter';
-    strokeBolt(ctx, lx, ly, lx + 14, ly + 16, frameSeed(time, (x | 0) + 3), { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+    zapArc(ctx, lx, ly, lx + 14, ly + 16, time, ((x | 0) % 97) + 3, { amp: 5, w: 1.2, col: '#ffd23a', core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
   }
   ctx.restore();
   if (t.charging && player) { // the tap feeding the hero
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 2; k++) strokeBolt(ctx, lx, ly, player.cx, player.cy, frameSeed(time, (x | 0) + 40 + k), { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
+    for (let k = 0; k < 2; k++) zapArc(ctx, lx, ly, player.cx, player.cy, time, ((x | 0) % 97) + 40 + k, { amp: 14, w: 1.8, col: '#ffd23a', core: '#ffffff', alpha: 0.9, branches: 1, seg: 9, thin: true });
     ctx.restore();
   }
 };

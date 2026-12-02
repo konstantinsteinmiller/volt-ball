@@ -849,6 +849,19 @@ const drawHatch = (ctx, d, k, time) => {
   ctx.fillStyle = d.open ? '#5ff0e0' : Math.sin(time * 6) > 0 ? '#ff7a4c' : '#e8562a'; ctx.beginPath(); ctx.arc(d.x + w / 2, d.y + d.h / 2, 5.5, 0, TAU); ctx.fill();
   ctx.restore();
 };
+// The painted door is nearly square; the game's doors are tall slabs (28-40 wide). Cut in three: the lintel and the sill keep their
+// shape (scaled by width), the plain stretch of the two leaves between them takes the height.
+const DOOR_CUT = { top: 52, mid0: 100, mid1: 150, bot: 22 };
+const paintedDoor = (ctx, art, d, h, alpha) => {
+  const iw = art.img.width, ih = art.img.height, k = ih / 200; // (sizes are on the 200-high sheet)
+  const x = d.x - 8, w = d.w + 16, s = w / iw;
+  const topH = Math.min(DOOR_CUT.top * k * s, h * 0.45), botH = Math.min(DOOR_CUT.bot * k * s, h * 0.2);
+  ctx.save(); ctx.globalAlpha *= alpha;
+  ctx.drawImage(art.img, 0, 0, iw, DOOR_CUT.top * k, x, d.y - 6, w, topH);
+  ctx.drawImage(art.img, 0, DOOR_CUT.mid0 * k, iw, (DOOR_CUT.mid1 - DOOR_CUT.mid0) * k, x, d.y - 6 + topH, w, Math.max(1, h + 6 - topH - botH));
+  ctx.drawImage(art.img, 0, ih - DOOR_CUT.bot * k, iw, DOOR_CUT.bot * k, x, d.y + h - botH, w, botH);
+  ctx.restore();
+};
 const drawDoors = (ctx, world, time) => {
   for (const d of world.doors) {
     if (d.open) { d._openAt ??= time; }
@@ -856,6 +869,14 @@ const drawDoors = (ctx, world, time) => {
     if (k <= 0) continue;
     if (d.w > d.h) { drawHatch(ctx, d, k, time); continue; }
     const h = d.h * k;
+    const closedArt = sprite('prop/door'), openArt = sprite('prop/door-open');
+    if (closedArt) {
+      // closed: the painting; opening: it rolls up while the open one (the light behind the split leaves) shows through
+      if (d.open && openArt) paintedDoor(ctx, openArt, d, d.h, 1 - k);
+      paintedDoor(ctx, closedArt, d, h, 1);
+      if (d.boss) { ctx.fillStyle = `rgba(95,240,224,${0.18 + 0.12 * Math.sin(time * 4)})`; ctx.fillRect(d.x + 2, d.y + 4, d.w - 4, h - 8); } // a boss door glows
+      continue;
+    }
     ctx.save();
     // an inked storm shutter: slate slats with a hazard bottom bar and a sulfur lock
     // lamp; opened, it rolls up into its lintel
@@ -1187,6 +1208,21 @@ const drawBreakables = (ctx, world, time, view) => {
 const drawTraps = (ctx, world, time, view) => {
   for (const t of world.traps) {
     if (!inView(view, t.x, t.y, t.w, t.h)) continue;
+    const idleArt = sprite('prop/trap'), armedArt = sprite('prop/trap-armed');
+    if (idleArt && armedArt) { // painted: tiles of the idle strip; armed it shows the flaring spikes, and it flickers before it arms
+      let warn = false;
+      if (t.period > 0) { const ph = ((world.time + t.phase) % t.period) / t.period; warn = !t.armed && ph > 0.82; }
+      const tileH = Math.max(t.h * 1.5, 26), bottom = t.y + t.h + 3;
+      const lay = (art, a) => {
+        const ah = tileH * (art.img.height / idleArt.img.height), aw = tileH * (art.img.width / idleArt.img.height);
+        ctx.save(); ctx.globalAlpha *= a; ctx.beginPath(); ctx.rect(t.x - 2, bottom - ah - 4, t.w + 4, ah + 8); ctx.clip();
+        for (let x = t.x; x < t.x + t.w; x += aw * 0.92) ctx.drawImage(art.img, x, bottom - ah, aw, ah);
+        ctx.restore();
+      };
+      lay(t.armed ? armedArt : idleArt, 1);
+      if (warn && Math.sin(time * 40) > 0) lay(armedArt, 0.5);
+      continue;
+    }
     ctx.fillStyle = '#1a1020'; ctx.fillRect(t.x, t.y + t.h * 0.35, t.w, t.h * 0.65);
     const pods = Math.max(2, Math.round(t.w / 40));
     let warn = false;
@@ -1680,7 +1716,7 @@ const RIGS = {
       if (winding || rushing) { // sparks off the drill tip: found from the drill's own picture (its pivot is at 8 % of its width), in the tilted frame it is drawn in
         const dh = bodyH * 0.42, tipX = bodyH * 0.42 + 0.92 * partW('charger-drill', dh), tipY = bodyH * 0.06;
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        strokeBolt(ctx, tipX - 4, tipY, tipX + 26, tipY - 14 + Math.random() * 28, frameSeed(time, (e.x | 0) + 5), { amp: 7, w: 1.3, col: RC.arc, core: '#fff8dc', alpha: 0.95, seg: 5, thin: true });
+        zapArc(ctx, tipX - 4, tipY, tipX + 36, tipY + Math.sin(time * 31 + e.phase) * 16, time, (e.x | 0) % 97 + 5, { amp: 7, w: 1.3, col: RC.arc, core: '#fff8dc', alpha: 0.95, seg: 5, thin: true });
         ctx.restore();
       }
       ctx.restore();
@@ -1872,7 +1908,7 @@ const drawBossCracks = (ctx, H, lost, time) => {
     if (((time * 6 + i * 1.7) % 1) < 0.35) {
       const [ex, ey] = c[c.length - 1];
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      strokeBolt(ctx, ex * H, ey * H, ex * H + (i % 2 ? 1 : -1) * H * 0.12, ey * H + H * 0.06, frameSeed(time, 950 + i), { amp: 6, w: 1.4, col: RC.arc, core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
+      zapArc(ctx, ex * H, ey * H, ex * H + (i % 2 ? 1 : -1) * H * 0.12, ey * H + H * 0.06, time, 950 + i, { amp: 6, w: 1.4, col: RC.arc, core: '#fff8dc', alpha: 0.9, seg: 5, thin: true });
       ctx.restore();
     }
   }
@@ -2128,7 +2164,7 @@ const drawBoss = (ctx, world, time, player) => {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const e of world.enemies) {
       if (e.type !== 'relay' || !e.alive) continue;
-      strokeBolt(ctx, cx, cy, e.x + e.w / 2, e.y + e.h / 2, frameSeed(time, e.x | 0), { amp: 18, w: 2, col: '#7fd8ff', core: '#e0f6ff', alpha: 0.6, seg: 20 });
+      zapArc(ctx, cx, cy, e.x + e.w / 2, e.y + e.h / 2, time, (e.x | 0) % 97, { amp: 18, w: 2, col: '#7fd8ff', core: '#e0f6ff', alpha: 0.6, seg: 20 });
     }
     const pr = 0.5 + 0.5 * Math.sin(time * 5);
     ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 4; ctx.globalAlpha = 0.7;
@@ -2141,7 +2177,7 @@ const drawBoss = (ctx, world, time, player) => {
   const anger = 1 - b.armor / b.maxArmor;
   // the painted boss (Storm Ink): its cracked drawing once half its armor is gone;
   // the wind-up read-outs (muzzle glow, tracer fan) stay drawn over it
-  const bs = sprite(`boss/${b.archetype}`);
+  const bs = (anger >= 0.5 && sprite(`boss/${b.archetype}-cracked`)) || sprite(`boss/${b.archetype}`); // (the cracked drawing once half the armour is gone; a rigged boss wears its cracks as strokes)
   // THE WARDEN'S WARP: it blinks by a painted rune (the strike-fx rune sheet). In the last beat of a blink the rune closes
   // round it and it dissolves; the rune that opens where it will land is drawn well ahead, and it re-forms through it.
   let warpA = 1;
@@ -2198,7 +2234,7 @@ const drawBoss = (ctx, world, time, player) => {
   ctx.beginPath(); ctx.arc(0, 0, b.w * 0.12, 0, TAU); ctx.fill();
   if (anger > 0) for (let i = 0; i < 1 + anger * 4; i++) {
     const a = rng() * TAU;
-    strokeBolt(ctx, 0, 0, Math.cos(a) * b.w * 0.5, Math.sin(a) * b.h * 0.5, frameSeed(time, i + 900), { amp: 10, w: 1.5, col: '#ff5c7a', core: '#ffd0da', alpha: 0.6, seg: 10 });
+    zapArc(ctx, 0, 0, Math.cos(a) * b.w * 0.5, Math.sin(a) * b.h * 0.5, time, i + 900, { amp: 10, w: 1.5, col: '#ff5c7a', core: '#ffd0da', alpha: 0.6, seg: 10 });
   }
   if (b.telegraph > 0) {
     const tw = 1 - b.telegraph / TUNING.bossTelegraph;
@@ -2558,6 +2594,16 @@ const paintedArc = (ctx, x0, y0, x1, y1, time, k, alpha = 1, thick = 1) => {
   ctx.drawImage(spr.img, 0, -h / 2 * pop, L * pop, h * pop);
   ctx.restore();
   return true;
+};
+// An ENEMY's (or a machine's) arc: the hero's own painted bolts, so every lightning in the game is one drawing; the stroked bolt only until they are in.
+export const zapArc = (ctx, x0, y0, x1, y1, time, k, o, thick = 1.2) => {
+  if (INK) {
+    const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'source-over';
+    const ok = paintedArc(ctx, x0, y0, x1, y1, time, k, o.alpha ?? 1, thick);
+    ctx.globalCompositeOperation = op;
+    if (ok) return;
+  }
+  strokeBolt(ctx, x0, y0, x1, y1, frameSeed(time, k), o);
 };
 const gripBolt = (ctx, x0, y0, x1, y1, time, k, vf) => {
   if (paintedArc(ctx, x0, y0, x1, y1, time, k + 40, 0.9 + vf * 0.1, 0.8)) { ctx.fillStyle = '#fff8dc'; ctx.globalAlpha = 0.9; ctx.fillRect(x1 - 1.5, y1 - 1.5, 3, 3); return; }

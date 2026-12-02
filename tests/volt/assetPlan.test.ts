@@ -26,7 +26,7 @@ describe('stage art', () => {
   it('keeps the first load small: one backdrop, a fraction of the paintings', () => {
     const first = stageArt(LEVELS[0])
     expect(first.filter((k) => k.startsWith('bg/'))).toHaveLength(2) // the plate and its parallax layer
-    expect(first.length).toBeLessThan(KEYS.length / 2)
+    expect(first.length).toBeLessThan(KEYS.length * 0.6) // (the painted doors and spike shutters, 2026-12-02, added four small pieces to stage 1)
     expect(first.some((k) => k.includes('overlord'))).toBe(false)
   })
   it('queues the rest in play order, once each, and ends with everything', () => {
