@@ -1,0 +1,146 @@
+[
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 34,
+  "deaths": 0
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 10.25
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.75
+ },
+ {
+  "diff": "easy",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 6,
+  "N": 8,
+  "t": 42,
+  "deaths": 0.63
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 8,
+  "N": 8,
+  "t": 52,
+  "deaths": 0.75
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.5
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 8.63
+ },
+ {
+  "diff": "medium",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 5,
+  "N": 8,
+  "t": 45,
+  "deaths": 0.63
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 6,
+  "N": 8,
+  "t": 62,
+  "deaths": 2.25
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14.25
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 12.5
+ },
+ {
+  "diff": "hard",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 3.25
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "perch",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 9.38
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFacer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 20.13
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "roamer",
+  "wins": 0,
+  "N": 8,
+  "t": null,
+  "deaths": 14.38
+ },
+ {
+  "diff": "challenger",
+  "boss": "warden",
+  "pol": "floorFighter",
+  "wins": 1,
+  "N": 8,
+  "t": 53,
+  "deaths": 3.5
+ }
+]

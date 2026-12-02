@@ -1,8 +1,8 @@
 {
-  "version": "Volt Ball 0.5.3",
-  "versionId": "296d1b1e-df92-477f-9964-0d30748a80dc",
-  "when": "2026-12-02T01:54:01.074Z",
-  "inspector": "https://inspector.poki.dev/?game=poki-296d1b1e-df92-477f-9964-0d30748a80dc",
+  "version": "Volt Ball 0.6.2",
+  "versionId": "6a3fe75a-8d7f-44ab-9705-31bbf5686e56",
+  "when": "2026-12-02T20:01:37.937Z",
+  "inspector": "https://inspector.poki.dev/?game=poki-6a3fe75a-8d7f-44ab-9705-31bbf5686e56",
   "evidence": {
     "sdkInit": {
       "verdict": "pass",
@@ -45,8 +45,8 @@
       "evidence": "no `hooks.triggerRewarded` configured — only the player can open a rewarded ad"
     },
     "noCrashes": {
-      "verdict": "unproven",
-      "evidence": "still running, but 1 console error(s): %cPOKI:%c PokiSDK.measure() accepts at most 2 numeric values across category, what, and action combined. background-color: red; border-radius: 3px; color: white; padding: 1px 5px "
+      "verdict": "pass",
+      "evidence": "no uncaught errors, canvas still alive after the pass"
     },
     "noBreakingBugs": {
       "verdict": "unproven",
@@ -159,8 +159,8 @@
       "module": "Technical Stability",
       "match": {},
       "probe": "noCrashes",
-      "verdict": "unproven",
-      "action": "ticked (not decidable by the harness — your declaration)"
+      "verdict": "pass",
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "no-breaking-bugs",
@@ -334,7 +334,5 @@
       2
     ]
   ],
-  "consoleErrors": [
-    "%cPOKI:%c PokiSDK.measure() accepts at most 2 numeric values across category, what, and action combined. background-color: red; border-radius: 3px; color: white; padding: 1px 5px "
-  ]
+  "consoleErrors": []
 }

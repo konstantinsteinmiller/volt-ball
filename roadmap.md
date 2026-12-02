@@ -60,19 +60,10 @@ give me a report and open a structured report in
   First of all I think we can safely move the background art and parallax art onto a background canvas that renders once per level and is not overwritten, instead the foreground canvas is cleared with transparent pixels and only paints the moving characters, enemies and other dynamic parts in the game that have more than one state, that should already reduce the paint time by a lot. Then you could reduce particle density for weak/medium phones and weak desktop devices like chromebooks.
 
 - [x] #Analytics-1 please add a full gameplay events recording for Pokis playtests e.g.    
-  Player Fit test, so we can gather large scale data on when the player   
-  quits the game, how often in total per session and  how often on each   
-  level is the player dying. how many capsules they connect in %  
-  per level. how often   
-  they die from enemies per level, how often they die from falling        
-  below the worlds edge per level, how much time they spend per level,    
-  how long they need for the first input since spawn in seconds per       
-  level, highest level reached per player session, at witch point in the  
-  game, level and position the player quits the game session (before      
-  tab or game viewport teardown hooked). all this events should fire      
-  during the Player fit test to get Big Data analysis to be able to       
-  optimize levels and gameplay behaviour. I want to use this data         
-  collection with the next and following Poki builds
+  Player Fit test, so we can gather large scale data on when the player quits the game, how often in total per session and  how often on each level is the player dying. how many capsules they connect in % per level. how often they die from enemies per level, how often they die from falling below the worlds edge per level, how much time they spend per level, how long they need for the first input since spawn in seconds per       
+  level, highest level reached per player session, at witch point in the game, level and position the player quits the game session (before      
+  tab or game viewport teardown hooked). all this events should fire during the Player fit test to get Big Data analysis to be able to       
+  optimize levels and gameplay behaviour. I want to use this data collection with the next and following Poki builds
 
 - [x] #Event-Analysis I ran a Player Fit Test was an average playtime of 3 minutes 53 seconds. In order for this game to be successful it needs to reach a minimum of 8 minutes' average playtime (which is the new goal). Analyze the game events page as we had added the analytics events. Find out why the players are quitting at certain moments and how we can avoid that. Is it something in the level design that we can change to make the game more interesting to play? Is it some point in the level that is frustrating or some point in the level that is so boring that people quit? How can we raise the average playtime and keep more players engaged because I can see a lot of players are playing for 5 to 10 minutes? A big cohort is actually playing exactly 5 minutes. How can we keep early quitters from quitting? The lightning strike entrance is already a cool start but maybe it needs some kind of attention hook. Maybe something in the background flying around or maybe some other cool shit that is happening early, which surprises the player and keeps him interested in the game to try out.
 

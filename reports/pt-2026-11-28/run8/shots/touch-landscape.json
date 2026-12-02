@@ -1,0 +1,149 @@
+{
+ "profile": "landscape",
+ "cases": {
+  "flickHold": {
+   "height": 153,
+   "air": true,
+   "rises": 1,
+   "upLit": true
+  },
+  "flickTap": {
+   "height": 153,
+   "air": true,
+   "rises": 1
+  },
+  "double": {
+   "height": 301,
+   "air": true,
+   "rises": 2
+  },
+  "noRearm": {
+   "height": 153,
+   "air": true,
+   "rises": 1
+  },
+  "run63": {
+   "height": 0,
+   "air": false,
+   "rises": 0,
+   "x": 386
+  },
+  "run61": {
+   "height": 0,
+   "air": false,
+   "rises": 0,
+   "x": 386
+  },
+  "diag30": {
+   "height": 153,
+   "air": true,
+   "rises": 1,
+   "x": 499.4
+  },
+  "landTop": {
+   "height": 153,
+   "air": true,
+   "rises": 1,
+   "dx": 0,
+   "at": [
+    95,
+    100
+   ]
+  },
+  "landTopMid": {
+   "height": 153,
+   "air": true,
+   "rises": 1,
+   "dx": 0,
+   "at": [
+    95,
+    126
+   ]
+  },
+  "landLeftEdge": {
+   "height": 0,
+   "air": false,
+   "rises": 0,
+   "dx": -154,
+   "at": [
+    6,
+    287
+   ]
+  },
+  "landCentre": {
+   "height": 0,
+   "air": false,
+   "rises": 0,
+   "dx": 0,
+   "at": [
+    211,
+    268
+   ]
+  },
+  "twoFinger": {
+   "voltBefore": 99.65,
+   "charging": {
+    "beamOn": true,
+    "volt": 99.18
+   },
+   "inAir": {
+    "onGround": false,
+    "up": true,
+    "beamOn": true,
+    "y": 530
+   },
+   "afterRelease": {
+    "onGround": false,
+    "lastCost": 14.260416666666638,
+    "blast": true,
+    "shots": 0,
+    "volt": 84.58,
+    "beamOn": false
+   },
+   "later": {
+    "volt": 84.32,
+    "blast": false
+   }
+  },
+  "fade": {
+   "near": true,
+   "opacity": "0.4"
+  }
+ },
+ "geo": {
+  "zone": [
+   0,
+   86,
+   422,
+   304
+  ],
+  "stick": [
+   35,
+   227,
+   120,
+   120
+  ],
+  "beam": [
+   739,
+   297,
+   98,
+   85
+  ],
+  "burst": [
+   739,
+   208,
+   98,
+   85
+  ],
+  "dash": [
+   636,
+   297,
+   98,
+   85
+  ],
+  "vw": 844,
+  "vh": 390
+ },
+ "reach": 37.2,
+ "errs": []
+}

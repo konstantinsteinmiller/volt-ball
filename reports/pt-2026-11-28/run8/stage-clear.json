@@ -1,0 +1,337 @@
+[
+ {
+  "name": "Generator Yard",
+  "id": 15,
+  "width": 9760,
+  "exitX": 6890,
+  "from": 110,
+  "ok": true,
+  "traverseSecs": 27.4,
+  "nodes": 464435,
+  "legs": [
+   {
+    "to": 1000,
+    "ok": true,
+    "secs": 1.9,
+    "nodes": 244,
+    "at": [
+     1110,
+     600
+    ]
+   },
+   {
+    "to": 1500,
+    "ok": true,
+    "secs": 0.7,
+    "nodes": 55,
+    "at": [
+     1573,
+     720
+    ]
+   },
+   {
+    "to": 2000,
+    "ok": true,
+    "secs": 1.9,
+    "nodes": 424,
+    "at": [
+     2241,
+     720
+    ]
+   },
+   {
+    "to": 2500,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 262,
+    "at": [
+     2634,
+     720
+    ]
+   },
+   {
+    "to": "stand 2740..2870@70",
+    "ok": true,
+    "secs": 3.3,
+    "nodes": 453691,
+    "at": [
+     2778,
+     70
+    ]
+   },
+   {
+    "to": "stand 2770..2880@-100",
+    "ok": true,
+    "secs": 1.6,
+    "nodes": 505,
+    "at": [
+     2809,
+     -100
+    ]
+   },
+   {
+    "to": 3000,
+    "ok": true,
+    "secs": 1,
+    "nodes": 6904,
+    "at": [
+     3039,
+     720
+    ]
+   },
+   {
+    "to": 3500,
+    "ok": true,
+    "secs": 0.7,
+    "nodes": 55,
+    "at": [
+     3502,
+     720
+    ]
+   },
+   {
+    "to": 4000,
+    "ok": true,
+    "secs": 1.4,
+    "nodes": 127,
+    "at": [
+     4194,
+     720
+    ]
+   },
+   {
+    "to": 4500,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 127,
+    "at": [
+     4589,
+     720
+    ]
+   },
+   {
+    "to": "lift ride (not searched): lift m1 to the deck (tests/volt/mech.test.ts: a rider reaches the ledge at 560 up; 6 s round trip, so ~3 s up plus a wait)",
+    "ok": true,
+    "secs": 4.5,
+    "at": [
+     4790,
+     160
+    ],
+    "onGround": true
+   },
+   {
+    "to": 5000,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 595,
+    "at": [
+     5209,
+     160
+    ]
+   },
+   {
+    "to": 5500,
+    "ok": true,
+    "secs": 0.9,
+    "nodes": 172,
+    "at": [
+     5556,
+     160
+    ]
+   },
+   {
+    "to": "lift ride (not searched): lift m2 to the bridge (mech.test.ts: a rider reaches the ledge at 980 up)",
+    "ok": true,
+    "secs": 4.5,
+    "at": [
+     5940,
+     -260
+    ],
+    "onGround": true
+   },
+   {
+    "to": 6000,
+    "ok": true,
+    "secs": 0.2,
+    "nodes": 10,
+    "at": [
+     6113,
+     -260
+    ]
+   },
+   {
+    "to": 6500,
+    "ok": true,
+    "secs": 1.7,
+    "nodes": 1234,
+    "at": [
+     6658,
+     720
+    ]
+   },
+   {
+    "to": 6890,
+    "ok": true,
+    "secs": 0.4,
+    "nodes": 30,
+    "at": [
+     6863,
+     720
+    ]
+   }
+  ],
+  "foes": [
+   {
+    "type": "patrol",
+    "x": 680,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "float",
+    "x": 730,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shooter",
+    "x": 1665,
+    "hp": 558,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "charger",
+    "x": 1980,
+    "hp": 50,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shooter",
+    "x": 6780,
+    "hp": 558,
+    "guardian": true,
+    "shielded": false
+   },
+   {
+    "type": "patrol",
+    "x": 4010,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "patrol",
+    "x": 4170,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "charger",
+    "x": 4410,
+    "hp": 50,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shooter",
+    "x": 4990,
+    "hp": 558,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shooter",
+    "x": 5400,
+    "hp": 558,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "charger",
+    "x": 5100,
+    "hp": 50,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "float",
+    "x": 5150,
+    "hp": 12,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "shooter",
+    "x": 6150,
+    "hp": 558,
+    "guardian": false,
+    "shielded": false
+   },
+   {
+    "type": "tank",
+    "x": 6420,
+    "hp": 372,
+    "guardian": false,
+    "shielded": false
+   }
+  ],
+  "walls": [
+   {
+    "x": 3160,
+    "hp": 372,
+    "steel": false,
+    "machine": false
+   },
+   {
+    "x": 4315,
+    "hp": 1200,
+    "steel": true,
+    "machine": false
+   },
+   {
+    "x": 4480,
+    "hp": 900,
+    "steel": true,
+    "machine": true
+   },
+   {
+    "x": 5600,
+    "hp": 900,
+    "steel": true,
+    "machine": true
+   },
+   {
+    "x": 6495,
+    "hp": 1200,
+    "steel": true,
+    "machine": false
+   }
+  ],
+  "capsules": 20,
+  "cpuSecs": 54,
+  "combat": {
+   "foes": 14,
+   "hpTotal": 3372,
+   "tapsToKillAll": 141,
+   "voltIfAllTaps": 211.5,
+   "tap": [
+    25,
+    1.5
+   ],
+   "full": [
+    1000,
+    35
+   ],
+   "part": [
+    600
+   ],
+   "capsuleVolt": 10,
+   "par": null
+  }
+ }
+]

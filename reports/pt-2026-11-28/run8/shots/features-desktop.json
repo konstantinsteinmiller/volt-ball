@@ -1,0 +1,173 @@
+{
+ "profile": "desktop",
+ "flyby5": {
+  "archetype": "diver",
+  "taunt": true,
+  "name": "Threshold",
+  "secondsToShot": 9.074,
+  "laughPlayed": 1,
+  "sounds": [
+   "arrive.ogg",
+   "flutter-laugh.ogg"
+  ]
+ },
+ "flyby9": {
+  "archetype": "warden",
+  "taunt": false,
+  "name": "Capacitor Run",
+  "secondsToShot": 9.098,
+  "laughPlayed": 0,
+  "sounds": [
+   "arrive.ogg",
+   "pow.ogg",
+   "enemy-die.ogg"
+  ]
+ },
+ "flyby12": {
+  "archetype": "overlord",
+  "taunt": false,
+  "name": "Cascade",
+  "secondsToShot": 9.261,
+  "laughPlayed": 0,
+  "sounds": [
+   "land.ogg",
+   "arrive.ogg",
+   "pow.ogg",
+   "enemy-die.ogg"
+  ]
+ },
+ "tankHelper": {
+  "hint": {
+   "text": "T Full energy",
+   "rect": [
+    188,
+    68,
+    145,
+    38
+   ],
+   "visibleKey": "inline",
+   "paused": null
+  },
+  "calloutTap": null,
+  "afterUse": {
+   "volt": 100,
+   "tanks": 0,
+   "hint": false
+  }
+ },
+ "tankAutoSave": {
+  "alive": true,
+  "phase": "playing",
+  "volt": 100,
+  "tanks": 0
+ },
+ "gentleDeaths": [
+  {
+   "phase": "playing",
+   "x": 566,
+   "volt": 59,
+   "downCard": false
+  },
+  {
+   "phase": "playing",
+   "x": 566,
+   "volt": 59,
+   "downCard": false
+  },
+  {
+   "phase": "playing",
+   "x": 566,
+   "volt": 59,
+   "downCard": false
+  }
+ ],
+ "laterDeaths": [
+  {
+   "phase": "playing",
+   "x": 610,
+   "volt": 39,
+   "downCard": false
+  },
+  {
+   "phase": "playing",
+   "x": 110,
+   "volt": 99,
+   "downCard": false
+  }
+ ],
+ "progressStrip": {
+  "0": {
+   "name": "Spark",
+   "pips": 6,
+   "classes": [
+    "stage-pips",
+    "pip is-here",
+    "pip",
+    "pip",
+    "pip",
+    "pip is-boss"
+   ]
+  },
+  "4": {
+   "name": "Gunner",
+   "pips": 13,
+   "classes": [
+    "stage-pips",
+    "pip is-done",
+    "pip is-done",
+    "pip is-done",
+    "pip is-done",
+    "pip is-boss is-here",
+    "pips",
+    "pip"
+   ]
+  },
+  "5": {
+   "name": "Threshold",
+   "pips": 5,
+   "classes": [
+    "stage-pips",
+    "pip is-here",
+    "pip",
+    "pip",
+    "pip is-boss"
+   ]
+  },
+  "14": {
+   "name": "The Final Flicker",
+   "pips": 14,
+   "classes": [
+    "stage-pips",
+    "pip is-done",
+    "pip is-done",
+    "pip is-boss is-here",
+    "pips",
+    "pip",
+    "pip",
+    "pip"
+   ]
+  }
+ },
+ "resultCard": {
+  "text": "2 GAP RUN 100% EXTRACTED STAGE CLEAR 0:00 TIME 100% VOLT LEFT 0 HITS TAKEN SPEED ≤ 2:30 POWER ≥ 60% NO HITS = 0 NEXT REPLAY STAGES",
+  "mapIcon": true
+ },
+ "tallestDoor": {
+  "i": 1,
+  "id": "static-door",
+  "x": 3320,
+  "y": 0,
+  "w": 40,
+  "h": 720,
+  "name": "Gap Run"
+ },
+ "finaleFrame": {
+  "bossCss": [
+   1076,
+   1303
+  ],
+  "vw": 1280,
+  "inside": false
+ },
+ "errs": []
+}
