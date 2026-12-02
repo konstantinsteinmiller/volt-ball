@@ -1383,5 +1383,53 @@
   "h": 140,
   "faces": "front",
   "from": "hover"
+ },
+ "ui/ctl-levels": {
+  "w": 302,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-beam": {
+  "w": 317,
+  "h": 215,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-burst": {
+  "w": 254,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-dash": {
+  "w": 323,
+  "h": 139,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-jump": {
+  "w": 145,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-punch": {
+  "w": 280,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-eject": {
+  "w": 196,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-rise": {
+  "w": 180,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
  }
 }

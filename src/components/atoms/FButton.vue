@@ -49,9 +49,9 @@ interface Props {
   iconOnly?: boolean
   /** Required whenever the button has no visible text. */
   ariaLabel?: string
-  /** A painting under `images/ui/` that may stand in for the glyph of an
-   *  icon-only button once the art pipeline has produced it — see `ArtIcon`. */
-  art?: string
+  /** The URL of a painted icon that stands in for `icon` (the caller resolves it, e.g. `artUrl('ui/ctl-levels')`, which is null
+   *  until the painting exists or with the art layer off — then the vector glyph shows, so a missing painting costs nothing). */
+  art?: string | null
   /**
    * Grow the whole control by this factor - the "this is the one that ends the
    * screen" mark for a row of otherwise identical glyph buttons.
@@ -209,12 +209,15 @@ const styleVars = computed(() => {
       //- Glyph-only. A separate `v-if` rather than a `v-else` on the label, so
       //- an icon-only button that was passed no icon still renders its slot
       //- instead of an empty box.
-      GameIcon.f-button__glyph.is-solo(v-if="iconOnly && icon" :name="icon")
+      img.f-button__glyph.is-solo.is-art(v-if="iconOnly && art" :src="art" alt="" aria-hidden="true" draggable="false")
+      GameIcon.f-button__glyph.is-solo(v-else-if="iconOnly && icon" :name="icon")
       template(v-else)
-        GameIcon.f-button__glyph(v-if="icon && iconPosition === 'left'" :name="icon")
+        img.f-button__glyph.is-art(v-if="art && iconPosition === 'left'" :src="art" alt="" aria-hidden="true" draggable="false")
+        GameIcon.f-button__glyph(v-else-if="icon && iconPosition === 'left'" :name="icon")
         span.f-button__text
           slot {{ label }}
-        GameIcon.f-button__glyph(v-if="icon && iconPosition === 'right'" :name="icon")
+        img.f-button__glyph.is-art(v-if="art && iconPosition === 'right'" :src="art" alt="" aria-hidden="true" draggable="false")
+        GameIcon.f-button__glyph(v-else-if="icon && iconPosition === 'right'" :name="icon")
 </template>
 
 <style scoped lang="sass">
@@ -318,6 +321,12 @@ const styleVars = computed(() => {
   &.is-solo
     width: 1.6em
     height: 1.6em
+  // a painting carries its own ink outline and margin: a little larger, no extra shadow
+  &.is-art
+    width: 1.55em
+    height: 1.55em
+    object-fit: contain
+    filter: none
 
 .f-button__text
   position: relative

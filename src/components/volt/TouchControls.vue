@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } f
 import { useI18n } from 'vue-i18n'
 import { hud, riding, tutor, voltGame } from '@/game/volt/host'
 import { LEVELS } from '@/game/volt/levels.js'
+import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
 const pressed = new Set<string>()
@@ -79,6 +80,11 @@ const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
   e.preventDefault()
   if (which === 'jump') voltGame.value?.touchJump(); else voltGame.value?.touchDash()
 }
+// THE PAINTED ICONS (owner, 2026-12-02: "SUPER CLEARLY" what each button does; control-icons sheet). Each button shows its
+// action's icon, and its word becomes the accessible name; with the art layer off or a painting missing, the word shows as before.
+const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash'), jump: artUrl('ui/ctl-jump'), rise: artUrl('ui/ctl-rise') }
+const beamAct = computed(() => (riding.value ? 'punch' : 'beam') as 'punch' | 'beam')
+const burstAct = computed(() => (riding.value ? 'eject' : 'burst') as 'eject' | 'burst')
 // aboard the airship JUMP is HELD to climb, and says so
 const flightStage = computed(() => !!(LEVELS as { id: number, flight?: unknown }[]).find((l) => l.id === hud.levelId)?.flight)
 // a long word in some language ("SALTAR") must not run out of the hexagon: shrink the label until it fits the middle of the button
@@ -119,10 +125,22 @@ const rise = (on: boolean, e: PointerEvent): void => {
       )
         .stick-knob(:class="{ 'is-on': knob.on }" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }")
     .actions
-      button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)") {{ riding ? t('volt.touch.punch') : t('volt.touch.beam') }}
-      button.act.is-burst(v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)") {{ riding ? t('volt.touch.eject') : t('volt.touch.burst') }}
-      button.act.is-dash(v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" @pointerdown="tap('dash', $event)") {{ t('volt.touch.dash') }}
-      button.act.is-jump(v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)") {{ flightStage ? t('volt.touch.rise') : t('volt.touch.jump') }}
+      button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
+        span.act-face(v-if="ICON[beamAct]")
+          img.act-icon(:class="`i-${beamAct}`" :src="ICON[beamAct]" alt="" aria-hidden="true" draggable="false")
+        template(v-else) {{ t(`volt.touch.${beamAct}`) }}
+      button.act.is-burst(v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
+        span.act-face(v-if="ICON[burstAct]")
+          img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
+        template(v-else) {{ t(`volt.touch.${burstAct}`) }}
+      button.act.is-dash(v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
+        span.act-face(v-if="ICON.dash")
+          img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
+        template(v-else) {{ t('volt.touch.dash') }}
+      button.act.is-jump(v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" :aria-label="t(flightStage ? 'volt.touch.rise' : 'volt.touch.jump')" @pointerdown="rise(true, $event)" @pointerup="rise(false, $event)" @pointercancel="rise(false, $event)")
+        span.act-face(v-if="ICON[flightStage ? 'rise' : 'jump']")
+          img.act-icon(:class="flightStage ? 'i-rise' : 'i-jump'" :src="ICON[flightStage ? 'rise' : 'jump']" alt="" aria-hidden="true" draggable="false")
+        template(v-else) {{ t(flightStage ? 'volt.touch.rise' : 'volt.touch.jump') }}
 </template>
 
 <style scoped lang="sass">
@@ -190,6 +208,35 @@ const rise = (on: boolean, e: PointerEvent): void => {
   &.is-on
     filter: brightness(1.25)
 
+// a painted action icon sits in a window the shape of the socket's inner face: what reaches past it (the beam's cut-off end)
+// disappears at the rim, as if it ran on under the frame. Never steals the press from the button.
+.act-face
+  position: absolute
+  inset: 13% 10.5%
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)
+  display: flex
+  align-items: center
+  justify-content: center
+  pointer-events: none
+.act-icon
+  flex: 0 0 auto
+  width: 80%
+  height: 80%
+  object-fit: contain
+  pointer-events: none
+  user-select: none
+  -webkit-user-drag: none
+  filter: drop-shadow(0 0.12rem 0 rgba(10, 8, 18, 0.55))
+  // the charged shot: bigger and pushed right, its cut-off end runs on under the frame (owner, 2026-12-02)
+  &.i-beam
+    width: 118%
+    height: 92%
+    transform: translateX(17%)
+  // the dash and the discharge read small in their sockets: 25 % bigger
+  &.i-dash, &.i-burst
+    width: 100%
+    height: 100%
+
 // the first-play coach points at this button: it breathes (the ring and the finger are
 // drawn by TutorialLayer over it, so a class churn here can never clobber them)
 [data-coaching]
@@ -213,6 +260,7 @@ const rise = (on: boolean, e: PointerEvent): void => {
   gap: 1.2vmin
 
 .act
+  position: relative
   width: clamp(6.1rem, 20.8vmin, 9.3rem)
   aspect-ratio: 1.1547
   display: flex

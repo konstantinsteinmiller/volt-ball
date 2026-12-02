@@ -88,6 +88,8 @@ export const ART_SHEETS = [
   { id: 'checkpoint', source: 'art-sheets/painted/checkpoint', kind: 'prop', mode: 'grid', faces: 'front', rows: [['grid-off', 'grid-on', 'grid-charge']] },
   { id: 'flight', source: 'art-sheets/painted/flight', kind: 'rig', mode: 'grid', faces: 'front', captions: false, rows: [['jetpack', null, 'booster-flame']] },
   { id: 'weapon-icons', source: 'art-sheets/painted/weapon-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 128, rows: [['wpn-buster', 'wpn-mortar', 'wpn-feather', 'wpn-coil']] },
+  // the touch buttons and the level-select button: one icon per action (prompts.mjs control-icons)
+  { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], ['ctl-jump', 'ctl-punch', 'ctl-eject', 'ctl-rise']] },
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
   { id: 'warden-parts', source: 'art-sheets/painted/warden-parts', kind: 'rig', mode: 'grid', faces: 'right', captions: false, rows: [['warden-body', 'beetle-wing', 'warden-pincer']] },
   { id: 'bside', source: 'art-sheets/painted/bside', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['bdoor', 'bcore']] },

@@ -32,9 +32,9 @@ interface Props {
   isDisabled?: boolean
   /** A glyph from the shared set. Ignored when the default slot is filled. */
   icon?: GameIconName
-  /** A painting under `images/ui/` that may stand in for the glyph once the
-   *  art pipeline has produced it — see `ArtIcon`. */
-  art?: string
+  /** The URL of a painted icon that stands in for `icon` (the caller resolves it, e.g. `artUrl('ui/ctl-levels')`, which is null
+   *  until the painting exists or with the art layer off — then the vector glyph shows). */
+  art?: string | null
   ariaLabel?: string
 }
 
@@ -65,7 +65,8 @@ const resolvedAriaLabel = computed<string | undefined>(
     @click="!isDisabled && $emit('click')"
   )
     span.f-hud-button__body
-      GameIcon.f-hud-button__glyph(v-if="icon && !slots.default" :name="icon")
+      img.f-hud-button__glyph(v-if="art && !slots.default" :src="art" alt="" aria-hidden="true" draggable="false")
+      GameIcon.f-hud-button__glyph(v-else-if="icon && !slots.default" :name="icon")
       slot
     span.f-hud-button__badge(v-if="$slots.badge")
       slot(name="badge")
@@ -131,10 +132,13 @@ const resolvedAriaLabel = computed<string | undefined>(
     height: 54%
     filter: drop-shadow(0.05em 0.07em 0 var(--ui-ink))
 
-  // A painted glyph carries its own outline and sits larger than a flat one.
+  // A painting keeps its own proportions (a wide one — the stage map — is never squeezed square) and stays inside the hexagon's
+  // inner face: its widest edge fits where a flat glyph's would.
   img.f-hud-button__glyph
-    width: 70%
-    height: 70%
+    width: 56%
+    height: 56%
+    object-fit: contain
+    filter: drop-shadow(0.05em 0.07em 0 var(--ui-ink))
 
   :slotted(svg), :slotted(img)
     width: 62%

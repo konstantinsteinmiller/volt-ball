@@ -23,6 +23,8 @@ import { prependBaseUrl } from '@/utils/function'
 import { artUrl } from '@/game/volt/art.js'
 
 const { t } = useI18n()
+/** The painted level-select icon (control-icons sheet), or the vector menu glyph until it is in. */
+const levelsArt = artUrl('ui/ctl-levels')
 /** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
 const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const r = computed(() => screens.result)
@@ -141,7 +143,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
         FButton(v-if="r.hasNext" type="warning" size="lg" icon="skip-forward" :label="t('volt.result.next')" @click="go(r.level + 1)")
         FButton(v-if="finale" type="warning" size="lg" :label="t('volt.rush.title')" @click="rush()")
         FButton(type="secondary" icon="replay" :label="t('volt.result.replay')" @click="r.rush ? rush() : go(r.level)")
-        FButton(type="secondary" icon="menu" :label="t('volt.result.stages')" @click="stages()")
+        FButton(type="secondary" icon="menu" :art="levelsArt" :label="t('volt.result.stages')" @click="stages()")
 </template>
 
 <style scoped lang="sass">

@@ -21,11 +21,14 @@ import { computed } from 'vue'
 import { isMuted, toggleMute } from '@/use/useCrazyMuteSync'
 import { cheatOn } from '@/use/useDebugUnlock'
 import { LEVELS, stretchOf } from '@/game/volt/levels.js'
+import { artUrl } from '@/game/volt/art.js'
 
 const emit = defineEmits<{ stages: []; options: []; editor: [] }>()
 const { t } = useI18n()
 // The info button opens the level editor (F2). Never in normal play: only on a dev server on THIS machine with cheat mode on
 // (owner, 2026-12-02).
+// the painted level-select icon (control-icons sheet; the vector menu glyph until it is in or with the art layer off)
+const levelsArt = artUrl('ui/ctl-levels')
 const isLocalhost = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname)
 const showEditor = computed(() => import.meta.env.DEV && isLocalhost && cheatOn.value)
 
@@ -48,7 +51,7 @@ const pips = computed(() => {
 
 <template lang="pug">
   .volt-hud
-    FHudButton.hud-btn(tone="blue" icon="menu" :aria-label="t('volt.hud.stages')" @click="emit('stages')")
+    FHudButton.hud-btn(tone="blue" icon="menu" :art="levelsArt" :aria-label="t('volt.hud.stages')" @click="emit('stages')")
     .stage-plate(@pointerdown="badgeTap")
       .stage-num {{ hud.levelNum }}
       .stage-text

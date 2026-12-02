@@ -596,6 +596,28 @@ export const JOBS = [
       scale: 'SIZE: each icon fills about 75% of its cell.'
     })
   },
+  // the touch buttons and the level-select button (owner, 2026-12-02): an icon that says SUPER CLEARLY what each one does. Each
+  // icon takes its button's colour (beam gold, burst teal, dash cream, jump sky blue). Row 2: what the same buttons turn into
+  // aboard the robot (punch, eject) and the airship (rise).
+  {
+    id: 'control-icons', grid: { cols: 4, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 8 GAME UI CONTROL ICONS for a cute action platformer: each one shows at a glance, with no words, WHAT ITS BUTTON DOES, and still reads at 32 pixels',
+      cols: 4, rows: 2,
+      cells: [
+        'LEVEL SELECT ICON (open the stage map): a small folded paper STAGE MAP seen flat from straight above, warm cream paper with slate ink, a bold dotted trail winding across it from left to right linking three fat round stage stops (two filled sulfur yellow, one empty) and ending at a red diamond boss marker with a tiny pennant flag on it.',
+        'BEAM ICON (fire the charged shot): a small round lightning orb at the LEFT firing ONE huge, thick, straight horizontal lightning beam that blasts to the RIGHT across the whole cell, white-hot core and sulfur-yellow edges, the far end bursting into a jagged splash. Unmistakably a big laser shot going right.',
+        'BURST ICON (discharge all around): a lightning orb in the exact centre with a bold teal shockwave RING around it and 8 short, jagged teal-and-white bolts radiating outward evenly in ALL directions, like a star. Unmistakably a blast that hits everything around.',
+        'DASH ICON (dash sideways): a lightning orb rushing to the RIGHT, three long horizontal cream speed streaks trailing behind it to the left, and one big bold cream double-chevron arrow pointing RIGHT in front of it. Unmistakably a fast sideways dash.',
+        'JUMP ICON (jump): one big, fat, bold UP arrow in sky blue with a thick ink outline, and under it a small lightning orb springing up off a short ground line with two little dust puffs. Unmistakably jumping up.',
+        'PUNCH ICON (punch, in the robot suit): a big chunky robot fist of rust-orange metal plates with cream knuckles, punching to the RIGHT, three bold impact lines and a small jagged starburst at the knuckles.',
+        'EJECT ICON (leave the robot suit): a robot cockpit hatch at the bottom, its rust-orange lid flung open, the lightning orb popping straight UP out of it, with one bold cream UP arrow above the orb.',
+        'RISE ICON (climb in the air, on the airship): two stacked, fat, sky-blue UPWARD chevrons above three curved white wind gust lines, like air lifting something up.'
+      ],
+      consistency: 'All 8 icons share one hand: chunky, simple, very thick black ink outline, bold flat colours with a little halftone shading, centred, the same visual size and weight, each built from ONE clear idea. Each icon drawn ALONE. NO frame, NO circle or hexagon background, NO badge, NO button shape, NO text, NO shadow.',
+      scale: 'SIZE: each icon fills about 75% of its cell.'
+    })
+  },
   {
     id: 'hero-v1', grid: { cols: 2, rows: 2 },
     prompt: sheet({
