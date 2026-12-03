@@ -3,6 +3,8 @@
 // the device, so the game is resolution-independent (see render.js / game.js).
 
 export const TUNING = {
+  // ── Graphics tier (quality.js; set at run time, never authored; `lite` is further down) ──
+  minimal: false,        // the minimum tier (#perf-3): ~30 drawn frames a second, no screen-wide glows, a quarter of the sparks
   // ── Camera / responsiveness ───────────────────────────────────────────
   viewH: 640,            // visible world-height; scale = screenH / viewH
   viewHMin: 540,         // clamp so phones don't zoom in too far

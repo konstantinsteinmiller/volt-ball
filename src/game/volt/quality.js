@@ -11,6 +11,11 @@
 //   in play   a device that measures slow: median frame above 40 ms (under 25 fps)
 // A drop found in play is remembered, and never undone by itself (picking Auto again clears it).
 //
+// #perf-3 (owner's decision, 2026-12-03, after a 0.7.1 playtest on a Mali-G71 phone at 3–11 fps): a device STILL under 15 fps with
+// reduced effects steps further down — 1.5 then 1 canvas pixel per CSS pixel (a screen of 1.75 never reached the old 2x cap) — and
+// one still under 12 fps at its lowest resolution gets the MINIMUM tier (render.js: at most 30 frames a second, no screen-wide
+// glows, a quarter of the sparks). The Mali-G56/G57 and the first Bifrost parts (G71/G72/G76) count as weak GPUs from the start.
+//
 // #perf-2 (owner's decision, 2026-12-01): a phone KNOWN to be very weak (weak GPU, software renderer, WebGL 1 only, little memory) starts
 // at the 2x cap straight away instead of waiting to be measured slow, and keeps one spark in three; a mid-range phone keeps the full look
 // with half the sparks. The Full setting overrides all of it.
@@ -20,7 +25,7 @@ export const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render
 
 /** GPUs that cannot fill a phone or laptop screen several times a frame: entry-level and pre-2018 parts. */
 export const WEAK_GPU = [
-  /mali[- ]?(4\d\d|t\d{3})/i, /mali[- ]?g(31|51|52)\b/i,
+  /mali[- ]?(4\d\d|t\d{3})/i, /mali[- ]?g(31|51|52|56|57|71|72|76)\b/i,
   /adreno[^0-9]{0,8}[345]\d\d\b/i,
   /powervr (sgx|rogue ge)/i, /videocore/i, /tegra [234]\b/i,
   /intel.{0,40}(gma|hd graphics (2000|2500|3000|4000|4200|4400|4600|[45]\d\d)\b|uhd graphics 6(00|05)\b)/i,
@@ -78,12 +83,26 @@ export const readDevice = () => {
 };
 
 export const WATCH = { warmMs: 1500, windowMs: 1500, minFrames: 3, stallMs: 3000, slowMs: 40, verySlowMs: 80 };
-/** The second step: under 20 fps with reduced effects already on. */
+/** The second step: under 20 fps with reduced effects already on (a screen denser than 2x drops to 2x). */
 export const TOO_SLOW = { slowMs: 50, verySlowMs: 100 };
-/** Canvas pixels per CSS pixel: the screen's own up to 3, or capped at 2 on a device that is too slow. */
-export const FULL_DPR = 3;
-export const SLOW_DPR = 2;
-export const canvasDpr = (device, lowRes) => Math.min(device || 1, lowRes ? SLOW_DPR : FULL_DPR);
+/** Below 2x: only for a device still under 15 fps (1.5x, then 1x). */
+export const UNDER_15 = { slowMs: 66, verySlowMs: 125 };
+/** The minimum tier: still under 12 fps at the lowest resolution. */
+export const UNDER_12 = { slowMs: 83, verySlowMs: 160 };
+/** Canvas pixels per CSS pixel at each resolution step: the screen's own (up to 3), then capped at 2, 1.5 and 1. */
+export const RES_CAPS = [3, 2, 1.5, 1];
+export const FULL_DPR = RES_CAPS[0];
+export const SLOW_DPR = RES_CAPS[1];
+/** `step`: 0..3 (a boolean from older callers counts as step 1). */
+export const canvasDpr = (device, step) => Math.min(device || 1, RES_CAPS[Math.max(0, Math.min(RES_CAPS.length - 1, Number(step) | 0))]);
+/** The next step that really draws fewer pixels on this screen, or null at the floor (a 1.75 screen goes 0 → 2 → 3: 1.5, then 1). */
+export const nextResStep = (step, device) => {
+  const now = canvasDpr(device, step);
+  for (let s = (step | 0) + 1; s < RES_CAPS.length; s++) if (canvasDpr(device, s) < now - 0.01) return s;
+  return null;
+};
+/** How slow is too slow to take step `next` (to 2x: under 20 fps; below 2x: under 15). */
+export const limitsForStep = (next) => (next <= 1 ? TOO_SLOW : UNDER_15);
 
 /**
  * Judges live play by the median of each window (a page-build hitch is one long frame, not a slow device).

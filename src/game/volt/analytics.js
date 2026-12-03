@@ -23,6 +23,9 @@
 //  · revive / S01 / enemy|volt…       stage 1 never takes a life: the bar ran dry, the tanks were gone, the ball came back on the spot
 //  · lesson / double / shown|done|skip   each first-play lesson (tutorial.js); tip / zap / S02 each context tip shown (tips.js)
 //  · played / s15|s30|s45 / S01       the first minute in detail (then the minute marks)
+//  · perf / boot / none|weak-gpu…     what the device said about itself at start (quality.js weakReason), once
+//  · perf / tier / lite|res2|res15|res1|minimal   each step the game took down for a slow device (#perf-3)
+//  · perf / fps|fpslate / f0 … f55    the median DRAWN frame rate after 30 s and after 2 min of active play
 //  · focus / prompt|gained / S01      the "click to play" prompt over a game that has no keyboard focus (a key pressed on the
 //                                     portal page never reaches the game)
 //  · leave_as, quit_as / idle|stuck|dying|moving / S07   the player's state when the tab went to the background / the page closed:
@@ -73,6 +76,10 @@ export const MARKS = [...[15, 30, 45].map((s) => ({ at: s, label: `s${s}` })), .
 export const IDLE_S = 10;
 export const STUCK_S = 30;
 const band = (frac) => Number(tens(frac));
+/** Frames a second, as a letter-first bucket (lower edge): f0 f5 f10 f15 f20 f25 f30 f45 f55. */
+export const fpsBucket = (fps) => bucket(fps, [5, 10, 15, 20, 25, 30, 45, 55], ['f0', 'f5', 'f10', 'f15', 'f20', 'f25', 'f30', 'f45', 'f55']);
+/** Active-play seconds at which the drawn frame rate is reported, and the label each goes out under. */
+export const FPS_MARKS = [{ at: 30, what: 'fps' }, { at: 120, what: 'fpslate' }];
 
 export class Analytics {
   /** @param {(category: string, what: string, action: string) => void} emit */
@@ -84,6 +91,7 @@ export class Analytics {
     this.deaths = 0; this.attempts = 0; this.seconds = 0;
     this.minute = 0;            // the next MARKS mark to report
     this.once = new Set();      // prog / idle / stuck / tip already sent this session (one each per stage and place)
+    this.frames = new Float32Array(240); this.nFrames = 0; this.lastDrew = 0; this.fpsMark = 0; // drawn frame intervals (ms)
     this.att = null;            // the attempt in progress
     this.lastId = 0;            // the stage last played (a player closing the tab on the result card has no attempt any more)
     this.closed = false;
@@ -121,6 +129,7 @@ export class Analytics {
     if (live) {
       a.t += dt; this.seconds += dt; a.topT += dt;
       while (this.minute < MARKS.length && this.seconds >= MARKS[this.minute].at) this.send('played', MARKS[this.minute++].label, lv(a.id));
+      while (this.fpsMark < FPS_MARKS.length && this.seconds >= FPS_MARKS[this.fpsMark].at) this._sendFps(FPS_MARKS[this.fpsMark++].what);
     }
     if (where != null && Number.isFinite(where)) {
       a.pos = where;
@@ -190,6 +199,29 @@ export class Analytics {
     if (this.once.has(k)) return;
     this.once.add(k);
     this.send('tip', id, lv(a.id));
+  }
+
+  /** A frame was drawn at `t` (ms, the rAF clock): its interval joins the last 240 (a pause or a hidden tab is not a frame). */
+  drew(t) {
+    const d = t - this.lastDrew;
+    this.lastDrew = t;
+    if (!(d > 0 && d < 1000)) return;
+    this.frames[this.nFrames++ % this.frames.length] = d;
+  }
+
+  _sendFps(what) {
+    const n = Math.min(this.nFrames, this.frames.length);
+    if (n < 10) return;
+    const median = Array.from(this.frames.subarray(0, n)).sort((x, y) => x - y)[n >> 1];
+    this.send('perf', what, fpsBucket(1000 / median));
+  }
+
+  /** What the graphics did for this device (game.js setQuality / the slow watches): each label once a session. */
+  perf(what, label) {
+    const k = `perf:${what}:${label}`;
+    if (this.once.has(k)) return;
+    this.once.add(k);
+    this.send('perf', what, label);
   }
 
   /** The keyboard-focus prompt (`prompt`: shown over a game the portal page kept the keys from; `gained`: the click came). */

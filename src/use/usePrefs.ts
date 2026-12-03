@@ -20,6 +20,10 @@ export interface Prefs {
   autoLite: boolean
   /** Set when it was still under 20 fps with reduced effects: the canvas is then capped at 2x. */
   autoLowRes: boolean
+  /** The lowest resolution step this device needed (quality.js RES_CAPS: 1 = 2x, 2 = 1.5x, 3 = 1x). */
+  autoRes: number
+  /** Still under 12 fps at its lowest resolution: the minimum tier. */
+  autoMinimal: boolean
   /** Race the pale hero of your fastest clear. */
   ghost: boolean
   /** The golden hero (unlocked by the first golden core of a B-side room). */
@@ -44,6 +48,8 @@ export const sanitizePrefs = (raw: unknown): Prefs => {
     graphics: r.graphics === 'full' || r.graphics === 'lite' ? r.graphics : 'auto',
     autoLite: r.autoLite === true,
     autoLowRes: r.autoLowRes === true,
+    autoRes: typeof r.autoRes === 'number' && r.autoRes >= 0 && r.autoRes <= 3 ? Math.round(r.autoRes) : r.autoLowRes === true ? 1 : 0,
+    autoMinimal: r.autoMinimal === true,
     ghost: r.ghost !== false,
     golden: r.golden === true
   }

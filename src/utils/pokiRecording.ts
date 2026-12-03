@@ -222,6 +222,16 @@ let playHtmlOff = false
 let slowMachine = false
 const SLOW_PLAY_MS = 14000
 let idleHtmlOff = false
+/**
+ * A device the game itself found slow (its reduced-effects tier is on: quality.js). A 0.7.1 playtest on a Mali-G71 phone ran at
+ * 3–11 fps with the recorder on top: the recording copies the game canvas every frame and its DOM snapshot freezes an old phone for
+ * seconds. So on such a device the copy runs at LOW_COST_FPS and in-play snapshots stop (a paused game still gets them: nothing moves).
+ */
+let lowCost = false
+const LOW_COST_FPS = 10
+const frameMs = (): number => (lowCost ? 1000 / LOW_COST_FPS : slowMachine ? 1000 / 15 : 1000 / 30)
+/** Called by the scene when the game's graphics tier changes (VoltScene onLite). */
+export const setRecordingLowCost = (on: boolean): void => { lowCost = !!on; FRAME_MS = frameMs() }
 /** What the last snapshot cost (ms of long task): the next one waits at least 4x that, so the recorder never holds the game more than a fifth of the time. */
 let lastCostMs = 0
 let pendingSince = 0
@@ -274,7 +284,7 @@ const startHtml = (): void => {
   }
   const calib = calibrateSnapshotCost()
   ;(window as unknown as { __pokiRecCalibMs?: number }).__pokiRecCalibMs = calib
-  if (calib >= SLOW_CALIB_MS) { slowMachine = true; FRAME_MS = 1000 / 15 } // a slow (or busy) machine: a rare in-play DOM snapshot, half the composite rate
+  if (calib >= SLOW_CALIB_MS) { slowMachine = true; FRAME_MS = frameMs() } // a slow (or busy) machine: a rare in-play DOM snapshot, half the composite rate
   const startedAt = performance.now()
   lastHtmlAt = startedAt
   htmlTimer = setInterval(() => {
@@ -295,7 +305,7 @@ const startHtml = (): void => {
       if (!idleHtmlOff && (calm || changed)) requestHtml()
       return
     }
-    if (playHtmlOff) return
+    if (playHtmlOff || lowCost) return
     if (slowMachine) { if (since >= SLOW_PLAY_MS * playGapK) requestHtml(); return }
     const k = playGapK
     if ((structDirty && since >= PLAY_STRUCT_MS * k) || (textDirty && since >= PLAY_TEXT_MS * k) || since >= PLAY_IDLE_MS * k) requestHtml()

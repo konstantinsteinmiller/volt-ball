@@ -16,7 +16,7 @@
  */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { IS_POKI_BUILD } from '@/utils/pokiRecording'
+import { IS_POKI_BUILD, setRecordingLowCost } from '@/utils/pokiRecording'
 import { emitPokiAnalytics } from '@/utils/pokiAnalytics'
 import VoltHud from '@/components/volt/VoltHud.vue'
 import BossOverlay from '@/components/volt/BossOverlay.vue'
@@ -91,10 +91,13 @@ onMounted(() => {
     onHappy: () => { triggerHappytime(); gamePixHappyMoment() },
     editor: import.meta.env.DEV,
     // the graphics tier: the player's setting, what was learnt about this device, and the page class the HUD styles read
-    quality: () => ({ setting: prefs.graphics, autoLite: prefs.autoLite, autoLowRes: prefs.autoLowRes }),
+    quality: () => ({ setting: prefs.graphics, autoLite: prefs.autoLite, autoLowRes: prefs.autoLowRes, autoRes: prefs.autoRes, autoMinimal: prefs.autoMinimal }),
     onSlow: () => setPref('autoLite', true),
-    onTooSlow: () => setPref('autoLowRes', true),
-    onLite: (on: boolean) => document.documentElement.classList.toggle('volt-lite', on),
+    // each resolution step down (2x, 1.5x, 1x) and the minimum tier are remembered for this device (quality.js #perf-3)
+    onTooSlow: (step = 1) => { setPref('autoLowRes', true); if (step > prefs.autoRes) setPref('autoRes', step) },
+    onTooSlowMin: () => setPref('autoMinimal', true),
+    // a slow device also records cheaper on a Poki playtest (pokiRecording.ts)
+    onLite: (on: boolean) => { document.documentElement.classList.toggle('volt-lite', on); setRecordingLowCost(on) },
     ghostOn: () => prefs.ghost,
     goldenOn: () => prefs.golden
   })
@@ -126,7 +129,7 @@ onMounted(() => {
     watch(userMusicVolume, (v) => game.audio.setMusicVolume(Number(v)), { immediate: true }),
     // picking a tier applies at once; picking Auto also forgets an earlier slow verdict, so the device is judged afresh
     watch(() => prefs.graphics, (g) => {
-      if (g === 'auto') { if (prefs.autoLite) setPref('autoLite', false); if (prefs.autoLowRes) setPref('autoLowRes', false) }
+      if (g === 'auto') { if (prefs.autoLite) setPref('autoLite', false); if (prefs.autoLowRes) setPref('autoLowRes', false); if (prefs.autoRes) setPref('autoRes', 0); if (prefs.autoMinimal) setPref('autoMinimal', false) }
       game.setQuality()
     }),
     watch(() => prefs.reduceMotion, (r) => { game.juice.reduced = r }, { immediate: true }),

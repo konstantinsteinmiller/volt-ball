@@ -691,6 +691,23 @@ export const JOBS = [
       scale: 'SIZE: each drawing fills about 75% of its cell (the two rings: about 85%, perfectly round and exactly the same size; the arrow and the rail: about 85% of the cell width).'
     })
   },
+  // the touch jump coach (owner, 3 Dec 2026: "paint this flick up joypad helper with a moving thumb stick image"): the stick's base,
+  // its knob and the up arrow as THREE separate pieces, so the game moves the knob up inside the base itself (a moving part is
+  // never baked into its socket) and pulses the arrow above it
+  {
+    id: 'stick-ui', grid: { cols: 3, rows: 1 },
+    prompt: sheet({
+      intro: 'a sheet of 3 simple GAME UI ICONS that together make ONE on-screen ANALOG JOYSTICK control for a cute mobile platformer game, each piece drawn on its own',
+      cols: 3, rows: 1,
+      cells: [
+        'JOYSTICK BASE (a round control pad, seen straight from above): ONE perfect circle: a wide dark ink-blue round dish with a raised rim of slate-blue riveted metal, a thick black ink contour, a thin cyan glowing line just inside the rim, and a small cyan up-pointing notch on the rim at the very TOP (where the stick is pushed to jump). The middle of the dish is plain dark ink-blue and EMPTY: the knob is drawn separately.',
+        'JOYSTICK KNOB (the round cap that moves, seen straight from above): ONE perfect round knob about HALF as wide as the base: a glossy sky-blue domed cap with a bright cyan-white highlight on its upper-left, a ring of small grip ridges around its edge, a thick black ink outline. Nothing around it.',
+        'UP ARROW (flick up to jump): one big, fat, bold arrow pointing straight UP: a sulfur-yellow head and short shaft with a cream highlight edge, a very thick black ink outline, two small motion lines under its tail. About as tall as it is wide.'
+      ],
+      consistency: 'All 3 share one hand: Storm Ink comic style, chunky shapes, very thick black ink outline, bold flat colours with a little halftone shading, centred, the same visual weight. Each piece ALONE. NO frame, NO background shape, NO text, NO shadow.',
+      scale: 'SIZE: the base fills about 85% of its cell and is perfectly round; the knob is exactly half the width of the base and perfectly round; the arrow fills about 70% of its cell.'
+    })
+  },
   {
     id: 'hero-v1', grid: { cols: 2, rows: 2 },
     prompt: sheet({

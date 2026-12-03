@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Gameplay events for Poki's playtests (roadmap #Analytics-1): the tracker's labels, and the engine feeding it.
 import { describe, expect, it } from 'vitest'
-import { Analytics, IDLE_S, STUCK_S, countBucket, inputBucket, lv, tens, timeBucket } from '@/game/volt/analytics.js'
+import { Analytics, IDLE_S, STUCK_S, countBucket, fpsBucket, inputBucket, lv, tens, timeBucket } from '@/game/volt/analytics.js'
 import { TUT_LESSONS } from '@/game/volt/tutorial.js'
 import { TIP_IDS } from '@/game/volt/tips.js'
 import { measureProblem } from '@/utils/pokiMeasureRule'
@@ -36,6 +36,9 @@ describe('the labels', () => {
     for (const id of TIP_IDS) { an.levelStart(3, []); an.tip(id) }
     for (const id of TUT_LESSONS) for (const what of ['shown', 'done', 'early', 'skip']) an.lesson(id, what)
     for (const mood of ['idle', 'stuck', 'dying', 'moving', 'none']) { sent.push(['leave_as', mood, 'S15']); sent.push(['quit_as', mood, 'S15']) }
+    for (const r of ['none', 'software-gpu', 'weak-gpu', 'webgl1-only', 'low-memory', 'basic-chromebook']) an.perf('boot', r)
+    for (const r of ['lite', 'res2', 'res15', 'res1', 'minimal']) an.perf('tier', r)
+    for (const fps of [1, 4, 6, 11, 17, 22, 27, 40, 50, 60, 144]) for (const what of ['fps', 'fpslate']) sent.push(['perf', what, fpsBucket(fps)])
     for (const phase of ['playing', 'paused', 'down', 'won']) { an.levelStart(16, []); an.closed = false; an.deaths = an.attempts = 99; an.quit(1, phase) }
     for (const b of ['0-2', '2-4', '4-6', '6-8', '8-12', '12-20', '20+']) sent.push(['load', 'splash_s', b])
     for (const t of ['visible', 'hidden_at_start', 'hidden_during']) sent.push(['load', 'tab', t])
@@ -190,6 +193,27 @@ describe('where and how a session ends, sent live (3 Dec 2026)', () => {
     g.an.play(11, true, g._anWhere().progress, g._anyInput()) // (what game.js _tick sends every playing frame)
     expect(ev).toContain('prog/S01/p30')
     expect(ev).toContain('idle/S01/p30')
+  })
+})
+
+// #perf-3: how many players are on devices like the 3–11 fps Mali-G71 phone, and what the game did for them
+describe('the frame rate players see, and the graphics steps taken', () => {
+  it('fps buckets are letter-first lower edges', () => {
+    expect([3, 5, 9, 14, 19, 24, 29, 44, 54, 60, 120].map(fpsBucket)).toEqual(['f0', 'f5', 'f5', 'f10', 'f15', 'f20', 'f25', 'f30', 'f45', 'f55', 'f55'])
+  })
+  it('the median DRAWN frame rate goes out after 30 s and after 2 min of active play, once each', () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.levelStart(1, [])
+    let t = 0
+    for (let i = 0; i < 400; i++) { t += 111; an.drew(t); an.play(0.111, true, 0.1, true) } // 9 fps for 44 s
+    an.drew(t + 5000) // a pause is not a frame
+    for (let i = 0; i < 1200; i++) { t += 33; an.drew(t); an.play(0.1, true, 0.1, true) } // then 30 fps
+    expect(ev.filter((e) => e.startsWith('perf/'))).toEqual(['perf/fps/f5', 'perf/fpslate/f30'])
+  })
+  it('each graphics step is reported once a session', () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.perf('boot', 'weak-gpu'); an.perf('boot', 'weak-gpu'); an.perf('tier', 'lite'); an.perf('tier', 'res15'); an.perf('tier', 'res15')
+    expect(ev).toEqual(['perf/boot/weak-gpu', 'perf/tier/lite', 'perf/tier/res15'])
   })
 })
 

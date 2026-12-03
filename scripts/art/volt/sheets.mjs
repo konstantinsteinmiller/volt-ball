@@ -96,6 +96,8 @@ export const ART_SHEETS = [
   { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], [null, 'ctl-punch', 'ctl-eject', null]] },
   // the tutorial overlay's own pieces and the charged field's rail (prompts.mjs lesson-ui)
   { id: 'lesson-ui', source: 'art-sheets/painted/lesson-ui', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['countdown-ring', 'countdown-ring-lit', 'arrow-straight'], ['skip-frame', 'skip-icon', 'zap-rail']] },
+  // the touch jump coach's thumbstick, in three pieces the game moves apart (prompts.mjs stick-ui)
+  { id: 'stick-ui', source: 'art-sheets/painted/stick-ui', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['stick-base', 'stick-knob', 'stick-arrow']] },
   { id: 'dashcrystal', source: 'art-sheets/painted/dashcrystal', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['dashcrystal', 'dashcrystal-spent']] },
   { id: 'warden-parts', source: 'art-sheets/painted/warden-parts', kind: 'rig', mode: 'grid', faces: 'right', captions: false, rows: [['warden-body', 'beetle-wing', 'warden-pincer']] },
   { id: 'bside', source: 'art-sheets/painted/bside', kind: 'prop', mode: 'grid', faces: 'front', captions: false, rows: [['bdoor', 'bcore']] },

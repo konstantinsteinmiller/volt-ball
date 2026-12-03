@@ -27,7 +27,7 @@ import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
 import { stepShip, updateFlight, resumeFlight, flying, fortressHud } from './flight.js';
 import { createFrameWatch } from './frameWatch.js';
-import { TOO_SLOW, canvasDpr, createSlowWatch, forcedTier, readDevice, sparkThinning, startsLite, veryWeakPhone } from './quality.js';
+import { UNDER_12, canvasDpr, createSlowWatch, forcedTier, limitsForStep, nextResStep, readDevice, sparkThinning, startsLite, veryWeakPhone, weakReason } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
 
@@ -74,6 +74,10 @@ const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
 /** Stages (1-based play order) whose clear hands over to the next one without a result card (0.6.1 fit test: 19 % of the players
  *  who cleared Spark quit on its card). From stage 4 on, the card with its medals and secrets map comes back. */
 export const SEAMLESS_UNTIL = 3;
+/** The minimum tier's frame interval: a frame is drawn only this long after the last (~30 a second on a 60 Hz screen). */
+const MIN_TIER_FRAME_MS = 28;
+/** Flick and hold (touch): the second jump fires once the first one's rise has slowed under this (world units a second, up). */
+const HOLD_DOUBLE_APEX_VY = 90;
 /**
  * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
  * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
@@ -230,19 +234,33 @@ export class Game {
     const q = this.host.quality?.();
     // a tier forced by the address stays: the slow-device watch must not overrule it
     this.setting = q && forcedTier(window.location.search) !== null ? 'forced' : q?.setting || 'auto';
-    this.slowWatch = null; this.tooSlowWatch = null;
+    this.slowWatch = null; this.tooSlowWatch = null; this.minWatch = null;
     // a phone or tablet never pays for the full-screen bloom (#perf-2: it is a third of the frame on a busy stage and the glow is not missed on a small screen)
     if (window.matchMedia?.('(pointer: coarse)').matches) GT.bloom = false;
     this.device = q ? readDevice() : { ua: '' };
     this.setLite(q ? startsLite({ ...q, search: window.location.search, device: () => this.device }) : false);
-    // a device already found too slow, or a phone known to be very weak, starts at the lower resolution (never under Full)
-    this.setLowRes(GT.lite && this.setting !== 'full' && (!!q?.autoLowRes || veryWeakPhone(this.device)));
+    // a device already found too slow, or a phone known to be very weak, starts at the lower resolution it learnt (never under Full)
+    const learnt = Math.max(Number(q?.autoRes) || 0, q?.autoLowRes ? 1 : 0);
+    this.setResStep(GT.lite && this.setting !== 'full' ? Math.max(learnt, veryWeakPhone(this.device) ? 1 : 0) : 0);
+    // ...and one found too slow even at its lowest resolution starts in the minimum tier
+    this.setMinimal(GT.lite && this.setting !== 'full' && !!q?.autoMinimal);
+    if (q) this.an?.perf('boot', weakReason(this.device) || 'none'); // (what the device said about itself: once a session)
   }
-  /** At most 2 canvas pixels per CSS pixel (quality.js): only a device under 20 fps with reduced effects on. */
-  setLowRes(on) {
-    if (this.lowRes === !!on) return;
-    this.lowRes = !!on;
+  /** The canvas resolution step (quality.js RES_CAPS: the screen's own, 2x, 1.5x, 1x): only for a device too slow with reduced effects. */
+  setResStep(step) {
+    step = Math.max(0, Math.min(3, step | 0));
+    if ((this.resStep | 0) === step && this.resStep != null) return;
+    this.resStep = step;
     if (this.cssW) this.resize();
+  }
+  /** At least one step down (kept for callers that ask yes or no). */
+  get lowRes() { return (this.resStep | 0) > 0; }
+  setLowRes(on) { this.setResStep(on ? Math.max(1, this.resStep | 0) : 0); }
+  /** The minimum tier (render.js): at most 30 frames a second, no screen-wide glows, a quarter of the sparks. */
+  setMinimal(on) {
+    GT.minimal = !!on;
+    this.juice.particles.thin = this.setting === 'full' ? 0 : on ? 3 : sparkThinning(this.device || { ua: '' }, GT.lite);
+    this.host.onMinimal?.(GT.minimal);
   }
   setLite(on) {
     GT.lite = !!on; this.juice.particles.thin = this.setting === 'full' ? 0 : sparkThinning(this.device || { ua: '' }, !!on);
@@ -252,7 +270,7 @@ export class Game {
   resize() {
     // The screen's own pixel ratio (3 bounds the fill cost; a 2-cap for everyone blurred 3x phones). Only a device
     // too slow even with reduced effects is capped at 2 (quality.js).
-    const dpr = canvasDpr(window.devicePixelRatio, this.lowRes);
+    const dpr = canvasDpr(window.devicePixelRatio, this.resStep);
     // A hidden or collapsing iframe (Safari, P4D 0.6.1) reports 0x0: the scale became NaN, the camera's eases kept the NaN for
     // ever and the first gradient threw every frame. Keep the last real size; before the first one, draw 1x1 until it comes.
     let w = window.innerWidth, h = window.innerHeight;
@@ -378,6 +396,22 @@ export class Game {
     this.juice.update(dt);
     if (ev === 'done') this._win(false);
     this._hud();
+  }
+
+  /**
+   * FLICK AND HOLD = THE DOUBLE JUMP (touch; owner, 3 Dec 2026: almost every phone and tablet player failed Spark's double-jump
+   * wall, which needed two flicks in quick succession). A jump that left the ground with the stick pushed up and still held at the
+   * top of its rise jumps again by itself, once. A short flick stays a single jump; keys and pads are untouched (their up is
+   * never `uiRise`).
+   */
+  _holdDoubleJump() {
+    const p = this.player;
+    // let go, or landed: nothing pending
+    if (!this.uiRise || p.onGround) { this._holdJump = null; return; }
+    // only a jump from the ground arms it (it leaves the air jump unspent; a walk off a ledge with the stick up never jumps by itself)
+    if (this._holdJump == null) { if (p.justJumped && p.airJumps > 0) this._holdJump = 'armed'; return; }
+    if (this._holdJump !== 'armed' || this.world.flight || p.wallDir !== 0 || p.airJumps <= 0 || p.dashing) return;
+    if (p.vy > -HOLD_DOUBLE_APEX_VY) { this._holdJump = 'spent'; this._jumpInput(); }
   }
 
   _jumpInput() {
@@ -575,12 +609,22 @@ export class Game {
     if (!this.held && this.phase === 'playing' && !this.host.isPaused() && (this.frameWatch ||= createFrameWatch()).frame(dt)) GT.bloom = false; // a slow device: drop the full-screen glow
     // ...and one that stays under 25 fps gets the whole reduced tier, remembered for next time (setting Auto only)
     if (!GT.lite && !this.held && this.setting === 'auto' && this.host.quality && this.phase === 'playing' && !this.host.isPaused() && (this.slowWatch ||= createSlowWatch()).frame(dt)) {
-      this.setLite(true); this.host.onSlow?.();
+      this.setLite(true); this.host.onSlow?.(); this.an?.perf('tier', 'lite');
     }
-    // still under 20 fps with reduced effects: a screen denser than 2x is then drawn at 2x
-    if (GT.lite && !this.lowRes && !this.held && (this.setting === 'auto' || this.setting === 'lite') && this.host.quality && window.devicePixelRatio > 2
-      && this.phase === 'playing' && !this.host.isPaused() && (this.tooSlowWatch ||= createSlowWatch(TOO_SLOW)).frame(dt)) {
-      this.setLowRes(true); this.host.onTooSlow?.();
+    // still too slow with reduced effects: the canvas steps down — a screen denser than 2x to 2x (under 20 fps), then 1.5x and 1x
+    // (under 15 fps) — and at the lowest step, still under 12 fps, the minimum tier (quality.js #perf-3)
+    if (GT.lite && !GT.minimal && !this.held && (this.setting === 'auto' || this.setting === 'lite') && this.host.quality
+      && this.phase === 'playing' && !this.host.isPaused()) {
+      const next = nextResStep(this.resStep | 0, window.devicePixelRatio);
+      if (next != null) {
+        if ((this.tooSlowWatch ||= createSlowWatch(limitsForStep(next))).frame(dt)) {
+          this.setResStep(next); this.tooSlowWatch = null; this.host.onTooSlow?.(next);
+          this.an?.perf('tier', `res${['full', '2', '15', '1'][next]}`);
+        }
+      } else if ((this.minWatch ||= createSlowWatch(UNDER_12)).frame(dt)) {
+        this.setMinimal(true); this.host.onTooSlowMin?.();
+        this.an?.perf('tier', 'minimal');
+      }
     }
     dt = Math.min(dt, 0.05);
     this._pollPad();
@@ -629,6 +673,10 @@ export class Game {
       beam: this.input.beamHeld,
       radial: this.input.radialHeld
     });
+    // the minimum tier (quality.js #perf-3) draws at most ~30 frames a second; the world still steps on its fixed clock
+    if (GT.minimal && t - (this._drewAt ?? -1e9) < MIN_TIER_FRAME_MS) return;
+    this._drewAt = t;
+    this.an?.drew(t); // (analytics: the frame rate players really see — perf / fps)
     drawScene(this.ctx, this.cssW, this.cssH, this._rs());
     if (this.editor.enabled) {
       const v = this.computeView();
@@ -810,6 +858,7 @@ export class Game {
     T.beam = T.radial = false;
     this.input.moveDir = this._moveDir();
     this.input.jumpHeld = K.up || this.uiRise || !!P.up || !!D.up;
+    this._holdDoubleJump();
     this.input.downHeld = K.down || !!P.down || !!D.down;
     // Boss intro: the arena is shown, the name plate slides in, and control is
     // locked for a beat so the first volley never lands before the player reads it.

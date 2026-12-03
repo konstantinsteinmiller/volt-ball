@@ -10,7 +10,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } f
 import { useI18n } from 'vue-i18n'
 import { riding, tutor, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
-import { stickJump } from '@/game/volt/stickJump'
+import { createStickJump, stickJumpStep } from '@/game/volt/stickJump'
 
 const { t } = useI18n()
 const pressed = new Set<string>()
@@ -29,6 +29,7 @@ const setUp = (on: boolean): void => {
   voltGame.value?.setTouchRise(on)
 }
 let stickId = -1
+const jumpState = createStickJump()
 let reach = 40
 // the push is measured from where the thumb LANDED, never from the drawn base: a base kept on screen near an edge sits a little
 // away from the thumb, and measured from it a thumb landing high in the zone jumped, one at the left edge walked (playtest-2)
@@ -43,7 +44,7 @@ const stickMoveTo = (e: PointerEvent): void => {
   if (kl > kr) { kx = kx / kl * kr; ky = ky / kl * kr }
   knob.x = kx; knob.y = ky
   voltGame.value?.setTouchMove(Math.abs(dx) / reach < DEAD ? 0 : Math.sign(dx))
-  const next = stickJump(knob.up, dx, dy, reach)
+  const next = stickJumpStep(jumpState, dx, dy, reach) // (a small pump of the thumb is a second flick: stickJump.ts)
   if (next) setUp(next === 'fire')
 }
 const stickDown = (e: PointerEvent): void => {
@@ -66,6 +67,7 @@ const stickMove = (e: PointerEvent): void => { if (e.pointerId === stickId) stic
 const stickUp = (e: PointerEvent): void => {
   if (e.pointerId !== stickId) return
   stickId = -1; knob.on = false; knob.x = knob.y = 0; knob.cx = knob.cy = -1
+  jumpState.up = false; jumpState.peak = jumpState.trough = 0
   setUp(false)
   voltGame.value?.setTouchMove(0)
 }
@@ -88,14 +90,25 @@ const checkNear = (): void => {
 // discharge button; tip targets hid under them on a phone). Each one fades on its own while the hero is under it.
 const actsEl = ref<HTMLElement | null>(null)
 const nearAct = reactive({ beam: false, radial: false, dash: false } as Record<string, boolean>)
+// ...and a foe behind a button (owner, 3 Dec 2026): the buttons stand at 80 % and drop to 60 % while a live foe (or the boss) is
+// under one, so the player sees what is coming; back to 80 % once the area is clear
+const foeAct = reactive({ beam: false, radial: false, dash: false } as Record<string, boolean>)
+interface Box { x: number, y: number, w: number, h: number, alive?: boolean }
+const FOE_PAD = 10 // css px: a foe touching the button's edge counts
 const checkActs = (): void => {
-  const g = voltGame.value as { player?: { cx: number, cy: number }, _view?: { camX: number, camY: number, scale: number } } | null
+  const g = voltGame.value as { player?: { cx: number, cy: number }, _view?: { camX: number, camY: number, scale: number }, world?: { enemies?: Box[], boss?: Box | null } } | null
   const box = actsEl.value
   if (!g?.player || !g._view || !box) return
   const v = g._view, hx = (g.player.cx - v.camX) * v.scale, hy = (g.player.cy - v.camY) * v.scale
+  const foes: Box[] = (g.world?.enemies ?? []).filter((e) => e.alive)
+  if (g.world?.boss?.alive) foes.push(g.world.boss)
   for (const el of Array.from(box.querySelectorAll<HTMLElement>('[data-coach]'))) {
     const r = el.getBoundingClientRect(), k = el.dataset.coach!
     nearAct[k] = hx > r.left - 30 && hx < r.right + 30 && hy > r.top - 30 && hy < r.bottom + 30
+    foeAct[k] = foes.some((e) => {
+      const l = (e.x - v.camX) * v.scale, t = (e.y - v.camY) * v.scale
+      return l < r.right + FOE_PAD && l + e.w * v.scale > r.left - FOE_PAD && t < r.bottom + FOE_PAD && t + e.h * v.scale > r.top - FOE_PAD
+    })
   }
 }
 onMounted(() => { nearTimer = setInterval(() => { checkNear(); checkActs() }, 120) })
@@ -154,15 +167,15 @@ const fit = (el: HTMLElement): void => {
     .actions(ref="actsEl")
       //- the quarter-circle arc the two skill buttons sit on, drawn faintly around the main one
       .act-arc(aria-hidden="true")
-      button.act.is-beam(:class="{ 'is-near': nearAct.beam }" v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
+      button.act.is-beam(:class="{ 'is-near': nearAct.beam, 'is-foe': foeAct.beam }" v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
         span.act-face(v-if="ICON[beamAct]")
           img.act-icon(:class="`i-${beamAct}`" :src="ICON[beamAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${beamAct}`) }}
-      button.act.is-burst(:class="{ 'is-near': nearAct.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
+      button.act.is-burst(:class="{ 'is-near': nearAct.radial, 'is-foe': foeAct.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
         span.act-face(v-if="ICON[burstAct]")
           img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${burstAct}`) }}
-      button.act.is-dash(:class="{ 'is-near': nearAct.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
+      button.act.is-dash(:class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t('volt.touch.dash') }}
@@ -202,6 +215,15 @@ const fit = (el: HTMLElement): void => {
 @media (pointer: coarse)
   .touch-controls
     display: flex
+
+// A NARROW PORTRAIT PHONE (0.7.1 playtest, Mali-G57 phone at 384 css px wide): the arc's rem floors made the cluster 219 px wide,
+// so the dash button stood right against the stick and the lesson's lit ring around it. In portrait the buttons are also capped
+// by the screen's WIDTH (18 % and 23 % of it): on a 384 px phone the cluster starts 33 px right of the stick (still over 4 rem a
+// button: thumb-sized).
+@media (max-aspect-ratio: 1/1)
+  .touch-controls
+    --act-w: min(clamp(5.2rem, 17.6vmin, 7.9rem), 18vw)
+    --act-main: min(clamp(6.6rem, 23vmin, 10.4rem), 23vw)
 
 // the left half of the screen below the top bar takes the thumb; the base is only drawn
 .stick-zone
@@ -361,10 +383,16 @@ const fit = (el: HTMLElement): void => {
   text-transform: uppercase
   white-space: nowrap
   color: var(--ui-ink)
-  transition: opacity 0.2s ease-out
+  // 80 % at rest, so the play behind shows through (owner, 3 Dec 2026); a pressed button is solid
+  opacity: 0.8
+  transition: opacity 0.3s ease-out
   &.is-on, &:active
     transform: scale(0.92)
     filter: brightness(1.3)
+    opacity: 1
+  // a foe is behind it: fade further so it can be seen (and back once the area is clear)
+  &.is-foe:not(.is-on)
+    opacity: 0.6
   // the hero is under it: it steps aside, as the stick does (still pressable)
   &.is-near:not(.is-on)
     opacity: 0.4

@@ -220,7 +220,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawDynamo');
   if (world.exit && world.exitLocked) drawGateLock(ctx, world, world.exit, time);
   mk('drawGateLock');
-  drawScorches(ctx, juice);
+  if (!TUNING.minimal) drawScorches(ctx, juice); // (the minimum tier, quality.js #perf-3: decoration only)
   mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
   mk('drawEnemies');
@@ -234,7 +234,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawBoss');
   if (!CLEAN_FEED) drawBossPointer(ctx, world, view, time);
   mk('drawBossPointer');
-  drawDebris(ctx, juice);
+  if (!TUNING.minimal) drawDebris(ctx, juice);
   mk('drawDebris');
   drawProjectiles(ctx, world);
   mk('drawProjectiles');
@@ -268,7 +268,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawBolts');
   drawRings(ctx, juice);
   mk('drawRings');
-  drawPuffs(ctx, juice);
+  if (!TUNING.minimal) drawPuffs(ctx, juice);
   mk('drawPuffs');
   drawParticles(ctx, juice);
   mk('drawParticles');
@@ -291,15 +291,15 @@ export const drawScene = (ctx, cssW, cssH, st) => {
     ctx.fillStyle = juice.flashCol; ctx.fillRect(0, 0, cssW, cssH);
     ctx.globalAlpha = 1;
   }
-  // inside a B-side room the screen's edges glow gold: the run is on, no hits
-  if (st.bside) {
+  // inside a B-side room the screen's edges glow gold: the run is on, no hits (not in the minimum tier: a screen-wide gradient)
+  if (st.bside && !TUNING.minimal) {
     const g = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.4, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.78);
     g.addColorStop(0, 'rgba(255,200,40,0)'); g.addColorStop(1, `rgba(255,200,40,${0.22 + 0.06 * Math.sin(time * 3)})`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, cssW, cssH);
   }
   // low-Volt / debt vignette: the screen closes in as power runs out
   const vf = player.volt / TUNING.voltMax;
-  if (player.alive && vf < 0.25) {
+  if (player.alive && vf < 0.25 && !TUNING.minimal) { // (the minimum tier keeps the bar, the heartbeat and the red HUD instead)
     const k = clamp((0.25 - vf) / 0.25, 0, 1) * (0.55 + 0.25 * Math.sin(time * (vf < 0 ? 14 : 6)));
     const g = ctx.createRadialGradient(cssW / 2, cssH / 2, Math.min(cssW, cssH) * 0.35, cssW / 2, cssH / 2, Math.max(cssW, cssH) * 0.75);
     g.addColorStop(0, 'rgba(255,40,70,0)'); g.addColorStop(1, `rgba(255,40,70,${0.45 * k})`);
@@ -2192,9 +2192,11 @@ const drawFlyby = (ctx, W, H, f, time) => {
   if (f.bolt > 0) {
     const k = clamp(f.bolt / 0.35, 0, 1);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const fg = ctx.createRadialGradient(f.boltX, H * 0.72, 0, f.boltX, H * 0.72, W * 0.4);
-    fg.addColorStop(0, `rgba(150,200,255,${0.28 * k})`); fg.addColorStop(1, 'rgba(150,200,255,0)');
-    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+    if (!TUNING.minimal) { // (a screen-wide glow: not in the minimum tier)
+      const fg = ctx.createRadialGradient(f.boltX, H * 0.72, 0, f.boltX, H * 0.72, W * 0.4);
+      fg.addColorStop(0, `rgba(150,200,255,${0.28 * k})`); fg.addColorStop(1, 'rgba(150,200,255,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+    }
     strokeBolt(ctx, f.boltX0, f.boltY0, f.boltX, H * 0.74, f.seed, { amp: 40, w: 2.4, col: '#7fb8ff', core: '#ffffff', alpha: 0.9 * k, branches: 4, seg: 18 });
     ctx.restore();
   }

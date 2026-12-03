@@ -168,6 +168,39 @@ const BUTTON_LOOK: Record<string, { hi: string; lo: string; edge: string }> = {
 }
 const PAD: Record<string, [string, string]> ={ weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
 
+type StickArt = { base: Spr; knob: Spr; arrow: Spr | null }
+/** The painted thumbstick's pieces, or null while the base or the knob is not in (the drawn glyph stands in). */
+const paintedStick = (): StickArt | null => {
+  const base = sprite('ui/stick-base') as Spr | null, knob = sprite('ui/stick-knob') as Spr | null
+  return base && knob ? { base, knob, arrow: sprite('ui/stick-arrow') as Spr | null } : null
+}
+/** One flick a little over every second: rest (0–.2), push up (.2–.42), hold at the top (.42–.72), spring back (.72–1). */
+export const flickPhase = (t: number): number => {
+  const c = (t * 0.9) % 1
+  if (c < 0.2) return 0
+  if (c < 0.42) { const k = (c - 0.2) / 0.22; return 1 - (1 - k) * (1 - k) }
+  if (c < 0.72) return 1
+  const k = (c - 0.72) / 0.28; return 1 - k * k
+}
+/** The flick-up helper's opacity (painted or drawn). */
+export const STICK_HELPER_ALPHA = 0.8
+const drawPaintedStick = (ctx: CanvasRenderingContext2D, a: StickArt, x: number, y: number, s: number, lit: boolean): void => {
+  const k = flickPhase(performance.now() / 1000)
+  const a0 = ctx.globalAlpha
+  const D = s * 1.75 // the base's width: the size of the drawn glyph's disc
+  const bh = D * a.base.meta.h / a.base.meta.w
+  ctx.drawImage(a.base.img, x - D / 2, y - bh / 2, D, bh)
+  // the knob: half the base, pushed up toward the base's top notch (a quarter of the base at the top of the flick)
+  const kw = D * 0.5, kh = kw * a.knob.meta.h / a.knob.meta.w
+  ctx.drawImage(a.knob.img, x - kw / 2, y - kh / 2 - k * D * 0.24, kw, kh)
+  if (a.arrow) { // the arrow above the base: it swells and brightens as the knob reaches the top
+    const aw = s * (0.85 + 0.25 * k), ah = aw * a.arrow.meta.h / a.arrow.meta.w
+    ctx.globalAlpha = a0 * (lit ? 1 : 0.55 + 0.45 * k)
+    ctx.drawImage(a.arrow.img, x - aw / 2, y - bh / 2 - ah - s * 0.08 - k * s * 0.12, aw, ah)
+    ctx.globalAlpha = a0
+  } else upArrow(ctx, x, y - s * 1.2, s * 0.42, lit ? SULFUR : CREAM)
+}
+
 /**
  * The input for `coach` as the player's own device shows it: a keycap (and the mouse
  * for the shot) on a keyboard, the pad's face button, or a small COPY of the touch
@@ -177,7 +210,12 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
   if (!(s > 2)) return // a pop still easing in from nothing
   ctx.save()
   if (mode === 'touch') {
-    if (coach === 'jump') { // jump lives on the stick: its base, the knob pushed up, and a fat up arrow (no word)
+    const stick = coach === 'jump' ? paintedStick() : null
+    // the flick-up helper stands at 80 %, as the touch buttons do (owner, 3 Dec 2026: the play behind it shows through)
+    if (coach === 'jump') ctx.globalAlpha *= STICK_HELPER_ALPHA
+    if (stick) { // THE PAINTED THUMBSTICK (stick-ui sheet; owner, 3 Dec 2026): its knob flicks up inside its base, the arrow pulses above
+      drawPaintedStick(ctx, stick, x, y, s, lit)
+    } else if (coach === 'jump') { // jump lives on the stick: its base, the knob pushed up, and a fat up arrow (no word)
       ctx.beginPath(); ctx.arc(x, y + 3, s * 0.85, 0, TAU); ctx.fillStyle = INK; ctx.fill()
       ctx.beginPath(); ctx.arc(x, y, s * 0.85, 0, TAU); ctx.fillStyle = lit ? '#2a6f9c' : '#1d3f63'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
       ctx.beginPath(); ctx.arc(x, y - s * 0.32, s * 0.4, 0, TAU); ctx.fillStyle = lit ? '#9ff3ff' : '#4fc3e8'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke()

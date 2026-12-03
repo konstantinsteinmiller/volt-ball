@@ -21,3 +21,28 @@ export const stickJump = (up: boolean, dx: number, dy: number, reach: number): '
   if (up && -dy / reach < UP_REARM) return 'release'
   return null
 }
+
+/**
+ * THE PUMP (owner, 3 Dec 2026: "almost all mobile and tablet players fail the double-jump wall: it needs two flicks in quick
+ * succession"). Pulling all the way back under UP_REARM and flicking past UP_FIRE again is two full strokes of a thumb. So a
+ * held stick also lets go once the knob drops REPUMP below the highest push of this flick, and fires again once it rises REPUSH
+ * above the lowest point after that (and is past UP_FIRE): a small pump of the thumb is a second flick.
+ */
+export const REPUMP = 0.25
+export const REPUSH = 0.15
+
+export interface StickJumpState { up: boolean; peak: number; trough: number }
+export const createStickJump = (): StickJumpState => ({ up: false, peak: 0, trough: 0 })
+
+/** `stickJump` with the pump: updates `s` and returns 'fire', 'release' or null. */
+export const stickJumpStep = (s: StickJumpState, dx: number, dy: number, reach: number): 'fire' | 'release' | null => {
+  const push = upPush(dx, dy, reach)
+  if (s.up) {
+    s.peak = Math.max(s.peak, push)
+    if (-dy / reach < UP_REARM || push < s.peak - REPUMP) { s.up = false; s.trough = push; return 'release' }
+    return null
+  }
+  s.trough = Math.min(s.trough, push)
+  if (push >= UP_FIRE && push >= s.trough + REPUSH) { s.up = true; s.peak = push; return 'fire' }
+  return null
+}
