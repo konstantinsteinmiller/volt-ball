@@ -158,6 +158,7 @@ export default {
       'title': "メダル"
     },
     'tip': {
+      'walljump': "ジャンプして壁の方へ押し続け、もう一度ジャンプ！",
       'beacon': "ビーコンで復帰地点を保存",
       'spring': "バネに乗って跳べ",
       'crumble': "ひび割れた床は崩れる",

@@ -158,6 +158,7 @@ export default {
       'title': "Medaliai"
     },
     'tip': {
+      'walljump': "Šok, laikyk link sienos, šok dar kartą!",
       'beacon': "Švyturiai įsimena tavo vietą",
       'spring': "Šok ant spyruoklės ir skrisk",
       'crumble': "Įtrūkusios plokštės krenta",

@@ -158,6 +158,7 @@ export default {
       'title': "Médailles"
     },
     'tip': {
+      'walljump': "Saute, maintiens vers le mur, ressaute !",
       'beacon': "Les balises gardent ta place",
       'spring': "Saute sur les ressorts",
       'crumble': "Les dalles fissurées tombent",

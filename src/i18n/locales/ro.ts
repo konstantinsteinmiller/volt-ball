@@ -158,6 +158,7 @@ export default {
       'title': "Medalii"
     },
     'tip': {
+      'walljump': "Sari, ține spre perete, sari din nou!",
       'beacon': "Balizele îți salvează locul",
       'spring': "Aterizează pe arc și zboară",
       'crumble': "Plăcile crăpate cad",

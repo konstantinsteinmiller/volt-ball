@@ -158,6 +158,7 @@ export default {
       'title': "메달"
     },
     'tip': {
+      'walljump': "점프하고 벽 쪽으로 누른 채 다시 점프!",
       'beacon': "비콘이 위치를 저장해요",
       'spring': "스프링을 밟고 날아올라요",
       'crumble': "금 간 발판은 무너져요",

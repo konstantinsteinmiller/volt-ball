@@ -158,6 +158,7 @@ export default {
       'title': "Medali"
     },
     'tip': {
+      'walljump': "Lompat, tahan ke arah dinding, lompat lagi!",
       'beacon': "Suar menyimpan posisimu",
       'spring': "Mendarat di pegas dan melesat",
       'crumble': "Lempeng retak akan jatuh",

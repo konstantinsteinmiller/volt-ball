@@ -158,6 +158,7 @@ export default {
       'title': "Madalyalar"
     },
     'tip': {
+      'walljump': "Zıpla, duvara doğru bas, tekrar zıpla!",
       'beacon': "İşaret kuleleri yerini kaydeder",
       'spring': "Yaya bas ve fırla",
       'crumble': "Çatlak bloklar düşer",

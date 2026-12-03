@@ -37,8 +37,23 @@ export const initNewFoe = (e, def) => {
   if (e.type === 'jelly') e.swell = 0;
   if (e.type === 'snail') { e.closed = 0; e.dir = -1; e.shootT = 1.5; }
   if (e.type === 'spider') { e.anchorY = def.y1 ?? def.y - 130; e.shootT = 1.4; }
-  if (e.type === 'mimic') { e.state = 'disguised'; e.noContact = true; }
+  if (e.type === 'mimic') { e.state = 'disguised'; e.noContact = true; e.landY = null; }
   if (e.type === 'wheel') { e.top = def.y1 ?? def.y; e.along = def.along ?? 0; e.stun = 0; e.rot = 0; }
+};
+
+/**
+ * The top of the floor under a foe's home spot (the nearest platform top at or below its box's floor, within 400), or null.
+ * Found once and kept on the foe: what stands on the floor must not bob into it or hover over it (owner, 3 Dec 2026).
+ */
+export const floorBelow = (world, e) => {
+  if (e.floorY !== undefined) return e.floorY;
+  const by = (e.baseY ?? e.y) + e.h;
+  let best = null;
+  for (const p of world.platforms || []) {
+    if (p.off || p.move || p.x >= e.x + e.w - 4 || p.x + p.w <= e.x + 4 || p.y < by - 8 || p.y > by + 400) continue;
+    if (best == null || p.y < best) best = p.y;
+  }
+  return (e.floorY = best);
 };
 
 const ballNear = (e, player, dx, dy) => player?.alive && Math.abs(player.cx - (e.x + e.w / 2)) < dx && Math.abs(player.cy - (e.y + e.h / 2)) < dy;
@@ -176,7 +191,11 @@ const mimic = (world, e, dt, player) => {
     e.dir = towards(e, player);
     e.x = clamp(e.x + e.dir * T.mimicSpeed * dt, e.x1 - 200, e.x2 + 200);
   }
-  e.y = e.baseY - Math.abs(Math.sin(e.hop)) * 22;
+  // it sat at a capsule's height; awake, it drops to the floor and every hop lands on it (it hopped in mid-air before)
+  const floor = floorBelow(world, e);
+  const ground = floor != null ? floor - e.h : e.baseY;
+  e.landY = e.landY == null ? e.baseY : approach(e.landY, ground, 260 * dt);
+  e.y = e.landY - Math.abs(Math.sin(e.hop)) * 22;
   e.act = e.biteT > 0 ? 0.65 : 0;
 };
 export const reveal = (e) => {

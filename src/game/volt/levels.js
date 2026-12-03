@@ -815,7 +815,7 @@ export const LEVELS = [
       { x: 1000, y: 1576, type: 'shooter', hp: 900, w: 50, h: 64 },    // MID (left of gate)
       { x: 600, y: 1600, type: 'charger', x1: 300, x2: 1000 },
       { x: 760, y: 1100, type: 'charger', x1: 620, x2: 880 },          // TOP
-      { x: 1500, y: 1076, type: 'shooter', hp: 1800, w: 54, h: 60 },
+      { x: 1500, y: 1080, type: 'shooter', hp: 1800, w: 54, h: 60 },
       { x: 1060, y: 1000, type: 'float', x1: 960, x2: 1180 },          // floater over the dash-gap
       { x: 1700, y: 1100, type: 'charger', x1: 1500, x2: 1900 },
       { x: 2480, y: 980, type: 'float', x1: 2360, x2: 2640 },

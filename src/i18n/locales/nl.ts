@@ -158,6 +158,7 @@ export default {
       'title': "Medailles"
     },
     'tip': {
+      'walljump': "Spring, houd richting de muur, spring opnieuw!",
       'beacon': "Bakens bewaren je plek",
       'spring': "Land op veren en schiet omhoog",
       'crumble': "Gebarsten platen vallen",

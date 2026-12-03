@@ -158,6 +158,7 @@ export default {
       'title': "Medaljer"
     },
     'tip': {
+      'walljump': "Hopp, hold mot veggen, hopp igjen!",
       'beacon': "Fyrene lagrer plassen din",
       'spring': "Land på fjæra og fly",
       'crumble': "Sprukne plater faller",

@@ -158,6 +158,7 @@ export default {
       'title': "Mitalit"
     },
     'tip': {
+      'walljump': "Hyppää, pidä kohti seinää, hyppää uudelleen!",
       'beacon': "Majakat tallentavat paikkasi",
       'spring': "Laskeudu jouselle ja lennä",
       'crumble': "Haljenneet laatat putoavat",

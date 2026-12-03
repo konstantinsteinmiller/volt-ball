@@ -158,6 +158,7 @@ export default {
       'title': "Medaljer"
     },
     'tip': {
+      'walljump': "Hoppa, håll mot väggen, hoppa igen!",
       'beacon': "Fyrar sparar din plats",
       'spring': "Landa på fjädern och flyg",
       'crumble': "Spruckna plattor faller",

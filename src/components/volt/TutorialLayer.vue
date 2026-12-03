@@ -25,7 +25,7 @@ import { primaryCode, type Action } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, FINGER_DOWN, countdownRadius, countdownSpot, fingerDist, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, FINGER_DOWN, countdownRadius, countdownSpot, fingerDist, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawSeq, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -47,10 +47,10 @@ let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
 let mode: InputMode = 'keys'
 let touchShown = false, touchCheckT = 0, keysSeen = false
 // the caps carry the player's own keys, in the letters of this keyboard (refreshed every frame: a rebinding shows at once)
-const keyText: Record<string, string> = { right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T', jump: '' }
+const keyText: Record<string, string> = { left: 'A', right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T', jump: '' }
 const refreshKeys = (): void => {
   const kt = (a: Action): string => keyLabel(primaryCode(a), t as KeyWords)
-  keyText.right = kt('right'); keyText.beam = kt('beam'); keyText.radial = kt('radial'); keyText.dash = kt('dash'); keyText.weapon = kt('weapon'); keyText.tank = kt('tank')
+  keyText.left = kt('left'); keyText.right = kt('right'); keyText.beam = kt('beam'); keyText.radial = kt('radial'); keyText.dash = kt('dash'); keyText.weapon = kt('weapon'); keyText.tank = kt('tank')
   keyText.jump = primaryCode('jump') === 'Space' ? '' : kt('jump') // '' draws the space bar itself
 }
 
@@ -218,7 +218,10 @@ const frame = (now: number): void => {
       drawHoldRing(ctx, gx, gy, s * 2, R.holdProg, clock)
       drawTag(ctx, gt.hold, gx, gy - s * 2 - 14, COL.CREAM, font, Math.round(s * 0.7)) // above the ring: never over the ball
     }
-    drawGlyph(ctx, m, R.coach, gx, gy, s, pulse > 0.6 || R.holdProg > 0, gt, font)
+    // the wall jump is THREE inputs (owner, 3 Dec 2026: "nothing teaches that wall jumps are possible by jumping and sticking to the
+    // wall with the controls"): jump › toward the wall (Spark's block is to the right) › jump, each lit in turn
+    if (R.lesson === 'walljump') drawSeq(ctx, m, ['jump', 'right', 'jump'], gx, gy, s * 1.05, calm ? 0 : clock, gt, font)
+    else drawGlyph(ctx, m, R.coach, gx, gy, s, pulse > 0.6 || R.holdProg > 0, gt, font)
     if (btn && R.coach === 'jump') drawFlick(ctx, btn, calm ? 0.3 : clock)
     else if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold, R.holdProg)
   }
@@ -323,13 +326,8 @@ const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: numb
     const sub = chip ? { x: chip.left + chip.width / 2, y: chip.bottom, r: chip.height * 0.6 } : lessonSubject(tip.spots || [], S, v, ball)
     if (sub) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, time)
   }
-  if (tip.seq && shown) { // a move made of several presses (the dash gap: jump, jump, dash): all of them in a row over the ball
-    const n = tip.seq.length, gap = 46, x0 = ball.x - (gap * (n - 1)) / 2
-    tip.seq.forEach((kind: string, i: number) => {
-      const lit = ((time * 1.6) | 0) % n === i
-      drawGlyph(ctx, m, kind, x0 + i * gap, ball.y - 120, 18, lit, glyphText(), font)
-      if (i < n - 1) drawTag(ctx, '›', x0 + i * gap + gap / 2, ball.y - 120, COL.CREAM, font, 18)
-    })
+  if (tip.seq && shown) { // a move made of several presses (the dash gap: jump, jump, dash; the wall jump): all of them in a row over the ball
+    drawSeq(ctx, m, tip.seq, ball.x, ball.y - 120, 22, time, glyphText(), font)
   }
   if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
     drawFinger(ctx, chip, time, false, 0)

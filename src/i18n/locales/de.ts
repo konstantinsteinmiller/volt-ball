@@ -158,6 +158,7 @@ export default {
       'title': "Medaillen"
     },
     'tip': {
+      'walljump': "Spring, halte zur Wand, spring erneut!",
       'beacon': "Leuchtfeuer sichern deinen Platz",
       'spring': "Auf Federn landen und abheben",
       'crumble': "Rissige Platten stürzen ab",

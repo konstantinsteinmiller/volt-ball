@@ -44,7 +44,7 @@ import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } fr
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
-import { drawScene, PERF, flybyPath, flybyArt, TAUNT_FROM } from './render.js';
+import { drawScene, drawEnemies, PERF, flybyPath, flybyArt, TAUNT_FROM } from './render.js';
 import { loadArt } from './art.js';
 import { actionForCode } from './keyBindings';
 import { observeKey } from './keyLabels';
@@ -96,7 +96,7 @@ export class Game {
    * @param {HTMLCanvasElement} canvas
    * @param {{ ui: any, t: (key: string, params?: object) => string, isPaused: () => boolean,
    *           load: () => any, save: (s: any) => void, onPhase?: (phase: string) => void, onPlayTime?: (dt: number) => void, canContinue?: () => boolean, onHappy?: () => void,
-   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean, bolt?: { load: () => boolean, save: (on: boolean) => void },
+   *           quality?: () => { setting?: string, autoLite?: boolean, autoLowRes?: boolean }, onSlow?: () => void, onTooSlow?: (step?: number) => void, onTooSlowMin?: () => void, onLite?: (on: boolean) => void, ghostOn?: () => boolean, goldenOn?: () => boolean, bolt?: { load: () => boolean, save: (on: boolean) => void },
    *           editor?: boolean, tutorial?: { load: () => any, save: (r: any) => void }, analytics?: (category: string, what: string, action: string) => void,
    *           tips?: { load: () => string[], save: (r: string[]) => void },
    *           cores?: { load: () => number[], save: (stage: number) => void } }} host
@@ -1575,7 +1575,9 @@ export class Game {
       tanks: () => self.prism_state.tanks | 0, useTank: () => self.useTank(), callBolt: () => self.callBolt(),
       skipIntro: () => { self.introT = 0; self.ui.hideBossIntro(); },
       addVolt: (d) => self.player.addVolt(d), setVolt: (v) => { self.player.volt = v; },
-      win: () => self._win(!!self.world.boss), rush: () => self.startRush(), die: () => { self.player.volt = 0; self.player.alive = false; }
+      win: () => self._win(!!self.world.boss), rush: () => self.startRush(), die: () => { self.player.volt = 0; self.player.alive = false; },
+      // draws foes into any canvas exactly as the game does (the ground-contact audit measures where their feet land)
+      drawFoes: (ctx, enemies, time = 0) => drawEnemies(ctx, { enemies }, time, null, null)
     };
     return window.__prism;
   }

@@ -158,6 +158,7 @@ export default {
       'title': "Medaile"
     },
     'tip': {
+      'walljump': "Skoč, drž směr ke zdi a skoč znovu!",
       'beacon': "Majáky uloží tvé místo",
       'spring': "Skoč na pružinu a leť",
       'crumble': "Popraskané desky padají",

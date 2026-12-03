@@ -158,6 +158,7 @@ export default {
       'title': "Medallas"
     },
     'tip': {
+      'walljump': "¡Salta, mantén hacia la pared y vuelve a saltar!",
       'beacon': "Las balizas guardan tu sitio",
       'spring': "Cae en el muelle y sal volando",
       'crumble': "Las losas agrietadas caen",

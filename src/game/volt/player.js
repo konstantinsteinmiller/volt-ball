@@ -69,6 +69,7 @@ export class Player {
     this.invuln = Math.max(0, this.invuln - dt);
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5); // the red flash of a hit: 0.2 s (then the i-frames blink, render.js)
     this.coyote = Math.max(0, this.coyote - dt);
+    this.wallGrace = Math.max(0, (this.wallGrace || 0) - dt);
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     this.dashCd = Math.max(0, this.dashCd - dt);
     this.squash = Math.max(0, this.squash - dt * 7);
@@ -112,11 +113,14 @@ export class Player {
       if (this.jumpBuffer > 0) {
         if (this.onGround || this.coyote > 0) {
           this.vy = -M.jumpVel; this.jumpBuffer = 0; this.coyote = 0; this.airJumps = M.maxAirJumps; this.justJumped = true;
-        } else if (this.wallDir !== 0 && !this.ride) {
-          this.wallJumpX = this.wallDir > 0 ? this.x + this.w : this.x;
-          this.vy = -PT.wallJumpVY; this.vx = -this.wallDir * PT.wallJumpVX;
-          this.facing = -this.wallDir; this.jumpBuffer = 0; this.airJumps = PT.maxAirJumps;
-          this.justWallJumped = true; this.wallDir = 0;
+        } else if ((this.wallDir !== 0 || this.wallGrace > 0) && !this.ride) {
+          // the wall's GRACE (owner, 3 Dec 2026: walls felt like they would not hold): a jump up to wallStickTime after the ball
+          // left a wall — let go of it, or pushed away from it first, as other platformers allow — is still the wall jump
+          const side = this.wallDir || this.lastWallDir;
+          this.wallJumpX = this.wallDir ? (side > 0 ? this.x + this.w : this.x) : this.lastWallX;
+          this.vy = -PT.wallJumpVY; this.vx = -side * PT.wallJumpVX;
+          this.facing = -side; this.jumpBuffer = 0; this.airJumps = PT.maxAirJumps;
+          this.justWallJumped = true; this.wallDir = 0; this.wallGrace = 0;
         } else if (this.airJumps > 0) {
           this.vy = -M.jumpVel; this.airJumps--; this.jumpBuffer = 0; this.justJumped = true;
         }
@@ -134,6 +138,8 @@ export class Player {
     this.y += this.vy * dt;
     this._resolve(solids, 'y');
     this.wallDir = (!this.onGround && wall !== 0) ? wall : 0;
+    if (this.wallDir) { this.wallGrace = PT.wallStickTime; this.lastWallDir = this.wallDir; this.lastWallX = this.wallDir > 0 ? this.x + this.w : this.x; }
+    else if (this.onGround || this.ride) this.wallGrace = 0;
     if (this.onGround) { this.airJumps = M.maxAirJumps; this.coyote = PT.coyoteTime; }
     else if (wasGround) { this.coyote = PT.coyoteTime; }
 

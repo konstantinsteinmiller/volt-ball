@@ -3,7 +3,7 @@
 // All functions operate on the World passed in (no engine state of their own).
 
 import { TUNING } from './tuning.js';
-import { isNewFoe, updateNewFoe, resetNewFoe } from './newFoes.js';
+import { isNewFoe, updateNewFoe, resetNewFoe, floorBelow } from './newFoes.js';
 import { TAU, rrange, clamp, rng, approach, aabbOverlap } from './core.js';
 
 const ET = TUNING;
@@ -16,6 +16,32 @@ const enemyHitsWall = (walls, e, x) => {
     if (s.x < x + e.w && s.x + s.w > x && s.y < e.y + e.h - 2 && s.y + s.h > e.y + 2) return true;
   }
   return false;
+};
+
+/** A hovering foe's bob, kept a little above the floor under its home spot (a drone 20 up bobbing 26 dipped into the ground). */
+const FLOOR_CLEAR = 6;
+const keepOffFloor = (world, e, y) => {
+  const f = floorBelow(world, e);
+  return f == null || f - (e.baseY + e.h) <= 0 ? y : Math.min(y, f - e.h - FLOOR_CLEAR);
+};
+
+/**
+ * The guard with its bubble popped (owner, 3 Dec 2026): the little jet-pack pilot left behind was taken for a harmless leftover,
+ * and players waited at the door it keeps shut. Now it turns to the ball, its eyes blink (render.js) and it plinks small, slow,
+ * weak shots at it from in range: plainly a foe still to beat.
+ */
+const guardFire = (world, e, dt, player) => {
+  if (!player || !player.alive) return;
+  const cx = e.x + e.w / 2, cy = e.y + e.h * 0.35, dx = player.cx - cx, dy = player.cy - cy;
+  e.dir = dx < 0 ? -1 : 1;
+  if (e.gunT == null) e.gunT = ET.guardShotFirst;
+  if (Math.abs(dx) > ET.guardShotRange || Math.abs(dy) > ET.guardShotRange * 0.6) { e.gunT = Math.max(e.gunT, ET.guardShotFirst); return; }
+  e.gunT -= dt;
+  if (e.gunT > 0) return;
+  e.gunT = ET.guardShotEvery;
+  const a = Math.atan2(dy, dx);
+  world.projectiles.push({ x: cx + Math.cos(a) * e.w * 0.5, y: cy + Math.sin(a) * e.w * 0.5, vx: Math.cos(a) * ET.guardShotSpeed, vy: Math.sin(a) * ET.guardShotSpeed, r: 6, dmg: ET.guardShotDrain, from: 'enemy', life: 3, alive: true });
+  e.recoil = 1;
 };
 
 /**
@@ -189,7 +215,7 @@ export const updateEnemies = (world, dt, player) => {
       const span = Math.max(1, e.x2 - e.x1);
       const nx = e.x1 + (Math.sin(e.phase * 1.1) * 0.5 + 0.5) * span;
       if (!enemyHitsWall(walls, e, nx)) e.x = nx;
-      e.y = e.baseY + Math.sin(e.phase * 2.2) * 26;
+      e.y = keepOffFloor(world, e, e.baseY + Math.sin(e.phase * 2.2) * 26);
     } else if (e.type === 'shooter') {
       // armored turret on a pedestal: its gun tracks the player and fires a cannon
       // slug from the MUZZLE (the gun the player sees is the gun that shoots)
@@ -229,7 +255,11 @@ export const updateEnemies = (world, dt, player) => {
       const span = Math.max(1, e.x2 - e.x1);
       const nx = e.x1 + (Math.sin(e.phase * 0.9) * 0.5 + 0.5) * span;
       if (!enemyHitsWall(walls, e, nx)) e.x = nx;
-      e.y = e.baseY + Math.sin(e.phase * 1.7) * 18;
+      // a guard set down ON a floor walks it (legs planted, jets off: render.js); one placed in the air hovers on its jets, and
+      // its bob never dips it into the floor below (it bobbed 18 into and out of the ground, legs dangling: "a jellyfish")
+      if (e.grounded == null) { const f = floorBelow(world, e); e.grounded = f != null && Math.abs(f - (e.baseY + e.h)) <= 6; }
+      e.y = e.grounded ? e.baseY : keepOffFloor(world, e, e.baseY + Math.sin(e.phase * 1.7) * 18);
+      if (!e.shield) guardFire(world, e, dt, player);
     } else if (e.type === 'relay') {
       // shield-generator node: stationary, gently bobs; destroy all to drop the boss shield
       e.y = e.baseY + Math.sin(e.phase * 2) * 4;

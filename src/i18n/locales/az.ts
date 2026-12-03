@@ -158,6 +158,7 @@ export default {
       'title': "Medallar"
     },
     'tip': {
+      'walljump': "Tullan, divara tərəf bas, yenidən tullan!",
       'beacon': "Mayaklar yerini yadda saxlayır",
       'spring': "Yaya en və uç",
       'crumble': "Çatlaq plitələr düşür",

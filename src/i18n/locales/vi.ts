@@ -158,6 +158,7 @@ export default {
       'title': "Huy chương"
     },
     'tip': {
+      'walljump': "Nhảy, giữ hướng vào tường, nhảy tiếp!",
       'beacon': "Trạm đèn lưu vị trí của bạn",
       'spring': "Đáp lên lò xo để bật cao",
       'crumble': "Phiến nứt sẽ rơi",

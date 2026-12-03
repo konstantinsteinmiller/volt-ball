@@ -158,6 +158,7 @@ export default {
       'title': "Medaglie"
     },
     'tip': {
+      'walljump': "Salta, tieni verso il muro e risalta!",
       'beacon': "I fari salvano il tuo posto",
       'spring': "Atterra sulle molle e vola",
       'crumble': "Le lastre crepate cadono",

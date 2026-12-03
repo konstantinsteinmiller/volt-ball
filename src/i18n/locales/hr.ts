@@ -158,6 +158,7 @@ export default {
       'title': "Medalje"
     },
     'tip': {
+      'walljump': "Skoči, drži prema zidu, skoči opet!",
       'beacon': "Svjetionici čuvaju tvoje mjesto",
       'spring': "Skoči na oprugu i poleti",
       'crumble': "Napukle ploče padaju",

@@ -7,7 +7,7 @@ import { updateHazards } from '@/game/volt/hazards.js'
 import { aabbOverlap } from '@/game/volt/core.js'
 
 const DT = 1 / 120 // a decision every 0.1 s by default (`step` frames of 1/120 s: a larger one is a clumsier player)
-const FIELDS = ['x', 'y', 'vx', 'vy', 'facing', 'onGround', 'wallDir', 'sliding', 'airJumps', 'coyote', 'jumpBuffer', 'dashing', 'dashTimer', 'dashCd', 'dashDir', 'dashRefreshed', 'inUpdraft']
+const FIELDS = ['x', 'y', 'vx', 'vy', 'facing', 'onGround', 'wallDir', 'wallGrace', 'lastWallDir', 'lastWallX', 'sliding', 'airJumps', 'coyote', 'jumpBuffer', 'dashing', 'dashTimer', 'dashCd', 'dashDir', 'dashRefreshed', 'inUpdraft']
 const ACTIONS = []
 for (const dir of [0, -1, 1]) for (const btn of ['', 'jump', 'dash']) ACTIONS.push([dir, btn])
 

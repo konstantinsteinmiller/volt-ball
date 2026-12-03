@@ -158,6 +158,7 @@ export default {
       'title': "Medaļas"
     },
     'tip': {
+      'walljump': "Lec, turi pret sienu, lec vēlreiz!",
       'beacon': "Bākas saglabā tavu vietu",
       'spring': "Lec uz atsperes un lido",
       'crumble': "Ieplaisājušas plātnes krīt",

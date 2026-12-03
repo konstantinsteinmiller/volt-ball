@@ -162,6 +162,7 @@ export default {
       'title': "Medals"
     },
     'tip': {
+      'walljump': "Jump, hold toward the wall, jump again!",
       'beacon': "Beacons save your spot",
       'spring': "Land on springs to launch",
       'crumble': "Cracked slabs fall",

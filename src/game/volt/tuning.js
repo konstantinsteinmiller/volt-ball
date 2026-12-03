@@ -79,6 +79,9 @@ export const TUNING = {
   bruteDrain: 14,
   bossBulletDrain: 7,
   enemyBulletDrain: 6,   // turret/shooter bullet
+  // the guard (shielded) once its bubble is popped: small, slow, weak shots at the ball, so the little jet-pack pilot that is left
+  // reads as a foe still to beat (owner, 3 Dec 2026: almost every player took it for a harmless leftover and waited at its door)
+  guardShotDrain: 3, guardShotEvery: 1.7, guardShotSpeed: 240, guardShotRange: 560, guardShotFirst: 0.9,
   capsuleMagnetR: 120,   // capsules within this range drift to the player (B5)
   capsuleMagnetAcc: 2400,
   crackDropHomeDelay: 0.7, // boss-crack capsules hang for this long, then home on the player

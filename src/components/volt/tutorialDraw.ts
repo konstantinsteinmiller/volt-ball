@@ -137,8 +137,8 @@ const label = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number
   ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillStyle = col; ctx.fillText(text, x, y + 1)
 }
-const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, col = INK): void => {
-  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x - s * 0.6, y - s * 0.8); ctx.lineTo(x - s * 0.6, y + s * 0.8); ctx.closePath(); ctx.fill()
+const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, col = INK, dir = 1): void => {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + s * dir, y); ctx.lineTo(x - s * 0.6 * dir, y - s * 0.8); ctx.lineTo(x - s * 0.6 * dir, y + s * 0.8); ctx.closePath(); ctx.fill()
 }
 const mouse = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, lit: boolean, right = false): void => {
   const w = s * 0.8, h = s * 1.15
@@ -166,7 +166,7 @@ const BUTTON_LOOK: Record<string, { hi: string; lo: string; edge: string }> = {
   radial: { hi: '#b08bff', lo: '#7a3fd0', edge: '#efe6ff' },
   dash: { hi: '#c9b4ff', lo: '#6a3fd0', edge: '#efe6ff' }
 }
-const PAD: Record<string, [string, string]> ={ weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
+const PAD: Record<string, [string, string]> ={ left: ['◀', '#6a6f80'], weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
 
 type StickArt = { base: Spr; knob: Spr; arrow: Spr | null }
 /** The painted thumbstick's pieces, or null while the base or the knob is not in (the drawn glyph stands in). */
@@ -220,10 +220,11 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
       ctx.beginPath(); ctx.arc(x, y, s * 0.85, 0, TAU); ctx.fillStyle = lit ? '#2a6f9c' : '#1d3f63'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
       ctx.beginPath(); ctx.arc(x, y - s * 0.32, s * 0.4, 0, TAU); ctx.fillStyle = lit ? '#9ff3ff' : '#4fc3e8'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke()
       upArrow(ctx, x, y - s * 1.2, s * 0.42, lit ? SULFUR : CREAM)
-    } else if (coach === 'right') {
+    } else if (coach === 'right' || coach === 'left') { // the stick pushed that way (the wall jump: toward the wall)
+      const d = coach === 'left' ? -1 : 1
       roundRect(ctx, x - s * 0.75, y - s * 0.75 + 3, s * 1.5, s * 1.5, 8); ctx.fillStyle = INK; ctx.fill()
       roundRect(ctx, x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, 8); ctx.fillStyle = lit ? '#9ff3ff' : '#4a7fb8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
-      arrow(ctx, x + s * 0.05, y, s * 0.38, lit ? INK : CREAM)
+      arrow(ctx, x + s * 0.05 * d, y, s * 0.38, lit ? INK : CREAM, d)
     } else {
       // THE BUTTON'S OWN ICON (owner, 3 Dec 2026: a word in a hexagon — "SPRINTEN" — was hard to read; the real buttons show
       // painted icons): a copy of the touch button, 30 % bigger, its dark socket and the painted icon; the word only while the
@@ -277,6 +278,9 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
   } else if (coach === 'right') {
     cap(ctx, x - s * 0.7, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.right || 'D', x - s * 0.7, y, s * 0.6, font)
     cap(ctx, x + s * 0.7, y, s * 1.15, s * 1.15, lit); arrow(ctx, x + s * 0.72, y, s * 0.3)
+  } else if (coach === 'left') { // the mirror: ← and the key that moves left
+    cap(ctx, x - s * 0.7, y, s * 1.15, s * 1.15, lit); arrow(ctx, x - s * 0.72, y, s * 0.3, INK, -1)
+    cap(ctx, x + s * 0.7, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.left || 'A', x + s * 0.7, y, s * 0.6, font)
   } else if (coach === 'beam' || coach === 'radial') {
     cap(ctx, x - s * 0.62, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || (coach === 'radial' ? 'K' : 'J'), x - s * 0.62, y, s * 0.6, font)
     mouse(ctx, x + s * 0.68, y, s * 1.15, lit, coach === 'radial')
@@ -630,3 +634,23 @@ export const drawPointer = (ctx: CanvasRenderingContext2D, tx: number, ty: numbe
   if (!paintedArrow(ctx, bx, by, ex, ey, true, time)) drawArrow(ctx, bx, by, ex, ey, time)
   ctx.restore()
 }
+
+/**
+ * A move made of several inputs in a row (the wall jump: jump › toward the wall › jump), centred at x, y: each glyph lights in turn,
+ * a › between two. Shared by the wall-jump lesson (TutorialLayer coach) and the tips' `seq`.
+ */
+export const drawSeq = (ctx: CanvasRenderingContext2D, mode: InputMode, seq: string[], x: number, y: number, s: number, time: number, txt: GlyphText, font: string): void => {
+  // each glyph's own width (a keyboard's space bar and its key + arrow pair are wide), with room for a › between two
+  const wide = (k: string): number => mode === 'keys' ? (k === 'jump' && !txt.keys.jump ? 2.6 : k === 'right' || k === 'left' || k === 'beam' || k === 'radial' ? 2.6 : 1.3) * s
+    : mode === 'touch' ? 1.8 * s : 1.5 * s
+  const ws = seq.map(wide), sep = s * 1.1
+  const total = ws.reduce((a, w) => a + w, 0) + sep * (seq.length - 1)
+  let cx = x - total / 2
+  seq.forEach((kind, i) => {
+    const w = ws[i]!
+    drawGlyph(ctx, mode, kind, cx + w / 2, y, s, ((time * 1.6) | 0) % seq.length === i, txt, font)
+    if (i < seq.length - 1) label(ctx, '›', cx + w + sep / 2, y, s * 0.9, font, CREAM)
+    cx += w + sep
+  })
+}
+

@@ -158,6 +158,7 @@ export default {
       'title': "Medaloj"
     },
     'tip': {
+      'walljump': "Saltu, tenu al la muro, saltu denove!",
       'beacon': "Signalfajroj konservas vian lokon",
       'spring': "Surteriĝu sur risorton kaj flugu",
       'crumble': "Fenditaj platoj falas",

@@ -252,3 +252,48 @@ describe('run 2: tips that teach before they bite, and never point at nothing', 
     expect(g.player.ride).toBe(null)
   })
 })
+
+// owner, 3 Dec 2026: "nothing is teaching the player that wall jumps are possible by jumping and sticking to the wall"
+describe('the wall jump is taught to anyone the first-play lesson missed', () => {
+  const atBlock = (g) => { // Spark's chimney, pushed against the block's face (340 tall: past a double jump)
+    g.tut.retire?.()
+    put(g, 1500 - g.player.w - 1, 720 - g.player.h)
+    g.uiMove = 1
+    for (let i = 0; i < 40 && g.tips.cur?.id !== 'walljump'; i++) step(g)
+  }
+  it('pushing into a wall taller than a double jump shows: jump › toward the wall › jump', () => {
+    const { g } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
+    atBlock(g)
+    expect(g.tips.cur?.id).toBe('walljump')
+    expect(g.tips.cur.seq).toEqual(['jump', 'right', 'jump'])
+    expect(g.tips.cur.coach).toBe('jump') // it stays as a live pointer after its freeze
+  })
+  it('the first wall jump ends it and marks it learned for good; a player who already wall-jumped never sees it', () => {
+    const { g, box } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
+    atBlock(g)
+    expect(g.tips.cur?.id).toBe('walljump')
+    g.player.justWallJumped = true; g.tips.postStep()
+    expect(g.tips.cur).toBeNull()
+    expect(box.seen).toContain('walljump')
+    const { g: g2 } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
+    g2.tips.wallJumped = true
+    atBlock(g2)
+    expect(g2.tips.cur?.id).not.toBe('walljump')
+  })
+  it('a wall a double jump clears, a lintel to walk under, or standing still: no tip', () => {
+    const { g } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
+    g.tut.retire?.()
+    put(g, 600 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1 // Spark's double-jump gate: 230 tall, and slick
+    for (let i = 0; i < 40; i++) step(g)
+    expect(g.tips.cur?.id).not.toBe('walljump')
+    put(g, 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 0 // at the block, not pushing
+    for (let i = 0; i < 40; i++) step(g)
+    expect(g.tips.cur?.id).not.toBe('walljump')
+  })
+  it('with the first-play lesson on, Spark leaves it to the lesson', () => {
+    const { g } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
+    g.tut.on = true
+    put(g, 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1
+    expect(FIND.walljump(g)).toBeNull()
+  })
+})

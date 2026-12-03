@@ -619,6 +619,8 @@ const drawSlickWall = (ctx, p, h, view) => {
   ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2);
   ctx.fillStyle = '#ffd23a'; ctx.fillRect(p.x, p.y, p.w, 7);
 };
+/** How wide the steel casing is on each face of a wide slick block. */
+export const slickBand = (p) => Math.floor(Math.min(26, p.w / 4));
 const drawInkSlab = (ctx, p, world, view, time) => {
   const thin = p.h <= 26;
   // the ground runs on below the screen: never a strip of sky under the floor
@@ -655,6 +657,9 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   }
   ctx.fillStyle = INK_LINE; ctx.fillRect(p.x, p.y + capH + 1, p.w, 2.5);
   if (!girder) { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2); }
+  // a WIDE slick block (the robot's crags, the barricade walls, Spark's double-jump gate) keeps its stone top, but both its faces
+  // wear the smooth steel casing: stone takes a cling, steel never does (owner, 3 Dec 2026: these read as climbable stone)
+  if (p.slick) { const band = slickBand(p); drawSlickWall(ctx, { x: p.x, y: p.y, w: band }, h, view); drawSlickWall(ctx, { x: p.x + p.w - band, y: p.y, w: band }, h, view); }
   if (p.move) {
     const off = !!(p.power && !world.powered[p.power]);
     const pod = sprite(off ? 'prop/hover-pod-off' : 'prop/hover-pod');
@@ -1818,6 +1823,18 @@ const RIGS = {
     draw(ctx, e, time) {
       const H = e.h, bodyH = H * 1.0, limbH = H * 0.6;
       const sway = Math.sin(time * 2.2 + e.phase) * 0.18;
+      if (e.grounded) { // set down on a floor: it WALKS — both feet on the ground, a stride from how far it moved, no jets
+        e.stride = (e.stride || 0) + Math.abs(e.x - (e._sx ?? e.x)) / (H * 0.28); e._sx = e.x;
+        const swing = Math.abs(e.vx || 0) > 6 ? Math.sin(e.stride) * 0.45 : 0;
+        const hipY = -limbH * 0.92 * Math.cos(swing);
+        const by = hipY - Math.abs(Math.cos(e.stride)) * H * 0.03 * (swing ? 1 : 0);
+        part(ctx, 'guard-leg', -H * 0.1, hipY, limbH, -swing, 1, 1, true); part(ctx, 'guard-arm', -H * 0.12, by - bodyH * 0.62, limbH, 0.15 - sway * 0.5, 1, 1, true);
+        part(ctx, 'guard-leg', H * 0.12, hipY, limbH, swing);
+        part(ctx, 'guard-body', 0, by - bodyH * 0.42, bodyH);
+        part(ctx, 'guard-arm', H * 0.16, by - bodyH * 0.62, limbH, -0.35 + sway * 0.5);
+        guardTop(ctx, e, H, by, bodyH, time);
+        return;
+      }
       const hipY = -limbH * 0.95;
       jetFlame(ctx, -H * 0.1, -limbH * 0.06, H * 0.35, time, 1);
       jetFlame(ctx, H * 0.14, -limbH * 0.06, H * 0.35, time, 2);
@@ -1825,9 +1842,36 @@ const RIGS = {
       part(ctx, 'guard-leg', H * 0.12, hipY, limbH, -0.05 - sway * 0.4);
       part(ctx, 'guard-body', 0, hipY - bodyH * 0.42, bodyH);
       part(ctx, 'guard-arm', H * 0.16, hipY - bodyH * 0.62, limbH, -0.35 + sway);
-      if (e.shield) { const bs = sprite('enemy/bubble'); if (bs) { ctx.globalAlpha = 0.8; drawSprite(ctx, bs, H * 0.25, hipY - bodyH * 0.25, (H * 1.5) / bs.meta.h); ctx.globalAlpha = 1; } }
+      guardTop(ctx, e, H, hipY, bodyH, time);
     }
   }
+};
+
+/** Over the guard: its bubble while it holds, else its eyes blink yellow and red (the painting's pupils, rig/guard-body 225 x 256). */
+const guardTop = (ctx, e, H, hipY, bodyH, time) => {
+  if (e.shield) { const bs = sprite('enemy/bubble'); if (bs) { ctx.globalAlpha = 0.8; drawSprite(ctx, bs, H * 0.25, hipY - bodyH * 0.25, (H * 1.5) / bs.meta.h); ctx.globalAlpha = 1; } return; }
+  const by = hipY - bodyH * 0.42, bw = partW('guard-body', bodyH);
+  for (const [fx, fy] of GUARD_EYES) guardBlink(ctx, (fx - 0.5) * bw, by + (fy - 0.5) * bodyH, bodyH * 0.05, time, e.phase);
+};
+
+/** Where the painted guard's pupils sit, as fractions of its body painting (it faces right). */
+const GUARD_EYES = [[0.615, 0.385], [0.745, 0.41]];
+/**
+ * A guard whose bubble is popped blinks: yellow, then red, a few times a second, with a soft glow (owner, 3 Dec 2026: the little
+ * pilot left behind must read as a foe). Exported for the test that pins its colours.
+ */
+export const GUARD_BLINK = ['#ffd23a', '#ff3b2a'];
+export const guardBlinkColour = (time, phase = 0) => GUARD_BLINK[Math.floor((time + phase) * 6) & 1];
+const guardBlink = (ctx, x, y, r, time, phase) => {
+  const col = guardBlinkColour(time, phase), pulse = 0.75 + 0.25 * Math.sin((time + phase) * 37.7);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.45 * pulse; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff8dc'; ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, TAU); ctx.fill();
+  ctx.restore();
 };
 
 // an inked health bar over a foe, shown for 2.5 s after it is hit (always on a tough one)
@@ -1876,7 +1920,7 @@ const foeMargin = (view) => FOE_MARGIN_PX / (view?.scale || 1);
 /** Is a thing within reach of the view? A generous margin: glows, rigs and health bars hang over their boxes. */
 export const inView = (view, x, y, w = 0, h = 0, m = 200) => !view || (x + w > view.camX - m && x < view.camX + view.w + m && y + h > view.camY - m && y < view.camY + view.h + m);
 
-const drawEnemies = (ctx, world, time, player, view) => {
+export const drawEnemies = (ctx, world, time, player, view) => {
   for (const e of world.enemies) {
     if (!e.alive) continue;
     const seen = inView(view, e.x, e.y, e.w, e.h, foeMargin(view));
@@ -1906,6 +1950,7 @@ const drawEnemies = (ctx, world, time, player, view) => {
       const ax = art[2] === 'feet' ? e.y + e.h : cy;
       drawSprite(ctx, es, cx, ax, k, face, art[2]);
       if (e.hitFlash > 0) flashSprite(ctx, es, cx, ax, k, face, art[2], e.hitFlash * 3);
+      if (e.type === 'shielded' && !e.shield) guardBlink(ctx, cx + face * e.w * 0.12, cy - e.h * 0.15, e.h * 0.06, time, e.phase);
       if (e.shield && e.type !== 'shielded') { const bs = sprite('enemy/bubble'); if (bs) { ctx.globalAlpha = 0.85; drawSprite(ctx, bs, cx, cy, (e.w * 1.9) / bs.meta.w); ctx.globalAlpha = 1; } }
       if (e.maxHp > 40 && e.hp < e.maxHp) {
         const w = e.w, frac = e.hp / e.maxHp;
@@ -1921,6 +1966,7 @@ const drawEnemies = (ctx, world, time, player, view) => {
     if (e.type === 'float' || e.type === 'shielded') {
       ctx.beginPath(); ctx.moveTo(0, -e.h / 2); ctx.lineTo(e.w / 2, e.h / 2); ctx.lineTo(-e.w / 2, e.h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffe0e8'; ctx.fillRect(-5, e.h * 0.05, 10, 4); // visor slit
+      if (e.type === 'shielded' && !e.shield) guardBlink(ctx, 0, e.h * 0.07, e.h * 0.07, time, e.phase);
     } else if (e.type === 'shooter') {
       const r = e.w / 2;
       ctx.beginPath();

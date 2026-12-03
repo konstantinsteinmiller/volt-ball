@@ -158,6 +158,7 @@ export default {
       'title': "奖章"
     },
     'tip': {
+      'walljump': "跳起，朝墙壁按住，再跳一次！",
       'beacon': "信标会记录你的位置",
       'spring': "踩上弹簧弹起来",
       'crumble': "开裂的石板会掉落",

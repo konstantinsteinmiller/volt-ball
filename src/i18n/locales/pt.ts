@@ -158,6 +158,7 @@ export default {
       'title': "Medalhas"
     },
     'tip': {
+      'walljump': "Pule, segure na direção da parede e pule de novo!",
       'beacon': "Faróis guardam seu lugar",
       'spring': "Caia na mola e voe",
       'crumble': "Placas rachadas caem",

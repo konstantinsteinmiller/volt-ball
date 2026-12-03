@@ -158,6 +158,7 @@ export default {
       'title': "Medale"
     },
     'tip': {
+      'walljump': "Skocz, trzymaj w stronę ściany, skocz znowu!",
       'beacon': "Latarnie zapisują miejsce",
       'spring': "Wskocz na sprężynę",
       'crumble': "Pęknięte płyty spadają",

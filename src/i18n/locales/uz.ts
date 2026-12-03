@@ -158,6 +158,7 @@ export default {
       'title': "Medallar"
     },
     'tip': {
+      'walljump': "Sakra, devor tomon bosib tur, yana sakra!",
       'beacon': "Mayoqlar joyingizni saqlaydi",
       'spring': "Prujinaga tushib uching",
       'crumble': "Yorilgan plitalar qulaydi",

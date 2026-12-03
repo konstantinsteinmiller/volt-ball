@@ -158,6 +158,7 @@ export default {
       'title': "Medalles"
     },
     'tip': {
+      'walljump': "Salta, mantén cap a la paret i torna a saltar!",
       'beacon': "Les balises guarden el teu lloc",
       'spring': "Cau a la molla i vola",
       'crumble': "Les lloses esquerdades cauen",

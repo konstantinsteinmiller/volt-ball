@@ -158,6 +158,7 @@ export default {
       'title': "Érmek"
     },
     'tip': {
+      'walljump': "Ugorj, tartsd a fal felé, ugorj újra!",
       'beacon': "A jelzőfény megjegyzi a helyed",
       'spring': "Ugorj a rugóra és repülj",
       'crumble': "A repedt lapok leszakadnak",

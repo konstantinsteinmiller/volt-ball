@@ -20,9 +20,9 @@ import { MIN_FREEZE, RAMP, FREEZE_GAP, rampScale, countClick } from './tutorial.
 import { railY } from './rails.js';
 
 // (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
-export const TIP_IDS = ['airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+export const TIP_IDS = ['walljump', 'airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial' };
+const COACH = { walljump: 'jump', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial' };
 /**
  * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). The guardian is in
  * plain sight, a tank is a chip to tap, a beacon is walked past: a pointer and a few words are enough, and the run goes on.
@@ -34,6 +34,8 @@ const BOSS_QUIET = 20, BOSS_TIPS = new Set(['wall']);
 const RIDE_STUCK = 6;
 /** How far ahead of a charged field its tip arms. */
 const ZAP_REACH = 430;
+/** A wall at least this tall over the floor (world units) needs a wall jump: a jump and a double jump reach ~298. */
+const WALL_TALL = 300;
 /** Tips that stop the world even inside FREEZE_GAP: the stage's own lesson, met with the ball running at it. */
 const ALWAYS_FREEZE = new Set(['zap']);
 
@@ -245,6 +247,31 @@ export const FIND = {
     if (!e || !gd || !g.world.exitLocked || Math.abs(e.x - p.cx) > 560 || Math.abs(e.y - p.cy) > 300) return null;
     return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }], subject: gd };
   },
+  // THE WALL JUMP, for anyone the first-play lesson did not reach (owner, 3 Dec 2026: "nothing teaches that wall jumps are possible by
+  // jumping and sticking to the wall with the controls"): on the ground, pushing into a wall taller than a double jump reaches and
+  // stopped by it, and never wall-jumped yet. Shows the three inputs: jump › toward the wall › jump. Ends at the first wall jump.
+  walljump: (g) => {
+    const p = g.player, w = g.world;
+    if (p.ride || !p.onGround || w.flight || w.boss || g.tips.wallJumped) return null;
+    if (g.tut.on && g.prism_state.currentLevel === 0) return null; // Spark's own lesson teaches it there
+    const dir = Math.sign(g._moveDir?.() || 0);
+    if (!dir || Math.abs(p.vx) > 20) return null; // pushing at it, and it holds the ball back
+    const feet = p.y + p.h;
+    for (const s of w.platforms) {
+      if (s.bound || s.off || s.phase || s.move || s.slick) continue; // (a slick face gives no wall to cling to)
+      const gap = dir > 0 ? s.x - (p.x + p.w) : p.x - (s.x + s.w);
+      if (gap < -2 || gap > 12) continue; // right against it
+      if (s.y > feet - 20 || s.y + s.h < feet - 8) continue; // it stands on this floor, not a lintel to walk under
+      if (feet - s.y < WALL_TALL) continue; // a double jump clears it
+      const fx = dir > 0 ? s.x : s.x + s.w;
+      return {
+        seq: ['jump', dir > 0 ? 'right' : 'left', 'jump'],
+        spots: [ball(p), { x: fx, y: feet - Math.min(260, (feet - s.y) / 2), r: 150 }],
+        marks: [] // (the lit wall and the three inputs say it: a drawn arc read as a slash, not a path)
+      };
+    }
+    return null;
+  },
   wall: (g) => {
     const b = g.world.boss;
     if (!b || !b.alive || b.archetype !== 'overlord' || g.introT > 0 || b.state !== 'cling' || (b.x > 80 && b.x + b.w < g.world.w - 80)) return null;
@@ -261,6 +288,7 @@ export class Tips {
     this.g = g; this.store = store;
     this.seen = new Set((store?.load?.() || []).filter((x) => TIP_IDS.includes(x)));
     this.cur = null; this.timeScale = 1; this.wait = 0; this._pm = 0; this._pb = false; this._pr = false; this.burstLevel = -1;
+    this.wallJumped = this.seen.has('walljump'); // (a wall jump done once, ever: nothing more to teach)
     this._q = [];
   }
 
@@ -304,6 +332,12 @@ export class Tips {
     // riding without getting anywhere (the hop tip's trigger)
     if (p.ride && Math.abs(p.cx - (this._rideX ?? p.cx)) < 60) this._rideStuck = (this._rideStuck || 0) + 1 / 120;
     else { this._rideX = p.cx; this._rideStuck = 0; }
+    // the first wall jump ever: the wall-jump tip is learned (never shown), or it ends if it is on screen
+    if (p.justWallJumped && !this.wallJumped) {
+      this.wallJumped = true;
+      if (!this.seen.has('walljump')) { this.seen.add('walljump'); this._save(); }
+      if (this.cur?.id === 'walljump') { if (this.cur.frozen) g.audio.tutRelease?.(); this._end(); return; }
+    }
     const c = this.cur;
     // while the world slows in, and while a tip is a live pointer, its marks follow what they point at
     if (c && (c.t < RAMP || !c.frozen)) { const f = FIND[c.id]?.(g); if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; } }
