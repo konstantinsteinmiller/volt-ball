@@ -59,15 +59,16 @@ export class Audio2 {
   // under an ad), and resume-on-gesture. The master gain is their product.
   resume() {
     this._ensure(); // the first key or tap brings the soundtrack in
-    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && !this.gated) this.ctx.resume();
+    // (iOS rejects resume() while a call or Siri holds the context, "Cannot resume an interrupted AudioContext" on P4D: the next tap tries again)
+    if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && !this.gated) this.ctx.resume()?.catch?.(() => {});
   }
   setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this.muted = this.volume <= 0; this._apply(); }
   setGated(g) {
     this.gated = !!g; this._apply();
     if (this.gated) this._stopVoice(); // no half a word left over for after the ad
     if (!this.ctx) return;
-    if (this.gated && this.ctx.state === 'running') this.ctx.suspend();
-    else if (!this.gated && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.gated && this.ctx.state === 'running') this.ctx.suspend()?.catch?.(() => {});
+    else if (!this.gated && this.ctx.state === 'suspended') this.ctx.resume()?.catch?.(() => {});
   }
   setMuted(m) { this.muted = m; this._apply(); }
   /** The music slider (0..1), scaled so its default sits where the music always sat under the default effects volume. */

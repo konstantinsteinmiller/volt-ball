@@ -2,6 +2,7 @@
 // Gameplay events for Poki's playtests (roadmap #Analytics-1): the tracker's labels, and the engine feeding it.
 import { describe, expect, it } from 'vitest'
 import { Analytics, countBucket, inputBucket, lv, tens, timeBucket } from '@/game/volt/analytics.js'
+import { measureProblem } from '@/utils/pokiMeasureRule'
 import { makeGame } from './bossBot'
 
 const spy = () => { const ev: string[] = []; return { ev, emit: (c, w, a) => ev.push(`${c}/${w}/${a}`) } }
@@ -13,6 +14,26 @@ describe('the labels', () => {
     expect([0.4, 1, 3.9, 4, 30].map(inputBucket)).toEqual(['i0', 'i1', 'i2', 'i4', 'i8'])
     expect([0, 0.04, 0.5, 0.96, 1, 1.2].map(tens)).toEqual(['0', '0', '50', '100', '100', '100'])
     expect([0, 5, 20, 21, 99].map(countBucket)).toEqual(['n0', 'n5', 'n20', 'n20+', 'n20+'])
+  })
+  it('every label the tracker can send passes the Poki SDK own checks (0.5.1: three digit runs, refused on 69 % of loads)', () => {
+    expect(measureProblem('time', 'L07', '60-120')).toMatch(/digits/) // the rule itself, on what 0.5.1 sent
+    expect(measureProblem('a', 'b/c', 'd')).toMatch(/allowed/)
+    const sent: string[][] = []
+    const an = new Analytics((c, w, a) => sent.push([c, w, a]))
+    an.sessionStart(true, true); an.sessionStart(false, false)
+    for (let id = 1; id <= 20; id++) {
+      an.levelStart(id, [{ taken: true }, { taken: false }])
+      an.play(1000); an.input()
+      for (const cause of ['enemy', 'boss', 'trap', 'hazard', 'fall', 'volt']) an.death(cause, 1)
+      an.death('enemy', 0.05); an.tank('manual'); an.tank('auto'); an.leave(0.37)
+      an.levelEnd(id % 2 ? 'complete' : 'fail')
+    }
+    for (const phase of ['playing', 'paused', 'down', 'won']) { an.levelStart(16, []); an.closed = false; an.deaths = an.attempts = 99; an.quit(1, phase) }
+    for (const b of ['0-2', '2-4', '4-6', '6-8', '8-12', '12-20', '20+']) sent.push(['load', 'splash_s', b])
+    for (const t of ['visible', 'hidden_at_start', 'hidden_during']) sent.push(['load', 'tab', t])
+    for (const k of ['dark-reader', 'night-eye', 'unknown']) sent.push(['forceddark', k, 'interact'])
+    expect(sent.length).toBeGreaterThan(300)
+    expect(sent.filter((e) => measureProblem(...e)).map((e) => e.join('/'))).toEqual([])
   })
 })
 

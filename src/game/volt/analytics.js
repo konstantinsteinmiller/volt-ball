@@ -5,8 +5,10 @@
 // PLAY ORDER) so a dashboard can slice any event by stage. The tracker knows nothing of Poki: it is handed an `emit(category, what, action)`.
 //
 // LABEL RULES learnt from the 0.5.1 fit test (P4D's events page, 2 Dec 2026):
-//  · labels that START WITH A LETTER arrive (c20, p30, n5, hidden_during). The digit-range labels this file used to send for time and
-//    first input (`0-15`, `60-120`, `0-1` …) never showed up — only `480+`, `8+` and `never` did — so every bucket is letter-first now.
+//  · the digit-range labels this file used to send for time and first input (`0-15`, `60-120`, `0-1` …) never showed up — only `480+`,
+//    `8+` and `never` did. The SDK's reason (read from poki-sdk.js on 3 Dec): it refuses a call with MORE THAN TWO RUNS OF DIGITS across
+//    category, what and action (`time / L07 / 60-120` has three) and logs a console.error, which P4D counted on 69 % of the fit test's
+//    game loads. Every label here has at most two (`S07` + `s120`); pokiPlugin's `measureProblem` and tests/volt/analytics.test keep it so.
 //  · nothing sent from `pagehide` arrived (quit, quit_in, summary, and the attempt's last time / capsules). They are still sent, best
 //    effort, but what must survive is sent DURING play: `played / m3 / S04` when the session's active play passes each minute mark.
 //  · stage labels were the stage ID (L01 …), which stopped matching play order once stages were inserted; they are S + play position.

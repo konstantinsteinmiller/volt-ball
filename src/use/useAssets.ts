@@ -49,7 +49,7 @@ const armResumeOnGesture = (): void => {
   resumeListenerArmed = true
   const resume = () => {
     if (sharedAudioCtx && sharedAudioCtx.state === 'suspended' && suspendDepth === 0) {
-      void sharedAudioCtx.resume()
+      sharedAudioCtx.resume()?.catch?.(() => {}) // (iOS rejects it while the context is interrupted)
     }
   }
   window.addEventListener('pointerdown', resume, { once: true })
@@ -78,7 +78,7 @@ export const unregisterHtmlAudio = (el: HTMLAudioElement) => {
 export const suspendAllAudio = (): void => {
   suspendDepth += 1
   if (sharedAudioCtx && sharedAudioCtx.state === 'running') {
-    void sharedAudioCtx.suspend()
+    sharedAudioCtx.suspend()?.catch?.(() => {})
   }
   for (const el of trackedAudioElements) {
     if (!el.paused) {
@@ -92,7 +92,7 @@ export const resumeAllAudio = (): void => {
   suspendDepth = Math.max(0, suspendDepth - 1)
   if (suspendDepth > 0) return
   if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
-    void sharedAudioCtx.resume()
+    sharedAudioCtx.resume()?.catch?.(() => {}) // (iOS rejects it while the context is interrupted)
   }
   for (const el of trackedAudioElements) {
     if (pausedByGlobalSuspend.has(el)) {

@@ -53,6 +53,7 @@ import { ref, computed, watch } from 'vue'
 import { isVisibilityHidden } from '@/use/useGamePause'
 import { isAdQuiet } from '@/use/useAdQuiet'
 import { startPokiRecordingSource } from '@/utils/pokiRecording'
+import { measureProblem } from '@/utils/pokiMeasureRule'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -584,14 +585,13 @@ export const syncPokiAdVolume = (volume: number): void => {
 
 // ─── Analytics / errors / chrome ────────────────────────────────────────────
 
-const MEASURE_FORBIDDEN = /[/^]/
 
 /**
  * Progression + interaction funnels, e.g.
  *   pokiMeasure('wave', String(wave), 'start' | 'complete' | 'fail')
  *   pokiMeasure('rewarded', 'rally', 'visible' | 'interact')
  *
- * Rules: `/` and `^` are rejected outright by the SDK; a `start` must be
+ * Rules: the SDK refuses what `measureProblem` names (characters, more than two digit runs); a `start` must be
  * followed by exactly one of `complete`/`fail`; pair `visible` with `interact`;
  * keep the values stable across versions or the funnels break.
  *
@@ -601,10 +601,8 @@ const MEASURE_FORBIDDEN = /[/^]/
 export const pokiMeasure = (category: string, what: string, action: string): void => {
   const sdk = getSdk()
   if (!sdk) return
-  if ([category, what, action].some((v) => MEASURE_FORBIDDEN.test(v))) {
-    warn('measure() args cannot contain "/" or "^" —', category, what, action)
-    return
-  }
+  const problem = measureProblem(category, what, action)
+  if (problem) { warn(`measure() would be refused (${problem}) —`, category, what, action); return }
   try { sdk.measure(category, what, action) } catch (e) { warn('measure threw', e) }
 }
 
