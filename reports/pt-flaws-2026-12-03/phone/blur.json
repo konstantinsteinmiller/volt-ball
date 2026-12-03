@@ -1,0 +1,114 @@
+{
+ "_probe": "render-sharpness-guard blur-probe.mjs image, one run per cited screenshot (worker-budget wrapped)",
+ "_tally": {
+  "SHARP": 5,
+  "SOFT": 5,
+  "BLURRY": 5
+ },
+ "_canvasRatio": "Checked afterwards in the same profile (844x390 @3x): .volt-canvas backing store 2532 px for 844 css px = ratio 1.000 on Spark, Generator Yard, Conductor and Gunner, before and after screenshots; html.volt-lite off. So the canvas is NOT drawn below the display ratio; the BLURRY verdicts (all on Generator Yard, Conductor, Gunner; acutance drop 0.110-0.119 vs 0.178-0.199 on Spark/Gap Run) come from large soft painted backdrop areas. Not re-measured during the long runs themselves.",
+ "p-0-guardian-tip-under-buttons.webp": {
+  "verdict": "SHARP",
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "acutanceDrop": 0.181,
+  "softRegions": 4,
+  "regions": 9
+ },
+ "p-0-lesson-double.webp": {
+  "verdict": "SOFT",
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "acutanceDrop": 0.178,
+  "softRegions": 4,
+  "regions": 9
+ },
+ "p-0-tank-tip-at-exit.webp": {
+  "verdict": "SHARP",
+  "overall": "SHARP (5 of 9 regions SOFT)",
+  "acutanceDrop": 0.184,
+  "softRegions": 5,
+  "regions": 9
+ },
+ "p-1-beacon-tip-at-start.webp": {
+  "verdict": "SOFT",
+  "overall": "SOFT (4 of 9 regions SOFT)",
+  "acutanceDrop": 0.179,
+  "softRegions": 4,
+  "regions": 9
+ },
+ "p-1-charge-tip-mouse-glyph.webp": {
+  "verdict": "SHARP",
+  "overall": "SHARP (2 of 9 regions SOFT)",
+  "acutanceDrop": 0.194,
+  "softRegions": 2,
+  "regions": 9
+ },
+ "p-1-low-arrow-behind-door.webp": {
+  "verdict": "SHARP",
+  "overall": "SHARP (4 of 9 regions SOFT)",
+  "acutanceDrop": 0.194,
+  "softRegions": 4,
+  "regions": 9
+ },
+ "p-1-switch-tip-says-shoot-burst-switch.webp": {
+  "verdict": "SHARP",
+  "overall": "SHARP (3 of 9 regions SOFT)",
+  "acutanceDrop": 0.199,
+  "softRegions": 3,
+  "regions": 9
+ },
+ "p-2-STUCK.webp": {
+  "verdict": "BLURRY",
+  "overall": "BLURRY (8 of 9 regions SOFT)",
+  "acutanceDrop": 0.11,
+  "softRegions": 8,
+  "regions": 9
+ },
+ "p-2-tower-climb-low-volt.webp": {
+  "verdict": "BLURRY",
+  "overall": "BLURRY (8 of 9 regions SOFT)",
+  "acutanceDrop": 0.119,
+  "softRegions": 8,
+  "regions": 9
+ },
+ "p-3-burst-switch-under-buttons.webp": {
+  "verdict": "SOFT",
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "acutanceDrop": 0.158,
+  "softRegions": 7,
+  "regions": 9
+ },
+ "p-3-dash-lesson-double-label.webp": {
+  "verdict": "SOFT",
+  "overall": "SOFT (5 of 9 regions SOFT)",
+  "acutanceDrop": 0.161,
+  "softRegions": 5,
+  "regions": 9
+ },
+ "p-3-restart-from-start.webp": {
+  "verdict": "BLURRY",
+  "overall": "BLURRY (8 of 9 regions SOFT)",
+  "acutanceDrop": 0.114,
+  "softRegions": 8,
+  "regions": 9
+ },
+ "p-4-armor-lesson.webp": {
+  "verdict": "SOFT",
+  "overall": "SOFT (7 of 9 regions SOFT)",
+  "acutanceDrop": 0.147,
+  "softRegions": 7,
+  "regions": 9
+ },
+ "p-4-boss-fight.webp": {
+  "verdict": "BLURRY",
+  "overall": "BLURRY (8 of 9 regions SOFT)",
+  "acutanceDrop": 0.117,
+  "softRegions": 8,
+  "regions": 9
+ },
+ "p-4-intro-replays-each-death.webp": {
+  "verdict": "BLURRY",
+  "overall": "BLURRY (8 of 9 regions SOFT)",
+  "acutanceDrop": 0.118,
+  "softRegions": 8,
+  "regions": 9
+ }
+}

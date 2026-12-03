@@ -1,0 +1,82 @@
+{
+ "tool": "render-sharpness-guard blur-probe.mjs image",
+ "note": "screenshots at 1180x820 css, dpr 2 (2360x1640)",
+ "results": {
+  "t-1-clear.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.248
+  },
+  "t-1-lesson-double.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.163
+  },
+  "t-1-lesson-energy.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.18
+  },
+  "t-1-lesson-walljump.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.168
+  },
+  "t-1-spawn-hero-under-stick.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.143
+  },
+  "t-1-tip-tank-hero-under-buttons.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.204
+  },
+  "t-2-death-armor-yard.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.156
+  },
+  "t-2-kid-death-armor-yard.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.183
+  },
+  "t-2-tip-charge.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.178
+  },
+  "t-2-tip-dash-arc-under-buttons.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.191
+  },
+  "t-3-death-climb-volt.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.165
+  },
+  "t-3-kid-death-climb.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.175
+  },
+  "t-3-kid-death-loop-robot.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.171
+  },
+  "t-3-tip-mech.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.198
+  },
+  "t-4-death-pit.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.155
+  },
+  "t-4-mouse-glyph-hero-under-buttons.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.182
+  },
+  "t-4-stuck-chimney-low-volt.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.197
+  },
+  "t-5-boss-intro.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.158
+  },
+  "t-5-lesson-armor.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.183
+  }
+ }
+}

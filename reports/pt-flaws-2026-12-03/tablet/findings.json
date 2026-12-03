@@ -1,0 +1,934 @@
+{
+ "profile": "tablet-landscape",
+ "device": "1180x820 css, dpr 2, isMobile+hasTouch, iPad Safari UA, headless system Chrome, CDP touch only",
+ "build": "2439363",
+ "runs": [
+  {
+   "persona": "young kid on the family iPad",
+   "seed": 11,
+   "reachedStage": 2,
+   "totalS": 480.08,
+   "firstInput": {
+    "firstInputS": 8.799,
+    "firstMove": [
+     9.099,
+     "first movement",
+     0.12
+    ]
+   },
+   "inputs": {
+    "jumps": 562,
+    "shots": 273,
+    "bursts": 83,
+    "dashes": 81
+   },
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "timeS": 44.6,
+     "gameClockS": 22.8,
+     "frozenByLessonsS": 9,
+     "deaths": [],
+     "stuck": [
+      {
+       "x": 2588,
+       "y": 49,
+       "s": 16.3,
+       "why": "no new ground for 16 s"
+      }
+     ],
+     "idleS": 19,
+     "minVolt": 41,
+     "tankTapsThatDidNothing": 0,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "move",
+       "shownS": null,
+       "doneS": 0.1,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "shownS": 1.4,
+       "doneS": 5,
+       "didIt": true
+      },
+      {
+       "id": "double",
+       "shownS": null,
+       "doneS": 6.6,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "shownS": 11.6,
+       "doneS": 17.3,
+       "didIt": true
+      },
+      {
+       "id": "tip:guardian",
+       "shownS": 18.3,
+       "doneS": 23,
+       "didIt": null
+      },
+      {
+       "id": "tip:tank",
+       "shownS": 27.5,
+       "doneS": 37.4,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "verdict": "good",
+     "note": "44.6 s, 0 deaths. Learned move at 0.1 s; the energy lesson armed at 1.4 s because the kid fired at once; double jump learned by jumping (never shown). Wall-jump freeze 11.6→15.7 s. Guardian tip + tank tip froze 4.7 s and 9.9 s at the gate."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "timeS": 97.4,
+     "gameClockS": 68.4,
+     "frozenByLessonsS": 10,
+     "deaths": [
+      {
+       "t": 63.9,
+       "x": 5284,
+       "y": 160,
+       "cause": "enemy"
+      },
+      {
+       "t": 80.6,
+       "x": 5346,
+       "y": 562,
+       "cause": "enemy"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 5307,
+       "y": 76,
+       "s": 31.3,
+       "why": "no new ground for 31 s"
+      },
+      {
+       "x": 5294,
+       "y": -12,
+       "s": 13.4,
+       "why": "no new ground for 13 s"
+      },
+      {
+       "x": 5420,
+       "y": 454,
+       "s": 9.6,
+       "why": "no new ground for 10 s"
+      }
+     ],
+     "idleS": 23.8,
+     "minVolt": -30,
+     "tankTapsThatDidNothing": 2,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "hurt",
+       "shownS": 26.8,
+       "doneS": 26.8,
+       "didIt": true
+      },
+      {
+       "id": "low",
+       "shownS": 41.8,
+       "doneS": 41.8,
+       "didIt": true
+      },
+      {
+       "id": "tip:beacon",
+       "shownS": 0,
+       "doneS": 4.7,
+       "didIt": null
+      },
+      {
+       "id": "tip:switch",
+       "shownS": 12.9,
+       "doneS": 17.9,
+       "didIt": null
+      },
+      {
+       "id": "tip:charge",
+       "shownS": 21.6,
+       "doneS": 33,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "97.4 s, 2 deaths at the armor yard walker (x 5284, 5346); 31 s without progress there; bar down to −30 %. No dash tip (blocked by the beacon tip's gap)."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "timeS": 329.1,
+     "gameClockS": 282.2,
+     "frozenByLessonsS": 4,
+     "deaths": [
+      {
+       "t": 52.9,
+       "x": 2777,
+       "y": 274,
+       "cause": "volt"
+      },
+      {
+       "t": 68.6,
+       "x": 2866,
+       "y": 182,
+       "cause": "volt"
+      },
+      {
+       "t": 87.9,
+       "x": 2866,
+       "y": 298,
+       "cause": "volt"
+      },
+      {
+       "t": 110.2,
+       "x": 2630,
+       "y": 678,
+       "cause": "volt"
+      },
+      {
+       "t": 124.7,
+       "x": 2760,
+       "y": 340,
+       "cause": "volt"
+      },
+      {
+       "t": 134.5,
+       "x": 2757,
+       "y": 298,
+       "cause": "volt"
+      },
+      {
+       "t": 145.8,
+       "x": 2773,
+       "y": 286,
+       "cause": "volt"
+      },
+      {
+       "t": 171,
+       "x": 3015,
+       "y": 347,
+       "cause": "volt"
+      },
+      {
+       "t": 189.7,
+       "x": 3008,
+       "y": 70,
+       "cause": "volt"
+      },
+      {
+       "t": 224.8,
+       "x": 4796,
+       "y": 551,
+       "cause": "volt"
+      },
+      {
+       "t": 245.2,
+       "x": 4796,
+       "y": 408,
+       "cause": "volt"
+      },
+      {
+       "t": 256.4,
+       "x": 4796,
+       "y": 232,
+       "cause": "volt"
+      },
+      {
+       "t": 272.2,
+       "x": 4796,
+       "y": 407,
+       "cause": "volt"
+      },
+      {
+       "t": 290.7,
+       "x": 4796,
+       "y": 457,
+       "cause": "volt"
+      },
+      {
+       "t": 305,
+       "x": 4714,
+       "y": 664,
+       "cause": "volt"
+      },
+      {
+       "t": 319.8,
+       "x": 4520,
+       "y": 388,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 2518,
+       "y": 80,
+       "s": 11.6,
+       "why": "no new ground for 12 s"
+      },
+      {
+       "x": 2674,
+       "y": -104,
+       "s": 115.4,
+       "why": "no new ground for 115 s"
+      },
+      {
+       "x": 3151,
+       "y": 699,
+       "s": 45.6,
+       "why": "no new ground for 46 s"
+      }
+     ],
+     "idleS": 63.3,
+     "minVolt": -21,
+     "tankTapsThatDidNothing": 0,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "tip:spring",
+       "shownS": 21.8,
+       "doneS": 25.4,
+       "didIt": null
+      },
+      {
+       "id": "tip:mech",
+       "shownS": 201.1,
+       "doneS": 203.8,
+       "didIt": null
+      },
+      {
+       "id": "tip:punch",
+       "shownS": 206.3,
+       "doneS": 210.1,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 127,
+       "toX": 2823,
+       "s": 22,
+       "what": "no lesson/tip"
+      },
+      {
+       "fromX": 2793,
+       "toX": 3380,
+       "s": 176,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "Not cleared after 329 s: 16 empty-bar deaths (9 at the climb, 7 beside the robot), 176 s with nothing new. A real child quits here (opinion)."
+    }
+   ]
+  },
+  {
+   "persona": "average casual gamer",
+   "seed": 23,
+   "reachedStage": 4,
+   "totalS": 600.05,
+   "firstInput": {
+    "firstInputS": 8.905,
+    "firstMove": [
+     9.644,
+     "first movement",
+     1.47
+    ]
+   },
+   "inputs": {
+    "jumps": 554,
+    "shots": 127,
+    "bursts": 52,
+    "dashes": 71
+   },
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "timeS": 44.5,
+     "gameClockS": 14.4,
+     "frozenByLessonsS": 15.5,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 27.9,
+     "minVolt": 74,
+     "tankTapsThatDidNothing": 0,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "move",
+       "shownS": null,
+       "doneS": 1.5,
+       "didIt": true
+      },
+      {
+       "id": "double",
+       "shownS": 1.9,
+       "doneS": 5,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "shownS": 5,
+       "doneS": 15.4,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "shownS": 15.4,
+       "doneS": 23,
+       "didIt": true
+      },
+      {
+       "id": "hurt",
+       "shownS": 30.1,
+       "doneS": 30.1,
+       "didIt": true
+      },
+      {
+       "id": "tip:beacon",
+       "shownS": 24.4,
+       "doneS": 29.2,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "verdict": "confusing",
+     "note": "44.5 s real but 14.4 s game clock: ~15.5 s frozen by lessons; the energy lesson holds 10.4 s. 0 deaths."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "timeS": 98.9,
+     "gameClockS": 59.3,
+     "frozenByLessonsS": 23.5,
+     "deaths": [],
+     "stuck": [
+      {
+       "x": 3500,
+       "y": 461,
+       "s": 13.3,
+       "why": "no new ground for 13 s"
+      },
+      {
+       "x": 5304,
+       "y": -64,
+       "s": 21.4,
+       "why": "no new ground for 21 s"
+      },
+      {
+       "x": 5438,
+       "y": 664,
+       "s": 15.6,
+       "why": "no new ground for 16 s"
+      }
+     ],
+     "idleS": 36.8,
+     "minVolt": -4,
+     "tankTapsThatDidNothing": 6,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "low",
+       "shownS": 56.8,
+       "doneS": 56.8,
+       "didIt": true
+      },
+      {
+       "id": "tip:dash",
+       "shownS": 0.5,
+       "doneS": 12.7,
+       "didIt": null
+      },
+      {
+       "id": "tip:tank",
+       "shownS": 15.2,
+       "doneS": 30.3,
+       "didIt": null
+      },
+      {
+       "id": "tip:charge",
+       "shownS": 32.6,
+       "doneS": 45.7,
+       "didIt": null
+      },
+      {
+       "id": "tip:guardian",
+       "shownS": 84,
+       "doneS": 88.4,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 5363,
+       "toX": 5811,
+       "s": 27,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "98.9 s, 0 deaths this run but bar to −4 % and 6 dead tank taps at the armor yard; run 1: 3 deaths in 25 s there. Charge tip 13 s from show to end."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": true,
+     "timeS": 176,
+     "gameClockS": 139,
+     "frozenByLessonsS": 14.5,
+     "deaths": [
+      {
+       "t": 33.6,
+       "x": 2866,
+       "y": 207,
+       "cause": "enemy"
+      },
+      {
+       "t": 56.2,
+       "x": 3052,
+       "y": -41,
+       "cause": "volt"
+      },
+      {
+       "t": 79.3,
+       "x": 2994,
+       "y": 393,
+       "cause": "volt"
+      },
+      {
+       "t": 97,
+       "x": 3126,
+       "y": 652,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 2883,
+       "y": 107,
+       "s": 15.1,
+       "why": "no new ground for 15 s"
+      },
+      {
+       "x": 2592,
+       "y": 19,
+       "s": 22.4,
+       "why": "no new ground for 22 s"
+      },
+      {
+       "x": 3175,
+       "y": 675,
+       "s": 45.3,
+       "why": "no new ground for 45 s"
+      },
+      {
+       "x": 4837,
+       "y": -74,
+       "s": 22.5,
+       "why": "no new ground for 23 s"
+      }
+     ],
+     "idleS": 41.7,
+     "minVolt": -22,
+     "tankTapsThatDidNothing": 0,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "tip:spring",
+       "shownS": 16.6,
+       "doneS": 20.6,
+       "didIt": null
+      },
+      {
+       "id": "tip:mech",
+       "shownS": 106.5,
+       "doneS": 111.9,
+       "didIt": null
+      },
+      {
+       "id": "tip:punch",
+       "shownS": 114.4,
+       "doneS": 125.1,
+       "didIt": null
+      },
+      {
+       "id": "tip:switch",
+       "shownS": 158.1,
+       "doneS": 167.3,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 2804,
+       "toX": 3385,
+       "s": 86,
+       "what": "no lesson/tip"
+      },
+      {
+       "fromX": 4480,
+       "toX": 6970,
+       "s": 33,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "176 s, 4 deaths at the climb (3 empty bar), 86 s pacing gap on the climb, then a quick robot yard."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": true,
+     "timeS": 244.4,
+     "gameClockS": 215.1,
+     "frozenByLessonsS": 3,
+     "deaths": [
+      {
+       "t": 84.6,
+       "x": 5833,
+       "y": 1311,
+       "cause": "fall"
+      },
+      {
+       "t": 91.1,
+       "x": 5719,
+       "y": 1309,
+       "cause": "fall"
+      },
+      {
+       "t": 110.9,
+       "x": 6026,
+       "y": 1310,
+       "cause": "fall"
+      },
+      {
+       "t": 137.6,
+       "x": 7506,
+       "y": 534,
+       "cause": "volt"
+      },
+      {
+       "t": 156.9,
+       "x": 5664,
+       "y": 1309,
+       "cause": "fall"
+      },
+      {
+       "t": 161,
+       "x": 6001,
+       "y": 1303,
+       "cause": "fall"
+      },
+      {
+       "t": 178,
+       "x": 5810,
+       "y": 1312,
+       "cause": "fall"
+      },
+      {
+       "t": 191.8,
+       "x": 7239,
+       "y": 958,
+       "cause": "volt"
+      },
+      {
+       "t": 209.8,
+       "x": 5941,
+       "y": 1308,
+       "cause": "fall"
+      },
+      {
+       "t": 214.3,
+       "x": 5890,
+       "y": 1308,
+       "cause": "fall"
+      },
+      {
+       "t": 234.7,
+       "x": 5835,
+       "y": 1311,
+       "cause": "fall"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 1812,
+       "y": 229,
+       "s": 13.1,
+       "why": "no new ground for 13 s"
+      },
+      {
+       "x": 2663,
+       "y": 948,
+       "s": 14.6,
+       "why": "no new ground for 15 s"
+      },
+      {
+       "x": 4003,
+       "y": 550,
+       "s": 23,
+       "why": "no new ground for 23 s"
+      },
+      {
+       "x": 6136,
+       "y": 979,
+       "s": 23.9,
+       "why": "no new ground for 24 s"
+      },
+      {
+       "x": 6177,
+       "y": 702,
+       "s": 120,
+       "why": "STUCK > 120 s: persona could not find/do the way on"
+      }
+     ],
+     "idleS": 18.8,
+     "minVolt": -21,
+     "tankTapsThatDidNothing": 8,
+     "beaconRespawns": 5,
+     "teleportedAfterStuck": true,
+     "lessons": [
+      {
+       "id": "dash",
+       "shownS": null,
+       "doneS": 0.5,
+       "didIt": true
+      },
+      {
+       "id": "tip:burst",
+       "shownS": 3.3,
+       "doneS": 9.2,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "244 s, 11 deaths (9 falls at the bridge pit), 5 beacon respawns, then STUCK 120 s at the turret chimney with 15 % → loadLevel(4)."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "timeS": 28.1,
+     "gameClockS": 15.3,
+     "frozenByLessonsS": 6.5,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 12.2,
+     "minVolt": 1,
+     "tankTapsThatDidNothing": 0,
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "armor",
+       "shownS": 2.5,
+       "doneS": 10.5,
+       "didIt": true
+      },
+      {
+       "id": "tip:strike",
+       "shownS": 10.5,
+       "doneS": 15.8,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "verdict": "good",
+     "note": "Only 28 s played (run cap). Boss intro clear; armor lesson shown at 2.5 s, a plate cracked at 10.5 s; strike tip after. Not enough data for a verdict on the fight itself."
+    }
+   ]
+  }
+ ],
+ "flaws": [
+  {
+   "id": "T1",
+   "stage": 3,
+   "where": "Conductor, the moving bridge over the lethal pit after the siege room (x≈5660–6030, floor y 1100) and the turret chimney right after it (x≈6140–6180)",
+   "kind": "difficulty",
+   "severity": 5,
+   "evidence": "casual: 11 deaths in 244 s on Conductor, 9 of them falls into the same pit at x 5664–6026 (t 84.6, 91.1, 110.9, 156.9, 161.0, 178.0, 209.8, 214.3, 234.7 s), 5 respawns at a beacon; then 120 s with no progress at the WALL JUMP chimney (x 6177, y 702) with the bar at 15 % → recorded STUCK, moved on with loadLevel(4). Conductor is the first stage that is not `gentle`.",
+   "screenshot": "t-4-death-pit.webp",
+   "suggestion": "Make Conductor `gentle` like stages 1–3 (it still teaches the dash and the burst), put a beacon right before the bridge, and give the first bridge crossing a safe 80-deep floor (as the crumble TEACH pit has) before the lethal version."
+  },
+  {
+   "id": "T2",
+   "stage": 1,
+   "where": "HUD tank chip and the 'Tap: full energy' callout, every stage",
+   "kind": "controls",
+   "severity": 4,
+   "evidence": "Controlled test (tanktap.mjs, CDP touch): tap on .tank-chip with no other finger → click fires, Volt 20→100; same tap while the left thumb holds the stick → NO click event, Volt stays 20 (also for the .tank-hint callout). In play the casual persona tapped the chip 14 times at Volt ≤ 17 (Gap Run 17,12,11,3,−3,−4; Conductor 4,3,1,0,0,0,0,−1) and never got a tank. On a tablet the left thumb is almost always on the stick, so the low-energy helper the game points at does nothing.",
+   "screenshot": "t-1-tip-tank-hero-under-buttons.webp",
+   "suggestion": "Use @pointerdown (with preventDefault) instead of @click on .tank-chip and .tank-hint, like the action buttons do; a second finger never produces a click in Chrome/Safari."
+  },
+  {
+   "id": "T3",
+   "stage": 0,
+   "where": "Spark, the guardian fight at the gate (x≈2250–2620)",
+   "kind": "onboarding",
+   "severity": 4,
+   "evidence": "Four freeze-frames stack in ~30 s at the first real fight: guardian tip, 'Drink an energy tank' tip, hurt lesson, low lesson. Smoke run: tank tip shown at 49 % Volt (not low), world frozen 47.0→59 s; then hurt (61.8) and low (66.9) freezes; 36 s with no forward progress at x 2588. Controlled test: tapping the very chip the tank tip points at USES the tank (50→100) but the freeze still runs its full 12.1 s (only a jump/move/beam edge or three quick taps end it).",
+   "screenshot": "t-1-tip-tank-hero-under-buttons.webp",
+   "suggestion": "End the tank tip the moment a tank is used (and don't freeze for it at all on a gentle stage); show it only under 30 % Volt; never let more than one freeze happen within ~10 s of another (queue hurt/low behind the tip gap)."
+  },
+  {
+   "id": "T4",
+   "stage": 0,
+   "where": "Spark, x 110–2000: the first 30 s",
+   "kind": "pacing",
+   "severity": 4,
+   "evidence": "casual run 2: Spark took 44.5 s real time but only 14.4 s of game clock; ~15.5 s with the world frozen/held by lessons. In the first 30 s after the hero appears: double-jump freeze 2.2 s, energy 'birth'+charge hold 10.4 s (5.0→15.4), wall-jump freeze 5.1 s, beacon tip 4.8 s. The smoke run had 76 s real vs 21 s game clock. The energy lesson alone holds the world 10 s while showing a bar with a countdown and no words.",
+   "screenshot": "t-1-lesson-energy.webp",
+   "suggestion": "Cut the energy lesson to the birth + one charge (≤4 s), make the beacon tip non-freezing (a pointer), and keep at most two freezes in the first 30 s; a Poki first-timer reads a frozen screen as 'nothing is happening'."
+  },
+  {
+   "id": "T5",
+   "stage": 2,
+   "where": "Generator Yard, the climb (tower t1, x≈2600–3130) and the robot yard (x≈4500–4800)",
+   "kind": "difficulty",
+   "severity": 4,
+   "evidence": "kid: Generator Yard NOT cleared after 329 s, 16 deaths, every one 'volt' (energy ran out, no hit in the last 8 s): 9 at the climb x 2630–3015, 7 at x 4520–4796 next to the parked robot; 176 s with nothing new between x 2793 and 3380. casual: 4 deaths in 64 s at the climb (3 'volt'), 86 s pacing gap x 2804→3385. Respawn is at 60 %; no capsule on the climb. Caveat: both personas spend energy when stuck (the bot's stuck routine fires full charges and bursts), so the death count is inflated; the empty-bar death with no hit is still the cause a player sees.",
+   "screenshot": "t-3-kid-death-climb.webp",
+   "suggestion": "A capsule half-way up the climb and a full (100 %) respawn on gentle stages; when the bar hits 0 % without a hit, flash the bar and say why (the 'low' lesson shows only once per save)."
+  },
+  {
+   "id": "T6",
+   "stage": 0,
+   "where": "every stage end and the right half of every screen on a 1180x820 tablet",
+   "kind": "visual",
+   "severity": 3,
+   "evidence": "At Spark's gate the camera clamps to the stage edge and the hero stands at css x≈1050, y≈520 — inside the burst button (1015–1164 × 534–663). The dash tip's arc lands behind the burst button (Gap Run). In Conductor the hero died under the dash button (css ≈ 1640–1700 of 2360 px shot). The stick fades to 40 % when the hero is near (.is-near), the action buttons never do.",
+   "screenshot": "t-2-tip-dash-arc-under-buttons.webp",
+   "suggestion": "Give the action buttons the same 'step aside' fade as the stick, or keep a right-hand camera margin equal to the button column (≈180 css px) on touch."
+  },
+  {
+   "id": "T7",
+   "stage": 3,
+   "where": "world hint markers (render.js drawTutorial): Conductor x≈1640, Generator Yard x≈1260, Gunner",
+   "kind": "clarity",
+   "severity": 3,
+   "evidence": "On the tablet the in-world hint draws a two-button MOUSE with one half lit and the English word 'HOLD' (also 'WALL JUMP'), from TUT_TEXT in render.js — not the touch button and not i18n. Seen in t-4-mouse-glyph-hero-under-buttons.webp and t-5-lesson-armor.webp.",
+   "screenshot": "t-4-mouse-glyph-hero-under-buttons.webp",
+   "suggestion": "On (pointer: coarse) draw the painted touch icon (ui/ctl-beam, ui/ctl-burst) instead of the mouse, and route HOLD / WALL JUMP through i18n."
+  },
+  {
+   "id": "T8",
+   "stage": 1,
+   "where": "Gap Run, the armor yard door (x≈5270–5440): the armored shielded walker (hp 500)",
+   "kind": "difficulty",
+   "severity": 3,
+   "evidence": "Both personas died there: casual run 1: 3 deaths in 25 s (x 5297, 5346, 5271, cause enemy, Volt −13/−13/−16); kid: 2 deaths (x 5284, 5346); casual run 2: bar down to −4 % and 6 tank taps that did nothing (T2); 21–46 s without progress at x≈5300 in all three runs. The answer (burst to pop the shield, then a full charge) costs ~35 %+ of a bar that the turret yard just drained.",
+   "screenshot": "t-2-death-armor-yard.webp",
+   "suggestion": "A big capsule right before the walker, or let a burst + two partial shots finish it on this first stage; the door it guards could open on the shield pop."
+  },
+  {
+   "id": "T9",
+   "stage": 1,
+   "where": "Gap Run start: the dash tip vs the beacon tip",
+   "kind": "onboarding",
+   "severity": 3,
+   "evidence": "The beacon tip fires at spawn (0.6 s); after any tip there is a 2.5 s GAP before the next one, and the dash tip only arms while the hero is on the ground 24–300 units before a dash gap. Casual run 1 ran straight from the beacon tip to the first gap and never saw the dash tip (tips that run: beacon, switch, charge — no dash); in run 2 the beacon tip had already been used up in Spark (x 1972), so the dash tip showed at 0.5 s. Same with the kid: beacon tip at Gap Run spawn, no dash tip. A persona that did not already know the dash would have hit the pit first. (The bot dashes at wide pits by itself, so this run did not die there — a real first-timer would.)",
+   "screenshot": "t-2-tip-dash-arc-under-buttons.webp",
+   "suggestion": "Exempt the dash tip from the tip GAP (or skip the beacon tip on Gap Run, whose first beacon is later), or arm it from 500 units out."
+  },
+  {
+   "id": "T10",
+   "stage": 0,
+   "where": "spawn of every stage (x 110)",
+   "kind": "controls",
+   "severity": 2,
+   "evidence": "Resting stick base sits at css 74–258 × 546–730; the hero spawns at css ≈ 100, 620 — under the base and under the left thumb at the very first second (stick at 40 % alpha, hero still covered by the thumb). Probe screenshot.",
+   "screenshot": "t-1-spawn-hero-under-stick.webp",
+   "suggestion": "On wide screens put the spawn ≥ 300 css px from the left edge, or start the camera with the hero at 30 % of the width."
+  },
+  {
+   "id": "T11",
+   "stage": 0,
+   "where": "device detection (src/utils/function.ts mobileCheck)",
+   "kind": "bug",
+   "severity": 2,
+   "evidence": "The touch pad shows (it is gated on (pointer: coarse), which matched), but mobileCheck() is false for an iPad UA ('iPad; CPU OS 17_0 … Mobile/15E148'): the regex has iphone/ipod, not ipad, and the iPadOS fallback needs navigator.platform 'MacIntel'. So isMobileLandscape / the mobile hard-mute button / orientation treat this tablet as a desktop. (Emulated; on a real iPad in desktop-UA mode the MacIntel path does catch it.)",
+   "screenshot": null,
+   "suggestion": "Add `ipad|tablet|playbook|silk|android(?!.*mobile)` to the check, or derive 'mobile' from (pointer: coarse) like the pad does."
+  },
+  {
+   "id": "T12",
+   "stage": 2,
+   "where": "Generator Yard, the robot: burst button becomes EJECT while riding",
+   "kind": "controls",
+   "severity": 2,
+   "evidence": "Opinion/hypothesis, not proven: the kid persona (83 bursts in 8 min) died 7 times at x 4796 beside the parked robot after the mech and punch tips (t 224–320 s), always 'volt'. While riding, the burst button is 'eject'; a burst-spamming child hops out of the robot again and again. Ride state was not logged.",
+   "screenshot": "t-3-kid-death-loop-robot.webp",
+   "suggestion": "Make eject a hold (0.6 s) on touch, or ignore eject in the first second aboard."
+  }
+ ],
+ "onboarding": {
+  "first30s": "Loading 5.6 s to a playable page, hero shown at 8.2 s after the intro fly-by; first touch accepted and the ball moving 0.1 s (kid) / 1.5 s (casual) after the hero appears — fast. Then the world is frozen or held for about half of the next 30 s: double-jump freeze 2.2 s, energy 'birth' + charge hold 10.4 s (a bar and a countdown, no words), wall-jump freeze 5.1 s, beacon tip 4.8 s. On the tablet the hero starts under the left thumb (stick base over the spawn).",
+  "first60s": "Spark is cleared at ~41-45 s by both personas with 0 deaths — the stage itself is fine. But the first fight (the guardian) stacks four freezes in ~30 s (guardian tip, 'drink an energy tank' at 49 %, hurt, low); the tank tip ignores the tank tap and freezes 12 s; the hero fights the guardian behind the burst button.",
+  "first90s": "Gap Run starts with another tip (beacon) that eats the dash tip's slot; the persona reaches the armor yard by ~60-90 s of stage time and hits the first energy wall: the shielded armored walker drains the bar, the tank chip cannot be tapped while steering (T2), deaths follow.",
+  "lessonsThatFail": [
+   "tank tip: tapping the highlighted chip does not end the 12 s freeze; with the thumb on the stick the chip does not work at all",
+   "dash tip (Gap Run): skipped when the beacon tip showed first at spawn (2 of 3 runs)",
+   "energy lesson: 10 s hold with no words; the kid 'learned' it by an accidental shot at 1.4 s",
+   "low lesson: shown once; the 16 later empty-bar deaths (kid) get no explanation",
+   "world hint 'HOLD' with a mouse glyph on a touch tablet (Conductor, Generator Yard, Gunner)",
+   "Conductor dash lesson completed silently by a for-fun dash at x 237 — fine, but then nothing teaches the bridge/pit timing"
+  ],
+  "verdict": "The opening minute is clear and forgiving, but it is too much freeze and too little play: about a third of Spark is spent frozen, and the freezes pile up exactly at the first fight. The real drop-off risk starts at 1.5-4 minutes: the energy economy collapses at Gap Run's armor yard and Generator Yard's climb, and the one rescue the game offers (the tank) does not respond to a tap while the other thumb is on the stick. Conductor, the first non-gentle stage, is where a casual player is most likely to quit (11 deaths, 120 s stuck)."
+ },
+ "stageVerdicts": [
+  {
+   "index": 0,
+   "name": "Spark",
+   "verdict": "good",
+   "oneLine": "Cleared in ~45 s with 0 deaths by both personas; good layout, but a third of it is spent frozen by lessons and four freezes pile up at the guardian."
+  },
+  {
+   "index": 1,
+   "name": "Gap Run",
+   "verdict": "too hard",
+   "oneLine": "~97 s; the dash and switch yards flow, the armored shielded walker at the end drains the bar (2-3 deaths, tank taps do nothing)."
+  },
+  {
+   "index": 2,
+   "name": "Generator Yard",
+   "verdict": "too hard",
+   "oneLine": "Casual 176 s / 4 deaths; kid not cleared after 329 s with 16 empty-bar deaths at the climb and the robot; 86-176 s with nothing new."
+  },
+  {
+   "index": 3,
+   "name": "Conductor",
+   "verdict": "too hard",
+   "oneLine": "First non-gentle stage: 9 falls at the moving bridge pit, then 120 s stuck at the turret chimney (casual, 244 s)."
+  },
+  {
+   "index": 4,
+   "name": "Gunner",
+   "verdict": "good",
+   "oneLine": "Only 28 s observed: intro and armor lesson read clearly, a plate cracked at 10.5 s; not enough play for a pacing verdict."
+  }
+ ],
+ "summary": "On an iPad-sized landscape screen the touch pad shows, is a comfortable size and the first input lands almost at once. Spark itself is a good first stage (about 45 s, no deaths for either persona), but roughly a third of it is spent with the world frozen by lessons, and four freezes stack at the very first fight. The real quit risk sits at minutes 2-6: the energy bar (life = ammo) runs dry at Gap Run's armored walker and on Generator Yard's climb, and the kid persona died 16 times there without clearing it. The game's rescue for that — the energy tank chip — does not react to a tap while the other thumb is on the stick, which on a tablet is almost always. Conductor, the first stage that is not 'gentle', cost the casual player 9 falls at the same bridge pit and a 120 s stuck at the next chimney. Smaller tablet issues: the action buttons hide the hero and the gate at stage ends, and the in-world hint still shows a mouse with English text. Deaths caused by running out of energy are somewhat inflated by the bots' own stuck routine; the controlled tank-tap test and the lesson timings are not.",
+ "method": "Production build flaws-dist served on a private 127.0.0.1 port (title checked). Headless system Chrome, --mute-audio, fresh profile, 1180x820 css at dpr 2, isMobile+hasTouch, iPad Safari UA. Input ONLY by CDP Input.dispatchTouchEvent on the on-screen pad (floating stick, flick up to jump; beam/burst held; dash tapped; HUD chip/Next/Restart tapped). Eyes: __prism.snapshot() and engine state at ~12 Hz; reaction 200-330 ms (kid) / 240-380 ms + 1.2-3.2 s reading (casual); seeded randomness; jump spam, idle shots, idles, wander-backs. Instrumentation only LOGS (_die, lesson/tip show/learn). Debug shortcut used once: loadLevel(4) after a recorded 120 s STUCK on Conductor (casual). Runs: kid seed 11 (8 min cap, reached Generator Yard), casual seed 23 (10 min cap, reached Gunner), plus an earlier casual seed 23 attempt and a 90 s casual seed 7 smoke run whose console logs are cited where marked. Known bot limits: it knows the dash at wide pits, its wall-jump is weak, and when stuck >4 s it escalates through jump/back-off/dash/burst/full charge, which spends energy (inflates 'volt' deaths)."
+}

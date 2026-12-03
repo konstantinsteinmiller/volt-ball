@@ -1,0 +1,92 @@
+{
+ "d-0-first-move.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.218
+ },
+ "d-0-flyby-over-lesson-countdown.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.273
+ },
+ "d-0-lesson-energy.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.253
+ },
+ "d-0-tip-guardian.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.254
+ },
+ "d-1-clear-card.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.273
+ },
+ "d-1-guardian-death-loop.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.229
+ },
+ "d-1-guardian-shield-death.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.242
+ },
+ "d-1-respawn-inside-guardian-patrol.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.265
+ },
+ "d-1-tip-dash.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.241
+ },
+ "d-1-tip-switch-on-vault.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.242
+ },
+ "d-1-tip-tank-frozen.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.248
+ },
+ "d-2-robot-yard-stuck.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.26
+ },
+ "d-2-tip-punch-arrow-wrong-way.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.228
+ },
+ "d-3-back-at-start-after-2nd-death.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.224
+ },
+ "d-3-second-death.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.22
+ },
+ "d-3-stuck-robot-x4703.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.22
+ },
+ "d-3-tower-stuck-x7506.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.234
+ },
+ "d-4-armor-lesson-avg.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.212
+ },
+ "d-4-armor-lesson.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.209
+ },
+ "d-4-death-armor-untouched.webp": {
+  "verdict": "SOFT",
+  "meanAcutanceDrop": 0.178,
+  "note": "SOFT is the full-screen red death flash over the frame (a deliberate overlay), not a low-res render; every other shot SHARP"
+ },
+ "d-4-kid-7min-no-crack.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.236
+ },
+ "d-4-strike-tip-freezes-boss.webp": {
+  "verdict": "SHARP",
+  "meanAcutanceDrop": 0.184
+ },
+ "_probe": "render-sharpness-guard blur-probe.mjs image, 1280x720 @ dpr 1"
+}

@@ -1,0 +1,1388 @@
+{
+ "profile": "phone-landscape",
+ "viewport": "844x390 @3x, isMobile, hasTouch, on-screen touch controls",
+ "build": "2439363",
+ "method": "Production build (flaws-dist) served on a private 127.0.0.1 port, private headless system Chrome, --mute-audio, 844x390 @3x, isMobile + hasTouch. A Node 'player' reads window.__prism (snapshot/engine) as its eyes at ~12 Hz and drives ONLY CDP Input.dispatchTouchEvent on the floating stick (flick up = jump, re-arm + flick = double jump) and the beam/burst/dash hexagons, with 200-380 ms reaction delays, sloppy thumb placement (4-8 % of button presses land off the hexagon), jump spam, idle shots and 2-5 s idles. Observation hooks only record (wrapping _die/_win/tut/tips calls through). No debug shortcuts were used to make progress, except loadLevel(next) after a STUCK > 120 s, recorded in debugSkips. Times are wall-clock seconds from the stage's first frame (lesson freezes included); gameClockS is the engine's own clock. CAVEAT: a scripted player is weaker than a human at multi-step spatial puzzles (riding a lift, climbing a tower, perching under a boss); where a stuck is partly a bot limitation the flaw says so.",
+ "runs": [
+  {
+   "persona": "casual kid",
+   "seed": 11,
+   "reachedStage": 4,
+   "totalS": 902,
+   "inputs": {
+    "jumps": 539,
+    "dashes": 57,
+    "beams": 241,
+    "bursts": 21,
+    "misses": 26,
+    "stickDowns": 20
+   },
+   "debugSkips": [
+    {
+     "lv": 2,
+     "x": 2313,
+     "y": 678,
+     "w": 385.75
+    },
+    {
+     "lv": 3,
+     "x": 1485,
+     "y": 933,
+     "w": 522.55
+    }
+   ],
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "debugSkipped": false,
+     "timeS": 56.4,
+     "gameClockS": 20.9,
+     "deaths": [],
+     "hits": 2,
+     "hitSources": {
+      "enemy": 2
+     },
+     "stuck": [
+      {
+       "x": 1430,
+       "y": 338,
+       "s": 10.2,
+       "why": ""
+      }
+     ],
+     "idleS": 2.6,
+     "lessons": [
+      {
+       "id": "double",
+       "kind": "tutorial",
+       "shownS": 3.6,
+       "doneS": 4,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "kind": "tutorial",
+       "shownS": 8.8,
+       "doneS": 5.7,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "kind": "tutorial",
+       "shownS": 15.8,
+       "doneS": 12.8,
+       "didIt": true
+      },
+      {
+       "id": "guardian",
+       "kind": "tip",
+       "shownS": 29.9,
+       "doneS": 5.8,
+       "didIt": "read-only"
+      },
+      {
+       "id": "hurt",
+       "kind": "tutorial",
+       "shownS": 37.8,
+       "doneS": 4.1,
+       "didIt": "read-only"
+      },
+      {
+       "id": "tank",
+       "kind": "tip",
+       "shownS": 46.2,
+       "doneS": 3.6,
+       "didIt": true
+      },
+      {
+       "id": "move",
+       "kind": "tutorial",
+       "shownS": null,
+       "doneS": 0,
+       "didIt": "before shown"
+      }
+     ],
+     "pacingGaps": [],
+     "densest": {
+      "s": 13.5,
+      "atS": 27.3,
+      "x": 1466
+     },
+     "voltLow": {
+      "v": 57,
+      "x": 2565,
+      "atS": 46.6
+     },
+     "beaconsAtS": [],
+     "maxX": 2642,
+     "verdict": "good",
+     "note": "Cleared in 56 s with 0 deaths. Six freeze lessons/tips in the first 47 s; the wall-jump chimney cost 10 s of flailing. Ended at 57 % energy from idle shots, which triggered a pointless 'drink an energy tank' tip right at the exit."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "debugSkipped": false,
+     "timeS": 134.9,
+     "gameClockS": 85.93,
+     "deaths": [
+      {
+       "t": 97.5,
+       "x": 5346,
+       "y": 536,
+       "cause": "enemy"
+      },
+      {
+       "t": 111,
+       "x": 5336,
+       "y": 586,
+       "cause": "enemy"
+      }
+     ],
+     "hits": 21,
+     "hitSources": {
+      "enemy": 21
+     },
+     "stuck": [
+      {
+       "x": 5346,
+       "y": 678,
+       "s": 81,
+       "why": ""
+      }
+     ],
+     "idleS": 9.2,
+     "lessons": [
+      {
+       "id": "beacon",
+       "kind": "tip",
+       "shownS": -2.6,
+       "doneS": 4.5,
+       "didIt": "read-only"
+      },
+      {
+       "id": "switch",
+       "kind": "tip",
+       "shownS": 15.2,
+       "doneS": 7.3,
+       "didIt": true
+      },
+      {
+       "id": "charge",
+       "kind": "tip",
+       "shownS": 33.6,
+       "doneS": 12.8,
+       "didIt": false
+      },
+      {
+       "id": "low",
+       "kind": "tutorial",
+       "shownS": 60.5,
+       "doneS": 7,
+       "didIt": "read-only"
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 366,
+       "toX": 2087,
+       "s": 8,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 22,
+      "atS": 67.6,
+      "x": 5267
+     },
+     "voltLow": {
+      "v": -11,
+      "x": 5346,
+      "atS": 110.8
+     },
+     "beaconsAtS": [
+      2.2,
+      12.5,
+      24,
+      124
+     ],
+     "maxX": 6423,
+     "verdict": "too hard",
+     "note": "Fell into both dash pits and climbed out (the pits are not lethal), so the dash was never needed and never taught. Got told to SHOOT the burst-only vault switch. Then stuck 81 s at the armor yard: the shielded walker (hp 500) cannot be tapped down, 21 hits taken, 2 deaths, energy to -11 (two auto-tanks)."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "debugSkipped": true,
+     "timeS": 169.6,
+     "gameClockS": 128.27,
+     "deaths": [
+      {
+       "t": 27,
+       "x": 1606,
+       "y": 678,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 60,
+       "x": 2848,
+       "y": 651,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 95.1,
+       "x": 2866,
+       "y": 190,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 120.2,
+       "x": 2826,
+       "y": 550,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 153.1,
+       "x": 2714,
+       "y": 678,
+       "cause": "energy ran out (last hit: enemy)"
+      }
+     ],
+     "hits": 3,
+     "hitSources": {
+      "enemy": 3
+     },
+     "stuck": [
+      {
+       "x": 1602,
+       "y": 321,
+       "s": 31.8,
+       "why": ""
+      },
+      {
+       "x": 2848,
+       "y": 678,
+       "s": 121.8,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 10.9,
+     "lessons": [
+      {
+       "id": "spring",
+       "kind": "tip",
+       "shownS": 64.5,
+       "doneS": 3.4,
+       "didIt": "read-only"
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 2780,
+       "toX": 2866,
+       "s": 26.4,
+       "what": ""
+      },
+      {
+       "fromX": 2866,
+       "toX": 2762,
+       "s": 22.5,
+       "what": ""
+      },
+      {
+       "fromX": 2621,
+       "toX": 2848,
+       "s": 18.6,
+       "what": ""
+      },
+      {
+       "fromX": 2848,
+       "toX": 2760,
+       "s": 8.7,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 20,
+      "atS": 22.2,
+      "x": 1258
+     },
+     "voltLow": {
+      "v": -16,
+      "x": 2688,
+      "atS": 152.9
+     },
+     "beaconsAtS": [
+      2.7,
+      42.1
+     ],
+     "maxX": 2866,
+     "verdict": "too hard",
+     "note": "STUCK at the climb tower (x 2700-2870) for > 120 s: 5 deaths, every one 'energy ran out' under turret fire. debug-skipped to Conductor."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "debugSkipped": true,
+     "timeS": 133.6,
+     "gameClockS": 39.49,
+     "deaths": [
+      {
+       "t": 65.6,
+       "x": 1584,
+       "y": 736,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 86,
+       "x": 1490,
+       "y": 867,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 121.1,
+       "x": 1666,
+       "y": 808,
+       "cause": "energy ran out (last hit: enemy)"
+      }
+     ],
+     "hits": 0,
+     "hitSources": {},
+     "stuck": [
+      {
+       "x": 1666,
+       "y": 907,
+       "s": 118.2,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 8,
+     "lessons": [
+      {
+       "id": "dash",
+       "kind": "tutorial",
+       "shownS": 4.3,
+       "doneS": 12.3,
+       "didIt": true
+      },
+      {
+       "id": "burst",
+       "kind": "tip",
+       "shownS": 9.6,
+       "doneS": 11.9,
+       "didIt": false
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 1666,
+       "toX": 1469,
+       "s": 64.4,
+       "what": ""
+      },
+      {
+       "fromX": 1370,
+       "toX": 1536,
+       "s": 29.5,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 4.5,
+      "atS": 0,
+      "x": 110
+     },
+     "voltLow": {
+      "v": -18,
+      "x": 1666,
+      "atS": 63.2
+     },
+     "beaconsAtS": [],
+     "maxX": 1666,
+     "verdict": "confusing",
+     "note": "Dash lesson fine (learned in 12 s). Then STUCK at the tall wall / lift (x 1480-1670) for 118 s: 3 deaths to the lower-deck walker, the second death restarted the whole 12 680-unit stage. The burst tip's switch sits under the action buttons. debug-skipped to Gunner."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "debugSkipped": false,
+     "timeS": 375.5,
+     "gameClockS": 11.61,
+     "deaths": [
+      {
+       "t": 34.9,
+       "x": 710,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 91.7,
+       "x": 463,
+       "y": 238,
+       "cause": "boss"
+      },
+      {
+       "t": 125.4,
+       "x": 588,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 150.8,
+       "x": 736,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 191.2,
+       "x": 363,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 225,
+       "x": 1286,
+       "y": 446,
+       "cause": "boss"
+      },
+      {
+       "t": 256.9,
+       "x": 1040,
+       "y": 638,
+       "cause": "enemy"
+      },
+      {
+       "t": 287.9,
+       "x": 458,
+       "y": 638,
+       "cause": "enemy"
+      },
+      {
+       "t": 322.3,
+       "x": 624,
+       "y": 638,
+       "cause": "enemy"
+      },
+      {
+       "t": 355.9,
+       "x": 1108,
+       "y": 583,
+       "cause": "boss"
+      }
+     ],
+     "hits": 75,
+     "hitSources": {
+      "boss": 55,
+      "enemy": 20
+     },
+     "stuck": [
+      {
+       "x": 579,
+       "y": 638,
+       "s": 19.1,
+       "why": ""
+      },
+      {
+       "x": 855,
+       "y": 638,
+       "s": 23.9,
+       "why": ""
+      },
+      {
+       "x": 1290,
+       "y": 602,
+       "s": 262.7,
+       "why": ""
+      },
+      {
+       "x": 1340,
+       "y": 615,
+       "s": 43.7,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 3.7,
+     "lessons": [
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 3,
+       "doneS": 31.9,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 39.3,
+       "doneS": 52.4,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 94.3,
+       "doneS": 31.1,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 129.9,
+       "doneS": 20.9,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 154,
+       "doneS": 37.2,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 194.2,
+       "doneS": 30.8,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 227.6,
+       "doneS": 29.3,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 261.7,
+       "doneS": 26.2,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 292.4,
+       "doneS": 29.9,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 325.4,
+       "doneS": 30.5,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 359.6,
+       "doneS": null,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "densest": {
+      "s": 11,
+      "atS": 81.6,
+      "x": 633
+     },
+     "voltLow": {
+      "v": -28,
+      "x": 463,
+      "atS": 91.4
+     },
+     "beaconsAtS": [],
+     "maxX": 1340,
+     "bossArmorLeft": 6,
+     "verdict": "too hard",
+     "note": "376 s, 10 deaths, 0 of 6 armor bars removed. 80 % of samples on the floor: never got onto the high perches. Each death replays the boss name plate + the armor coach."
+    }
+   ]
+  },
+  {
+   "persona": "average mobile gamer",
+   "seed": 23,
+   "reachedStage": 4,
+   "totalS": 961,
+   "inputs": {
+    "jumps": 722,
+    "dashes": 42,
+    "beams": 98,
+    "bursts": 21,
+    "misses": 12,
+    "stickDowns": 10
+   },
+   "debugSkips": [
+    {
+     "lv": 2,
+     "x": 2848,
+     "y": 678,
+     "w": 367.84
+    },
+    {
+     "lv": 3,
+     "x": 1612,
+     "y": 722,
+     "w": 503.54
+    }
+   ],
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "debugSkipped": false,
+     "timeS": 85,
+     "gameClockS": 20.34,
+     "deaths": [],
+     "hits": 2,
+     "hitSources": {
+      "enemy": 2
+     },
+     "stuck": [
+      {
+       "x": 1104,
+       "y": 678,
+       "s": 9.9,
+       "why": ""
+      },
+      {
+       "x": 1466,
+       "y": 338,
+       "s": 10.9,
+       "why": ""
+      },
+      {
+       "x": 1985,
+       "y": 382,
+       "s": 16.2,
+       "why": ""
+      }
+     ],
+     "idleS": 0,
+     "lessons": [
+      {
+       "id": "double",
+       "kind": "tutorial",
+       "shownS": 3.6,
+       "doneS": 5,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "kind": "tutorial",
+       "shownS": 12.3,
+       "doneS": 11.6,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "kind": "tutorial",
+       "shownS": 23.9,
+       "doneS": 9.9,
+       "didIt": true
+      },
+      {
+       "id": "guardian",
+       "kind": "tip",
+       "shownS": 35.1,
+       "doneS": 14.9,
+       "didIt": "read-only"
+      },
+      {
+       "id": "beacon",
+       "kind": "tip",
+       "shownS": 53.6,
+       "doneS": 14.5,
+       "didIt": "read-only"
+      },
+      {
+       "id": "hurt",
+       "kind": "tutorial",
+       "shownS": 68.9,
+       "doneS": 8.5,
+       "didIt": "read-only"
+      },
+      {
+       "id": "move",
+       "kind": "tutorial",
+       "shownS": null,
+       "doneS": 0,
+       "didIt": "before shown"
+      }
+     ],
+     "pacingGaps": [],
+     "densest": {
+      "s": 17,
+      "atS": 33.6,
+      "x": 1451
+     },
+     "voltLow": {
+      "v": 70,
+      "x": 1404,
+      "atS": 32.6
+     },
+     "beaconsAtS": [],
+     "maxX": 2624,
+     "verdict": "good",
+     "note": "Cleared in ~88 s, 0 deaths, every core lesson done. Two 10-15 s stalls (chimney, guardian corner)."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "debugSkipped": false,
+     "timeS": 110.2,
+     "gameClockS": 52.1,
+     "deaths": [],
+     "hits": 12,
+     "hitSources": {
+      "enemy": 12
+     },
+     "stuck": [
+      {
+       "x": 4109,
+       "y": 678,
+       "s": 10,
+       "why": ""
+      },
+      {
+       "x": 5346,
+       "y": 540,
+       "s": 59.5,
+       "why": ""
+      }
+     ],
+     "idleS": 1.9,
+     "lessons": [
+      {
+       "id": "dash",
+       "kind": "tip",
+       "shownS": 0.8,
+       "doneS": 18.1,
+       "didIt": false
+      },
+      {
+       "id": "charge",
+       "kind": "tip",
+       "shownS": 27,
+       "doneS": 18.4,
+       "didIt": false
+      },
+      {
+       "id": "tank",
+       "kind": "tip",
+       "shownS": 51.4,
+       "doneS": 27.9,
+       "didIt": false
+      },
+      {
+       "id": "low",
+       "kind": "tutorial",
+       "shownS": 72.8,
+       "doneS": 6.8,
+       "didIt": "read-only"
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 2699,
+       "toX": 3911,
+       "s": 7.8,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 22.5,
+      "atS": 76.3,
+      "x": 5281
+     },
+     "voltLow": {
+      "v": -22,
+      "x": 5346,
+      "atS": 89.8
+     },
+     "beaconsAtS": [
+      0.4,
+      16.5,
+      24.4,
+      100.6
+     ],
+     "maxX": 6381,
+     "verdict": "too hard",
+     "note": "Saw the dash tip and crossed the gaps. Charged at the armor turret as taught, but stuck 60 s at the armor-yard door (walker + turret), energy down to 29 %, low lesson fired."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "debugSkipped": true,
+     "timeS": 153,
+     "gameClockS": 117.02,
+     "deaths": [
+      {
+       "t": 54.8,
+       "x": 2766,
+       "y": 421,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 87.1,
+       "x": 2848,
+       "y": 678,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 119.1,
+       "x": 2848,
+       "y": 559,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 151,
+       "x": 2848,
+       "y": 534,
+       "cause": "energy ran out (last hit: enemy)"
+      }
+     ],
+     "hits": 3,
+     "hitSources": {
+      "enemy": 3
+     },
+     "stuck": [
+      {
+       "x": 1606,
+       "y": 378,
+       "s": 11.7,
+       "why": ""
+      },
+      {
+       "x": 2848,
+       "y": 678,
+       "s": 120.3,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 1.9,
+     "lessons": [
+      {
+       "id": "spring",
+       "kind": "tip",
+       "shownS": 66.1,
+       "doneS": 3,
+       "didIt": "read-only"
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 2848,
+       "toX": 2760,
+       "s": 29.6,
+       "what": ""
+      },
+      {
+       "fromX": 2848,
+       "toX": 2809,
+       "s": 18.6,
+       "what": ""
+      },
+      {
+       "fromX": 2848,
+       "toX": 2793,
+       "s": 6.5,
+       "what": ""
+      },
+      {
+       "fromX": 2848,
+       "toX": 2760,
+       "s": 6.3,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 15.5,
+      "atS": 8.4,
+      "x": 1006
+     },
+     "voltLow": {
+      "v": -15,
+      "x": 2684,
+      "atS": 85.6
+     },
+     "beaconsAtS": [
+      2.5,
+      25.4
+     ],
+     "maxX": 2866,
+     "verdict": "too hard",
+     "note": "Same wall as the kid: STUCK at the climb tower (x 2766-2866) > 120 s, 4 deaths, all 'energy ran out' under fire; debug-skipped."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "debugSkipped": true,
+     "timeS": 133.5,
+     "gameClockS": 28.45,
+     "deaths": [
+      {
+       "t": 42.4,
+       "x": 1596,
+       "y": 958,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 88.5,
+       "x": 1666,
+       "y": 873,
+       "cause": "energy ran out (last hit: enemy)"
+      },
+      {
+       "t": 131.1,
+       "x": 1630,
+       "y": 889,
+       "cause": "energy ran out (last hit: enemy)"
+      }
+     ],
+     "hits": 1,
+     "hitSources": {
+      "enemy": 1
+     },
+     "stuck": [
+      {
+       "x": 1666,
+       "y": 930,
+       "s": 119.6,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 8,
+     "lessons": [
+      {
+       "id": "dash",
+       "kind": "tutorial",
+       "shownS": 2.4,
+       "doneS": 4.1,
+       "didIt": true
+      },
+      {
+       "id": "switch",
+       "kind": "tip",
+       "shownS": 9.3,
+       "doneS": 11.3,
+       "didIt": false
+      },
+      {
+       "id": "burst",
+       "kind": "tip",
+       "shownS": 95.2,
+       "doneS": 14.4,
+       "didIt": true
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 1594,
+       "toX": 551,
+       "s": 47.9,
+       "what": ""
+      },
+      {
+       "fromX": 1659,
+       "toX": 1569,
+       "s": 20.8,
+       "what": ""
+      },
+      {
+       "fromX": 1666,
+       "toX": 1593,
+       "s": 20.4,
+       "what": ""
+      }
+     ],
+     "densest": {
+      "s": 5.5,
+      "atS": 0,
+      "x": 110
+     },
+     "voltLow": {
+      "v": -16,
+      "x": 1453,
+      "atS": 85.5
+     },
+     "beaconsAtS": [],
+     "maxX": 1666,
+     "verdict": "confusing",
+     "note": "At the burst-only lift switch the game showed 'SHOOT THE SWITCH' (beam). The correct burst tip only appeared 86 s later, after a stage restart. STUCK > 120 s at x 1600-1670, 3 deaths; debug-skipped."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "debugSkipped": false,
+     "timeS": 454,
+     "gameClockS": 12.52,
+     "deaths": [
+      {
+       "t": 37,
+       "x": 1111,
+       "y": 599,
+       "cause": "boss"
+      },
+      {
+       "t": 86.4,
+       "x": 1306,
+       "y": 486,
+       "cause": "boss"
+      },
+      {
+       "t": 126.1,
+       "x": 1218,
+       "y": 523,
+       "cause": "boss"
+      },
+      {
+       "t": 160.6,
+       "x": 1090,
+       "y": 599,
+       "cause": "boss"
+      },
+      {
+       "t": 196.5,
+       "x": 477,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 251.3,
+       "x": 1249,
+       "y": 562,
+       "cause": "boss"
+      },
+      {
+       "t": 284.1,
+       "x": 174,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 317.6,
+       "x": 1221,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 374.1,
+       "x": 1227,
+       "y": 610,
+       "cause": "enemy"
+      },
+      {
+       "t": 411,
+       "x": 71,
+       "y": 494,
+       "cause": "boss"
+      },
+      {
+       "t": 438.2,
+       "x": 1101,
+       "y": 638,
+       "cause": "boss"
+      }
+     ],
+     "hits": 89,
+     "hitSources": {
+      "boss": 81,
+      "enemy": 8
+     },
+     "stuck": [
+      {
+       "x": 1291,
+       "y": 485,
+       "s": 434.9,
+       "why": "until run end"
+      }
+     ],
+     "idleS": 0,
+     "lessons": [
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 4.1,
+       "doneS": 32.9,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 40,
+       "doneS": 46.4,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 89.5,
+       "doneS": 36.6,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 129.9,
+       "doneS": 30.7,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 165.8,
+       "doneS": 30.7,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 200,
+       "doneS": 51.3,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 256.4,
+       "doneS": 27.7,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 288.6,
+       "doneS": 29,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 320.1,
+       "doneS": 54,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 377.5,
+       "doneS": 33.5,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 413.5,
+       "doneS": 24.7,
+       "didIt": false
+      },
+      {
+       "id": "armor",
+       "kind": "tutorial",
+       "shownS": 440.6,
+       "doneS": null,
+       "didIt": null
+      }
+     ],
+     "pacingGaps": [],
+     "densest": {
+      "s": 11,
+      "atS": 420.7,
+      "x": 1152
+     },
+     "voltLow": {
+      "v": -22,
+      "x": 147,
+      "atS": 283.9
+     },
+     "beaconsAtS": [],
+     "maxX": 1320,
+     "bossArmorLeft": 6,
+     "verdict": "too hard",
+     "note": "11 deaths in 454 s (one every ~41 s), 0 of 6 armor bars removed; the armor coach re-shown 12 times. Partly a bot limitation: it seldom reached a high perch."
+    }
+   ]
+  }
+ ],
+ "flaws": [
+  {
+   "id": "P1",
+   "stage": 3,
+   "where": "Conductor x≈1400-1700: the lift switch tucked behind the tall wall (burst-only); same bug on Gap Run's vault switch x≈3055",
+   "kind": "onboarding",
+   "severity": 5,
+   "evidence": "avg: 'switch' tip ('SHOOT THE SWITCH', coach = BEAM) shown at x 1409 for the burst-only lift switch; the correct 'burst' tip only appeared 86 s later (after a death restart); stuck from 390 s to the 120 s STUCK limit at x 1600-1670, 3 deaths. kid: the same beam tip fired on Gap Run's sealed vault switch (x 2700). Root cause in src/game/volt/tips.js: FIND.switch matches any unlit switch (it does not exclude q.burst) and 'switch' comes before 'burst' in TIP_IDS, so the first burst-only switch a player meets is taught with the WRONG button.",
+   "screenshot": "p-1-switch-tip-says-shoot-burst-switch.webp",
+   "suggestion": "Make FIND.switch skip switches with burst:true (let burstTip own them), or move 'burst' before 'switch' in TIP_IDS. Add a unit test: the first tip at a burst switch is 'burst'."
+  },
+  {
+   "id": "P2",
+   "stage": 2,
+   "where": "Generator Yard x≈2700-2870: the climb tower right after the beacon at x 1900 (turret on the pillar behind it)",
+   "kind": "difficulty",
+   "severity": 5,
+   "evidence": "Both personas STUCK > 120 s here and had to be debug-skipped. kid: 5 deaths in 126 s, avg: 4 deaths in 115 s, ALL cause 'energy ran out' (last hit: enemy). Energy entered the climb at 6-39 % (the kid lit the beacon with 6 %, the avg with 39 %) and the passive drain (0.5 %/s) plus turret shots emptied it during wall-jump attempts. Respawns put the hero back at the tower foot at gentle-volt each time.",
+   "screenshot": "p-2-tower-climb-low-volt.webp",
+   "suggestion": "On a gentle stage: no passive drain inside a tower, a big capsule in the first chimney room, respawn at full energy at the tower foot, and move or remove the turret that covers the tower entrance. A 'climb' ghost (like Spark's wall-jump demo) on the first room would also help. Opinion: a 600-unit climb is too long for stage 3 at all."
+  },
+  {
+   "id": "P3",
+   "stage": 3,
+   "where": "Conductor, the whole stage (not gentle)",
+   "kind": "difficulty",
+   "severity": 4,
+   "evidence": "kid: the 2nd death (gt 61.6 s, x 1490) reloaded the stage from spawn (game clock 61.6 -> 29.4 on the 3rd life). Both personas died 3x around the lower-deck walker / lift at x 1490-1666 with energy at -1..-18. Stage 4 in play order is the first that restarts from the beginning, on a 12 680-unit stage.",
+   "screenshot": "p-3-restart-from-start.webp",
+   "suggestion": "Make Conductor gentle too (respawn at last ground / beacon, never a full restart), or add a beacon right after the dash pit. Keep the restart rule for stage 6+."
+  },
+  {
+   "id": "P4",
+   "stage": 4,
+   "where": "Gunner arena",
+   "kind": "difficulty",
+   "severity": 4,
+   "evidence": "kid: 10 deaths in 376 s, 0 of 6 armor bars removed; avg: 11 deaths in 454 s, also 0 of 6 bars, 81 boss hits taken. Every death replays the WARNING / GUNNER name plate (~2.5 s) and re-shows the armor coach. Partly a bot limitation: the scripted players rarely reached the y-280 perches (kid 80 % of samples on the floor).",
+   "screenshot": "p-4-intro-replays-each-death.webp",
+   "suggestion": "Skip the name plate after the first death; after 2 deaths draw an arrow to the nearest high perch (the armor coach shows the perch only in its frozen demo); let a part charge chip armor more on the first boss (the HUD already counts chips)."
+  },
+  {
+   "id": "P5",
+   "stage": 1,
+   "where": "Gap Run x≈5200-5400: the armor yard's shielded walker (hp 500) + armored turret, door at x 5380",
+   "kind": "difficulty",
+   "severity": 4,
+   "evidence": "kid stuck 81 s, 21 hits, 2 deaths, energy down to -11 (2 auto-tanks used). avg stuck 60 s at x 5189-5873, energy down to 29 %, 'low' lesson fired. This is stage 2 of a first session.",
+   "screenshot": "p-1-low-arrow-behind-door.webp",
+   "suggestion": "Halve the walker's hp on Gap Run or drop its shield (the discharge is already taught in the yard before), and put a big capsule before the door, not behind it."
+  },
+  {
+   "id": "P6",
+   "stage": 1,
+   "where": "Gap Run x≈700-2000: the two dash gaps",
+   "kind": "onboarding",
+   "severity": 3,
+   "evidence": "kid fell into pit 1 (y 792-798 at x 804-1058) and walked/jumped out on the far side, then did the same at pit 2; the 'dash' tip never fired (it needs the hero standing on the lip). Stage 2's headline skill was skipped; the dash lesson then arrives 2 stages later in Conductor (learned there in 12 s).",
+   "screenshot": "p-1-beacon-tip-at-start.webp",
+   "suggestion": "Make the pit floor a soft respawn (bounce back to the lip) or arm the dash tip also when the hero enters the pit, so the lesson cannot be walked around."
+  },
+  {
+   "id": "P7",
+   "stage": 0,
+   "where": "Spark, first 50 s",
+   "kind": "pacing",
+   "severity": 3,
+   "evidence": "kid: 6 freezes in 47 s (double 1.1 s, energy 6.3 s, walljump 13.3 s, guardian tip 27.4 s, hurt 35.3 s, tank tip 43.7 s); the game clock ran only 20.9 s of the 54 s wall time to the clear. The energy lesson alone holds 5.7-10.7 s. avg: 88 s to clear, game clock 20.3 s.",
+   "screenshot": "p-0-lesson-double.webp",
+   "suggestion": "Drop the guardian and tank tips from Spark (the guardian is visible and two taps kill it; a full tank at 57 % is noise), shorten the energy lesson's birth+charge to one beat. Target: no more than 3 freezes in the first 60 s."
+  },
+  {
+   "id": "P8",
+   "stage": 0,
+   "where": "all stages, phone landscape 844x390",
+   "kind": "visual",
+   "severity": 3,
+   "evidence": "Tip targets drawn under the action hexagons: Spark's guardian arrow ends under dash/beam; Gap Run's 'low' arrow points at a capsule under the burst button (and behind the locked door); Conductor's burst-tip switch + check mark sit under burst/dash/beam; the dash lesson's landing spot is under the dash button. The camera keeps the hero centred, so whatever is ~350 css px to the right and low is covered by the right thumb's buttons.",
+   "screenshot": "p-3-burst-switch-under-buttons.webp",
+   "suggestion": "When a tip's target falls inside the actions' rect, pan the camera (or bias the tip's spotlight) so the target sits in the free middle third; skip capsules behind locked doors in _nearestCap."
+  },
+  {
+   "id": "P9",
+   "stage": 1,
+   "where": "charge tip (Gap Run), burst tip (Conductor)",
+   "kind": "clarity",
+   "severity": 2,
+   "evidence": "On a touch device the HOLD glyph is a MOUSE with a filled button; the finger icon on the real button is right there too, so the mouse is noise.",
+   "screenshot": "p-1-charge-tip-mouse-glyph.webp",
+   "suggestion": "Use the touch 'hold' glyph (finger + ring) when pointer is coarse, as the armor coach already does."
+  },
+  {
+   "id": "P10",
+   "stage": 3,
+   "where": "Conductor dash lesson",
+   "kind": "visual",
+   "severity": 2,
+   "evidence": "Two 'DASH' hexagon badges drawn on top of each other over the hero.",
+   "screenshot": "p-3-dash-lesson-double-label.webp",
+   "suggestion": "Draw one label (coach glyph and ghost press label are both drawing it)."
+  },
+  {
+   "id": "P11",
+   "stage": 0,
+   "where": "Spark end / Gap Run start",
+   "kind": "pacing",
+   "severity": 2,
+   "evidence": "Spark: 'DRINK AN ENERGY TANK' tip freezes the game at 57 % energy beside the exit (kid). Gap Run: 'BEACONS SAVE YOUR SPOT' freezes 0.6 s after the stage starts, before the player has moved. Result card: in 2 of 3 runs the first tap on NEXT (1.5-3.5 s after the card) did nothing and a second tap 4 s later worked (possibly an intentional input lock, but there is no visible sign of it).",
+   "screenshot": "p-0-tank-tip-at-exit.webp",
+   "suggestion": "Tank tip only below 30 % and never within 400 units of an open exit; beacon tip when the hero walks past the first beacon; show the result card's lock as a filling ring on NEXT."
+  },
+  {
+   "id": "P12",
+   "stage": 2,
+   "where": "Generator Yard, Conductor and Gunner backdrops",
+   "kind": "visual",
+   "severity": 2,
+   "evidence": "blur-probe rates 5 of 5 screenshots from these stages BLURRY (acutance drop 0.110-0.119, 8 of 9 regions soft). The 10 from Spark and Gap Run are SHARP or SOFT (0.147-0.199). The canvas itself is at ratio 1.000 (2532 px for 844 css px @3x), so the softness is in the painted backdrop art, not the renderer.",
+   "screenshot": "p-2-tower-climb-low-volt.webp",
+   "suggestion": "Check the backdrop source resolution of these stages against a 3x phone (2532 px wide). Re-export or re-paint at the needed size, or add a sharper mid layer."
+  }
+ ],
+ "onboarding": {
+  "first30s": "Hero visible ~4-6 s after the page is playable (fly-by first). The move lesson completes on the first push (0.3-0.8 s). By 5 s the double-jump freeze has shown and been done; by 6 s the energy lesson freezes the world for 5.7-10.7 s (birth, LIFE = AMMO stamp, charge). The wall-jump freeze comes at 13-19 s and the chimney then costs 8-13 s of flailing for both personas. So in the first 30 s a player gets 3-4 freezes and ~10 s of real running; the world clock advanced only ~7-10 s.",
+  "first60s": "Spark is cleared at 54-56 s (kid) / ~88 s (avg) with no deaths. Between 27 and 47 s the kid got 3 more freezes (guardian tip, hurt lesson, tank tip). The stick flick-jump worked every time (539 jumps by the kid, no lost jumps found); the left thumb never hid the hero in the screenshots (the stick fades). Nothing in Spark is hard: the risk here is boredom from stop-start, not difficulty.",
+  "first90s": "Gap Run starts with a freeze (beacon tip at 0.6 s). A jump-spammer falls into the dash pits and walks out, never learning the dash; a careful player gets the dash tip. At ~80-90 s the static yard tells the kid 'SHOOT THE SWITCH' for a switch only the burst reaches. Minutes 2-4 are where both personas first stall (armor yard 60-81 s), and minutes 4-8 hold the two hard walls (climb tower, Conductor lift) where both got STUCK > 120 s.",
+  "lessonsThatFail": [
+   "tips 'switch' on burst-only switches (Gap Run vault, Conductor lift): teaches the wrong button and caused a 120 s STUCK (P1)",
+   "tips 'dash' on Gap Run: never fires for a player who drops into the pit (P6)",
+   "tips 'charge' at the armor turret: kid ignored it (only tap shots), then stalled 81 s at the armor walker",
+   "tutorial 'armor' (Gunner): shown 11 times to the kid, never completed; the perch it needs is only shown in the frozen demo",
+   "tutorial 'low' on Gap Run: its arrow points at a capsule behind the locked door, under the burst button",
+   "no lesson/tip for the Generator Yard climb tower: both personas died 4-5 times there"
+  ],
+  "verdict": "Stage 1 (Spark) onboards well but is over-coached: six freezes in under a minute make it feel stop-start. The real drop-off risk is minutes 2-8: a wrong tip (beam for a burst switch), an un-teachable dash gap, and three hard walls (armor yard, climb tower, Conductor lift + full restart) where both a jump-spamming kid and a careful average player got stuck for 60-120+ s with no new guidance. Opinion: a Poki first-timer leaves at the first of those walls."
+ },
+ "stageVerdicts": [
+  {
+   "index": 0,
+   "name": "Spark",
+   "verdict": "good",
+   "oneLine": "Clears in about a minute with no deaths, but six freeze-frames in under 50 s make it stop-start."
+  },
+  {
+   "index": 1,
+   "name": "Gap Run",
+   "verdict": "too hard",
+   "oneLine": "The dash can be walked around, the burst switch is taught as a beam switch, and the armor walker cost 60-81 s."
+  },
+  {
+   "index": 2,
+   "name": "Generator Yard",
+   "verdict": "too hard",
+   "oneLine": "Both personas stuck > 120 s at the climb tower, every death from energy running out under turret fire."
+  },
+  {
+   "index": 3,
+   "name": "Conductor",
+   "verdict": "confusing",
+   "oneLine": "The lift switch gets the wrong 'shoot' tip, sits under the buttons, and the second death restarts a 12 680-unit stage."
+  },
+  {
+   "index": 4,
+   "name": "Gunner",
+   "verdict": "too hard",
+   "oneLine": "Both personas: 0 of 6 bars in 6-7.5 min, deaths every 25-40 s, the name plate replays each time, and the perch you need is shown only in a frozen demo."
+  }
+ ],
+ "summary": "On a phone held sideways the touch controls work: the flick-jump, two-thumb charge and button placement caused no lost or accidental inputs in ~1 500 presses, and the left thumb never hid the hero. Spark, the first stage, is cleared in 54-88 s with no deaths, but it freezes the game six times in under a minute. The trouble starts in minute 2. Gap Run's dash pits can be walked through, and its burst-only switch is taught as 'shoot the switch' with the beam button. A tips.js ordering bug causes this, and the same bug left the average player stuck at Conductor's lift. Both personas then hit the same three walls: the armor-yard walker (60-81 s), the Generator Yard climb tower (STUCK > 120 s, every death from energy running out under turret fire) and Conductor's lift, where the second death restarts the whole stage. On phone landscape several tip targets sit under the action buttons. The fixes most likely to keep a first-timer are fixing the switch/burst tip order, softening the tower and the armor walker, and making Conductor gentle."
+}

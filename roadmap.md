@@ -70,3 +70,12 @@ give me a report and open a structured report in
 - [ ] #playtest-2 run an opus high effort subagent that reruns the        
   playtest from file:///C:/Users/konst/Documents/__p/volt-flicker/reports/  
   pt-2026-11-28/report.html and update the report and opens in brave
+- [x] #playtest-flaws Run a different type of playtesters with 3 opus playtester subagents, 1
+  desktop, 1 mobile phone, one tablet, all play in landscape mode. They only
+  play through levels 1-5 and report on whether the pacing of the levels is
+  good or boring or too hard or to repetitive or have other flaws, which flaws
+  does the onboarding have? The goal is to optimize the first levels, so the
+  average casual first-time player is guided through these levels without
+  getting bored and dropping off. The playtesters must play like usual gamers
+  or young audiences would, jumping a lot, bored shots here and there, not
+  acting like a stupid bot. At the end create and open a structured browser report in brave.
