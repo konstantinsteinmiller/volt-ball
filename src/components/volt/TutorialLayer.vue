@@ -18,13 +18,14 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { riding, tipState, tutor, voltGame } from '@/game/volt/host'
-import { CANVAS_FONT, TUT_TEXT } from '@/game/volt/render.js'
+import { CANVAS_FONT, TUT_TEXT, HINT_MODE } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
+import { artUrl } from '@/game/volt/art.js'
 import { primaryCode, type Action } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, drawArrow, drawCheck, drawCountdown, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -79,7 +80,9 @@ const glyphText = (): GlyphText => {
   keys: keyText,
   // aboard the robot the two skill buttons carry its words (as the touch pad does)
   touch: { jump: t('volt.touch.jump'), beam: t(riding.value ? 'volt.touch.punch' : 'volt.touch.beam'), dash: t('volt.touch.dash'), radial: t(riding.value ? 'volt.touch.eject' : 'volt.touch.burst') },
-  hold: TUT_TEXT.hold
+  hold: TUT_TEXT.hold,
+  // the touch buttons' painted icons (control-icons sheet): a coach glyph on a touch screen shows the icon, not a word
+  icons: { beam: riding.value ? 'ui/ctl-punch' : 'ui/ctl-beam', radial: riding.value ? 'ui/ctl-eject' : 'ui/ctl-burst', dash: 'ui/ctl-dash' }
   }
 }
 
@@ -91,6 +94,16 @@ const frame = (now: number): void => {
   if (c.width !== Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1, 3))) resize()
   const g = voltGame.value as any
   const T = g?.tut, v = g?._view
+  // which device: a touch phone whose pad is on screen, a pad in use, else keys (the world's own hints read it too)
+  touchCheckT -= dt
+  if (touchCheckT <= 0) {
+    touchCheckT = 1
+    const tc = document.querySelector('.touch-controls')
+    touchShown = !!tc && getComputedStyle(tc).display !== 'none'
+    if (touchShown && mode === 'keys' && !keysSeen) mode = 'touch'
+  }
+  HINT_MODE.touch = mode === 'touch' && touchShown
+  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K" } // the world's keycaps
   placeDom()
   const tip = g?.tips?.render
   const R = T?.render
@@ -111,14 +124,6 @@ const frame = (now: number): void => {
   const ballR = p.h * 0.64 * v.scale
   const ball = S(p.cx, p.y + p.h * (1 - 0.64))
 
-  // which device: a touch phone whose pad is on screen, a pad in use, else keys
-  touchCheckT -= dt
-  if (touchCheckT <= 0) {
-    touchCheckT = 1
-    const tc = document.querySelector('.touch-controls')
-    touchShown = !!tc && getComputedStyle(tc).display !== 'none'
-    if (touchShown && mode === 'keys' && !keysSeen) mode = 'touch'
-  }
   if (g.pad?.active && (g.pad.move || g.pad.beam || g.pad.radial || g.pad.prevJump || g.pad.prevDash)) mode = 'pad'
   const m: InputMode = mode === 'touch' && !touchShown ? 'keys' : mode
   // on a touch screen the coach points at the real control: a button, or for the jump, the stick (it is flicked up)
@@ -129,8 +134,11 @@ const frame = (now: number): void => {
   if (charging) {
     const beat = ((clock * 7) | 0) % 2 === 0
     const gy = Math.max(120, ball.y - 150 * v.scale), s = 22
-    drawGlyph(ctx, m, 'beam', ball.x - 78, gy, s, beat, glyphText(), font)
-    drawGlyph(ctx, m, 'radial', ball.x + 78, gy, s, !beat, glyphText(), font)
+    // the pair stays whole on screen (the dynamo stands at the stage's end, against the right edge) and makes room for the
+    // icon glyphs' bigger size
+    const cx = Math.min(Math.max(ball.x, 110), W - 110)
+    drawGlyph(ctx, m, 'beam', cx - 90, gy, s, beat, glyphText(), font)
+    drawGlyph(ctx, m, 'radial', cx + 90, gy, s, !beat, glyphText(), font)
     if (m === 'touch') for (const k of ['beam', 'radial']) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) drawFinger(ctx, b, clock * 2, false, 0) }
   }
 
@@ -143,7 +151,12 @@ const frame = (now: number): void => {
   const pips = R.pips ? rectOf('.boss-bar .pips') : null
   if (pips) holes.push({ kind: 'rect', x: pips.left - 8, y: pips.top - 8, w: pips.width + 16, h: pips.height + 16 })
   drawDim(ctx, W, H, R.dim, holes, calm ? 0 : clock)
-  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), R.cd, MIN_FREEZE, font, calm)
+  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), R.cd, R.cdMax || MIN_FREEZE, font, calm)
+  // the painted pointer on what the lesson is about: the Volt bar, the touch control to use, or the spot that is not the ball
+  if (R.lesson && R.phase !== 'live' && R.lesson !== 'move') {
+    const sub = R.bar && bar ? { x: bar.left + bar.width / 2, y: bar.bottom + 4, r: bar.height } : lessonSubject(R.spots || [], S, v, ball)
+    if (sub) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, calm ? 0 : clock)
+  }
 
   // ── the ghost of the ball, and the keys it presses popping over it ──
   if (R.ghost) {
@@ -154,7 +167,9 @@ const frame = (now: number): void => {
     if (idx < lastIdx) lastIdx = -1
     for (let i = lastIdx + 1; i <= Math.min(idx, n - 1); i++) {
       const f = frames[i]!
-      if (f.press) { const q = S(f.x, f.y - p.h * 1.5); pops.push({ kind: f.press, x: q.x, y: q.y, t0: clock }) }
+      // (a press popping right where the coach already shows that same input is drawn once: two DASH badges stacked over the
+      // hero on a phone — playtest-flaws)
+      if (f.press) { const q = S(f.x, f.y - p.h * 1.5); if (!(R.coach === f.press && Math.hypot(q.x - ball.x, q.y - (ball.y - 70)) < 90)) pops.push({ kind: f.press, x: q.x, y: q.y, t0: clock }) }
     }
     lastIdx = idx
     // between loops the ghost fades back in at its start, ready to go again (never an empty beat)
@@ -248,31 +263,57 @@ const frame = (now: number): void => {
     }
   }
 
-  if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawArrow(ctx, ball.x, ball.y, q.x, q.y, calm ? 0 : clock) }
+  if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawPointer(ctx, q.x, q.y, Math.max(18, (R.arrow.r || 24) * v.scale), W, H, calm ? 0 : clock) }
   if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
-  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), tip.cd, MIN_FREEZE, font, calm)
+  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), tip.cd, tip.cdMax || MIN_FREEZE, font, calm)
+}
+
+/** The spot a lesson is about: of its lit circles, the one farthest from the ball (the ball itself is never the subject). */
+const lessonSubject = (spots: { x: number; y: number; r: number }[], S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }): { x: number; y: number; r: number } | null => {
+  let best: { x: number; y: number; r: number } | null = null, bd = 60
+  for (const s of spots) {
+    const q = S(s.x, s.y), d = Math.hypot(q.x - ball.x, q.y - ball.y)
+    if (d > bd) { bd = d; best = { x: q.x, y: q.y, r: Math.max(40, s.r * v.scale) } }
+  }
+  return best
 }
 
 /** A mechanic tip (tips.js): the lightbox on the thing, its drawn marks, and the chip or button that answers it. */
 const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }, m: InputMode, font: string, time: number): void => {
   const chip = tip.coach === 'weapon' ? rectOf('.weapon-chip') : tip.coach === 'tank' ? rectOf('.tank-chip') : null
   const btn = (tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && m === 'touch' ? rectOf(`.touch-controls [data-coach="${tip.coach}"]`) : chip
+  const shown = tip.frozen || tip.live // a frozen tip, or one that never stops the world: its marks and its pointer are up
   if (tip.frozen) {
     const holes: (Hole | RectHole)[] = tip.spots.map((s: { x: number; y: number; r: number }) => {
       const q = S(s.x, s.y); return { kind: 'circle' as const, x: q.x, y: q.y, r: Math.max(40, s.r * v.scale) }
     })
     if (chip) holes.push({ kind: 'rect', x: chip.left - 6, y: chip.top - 6, w: chip.width + 12, h: chip.height + 12 })
-    drawDim(ctx, W, H, Math.min(0.55, tip.t * 5), holes, time)
+    // the lightbox darkens as the world slows (RAMP), never as a cut
+    drawDim(ctx, W, H, Math.min(0.55, tip.t * 0.9), holes, time)
+  }
+  if (shown) {
+    ctx.save(); ctx.globalAlpha = tip.frozen ? 1 : 0.85
     for (const k of tip.marks) {
       const a = S(k.x, k.y), b = k.x2 == null ? a : S(k.x2, k.y2)
       drawMark(ctx, k.k, a, b, (k.lift || 0) * v.scale, time)
     }
+    ctx.restore()
     if (tip.tag) { const q = S(tip.tag.x, tip.tag.y); drawTag(ctx, tip.tag.text, q.x, q.y, COL.SULFUR, font, 18) }
+    const sub = chip ? { x: chip.left + chip.width / 2, y: chip.bottom, r: chip.height * 0.6 } : lessonSubject(tip.spots || [], S, v, ball)
+    if (sub) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, time)
+  }
+  if (tip.seq && shown) { // a move made of several presses (the dash gap: jump, jump, dash): all of them in a row over the ball
+    const n = tip.seq.length, gap = 46, x0 = ball.x - (gap * (n - 1)) / 2
+    tip.seq.forEach((kind: string, i: number) => {
+      const lit = ((time * 1.6) | 0) % n === i
+      drawGlyph(ctx, m, kind, x0 + i * gap, ball.y - 120, 18, lit, glyphText(), font)
+      if (i < n - 1) drawTag(ctx, '›', x0 + i * gap + gap / 2, ball.y - 120, COL.CREAM, font, 18)
+    })
   }
   if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
     drawFinger(ctx, chip, time, false, 0)
     if (m !== 'touch') drawGlyph(ctx, m, tip.coach, chip.left + chip.width / 2, chip.bottom + 34, 20, true, glyphText(), font)
-  } else if (tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') {
+  } else if ((tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && !tip.seq) {
     drawGlyph(ctx, m, tip.coach, ball.x, ball.y - 90, 20, true, glyphText(), font)
     if (btn) drawFinger(ctx, btn, time, false, 0)
   }
@@ -323,6 +364,8 @@ const placeDom = (): void => {
   if (s) { const hud = rectOf('.volt-hud'); s.style.top = `${Math.round((hud?.bottom ?? 0) + 8)}px` }
 }
 
+// the skip button's own painted plate and icon (lesson-ui sheet): a button of its own, not the usual frame (owner, 3 Dec 2026)
+const skipArt = { plate: artUrl('ui/skip-frame'), icon: artUrl('ui/skip-icon') }
 const skipAll = (): void => { const g = voltGame.value as any; if (tipState.id) g?.tips?.retire(); else g?.tut?.retire() }
 
 onMounted(() => {
@@ -358,12 +401,15 @@ onBeforeUnmount(() => {
       v-if="(tutor.active && tutor.lesson) || (tipState.id && tipState.frozen)"
       ref="skipBox"
       type="button"
+      :class="{ 'is-painted': !!skipArt.plate }"
+      :style="skipArt.plate ? { backgroundImage: `url(${skipArt.plate})` } : undefined"
       :aria-label="t('volt.tut.skip')"
       :title="t('volt.tut.skip')"
       @pointerdown.stop
       @click="skipAll"
     )
-      svg(viewBox="0 0 24 24" aria-hidden="true")
+      img.skip-icon(v-if="skipArt.icon" :src="skipArt.icon" alt="" aria-hidden="true" draggable="false")
+      svg(v-else viewBox="0 0 24 24" aria-hidden="true")
         path(d="M3 5.5v13l8.5-6.5zM11.5 5.5v13L20 12z")
         rect(x="20" y="5.5" width="2.4" height="13" rx="0.6")
 </template>
@@ -479,6 +525,21 @@ $rust: #e8562a
   &:active
     transform: translate(2px, 2px)
     box-shadow: 1px 1px 0 $ink
+  // the painted plate replaces the drawn box
+  &.is-painted
+    width: clamp(2.8rem, 8vmin, 3.5rem)
+    height: clamp(2.8rem, 8vmin, 3.5rem)
+    background: center / contain no-repeat
+    border: 0
+    box-shadow: none
+    filter: drop-shadow(0.15rem 0.2rem 0 rgba(18, 14, 26, 0.6))
+    &:active
+      transform: translate(1px, 2px) scale(0.95)
+  .skip-icon
+    width: 56%
+    height: 56%
+    object-fit: contain
+    pointer-events: none
 
 @media (prefers-reduced-motion: reduce)
   .tut-badge, .tut-badge svg, .tip-card

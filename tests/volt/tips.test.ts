@@ -39,24 +39,36 @@ describe('mechanic tips', () => {
     g.player.reset(2000, 678, 1); step(g, 5)
     expect(g.tips.render).toBe(null)
   })
-  it('the beacon tip: freezes at the first beacon, releases by itself, never repeats', () => {
+  it('the beacon tip never stops the world: a pointer and its words, gone by itself, never repeats', () => {
     const { g, box } = tipGame(3, TIP_IDS.filter((t) => t !== 'beacon'))
     put(g, 1560, 958); step(g, 2)
     expect(g.tips.render?.id).toBe('beacon')
-    expect(g.tips.timeScale).toBe(0)
+    expect(g.tips.render.frozen).toBe(false)
+    expect(g.tips.timeScale).toBe(1)
     step(g, 60 * 13)
     expect(g.tips.render).toBe(null)
-    expect(g.tips.timeScale).toBe(1)
     expect(box.seen).toContain('beacon')
     put(g, 1560, 958); step(g, 5)
     expect(g.tips.render).toBe(null)
   })
-  it('an input after the countdown hands the clock back, one before it does not', () => {
-    const { g } = tipGame(3)
-    put(g, 1560, 958); step(g, 2)
-    step(g, 45)
+  // a tip that does stop the world: the spring on Conductor's roofs
+  const springTip = () => { const r = tipGame(3, TIP_IDS.filter((t) => t !== 'spring')); put(r.g, past(3, 3780), 958); step(r.g, 2); return r }
+  it('the world slows into a tip over RAMP (its words up from the first frame), then holds', () => {
+    const { g } = springTip()
+    expect(g.tips.render?.id).toBe('spring')
+    expect(g.tips.render.frozen).toBe(true)
+    expect(g.tips.timeScale).toBeGreaterThan(0.85) // a few frames in: still nearly full speed
+    step(g, 20)
+    expect(g.tips.timeScale).toBeGreaterThan(0.05)
+    expect(g.tips.timeScale).toBeLessThan(0.6)
+    step(g, 30)
+    expect(g.tips.timeScale).toBe(0)
+  })
+  it('an input after the countdown hands the clock back, one before it does not (the countdown includes the slow-down)', () => {
+    const { g } = springTip()
+    step(g, 90)
     g.tips.press('jump'); step(g, 1)
-    expect(g.tips.timeScale).toBe(0) // 0.75 s in: the 1.5-second countdown is still running
+    expect(g.tips.timeScale).toBe(0) // 1.5 s in: the 0.75 + 1.5 s countdown is still running
     expect(g.tips.render.cd).toBeGreaterThan(0.5)
     step(g, 60 * 3)
     expect(g.tips.render.cd).toBe(0)
@@ -64,13 +76,22 @@ describe('mechanic tips', () => {
     expect(g.tips.timeScale).toBe(1)
   })
   it('three clicks in a row dismiss a tip during its countdown; two, or slow ones, do not', () => {
-    const { g } = tipGame(3)
-    put(g, 1560, 958); step(g, 2)
+    const { g } = springTip()
+    step(g, 50)
     g.tips.click(); step(g, 3); g.tips.click(); step(g, 3)
     expect(g.tips.timeScale).toBe(0) // two are not enough
     step(g, 45); g.tips.click(); step(g, 1) // 0.75 s later: the run starts again
     expect(g.tips.timeScale).toBe(0)
     g.tips.click(); g.tips.click(); step(g, 1)
+    expect(g.tips.timeScale).toBe(1)
+  })
+  it('a tip that would stop the world within FREEZE_GAP of another shows without stopping it', () => {
+    const { g } = tipGame(3, TIP_IDS.filter((t) => t !== 'spring'))
+    g._freezeAt = g.tut.clock // a lesson just held the world
+    put(g, past(3, 3780), 958); step(g, 2)
+    expect(g.tips.render?.id).toBe('spring')
+    expect(g.tips.render.frozen).toBe(false)
+    step(g, 30)
     expect(g.tips.timeScale).toBe(1)
   })
   const MET = [
@@ -85,17 +106,61 @@ describe('mechanic tips', () => {
       expect(g.tips.render.spots.length).toBeGreaterThan(0)
     })
   }
-  it('the robot tips: hop in beside the empty suit, then the fist once aboard', () => {
-    const { g } = tipGame(2, TIP_IDS.filter((t) => t !== 'mech' && t !== 'punch')) // the robot's yard: the generator yard since the split
+  it('the robot: no hop-in or fist tips (the sign and the steel say it); "hop out" only once the suit has got nowhere', () => {
+    expect(TIP_IDS).not.toContain('mech'); expect(TIP_IDS).not.toContain('punch')
+    const { g } = tipGame(2, TIP_IDS.filter((t) => t !== 'hop'))
     const m = g.world.mechs[0]
-    put(g, m.x - 160, m.y + m.h - 42); step(g, 2)
-    expect(g.tips.render?.id).toBe('mech')
-    step(g, 60 * 13)
-    put(g, m.x + 20, m.y + m.h - 42); g.tips.wait = 0
-    for (let i = 0; i < 90 && !g.tips.render; i++) step(g, 1)
+    put(g, m.x + 20, m.y + m.h - 42)
+    for (let i = 0; i < 90 && !g.player.ride; i++) step(g, 1)
     expect(g.player.ride).toBe(m)
-    expect(g.tips.render?.id).toBe('punch')
-    expect(g.tips.render.coach).toBe('beam')
+    // (one step here is 1/120 s of game time)
+    for (let i = 0; i < 120 * 5; i++) step(g, 1)
+    expect(g.tips.render).toBe(null) // 5 s standing still aboard: not yet
+    for (let i = 0; i < 120 * 2 && !g.tips.render; i++) step(g, 1)
+    expect(g.tips.render?.id).toBe('hop')
+    expect(g.tips.render.coach).toBe('radial')
+    expect(g.tips.timeScale).toBe(1) // never stops the world
+  })
+  it('a switch only the discharge reaches gets the burst tip, never "shoot the switch"', () => {
+    expect(FIND.switch).toBeTruthy()
+    const { g } = tipGame(1, TIP_IDS.filter((t) => t !== 'switch' && t !== 'burst'))
+    const sw = g.world.switches.find((q) => q.burst)
+    put(g, sw.x - 200, 678); step(g, 2)
+    expect(g.tips.render?.id).toBe('burst')
+  })
+  it('the charged field: its tip shows the dash before it, and the shield tip names the discharge at a shielded walker', () => {
+    const { g } = tipGame(1, TIP_IDS.filter((t) => t !== 'zap'))
+    const z = g.world.zaps[0]
+    expect(z).toBeTruthy()
+    put(g, z.x - 150, z.y + z.h - 42); step(g, 2)
+    expect(g.tips.render?.id).toBe('zap')
+    expect(g.tips.render.coach).toBe('dash')
+    const r = tipGame(1, TIP_IDS.filter((t) => t !== 'shield'))
+    r.g.world.enemies = makeGame(1).world.enemies.filter((e) => e.type === 'shielded' && !e.guardian)
+    const e = r.g.world.enemies[0]
+    put(r.g, e.x - 250, 678); step(r.g, 2)
+    expect(r.g.tips.render?.id).toBe('shield')
+    expect(r.g.tips.render.coach).toBe('radial')
+  })
+  it('the dash tip shows also for a ball that dropped into the pit, and skips the gap after another tip', () => {
+    const { g } = tipGame(1, TIP_IDS.filter((t) => t !== 'dash'))
+    const gap = g.world.dashGaps[0]
+    put(g, gap.x + gap.w / 2, gap.y + 120 - 42); g.player.onGround = true
+    g.tips.wait = 2 // a tip just ended
+    step(g, 2)
+    expect(g.tips.render?.id).toBe('dash')
+    expect(g.tips.render.seq).toEqual(['jump', 'jump', 'dash'])
+  })
+  it('the tank tip waits for a bar under 30 %, and never beside an open gate', () => {
+    const { g } = tipGame(0, TIP_IDS.filter((t) => t !== 'tank'))
+    g.prism_state.tanks = 1; g.world.enemies = []
+    put(g, 400, 678); g.player.volt = 50; step(g, 2)
+    expect(g.tips.render).toBe(null)
+    g.player.volt = 20; step(g, 2)
+    expect(g.tips.render?.id).toBe('tank')
+    expect(g.tips.timeScale).toBe(1)
+    g.useTank(); step(g, 2)
+    expect(g.tips.render).toBe(null) // used: gone at once
   })
   it('there is no relay tip any more: bosses have health bars, not shields', () => { expect(TIP_IDS).not.toContain('relay') })
   it('the weapon tip stays as a pointer until the weapon is switched', () => {

@@ -40,8 +40,23 @@ export const TUT_LESSONS = ['move', 'double', 'energy', 'walljump', 'hurt', 'low
 export const TUT_CORE = ['move', 'double', 'energy', 'walljump', 'dash', 'armor'];
 
 const STEP = 1 / 120;
-/** The least time (s) a freeze-frame lesson stays up before a press can dismiss it. */
+/** The least time (s) a freeze-frame lesson stays up before a press can dismiss it (counted from the end of the slow-down). */
 export const MIN_FREEZE = 1.5;
+/**
+ * THE SLOW-DOWN INTO A FREEZE (playtest-flaws, 3 Dec 2026): a lesson or a tip never yanks the player out of play. The world
+ * eases from full speed to a stop over RAMP seconds (the hero still answers the stick while it slows), the lesson's words and
+ * marks are up from the first frame of it, and the least time on screen grows by the same RAMP.
+ */
+export const RAMP = 0.75;
+/** The clock's speed `t` seconds into a freeze (0 = still): a quadratic ease-out to `floor`. */
+export const rampScale = (t, floor = 0) => (t >= RAMP ? floor : floor + (1 - floor) * (1 - t / RAMP) ** 2);
+/** Game seconds that pass during a whole ramp to a stop: ∫(1-u)² over RAMP = RAMP / 3. A lesson that must stop the hero at a
+ *  spot arms this much travel early (`ahead`). */
+export const RAMP_TRAVEL = RAMP / 3;
+/** Where the hero's feet will be once a ramp that starts now has stopped the world (running right). */
+const ahead = (p) => p.x + p.w + Math.max(0, p.vx) * RAMP_TRAVEL;
+/** No two freezes within this many seconds of each other: a beat that would arm sooner shows without stopping the world. */
+export const FREEZE_GAP = 10;
 /** ...unless the player clearly means it: this many clicks or taps in a row, each within SKIP_GAP seconds of the last. */
 export const SKIP_CLICKS = 3, SKIP_GAP = 0.6;
 /** Count a click against a frozen lesson or tip `c`; true when it completes the run. */
@@ -114,15 +129,16 @@ export const DEMOS = {
 // where each lesson arms (pure: tested) — p = player, s = run state
 export const ARM = {
   move: (p, s) => s.time > 0.7,
-  // short of the hop step (stage 1), standing
-  double: (p) => p.onGround && p.x + p.w > 318 && p.x + p.w < 420,
+  // short of the hop step (stage 1), standing — measured where the slow-down will have stopped the hero
+  double: (p) => p.onGround && ahead(p) > 318 && ahead(p) < 420,
   energy: (p, s) => (p.onGround && p.x > 875) || s.beam || s.hit || p.volt < 70,
   walljump: (p) => p.x > 1404 && p.x + p.w < 1500 && p.y > 560,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
   armor: (p, s) => !!s.boss && s.boss.alive && !s.boss.shielded && s.intro <= 0,
   hurt: (p, s) => s.hit && s.done.has('energy'),
   low: (p, s) => p.alive && p.volt < 30 && s.done.has('energy'),
-  // at the lip (the dash only lands from its last ~20 units): the freeze snaps, and the taught press dashes from right here
+  // at the lip (the dash only lands from its last ~20 units): the world slows with the hero held ON the lip (frame()), and the
+  // taught press dashes from right there
   dash: (p) => p.onGround && p.x + p.w >= 880 && p.x + p.w < 900
 };
 /** The stage (level index) each lesson belongs to. */
@@ -181,6 +197,7 @@ export class Tutorial {
 
   onLevel(i) {
     this.level = i; this._end(); this.ev = this._blankEv(); this._armor = null; this.tries = 0; this.nextTry = 0; this.payback = 0; this.arrowT = 0;
+    this.guideT = 0; this._climbBest = null; this._climbT = 0;
     this._ui();
   }
   /** The run ends at the first boss's fall (its armor lesson is the last beat). */
@@ -213,12 +230,13 @@ export class Tutorial {
     // a lesson that stops the world cannot be dismissed by a stray press: it stays for at least MIN_FREEZE seconds, with a
     // countdown on screen, and only presses AFTER the countdown count (players hammer buttons as a stage begins)
     const frozen = opt.hold === 'full' || opt.hold === 'slow' || phase === 'birth';
-    const min = frozen ? Math.max(MIN_FREEZE, opt.min ?? 0) : (opt.min ?? 0.3);
-    this.cur = { id, phase, t: 0, act: false, snap: !!opt.snap, hold: opt.hold || 'none', slow: opt.slow ?? 0.15, dim: opt.dim ?? 0.55, min, max: opt.exact ? Math.max(opt.max ?? 4, min + 0.6) : Math.max(opt.max ?? 4, frozen ? min + 6 : 0), cdOn: frozen };
-    const demo = DEMOS[id] && opt.ghost !== false ? DEMOS[id](g.world, p) : null;
+    // a freeze slows in over RAMP (the countdown and the least time on screen grow by it); its words show from the start
+    const ramp = frozen ? RAMP : 0;
+    const min = frozen ? Math.max(MIN_FREEZE, opt.min ?? 0) + ramp : (opt.min ?? 0.3);
+    this.cur = { id, phase, t: 0, act: false, ramp, hold: opt.hold || 'none', slow: opt.slow ?? 0.15, dim: opt.dim ?? 0.55, min, max: (opt.exact ? Math.max(opt.max ?? 4, min + 0.6) : Math.max(opt.max ?? 4, frozen ? min + 6 : 0)) + (opt.exact ? ramp : 0), cdOn: frozen, demoAt: DEMOS[id] && opt.ghost !== false ? ramp : -1 };
     const R = this.render;
     R.lesson = id; R.phase = phase; R.coach = opt.coach || null; R.hold = !!opt.holdGlyph; R.holdProg = 0; R.urgent = false;
-    R.ghost = demo && demo.frames.length ? { frames: demo.frames, t: 0, dt: demo.dt } : null;
+    R.cdMax = min; R.cd = frozen ? min : 0; R.ghost = null; // the ghost is recorded where the world comes to rest (frame(), at demoAt)
     R.arrow = null; R.charge = null; R.bar = !!opt.bar;
     this._spots = opt.spots || (() => [{ x: p.cx, y: p.cy, r: 80 }]);
     if (opt.hold === 'full') g.audio.tutFreeze?.();
@@ -254,18 +272,24 @@ export class Tutorial {
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
-        return this._show('energy', 'birth', { hold: 'full', dim: 0.62, ghost: false, max: 1.7, min: 0.9, spots: () => [ball()], bar: true });
+        // (playtest-flaws: the birth + charge held the world 10.4 s, wordless: now the birth is ≤ 3 s and the charge hold ≤ 3 s)
+        return this._show('energy', 'birth', { hold: 'full', dim: 0.62, ghost: false, exact: true, max: 2.4, min: 0.9, spots: () => [ball()], bar: true });
       case 'walljump': return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: 1452, y: 500, r: 190 }] });
-      case 'hurt':
+      // the two panels that only SAY something stop the world only when nothing else has lately (FREEZE_GAP): a hit in the
+      // middle of the first fight, right after the guardian's own beat, gets the badge and the bar's light without a stop
+      case 'hurt': {
         this.badgeKind = 'life'; this.badgeT = 2.2; this.fx.push({ kind: 'bite' });
         this.g.audio.tutStamp?.();
-        return this._show('hurt', 'freeze', { hold: 'full', dim: 0.5, ghost: false, exact: true, max: 3.6, min: 0.35, spots: () => [ball()], bar: true });
+        const calm = this.g.sinceFreeze?.() >= FREEZE_GAP;
+        return this._show('hurt', calm ? 'freeze' : 'live', { hold: calm ? 'full' : 'none', dim: calm ? 0.5 : 0, ghost: false, exact: true, max: calm ? 3.6 : 2.2, min: 0.35, spots: () => [ball()], bar: true });
+      }
       case 'low': {
         this.badgeKind = 'life'; this.badgeT = 2.6; this.arrowT = 4;
         this.g.audio.heartbeat?.(0.8);
-        return this._show('low', 'freeze', { hold: 'full', dim: 0.55, ghost: false, exact: true, max: 3.6, min: 0.35, bar: true, spots: () => { const c = this._nearestCap(); return c ? [ball(), { x: c.x, y: c.y, r: 50 }] : [ball()]; } });
+        const calm = this.g.sinceFreeze?.() >= FREEZE_GAP;
+        return this._show('low', calm ? 'freeze' : 'live', { hold: calm ? 'full' : 'none', dim: calm ? 0.55 : 0, ghost: false, exact: true, max: calm ? 3.6 : 2.6, min: 0.35, bar: true, spots: () => { const c = this._nearestCap(); return c ? [ball(), { x: c.x, y: c.y, r: 50 }] : [ball()]; } });
       }
-      case 'dash': return this._show('dash', 'freeze', { hold: 'full', snap: true, dim: 0.58, coach: 'dash', spots: () => [ball(), { x: 1005, y: 990, r: 140 }] });
+      case 'dash': return this._show('dash', 'freeze', { hold: 'full', dim: 0.58, coach: 'dash', spots: () => [ball(), { x: 1005, y: 990, r: 140 }] });
       case 'armor': {
         // the first boss: a ghost on a high perch shows a partial shot bouncing off (✗), then a FULL
         // charge cracking exactly one plate (−1). Frozen once per session; after a reload it is a live coach.
@@ -298,6 +322,8 @@ export class Tutorial {
     for (const c of this.g.world.capsules) {
       if (c.taken) continue;
       if (v && (c.x < v.camX - 40 || c.x > v.camX + v.w + 40 || c.y < v.camY - 40 || c.y > v.camY + v.h + 40)) continue;
+      // never a capsule behind a door that is still shut (playtest-flaws: the low arrow pointed past the armor yard's door)
+      if (this.g.world.doors.some((d) => !d.open && d.y < c.y && d.y + d.h > c.y && (d.x - p.cx) * (d.x - c.x) < 0)) continue;
       // a capsule beside a live foe is a worse first pointer than a farther safe one
       const guarded = this.g.world.enemies.some((e) => e.alive && Math.hypot(e.x + e.w / 2 - c.x, e.y + e.h / 2 - c.y) < 140);
       const d = Math.hypot(c.x - p.cx, c.y - p.cy) + (guarded ? 600 : 0);
@@ -375,7 +401,8 @@ export class Tutorial {
 
   // ── every rendered frame, real time ──
   frame(dt) {
-    this.clock += dt;
+    this.clock += dt; this._dt = dt;
+    if (this.guideT > 0) this.guideT -= dt;
     if (this.badgeT > 0) { this.badgeT -= dt; if (this.badgeT <= 0) this._ui(); }
     if (this.payback > 0) this.payback -= dt;
     if (this.arrowT > 0) this.arrowT -= dt;
@@ -392,9 +419,18 @@ export class Tutorial {
     const c = this.cur, R = this.render;
     if (!c) { this.timeScale = 1; this.holdWorld = false; R.dim = Math.max(0, R.dim - dt * 4); this._arrow(); return; }
     c.t += dt;
+    // the dash lesson holds the hero ON the lip while the world slows (the dash only lands from its last ~20 units: a ball that
+    // slid on past it during the slow-down would drop into the pit before it could answer)
+    if (c.id === 'dash' && c.phase !== 'live' && p.onGround && p.x + p.w > 898) { p.x = 898 - p.w; p.vx = Math.min(p.vx, 0); }
+    // the demo starts from where the slow-down left the hero (recorded once the world has stopped)
+    if (c.demoAt >= 0 && c.t >= c.demoAt) {
+      const demo = DEMOS[c.id](g.world, p); c.demoAt = -1;
+      R.ghost = demo && demo.frames.length ? { frames: demo.frames, t: 0, dt: demo.dt } : null;
+    }
     if (R.ghost) R.ghost.t += dt;
     if (R.demo) R.demo.t += dt;
-    if (edges.length && c.t >= c.min) c.act = true; // only presses after the countdown count
+    // only presses after the countdown count; a panel that only says something (hurt, low) also ends on a HELD direction
+    if ((edges.length || (md !== 0 && (c.id === 'hurt' || c.id === 'low'))) && c.t >= c.min) c.act = true;
     R.cd = c.cdOn && c.phase !== 'live' ? Math.max(0, c.min - c.t) : 0;
     const acted = c.t >= c.min && c.act;
 
@@ -414,9 +450,9 @@ export class Tutorial {
     // a hold-coach (the boss lesson) fills its ring while the shot is held
     if (this.cur && this.cur.id === 'armor') R.holdProg = beam ? Math.min(1, R.holdProg + dt / (T.beamMaxHold - T.beamDeadzone)) : Math.max(0, R.holdProg - dt * 3);
     const cc = this.cur;
-    // the clock: ease into the freeze ("bullet time"), snap out of it
+    // the clock: ease into the freeze over RAMP ("bullet time": the hero still steers while it slows), snap out of it
     const target = !cc ? 1 : cc.hold === 'full' ? 0 : cc.hold === 'slow' ? cc.slow : 1;
-    this.timeScale = target < this.timeScale ? (cc && cc.snap ? target : Math.max(target, this.timeScale - dt * 7)) : target;
+    this.timeScale = target < 1 && cc ? (cc.ramp > 0 ? rampScale(cc.t, target) : target) : target;
     this.holdWorld = !!cc && cc.hold === 'world';
     // the lightbox
     const dimT = cc ? cc.dim : 0;
@@ -429,10 +465,36 @@ export class Tutorial {
     this._arrow();
   }
 
+  /** Point the painted guide arrow at something for `secs` seconds: 'perch' (the boss's high perch), 'cap' (the nearest capsule). */
+  pointAt(kind, secs) { this.guideKind = kind; this.guideT = secs; }
+
   _arrow() {
-    const R = this.render;
-    if (this.arrowT > 0) { const cap = this._nearestCap(); R.arrow = cap ? { x: cap.x, y: cap.y } : null; if (!cap) this.arrowT = 0; }
-    else R.arrow = null;
+    const R = this.render, g = this.g, p = g.player;
+    if (this.arrowT > 0) { const cap = this._nearestCap(); R.arrow = cap ? { x: cap.x, y: cap.y, r: 26 } : null; if (!cap) this.arrowT = 0; return; }
+    if (this.guideT > 0 && this.guideKind === 'perch' && g.world.boss?.alive) {
+      const q = this._perch(); R.arrow = { x: q.x, y: q.y - 20, r: 40 }; return;
+    }
+    // STUCK IN A CLIMB (playtest-flaws: 120 s on one ledge of a tower, nothing showing the next one): after 8 s without gaining
+    // height inside a tower, the arrow points at the next ledge up that a double jump reaches
+    const tw = (g.world.level?.towers || []).find((t) => p.cx > t.x && p.cx < t.x + t.w);
+    if (tw && p.alive && !this.cur) {
+      const feet = p.y + p.h;
+      if (this._climbBest == null || feet < this._climbBest - 30 || this._climbTower !== tw) { this._climbBest = feet; this._climbT = 0; this._climbTower = tw; }
+      this._climbT = (this._climbT || 0) + (this._dt || 0);
+      if (this._climbT > 8) {
+        let best = null, bd = Infinity;
+        for (const q of g.world.platforms) {
+          if (q.wall || q.bound || q.move || q.x > tw.x + tw.w || q.x + q.w < tw.x) continue;
+          const up = feet - q.y;
+          if (up < 40 || up > 280) continue;
+          const d = up + Math.abs(q.x + q.w / 2 - p.cx) * 0.6;
+          if (d < bd) { bd = d; best = q; }
+        }
+        R.arrow = best ? { x: Math.min(Math.max(p.cx, best.x + 20), best.x + best.w - 20), y: best.y - 6, r: 24 } : null;
+        return;
+      }
+    } else { this._climbBest = null; this._climbT = 0; }
+    R.arrow = null;
   }
 
   _energy(c, dt, edges, beam) {
@@ -441,7 +503,7 @@ export class Tutorial {
       if (c.t > 0.85 && !this._stamped) { this._stamped = true; this.badgeKind = 'both'; this.badgeT = 99; this.g.audio.tutStamp?.(); this._ui(); }
       if ((c.t >= c.min && c.act) || c.t > c.max) {
         this._stamped = false;
-        c.phase = 'charge'; c.cdOn = false; c.t = 0; c.hold = 'world'; c.dim = 0.5; c.max = 6; R.phase = 'charge';
+        c.phase = 'charge'; c.cdOn = false; c.t = 0; c.ramp = 0; c.hold = 'world'; c.dim = 0.5; c.max = 3; R.phase = 'charge';
         R.coach = 'beam'; R.hold = true; R.bar = true; R.ghost = null;
         const p = this.g.player;
         const foe = this.g.world.enemies.find((e) => e.alive && e.type === 'patrol' && Math.abs(e.x - p.cx) < 700);
@@ -457,7 +519,7 @@ export class Tutorial {
       R.holdProg = beam ? Math.min(1, R.holdProg + dt / (T.beamMaxHold - T.beamDeadzone)) : Math.max(0, R.holdProg - dt * 3);
       R.charge = this.g.skills.beamActive && this._chargeCost > 0 ? { amount: this._chargeCost } : null;
       c.dim = beam ? 0.4 : 0.5;
-      if (other || (!beam && c.t > c.max) || c.t > c.max + 4) { c.phase = 'live'; c.hold = 'none'; c.dim = 0; R.phase = 'live'; this._ui(); }
+      if (other || (!beam && c.t > c.max) || c.t > c.max + 2.5) { c.phase = 'live'; c.hold = 'none'; c.dim = 0; R.phase = 'live'; this._ui(); }
       return;
     }
     // live: the coach glyph stays until a shot is fired

@@ -126,7 +126,7 @@ export const drawGhost = (ctx: CanvasRenderingContext2D, frames: GhostFrame[], i
 }
 
 // ── input glyphs ──────────────────────────────────────────────────────────
-export interface GlyphText { keys: Record<string, string>; touch: Record<string, string>; hold: string }
+export interface GlyphText { keys: Record<string, string>; touch: Record<string, string>; hold: string; icons?: Record<string, string> }
 
 const cap = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, lit: boolean): void => {
   roundRect(ctx, x - w / 2, y - h / 2 + 3, w, h, 7); ctx.fillStyle = INK; ctx.fill()
@@ -181,14 +181,28 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
       roundRect(ctx, x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, 8); ctx.fillStyle = lit ? '#9ff3ff' : '#4a7fb8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
       arrow(ctx, x + s * 0.05, y, s * 0.38, lit ? INK : CREAM)
     } else {
+      // THE BUTTON'S OWN ICON (owner, 3 Dec 2026: a word in a hexagon — "SPRINTEN" — was hard to read; the real buttons show
+      // painted icons): a copy of the touch button, 30 % bigger, its dark socket and the painted icon; the word only while the
+      // icon is not loaded
+      const icon = txt.icons?.[coach] ? sprite(txt.icons[coach]!) as Spr | null : null
       const [hi, lo] = TOUCH_TONE[coach] ?? TOUCH_TONE.jump!
-      hexPath(ctx, x, y + 3, s * 0.95); ctx.fillStyle = INK; ctx.fill()
-      hexPath(ctx, x, y, s * 0.95)
-      const g = ctx.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s)
-      g.addColorStop(0, lit ? CREAM : hi); g.addColorStop(1, lo)
-      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
-      const t = (txt.touch[coach] || '').toUpperCase()
-      label(ctx, t, x, y, Math.max(9, Math.min(s * 0.36, (s * 1.5) / Math.max(1, t.length) * 1.6)), font)
+      const S = icon ? s * 1.3 : s
+      hexPath(ctx, x, y + 3, S * 0.95); ctx.fillStyle = INK; ctx.fill()
+      hexPath(ctx, x, y, S * 0.95)
+      if (icon) {
+        const g = ctx.createRadialGradient(x, y - S * 0.3, S * 0.1, x, y, S)
+        g.addColorStop(0, lit ? '#3a4a78' : '#2a3150'); g.addColorStop(1, '#141826')
+        ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = lit ? CREAM : hi; ctx.stroke()
+        hexPath(ctx, x, y, S * 0.95); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke()
+        const ih = S * 1.15, iw = ih * icon.meta.w / icon.meta.h, k = Math.min(1, (S * 1.55) / iw)
+        ctx.drawImage(icon.img, x - (iw * k) / 2, y - (ih * k) / 2, iw * k, ih * k)
+      } else {
+        const g = ctx.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s)
+        g.addColorStop(0, lit ? CREAM : hi); g.addColorStop(1, lo)
+        ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
+        const t = (txt.touch[coach] || '').toUpperCase()
+        label(ctx, t, x, y, Math.max(9, Math.min(s * 0.36, (s * 1.5) / Math.max(1, t.length) * 1.6)), font)
+      }
     }
   } else if (mode === 'pad') {
     const [t, col] = PAD[coach] ?? PAD.jump!
@@ -323,12 +337,32 @@ export const drawCheck = (ctx: CanvasRenderingContext2D, x: number, y: number, s
   ctx.restore()
 }
 
-/** A dashed ink arrow from the ball to what it should go and get. */
+type Spr = { img: CanvasImageSource, meta: { w: number, h: number } }
+/**
+ * PAINTED ARROWS EVERYWHERE (owner, 3 Dec 2026: "use painted arrows everywhere instead of procedurally drawn ones"). A straight
+ * pointer uses the painted straight arrow (ui/arrow-straight) and, until that is painted, the hint-arrows sheet's arrow; an arc
+ * (a jump, a hop) uses the hint arrow, whose painting bulges upward from tail to head. The head lands on (x1, y1). Returns false
+ * only when no painting is loaded (the caller then inks its own).
+ */
+export const paintedArrow = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, arc: boolean, time: number): boolean => {
+  const lit = ((time * 2.4) | 0) % 2 === 1
+  const spr = ((!arc && sprite('ui/arrow-straight')) || sprite(lit ? 'ui/hint-arrow-lit' : 'ui/hint-arrow')) as Spr | null
+  if (!spr) return false
+  const L = Math.hypot(x1 - x0, y1 - y0)
+  if (L < 20) return true
+  const h = Math.min(spr.meta.h * (L / spr.meta.w), 90), flip = x1 < x0 ? -1 : 1
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0)); ctx.scale(1, flip)
+  ctx.drawImage(spr.img, 0, -h / 2, L, h); ctx.restore()
+  return true
+}
+
+/** An arrow from the ball to what it should go and get (painted; a dashed ink one only while no painting is loaded). */
 export const drawArrow = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, time: number): void => {
   const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy)
   if (d < 60) return
   const ux = dx / d, uy = dy / d
   const sx = x0 + ux * 40, sy = y0 + uy * 40, ex = x1 - ux * 34, ey = y1 - uy * 34
+  if (paintedArrow(ctx, sx, sy, ex + ux * 10, ey + uy * 10, false, time)) return
   ctx.save(); ctx.lineCap = 'round'
   ctx.setLineDash([14, 10]); ctx.lineDashOffset = -time * 60
   ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke()
@@ -348,6 +382,7 @@ export const drawMark = (ctx: CanvasRenderingContext2D, kind: 'arc' | 'arrow' | 
   if (kind === 'check') { drawCheck(ctx, a.x, a.y, 24 * pulse, 1); return }
   if (kind === 'cross') { drawCross(ctx, a.x, a.y, 22 * pulse, 1); return }
   if (kind === 'wave') { drawWaveMark(ctx, a, b, time); return }
+  if (paintedArrow(ctx, a.x, a.y, b.x, b.y, kind === 'arc', time)) return
   const c = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - (kind === 'arc' ? lift : 0) }
   if (kind === 'arrow') c.y = (a.y + b.y) / 2
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'
@@ -414,14 +449,25 @@ export const drawCountdown = (ctx: CanvasRenderingContext2D, x: number, y: numbe
   const pop = calm ? 1 : 1 + 0.55 * Math.pow(frac, 3) - 0.08 * (1 - frac) // starts big, settles, dips a little before the next
   const R = 46 * pop
   ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
-  // the ring: a track and the time left
-  ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.globalAlpha = 0.85
-  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
-  ctx.globalAlpha = 1
-  ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,253,242,0.25)'
-  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
-  ctx.strokeStyle = SULFUR
-  ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left / total, 0, 1)); ctx.stroke()
+  const k = clamp(left / total, 0, 1)
+  // THE PAINTED RING (countdown sheet, Art Desk): the empty track, and the lit ring cut to the time left as a wedge from 12 o'clock
+  const track = sprite('ui/countdown-ring') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  const lit = sprite('ui/countdown-ring-lit') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  if (track && lit) {
+    const D = R * 2 * 1.18 // the painting's ring runs a little inside its frame
+    ctx.drawImage(track.img, -D / 2, -D / 2, D, D)
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, D, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.closePath(); ctx.clip()
+    ctx.drawImage(lit.img, -D / 2, -D / 2, D, D); ctx.restore()
+  } else {
+    // the ring: a track and the time left
+    ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.globalAlpha = 0.85
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
+    ctx.globalAlpha = 1
+    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,253,242,0.25)'
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
+    ctx.strokeStyle = SULFUR
+    ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke()
+  }
   // the number
   ctx.font = `${Math.round(64 * pop)}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.strokeText(String(n), 0, 3)
@@ -448,5 +494,28 @@ export const drawWaveMark = (ctx: CanvasRenderingContext2D, a: { x: number; y: n
   ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 80; ctx.lineWidth = 6; ctx.strokeStyle = INK
   ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
   ctx.lineWidth = 3; ctx.strokeStyle = SULFUR; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([])
+  ctx.restore()
+}
+
+/**
+ * THE PAINTED POINTER (playtest-flaws, owner 3 Dec 2026: a lesson pulled out of play is hard to read fast enough — point at the
+ * thing). The hint-arrows sheet's painted arrow, curving in from the screen's middle side and above, its head stopping just short
+ * of the target circle (tx, ty, r); it bobs toward it. Falls back to the inked arrow.
+ */
+export const drawPointer = (ctx: CanvasRenderingContext2D, tx: number, ty: number, r: number, W: number, H: number, time: number, alpha = 1): void => {
+  const side = tx > W * 0.5 ? -1 : 1 // come in from the middle of the screen
+  const len = clamp(Math.min(W, H) * 0.2, 90, 170)
+  // the direction it comes from: from above and the middle side (from below when there is no room above); the tail sits `len`
+  // out from the target circle's EDGE, so a big lit circle never swallows the arrow
+  let ux = side * 0.75, uy = -0.66
+  if (ty - (r + len) * 0.66 < 70) uy = 0.66
+  const n = Math.hypot(ux, uy); ux /= n; uy /= n
+  const bob = Math.sin(time * 6) * 7
+  const sx = clamp(tx + ux * (r + len), 24, W - 24), sy = clamp(ty + uy * (r + len), 24, H - 24)
+  const ex = tx + ux * (r + 8 + bob), ey = ty + uy * (r + 8 + bob)
+  const bx = sx + ux * bob * 0.4, by = sy + uy * bob * 0.4
+  if (Math.hypot(ex - bx, ey - by) < 30) return
+  ctx.save(); ctx.globalAlpha *= alpha
+  if (!paintedArrow(ctx, bx, by, ex, ey, true, time)) drawArrow(ctx, bx, by, ex, ey, time)
   ctx.restore()
 }

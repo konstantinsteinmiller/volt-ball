@@ -16,12 +16,22 @@
 //
 // This file decides; TutorialLayer.vue draws `render` (world coordinates).
 
-import { MIN_FREEZE, countClick } from './tutorial.js';
+import { MIN_FREEZE, RAMP, FREEZE_GAP, rampScale, countClick } from './tutorial.js';
 import { railY } from './rails.js';
 
-export const TIP_IDS = ['airship', 'fly', 'mech', 'punch', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
+// (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
+export const TIP_IDS = ['airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { charge: 'beam', dash: 'dash', punch: 'beam', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial' };
+const COACH = { zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial' };
+/**
+ * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). The guardian is in
+ * plain sight, a tank is a chip to tap, a beacon is walked past: a pointer and a few words are enough, and the run goes on.
+ */
+export const NO_FREEZE = new Set(['guardian', 'tank', 'beacon', 'hop']);
+/** In a boss arena only the boss's own tip may show in the first seconds: the fight's opening is the armor lesson's. */
+const BOSS_QUIET = 20, BOSS_TIPS = new Set(['wall']);
+/** Seconds riding the robot without getting anywhere before "hop out" is offered. */
+const RIDE_STUCK = 6;
 
 const burstTip = (g, second) => {
   const t = g.tips, p = g.player;
@@ -83,18 +93,21 @@ export const FIND = {
     if (!e || !p.onGround) return null;
     return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 80 }, ball(p)], marks: [{ k: 'arrow', x: e.x + e.w / 2, y: e.y + e.h + 20, x2: e.x + e.w / 2, y2: e.y + e.h + 150 }] };
   },
-  // an empty robot: hop in
-  mech: (g) => {
-    const p = g.player, m = p.onGround && g.world.mechs?.find((q) => q.state === 'parked' && !p.ride && q.x - p.cx > 40 && q.x - p.cx < 300 && Math.abs(q.y + q.h - (p.y + p.h)) < 90);
-    if (!m) return null;
-    const x = m.x + m.w / 2;
-    return { spots: [{ x, y: m.y + m.h / 2, r: 100 }, ball(p)], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: m.y + 30, lift: 150 }, { k: 'check', x, y: m.y - 46 }] };
+  // aboard, and the suit has got nowhere for a while (a dock, a wall it cannot pass): hop out and go on foot
+  hop: (g) => (g.player.ride && g.player.onGround && g.tips._rideStuck > RIDE_STUCK ? { spots: [{ x: g.player.cx, y: g.player.cy, r: 120 }], marks: [{ k: 'arc', x: g.player.cx, y: g.player.cy - 40, x2: g.player.cx - g.player.facing * 120, y2: g.player.cy, lift: 120 }] } : null),
+  // a charged field ahead (the dash lesson, mechPassages.js zap): only a dash crosses it
+  zap: (g) => {
+    const p = g.player, z = p.onGround && g.world.zaps?.find((q) => q.x - (p.x + p.w) > 20 && q.x - (p.x + p.w) < 260 && Math.abs(q.y + q.h - (p.y + p.h)) < 20);
+    if (!z) return null;
+    return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [{ k: 'arrow', x: p.cx + 30, y: p.cy, x2: z.x + z.w + 50, y2: p.cy }] };
   },
-  // aboard: the shot button is the fist
-  punch: (g) => {
-    const p = g.player;
-    if (!p.ride || !p.onGround) return null; // never freeze it in mid-air: the camera is still catching up
-    return { spots: [{ x: p.cx, y: p.cy, r: 130 }], marks: [{ k: 'arrow', x: p.cx + p.facing * 50, y: p.cy, x2: p.cx + p.facing * 200, y2: p.cy }] };
+  // the first SHIELDED foe in reach: the discharge pops its shield, a shot finishes it (Gap Run's walkers needed it before the
+  // discharge had ever been taught — playtest-flaws)
+  shield: (g) => {
+    const p = g.player, e = p.onGround && g.world.enemies.find((o) => o.type === 'shielded' && o.alive && o.shield && Math.abs(o.x + o.w / 2 - p.cx) < 380 && Math.abs(o.y + o.h / 2 - p.cy) < 200);
+    if (!e) return null;
+    const x = e.x + e.w / 2, y = e.y + e.h / 2;
+    return { spots: [{ x, y, r: 80 }, ball(p)], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: x, y2: y }] };
   },
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
@@ -117,11 +130,17 @@ export const FIND = {
     const x = r.x0 + 70, y = railY(r, x);
     return { spots: [ball(p), { x, y, r: 110 }], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: y - 14, lift: 150 }] };
   },
-  // a gap wider than the jumps carry (the gap run, mechPassages.js): jump, jump again, dash
+  // a gap wider than the jumps carry (the gap run, mechPassages.js): jump, jump again, dash. Also once the ball has dropped INTO
+  // the pit (the pits do not kill: a jump-spammer fell in and walked out, and the lesson never showed — playtest-flaws): then
+  // the arc is drawn from the lip it should have left from.
   dash: (g) => {
-    const p = g.player, gap = p.onGround && g.world.dashGaps?.find((q) => q.x - p.cx > 24 && q.x - p.cx < 300 && Math.abs(q.y - (p.y + p.h)) < 12);
+    const p = g.player, feet = p.y + p.h;
+    const lip = p.onGround && g.world.dashGaps?.find((q) => q.x - p.cx > 24 && q.x - p.cx < 300 && Math.abs(q.y - feet) < 12);
+    const pit = !lip && g.world.dashGaps?.find((q) => p.cx > q.x && p.cx < q.x + q.w && feet > q.y + 30);
+    const gap = lip || pit;
     if (!gap) return null;
-    return { spots: [ball(p), { x: gap.x + gap.w / 2, y: gap.y + 30, r: Math.min(240, gap.w * 0.45) }], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: gap.x + gap.w + 60, y2: gap.y - gap.up - 40, lift: 170 }] };
+    const x0 = lip ? p.cx : gap.x - 20, y0 = lip ? p.cy : gap.y - 24;
+    return { seq: ['jump', 'jump', 'dash'], spots: [ball(p), { x: gap.x + gap.w / 2, y: gap.y + 30, r: Math.min(240, gap.w * 0.45) }], marks: [{ k: 'arc', x: x0, y: y0, x2: gap.x + gap.w + 60, y2: gap.y - gap.up - 40, lift: 170 }] };
   },
   // the first spark crystal in reach: touch it, jump again
   crystal: (g) => {
@@ -141,8 +160,10 @@ export const FIND = {
     const x = s.x + s.w / 2;
     return { spots: [{ x, y: s.y + 10, r: Math.max(90, s.w * 0.65) }, ball(p)], marks: [{ k: 'arrow', x: x - 34, y: s.y + 34, x2: x - 34, y2: s.y + 120 }, { k: 'arrow', x: x + 34, y: s.y + 34, x2: x + 34, y2: s.y + 120 }] };
   },
+  // (a switch only the discharge reaches is the burst tip's: playtest-flaws found 'SHOOT THE SWITCH' on Gap Run's vault and
+  // Conductor's lift switch, so the discharge was never learned before the walkers that need it)
   switch: (g) => {
-    const p = g.player, s = g.world.switches.find((q) => !q.on && Math.abs(q.x - p.cx) < 340 && Math.abs(q.y - p.cy) < 220);
+    const p = g.player, s = g.world.switches.find((q) => !q.on && !q.burst && Math.abs(q.x - p.cx) < 340 && Math.abs(q.y - p.cy) < 220);
     if (!s) return null;
     const d = g.world.doors.find((q) => q.id === s.door);
     const marks = [{ k: 'arrow', x: p.cx, y: p.cy, x2: s.x, y2: s.y }];
@@ -186,7 +207,12 @@ export const FIND = {
     const p = g.player, c = g.world.chase;
     return c && c.on && !c.done ? { spots: [{ x: p.cx, y: p.cy, r: 120 }, { x: Math.max(c.x, p.cx - 420), y: p.cy, r: 140 }], marks: [{ k: 'arrow', x: p.cx + 60, y: p.cy, x2: p.cx + 260, y2: p.cy }] } : null;
   },
-  tank: (g) => ((g.prism_state.tanks | 0) > 0 && g.player.volt < 60 ? { spots: [ball(g.player)], marks: [] } : null),
+  // when a tank is worth it: under 30 % (not at 49–57 %, playtest-flaws), and not a few steps from an open gate
+  tank: (g) => {
+    const p = g.player, e = g.world.exit;
+    if ((g.prism_state.tanks | 0) <= 0 || p.volt >= 30 || (e && !g.world.exitLocked && Math.abs(e.x + e.w / 2 - p.cx) < 420)) return null;
+    return { spots: [ball(p)], marks: [] };
+  },
   // a thin phase-wall: any dash passes straight through it
   phase: (g) => {
     const p = g.player;
@@ -244,18 +270,32 @@ export class Tips {
   _show(id, found) {
     this.seen.add(id); this._save(); // shown = learned: a reload mid-tip never repeats it
     if (id === 'burst') this.burstLevel = this.g.prism_state.currentLevel;
-    this.cur = { id, t: 0, cd: MIN, frozen: true, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null };
-    this.timeScale = 0; this._q.length = 0;
-    this.g.audio.tutFreeze?.();
+    // a tip stops the world only when it needs to and nothing else did lately (FREEZE_GAP); it slows in over RAMP, its words
+    // and marks up from the first frame of the slow-down
+    const frozen = !NO_FREEZE.has(id) && !(this.g.sinceFreeze?.() < FREEZE_GAP);
+    const min = MIN + RAMP;
+    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null };
+    this.timeScale = 1; this._q.length = 0; // (frame() eases a frozen tip's clock down over RAMP)
+    if (frozen) this.g.audio.tutFreeze?.();
     this._ui();
   }
 
   /** After every fixed step: the first unseen thing the player has just reached. */
   postStep() {
     const g = this.g, p = g.player;
-    if (!this.on || this.cur || this.wait > 0 || !p.alive || g.phase !== 'playing' || g.introT > 0 || g.tut.cur) return;
+    // riding without getting anywhere (the hop tip's trigger)
+    if (p.ride && Math.abs(p.cx - (this._rideX ?? p.cx)) < 60) this._rideStuck = (this._rideStuck || 0) + 1 / 120;
+    else { this._rideX = p.cx; this._rideStuck = 0; }
+    const c = this.cur;
+    // while the world slows in, and while a tip is a live pointer, its marks follow what they point at
+    if (c && (c.t < RAMP || !c.frozen)) { const f = FIND[c.id]?.(g); if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; } }
+    if (!this.on || this.cur || !p.alive || g.phase !== 'playing' || g.introT > 0 || g.tut.cur) return;
+    const bossQuiet = g.world.boss && g.time < BOSS_QUIET;
     for (const id of TIP_IDS) {
       if (this.seen.has(id)) continue;
+      // the dash tip skips the gap between tips: a beacon tip at the stage start used to eat its only chance (playtest-flaws)
+      if (this.wait > 0 && id !== 'dash') continue;
+      if (bossQuiet && !BOSS_TIPS.has(id)) continue;
       const found = FIND[id](g);
       if (found) { this._show(id, found); return; }
     }
@@ -273,19 +313,25 @@ export class Tips {
     if (beam && !this._pb) edges.push('beam');
     if (radial && !this._pr) edges.push('radial');
     this._pm = md; this._pb = beam; this._pr = radial;
-    if (!c) return;
+    if (!c) { this.timeScale = 1; return; }
     c.t += dt;
+    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || (c.id === 'switch' && edges.includes('beam')) || ((c.id === 'phase' || c.id === 'dash' || c.id === 'zap') && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2' || c.id === 'shield' || c.id === 'hop') && edges.includes('radial'));
     if (c.frozen) {
-      if (edges.length && c.t >= MIN) c.act = true; // only presses after the countdown count
-      c.cd = Math.max(0, MIN - c.t);
-      if ((c.t >= MIN && c.act) || c.skip || c.t > MAX) {
+      // only presses after the countdown count; a tip that only says something also ends on a HELD direction (a held key is
+      // what a player does while reading — playtest-flaws: the guardian tip sat 11.7 s under a held arrow)
+      if ((edges.length || (md !== 0 && !c.coach)) && c.t >= c.min) c.act = true;
+      c.cd = Math.max(0, c.min - c.t);
+      this.timeScale = rampScale(c.t);
+      // its answer, done while the world was still slowing in or after, ends it at once (the tank tip used to hold 12 s more)
+      if (used && c.t >= RAMP * 0.5) { this.g.audio.tutRelease?.(); this._end(); return; }
+      if ((c.t >= c.min && c.act) || c.skip || c.t > MAX + RAMP) {
         this.g.audio.tutRelease?.();
         if (!c.coach) { this._end(); return; }
         c.frozen = false; c.cd = 0; c.t = 0; this.timeScale = 1; this._ui(); // the pointer stays until it is used
       }
       return;
     }
-    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || ((c.id === 'switch' || c.id === 'punch') && edges.includes('beam')) || (c.id === 'phase' && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2') && edges.includes('radial'));
-    if (used || c.t > LIVE_MAX) this._end();
+    this.timeScale = 1;
+    if (used || c.t > LIVE_MAX + (c.live && c.coach ? 3 : 0)) this._end();
   }
 }

@@ -58,7 +58,7 @@ export const obedient = (g, st) => {
   // the double-jump gate (a 230-tall block at 600): jump, and jump AGAIN at the top
   if (g.tut.level === 0 && (!c || (c.id === 'double' && c.phase === 'live'))) {
     if (p.onGround) st.dj = false
-    const gate = p.x + p.w > 540 && p.x + p.w < 600
+    const gate = p.x + p.w > 540 && p.x + p.w <= 600 // (up against the gate counts: the slow-down into the lesson may carry them there)
     const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x < 700 && !st.dj
     if (second) { st.dj = true; out.jump = true }
     else if (p.onGround && gate) out.jump = true
@@ -118,7 +118,7 @@ describe('first-play coach', () => {
     expect(g.tut.cur?.id).toBe('energy')
     expect(ui.some((p) => p.bar === 'birth')).toBe(true)
     // birth is a full freeze: the sim does not advance
-    for (let i = 0; i < 12; i++) frame(g, {}) // the ease into the freeze ("bullet time")
+    for (let i = 0; i < 46; i++) frame(g, {}) // the slow-down into the freeze (tutorial.js RAMP, 0.75 s)
     const t0 = g.time
     for (let i = 0; i < 30; i++) frame(g, {})
     expect(g.time).toBeCloseTo(t0, 5)
@@ -162,7 +162,7 @@ describe('first-play coach', () => {
     const { g } = tutGame(0)
     g.tut.done.add('move')
     g.player.x = 330; g.player.y = 678; g.player.onGround = true
-    for (let i = 0; i < 30; i++) frame(g, {})
+    for (let i = 0; i < 50; i++) frame(g, {}) // past the 0.75 s slow-down
     expect(g.tut.timeScale).toBeLessThan(0.01)
     g.tut.click(); frame(g, {}); g.tut.click(); frame(g, {})
     expect(g.tut.render.cd).toBeGreaterThan(0)
@@ -175,7 +175,7 @@ describe('first-play coach', () => {
     const { g } = tutGame(0)
     g.tut.done.add('move')
     g.player.x = 330; g.player.y = 678; g.player.onGround = true
-    for (let i = 0; i < 30; i++) frame(g, {})
+    for (let i = 0; i < 50; i++) frame(g, {}) // past the 0.75 s slow-down
     expect(g.tut.cur?.id).toBe('double') // the first jump lesson IS the double jump
     expect(g.tut.timeScale).toBeLessThan(0.01)
     frame(g, { beam: true }); frame(g, { beam: true }) // a stray press during the countdown: nothing happens
@@ -210,7 +210,7 @@ describe('first-play coach', () => {
     g.ui.tutor = (p) => ui.push({ ...p })
     g.player.x = 330; g.player.y = 678; g.player.onGround = true
     g.tut.done.add('move')
-    for (let i = 0; i < 30; i++) frame(g, {})
+    for (let i = 0; i < 50; i++) frame(g, {})
     expect(g.tut.timeScale).toBeLessThan(0.01)
     g.tut.retire()
     frame(g, {})
@@ -251,7 +251,7 @@ describe('first-play coach', () => {
     g.introT = TUNING.bossIntroTime // the name plate is up: no lesson under it
     for (let i = 0; i < 30; i++) frame(g, {})
     expect(g.tut.cur).toBe(null)
-    for (let i = 0; i < 90; i++) frame(g, {})
+    for (let i = 0; i < 140; i++) frame(g, {}) // (+ the 0.75 s slow-down)
     expect(g.tut.cur?.id).toBe('armor')
     expect(g.tut.timeScale).toBeLessThan(0.01)
     expect(g.tut.render.demo?.kind).toBe('armor')
