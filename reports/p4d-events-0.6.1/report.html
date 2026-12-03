@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt Ball 0.6.1 Events</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#152033; --mute:#5b6678; --line:#e2e6ef;
+  --accent:#2f6fec; --good:#1f9d63; --warn:#c77a06; --bad:#d23c3c; --bar:#2f6fec; --bar2:#9db8f5;
+  --chip:#eef2fb; --fixed:#e3f5ec; --fixedInk:#17714a; --open:#fdf0dc; --openInk:#8a5200; --watch:#eceff5; --watchInk:#4a5568;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --card:#171e29; --ink:#e7ecf4; --mute:#9aa6b8; --line:#2a3442;
+    --accent:#6c9cff; --good:#4cc38a; --warn:#f0a83a; --bad:#ff6b6b; --bar:#6c9cff; --bar2:#34507f;
+    --chip:#202a39; --fixed:#173527; --fixedInk:#7fdcae; --open:#3a2a12; --openInk:#f5c27a; --watch:#232c3a; --watchInk:#b8c2d2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --card:#171e29; --ink:#e7ecf4; --mute:#9aa6b8; --line:#2a3442;
+  --accent:#6c9cff; --good:#4cc38a; --warn:#f0a83a; --bad:#ff6b6b; --bar:#6c9cff; --bar2:#34507f;
+  --chip:#202a39; --fixed:#173527; --fixedInk:#7fdcae; --open:#3a2a12; --openInk:#f5c27a; --watch:#232c3a; --watchInk:#b8c2d2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 12px;padding-top:8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav a{background:var(--chip);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.good b{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bars{display:grid;grid-template-columns:minmax(120px,190px) 1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
+.bars .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--chip);border-radius:6px;height:20px;position:relative;overflow:hidden}
+.fill{background:var(--bar);height:100%;border-radius:6px}
+.fill.b2{background:var(--bar2)}
+.fill.bad{background:var(--bad)} .fill.warn{background:var(--warn)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.drop{color:var(--bad);font-size:12px;grid-column:2 / 4;margin:-2px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.tag.fixed{background:var(--fixed);color:var(--fixedInk)}
+.tag.open{background:var(--open);color:var(--openInk)}
+.tag.watch{background:var(--watch);color:var(--watchInk)}
+.tag.done{background:var(--accent);color:#fff}
+.shipped{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--fixed);color:var(--ink);font-size:14px}
+.shipped b{color:var(--fixedInk)}
+.act{border-left:4px solid var(--accent)}
+.act.p1{border-left-color:var(--bad)} .act.p2{border-left-color:var(--warn)} .act.p3{border-left-color:var(--line)}
+.act .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.act h3{font-size:17px}
+.ev{color:var(--mute);font-size:14px}
+ul{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+figure{margin:0} figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+figcaption{color:var(--mute);font-size:13px;margin-top:6px}
+.note{font-size:13px;color:var(--mute)}
+.mini{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:4px 0 2px}
+.mini i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Volt Ball 0.6.1: what the Player Fit Test says</h1>
+<p class="sub">P4D → Game Events, version “Volt Ball 0.6.1 desktop events”, device = desktop. 592 game loads on 2–3 Dec 2026. Read on 3 Dec 2026 from the same data the Progress Events page shows. The raw query results are in <code>data/</code>.</p>
+<nav>
+  <a href="#headline">Headline</a><a href="#done">Done on 3 Dec</a><a href="#funnel">Stage funnel</a><a href="#time">Time played</a><a href="#stages">Per stage</a><a href="#deaths">How players die</a><a href="#actions">Actions, ranked</a><a href="#since">Already changed since 0.6.1</a><a href="#compare">vs 0.5.1</a><a href="#data">Reading the data</a>
+</nav>
+
+<section id="headline">
+<div class="kpis">
+  <div class="kpi bad"><b>56 %</b><span>of game loads stop before 1 minute of active play (261 of 592 pass it)</span></div>
+  <div class="kpi bad"><b>63 %</b><span>of players never get past Spark, stage 1 (360 of 573 never start stage 2)</span></div>
+  <div class="kpi warn"><b>19 %</b><span>left Spark without pressing one game key (111 of 573)</span></div>
+  <div class="kpi warn"><b>19 %</b><span>of players who cleared Spark quit at the first result card (51 of 264)</span></div>
+  <div class="kpi warn"><b>64 %</b><span>of Gap Run players die there; half of those deaths are an empty energy bar</span></div>
+  <div class="kpi good"><b>3.4 %</b><span>play 15+ minutes; one player reached stage 15</span></div>
+</div>
+<div class="card">
+<p><b>In one line:</b> the game loses most players inside its first minute, on a stage where almost nobody dies, so the problem is the hook and the stops, not the difficulty. The players who get past stage 2 stay a long time: the 5- to 10-minute marks mostly fire in Generator Yard.</p>
+</div>
+</section>
+
+<h2 id="done">Done on 3 Dec 2026 (after this read-out)</h2>
+<div class="card"><p>Actions 1–6 are implemented. Each card below has a green “Shipped” line saying what changed. On top of those, at the owner's request:</p><ul>
+<li><b>Cheaper actions:</b> every action (shot, charge, discharge, dash, weapon, Bolt) costs 30 % less on stages 1–3 and 15 % less on stage 4.</li>
+<li><b>Stage 1 never takes a life:</b> carried tanks are used first, then the ball revives where it stands.</li>
+<li><b>The first interstitial waits 8 minutes of active play</b> instead of 4. This must go back to 4 minutes before 1.0.0: it is noted in the roadmap, and a test fails from 1.0.0 on until it is reverted.</li>
+<li><b>Richer events for leaving and quitting:</b> every leave and quit now carries the player's state (idle, stuck, dying or moving) beside the position, plus the live progress events listed in action 2.</li>
+</ul></div>
+
+<h2 id="funnel">Stage funnel: where sessions end</h2>
+<div class="card">
+<p class="note">Players who reached each stage at least once, as a share of the 592 desktop loads. The red line under a bar is the loss before the next stage.</p>
+<div class="bars" style="margin-top:10px">
+  <div class="lbl">Game loaded</div><div class="track"><div class="fill b2" style="width:95.6%"></div></div><div class="v">566</div>
+  <div class="lbl">S01 Spark</div><div class="track"><div class="fill" style="width:96.8%"></div></div><div class="v">573</div>
+  <div class="drop">−63 % before stage 2: 309 never cleared Spark, 51 cleared it and stopped at the result card</div>
+  <div class="lbl">S02 Gap Run</div><div class="track"><div class="fill" style="width:36%"></div></div><div class="v">213</div>
+  <div class="drop">−54 %: 99 never cleared Gap Run, 16 cleared it and stopped</div>
+  <div class="lbl">S03 Generator Yard</div><div class="track"><div class="fill" style="width:16.6%"></div></div><div class="v">98</div>
+  <div class="drop">−59 %: 56 never cleared it, 2 cleared it and stopped</div>
+  <div class="lbl">S04 Conductor</div><div class="track"><div class="fill" style="width:6.8%"></div></div><div class="v">40</div>
+  <div class="drop">−68 %: 21 never cleared it, 6 cleared it and stopped</div>
+  <div class="lbl">S05 Gunner (boss)</div><div class="track"><div class="fill" style="width:2.2%"></div></div><div class="v">13</div>
+  <div class="lbl">S06 Threshold</div><div class="track"><div class="fill" style="width:1.2%"></div></div><div class="v">7</div>
+  <div class="lbl">S07–S10</div><div class="track"><div class="fill" style="width:0.8%"></div></div><div class="v">3–5</div>
+  <div class="lbl">S11–S15</div><div class="track"><div class="fill" style="width:0.2%"></div></div><div class="v">1</div>
+</div>
+</div>
+
+<h2 id="time">Time played: how long sessions last</h2>
+<div class="two">
+<div class="card">
+<h3>Sessions still playing at each mark</h3>
+<p class="note">Live <code>played / m&lt;N&gt;</code> events, counted on ACTIVE play only: lesson freezes, pauses and menus don't count, so wall-clock time is longer.</p>
+<div class="bars" style="margin-top:10px;grid-template-columns:70px 1fr 90px">
+  <div class="lbl">1 min</div><div class="track"><div class="fill" style="width:44.1%"></div></div><div class="v">261 · 44 %</div>
+  <div class="lbl">2 min</div><div class="track"><div class="fill" style="width:31.4%"></div></div><div class="v">186 · 31 %</div>
+  <div class="lbl">3 min</div><div class="track"><div class="fill" style="width:23.1%"></div></div><div class="v">137 · 23 %</div>
+  <div class="lbl">5 min</div><div class="track"><div class="fill" style="width:16.7%"></div></div><div class="v">99 · 17 %</div>
+  <div class="lbl">8 min</div><div class="track"><div class="fill" style="width:11.3%"></div></div><div class="v">67 · 11 %</div>
+  <div class="lbl">10 min</div><div class="track"><div class="fill" style="width:8.6%"></div></div><div class="v">51 · 8.6 %</div>
+  <div class="lbl">15 min</div><div class="track"><div class="fill" style="width:3.4%"></div></div><div class="v">20 · 3.4 %</div>
+</div>
+</div>
+<div class="card">
+<h3>Which stage they were on at each mark</h3>
+<div class="scroll"><table>
+<tr><th>Mark</th><th class="n">S01</th><th class="n">S02</th><th class="n">S03</th><th class="n">S04</th><th class="n">later</th></tr>
+<tr><td>1 min</td><td class="n">125</td><td class="n"><b>132</b></td><td class="n">2</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>2 min</td><td class="n">33</td><td class="n"><b>133</b></td><td class="n">18</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>3 min</td><td class="n">7</td><td class="n"><b>83</b></td><td class="n">45</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>5 min</td><td class="n">3</td><td class="n">35</td><td class="n"><b>55</b></td><td class="n">4</td><td class="n">2</td></tr>
+<tr><td>8 min</td><td class="n">1</td><td class="n">9</td><td class="n"><b>39</b></td><td class="n">13</td><td class="n">5</td></tr>
+<tr><td>10 min</td><td class="n">2</td><td class="n">4</td><td class="n"><b>32</b></td><td class="n">7</td><td class="n">6</td></tr>
+<tr><td>15 min</td><td class="n">1</td><td class="n">1</td><td class="n">8</td><td class="n">7</td><td class="n">3</td></tr>
+</table></div>
+<p class="note">Gap Run holds the 1–3 minute window and Generator Yard the 5–10 minute window. A player who reaches stage 3 is, on average, a long session.</p>
+</div>
+</div>
+
+<h2 id="stages">Per stage</h2>
+<div class="card scroll">
+<table>
+<tr><th>Stage</th><th class="n">Reached</th><th class="n">Cleared</th><th class="n">Died ≥1</th><th>Attempt length (active, cleared or restarted)</th><th>Deaths cluster at</th><th>Energy tanks</th></tr>
+<tr><td><b>S01 Spark</b></td><td class="n">573</td><td class="n">264 · 46 %</td><td class="n">33 · 6 %</td><td>30–60 s for 161 of 271; 1–2 min for 53</td><td>start (p0–p20)</td><td>122 by hand, 20 auto</td></tr>
+<tr><td><b>S02 Gap Run</b></td><td class="n">213</td><td class="n">114 · 54 %</td><td class="n"><b>137 · 64 %</b></td><td>1–2 min (52), 2–4 min (41), 4–8 min (14)</td><td><b>p50 (43) and p80 (47)</b>, p70 (28)</td><td>88 by hand, <b>52 auto</b></td></tr>
+<tr><td><b>S03 Generator Yard</b></td><td class="n">98</td><td class="n">42 · 43 %</td><td class="n">46 · 47 %</td><td><b>4–8 min (24)</b>, 2–4 min (18), 8+ min (5)</td><td><b>p20 (20)</b>, then spread out</td><td>15 by hand, 9 auto</td></tr>
+<tr><td><b>S04 Conductor</b></td><td class="n">40</td><td class="n">19 · 48 %</td><td class="n">26 · 65 %</td><td>2–4 min (15)</td><td><b>p60 (11)</b></td><td>4 by hand, 14 auto</td></tr>
+<tr><td><b>S05 Gunner</b></td><td class="n">13</td><td class="n">10 · 77 %</td><td class="n">11</td><td>30 s–2 min</td><td>spread out (the arena)</td><td>1 by hand, 9 auto</td></tr>
+</table>
+<p class="note">“pN” = how far along the way to the exit the life ended, in tens of %. “Died ≥1” counts sessions with at least one death on that stage. Attempt lengths only exist for attempts that ended in the game, not for a closed tab (see <a href="#data">Reading the data</a>).</p>
+</div>
+
+<h2 id="deaths">How players die (sessions with at least one death of that kind)</h2>
+<div class="card">
+<div class="legend"><span><i style="background:var(--warn)"></i>volt: ran dry, no hit to blame</span><span><i style="background:var(--bad)"></i>enemy</span><span><i style="background:var(--accent)"></i>fall</span><span><i style="background:var(--mute)"></i>boss / trap / hazard</span></div>
+<div class="scroll"><table style="margin-top:8px">
+<tr><th>Stage</th><th style="width:55%">Mix</th><th class="n">volt</th><th class="n">enemy</th><th class="n">fall</th><th class="n">other</th></tr>
+<tr><td>S01 Spark</td><td><div class="mini"><i style="width:69.7%;background:var(--warn)"></i><i style="width:30.3%;background:var(--bad)"></i></div></td><td class="n">23</td><td class="n">10</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>S02 Gap Run</td><td><div class="mini"><i style="width:49.6%;background:var(--warn)"></i><i style="width:50.4%;background:var(--bad)"></i></div></td><td class="n"><b>68</b></td><td class="n"><b>69</b></td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>S03 Generator Yard</td><td><div class="mini"><i style="width:52.2%;background:var(--warn)"></i><i style="width:47.8%;background:var(--bad)"></i></div></td><td class="n">24</td><td class="n">22</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>S04 Conductor</td><td><div class="mini"><i style="width:30.8%;background:var(--warn)"></i><i style="width:11.5%;background:var(--bad)"></i><i style="width:53.8%;background:var(--accent)"></i><i style="width:3.9%;background:var(--mute)"></i></div></td><td class="n">8</td><td class="n">3</td><td class="n"><b>14</b></td><td class="n">1 trap</td></tr>
+<tr><td>S05 Gunner</td><td><div class="mini"><i style="width:18%;background:var(--warn)"></i><i style="width:36%;background:var(--bad)"></i><i style="width:46%;background:var(--mute)"></i></div></td><td class="n">2</td><td class="n">4</td><td class="n">0</td><td class="n">5 boss</td></tr>
+</table></div>
+<p style="margin-top:10px"><b>An empty energy bar is the top killer on the first three stages</b>, even though they are the gentle ones: as many sessions run dry as get killed by an enemy. On Gap Run, 52 sessions had an energy tank fire automatically to save a life on an empty bar.</p>
+</div>
+
+<h2 id="actions">Actions, ranked</h2>
+<p class="sub">Ranked by how many players each one can reach. Each card says what the data shows, what to do, and whether something since 0.6.1 already moved it.</p>
+
+<div class="card act p1">
+<div class="head"><h3>1. Make the first minute of Spark impossible to bounce off</h3><span><span class="tag done">done</span></span></div>
+<p class="ev">309 of 573 players (54 %) left Spark without clearing it. Only 33 of them died there, so it isn't difficulty. 111 (19 %) never pressed a single game key. Of those who did press, 57 % pressed within the first second, which means they were ready and waiting.</p>
+<ul>
+<li><b>Check keyboard focus on poki.com first.</b> The game takes focus only on a click inside its iframe (<code>game.js</code>, <code>pointerdown → window.focus()</code>). If Poki's page doesn't focus the iframe, a desktop player who presses D before clicking gets no response. On the Poki preview: load, don't click, press D/Space. If nothing moves, show a “click to play” prompt over the game while <code>document.hasFocus()</code> is false. A gameplay-start gate on a trusted gesture may already require that click; confirm which.</li>
+<li><b>Show the “move” prompt the moment the hero lands.</b> Headless on the current build, with no input: the hero lands at about 2 s, but the move coach (“D ▶” above the hero) only appears at about 4 s. In that gap the screen shows the boss fly-by and a dark city.</li>
+<li><b>Give Spark a reward within the first 10 seconds</b>: a capsule row or an enemy that pops in one shot, right on the run-in, so the first press pays off at once.</li>
+</ul>
+<p class="shipped"><b>Shipped:</b></p>
+<ul class="shipped">
+<li>A “click to continue” prompt appears over a game in an iframe that has no keyboard focus. It clears on the click and sends <code>focus / prompt|gained</code>.</li>
+<li>The move prompt arms 0.25 s after landing, down from 0.7 s. In headless Chrome it showed 0.4 s after the hero landed.</li>
+<li>Three more capsules sit on Spark's run-in: 2 s of walking right picks up four.</li>
+</ul>
+<figure style="margin-top:10px;max-width:640px"><img src="opening-t4s.png" alt="Spark 4 seconds after the stage became playable, with no input: the move coach above the hero and the key legend at the bottom"><figcaption>Current build, desktop 1280×720, 4 s after Spark became playable, no input. The sharpness probe rated it SHARP.</figcaption></figure>
+</div>
+
+<div class="card act p1">
+<div class="head"><h3>2. Measure where Spark's quitters actually leave</h3><span><span class="tag done">done</span></span></div>
+<p class="ev">The 309 Spark quitters left almost no trace. Events sent on <code>pagehide</code> never arrive, so they have no time, no position and no <code>level / fail</code>. P4D's Failed column shows 0 % for S01.</p>
+<ul>
+<li>Send progress <b>live</b>, as the minute marks already are:
+  <ul>
+  <li><code>prog / S01 / p20</code>: the first time the hero passes each 20 % of the way;</li>
+  <li><code>lesson / double / shown|done|skip</code>: per lesson;</li>
+  <li>early marks <code>played / s15|s30|s45 / S01</code>: the first minute is the window that matters.</li>
+  </ul>
+  All of these pass the SDK's two-digit-run rule. Add them to <code>tests/volt/analytics.test.ts</code>.</li>
+<li>Without this, the next fit test will show the same “63 % gone before stage 2” with no way to tell whether a lesson, the fly-by or a particular jump caused it.</li>
+<li><b>Why closing-tab events never arrive:</b> Poki's SDK hands every <code>measure()</code> to the poki.com page, which sends it. A closing tab takes that page with it.</li>
+</ul>
+<p class="shipped"><b>Shipped:</b> every one of these is sent live:</p>
+<ul class="shipped">
+<li><code>prog / S01 / p10…p100</code> for each tenth of the stage;</li>
+<li><code>idle / S01 / p40</code> after 10 s without a press;</li>
+<li><code>stuck / S01 / p40</code> after 30 s with no progress;</li>
+<li><code>lesson / id / shown|done|early|skip</code>, <code>tip / id / S02</code>, <code>revive</code>, and <code>played / s15|s30|s45</code>;</li>
+<li><code>leave_as</code> and <code>quit_as</code>: <code>idle|stuck|dying|moving</code>.</li>
+</ul>
+</div>
+
+<div class="card act p1">
+<div class="head"><h3>3. No result card between the first stages</h3><span><span class="tag done">done</span></span></div>
+<p class="ev">After clearing a stage, some players never start the next one:</p>
+<ul class="ev">
+<li>Spark: 51 of 264 (19 %);</li>
+<li>Gap Run: 16 of 114 (14 %);</li>
+<li>Conductor: 6 of 19.</li>
+</ul>
+<p class="ev">A result card is a full stop, and on Spark it comes after only 30–60 s of play.</p>
+<ul>
+<li>On the gentle stages (S01–S03), hand over without a stop:
+  <ul>
+  <li>a short “Stage clear” banner over the next stage's opening;</li>
+  <li>the capsules and medals banked on the way;</li>
+  <li>the first result card at about 90 s or later.</li>
+  </ul></li>
+<li>Keep the paced interstitial where it is now (about 2 min of active play, after the card is read). Once the first card goes, it moves to the first card that remains.</li>
+<li>Alone, this could keep about 50 more players into Gap Run out of every 600 loads.</li>
+</ul>
+<p class="shipped"><b>Shipped:</b> clearing stages 1–3 shows a “Stage clear ▶ next stage” banner for 1.9 s, then the next stage loads by itself. Bests are still recorded. From stage 4 on, the result card is back.</p>
+</div>
+
+<div class="card act p2">
+<div class="head"><h3>4. Stop the energy bar from killing players on the gentle stages</h3><span><span class="tag done">done</span></span></div>
+<p class="ev">Sessions where a life ended on an empty bar:</p>
+<ul class="ev">
+<li>Spark: 23;</li>
+<li>Gap Run: 68;</li>
+<li>Generator Yard: 24.</li>
+</ul>
+<p class="ev">On Gap Run, 52 sessions had a tank fire automatically on an empty bar. On Spark, 122 drank a tank by hand during a 30–60 s stage, so the bar was already running low.</p>
+<ul>
+<li>Add stage-keyed relief in one place: an energy drain multiplier (passive drain and the cost of the dash, the charged shot and the discharge) for S01–S03, back to 1 from Conductor on. A gentle stage should teach spending, not starve the player.</li>
+<li>Gap Run: put a capsule right before each yard's fight (the static yard's walker, the armor yard's turret). Most deaths are there.</li>
+<li class="shipped"><b>Shipped:</b> actions cost 30 % less on stages 1–3 and 15 % less on stage 4 (the passive drain and hits are unchanged). The static yard has a refill before its walker, and Spark never takes a life.</li>
+<li><b>Watch:</b> since 0.6.1, Gap Run opens with a charged field (a 26-energy bite, half on the first touch) to teach the dash. It is a new drain on the stage that already ran players dry most.</li>
+</ul>
+</div>
+
+<div class="card act p2">
+<div class="head"><h3>5. Gap Run: the static yard (p50) and the armor yard (p70–80)</h3><span><span class="tag done">done</span></span></div>
+<p class="ev">64 % die at least once. The deaths cluster:</p>
+<ul class="ev">
+<li>at 50 %: the shielded walker in front of the switch vault (the discharge lesson);</li>
+<li>at 70–80 %: the armored turret, and the shielded walker behind it.</li>
+</ul>
+<ul>
+<li>Already since 0.6.1:
+  <ul>
+  <li>the armor yard's walker has half the health (500 → 250);</li>
+  <li>shots through a shield graze it (at most a third of its health);</li>
+  <li>there's a big capsule past the static door;</li>
+  <li>one fewer beacon in a row.</li>
+  </ul></li>
+<li class="shipped"><b>Shipped:</b> the armor yard's turret now waits 2.5 s after the hero comes in range, then fires its bursts 40 % slower.</li>
+</ul>
+</div>
+
+<div class="card act p2">
+<div class="head"><h3>6. Generator Yard: the perch, and a stage that runs four times longer</h3><span><span class="tag done">done</span> <span class="tag watch">split not done</span></span></div>
+<p class="ev">43 % clear it. Deaths peak at 20 % (20 sessions): the perch and its pillar turret. <i>(Corrected on 3 Dec: this first read named the walker ledge with the drone, which is at 10 %.)</i> Its attempts take 4–8 min, against 30–60 s for Spark and 1–2 min for Gap Run. It holds most of the 5- to 10-minute marks, so it is where the long sessions come from.</p>
+<ul>
+<li>Already since 0.6.1:
+  <ul>
+  <li>a refill before the barricade, and a big one through it;</li>
+  <li>arrows to the steel (riding the robot) or back to the robot (on foot);</li>
+  <li>“hop out” is never offered beside steel.</li>
+  </ul></li>
+<li>Still to try:
+  <ul>
+  <li>a beacon at the foot of the stairs to the perch;</li>
+  <li>a slower pillar turret;</li>
+  <li>split the robot yard off as its own stage. That adds a “complete” in the middle of the long stretch without cutting content, so the fit-test minutes stay.</li>
+  </ul></li>
+<li class="shipped"><b>Shipped:</b> a beacon at the foot of the perch stairs. The pillar turret now wakes 2.5 s after the hero comes in range and fires 40 % slower. <b>Not done:</b> the split, because it renumbers every later stage (S04+) right after this baseline. Better to measure the cheaper actions and the slower turret first.</li>
+</ul>
+</div>
+
+<div class="card act p3">
+<div class="head"><h3>7. Conductor: falls around 60 %</h3><span><span class="tag fixed">fixed since 0.6.1</span> <span class="tag watch">watch</span></span></div>
+<p class="ev">14 of 40 sessions lost a life to a fall; deaths peak at 60 %.</p>
+<p>Since 0.6.1, Conductor is gentle (a life comes back where it fell, the stage never restarts), and a beacon now stands before the moving bridge over the deadly pit. The climb tower stays as it is (your call, 3 Dec). Check this again in the next test; nothing to do now.</p>
+</div>
+
+<div class="card act p3">
+<div class="head"><h3>8. Gunner: as intended</h3><span><span class="tag watch">no change</span></span></div>
+<p class="ev">10 of 13 cleared it; 5 sessions had a boss death. That matches your call that players have every tool they need to win. The real problem is upstream: only 2.2 % of loads get there.</p>
+</div>
+
+<div class="card act p3">
+<div class="head"><h3>9. Loading</h3><span><span class="tag watch">watch</span></span></div>
+<p class="ev">26 of 592 loads (4.4 %) never finished loading. On the splash, 69 % waited under 2 s, 21 % waited 2–4 s, and 10 % waited 4 s or more.</p>
+<p>This is small next to the first minute. Check it against the bundle size before the next fit test.</p>
+</div>
+
+<h2 id="since">Already changed since 0.6.1 (in 0.6.2 → current)</h2>
+<div class="card"><ul>
+<li><b>A freeze-for-good bug:</b> 0.6.1 had one that P4D logged on desktop Safari (a 0×0 window made the camera NaN and every frame after it threw). Fixed, and it isn't yet deployed to Poki.</li>
+<li><b>Lessons:</b>
+  <ul>
+  <li>they slow into their freeze over 0.75 s and point at their subject;</li>
+  <li>core lessons keep 10 s apart, and a lesson that comes sooner arrives live instead of freezing the world;</li>
+  <li>the countdown is smaller and sits beside the skip button.</li>
+  </ul></li>
+<li><b>Gap Run:</b> a charged-field dash lesson was added at the start; the armor yard's walker has half the health; shields leak shot damage, at most a third of the foe's health.</li>
+<li><b>Generator Yard:</b> refills, plus arrows to the steel and to the robot.</li>
+<li><b>Conductor:</b> gentle, with a beacon before the moving bridge.</li>
+<li><b>Getting hit:</b> a red flash, then a blink.</li>
+</ul>
+<p class="note">None of these reached players in this test, so the numbers above are the baseline they will be measured against.</p></div>
+
+<h2 id="compare">Compared with the 0.5.1 fit test (desktop part)</h2>
+<div class="card">
+<p>In 0.5.1, today's first three stages were one long stage 1. On desktop, 9 % cleared it (12 of 134) and 7.5 % reached Conductor (10 of 133). In 0.6.1, 7.0 % reach Conductor (40 of 573).</p>
+<p><b>The split brought the first “stage complete” much earlier (46 % now clear Spark), but it didn't get more players through the same content.</b> The first-minute and result-card actions above aim at exactly that gap.</p>
+<p class="note">0.5.1's desktop sample is small (134 loads) and that stage 1 wasn't identical, so read this as a direction, not a measured difference.</p>
+</div>
+
+<h2 id="data">Reading the data</h2>
+<div class="card"><ul>
+<li><b>Desktop only.</b> P4D also tags 41 mobile and 6 tablet gameplays with 0.6.1; this report filters them out (592 of 639 loads).</li>
+<li><b>Counts are sessions, not events.</b> P4D counts gameplays (page loads) that sent the event at least once.</li>
+<li><b>What never arrives.</b> Anything sent on <code>pagehide</code> is lost: <code>quit</code>, <code>quit_in</code>, <code>summary</code>, and the <code>time</code>, <code>capsules</code> and <code>level / fail</code> of an attempt cut short by a closed tab. That's why P4D's Failed and Left columns read near 0 on stages most players quit. Read “reach the next stage” instead.</li>
+<li><b>The 111 who “never pressed”</b> is reached minus <code>first_input</code> on S01. A press is sent at once, so a session without one left before pressing.</li>
+<li><b>The minute marks are active play.</b> Lesson freezes, pauses and menus don't count, so the wall-clock time a player spent is longer.</li>
+<li><b>Position</b> (pN) is how far along the way to the exit the player was, in tens of %, excluding the B-side room.</li>
+</ul></div>
+</main>
+</body>
+</html>
