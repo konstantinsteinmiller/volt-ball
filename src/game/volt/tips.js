@@ -32,13 +32,23 @@ export const NO_FREEZE = new Set(['guardian', 'tank', 'beacon', 'hop']);
 const BOSS_QUIET = 20, BOSS_TIPS = new Set(['wall']);
 /** Seconds riding the robot without getting anywhere before "hop out" is offered. */
 const RIDE_STUCK = 6;
+/** How far ahead of a charged field its tip arms. */
+const ZAP_REACH = 430;
+/** Tips that stop the world even inside FREEZE_GAP: the stage's own lesson, met with the ball running at it. */
+const ALWAYS_FREEZE = new Set(['zap']);
 
 const burstTip = (g, second) => {
   const t = g.tips, p = g.player;
   if (second && !(t.seen.has('burst') && g.prism_state.currentLevel !== t.burstLevel)) return null; // the reminder waits for another stage
   const s = g.world.switches.find((q) => q.burst && !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - p.cy) < 240);
   if (!s) return null;
-  return { spots: [ball(p), { x: s.x, y: s.y, r: 64 }], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: s.x, y2: s.y }, { k: 'check', x: s.x, y: s.y - 58 }] };
+  return { spots: [ball(p), { x: s.x, y: s.y, r: 64 }], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: s.x, y2: s.y }, { k: 'check', x: s.x, y: s.y - 58 }], subject: s };
+};
+/** Something the suit's fists answer within reach: steel (a barricade, a generator), a switch, a live foe. */
+const punchable = (g) => {
+  const p = g.player, w = g.world, dx = (x) => Math.abs(x - p.cx) < 520, dy = (y) => y > p.y - 320 && y < p.y + p.h + 80;
+  return w.breakables.some((b) => b.alive && dx(b.x + b.w / 2) && dy(b.y + b.h / 2)) || w.switches.some((s) => !s.on && dx(s.x) && dy(s.y))
+    || w.enemies.some((e) => e.alive && dx(e.x + e.w / 2) && dy(e.y + e.h / 2));
 };
 const near = (p, x0, x1, reach) => p.cx > x0 - reach && p.cx < x1 + reach;
 const ball = (p) => ({ x: p.cx, y: p.cy, r: 70 });
@@ -53,7 +63,7 @@ const newFoe = (type, mark, reach = 300) => (g) => {
   const e = p.onGround && g.world.enemies.find((o) => o.type === type && o.alive && Math.abs(o.x + o.w / 2 - p.cx) < reach && Math.abs(o.y + o.h / 2 - p.cy) < 190);
   if (!e) return null;
   const x = e.x + e.w / 2, y = e.y + e.h / 2;
-  return { spots: [{ x, y, r: 84 }, ball(p)], marks: mark(p, e, x, y) };
+  return { spots: [{ x, y, r: 84 }, ball(p)], marks: mark(p, e, x, y), subject: e };
 };
 const aim = (p, e, x, y) => [{ k: 'arrow', x: p.cx, y: p.cy, x2: x, y2: y }];
 const away = (p, e, x) => [{ k: 'arrow', x: p.cx, y: p.cy, x2: p.cx - Math.sign(x - p.cx) * 150, y2: p.cy }];
@@ -85,19 +95,23 @@ export const FIND = {
   swarm: (g) => {
     const p = g.player, e = g.world.enemies.find((o) => o.type === 'swarm' && o.alive && o.awake && Math.abs(o.x - p.cx) < 360 && Math.abs(o.y - p.cy) < 220);
     if (!e || !p.onGround) return null;
-    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy, x2: e.x + e.w / 2, y2: e.y + e.h / 2 }] };
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy, x2: e.x + e.w / 2, y2: e.y + e.h / 2 }], subject: e };
   },
   // a bomber overhead: a girder is a roof
   bomber: (g) => {
     const p = g.player, e = g.world.enemies.find((o) => o.type === 'bomber' && o.alive && Math.abs(o.x - p.cx) < 330);
     if (!e || !p.onGround) return null;
-    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 80 }, ball(p)], marks: [{ k: 'arrow', x: e.x + e.w / 2, y: e.y + e.h + 20, x2: e.x + e.w / 2, y2: e.y + e.h + 150 }] };
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 80 }, ball(p)], marks: [{ k: 'arrow', x: e.x + e.w / 2, y: e.y + e.h + 20, x2: e.x + e.w / 2, y2: e.y + e.h + 150 }], subject: e };
   },
   // aboard, and the suit has got nowhere for a while (a dock, a wall it cannot pass): hop out and go on foot
-  hop: (g) => (g.player.ride && g.player.onGround && g.tips._rideStuck > RIDE_STUCK ? { spots: [{ x: g.player.cx, y: g.player.cy, r: 120 }], marks: [{ k: 'arc', x: g.player.cx, y: g.player.cy - 40, x2: g.player.cx - g.player.facing * 120, y2: g.player.cy, lift: 120 }] } : null),
+  // (never beside steel its fists break — a barricade, a generator: run 2 found it offered at Generator Yard's dead lift, where
+  // the suit had to punch the generator, and a ball that hopped out was stuck for good)
+  hop: (g) => (g.player.ride && g.player.onGround && g.tips._rideStuck > RIDE_STUCK && !punchable(g) ? { spots: [{ x: g.player.cx, y: g.player.cy, r: 120 }], marks: [{ k: 'arc', x: g.player.cx, y: g.player.cy - 40, x2: g.player.cx - g.player.facing * 120, y2: g.player.cy, lift: 120 }] } : null),
   // a charged field ahead (the dash lesson, mechPassages.js zap): only a dash crosses it
   zap: (g) => {
-    const p = g.player, z = p.onGround && g.world.zaps?.find((q) => q.x - (p.x + p.w) > 20 && q.x - (p.x + p.w) < 260 && Math.abs(q.y + q.h - (p.y + p.h)) < 20);
+    // (from ~420 units, and from the crag before it: run 2 found it armed 20–260 units out, so a running ball was already inside
+    // during the tip's own slow-down)
+    const p = g.player, z = p.onGround && g.world.zaps?.find((q) => q.x - (p.x + p.w) > 20 && q.x - (p.x + p.w) < ZAP_REACH && Math.abs(q.y + q.h - (p.y + p.h)) < 130);
     if (!z) return null;
     return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [{ k: 'arrow', x: p.cx + 30, y: p.cy, x2: z.x + z.w + 50, y2: p.cy }] };
   },
@@ -107,11 +121,11 @@ export const FIND = {
     const p = g.player, e = p.onGround && g.world.enemies.find((o) => o.type === 'shielded' && o.alive && o.shield && Math.abs(o.x + o.w / 2 - p.cx) < 380 && Math.abs(o.y + o.h / 2 - p.cy) < 200);
     if (!e) return null;
     const x = e.x + e.w / 2, y = e.y + e.h / 2;
-    return { spots: [{ x, y, r: 80 }, ball(p)], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: x, y2: y }] };
+    return { spots: [{ x, y, r: 80 }, ball(p)], marks: [{ k: 'wave', x: p.cx, y: p.cy, x2: x, y2: y }], subject: e };
   },
   beacon: (g) => {
     const p = g.player, t = g.world.grids.find((q) => !q.on && Math.abs(q.x - p.cx) < 330 && Math.abs(q.y - (p.y + p.h)) < 200);
-    return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }] };
+    return t && { spots: [{ x: t.x, y: t.y - 78, r: 110 }, ball(p)], marks: [{ k: 'arc', x: t.x + 190, y: t.y - 30, x2: t.x + 30, y2: t.y - 100, lift: 130 }, { k: 'check', x: t.x, y: t.y - 185 }], subject: t };
   },
   // an armored turret in reach: taps wear it down slowly, a FULL charge cracks it at once (its health is past what a part charge
   // deals, even softened: 900 → 558 since the 0.5.1 fit test)
@@ -119,7 +133,7 @@ export const FIND = {
     const p = g.player, e = p.onGround && g.world.enemies.find((o) => o.type === 'shooter' && o.alive && !o.child && o.maxHp >= 500 && Math.abs(o.x + o.w / 2 - p.cx) < 520 && Math.abs(o.y + o.h / 2 - p.cy) < 220);
     if (!e) return null;
     const x = e.x + e.w / 2, y = e.y + e.h / 2;
-    return { spots: [ball(p), { x, y, r: 84 }], marks: [{ k: 'arrow', x: p.cx + 40 * Math.sign(x - p.cx), y: p.cy - 30, x2: x - 60 * Math.sign(x - p.cx), y2: y }] };
+    return { spots: [ball(p), { x, y, r: 84 }], marks: [{ k: 'arrow', x: p.cx + 40 * Math.sign(x - p.cx), y: p.cy - 30, x2: x - 60 * Math.sign(x - p.cx), y2: y }], subject: e };
   },
   // Bolt has just joined: how to call him
   bolt: (g) => (g.boltJoin != null && g.time - g.boltJoin < 4 && g.player.alive ? { spots: [ball(g.player)], marks: [] } : null),
@@ -168,7 +182,7 @@ export const FIND = {
     const d = g.world.doors.find((q) => q.id === s.door);
     const marks = [{ k: 'arrow', x: p.cx, y: p.cy, x2: s.x, y2: s.y }];
     if (d) marks.push({ k: 'arc', x: s.x, y: s.y, x2: d.x + d.w / 2, y2: d.y + d.h / 2, lift: 70 });
-    return { spots: [{ x: s.x, y: s.y, r: 60 }, ball(p)], marks };
+    return { spots: [{ x: s.x, y: s.y, r: 60 }, ball(p)], marks, subject: s };
   },
   weapon: (g) => (g.weaponCount() > 1 && g.time > 0.8 && g.arsenal.isBuster ? { spots: [ball(g.player)], marks: [] } : null),
   threshold: (g) => {
@@ -229,7 +243,7 @@ export const FIND = {
   guardian: (g) => {
     const e = g.world.exit, p = g.player, gd = g.world.enemies.find((o) => o.guardian && o.alive);
     if (!e || !gd || !g.world.exitLocked || Math.abs(e.x - p.cx) > 560 || Math.abs(e.y - p.cy) > 300) return null;
-    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }] };
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }], subject: gd };
   },
   wall: (g) => {
     const b = g.world.boss;
@@ -272,13 +286,16 @@ export class Tips {
     if (id === 'burst') this.burstLevel = this.g.prism_state.currentLevel;
     // a tip stops the world only when it needs to and nothing else did lately (FREEZE_GAP); it slows in over RAMP, its words
     // and marks up from the first frame of the slow-down
-    const frozen = !NO_FREEZE.has(id) && !(this.g.sinceFreeze?.() < FREEZE_GAP);
+    const frozen = this._freezes(id);
     const min = MIN + RAMP;
-    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null };
+    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null, subject: found.subject || null };
     this.timeScale = 1; this._q.length = 0; // (frame() eases a frozen tip's clock down over RAMP)
     if (frozen) this.g.audio.tutFreeze?.();
     this._ui();
   }
+
+  /** Would tip `id` stop the world now? */
+  _freezes(id) { return !NO_FREEZE.has(id) && (ALWAYS_FREEZE.has(id) || !(this.g.sinceFreeze?.() < FREEZE_GAP)); }
 
   /** After every fixed step: the first unseen thing the player has just reached. */
   postStep() {
@@ -289,15 +306,21 @@ export class Tips {
     const c = this.cur;
     // while the world slows in, and while a tip is a live pointer, its marks follow what they point at
     if (c && (c.t < RAMP || !c.frozen)) { const f = FIND[c.id]?.(g); if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; } }
-    if (!this.on || this.cur || !p.alive || g.phase !== 'playing' || g.introT > 0 || g.tut.cur) return;
+    // what it points at is gone (the foe killed, the switch or beacon lit): no arrow at an empty spot (owner, 3 Dec 2026)
+    if (c && c.subject && (c.subject.alive === false || c.subject.on === true)) { if (c.frozen) g.audio.tutRelease?.(); this._end(); this.wait = 0.4; return; }
+    // a live pointer holds the one tip slot, but gives way to a tip that stops the world (run 2: the beacon tip held it ~9.5 s,
+    // and the vault's discharge tip and the first walker's shield tip were never shown)
+    const yielding = c && !c.frozen;
+    if (!this.on || (this.cur && !yielding) || !p.alive || g.phase !== 'playing' || g.introT > 0 || g.tut.cur) return;
     const bossQuiet = g.world.boss && g.time < BOSS_QUIET;
     for (const id of TIP_IDS) {
       if (this.seen.has(id)) continue;
       // the dash tip skips the gap between tips: a beacon tip at the stage start used to eat its only chance (playtest-flaws)
-      if (this.wait > 0 && id !== 'dash') continue;
+      if (this.wait > 0 && id !== 'dash' && !yielding) continue;
       if (bossQuiet && !BOSS_TIPS.has(id)) continue;
+      if (yielding && !this._freezes(id)) continue;
       const found = FIND[id](g);
-      if (found) { this._show(id, found); return; }
+      if (found) { if (yielding) this._end(); this._show(id, found); return; }
     }
   }
 

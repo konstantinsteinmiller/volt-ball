@@ -246,6 +246,7 @@ const PASSAGES = {
     k.suit(230, 3150);
     k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
     k.foe('patrol', 720, 40, { x1: 680, x2: 800 });
+    k.capsule(835, 40);                              // a refill before the barricade, for a ball that walked up to it on foot (run 2)
     k.gate(860);
     // the yard: the charger runs at the ball while it swings at generator A
     k.foe('charger', 960, 40, { x1: 940, x2: 1160 });

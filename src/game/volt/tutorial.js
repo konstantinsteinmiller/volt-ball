@@ -268,13 +268,18 @@ export class Tutorial {
     const ball = () => ({ x: p.cx, y: p.cy, r: 78 });
     switch (id) {
       case 'move': return this._show('move', 'hint', { hold: 'world', dim: 0.32, coach: 'right', max: 99, spots: () => [ball()] });
-      case 'double': return this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] });
+      // the core lessons keep the 10 s gap too (run 2: they still stopped the world 2–6 s apart): one that comes sooner is a live
+      // coach — the glyph and the lit spot, the world running
+      case 'double': return this._calm()
+        ? this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] })
+        : this._show('double', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] });
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
         // (playtest-flaws: the birth + charge held the world 10.4 s, wordless: now the birth is ≤ 3 s and the charge hold ≤ 3 s)
         return this._show('energy', 'birth', { hold: 'full', dim: 0.62, ghost: false, exact: true, max: 2.4, min: 0.9, spots: () => [ball()], bar: true });
-      case 'walljump': return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: 1452, y: 500, r: 190 }] });
+      case 'walljump': if (!this._calm()) return this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: 1452, y: 500, r: 190 }] });
+        return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: 1452, y: 500, r: 190 }] });
       // the two panels that only SAY something stop the world only when nothing else has lately (FREEZE_GAP): a hit in the
       // middle of the first fight, right after the guardian's own beat, gets the badge and the bar's light without a stop
       case 'hurt': {
@@ -303,6 +308,9 @@ export class Tutorial {
       }
     }
   }
+
+  /** Nothing stopped the world in the last FREEZE_GAP seconds. */
+  _calm() { return !(this.g.sinceFreeze?.() < FREEZE_GAP); }
 
   /** The high perch nearest the boss: where a full charge's band reaches it from (the demo stands there). */
   _perch() {
@@ -355,7 +363,9 @@ export class Tutorial {
       if (!has('move') && Math.abs(p.x - w.spawn.x) > 40) this._finish('move', !this.cur || this.cur.id !== 'move');
       if (!has('double') && E.air) this._finish('double', !this.cur || this.cur.id !== 'double');
       if (!has('walljump') && onBlock(p)) this._finish('walljump', !this.cur || this.cur.id !== 'walljump');
-      if (!has('energy') && E.fired && this.cur && this.cur.id === 'energy') {
+      // (a shot during the bar's birth — the world still slowing in — is not the answer: "hold to charge" is shown first. Run 2:
+      // a stray shot ended the lesson at once, and that player never learned to charge)
+      if (!has('energy') && E.fired && this.cur && this.cur.id === 'energy' && this.cur.phase !== 'birth') {
         this._finish('energy');
         this.fx.push({ kind: 'tear', amount: this._lastCost || T.costBeamMax });
         this.badgeKind = 'both'; this.badgeT = 3.5; this.payback = 8;
@@ -383,6 +393,7 @@ export class Tutorial {
       const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT };
       for (const id of this.pending()) {
         if (id === 'energy' && !this.done.has('move')) continue;
+        if (id === 'energy' && !this._calm()) continue; // the bar's birth waits out the gap (it has no place it must happen)
         if (id === 'walljump' && this.ev._wjSeen) continue;
         if (ARM[id](p, s)) {
           if (id === 'hurt' || id === 'low') this._learn(id); // one-shot panels: shown = learned
@@ -474,6 +485,15 @@ export class Tutorial {
     if (this.guideT > 0 && this.guideKind === 'perch' && g.world.boss?.alive) {
       const q = this._perch(); R.arrow = { x: q.x, y: q.y - 20, r: 40 }; return;
     }
+    // THE ROBOT YARD (playtest-flaws run 2: five of six runs stopped there). Aboard and getting nowhere beside steel the fists can
+    // break (a barricade, a generator): point at it. On foot at such steel, with the suit parked behind: point at the suit.
+    const steel = p.alive && !this.cur && g.world.breakables.find((b) => b.alive && b.steel && Math.abs(b.x + b.w / 2 - p.cx) < 460 && b.y < p.y + p.h + 40 && b.y + b.h > p.y - 260);
+    if (steel) {
+      this._steelT = (this._steelT || 0) + (this._dt || 0);
+      const suit = !p.ride && (g.world.mechs || []).find((m) => m.state === 'parked' && Math.abs(m.x - p.cx) < 1400);
+      if (this._steelT > 3 && p.ride) { R.arrow = { x: steel.x + steel.w / 2, y: steel.y - 10, r: 40 }; return; }
+      if (this._steelT > 4 && suit && Math.abs(steel.x + steel.w / 2 - p.cx) < 260) { R.arrow = { x: suit.x + suit.w / 2, y: suit.y - 10, r: 44 }; return; }
+    } else this._steelT = 0;
     // STUCK IN A CLIMB (playtest-flaws: 120 s on one ledge of a tower, nothing showing the next one): after 8 s without gaining
     // height inside a tower, the arrow points at the next ledge up that a double jump reaches
     const tw = (g.world.level?.towers || []).find((t) => p.cx > t.x && p.cx < t.x + t.w);

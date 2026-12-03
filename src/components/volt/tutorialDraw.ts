@@ -160,7 +160,13 @@ const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
   ctx.closePath()
 }
 const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'], radial: ['#8fffe0', '#12b79c'] }
-const PAD: Record<string, [string, string]> = { weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
+/** The real touch buttons' look (TouchControls.vue: .is-beam / .is-burst / .is-dash, tokens.sass): body gradient and rim. */
+const BUTTON_LOOK: Record<string, { hi: string; lo: string; edge: string }> = {
+  beam: { hi: '#ffe98f', lo: '#d9a400', edge: '#fff6c8' },
+  radial: { hi: '#b08bff', lo: '#7a3fd0', edge: '#efe6ff' },
+  dash: { hi: '#c9b4ff', lo: '#6a3fd0', edge: '#efe6ff' }
+}
+const PAD: Record<string, [string, string]> ={ weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
 
 /**
  * The input for `coach` as the player's own device shows it: a keycap (and the mouse
@@ -190,12 +196,27 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
       hexPath(ctx, x, y + 3, S * 0.95); ctx.fillStyle = INK; ctx.fill()
       hexPath(ctx, x, y, S * 0.95)
       if (icon) {
-        const g = ctx.createRadialGradient(x, y - S * 0.3, S * 0.1, x, y, S)
-        g.addColorStop(0, lit ? '#3a4a78' : '#2a3150'); g.addColorStop(1, '#141826')
-        ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = lit ? CREAM : hi; ctx.stroke()
-        hexPath(ctx, x, y, S * 0.95); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke()
-        const ih = S * 1.15, iw = ih * icon.meta.w / icon.meta.h, k = Math.min(1, (S * 1.55) / iw)
-        ctx.drawImage(icon.img, x - (iw * k) / 2, y - (ih * k) / 2, iw * k, ih * k)
+        // ...drawn as the REAL button looks (TouchControls.vue .act, tech-hex): its own colour body, a thin light rim, and the
+        // icon in the face window, the shot's beam running on under the frame (owner, 3 Dec 2026: a dark socket "is not the
+        // player's button"). `lit` = pressed: it sinks to 92 % and brightens, as the real one does.
+        const B = BUTTON_LOOK[coach] ?? BUTTON_LOOK.dash!
+        const R = S * 0.95 * (lit ? 0.92 : 1)
+        hexPath(ctx, x, y, R)
+        const g = ctx.createRadialGradient(x, y - R * 0.52, R * 0.05, x, y - R * 0.2, R * 1.1)
+        g.addColorStop(0, B.hi); g.addColorStop(1, B.lo)
+        ctx.fillStyle = g; ctx.fill()
+        if (lit) { ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill() }
+        ctx.lineWidth = Math.max(2.5, R * 0.07); ctx.strokeStyle = B.edge; ctx.stroke()
+        hexPath(ctx, x, y, R + 1.5); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke()
+        // the face window: the hexagon inset 10.5 % across and 13 % down (.act-face), the icon 80 % of it (the shot 118 x 92 %,
+        // 17 % to the right; the dash and the discharge 100 %)
+        const fw = R * 2 * 0.79, fh = R * 1.732 * 0.74
+        ctx.save(); hexPath(ctx, x, y, fw / 2); ctx.clip()
+        const [sw, sh, dx] = coach === 'beam' ? [1.18, 0.92, 0.17] : coach === 'dash' || coach === 'radial' ? [1, 1, 0] : [0.8, 0.8, 0]
+        const bw = fw * sw, bh = fh * sh, k = Math.min(bw / icon.meta.w, bh / icon.meta.h), iw = icon.meta.w * k, ih = icon.meta.h * k
+        ctx.shadowColor = 'rgba(10,8,18,0.55)'; ctx.shadowOffsetY = Math.max(1, R * 0.05)
+        ctx.drawImage(icon.img, x + bw * dx - iw / 2, y - ih / 2, iw, ih)
+        ctx.restore()
       } else {
         const g = ctx.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s)
         g.addColorStop(0, lit ? CREAM : hi); g.addColorStop(1, lo)
@@ -289,24 +310,30 @@ export const drawFlick = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: nu
 }
 
 /** An inked finger over a real touch button: taps (or presses and stays, for a hold). */
-export const drawFinger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number, hold: boolean, prog: number): void => {
+/** In a rhythm of presses (`fingerDown`): is the finger whose turn is centred at `at` (0..1 of the cycle) on its button? */
+export const fingerDist = (cycle: number, at: number): number => { const d = Math.abs(((cycle - at) % 1 + 1.5) % 1 - 0.5); return d }
+export const FINGER_DOWN = 0.2
+
+export const drawFinger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number, hold: boolean, prog: number, beat?: { cycle: number; at: number }): void => {
   // the hand comes in from the side with room (a button at the right edge gets it from the left)
   const side = rect.left + rect.width / 2 > window.innerWidth * 0.6 ? -1 : 1
   const cx = rect.left + rect.width * (side > 0 ? 0.62 : 0.38), cy = rect.top + rect.height * 0.62
   const cyc = hold ? 0 : (time * 1.4) % 1
-  const lift = hold ? (prog > 0 ? 0 : 6 + 6 * Math.sin(time * 5)) : cyc < 0.35 ? 18 * (1 - cyc / 0.35) : cyc < 0.55 ? 0 : 18 * ((cyc - 0.55) / 0.45)
+  // `beat`: one press per cycle, centred at `at` — two hands at 0.25 and 0.75 press their buttons in turn, one lifting as the other lands
+  const bd = beat ? fingerDist(beat.cycle, beat.at) : 0
+  const lift = beat ? (bd < FINGER_DOWN ? 0 : 18 * Math.min(1, (bd - FINGER_DOWN) / 0.18))
+    : hold ? (prog > 0 ? 0 : 6 + 6 * Math.sin(time * 5)) : cyc < 0.35 ? 18 * (1 - cyc / 0.35) : cyc < 0.55 ? 0 : 18 * ((cyc - 0.55) / 0.45)
   ctx.save()
-  // the press ring on the button
-  const pr = (time * 1.4) % 1
-  ctx.globalAlpha = 1 - pr; ctx.strokeStyle = SULFUR; ctx.lineWidth = 4
-  ctx.beginPath(); ctx.arc(rect.left + rect.width / 2, rect.top + rect.height / 2, Math.max(rect.width, rect.height) * (0.55 + pr * 0.35), 0, TAU); ctx.stroke()
-  ctx.globalAlpha = 1
+  // (no yellow press ring around the button any more: the hand is the attention driver — owner, 3 Dec 2026. Instead the hand
+  // gives a small bounce as its fingertip lands: it swells ~10 % and settles)
+  const land = beat ? (bd < FINGER_DOWN ? Math.cos((bd / FINGER_DOWN) * Math.PI / 2) : 0) : hold ? 0 : Math.sin(clamp((cyc - 0.3) / 0.3, 0, 1) * Math.PI)
+  const bounce = 1 + 0.1 * land
   // the finger: a rounded cream stroke with an ink contour, coming in from the lower right
   const fx = cx + side * lift * 0.6, fy = cy + lift
   const hand = sprite('ui/finger') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
   if (hand) { // the painted hand: its fingertip (top left of the picture) lands on the button, mirrored when it comes from the left
     const hh = Math.max(rect.width, rect.height) * 1.35, hw = hh * hand.meta.w / hand.meta.h
-    ctx.translate(fx, fy); ctx.scale(side, 1)
+    ctx.translate(fx, fy); ctx.scale(side * bounce, bounce)
     ctx.drawImage(hand.img, -hw * 0.2, -hh * 0.06, hw, hh)
     ctx.restore(); return
   }
@@ -442,36 +469,82 @@ export const drawPlateCrack = (ctx: CanvasRenderingContext2D, x: number, y: numb
  * (growing in with a little overshoot), inside a ring that drains. `left` = seconds remaining (float), `total` = the whole span.
  * When it reaches zero the caller stops drawing it: the lesson can now be answered.
  */
-export const drawCountdown = (ctx: CanvasRenderingContext2D, x: number, y: number, left: number, total: number, font: string, calm: boolean): void => {
+export const RING_ALPHA = 0.4
+
+/**
+ * Where the countdown goes: of a few places in the upper part of the screen, the one farthest from every lit spot (and the
+ * pointer that sits on the subject's rim). Playtest-flaws run 2: on a phone the ring sat on the lesson's own step, on desktop
+ * the armor lesson's ring covered the boss's face.
+ */
+export const countdownSpot = (W: number, H: number, holes: { x: number; y: number; r: number }[], top = 0): { x: number; y: number } => {
+  const y0 = Math.max(top + 70, Math.min(Math.max(200, H * 0.3), H - 90)), RING = 70
+  const cands = [{ x: W / 2, y: y0 }, { x: W * 0.25, y: y0 }, { x: W * 0.75, y: y0 }, { x: W * 0.25, y: H * 0.62 }, { x: W * 0.75, y: H * 0.62 }, { x: W / 2, y: H * 0.62 }]
+  let best = cands[0]!, bd = -Infinity
+  for (const [i, c] of cands.entries()) {
+    // the clearance to the nearest spot (its pointer stands up to ~1.6 radii out), a small preference for the usual top centre
+    let d = Infinity
+    for (const h of holes) d = Math.min(d, Math.hypot(c.x - h.x, c.y - h.y) - h.r * 1.6 - RING)
+    const score = Math.min(d, 400) - i * 6
+    if (score > bd) { bd = score; best = c }
+  }
+  return best
+}
+
+/** The countdown's size against the one first drawn (owner, 3 Dec 2026: 35 % smaller, beside the skip button). */
+export const COUNTDOWN_SCALE = 0.65
+/** Its outer radius at rest (no pop), in CSS px: what the caller leaves room for. */
+export const countdownRadius = (scale = COUNTDOWN_SCALE): number => 46 * scale * 1.18
+/** The painted track's band, as a share of the painting's half width (measured on ui/countdown-ring): the lit ring is cut to it. */
+const TRACK_BAND: [number, number] = [0.645, 0.945]
+let numCanvas: HTMLCanvasElement | null = null
+
+export const drawCountdown = (ctx: CanvasRenderingContext2D, x: number, y: number, left: number, total: number, font: string, calm: boolean, scale = COUNTDOWN_SCALE): void => {
   if (left <= 0) return
   const n = Math.ceil(left)
   const frac = clamp(left === n ? 1 : left - Math.floor(left), 0, 1) // 1 at the start of this number's second, 0 at the end
-  const pop = calm ? 1 : 1 + 0.55 * Math.pow(frac, 3) - 0.08 * (1 - frac) // starts big, settles, dips a little before the next
-  const R = 46 * pop
+  const pop = calm ? 1 : 1 + 0.3 * Math.pow(frac, 3) - 0.05 * (1 - frac) // starts big, settles, dips a little before the next
+  const R = 46 * pop * scale
   ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
   const k = clamp(left / total, 0, 1)
   // THE PAINTED RING (countdown sheet, Art Desk): the empty track, and the lit ring cut to the time left as a wedge from 12 o'clock
   const track = sprite('ui/countdown-ring') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
   const lit = sprite('ui/countdown-ring-lit') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
+  // (ring and number at 0.4 opacity: the countdown must not cover the field — owner, 3 Dec 2026)
+  ctx.globalAlpha = RING_ALPHA
   if (track && lit) {
     const D = R * 2 * 1.18 // the painting's ring runs a little inside its frame
     ctx.drawImage(track.img, -D / 2, -D / 2, D, D)
-    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, D, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.closePath(); ctx.clip()
+    // the lit painting glows past its band and its hole is ~2 % smaller: cut to the track's own band (and the wedge), so the lit
+    // ring lies exactly inside the empty one's borders
+    ctx.save(); ctx.beginPath()
+    ctx.arc(0, 0, (D / 2) * TRACK_BAND[1], -Math.PI / 2, -Math.PI / 2 + TAU * k)
+    ctx.arc(0, 0, (D / 2) * TRACK_BAND[0], -Math.PI / 2 + TAU * k, -Math.PI / 2, true)
+    ctx.closePath(); ctx.clip()
     ctx.drawImage(lit.img, -D / 2, -D / 2, D, D); ctx.restore()
   } else {
     // the ring: a track and the time left
-    ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.globalAlpha = 0.85
+    ctx.lineWidth = 12 * scale; ctx.strokeStyle = INK
     ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
-    ctx.globalAlpha = 1
-    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,253,242,0.25)'
+    ctx.lineWidth = 7 * scale; ctx.strokeStyle = 'rgba(255,253,242,0.25)'
     ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke()
     ctx.strokeStyle = SULFUR
     ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke()
   }
-  // the number
-  ctx.font = `${Math.round(64 * pop)}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.strokeText(String(n), 0, 3)
-  ctx.fillStyle = CREAM; ctx.fillText(String(n), 0, 3)
+  // the number, centred on its INK (a font's middle baseline sat it high and off to one side), drawn whole on its own layer and
+  // laid on at 0.4 — stroked and filled straight onto the field at 0.4 the contour would show through the fill
+  const size = Math.round(64 * pop * scale), pad = Math.ceil(size * 0.3), side = size + pad * 2
+  numCanvas ??= document.createElement('canvas')
+  const dpr = Math.max(1, ctx.getTransform().a)
+  const nc = numCanvas; if (nc.width !== Math.ceil(side * dpr)) { nc.width = nc.height = Math.ceil(side * dpr) }
+  const nx = nc.getContext('2d')!
+  nx.setTransform(dpr, 0, 0, dpr, 0, 0); nx.clearRect(0, 0, side, side)
+  nx.font = `${size}px ${font}`; nx.textAlign = 'left'; nx.textBaseline = 'alphabetic'; nx.lineJoin = 'round'
+  const txt = String(n), m = nx.measureText(txt)
+  const ox = side / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2
+  const oy = side / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+  nx.lineWidth = Math.max(3, 9 * scale); nx.strokeStyle = INK; nx.strokeText(txt, ox, oy)
+  nx.fillStyle = CREAM; nx.fillText(txt, ox, oy)
+  ctx.drawImage(nc, -side / 2, -side / 2, side, side)
   ctx.restore()
 }
 

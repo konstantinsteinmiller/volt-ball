@@ -707,6 +707,9 @@ const drawSpringCoil = (ctx, p, time) => {
 
 const drawPlatforms = (ctx, world, view, time) => {
   const vx0 = view.camX - 40, vx1 = view.camX + view.w + 40, vy0 = view.camY - 40, vy1 = view.camY + view.h + 40;
+  // a touch screen's camera may look a little left of the stage (game.js TOUCH_LEFT_ROOM: the hero must not start under the
+  // stick): the stage's first floor runs on out there, behind its boundary wall
+  if (view.camX < 0) for (const p of world.platforms) if (p.bound && !p.wall && p.x <= 0 && p.y < vy1 && p.y + p.h > vy0) drawInkSlab(ctx, { ...p, x: view.camX - 40, w: -view.camX + 40 }, world, view, time);
   for (const p of world.platforms) {
     if (p.x > vx1 || p.x + p.w < vx0 || p.y > vy1 || p.y + p.h < vy0) continue;
     if (p.minVolt) { drawThreshold(ctx, p, world, time); continue; }
@@ -1606,6 +1609,8 @@ const shaded = (e) => {
   }
   return c || e.img;
 };
+/** How far the tank's painted hull sinks below its box's floor, as a share of the hull's height (see RIGS.tank). */
+export const TANK_SINK = 0.1;
 const part = (ctx, key, x, y, h, rot = 0, sx = 1, sy = 1, dark = false) => {
   const e = sprite('rig/' + key); if (!e) return false;
   const [px, py] = PART_PIVOT[key] || [0.5, 0.5];
@@ -1765,7 +1770,9 @@ const RIGS = {
       const H = e.h, hullH = H * 0.82, turH = H * 0.5;
       const rumble = Math.sin(time * 50 + e.phase) * 0.6;
       const rock = -(e.recoil || 0) * 0.06;
-      ctx.save(); ctx.translate(0, rumble); ctx.rotate(rock);
+      // the painting is a 3/4 view: its treads end 5–18 % above the picture's bottom (only the middle road wheel reaches it), so
+      // a hull stood on its box's floor hovered (owner, 3 Dec 2026). It sinks by TANK_SINK: the treads bear on the ground.
+      ctx.save(); ctx.translate(0, rumble + hullH * TANK_SINK); ctx.rotate(rock);
       part(ctx, 'tank-hull', 0, -hullH / 2, hullH);
       let la = 0;
       if (player) { const dx = (player.cx - (e.x + e.w / 2)) * face, dy = player.cy - (e.y + e.h * 0.25); la = clamp(Math.atan2(dy, Math.abs(dx)) - 0.5, -0.9, 0.1); } // it lobs: the barrel rides high
@@ -2944,8 +2951,8 @@ const drawBallArcs = (ctx, R, time, vf, p, lowV, flash) => {
 
 const drawBallArcsInk = (ctx, R, time, vf, p, lowV, flash) => {
   const n = lowV ? 3 : 5 + Math.round(clamp(vf, 0, 1.5) * 3) + (p.over ? 3 : 0) + (flash ? 3 : 0);
-  const core = flash ? '#ffffff' : lowV ? '#b8bccb' : p.over ? '#fffdf2' : '#ffe680';
-  const rim = flash ? '#ff9b7a' : lowV ? '#7a7f90' : '#ffb000';
+  const core = flash ? '#ffd2c8' : lowV ? '#b8bccb' : p.over ? '#fffdf2' : '#ffe680';
+  const rim = flash ? '#e8302a' : lowV ? '#7a7f90' : '#ffb000';
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   for (let k = 0; k < n; k++) {
     const tick = Math.floor(time * (lowV ? 6 : 14) + k * 3.7);
@@ -2976,9 +2983,9 @@ const fluffLive = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0, loop 
   const over = !!p.over;
   const form = HERO.form || 0;
   const puff = form ? 1.2 + form * 0.14 + HERO.power * 0.2 : (lowV ? 0.55 : over ? 1.35 : 0.9 + clamp(vf, 0, 1) * 0.2) * (1 + cf * 0.28 + rf * 0.18);
-  let rimC = flash ? '#ffd9cf' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
-  let midC = flash ? '#fff4ee' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
-  let tipC = flash ? '#ff9b7a' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
+  let rimC = flash ? '#ff4a36' : lowV ? '#8a8fa0' : over ? '#ffe680' : '#ffcb2e';
+  let midC = flash ? '#ff9a88' : lowV ? '#c9ccd6' : over ? '#fff3b0' : '#ffe27a';
+  let tipC = flash ? '#d81e1e' : lowV ? '#6f7486' : over ? '#ffffff' : '#ffb000';
   if (HERO.gold && !flash && !lowV) { rimC = '#ffb400'; midC = '#fff2b4'; tipC = '#d97a00'; } // the golden hero (a golden core unlocks it)
   // the charge repaints the ball: the shot heats it from sulfur to electric ice-blue (white-hot, shuddering at
   // full); the discharge floods it teal. Both ease in, so a tap shows nothing and a long hold shows everything.
@@ -3028,7 +3035,7 @@ const fluffLive = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0, loop 
     ctx.fillStyle = shared; path(s); ctx.fill();
   }
   const cg = ctx.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.92);
-  cg.addColorStop(0, flash ? '#ffffff' : lowV ? '#eceae2' : '#fffdf2'); cg.addColorStop(0.62, midC); cg.addColorStop(1, rimC);
+  cg.addColorStop(0, flash ? '#ffe1da' : lowV ? '#eceae2' : '#fffdf2'); cg.addColorStop(0.62, midC); cg.addColorStop(1, rimC);
   ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, TAU); ctx.fill();
   // a few ink fur-flicks on the core, turning with the roll
   ctx.strokeStyle = 'rgba(120,80,10,0.35)'; ctx.lineWidth = Math.max(1.5, R * 0.04); ctx.lineCap = 'round';
@@ -3128,9 +3135,9 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 
   // the body: a cream-white core shading to sulfur at the rim (slate when drained)
-  const flash = p.hitFlash > 0.25;
+  const flash = p.hitFlash > 0;
   const bg = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
-  if (flash) { bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#ffe0e0'); }
+  if (flash) { bg.addColorStop(0, '#ffd2c8'); bg.addColorStop(1, '#e8302a'); }
   else if (lowV) { bg.addColorStop(0, '#e6e2d6'); bg.addColorStop(1, '#7a7f90'); }
   else { bg.addColorStop(0, '#fffdf2'); bg.addColorStop(0.55, '#fff3b0'); bg.addColorStop(1, p.over ? '#ffe680' : '#ffcb2e'); }
   // the PAINTED body (Art Desk, hero-ball sheet): one drawing per power state, turned by the roll
@@ -3265,7 +3272,8 @@ const drawPlayer = (ctx, p, skills, world, time) => {
   if (full) { cx += (rng() - 0.5) * 3; cy += (rng() - 0.5) * 3; } // full-charge tremble (player only)
   const baseR = p.w * 0.46 * (0.6 + 0.4 * vf) * (1 - cf * 0.15);
   const col = p.over ? '#fff6c0' : (vf > 0.5 ? mix(RC.voltMid, RC.voltHi, (vf - 0.5) * 2) : mix(RC.voltLo, RC.voltMid, vf * 2));
-  const blink = p.invuln > 0 && p.invuln < 5 && Math.floor(time * 20) % 2 === 0;
+  // a hit: 0.2 s of RED, then the ball blinks for the rest of its untouchable time (owner, 3 Dec 2026)
+  const blink = p.invuln > 0 && p.invuln < 5 && !(p.hitFlash > 0) && Math.floor(time * 20) % 2 === 0;
 
   if (p.over) {
     const hb = 0.5 + 0.5 * Math.sin(time * 42);

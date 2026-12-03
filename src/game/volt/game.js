@@ -65,7 +65,9 @@ const bossHintKey = (b) =>
 const GT = TUNING;
 /** How far a gentle stage's checkpoint keeps from a live foe's patrol (game.js _foeNear). */
 const FOE_SAFE = 220;
-const COARSE = () => !!window.matchMedia?.('(pointer: coarse)').matches; // a touch-first device has no physical layout to learn
+/** How far left of the stage a touch screen's camera may look, as a share of the view (the stick's width, about). */
+const TOUCH_LEFT_ROOM = 0.24;
+const COARSE = () =>!!window.matchMedia?.('(pointer: coarse)').matches; // a touch-first device has no physical layout to learn
 
 /** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
 const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
@@ -248,7 +250,10 @@ export class Game {
     // The screen's own pixel ratio (3 bounds the fill cost; a 2-cap for everyone blurred 3x phones). Only a device
     // too slow even with reduced effects is capped at 2 (quality.js).
     const dpr = canvasDpr(window.devicePixelRatio, this.lowRes);
-    const w = window.innerWidth, h = window.innerHeight;
+    // A hidden or collapsing iframe (Safari, P4D 0.6.1) reports 0x0: the scale became NaN, the camera's eases kept the NaN for
+    // ever and the first gradient threw every frame. Keep the last real size; before the first one, draw 1x1 until it comes.
+    let w = window.innerWidth, h = window.innerHeight;
+    if (!(w > 0 && h > 0)) { if (this.cssW > 0 && this.cssH > 0) return; w = Math.max(1, w || 0); h = Math.max(1, h || 0); }
     this.dpr = dpr; this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     this.cssW = w; this.cssH = h;
@@ -462,10 +467,11 @@ export class Game {
     if (this.world.boss && !retry) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else if (this.world.boss) this.ui.showBossBar?.();
     else this.ui.hideBoss();
-    // ...and from the second death on, the painted arrow shows the high perch a full charge reaches the boss from
-    if (retry && this.deathsHere >= 2) this.tut.pointAt?.('perch', 6);
     if (!this.world.boss && !this._holdArrive) this._arrive();
     this.tut.onLevel(i); this.tips.onLevel(i);
+    // ...and from the second death on, the painted arrow shows the high perch a full charge reaches the boss from (after
+    // tut.onLevel, which clears the guide: run 2 found it set two lines earlier, and never shown)
+    if (retry && this.deathsHere >= 2) this.tut.pointAt?.('perch', 6);
     this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
     this.audio.music(this.world.boss ? 'boss' : 'run'); this.audio.musicDuck(1);
     if (this.flightResume && this.world.flight) {
@@ -552,6 +558,15 @@ export class Game {
 
   _frame(t) {
     if (!this.running) return;
+    // the next frame is asked for whatever this one does: a throw in a draw call used to end the loop, and the game froze for good
+    try { this._tick(t); } catch (e) {
+      const msg = String(e?.message ?? e);
+      if (!this._frameErrs?.has(msg)) { (this._frameErrs ||= new Set()).add(msg); console.error('[volt] frame failed', e); } // once per kind
+    }
+    if (this.running) requestAnimationFrame((t2) => this._frame(t2));
+  }
+
+  _tick(t) {
     let dt = (t - this.last) / 1000; this.last = t;
     if (!this.held && this.phase === 'playing' && !this.host.isPaused() && (this.frameWatch ||= createFrameWatch()).frame(dt)) GT.bloom = false; // a slow device: drop the full-screen glow
     // ...and one that stays under 25 fps gets the whole reduced tier, remembered for next time (setting Auto only)
@@ -567,7 +582,7 @@ export class Game {
     this._pollPad();
     // behind the loading screen (roadmap #hot-1): nothing is drawn until the stage's art is
     // in ('all'), and nothing moves until the player can see it ('sim')
-    if (this.held === 'all') { requestAnimationFrame((t2) => this._frame(t2)); return; }
+    if (this.held === 'all') return;
     const active = !this.host.isPaused() && !this.editor.enabled && !this.held; // shell pause gate (ads · tab · menus) + editor
     // Hitstop (roadmap #5): brief full-freeze. Slow-mo (roadmap #10): time scale.
     const j = this.juice;
@@ -619,7 +634,6 @@ export class Game {
       this.editor.draw(this.ctx, v);
       this.ctx.restore();
     }
-    requestAnimationFrame((t2) => this._frame(t2));
   }
 
   _anyInput() {
@@ -699,6 +713,11 @@ export class Game {
     // (so wall-jumping between two pillars, or turning on the spot, never swings the view), then follows with a slow
     // ease. The look-ahead follows where the hero is GOING (its velocity), is small, and fades in over a second.
     // Time-based and idempotent (called twice a frame, it moves once).
+    // a camera that ever took a NaN kept it (an ease from NaN stays NaN, and the snap below compares false): start it afresh
+    if (this._cam && !Number.isFinite((this._cam.sx ?? 0) + (this._cam.sy ?? 0) + (this._cam.fx ?? 0) + (this._cam.fy ?? 0) + (this.lookX ?? 0) + (this.bossCam ?? 0) + (this.bossW ?? 0))) {
+      this._cam = null; this.lookX = this.bossCam = this.bossW = null;
+    }
+    if (!Number.isFinite(this._zipZ ?? 1)) this._zipZ = 1;
     const cam = this._cam || (this._cam = {});
     const dtc = cam.t == null ? 0 : clamp(this.time - cam.t, 0, 0.1); cam.t = this.time;
     const ease = (rate) => 1 - Math.exp(-dtc * rate);
@@ -740,7 +759,10 @@ export class Game {
       const at = portrait ? 0.62 : 0.5; // where the hero rests on screen
       cam.sy = clamp(cam.sy, p.cy - visH * ((portrait ? 0.74 : 0.7) - at), p.cy + visH * (at - 0.24));
     }
-    let camX = clamp(cam.sx - visW / 2, 0, Math.max(0, this.world.w - visW));
+    // a touch screen in landscape may look left of the stage, so a hero at its start stands right of the stick, not under it
+    // (run 2: every stage starts 110 units in, behind the faded stick; render.js runs the first floor on out there)
+    const leftRoom = !portrait && !fb && COARSE() ? -visW * TOUCH_LEFT_ROOM : 0;
+    let camX = clamp(cam.sx - visW / 2, leftRoom, Math.max(0, this.world.w - visW));
     // the middle of the two, but the hero never closer than a thumb's width to an edge. Landscape too (playtest-2: at 1280x720 the
     // room is a little wider than the screen, and a camera on the hero cut the finale's boss, clinging to the far wall, in half)
     if (fb && (b || !ex)) {
@@ -1218,7 +1240,12 @@ export class Game {
     else if (p.zapPass === inZap && Math.abs(p.vx) > 120) inZap.flash = Math.max(inZap.flash, 0.6);
     else if (!p.ride && p.alive) {
       const back = p.cx < inZap.x + inZap.w / 2 ? -1 : 1;
-      if (p.hit(GT.zapDrain, 'zap')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); this.juice.kick(5); }
+      // (run 2: bites ~26 % each, again almost at once — the tablet kid died 5 times in 37 s here. Now the first bite of a field
+      // is half as hard, and a bite is followed by 1.2 s in which the field only throws the ball back)
+      if (p.hit(inZap.bitten ? GT.zapDrain : GT.zapDrain * 0.5, 'zap')) {
+        inZap.bitten = true; p.invuln = Math.max(p.invuln, 1.2);
+        this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); this.juice.kick(5);
+      }
       // out of the field either way (invulnerable or not): never stuck inside it
       p.x = back < 0 ? inZap.x - p.w - 2 : inZap.x + inZap.w + 2; p.vx = back * 420; p.vy = Math.min(p.vy, -380); p.dashing = false;
       inZap.flash = 1;

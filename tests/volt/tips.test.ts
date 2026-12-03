@@ -193,3 +193,62 @@ describe('mechanic tips', () => {
     expect(box.seen.length).toBe(TIP_IDS.length)
   })
 })
+
+// playtest-flaws run 2 (3 Dec 2026)
+describe('run 2: tips that teach before they bite, and never point at nothing', () => {
+  it('the charged field: its tip arms ~400 units out, and stops the world even right after another freeze', () => {
+    const { g } = tipGame(1, TIP_IDS.filter((t) => t !== 'zap'))
+    const z = g.world.zaps[0]
+    g._freezeAt = g.tut.clock // something else just held the world
+    put(g, z.x - 400, z.y + z.h - 42); step(g, 2)
+    expect(g.tips.render?.id).toBe('zap')
+    expect(g.tips.render.frozen).toBe(true)
+  })
+  it('its first bite is half as hard, and a bite leaves 1.2 s in which the field only throws the ball back', () => {
+    const g = makeGame(1); g.introT = 0; g.tut.retire(); g.world.enemies = []
+    const z = g.world.zaps[0], p = g.player
+    p.reset(z.x + 4, z.y + z.h - p.h, 1); p.volt = 100; p.invuln = 0
+    g._step(1 / 120)
+    const first = 100 - p.volt
+    expect(first).toBeGreaterThan(5); expect(first).toBeLessThan(20)
+    p.reset(z.x + 4, z.y + z.h - p.h, 1); p.invuln = Math.max(p.invuln, 0); const v = p.volt
+    p.invuln = 1.1; g._step(1 / 120)
+    expect(p.volt).toBeCloseTo(v, 1) // inside the grace: thrown back, not bitten (only the bar's slow drain)
+    expect(p.x + p.w).toBeLessThanOrEqual(z.x)
+  })
+  it('a tip whose foe is killed ends at once (no arrow at an empty spot)', () => {
+    const r = tipGame(1, TIP_IDS.filter((t) => t !== 'shield'))
+    r.g.world.enemies = makeGame(1).world.enemies.filter((e) => e.type === 'shielded' && !e.guardian)
+    const e = r.g.world.enemies[0]
+    r.g._freezeAt = r.g.tut.clock // (live: the world keeps running)
+    put(r.g, e.x - 250, 678); step(r.g, 2)
+    expect(r.g.tips.render?.id).toBe('shield')
+    e.alive = false; step(r.g, 1)
+    expect(r.g.tips.render).toBe(null)
+  })
+  it('a live pointer gives way to a tip that stops the world', () => {
+    const { g } = tipGame(1, TIP_IDS.filter((t) => t !== 'zap' && t !== 'tank'))
+    g.prism_state.tanks = 1; g.player.volt = 20
+    const z = g.world.zaps[0]
+    put(g, z.x - 1400, z.y + z.h - 42); g.player.volt = 20; step(g, 2)
+    expect(g.tips.render?.id).toBe('tank') // a live pointer (never freezes)
+    put(g, z.x - 300, z.y + z.h - 42); g.player.volt = 20; g.tips.wait = 0; step(g, 2)
+    expect(g.tips.render?.id).toBe('zap')
+  })
+  it('"hop out" is never offered beside steel the fists break, and a ball that hopped out does not fall straight back in', () => {
+    const { g } = tipGame(2, TIP_IDS.filter((t) => t !== 'hop'))
+    const m = g.world.mechs[0], steel = g.world.breakables.find((b) => b.steel && b.alive && b.x > m.x)
+    put(g, m.x + 20, m.y + m.h - 42)
+    for (let i = 0; i < 90 && !g.player.ride; i++) step(g, 1)
+    expect(g.player.ride).toBe(m)
+    g.player.x = steel.x - 200; g.tips._rideStuck = 0
+    for (let i = 0; i < 120 * 8; i++) { g.player.x = steel.x - 200; g.player.vx = 0; step(g, 1) }
+    expect(g.tips.render).toBe(null)
+    // hop out standing still: for a second it stays out
+    g.time = 50; m.boardedAt = 0; g.keys.radial = true; g.mechLatch = { radial: false, beam: false }
+    g._step(1 / 120); g.keys.radial = false
+    expect(g.player.ride).toBe(null)
+    for (let i = 0; i < 100; i++) g._step(1 / 120) // 0.83 s
+    expect(g.player.ride).toBe(null)
+  })
+})

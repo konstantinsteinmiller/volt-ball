@@ -327,3 +327,51 @@ describe('first-play coach', () => {
     expect(TUT_CORE.every((id) => TUT_LESSONS.includes(id))).toBe(true)
   })
 })
+
+// playtest-flaws run 2 (3 Dec 2026)
+describe('run 2: the lessons keep their distance, and the arrows show up', () => {
+  it('a core lesson within 10 s of another freeze comes as a live coach; the bar waits out the gap', () => {
+    const { g } = tutGame(0)
+    g.tut.done.add('move')
+    g._freezeAt = g.tut.clock // something just held the world
+    const step0 = g.world.platforms.find((q) => q.x >= 560 && q.x <= 640 && q.y < 678)
+    g.player.reset((step0?.x ?? 600) - 360, 678 - g.player.h + 42 - 42, 1); g.player.onGround = true
+    frame(g, {}); frame(g, {})
+    if (g.tut.cur?.id === 'double') { expect(g.tut.cur.phase).toBe('live'); expect(g.tut.timeScale).toBe(1) }
+    // the energy lesson does not arm inside the gap...
+    g.tut._end(); g.tut.done.add('double'); g._freezeAt = g.tut.clock
+    g.player.x = 880; g.player.y = 678; g.player.onGround = true
+    frame(g, {}); frame(g, {})
+    expect(g.tut.cur?.id).not.toBe('energy')
+    // ...and does once it is over
+    g._freezeAt = g.tut.clock - 11
+    frame(g, {}); frame(g, {})
+    expect(g.tut.cur?.id).toBe('energy')
+  })
+  it('a shot fired while the bar is being born does not end the energy lesson: "hold to charge" still comes', () => {
+    const { g } = tutGame(0)
+    g.player.x = 880; g.player.y = 678; g.player.onGround = true
+    g.tut.done.add('move'); g.tut.done.add('double')
+    frame(g, {}); frame(g, {})
+    expect(g.tut.cur?.phase).toBe('birth')
+    g.world.beamBlast = { x: 0, y: 0, w: 10, h: 10 } // a stray shot lands
+    frame(g, {})
+    expect(g.tut.done.has('energy')).toBe(false)
+    expect(g.tut.cur?.id).toBe('energy')
+  })
+  it('a boss retry after the second death shows the perch arrow', () => {
+    const { g } = tutGame(4)
+    g.deathLevel = 4; g.deathsHere = 2
+    g.loadLevel(4)
+    expect(g.tut.guideT).toBeGreaterThan(5)
+    expect(g.tut.guideKind).toBe('perch')
+  })
+  it('a shot through a shield never takes more than a third of the foe\'s health', () => {
+    const g = makeGame(1)
+    const e = g.world.enemies.find((o) => o.type === 'shielded' && o.shield)
+    const hp = e.hp
+    g.world.damageEnemy(e, 1000, 'beam')
+    expect(e.alive).toBe(true)
+    expect(hp - e.hp).toBeLessThanOrEqual(e.maxHp / 3 + 0.01)
+  })
+})

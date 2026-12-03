@@ -64,7 +64,7 @@ export class Player {
     if (!this.alive) return;
     this.justDashed = this.justJumped = this.justWallJumped = false;
     this.invuln = Math.max(0, this.invuln - dt);
-    this.hitFlash = Math.max(0, this.hitFlash - dt * 4);
+    this.hitFlash = Math.max(0, this.hitFlash - dt * 5); // the red flash of a hit: 0.2 s (then the i-frames blink, render.js)
     this.coyote = Math.max(0, this.coyote - dt);
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     this.dashCd = Math.max(0, this.dashCd - dt);

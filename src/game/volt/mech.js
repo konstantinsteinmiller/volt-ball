@@ -104,6 +104,7 @@ export const eject = (g, why = 'hop') => {
   m.state = why === 'dock' ? 'spent' : why === 'broken' ? (m.noReboot ? 'wrecked' : 'broken') : 'parked';
   m.reboot = why === 'broken' ? MECH.reboot : 0;
   m.away = false; m.near = 0; // it does not take the ball back until the ball has left it
+  m.leftAt = g.time; // ...nor within a second (run 2: a ball hopping out standing still fell back in within 0.42 s)
   p.ride = null; p.w = BALL.w; p.h = BALL.h;
   p.x = m.x + (m.w - BALL.w) / 2; p.y = m.y + 12;
   p.vx = why === 'dock' ? p.facing * 220 : 0; p.vy = -TUNING.jumpVel * 0.8;
@@ -169,7 +170,7 @@ export const updateMechs = (g, dt) => {
     if (m.state !== 'parked' || p.ride || !p.alive) continue;
     const touching = aabbOverlap(p.box, { x: m.x + 12, y: m.y, w: m.w - 24, h: m.h });
     if (!touching) { m.away = true; m.near = 0; continue; }
-    if (!m.away) continue;
+    if (!m.away || g.time - (m.leftAt ?? -9) < 1) continue;
     m.near += dt;
     if (!p.onGround || m.near >= MECH.standToBoard) board(g, m);
   }

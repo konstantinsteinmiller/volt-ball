@@ -25,7 +25,7 @@ import { primaryCode, type Action } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, FINGER_DOWN, countdownRadius, countdownSpot, fingerDist, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -33,6 +33,14 @@ const { t } = useI18n()
 const cv = ref<HTMLCanvasElement | null>(null)
 const badgeBox = ref<HTMLElement | null>(null)
 const skipBox = ref<HTMLElement | null>(null)
+/** The pump rhythm of the exit charge-up: one shot press and one discharge press every this many seconds. */
+const PUMP_PAIR = 0.7
+/** The countdown stands just left of the skip button (owner, 3 Dec 2026); without one, in the clearest spot of the screen. */
+const cdAt = (W: number, H: number, holes: { x: number; y: number; r: number }[], top: number): { x: number; y: number } => {
+  const s = skipBox.value?.getBoundingClientRect()
+  if (s && s.width > 0) { const r = countdownRadius() * 1.3; return { x: s.left - 10 - r, y: s.top + s.height / 2 } }
+  return countdownSpot(W, H, holes, top)
+}
 const cardBox = ref<HTMLElement | null>(null)
 
 let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
@@ -132,14 +140,22 @@ const frame = (now: number): void => {
 
   // the extraction: the two inputs that pump it, alternately lit (and a finger on each touch button)
   if (charging) {
-    const beat = ((clock * 7) | 0) % 2 === 0
+    // one rhythm: the shot is pressed, then the discharge while the shot comes back up, and so on (owner, 3 Dec 2026: "as if
+    // both buttons are pressed in turn"). A pair every PUMP_PAIR s; each glyph sinks exactly while its finger is down.
+    const cycle = calm ? 0.25 : (clock / PUMP_PAIR) % 1
+    const beat = fingerDist(cycle, 0.25) < FINGER_DOWN, beat2 = fingerDist(cycle, 0.75) < FINGER_DOWN
     const gy = Math.max(120, ball.y - 150 * v.scale), s = 22
     // the pair stays whole on screen (the dynamo stands at the stage's end, against the right edge) and makes room for the
     // icon glyphs' bigger size
-    const cx = Math.min(Math.max(ball.x, 110), W - 110)
+    // (run 2: the 30 % bigger icons left the right one cut at a phone's edge, and on a tablet it played behind the shot button: on
+    // touch the pair keeps left of the button arc whenever it hangs down into the arc's height)
+    const half = 90 + s * 2.4
+    let right = W - 12
+    if (m === 'touch') for (const k of ['beam', 'radial', 'dash']) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b && gy + s * 2.4 > b.top) right = Math.min(right, b.left - 8) }
+    const cx = Math.max(half, Math.min(ball.x, right - half))
     drawGlyph(ctx, m, 'beam', cx - 90, gy, s, beat, glyphText(), font)
-    drawGlyph(ctx, m, 'radial', cx + 90, gy, s, !beat, glyphText(), font)
-    if (m === 'touch') for (const k of ['beam', 'radial']) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) drawFinger(ctx, b, clock * 2, false, 0) }
+    drawGlyph(ctx, m, 'radial', cx + 90, gy, s, beat2, glyphText(), font)
+    if (m === 'touch') for (const [k, at] of [['beam', 0.25], ['radial', 0.75]] as const) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) drawFinger(ctx, b, clock * 2, false, 0, { cycle, at }) }
   }
 
   // ── the lightbox ──
@@ -151,7 +167,9 @@ const frame = (now: number): void => {
   const pips = R.pips ? rectOf('.boss-bar .pips') : null
   if (pips) holes.push({ kind: 'rect', x: pips.left - 8, y: pips.top - 8, w: pips.width + 16, h: pips.height + 16 })
   drawDim(ctx, W, H, R.dim, holes, calm ? 0 : clock)
-  if (R.cd > 0 && !tip) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), R.cd, R.cdMax || MIN_FREEZE, font, calm)
+  const hudB = rectOf('.volt-hud')?.bottom ?? 0
+  const circles = (h: (Hole | RectHole)[]): { x: number; y: number; r: number }[] => h.map((q) => (q.kind === 'rect' ? { x: q.x + q.w / 2, y: q.y + q.h / 2, r: Math.max(q.w, q.h) / 2 } : q))
+  if (R.cd > 0 && !tip) { const c = cdAt(W, H, circles(holes), hudB); drawCountdown(ctx, c.x, c.y, R.cd, R.cdMax || MIN_FREEZE, font, calm) }
   // the painted pointer on what the lesson is about: the Volt bar, the touch control to use, or the spot that is not the ball
   if (R.lesson && R.phase !== 'live' && R.lesson !== 'move') {
     const sub = R.bar && bar ? { x: bar.left + bar.width / 2, y: bar.bottom + 4, r: bar.height } : lessonSubject(R.spots || [], S, v, ball)
@@ -265,7 +283,10 @@ const frame = (now: number): void => {
 
   if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawPointer(ctx, q.x, q.y, Math.max(18, (R.arrow.r || 24) * v.scale), W, H, calm ? 0 : clock) }
   if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
-  if (tip && tip.frozen && tip.cd > 0) drawCountdown(ctx, W / 2, Math.max(200, H * 0.3), tip.cd, tip.cdMax || MIN_FREEZE, font, calm)
+  if (tip && tip.frozen && tip.cd > 0) {
+    const ts = (tip.spots || []).map((s: { x: number; y: number; r: number }) => { const q = S(s.x, s.y); return { x: q.x, y: q.y, r: Math.max(44, s.r * v.scale) } })
+    const c = cdAt(W, H, ts, hudB); drawCountdown(ctx, c.x, c.y, tip.cd, tip.cdMax || MIN_FREEZE, font, calm)
+  }
 }
 
 /** The spot a lesson is about: of its lit circles, the one farthest from the ball (the ball itself is never the subject). */

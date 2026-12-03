@@ -82,3 +82,46 @@ describe('switch wires', () => {
     expect(clipToView(5000, -900, 6000, -2000, view)).toBe(null)
   })
 })
+
+// P4D 0.6.1 (Safari desktop): "The provided value is non-finite" from createLinearGradient in the platform draw, every frame after a 0x0
+// window: the scale went NaN, the camera's eases kept the NaN, and the throw ended the frame loop (the game froze for good)
+describe('a window that measures 0x0 for a moment', () => {
+  const setup = () => {
+    const g = makeGame(5)
+    delete g.computeView
+    g.cssW = 1280; g.cssH = 720
+    g.introT = 0; g.world.enemies = []; g.tut.retire()
+    return g
+  }
+  const finite = (v) => [v.scale, v.camX, v.camY, v.w, v.h].every(Number.isFinite)
+  it('keeps the last real size', () => {
+    const g = setup(), was = { w: globalThis.innerWidth, h: globalThis.innerHeight }
+    try {
+      globalThis.innerWidth = 0; globalThis.innerHeight = 0
+      g.resize()
+      expect([g.cssW, g.cssH]).toEqual([1280, 720])
+      expect(finite(g.computeView())).toBe(true)
+    } finally { globalThis.innerWidth = was.w; globalThis.innerHeight = was.h }
+  })
+  it('a camera that took a NaN anyway finds the hero again', () => {
+    const g = setup()
+    g.computeView()
+    g._cam.sx = NaN; g._cam.sy = NaN; g.lookX = NaN; g._zipZ = NaN
+    g.computeView(); g._step(DT)
+    const v = g.computeView()
+    expect(finite(v)).toBe(true)
+    expect(g.player.cx).toBeGreaterThan(v.camX); expect(g.player.cx).toBeLessThan(v.camX + v.w)
+  })
+  it('a frame that throws does not end the loop', () => {
+    const g = setup(), raf = globalThis.requestAnimationFrame, err = console.error, asked = []
+    globalThis.requestAnimationFrame = (f) => { asked.push(f); return asked.length }
+    console.error = () => {}
+    try {
+      g.running = true; g._tick = () => { throw new TypeError('The provided value is non-finite') }
+      g._frame(16); g._frame(32)
+      expect(asked.length).toBe(2)
+      g.running = false; g._frame(48)
+      expect(asked.length).toBe(2)
+    } finally { globalThis.requestAnimationFrame = raf; console.error = err }
+  })
+})

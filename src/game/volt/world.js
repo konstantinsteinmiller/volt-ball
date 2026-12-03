@@ -312,7 +312,8 @@ export class World {
     // Shielded foes: a shot through the shield only grazes them (owner, 3 Dec 2026: "0 damage from the shot while the discharge
     // kills with small shocks is stupid") — it bites at a fraction, so the discharge, which pops the shield, is simply the FAST way
     if (e.shield && kind !== 'radial') {
-      dmg *= TUNING.shieldLeak;
+      // ...and never more than a third of its health per shot (run 2: 20 % of a full charge felled a 36-hp walker shield and all)
+      dmg = Math.min(dmg * TUNING.shieldLeak, (e.maxHp || e.hp) / 3);
       if (kind !== 'fist' && !(e.xMark > 0)) { e.xAge = 0; e.xMark = 0.6; } // the painted ✗ still says "the wrong tool" (render.js drawRefusal)
     }
     e.hp -= dmg; e.hitFlash = 0.12;
