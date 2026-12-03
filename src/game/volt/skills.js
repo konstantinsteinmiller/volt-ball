@@ -8,6 +8,8 @@ import { clamp, lerp, aabbOverlap, rayRect } from './core.js';
 import { bossTakeHit } from './enemies.js';
 
 const ST = TUNING;
+/** A listed cost at this stage's price (player.price: tuning.js actionCostMul). Bare test doubles have no `price`. */
+const priced = (player, c) => (player.price ? player.price(c) : c);
 
 export class Skills {
   constructor() { this.reset(); }
@@ -27,6 +29,7 @@ export class Skills {
       const frac = clamp(this.radialCharge / ST.radialMaxHold, 0, 1);
       c = frac > 0.25 ? lerp(ST.costRadialTap, ST.costRadialMax, frac) : ST.costRadialTap;
     }
+    c = priced(player, c); // (the first stages are cheaper: tuning.js actionCostMul)
     // the last stand will catch this shot: the ghost shows it leaving you on the floor, not in debt
     const saved = c > 0 && this._saves(player, c);
     if (saved) c = Math.max(0, player.volt - ST.lastStandLeft);
@@ -83,7 +86,7 @@ export class Skills {
     // single charge-scaled hitscan beam (fires on release only)
     const frac = clamp((charge - ST.beamDeadzone) / (ST.beamMaxHold - ST.beamDeadzone), 0, 1);
     const isMax = charge >= ST.beamMaxHold - 0.01;
-    const cost = isMax ? ST.costBeamMax : lerp(ST.costBeamTap, ST.costBeamMax, frac);
+    const cost = priced(player, isMax ? ST.costBeamMax : lerp(ST.costBeamTap, ST.costBeamMax, frac));
     if (!player.canSpend(Math.min(cost, 0.0001))) { audio?.fizz(); return; } // a refused shot answers
     const thick = isMax ? view.h * ST.beamMaxThick : lerp(ST.beamChargeThickMin, ST.beamChargeThickMax, frac);
     const dmg = isMax ? ST.beamMaxDmg : lerp(ST.beamTapDmg, ST.beamChargeDmgMax, frac);
@@ -154,7 +157,7 @@ export class Skills {
     const charge = this.radialCharge;
     const frac = clamp(charge / ST.radialMaxHold, 0, 1);
     const isBig = frac > 0.25;
-    const cost = isBig ? lerp(ST.costRadialTap, ST.costRadialMax, frac) : ST.costRadialTap;
+    const cost = priced(player, isBig ? lerp(ST.costRadialTap, ST.costRadialMax, frac) : ST.costRadialTap);
     if (!player.canSpend(Math.min(cost, 0.0001))) return;
     player.spend(this._pay(player, cost, juice, audio));
     const maxR = radialReach(charge);

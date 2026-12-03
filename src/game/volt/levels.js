@@ -99,6 +99,9 @@ export const LEVELS = [
     // the bar first runs low, and the low-Volt helper shows what it does (TankHint.vue)
     tanks: [{ id: 's1', x: 1295, y: 196 }, { id: 'p1', x: 1180, y: 686 }],
     capsules: [
+      // THE FIRST PRESS PAYS AT ONCE (0.6.1 fit test: 54 % left Spark uncleared, almost none of them by dying): a row on the run-in,
+      // two seconds of walking from the spawn — every step right is a pickup and a chime
+      { x: 190, y: 690 }, { x: 240, y: 690 }, { x: 285, y: 690 },
       { x: 330, y: 690 }, { x: 780, y: 790 },            // run-in · pit reward
       { x: 645, y: 446 },                                // on the gate: the reward for two jumps
       { x: 1600, y: 340, big: true },                    // chimney summit
@@ -175,11 +178,14 @@ export const LEVELS = [
     enemies: [
       { x: 680, y: 560, type: 'patrol', x1: 650, x2: 890 },       // DEVELOP: on the ledge (get level with it)
       { x: 730, y: 470, type: 'float', x1: 660, x2: 920 },        // ...and a drone over it: the two combine
-      { x: 1665, y: 356, type: 'shooter', hp: 900, w: 50, h: 64 }, // TWIST: pillar turret
+      // TWIST: pillar turret (0.6.1 fit test: Generator Yard's deaths peaked here, 20 % along — it wakes 2.5 s after the hero comes
+      // in range and fires its bursts 40 % slower, so landing the charge from the perch is a duel, not a hail)
+      { x: 1665, y: 356, type: 'shooter', hp: 900, w: 50, h: 64, firstDelay: 2.5, fireMul: 1.4 },
       { x: 1980, y: 680, type: 'charger', x1: 1810, x2: 2160 },   // TEST: rusher at the plug
       { x: 2520, y: 656, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN: the gate stays sealed until it falls
     ],
-    grids: [{ x: 490, y: 720 }, { x: 1900, y: 720 }],
+    // a beacon at the foot of the stairs to the perch (0.6.1: the deaths' peak was the perch and its turret, 20 % along)
+    grids: [{ x: 490, y: 720 }, { x: 1010, y: 720 }, { x: 1900, y: 720 }],
     exit: { x: 2630, y: 600, w: 56, h: 120 },
     tutorial: [{ x: 1260, y: 330, skill: 'beam' }]
   }),

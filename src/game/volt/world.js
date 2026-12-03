@@ -141,7 +141,7 @@ export class World {
         x: e.x, y: e.y, w: e.w || 40, h: e.h || 40, type: e.type,
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), maxHp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), shield: e.type === 'shielded' || !!e.shield,
-        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst,
+        dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst, firstDelay: e.firstDelay,
         noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
       };
       if (isNewFoe(e.type)) initNewFoe(foe, e);

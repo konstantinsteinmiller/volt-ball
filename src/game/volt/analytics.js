@@ -13,22 +13,47 @@
 //    effort, but what must survive is sent DURING play: `played / m3 / S04` when the session's active play passes each minute mark.
 //  · stage labels were the stage ID (L01 …), which stopped matching play order once stages were inserted; they are S + play position.
 //
+// WHAT THE 0.6.1 FIT TEST TAUGHT (P4D, 592 desktop loads, 3 Dec 2026): 309 of 573 players left Spark uncleared and left NO trace —
+// the SDK posts every measure() to the poki.com page (window.parent.postMessage), so whatever is sent while the tab closes dies
+// with that page. Where a player quits, and in what state, must therefore be known BEFORE the quit, from events sent live:
+//  · prog / S07 / p40                 the first time this session the hero got that far along the stage (tens of %): the LAST one a
+//                                     session sent is where it ended
+//  · idle / S07 / p40                 10 s without a single press while the stage was on screen (bored, lost, or gone) — where
+//  · stuck / S07 / p40                30 s of active play without getting any further than that: a hurdle being fought
+//  · revive / S01 / enemy|volt…       stage 1 never takes a life: the bar ran dry, the tanks were gone, the ball came back on the spot
+//  · lesson / double / shown|done|skip   each first-play lesson (tutorial.js); tip / zap / S02 each context tip shown (tips.js)
+//  · played / s15|s30|s45 / S01       the first minute in detail (then the minute marks)
+//  · focus / prompt|gained / S01      the "click to play" prompt over a game that has no keyboard focus (a key pressed on the
+//                                     portal page never reaches the game)
+//  · leave_as, quit_as / idle|stuck|dying|moving / S07   the player's state when the tab went to the background / the page closed:
+//                                     idle = no press for 10 s · dying = two lives lost in this tenth of the stage · stuck = 30 s
+//                                     without getting further · moving = making progress. Boring (idle) and too hard (dying, stuck)
+//                                     read apart, at the position `leave` / `quit` already carry.
+//
 // What it sends (one attempt = from a stage being loaded to its end: cleared, left, restarted, or the page going away):
 //   session / start / desktop|touch       the page opened
 //   session / first / yes|no              (a first visit, from the save: set by the host)
 //   level   / S07 / start                 an attempt began              ┐ exactly one of these two follows every start:
 //   level   / S07 / complete | fail       it ended: cleared, or not    ┘ fail = died out, left, restarted, closed the tab
 //   reach   / S07 / first                 the first time this session the stage was loaded (the highest one = how far the session got)
-//   played  / m1|m2|m3|m5|m8|m10|m15 / S07   the session's ACTIVE play passed that many minutes, on this stage (sent live)
+//   played  / s15|s30|s45|m1|m2|m3|m5|m8|m10|m15 / S07   the session's ACTIVE play passed that mark, on this stage (sent live)
 //   first_input / S07 / i0|i1|i2|i4|i8|never   seconds from the stage being playable to the first press (lower edge of the bucket)
 //   time    / S07 / s0|s15|s30|s60|s120|s240|s480   seconds of ACTIVE play in the attempt (lower edge; paused / menus do not count)
 //   capsules/ S07 / c0 … c100             the share of the stage's capsules this attempt took, in tens
 //   death   / S07 / enemy|boss|trap|hazard|fall|volt     what ended a life (fall = below the world's edge; volt = ran dry with no hit to blame)
 //   death_at/ S07 / p0 … p100             how far along the stage that life ended (tens of %)
 //   tank    / S07 / manual|auto           an energy tank was drunk: by the player, or by itself to save a life on an empty bar
+//   prog    / S07 / p10 … p100            the first time this session the hero got that far along the stage (live)
+//   idle    / S07 / p40                   10 s without a press, there (live, once per stage and place)
+//   stuck   / S07 / p40                   30 s of active play without getting further than there (live, once per stage and place)
+//   revive  / S01 / <cause>, revive_at / S01 / p40   stage 1 caught a life: the bar ran dry with no tank left (not a death)
+//   lesson  / <id> / shown|done|skip      a first-play lesson; tip / <id> / S07: a context tip opened
+//   focus   / prompt|gained / S07         the click-to-play prompt over a game without keyboard focus
 //   leave   / S07 / p40                   the tab went to the background: how far along the stage (tens of %) — NOT the end of the attempt
+//   leave_as / idle|stuck|dying|moving / S07   ...and the player's state at that moment (mood())
 //   quit    / S07 / p40                   the page is closing (pagehide, best effort): the stage and how far along
 //   quit_in / playing|paused|down|won / S07   what the player was looking at when the page closed (best effort)
+//   quit_as / idle|stuck|dying|moving|none / S07   the player's state when the page closed (best effort)
 //   summary / maxlevel / S07              the highest stage reached this session (best effort)
 //   summary / deaths / n0 … n20+          deaths this session (best effort)
 //   summary / attempts / n1 … n20+        attempts this session (best effort)
@@ -42,6 +67,12 @@ export const tens = (frac) => `${Math.round(Math.min(1, Math.max(0, frac)) * 10)
 export const countBucket = (n) => (n > 20 ? 'n20+' : `n${n}`);
 /** The minute marks of active play reported live (`played / m<N> / S..`): the fit test's 3–8 minute window in detail. */
 export const MINUTES = [1, 2, 3, 5, 8, 10, 15];
+/** Every live mark in order: the first minute in 15 s steps (s15 s30 s45), then the minute marks. */
+export const MARKS = [...[15, 30, 45].map((s) => ({ at: s, label: `s${s}` })), ...MINUTES.map((m) => ({ at: m * 60, label: `m${m}` }))];
+/** Seconds without a press that make a player idle; seconds of active play without getting further that make one stuck. */
+export const IDLE_S = 10;
+export const STUCK_S = 30;
+const band = (frac) => Number(tens(frac));
 
 export class Analytics {
   /** @param {(category: string, what: string, action: string) => void} emit */
@@ -51,7 +82,8 @@ export class Analytics {
     this.seen = new Set();      // stages already reached this session
     this.maxLevel = 0;
     this.deaths = 0; this.attempts = 0; this.seconds = 0;
-    this.minute = 0;            // the next MINUTES mark to report
+    this.minute = 0;            // the next MARKS mark to report
+    this.once = new Set();      // prog / idle / stuck / tip already sent this session (one each per stage and place)
     this.att = null;            // the attempt in progress
     this.lastId = 0;            // the stage last played (a player closing the tab on the result card has no attempt any more)
     this.closed = false;
@@ -72,27 +104,58 @@ export class Analytics {
   levelStart(id, capsules) {
     if (this.att) this.levelEnd('fail');
     this.attempts++;
-    this.att = { id, capsules: capsules || [], t: 0, real: 0, first: null, died: 0 };
+    this.att = { id, capsules: capsules || [], t: 0, real: 0, first: null, died: 0,
+      pos: 0, top: 0, topT: 0, idle: 0, idleSent: false, stuckAt: -1, deathsAt: {} };
     this.lastId = id;
     this.send('level', lv(id), 'start');
     if (!this.seen.has(id)) { this.seen.add(id); this.send('reach', lv(id), 'first'); }
     if (id > this.maxLevel) this.maxLevel = id;
   }
 
-  /** `dt` seconds passed with the stage on screen and playable (not paused, not behind the loader or a menu); `live` = the world moved too. */
-  play(dt, live = true) {
+  /** `dt` seconds passed with the stage on screen and playable (not paused, not behind the loader or a menu); `live` = the world moved
+   *  too. `where` = how far along the stage the hero is (0..1, null when unknown); `pressing` = any control is down this frame. */
+  play(dt, live = true, where = null, pressing = false) {
     const a = this.att;
     if (!a) return;
     a.real += dt; // the clock the first press is read on: it runs while a first-play lesson holds the stage still (the player is reading it)
     if (live) {
-      a.t += dt; this.seconds += dt;
-      while (this.minute < MINUTES.length && this.seconds >= MINUTES[this.minute] * 60) this.send('played', `m${MINUTES[this.minute++]}`, lv(a.id));
+      a.t += dt; this.seconds += dt; a.topT += dt;
+      while (this.minute < MARKS.length && this.seconds >= MARKS[this.minute].at) this.send('played', MARKS[this.minute++].label, lv(a.id));
     }
+    if (where != null && Number.isFinite(where)) {
+      a.pos = where;
+      const b = band(where);
+      if (b > a.top) { a.top = b; a.topT = 0; this._once('prog', a.id, b); }
+    }
+    // idle: real time with nothing pressed (it runs while a lesson holds the world: a player who never answers it is the one wanted)
+    if (pressing) { a.idle = 0; a.idleSent = false; } else a.idle += dt;
+    if (a.idle >= IDLE_S && !a.idleSent) { a.idleSent = true; this._once('idle', a.id, band(a.pos)); }
+    if (a.topT >= STUCK_S && a.stuckAt !== a.top) { a.stuckAt = a.top; this._once('stuck', a.id, a.top); }
+  }
+
+  /** `category / S07 / p40`, once per session for that stage and place. */
+  _once(category, id, b) {
+    const k = `${category}:${id}:${b}`;
+    if (this.once.has(k)) return;
+    this.once.add(k);
+    this.send(category, lv(id), `p${b}`);
+  }
+
+  /** The player's state right now: idle (no press for IDLE_S) · dying (two lives lost in this tenth of the stage) · stuck (STUCK_S of
+   *  active play without getting further) · moving · none (no stage). Sent with every leave and quit: boring and too hard read apart. */
+  mood() {
+    const a = this.att;
+    if (!a) return 'none';
+    if (a.idle >= IDLE_S) return 'idle';
+    if ((a.deathsAt[band(a.pos)] | 0) >= 2) return 'dying';
+    if (a.topT >= STUCK_S) return 'stuck';
+    return 'moving';
   }
 
   /** The first press of the attempt (move, jump, dash, a shot): once. */
   input() {
     const a = this.att;
+    if (a) { a.idle = 0; a.idleSent = false; } // any press ends an idle stretch (a jump or a dash is a tap: no key stays down)
     if (!a || a.first != null) return;
     a.first = a.real;
     this.send('first_input', lv(a.id), inputBucket(a.real));
@@ -105,8 +168,32 @@ export class Analytics {
     if (!a) return;
     a.died++; this.deaths++;
     this.send('death', lv(a.id), cause);
-    if (progress != null) this.send('death_at', lv(a.id), `p${tens(progress)}`);
+    if (progress != null) { this.send('death_at', lv(a.id), `p${tens(progress)}`); const b = band(progress); a.deathsAt[b] = (a.deathsAt[b] | 0) + 1; }
   }
+
+  /** Stage 1 caught a life that would have ended (game._reviveHere): what drained it, and where. Not a death. */
+  revive(cause, progress = null) {
+    const a = this.att;
+    if (!a) return;
+    this.send('revive', lv(a.id), cause);
+    if (progress != null) { this.send('revive_at', lv(a.id), `p${tens(progress)}`); const b = band(progress); a.deathsAt[b] = (a.deathsAt[b] | 0) + 1; }
+  }
+
+  /** A first-play lesson (tutorial.js): `shown` when it opens, `done` when it was answered, `skip` when the player skipped it. */
+  lesson(id, what) { this.send('lesson', id, what); }
+
+  /** A context tip opened (tips.js): once per session per tip and stage. */
+  tip(id) {
+    const a = this.att;
+    if (!a) return;
+    const k = `tip:${id}:${a.id}`;
+    if (this.once.has(k)) return;
+    this.once.add(k);
+    this.send('tip', id, lv(a.id));
+  }
+
+  /** The keyboard-focus prompt (`prompt`: shown over a game the portal page kept the keys from; `gained`: the click came). */
+  focus(kind) { this.send('focus', kind, lv(this.att?.id ?? this.lastId ?? 0)); }
 
   /** An energy tank was drunk: `manual` (the player) or `auto` (it saved a life on an empty bar). */
   tank(kind) { if (this.att) this.send('tank', lv(this.att.id), kind); }
@@ -123,7 +210,11 @@ export class Analytics {
   }
 
   /** The tab went to the background. Not the end: the player may come back. */
-  leave(progress) { if (this.att) this.send('leave', lv(this.att.id), `p${tens(progress)}`); }
+  leave(progress) {
+    if (!this.att) return;
+    this.send('leave', lv(this.att.id), `p${tens(progress)}`);
+    this.send('leave_as', this.mood(), lv(this.att.id));
+  }
 
   /** The page is going away (once): where, what they were looking at, and the session in numbers. */
   quit(progress, phase) {
@@ -133,6 +224,7 @@ export class Analytics {
     if (id) {
       this.send('quit', lv(id), `p${tens(progress)}`);
       this.send('quit_in', phase, lv(id));
+      this.send('quit_as', this.mood(), lv(id));
       this.levelEnd('fail'); // (nothing to end after a clear)
     }
     if (this.maxLevel) this.send('summary', 'maxlevel', lv(this.maxLevel));

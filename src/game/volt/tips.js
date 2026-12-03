@@ -283,6 +283,7 @@ export class Tips {
 
   _show(id, found) {
     this.seen.add(id); this._save(); // shown = learned: a reload mid-tip never repeats it
+    this.g.an?.tip(id); // (analytics: tip / zap / S02)
     if (id === 'burst') this.burstLevel = this.g.prism_state.currentLevel;
     // a tip stops the world only when it needs to and nothing else did lately (FREEZE_GAP); it slows in over RAMP, its words
     // and marks up from the first frame of the slow-down

@@ -309,3 +309,15 @@ export const TUNING = {
     text: '#dff1ff'
   }
 };
+
+// ── ONBOARDING RELIEF, by place in play order (1-based) ─────────────────────
+// The 0.6.1 fit test (P4D, 592 desktop loads, 3 Dec 2026): on the three gentle stages an empty bar ended as many lives as every
+// enemy together (Gap Run: 68 sessions ran dry, 52 more were saved by an automatic tank). The owner's call: every ACTION (shot,
+// charge, discharge, dash, weapon, Bolt) costs 30 % less on stages 1–3 and 15 % less on stage 4; from stage 5 on the normal price.
+// Hits, traps and the passive drain are untouched: it is the spending that teaches, not the bar that starves.
+export const ACTION_COST_RELIEF = { 1: 0.7, 2: 0.7, 3: 0.7, 4: 0.85 };
+/** The multiplier on every action's Volt cost at stage `pos` (1-based play order). */
+export const actionCostMul = (pos) => ACTION_COST_RELIEF[pos | 0] ?? 1;
+/** Stages (1-based play order) where an empty bar never ends a life: the carried tanks go first, then the ball revives where it
+ *  stands (owner, 3 Dec 2026: Spark is where 54 % of the fit test's players left; nobody should lose a life there). */
+export const REVIVE_IN_PLACE_UNTIL = 1;

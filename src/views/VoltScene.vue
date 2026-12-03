@@ -31,6 +31,8 @@ import { unlockedWeapons } from '@/game/volt/weapons.js'
 import { loadBolt, loadCores, saveBolt, saveCore } from '@/game/volt/cores'
 import { classifyTutorial, loadTips, loadTutorial, replayTutorialRequest, saveTips, saveTutorial } from '@/game/volt/tutorialSave'
 import ResultCard from '@/components/volt/ResultCard.vue'
+import StageClearBanner from '@/components/volt/StageClearBanner.vue'
+import FocusPrompt from '@/components/volt/FocusPrompt.vue'
 import StageSelect from '@/components/volt/StageSelect.vue'
 import OptionsModal from '@/components/organisms/OptionsModal.vue'
 import { Game } from '@/game/volt/game.js'
@@ -210,6 +212,8 @@ onBeforeUnmount(() => {
     TouchControls
     TutorialLayer
     ResultCard
+    StageClearBanner
+    FocusPrompt
     StageSelect
     DownCard
     OptionsModal(:is-open="showOptions" @close="showOptions = false")

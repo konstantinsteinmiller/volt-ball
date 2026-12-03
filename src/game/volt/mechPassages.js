@@ -303,6 +303,7 @@ const PASSAGES = {
   { atX: 2680, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
     k.beacon(120);                                   // a checkpoint at each yard's door (the first stages never restart)
     k.hint(300, 200, 'radial');
+    k.capsule(210, 40);                              // a refill before the walker (0.6.1: Gap Run's lives ran dry here — 50 % along)
     k.foe('shielded', 380, 40, { x1: 300, x2: 520 });
     k.vault(640, 130, 120, 735, 50, 'static-door');
     k.crag(850, 90, 70);                             // a block to hop between the vault and its door
@@ -321,7 +322,9 @@ const PASSAGES = {
     // filler, owner 3 Dec 2026)
     k.hint(240, 200, 'beam');
     k.capsule(140, 40, true); k.capsule(300, 40);
-    k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64 });
+    // (0.6.1 fit test: 70–80 % along Gap Run was a death peak — the turret wakes 2.5 s after the hero comes in range, then fires its
+    // bursts 40 % slower: one threat at a time on a teaching stage)
+    k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64, firstDelay: 2.5, fireMul: 1.4 });
     // a high route in front of the turret: two ledges up to a capsule, in its line of fire
     k.ledge(380, 130, 120);
     k.ledge(560, 250, 120);

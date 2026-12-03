@@ -5,6 +5,8 @@
 import { describe, expect, it } from 'vitest'
 import { mortarBlast, unlockedWeapons } from '@/game/volt/weapons.js'
 import { makeGame } from './bossBot'
+/** The listed prices: stage 1's actions are 30 % cheaper since the 0.6.1 fit test (fitTest061.test pins that relief). */
+const base = (g) => { g.player.costMul = 1; return g }
 
 const DT = 1 / 120
 const step = (g, n, input = {}) => { for (let i = 0; i < n; i++) { g.dbgHold.beam = !!input.beam; g._step(DT) } }
@@ -19,7 +21,7 @@ describe('arsenal', () => {
   })
 
   it('Storm Feather: three piercing darts, each enemy hit once per dart', () => {
-    const g = makeGame(0); g.introT = 0
+    const g = base(makeGame(0)); g.introT = 0
     g.prism_state.unlockedCount = 10
     g.cycleWeapon(); g.cycleWeapon()
     expect(g.arsenal.current).toBe('feather')
@@ -39,7 +41,7 @@ describe('arsenal', () => {
   })
 
   it('Q does nothing with one weapon; with the mortar it cycles and back', () => {
-    const g = makeGame(0)
+    const g = base(makeGame(0))
     g.cycleWeapon(); expect(g.arsenal.current).toBe('buster')
     g.prism_state.unlockedCount = 6
     g.cycleWeapon(); expect(g.arsenal.current).toBe('mortar')
@@ -47,7 +49,7 @@ describe('arsenal', () => {
   })
 
   it('a shell costs its Volt, arcs under gravity and bursts on landing', () => {
-    const g = makeGame(0); g.introT = 0
+    const g = base(makeGame(0)); g.introT = 0
     g.prism_state.unlockedCount = 6; g.cycleWeapon()
     g.world.enemies = []
     g.player.volt = 100
@@ -64,7 +66,7 @@ describe('arsenal', () => {
   })
 
   it('the blast kills a walker in its radius but not an armored turret', () => {
-    const g = makeGame(0); g.introT = 0
+    const g = base(makeGame(0)); g.introT = 0
     const w = g.world
     const walker = { x: 600, y: 600, w: 30, h: 30, type: 'patrol', x1: 600, x2: 600, baseY: 600, baseX: 600, phase: 0, hp: 12, maxHp: 12, shield: false, dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0 }
     const turret = { ...walker, x: 650, type: 'shooter', hp: 900, maxHp: 900, shootT: 99 }
@@ -76,7 +78,7 @@ describe('arsenal', () => {
   })
 
   it('switching while the buster charges drops the shot instead of firing it', () => {
-    const g = makeGame(0); g.introT = 0
+    const g = base(makeGame(0)); g.introT = 0
     g.prism_state.unlockedCount = 6
     g.world.enemies = []
     step(g, 120, { beam: true }) // charging
@@ -95,7 +97,7 @@ describe('arsenal', () => {
   })
 
   it('Boomer Coil: one loop — out, up and over, sweeping back behind the thrower', () => {
-    const g = makeGame(0); g.introT = 0
+    const g = base(makeGame(0)); g.introT = 0
     g.world.platforms = [{ x: 0, y: 800, w: 5000, h: 100, dx: 0, dy: 0 }]; g.world.breakables = []; g.world.doors = []; g.world.blockers = []; g.world.enemies = []
     const p = g.player; p.x = 1000; p.y = 800 - p.h; p.vx = p.vy = 0; p.facing = 1
     g.prism_state.unlockedCount = 13

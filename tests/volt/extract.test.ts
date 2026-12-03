@@ -9,6 +9,7 @@ const at = (guardDown = true) => {
   const results = []
   const g = makeGame(0)
   g.ui.showResult = (r) => results.push(r)
+  g.ui.stageClear = (r) => results.push(r) // (stages 1–3 hand over without the card: the same facts go to the banner)
   g.introT = 0
   g.world.enemies = guardDown ? [] : g.world.enemies.filter((e) => e.guardian)
   const d = dynamoAt(g.world)

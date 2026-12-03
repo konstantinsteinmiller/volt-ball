@@ -18,7 +18,7 @@
 
 import { updateHazards, resetChase } from './hazards.js';
 import { inPassage, resetMechs, updateMechs } from './mech.js';
-import { TUNING } from './tuning.js';
+import { TUNING, actionCostMul, REVIVE_IN_PLACE_UNTIL } from './tuning.js';
 import { skyDrones } from './portrait.js';
 import { clamp, aabbOverlap } from './core.js';
 import { World } from './world.js';
@@ -71,6 +71,9 @@ const COARSE = () =>!!window.matchMedia?.('(pointer: coarse)').matches; // a tou
 
 /** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
 const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
+/** Stages (1-based play order) whose clear hands over to the next one without a result card (0.6.1 fit test: 19 % of the players
+ *  who cleared Spark quit on its card). From stage 4 on, the card with its medals and secrets map comes back. */
+export const SEAMLESS_UNTIL = 3;
 /**
  * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
  * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
@@ -430,6 +433,7 @@ export class Game {
     if (this.isPortrait?.() && !this.world.flight) this.world.addSkyFoes(skyDrones(this.world)); // a tall view has open sky: fill it
     this.world.player = this.player;
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
+    this.player.costMul = actionCostMul(i + 1); // the first stages' actions are cheaper (tuning.js ACTION_COST_RELIEF)
     this.skills.reset(); this.juice.reset(); this.mechLatch = null; this.rideLegend = false;
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
     const found = this.prism_state.found || [];
@@ -600,7 +604,7 @@ export class Game {
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     // analytics: ACTIVE play seconds (not paused, not frozen by a lesson, not behind the loader) and the first press of the attempt
-    if (this.an && active && this.phase === 'playing' && !this.held) { this.an.play(dt, gdt > 0); if (!this.an.sawInput && this._anyInput()) this.an.input(); }
+    if (this.an && active && this.phase === 'playing' && !this.held) { const on = this._anyInput(); this.an.play(dt, gdt > 0, this._anWhere().progress, on); if (!this.an.sawInput && on) this.an.input(); }
     // (real time, not the world's: it also crosses while a first lesson holds the world still — the player who has not pressed
     // anything yet is the one it is for)
     // ...but it waits while a lesson has the world slowed or stopped: the bird must not cross the lesson's countdown (playtest-flaws)
@@ -960,7 +964,7 @@ export class Game {
     // counts down to flatline. Climb back to ≥0 (capsules) to reset it.
     const p = this.player;
     if (p.alive) {
-      if (p.volt < 0) { p.debtTimer -= dt; if ((p.volt <= -GT.voltMax || p.debtTimer <= 0) && !this.useTank(true)) p.alive = false; }
+      if (p.volt < 0) { p.debtTimer -= dt; if ((p.volt <= -GT.voltMax || p.debtTimer <= 0) && !this.useTank(true) && !this._reviveHere()) p.alive = false; }
       else p.debtTimer = GT.debtGrace;
     }
     // Debt is legible (plan A1): a heartbeat that quickens toward flatline (the red
@@ -1336,6 +1340,23 @@ export class Game {
     this.juice.say('oof');
   }
 
+  /** THE FIRST STAGE NEVER TAKES A LIFE (owner, 3 Dec 2026; 0.6.1 fit test: 54 % of players left Spark uncleared). The bar ran
+   *  dry and no tank is left (useTank went first): the ball comes back to life on the spot — the same Volt as a gentle respawn,
+   *  a moment of mercy, no death, no walk back. Returns false where it does not apply (later stages, a boss, the airship). */
+  _reviveHere() {
+    const p = this.player, i = this.prism_state.currentLevel;
+    if (this.phase !== 'playing' || !p.alive || i + 1 > REVIVE_IN_PLACE_UNTIL || this.world.boss || this.world.flight || this.rush) return false;
+    const cause = this._deathCause();
+    this.an?.revive(cause, this._anWhere().progress);
+    p.volt = GT.gentleVolt; p.debtTimer = GT.debtGrace; p.invuln = Math.max(p.invuln, 1.5);
+    this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
+    this.juice.capsule(p.cx, p.cy, true); this.juice.flashScreen('#aef2ff', 0.35); this.juice.kick(4);
+    this.juice.spawnLabel('volt.fx.respawn', p.cx, p.cy - 40, '#7fe9ff', 30);
+    this.audio.capsule?.(true, 4);
+    this._hud();
+    return true;
+  }
+
   /** A live foe whose patrol (or body) comes within FOE_SAFE of (x, y). */
   _foeNear(x, y) {
     for (const e of this.world.enemies) {
@@ -1471,7 +1492,10 @@ export class Game {
     const found = this.prism_state.found || [], lv = this.world.level, top = this.world.top || 0;
     const secrets = (lv.tanks || []).map((k) => ({ found: found.includes(k.id), x: k.x / lv.w, y: (lv.h - k.y) / (lv.h - top) }));
     const climbs = (lv.towers || []).map((k) => ({ x: k.x / lv.w, w: k.w / lv.w, h: k.lip / (lv.h - top) }));
-    this.ui.showResult({ boss, level: i, hasNext, time: (this.extraction?.stageTime ?? this.time) | 0, volt: Math.max(0, Math.min(100, Math.round(this.player.volt))), hits: this.stats.hits, newWeapon, secrets, climbs });
+    const info = { boss, level: i, hasNext, time: (this.extraction?.stageTime ?? this.time) | 0, volt: Math.max(0, Math.min(100, Math.round(this.player.volt))), hits: this.stats.hits, newWeapon, secrets, climbs };
+    // the first stages hand over without a result card (host.stageClear: a banner, then the next stage by itself)
+    if (!boss && hasNext && i + 1 <= SEAMLESS_UNTIL && this.ui.stageClear) this.ui.stageClear(info);
+    else this.ui.showResult(info);
   }
 
   // ── verification API ──

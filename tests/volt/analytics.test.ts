@@ -1,7 +1,9 @@
 // @ts-nocheck
 // Gameplay events for Poki's playtests (roadmap #Analytics-1): the tracker's labels, and the engine feeding it.
 import { describe, expect, it } from 'vitest'
-import { Analytics, countBucket, inputBucket, lv, tens, timeBucket } from '@/game/volt/analytics.js'
+import { Analytics, IDLE_S, STUCK_S, countBucket, inputBucket, lv, tens, timeBucket } from '@/game/volt/analytics.js'
+import { TUT_LESSONS } from '@/game/volt/tutorial.js'
+import { TIP_IDS } from '@/game/volt/tips.js'
 import { measureProblem } from '@/utils/pokiMeasureRule'
 import { makeGame } from './bossBot'
 
@@ -26,8 +28,14 @@ describe('the labels', () => {
       an.play(1000); an.input()
       for (const cause of ['enemy', 'boss', 'trap', 'hazard', 'fall', 'volt']) an.death(cause, 1)
       an.death('enemy', 0.05); an.tank('manual'); an.tank('auto'); an.leave(0.37)
+      for (let f = 0; f <= 1.0001; f += 0.05) { an.play(12, true, f, false); an.play(31, true, f, true) } // prog, idle, stuck at every tenth
+      for (const cause of ['enemy', 'trap', 'hazard', 'volt']) an.revive(cause, 0.66)
+      an.tip(TIP_IDS[id % TIP_IDS.length]); an.focus('prompt'); an.focus('gained')
       an.levelEnd(id % 2 ? 'complete' : 'fail')
     }
+    for (const id of TIP_IDS) { an.levelStart(3, []); an.tip(id) }
+    for (const id of TUT_LESSONS) for (const what of ['shown', 'done', 'early', 'skip']) an.lesson(id, what)
+    for (const mood of ['idle', 'stuck', 'dying', 'moving', 'none']) { sent.push(['leave_as', mood, 'S15']); sent.push(['quit_as', mood, 'S15']) }
     for (const phase of ['playing', 'paused', 'down', 'won']) { an.levelStart(16, []); an.closed = false; an.deaths = an.attempts = 99; an.quit(1, phase) }
     for (const b of ['0-2', '2-4', '4-6', '6-8', '8-12', '12-20', '20+']) sent.push(['load', 'splash_s', b])
     for (const t of ['visible', 'hidden_at_start', 'hidden_during']) sent.push(['load', 'tab', t])
@@ -47,8 +55,11 @@ describe('an attempt', () => {
     an.play(40); an.death('fall'); an.play(30)
     an.levelEnd('complete')
     expect(ev).toEqual([
-      'session/start/desktop', 'level/S04/start', 'reach/S04/first', 'first_input/S04/i2', 'death/S04/fall',
-      'played/m1/S04', // (72 s of active play: the first minute mark goes out live)
+      'session/start/desktop', 'level/S04/start', 'reach/S04/first', 'first_input/S04/i2',
+      'played/s15/S04', 'played/s30/S04', // (the first minute in 15 s steps, live)
+      'idle/S04/p0', 'stuck/S04/p0', // (40 s with no press and no step forward: both said once, live, where it happened)
+      'death/S04/fall',
+      'played/s45/S04', 'played/m1/S04', // (72 s of active play: the first minute mark goes out live)
       'time/S04/s60', 'capsules/S04/c50', 'level/S04/complete'
     ])
   })
@@ -91,7 +102,7 @@ describe('an attempt', () => {
     an.levelStart(1, []); for (let i = 0; i < 100; i++) an.play(1)
     an.play(50, false) // a frozen lesson: the world did not move, the clock does not count it
     an.levelStart(2, []); for (let i = 0; i < 200; i++) an.play(1)
-    expect(ev.filter((e) => e.startsWith('played/'))).toEqual(['played/m1/S01', 'played/m2/S02', 'played/m3/S02', 'played/m5/S02'])
+    expect(ev.filter((e) => e.startsWith('played/'))).toEqual(['played/s15/S01', 'played/s30/S01', 'played/s45/S01', 'played/m1/S01', 'played/m2/S02', 'played/m3/S02', 'played/m5/S02'])
   })
   it('no label holds a character the SDK refuses', () => {
     const { ev, emit } = spy(); const an = new Analytics(emit)
@@ -130,3 +141,55 @@ describe('the engine feeds it', () => {
     expect(g.an).toBeNull()
   })
 })
+
+// 0.6.1 fit test: 309 of 573 players left Spark uncleared and left no trace — the SDK relays measure() through the poki.com page,
+// so what is sent while the tab closes is lost with it. Where a session ended, and in what state, is sent LIVE instead.
+describe('where and how a session ends, sent live (3 Dec 2026)', () => {
+  it('prog: the first time each tenth of a stage is reached, once per session — the last one is where the session ended', () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.levelStart(1, [])
+    for (const f of [0.02, 0.12, 0.08, 0.31, 0.29]) an.play(0.5, true, f, true)
+    an.levelStart(1, []); an.play(0.5, true, 0.12, true); an.play(0.5, true, 0.42, true) // a new attempt does not repeat a tenth
+    expect(ev.filter((e) => e.startsWith('prog/'))).toEqual(['prog/S01/p10', 'prog/S01/p30', 'prog/S01/p40'])
+  })
+  it(`idle: ${IDLE_S} s without a press, where it happened; a press ends it; once per stage and place`, () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.levelStart(2, [])
+    for (let i = 0; i < 25; i++) an.play(0.5, false, 0.2, false) // (a lesson holding the world still: idle counts real time)
+    an.input(); for (let i = 0; i < 25; i++) an.play(0.5, false, 0.2, false) // pressed, then idle again in the same place: no repeat
+    an.input(); for (let i = 0; i < 25; i++) an.play(0.5, true, 0.5, false) // ...somewhere new: said again
+    expect(ev.filter((e) => e.startsWith('idle/'))).toEqual(['idle/S02/p20', 'idle/S02/p50'])
+  })
+  it(`stuck: ${STUCK_S} s of active play without getting further; a frozen world does not count`, () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.levelStart(3, []); an.play(1, true, 0.4, true)
+    for (let i = 0; i < 40; i++) an.play(1, false, 0.4, true) // frozen: no
+    expect(ev.some((e) => e.startsWith('stuck/'))).toBe(false)
+    for (let i = 0; i < 31; i++) an.play(1, true, i % 2 ? 0.36 : 0.42, true) // back and forth, never past the tenth already reached
+    expect(ev.filter((e) => e.startsWith('stuck/'))).toEqual(['stuck/S03/p40'])
+  })
+  it('leave and quit say the state the player was in: idle (boring) apart from dying and stuck (too hard)', () => {
+    const at = (setup) => { const { ev, emit } = spy(); const an = new Analytics(emit); an.levelStart(4, []); an.play(0.5, true, 0.5, true); setup(an); an.leave(0.5); an.quit(0.5, 'playing'); return ev.filter((e) => /^(leave_as|quit_as)\//.test(e)) }
+    expect(at((an) => { for (let i = 0; i < 12; i++) an.play(1, true, 0.5, false) })).toEqual(['leave_as/idle/S04', 'quit_as/idle/S04'])
+    expect(at((an) => { an.death('enemy', 0.52); an.death('enemy', 0.48) })).toEqual(['leave_as/dying/S04', 'quit_as/dying/S04'])
+    expect(at((an) => { for (let i = 0; i < 31; i++) an.play(1, true, 0.5, true) })).toEqual(['leave_as/stuck/S04', 'quit_as/stuck/S04'])
+    expect(at(() => {})).toEqual(['leave_as/moving/S04', 'quit_as/moving/S04'])
+  })
+  it('a revive on stage 1 is not a death; lessons, tips and the focus prompt are reported', () => {
+    const { ev, emit } = spy(); const an = new Analytics(emit)
+    an.levelStart(1, []); an.revive('volt', 0.37); an.lesson('double', 'shown'); an.lesson('double', 'done'); an.tip('zap'); an.tip('zap')
+    an.focus('prompt'); an.focus('gained')
+    expect(ev.slice(2)).toEqual(['revive/S01/volt', 'revive_at/S01/p40', 'lesson/double/shown', 'lesson/double/done', 'tip/zap/S01', 'focus/prompt/S01', 'focus/gained/S01'])
+    expect(ev.some((e) => e.startsWith('death'))).toBe(false)
+  })
+  it('the engine reports where the hero stands on the stage, with nothing pressed', () => {
+    const { ev, emit } = spy()
+    const g = makeGame(0, 1, undefined, { analytics: emit })
+    const x0 = g.world.spawn.x, x1 = g.world.exit.x + g.world.exit.w / 2
+    g.player.x = x0 + (x1 - x0) * 0.33 - g.player.w / 2
+    g.an.play(11, true, g._anWhere().progress, g._anyInput()) // (what game.js _tick sends every playing frame)
+    expect(ev).toContain('prog/S01/p30')
+    expect(ev).toContain('idle/S01/p30')
+  })
+})
+

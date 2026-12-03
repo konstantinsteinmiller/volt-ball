@@ -128,7 +128,9 @@ export const DEMOS = {
 
 // where each lesson arms (pure: tested) — p = player, s = run state
 export const ARM = {
-  move: (p, s) => s.time > 0.7,
+  // the moment the hero has landed (0.6.1 fit test: 19 % of Spark's players left without one press — the prompt must already be
+  // up while they look for what to do)
+  move: (p, s) => s.time > 0.25,
   // short of the hop step (stage 1), standing — measured where the slow-down will have stopped the hero
   double: (p) => p.onGround && ahead(p) > 318 && ahead(p) < 420,
   energy: (p, s) => (p.onGround && p.x > 875) || s.beam || s.hit || p.volt < 70,
@@ -183,6 +185,7 @@ export class Tutorial {
   /** Throw away the whole run: skip button, a veteran's late cloud save, a test. */
   retire() {
     const was = this.on || this.cur;
+    if (this.cur) this.g.an?.lesson(this.cur.id, 'skip'); // (analytics: the skip button, with the lesson it cut short)
     this.on = false; this._end(); this.ev = this._blankEv();
     for (const k of TUT_LESSONS) this.done.add(k);
     this.badgeT = 0; this.arrowT = 0; this.payback = 0;
@@ -233,6 +236,7 @@ export class Tutorial {
     // a freeze slows in over RAMP (the countdown and the least time on screen grow by it); its words show from the start
     const ramp = frozen ? RAMP : 0;
     const min = frozen ? Math.max(MIN_FREEZE, opt.min ?? 0) + ramp : (opt.min ?? 0.3);
+    if (!(this._shown ||= new Set()).has(id)) { this._shown.add(id); g.an?.lesson(id, 'shown'); } // (analytics: once a session)
     this.cur = { id, phase, t: 0, act: false, ramp, hold: opt.hold || 'none', slow: opt.slow ?? 0.15, dim: opt.dim ?? 0.55, min, max: (opt.exact ? Math.max(opt.max ?? 4, min + 0.6) : Math.max(opt.max ?? 4, frozen ? min + 6 : 0)) + (opt.exact ? ramp : 0), cdOn: frozen, demoAt: DEMOS[id] && opt.ghost !== false ? ramp : -1 };
     const R = this.render;
     R.lesson = id; R.phase = phase; R.coach = opt.coach || null; R.hold = !!opt.holdGlyph; R.holdProg = 0; R.urgent = false;
@@ -260,6 +264,7 @@ export class Tutorial {
       if (hard && !quiet) this.g.audio.tutRelease?.();
     }
     if (!quiet) { this.g.audio.tutDone?.(); this.fx.push({ kind: 'done' }); }
+    if (!this.done.has(id)) this.g.an?.lesson(id, this._shown?.has(id) ? 'done' : 'early'); // (early: done before the lesson ever showed)
     this._learn(id);
   }
 

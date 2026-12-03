@@ -204,6 +204,8 @@ export const updateEnemies = (world, dt, player) => {
       // asleep while the player is a screen away (its clock holds just short of the telegraph)
       const near = e.child || (player && Math.abs(player.cx - gx) < ET.turretRange);
       if (!near) e.shootT = Math.max(e.shootT, 0.6);
+      // a turret with `firstDelay` wakes slowly: the first time the hero comes in range its clock waits that long (a teaching beat)
+      else if (e.firstDelay && !e.woke) { e.woke = true; e.shootT = Math.max(e.shootT, e.firstDelay); }
       if (e.shootT <= 0 && player && player.alive) {
         e.shootT = e.child ? ET.shooterFireInterval : ET.turretBurstInterval * (e.fireMul || 1);
         e.burst = e.child ? 1 : ET.turretBurst + (e.extraBurst || 0); e.burstT = 0;

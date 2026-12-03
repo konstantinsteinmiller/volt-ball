@@ -9,7 +9,7 @@ import { clamp, approach, aabbOverlap } from './core.js';
 const PT = TUNING;
 
 export class Player {
-  constructor() { this.w = 34; this.h = 42; this.reset(0, 0, 1); }
+  constructor() { this.w = 34; this.h = 42; this.costMul = 1; this.reset(0, 0, 1); }
 
   reset(x, y, facing = 1) {
     this.ride = null; this.mechHit = false; this.w = 34; this.h = 42; // out of any robot (mech.js)
@@ -44,6 +44,9 @@ export class Player {
   // canSpend lets you overdraw until the −voltMax floor.
   canSpend() { return this.alive && this.volt > -PT.voltMax; }
   spend(c) { this.volt = Math.max(this.volt - c, -PT.voltMax); }
+  /** What an action listed at `c` really costs on this stage (`costMul`, tuning.js actionCostMul: the first stages are cheaper).
+   *  Set by the game when a stage loads; a respawn keeps it. */
+  price(c) { return c * this.costMul; }
   addVolt(d) { this.volt = Math.min(this.volt + d, PT.voltOverMax); } // capsules can overcharge past 100% (roadmap #20)
 
   hit(amount, src = 'enemy') {
@@ -83,7 +86,7 @@ export class Player {
       this.dashQueued = false;
       if (!this.dashing && this.dashCd <= 0 && (this.ride || this.canSpend(PT.costDash))) {
         this.dashing = true; this.dashTimer = M.dashTime; this.dashDir = this.facing;
-        if (!this.ride) this.spend(PT.costDash); this.justDashed = true; this.invuln = Math.max(this.invuln, M.dashTime + 0.02);
+        if (!this.ride) this.spend(this.price(PT.costDash)); this.justDashed = true; this.invuln = Math.max(this.invuln, M.dashTime + 0.02);
         this.vy = 0;
       }
     }

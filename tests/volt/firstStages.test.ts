@@ -96,8 +96,8 @@ describe('the energy tank', () => {
     expect(g.player.volt).toBeGreaterThan(90)
     expect(g.prism_state.tanks).toBe(0)
   })
-  it('without one, an empty bar still ends the life', () => {
-    const g = makeGame(0); g.introT = 0; g.tut.retire?.(); g.world.enemies = []
+  it('without one, an empty bar still ends the life (from stage 2 on: stage 1 revives in place, fitTest061.test)', () => {
+    const g = makeGame(1); g.introT = 0; g.tut.retire?.(); g.world.enemies = []
     g.prism_state.tanks = 0
     const die = g._die.bind(g); let died = 0; g._die = () => { died++; die() }
     drain(g)
@@ -153,6 +153,7 @@ describe('a big shot pays two thirds up front and the last third only when it hi
   /** Hold the shot `secs` at full Volt on open ground (no wall to break), release: what it cost, and its full price. */
   const shoot = (secs, withFoe = false) => {
     const g = makeGame(3); g.introT = 0; g.tut.retire?.()
+    g.player.costMul = 1 // (the listed price: stage 4's −15 % relief is fitTest061.test's)
     g.world.enemies = []; g.world.breakables = []; g.world.traps = []
     const p = g.player
     p.facing = 1

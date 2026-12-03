@@ -13,6 +13,10 @@ import { reactive, ref, shallowRef } from 'vue'
 import type { Game } from './game.js'
 import { LEVELS } from './levels.js'
 import { recordRushBest, recordVoltBest, type BestResult } from './progress'
+import { playResultInterstitial } from '@/use/useBreakInterstitial'
+
+/** How long the "Stage clear" banner holds before the next of the first stages loads (no result card there: game.js SEAMLESS_UNTIL). */
+export const STAGE_CLEAR_HOLD_MS = 1900
 
 export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
@@ -58,6 +62,8 @@ export const screens = reactive({
   legendDim: false,
   active: { left: false, right: false, jump: false, dash: false, beam: false, radial: false } as ActiveMap,
   result: null as ResultInfo | null,
+  /** The first stages hand over without a result card: the banner over the clear, and the stage that loads next (an index). */
+  clear: null as { level: number; next: number } | null,
   stageSelect: false,
   /** i18n key of the coaching hint over the boss bar, or null. */
   hint: null as string | null,
@@ -149,7 +155,29 @@ export const createUiBridge = () => ({
     screens.result = { ...r, best: recordVoltBest(id, { time: r.time, volt: r.volt, hits: r.hits }) }
     screens.legend = null
   },
-  hideMessage(): void { screens.result = null },
+  /**
+   * THE FIRST STAGES HAND OVER WITHOUT A FULL STOP (0.6.1 fit test: 51 of 264 players who cleared Spark never started Gap Run —
+   * the result card was the quit point). The clear is recorded as the card would (bests, medals on the stage select), a banner
+   * says it, and the next stage loads by itself. A paced interstitial that is due plays here, as it would after the card.
+   */
+  stageClear(r: ResultInfo): void {
+    const id = (LEVELS as { id: number }[])[r.level]?.id ?? r.level + 1
+    recordVoltBest(id, { time: r.time, volt: r.volt, hits: r.hits })
+    const next = r.level + 1
+    screens.clear = { level: r.level, next }
+    screens.legend = null
+    const token = ++clearToken
+    setTimeout(() => {
+      if (token !== clearToken || !screens.clear) return
+      void (async () => {
+        try { await playResultInterstitial() } finally {
+          // still the same hand-over (no stage select, no new stage loaded meanwhile): go on
+          if (token === clearToken && screens.clear) { screens.clear = null; voltGame.value?.loadLevel(next) }
+        }
+      })()
+    }, STAGE_CLEAR_HOLD_MS)
+  },
+  hideMessage(): void { screens.result = null; screens.clear = null; clearToken++ },
   showHint(key: string): void { screens.hint = key },
   showDown(beacon = false): void { screens.downBeacon = beacon; screens.down = true },
   hideDown(): void { screens.down = false },
@@ -170,9 +198,11 @@ export const createUiBridge = () => ({
   isModalOpen(): boolean { return screens.stageSelect }
 })
 
+let clearToken = 0
+
 /** Reset every overlay (scene unmount / HMR). */
 export const resetScreens = (): void => {
-  screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.stageSelect = false; screens.hint = null; screens.down = false
+  screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.clear = null; clearToken++; screens.stageSelect = false; screens.hint = null; screens.down = false
   hud.cost = null; hud.boss = null
   tipState.id = null; tipState.frozen = false
   tutor.active = false; tutor.lesson = null; tutor.coach = null; tutor.bar = 'shown'; tutor.badge = null

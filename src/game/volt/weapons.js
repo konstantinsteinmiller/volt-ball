@@ -68,7 +68,7 @@ export class Arsenal {
     if (w.id === 'mortar') fireMortar(ctx, w);
     else if (w.id === 'feather') fireFeathers(ctx, w);
     else if (w.id === 'coil') fireCoil(ctx, w);
-    player.spend(w.cost);
+    player.spend(player.price ? player.price(w.cost) : w.cost);
   }
 }
 

@@ -207,7 +207,7 @@ export const stepShip = (world, player, f, input, dt, scroll) => {
   if (player.dashQueued) {
     player.dashQueued = false;
     if (!player.dashing && player.dashCd <= 0 && player.canSpend(T.costDash)) {
-      player.dashing = true; player.dashTimer = SHIP.dashTime; player.spend(T.costDash); player.justDashed = true;
+      player.dashing = true; player.dashTimer = SHIP.dashTime; player.spend(player.price ? player.price(T.costDash) : T.costDash); player.justDashed = true;
       player.invuln = Math.max(player.invuln, SHIP.dashTime + 0.05);
       player.dashX = dir || (up || down ? 0 : 1); player.dashY = up ? -1 : down ? 1 : 0;
     }

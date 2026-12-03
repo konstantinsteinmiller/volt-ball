@@ -34,7 +34,7 @@ export const callBolt = (g) => {
   if (w.boltPad) w.platforms = w.platforms.filter((q) => q !== w.boltPad);
   const pad = { x: p.cx - BOLT.w / 2, y: gy - 10, w: BOLT.w, h: 10, wall: false, bound: false, spring: BOLT.spring, boltPad: true, off: true, state: 'drop', t: 0 };
   w.platforms.push(pad); w.boltPad = pad;
-  p.spend(BOLT.cost); b.cd = BOLT.cooldown;
+  p.spend(p.price ? p.price(BOLT.cost) : BOLT.cost); b.cd = BOLT.cooldown;
   g.juice.say('woof'); g.audio.arrive?.();
   return true;
 };
