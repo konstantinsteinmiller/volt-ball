@@ -50,7 +50,7 @@ vi.mock('@/use/useSound', () => ({
   resumeMusicAfterAd: vi.fn()
 }))
 
-const FIRST_GAP_S = 240
+const FIRST_GAP_S = 480 // (pre-1.0: 8 min while the Poki fit tests run; 240 again at 1.0.0)
 const MIN_GAP_S = 121
 const MAX_GAP_S = 121
 
@@ -86,7 +86,7 @@ afterEach(() => {
 })
 
 describe('countdown interstitial — the minimum gap', () => {
-  it('shows nothing on a countdown before the first 240s have elapsed', async () => {
+  it('shows nothing on a countdown before the first 480 s have elapsed', async () => {
     const ads = await loadCadence()
 
     play(ads, FIRST_GAP_S - 5)
@@ -96,7 +96,7 @@ describe('countdown interstitial — the minimum gap', () => {
     expect(mockProvider.showMidgameAd).not.toHaveBeenCalled()
   })
 
-  it('shows one once 240s of active play have accumulated', async () => {
+  it('shows one once 480 s of active play have accumulated', async () => {
     const ads = await loadCadence()
 
     play(ads, FIRST_GAP_S + 1)
@@ -153,7 +153,7 @@ describe('countdown interstitial — the minimum gap', () => {
 })
 
 describe('countdown interstitial — the 150-180s spread', () => {
-  it('owes exactly 240s before the first ad of the session', async () => {
+  it('owes exactly 480 s before the first ad of the session', async () => {
     const ads = await loadCadence()
     expect(ads.__breakAdGap()).toBe(FIRST_GAP_S)
   })
@@ -266,5 +266,18 @@ describe('countdown interstitial — build gating', () => {
     await vi.advanceTimersByTimeAsync(2_000)
 
     expect(mockProvider.showMidgameAd).toHaveBeenCalledTimes(1)
+  })
+})
+
+// THE PRE-1.0 FIRST GAP MUST NOT SHIP IN 1.0 (owner, 3 Dec 2026): the 8-minute first gap exists for the Poki Player Fit Tests.
+// Once the game's version reaches 1.0.0 this fails until BREAK_AD_FIRST_GAP_S is back at BREAK_AD_FIRST_GAP_RELEASE_S (240 s).
+describe('the pre-1.0 first ad gap', () => {
+  it('is reverted to the release value by 1.0.0', async () => {
+    const { readFileSync } = await import('node:fs')
+    const version: string = JSON.parse(readFileSync('package.json', 'utf8')).version
+    const major = Number(version.split('.')[0])
+    const ads = await import('@/use/useBreakInterstitial')
+    if (major >= 1) expect(ads.BREAK_AD_FIRST_GAP_S, `version ${version}: revert the first interstitial gap to ${ads.BREAK_AD_FIRST_GAP_RELEASE_S} s (useBreakInterstitial.ts, roadmap.md)`).toBe(ads.BREAK_AD_FIRST_GAP_RELEASE_S)
+    else expect(ads.BREAK_AD_FIRST_GAP_S).toBe(480)
   })
 })

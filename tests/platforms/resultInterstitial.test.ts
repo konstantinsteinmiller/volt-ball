@@ -33,7 +33,7 @@ vi.mock('@/use/useSound', () => ({
   resumeMusicAfterAd: vi.fn()
 }))
 
-const FIRST_GAP_S = 240
+const FIRST_GAP_S = 480 // (pre-1.0: 8 min while the Poki fit tests run; 240 again at 1.0.0)
 const MIN_GAP_S = 150
 const MAX_GAP_S = 180
 
@@ -76,7 +76,7 @@ const settle = async (p: Promise<void>): Promise<void> => {
 }
 
 describe('result-screen interstitial', () => {
-  it('plays nothing (and resolves at once) before the first 240 s of active play', async () => {
+  it('plays nothing (and resolves at once) before the first 480 s of active play', async () => {
     const ads = await loadCadence()
     play(ads, FIRST_GAP_S - 5)
     await settle(ads.playResultInterstitial())

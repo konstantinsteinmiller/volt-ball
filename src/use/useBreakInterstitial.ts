@@ -1,6 +1,6 @@
 // ─── Time-paced midgame interstitial ────────────────────────────────────────
 //
-// One recurring interstitial every 121 s of ACTIVE play (the very first only after 4 minutes), on every build
+// One recurring interstitial every 121 s of ACTIVE play (the very first only after 8 minutes until 1.0.0, then 4), on every build
 // except CrazyGames. It opens at exactly one moment: the **3…2…1 countdown to
 // the next wave**, and only if the cadence clock is already due.
 //
@@ -44,8 +44,17 @@ import { adProviderName, isInterstitialReady, showMidgameAd } from '@/use/useAds
 import { isAdShowing } from '@/use/useGamePause'
 import { isDebug } from '@/use/useMatch'
 
-/** Seconds of active play before the FIRST interstitial of a session. */
-export const BREAK_AD_FIRST_GAP_S = 240
+/**
+ * Seconds of active play before the FIRST interstitial of a session.
+ *
+ * ⚠ TEMPORARY, PRE-1.0 ONLY (owner, 3 Dec 2026): 8 minutes while the Poki Player Fit Tests run, so no ad ends a first session
+ * before the playtime the test grades (0.6.1: 56 % of loads stopped before 1 minute of play). The normal value is 240 s.
+ * REVERT to `BREAK_AD_FIRST_GAP_RELEASE_S` no later than the version that reaches 1.0.0: tests/platforms/breakInterstitial.test.ts
+ * fails once package.json's version is ≥ 1.0.0 while this is still raised, and docs/roadmap.md carries the same note.
+ */
+export const BREAK_AD_FIRST_GAP_S = 480
+/** The first gap to go back to at 1.0.0 (what shipped before the fit tests). */
+export const BREAK_AD_FIRST_GAP_RELEASE_S = 240
 /** Bounds of every gap after the first — re-rolled per ad so the cadence is
  *  not a metronome the player can set their watch by. */
 export const BREAK_AD_MIN_GAP_S = 121
