@@ -128,6 +128,7 @@ export default {
       'tankUsed': "ENERGIA PIENA",
       'lastStand': "ULTIMA RISORSA",
       'rampage': "Furia!",
+      'emptyBar': "ENERGIA ESAURITA",
       'tankAuto': "IL SERBATOIO TI HA SALVATO!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Scatta attraverso i muri sottili",
       'burst': "Tieni la raffica: attraversa i muri",
       'burst2': "Ancora una raffica attraverso il muro",
+      'shield': "Uno scudo? La scarica lo rompe, poi spara!",
+      'hop': "Bloccato? Scendi e prosegui a piedi",
+      'zap': "Campo elettrico! Solo uno scatto passa",
       'guardian': "Il cancello è sigillato: sconfiggi il guardiano",
       'mech': "Salta nel robot!",
       'punch': "I suoi pugni sfondano l’acciaio",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Annulla",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Chiudi",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Accesso negato: acquista una licenza."
-  },
+  },
+
   'forcedDark': {
     'title': "Disattiva la modalità scura per questo gioco",
     'body': "Il tuo browser o un'estensione sta ricolorando questa pagina. Il gioco ha i suoi colori e non funziona con la modalità scura forzata.",

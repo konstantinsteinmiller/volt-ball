@@ -82,7 +82,12 @@ export const stageArt = (level, ctx = {}) => {
   add(level.switches?.length, 'prop/switch-post');
   add(level.doors?.some((d) => d.w <= d.h), 'prop/door', 'prop/door-open'); // the steel doors (a hatch is its own piece)
   add(level.traps?.length, 'prop/trap', 'prop/trap-armed');
-  add(level.tutorial?.some((t) => t.skill === 'walljump'), 'ui/hint-arrow', 'ui/hint-arrow-lit');
+  add(true, 'ui/hint-arrow', 'ui/hint-arrow-lit', 'ui/arrow-straight'); // every painted arrow: the wall kick, the lessons' and tips' pointers (TutorialLayer)
+  add(true, 'ui/countdown-ring', 'ui/countdown-ring-lit'); // a lesson's countdown (lesson-ui sheet)
+  add(level.zaps?.length, 'ui/zap-rail'); // the charged field's emitter rails (the dash lesson)
+  // the touch buttons' icons: the world's HOLD hint and every coach glyph on a touch pad draw them (small: always)
+  add(true, 'ui/ctl-beam', 'ui/ctl-burst', 'ui/ctl-dash');
+  add(level.mechs?.length, 'ui/ctl-punch', 'ui/ctl-eject');
   add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
   add(level.breakables?.length, 'prop/crystal', 'prop/crystal-cracked');

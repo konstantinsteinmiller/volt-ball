@@ -130,6 +130,8 @@ export const createUiBridge = () => ({
   hurt(): void { hud.hurtTick++ },
   showBossIntro(levelId: number): void { screens.bossIntro = levelId; screens.bossBar = true },
   hideBossIntro(): void { screens.bossIntro = null },
+  /** A retry after a death: the boss bar without the name plate. */
+  showBossBar(): void { screens.bossIntro = null; screens.bossBar = true },
   hideBoss(): void { screens.bossIntro = null; screens.bossBar = false },
   showKeymap(legend: LegendId[] | null): void { screens.legend = legend && legend.length ? [...legend] : null },
   legendDim(v: boolean): void { screens.legendDim = v },

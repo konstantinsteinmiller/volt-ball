@@ -12,10 +12,11 @@ import { flybyFor, tauntsAt } from '@/game/volt/game.js'
 const step = (g, secs) => { for (let t = 0; t < secs; t += DT) g._step(DT) }
 
 describe('the split of stage 1', () => {
-  it('stage 1 became three gentle stages; the run has fifteen', () => {
+  it('stage 1 became three gentle stages, Conductor forgives too; the run has fifteen', () => {
     expect(LEVELS.slice(0, 3).map((l) => l.id)).toEqual([1, 14, 15])
-    expect(LEVELS.slice(0, 3).every((l) => l.gentle)).toBe(true)
-    expect(LEVELS.slice(3).some((l) => l.gentle)).toBe(false)
+    // (Conductor, fourth, is gentle since playtest-flaws: none of five runs cleared it while a second death restarted it)
+    expect(LEVELS.slice(0, 4).every((l) => l.gentle)).toBe(true)
+    expect(LEVELS.slice(4).some((l) => l.gentle)).toBe(false)
     expect(LEVELS).toHaveLength(15)
   })
   it('the new stage 1 is short, with two foes and nothing tougher than a tap or two', () => {
@@ -78,7 +79,7 @@ describe('the first stages forgive', () => {
     expect(g.player.volt).toBe(TUNING.gentleVolt)
   })
   it('later stages keep the one checkpoint and the restart', () => {
-    const g = makeGame(3); g.introT = 0
+    const g = makeGame(5); g.introT = 0
     let loads = 0; const load = g.loadLevel.bind(g); g.loadLevel = (...a) => { loads++; return load(...a) }
     g.player.alive = false; g._die(); g.player.alive = false; g._die()
     expect(loads).toBe(1)
@@ -113,7 +114,8 @@ describe('the energy tank', () => {
     expect(seen(1, 1, 20)).toBe(true)
     expect(seen(0, 1, 50)).toBe(false)
     expect(seen(0, 0, 20)).toBe(false)
-    expect(seen(3, 1, 20)).toBe(false)
+    expect(seen(3, 1, 20)).toBe(true)  // Conductor is a gentle stage too
+    expect(seen(5, 1, 20)).toBe(false)
   })
 })
 

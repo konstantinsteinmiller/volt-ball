@@ -128,6 +128,7 @@ export default {
       'tankUsed': "TO‘LIQ QUVVAT",
       'lastStand': "SO'NGGI IMKONIYAT",
       'rampage': "Gʻazab!",
+      'emptyBar': "ENERGIYA TUGADI",
       'tankAuto': "BAK QUTQARDI!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Yupqa devorlar orqali dash qiling",
       'burst': "Burstni ushlab turing: devordan o'tadi",
       'burst2': "Devor orqali yana burst",
+      'shield': "Qalqonmi? Razryad uni yorib yuboradi, keyin ot!",
+      'hop': "Tiqilib qoldingmi? Tush va piyoda yur",
+      'zap': "Tok maydoni! Faqat siltanish o'tadi",
       'guardian': "Darvoza muhrlangan: qo'riqchini yeng",
       'mech': "Robot ichiga sakra!",
       'punch': "Mushtlari po‘latni sindiradi",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Bekor qilish",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Yopish",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Kirish rad etildi: iltimos, litsenziya sotib oling."
-  },
+  },
+
   'forcedDark': {
     'title': "Iltimos, bu o'yin uchun qorong'i rejimni o'chiring",
     'body': "Brauzeringiz yoki kengaytma bu sahifa ranglarini o'zgartirmoqda. O'yinning o'z ranglari bor va majburiy qorong'i rejimda to'g'ri ishlamaydi.",

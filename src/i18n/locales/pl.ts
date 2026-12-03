@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PEŁNA MOC",
       'lastStand': "OSTATNIA SZANSA",
       'rampage': "Szał!",
+      'emptyBar': "BRAK ENERGII",
       'tankAuto': "ZBIORNIK CIĘ URATOWAŁ!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dashuj przez cienkie ściany",
       'burst': "Przytrzymaj wyładowanie: przenika ściany",
       'burst2': "Wyładowanie przez ścianę jeszcze raz",
+      'shield': "Tarcza? Wyładowanie ją rozbija, potem strzelaj!",
+      'hop': "Utknąłeś? Wysiądź i idź pieszo",
+      'zap': "Pole elektryczne! Przejdzie tylko zryw",
       'guardian': "Brama jest zapieczętowana: pokonaj strażnika",
       'mech': "Wskocz do robota!",
       'punch': "Jego pięści kruszą stal",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Anuluj",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Zamknij",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Odmowa dostępu: kup licencję."
-  },
+  },
+
   'forcedDark': {
     'title': "Wyłącz tryb ciemny dla tej gry",
     'body': "Twoja przeglądarka lub rozszerzenie zmienia kolory tej strony. Gra ma własne kolory i nie działa z wymuszonym trybem ciemnym.",

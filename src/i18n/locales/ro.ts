@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PUTERE MAXIMĂ",
       'lastStand': "ULTIMA ȘANSĂ",
       'rampage': "Furie!",
+      'emptyBar': "FĂRĂ ENERGIE",
       'tankAuto': "SALVAT DE REZERVOR!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dash prin pereții subțiri",
       'burst': "Ține explozia: trece prin pereți",
       'burst2': "Explozie prin perete din nou",
+      'shield': "Un scut? Descărcarea îl sparge, apoi trage!",
+      'hop': "Blocat? Coboară și mergi pe jos",
+      'zap': "Câmp electric! Trece doar un dash",
       'guardian': "Poarta e sigilată: învinge paznicul",
       'mech': "Sari în robot!",
       'punch': "Pumnii lui sparg oțelul",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Anulează",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Închide",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Acces refuzat: cumpără o licență."
-  },
+  },
+
   'forcedDark': {
     'title': "Dezactivează modul întunecat pentru acest joc",
     'body': "Browserul tău sau o extensie recolorează pagina. Jocul are culorile lui și nu merge cu modul întunecat forțat.",

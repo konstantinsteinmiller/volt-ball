@@ -128,6 +128,7 @@ export default {
       'tankUsed': "풀 파워",
       'lastStand': "최후의 버팀",
       'rampage': "폭주!",
+      'emptyBar': "에너지 소진",
       'tankAuto': "탱크가 구했다!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "얇은 벽은 대시로 통과하세요",
       'burst': "버스트를 길게: 벽을 통과합니다",
       'burst2': "벽 너머로 다시 버스트",
+      'shield': "방어막? 방전으로 깨고 쏴!",
+      'hop': "막혔어? 내려서 걸어가",
+      'zap': "전기장! 대시만 통과할 수 있어",
       'guardian': "문이 봉인됨: 수호자를 쓰러뜨리세요",
       'mech': "로봇에 올라타!",
       'punch': "주먹으로 강철을 부숴라",
@@ -258,7 +262,8 @@ export default {
   'cancel': "취소",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "닫기",
   'ok': "확인",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "접근이 거부되었습니다. 라이선스를 구매하세요."
-  },
+  },
+
   'forcedDark': {
     'title': "이 게임에서는 다크 모드를 꺼 주세요",
     'body': "브라우저나 확장 프로그램이 이 페이지의 색을 바꾸고 있습니다. 이 게임은 고유한 색상을 사용하므로 강제 다크 모드에서는 제대로 표시되지 않습니다.",

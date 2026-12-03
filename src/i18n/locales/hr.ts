@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PUNA SNAGA",
       'lastStand': "POSLJEDNJA ŠANSA",
       'rampage': "Bijes!",
+      'emptyBar': "NEMA ENERGIJE",
       'tankAuto': "SPREMNIK TE SPASIO!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dashaj kroz tanke zidove",
       'burst': "Drži burst: prolazi kroz zidove",
       'burst2': "Opet burst kroz zid",
+      'shield': "Štit? Pražnjenje ga probija, onda pucaj!",
+      'hop': "Zapeo si? Iskoči i nastavi pješice",
+      'zap': "Nabijeno polje! Prolazi samo trzaj",
       'guardian': "Vrata su zapečaćena: pobijedi čuvara",
       'mech': "Uskoči u robota!",
       'punch': "Njegove šake lome čelik",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Odustani",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Zatvori",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Pristup odbijen: kupi licencu."
-  },
+  },
+
   'forcedDark': {
     'title': "Isključi tamni način za ovu igru",
     'body': "Tvoj preglednik ili proširenje mijenja boje ove stranice. Igra ima vlastite boje i ne radi s prisilnim tamnim načinom.",

@@ -128,6 +128,7 @@ export default {
       'tankUsed': "能量全滿",
       'lastStand': "絕境求生",
       'rampage': "狂暴！",
+      'emptyBar': "能量耗盡",
       'tankAuto': "能量罐救了你！",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "衝刺穿過薄牆",
       'burst': "按住爆發：可穿牆",
       'burst2': "再次穿牆爆發",
+      'shield': "有護盾？放電擊破它，再開火！",
+      'hop': "卡住了？跳出來步行前進",
+      'zap': "電場！只有衝刺能穿過",
       'guardian': "大門已封印：擊敗守衛",
       'mech': "跳進機器人！",
       'punch': "鐵拳能砸穿鋼板",
@@ -258,7 +262,8 @@ export default {
   'cancel': "取消",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "關閉",
   'ok': "確定",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "拒絕存取：請購買授權。"
-  },
+  },
+
   'forcedDark': {
     'title': "請為這款遊戲關閉深色模式",
     'body': "你的瀏覽器或某個擴充功能正在改變這個頁面的顏色。遊戲有自己的配色，無法在強制深色模式下正常運作。",

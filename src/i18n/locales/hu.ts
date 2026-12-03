@@ -128,6 +128,7 @@ export default {
       'tankUsed': "TELJES ERŐ",
       'lastStand': "UTOLSÓ ESÉLY",
       'rampage': "Tombolás!",
+      'emptyBar': "ELFOGYOTT AZ ENERGIA",
       'tankAuto': "A TANK MEGMENTETT!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Száguldj át a vékony falakon",
       'burst': "Tartsd a burstöt: átmegy a falon",
       'burst2': "Burst a falon át újra",
+      'shield': "Pajzs? A kisülés áttöri, aztán lőj!",
+      'hop': "Elakadtál? Szállj ki, menj gyalog",
+      'zap': "Töltött mező! Csak a roham jut át",
       'guardian': "A kapu le van zárva: győzd le az őrzőt",
       'mech': "Ugorj a robotba!",
       'punch': "Az ökle átüti az acélt",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Mégse",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Bezárás",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Hozzáférés megtagadva: vásárolj licencet."
-  },
+  },
+
   'forcedDark': {
     'title': "Kapcsold ki a sötét módot ennél a játéknál",
     'body': "A böngésződ vagy egy bővítmény átszínezi ezt az oldalt. A játéknak saját színei vannak, és nem működik kényszerített sötét móddal.",

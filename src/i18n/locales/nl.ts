@@ -128,6 +128,7 @@ export default {
       'tankUsed': "VOLLE KRACHT",
       'lastStand': "LAATSTE REDDING",
       'rampage': "Razernij!",
+      'emptyBar': "ENERGIE OP",
       'tankAuto': "GERED DOOR DE TANK!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dash dwars door dunne muren",
       'burst': "Houd burst vast: gaat door muren",
       'burst2': "Nogmaals burst door de muur",
+      'shield': "Een schild? De ontlading knalt het weg, dan schieten!",
+      'hop': "Vast? Stap uit en ga te voet",
+      'zap': "Stroomveld! Alleen een dash komt erdoor",
       'guardian': "De poort is verzegeld: versla de bewaker",
       'mech': "Spring in de robot!",
       'punch': "Zijn vuisten breken staal",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Annuleren",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Sluiten",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Toegang geweigerd: koop een licentie."
-  },
+  },
+
   'forcedDark': {
     'title': "Zet de donkere modus uit voor deze game",
     'body': "Je browser of een extensie kleurt deze pagina om. De game heeft eigen kleuren en werkt niet met een geforceerde donkere modus.",

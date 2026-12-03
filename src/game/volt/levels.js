@@ -130,7 +130,9 @@ export const LEVELS = [
     ],
     capsules: [{ x: 260, y: 690 }, { x: 760, y: 690 }, { x: 900, y: 690, big: true }],
     enemies: [{ x: 1050, y: 680, type: 'shielded', x1: 980, x2: 1180, guardian: true }],
-    grids: [{ x: 300, y: 720 }, { x: 700, y: 720 }],
+    // one beacon at the static yard's door (mechPassages.js) and this one before the gate: none at the start, where a respawn
+    // already lands (owner, 3 Dec 2026: "3 checkpoints back to back")
+    grids: [{ x: 700, y: 720 }],
     exit: { x: 1250, y: 600, w: 56, h: 120 },
     tutorial: []
   }),
@@ -194,6 +196,9 @@ export const LEVELS = [
   mk({
     id: 2, name: 'Conductor', w: 6000, h: 1100, spawn: { x: 110, y: 910 }, facing: 1,
     noOvercharge: true,
+    // FORGIVING TOO (playtest-flaws, 3 Dec 2026: the first stage that restarted on a second death; none of five runs cleared it
+    // without help, one lost x 7363 → 110). It still teaches the dash and the discharge through walls.
+    gentle: true,
     legend: ['dash', 'radial'],
     platforms: [
       { x: 0, y: 0, w: 24, h: 960, wall: true, bound: true },
@@ -232,7 +237,9 @@ export const LEVELS = [
       { x: 5530, y: 1000, w: 446, h: 100 }               // gate floor (T1000)
     ],
     tanks: [{ id: 's2', x: 1838, y: 216 }],
-    grids: [{ x: 1820, y: 1000 }, { x: 3760, y: 1000 }],               // grid taps: right after the lift, at the act III gate
+    // grid taps: right after the lift, before the moving bridge over the lethal pit (9 falls in one run went back past the
+    // siege room — playtest-flaws), at the act III gate
+    grids: [{ x: 1820, y: 1000 }, { x: 2560, y: 1000 }, { x: 3760, y: 1000 }],
     switches: [
       { x: 1765, y: 950, power: 'lift', burst: true },   // tight behind the wall → RADIAL only (in tap range from x≥1600)
       { x: 2470, y: 950, power: 'bridge' }
@@ -865,6 +872,14 @@ for (const l of LEVELS) addMechPassage(l.id, l);
 for (const l of LEVELS) addFoePassage(l.id, l, openStage);
 // ...and last, the B-side room behind each climb's summit door, appended to the right of the stage (bsides.js)
 for (const l of LEVELS) addBSides(l);
+// ONE BEACON PER SPOT (owner, 3 Dec 2026: "why are there 2 checkpoints next to each other"): a passage brings its own beacon,
+// and where the stage already had one a few steps away both stood side by side. The first along the route stays.
+export const BEACON_SPACING = 400;
+for (const l of LEVELS) {
+  const kept = [];
+  for (const g of [...(l.grids || [])].sort((a, b) => a.x - b.x)) if (!kept.some((k) => Math.abs(k.x - g.x) < BEACON_SPACING && Math.abs(k.y - g.y) < 160)) kept.push(g);
+  l.grids = kept;
+}
 export const CLEARANCE_CHANGES = LEVELS.flatMap((l) => clearWalls(l)); // no slab or lift touches a pillar (clearance.js)
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);

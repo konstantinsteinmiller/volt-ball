@@ -132,6 +132,7 @@ export default {
       'tankUsed': "FULL POWER",
       'lastStand': "LAST STAND",
       'rampage': "Rampage!",
+      'emptyBar': "OUT OF ENERGY",
       'tankAuto': "TANK SAVE!",
     },
     'tut': {
@@ -178,6 +179,9 @@ export default {
       'phase': "Dash through thin walls",
       'burst': "Hold burst: it passes through walls",
       'burst2': "Burst through the wall again",
+      'shield': "A shield? Discharge pops it, then shoot!",
+      'hop': "Stuck? Hop out, go on foot",
+      'zap': "Charged field! Only a dash gets through",
       'guardian': "The gate is sealed: beat its guardian",
       'mech': "Hop into the robot!",
       'punch': "Its fists smash steel",
@@ -262,7 +266,8 @@ export default {
   'cancel': "Cancel",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Close",
   'ok': "Ok",
@@ -323,7 +328,8 @@ export default {
   },
   'license': {
     'denied': "Access Denied: Please purchase a license."
-  },
+  },
+
   'forcedDark': {
     'title': "Please turn off dark mode for this game",
     'body': "Your browser or an extension is recolouring this page. The game has its own colours and doesn't work with dark-mode overrides.",

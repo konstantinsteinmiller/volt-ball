@@ -128,6 +128,7 @@ export default {
       'tankUsed': "TAM GÜÇ",
       'lastStand': "SON ŞANS",
       'rampage': "Öfke!",
+      'emptyBar': "ENERJİ BİTTİ",
       'tankAuto': "TANK KURTARDI!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "İnce duvarlardan atılarak geç",
       'burst': "Patlamayı basılı tut: duvarlardan geçer",
       'burst2': "Duvardan yine patlat",
+      'shield': "Kalkan mı? Boşalma onu patlatır, sonra ateş et!",
+      'hop': "Takıldın mı? İn ve yaya devam et",
+      'zap': "Elektrik alanı! Sadece atılma geçer",
       'guardian': "Kapı mühürlü: koruyucuyu yen",
       'mech': "Robota atla!",
       'punch': "Yumrukları çeliği kırar",
@@ -258,7 +262,8 @@ export default {
   'cancel': "İptal",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Kapat",
   'ok': "Tamam",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Erişim reddedildi: lütfen bir lisans satın al."
-  },
+  },
+
   'forcedDark': {
     'title': "Lütfen bu oyun için karanlık modu kapat",
     'body': "Tarayıcın veya bir eklenti bu sayfanın renklerini değiştiriyor. Oyunun kendi renkleri var ve zorunlu karanlık modla düzgün çalışmıyor.",

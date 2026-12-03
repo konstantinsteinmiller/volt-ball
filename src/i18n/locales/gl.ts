@@ -128,6 +128,7 @@ export default {
       'tankUsed': "ENERXÍA AO MÁXIMO",
       'lastStand': "ÚLTIMA OPORTUNIDADE",
       'rampage': "Furia!",
+      'emptyBar': "SEN ENERXÍA",
       'tankAuto': "O TANQUE SALVOUTE!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Fai dash a través de muros finos",
       'burst': "Mantén a ráfaga: atravesa muros",
       'burst2': "Ráfaga a través do muro outra vez",
+      'shield': "Un escudo? A descarga rómpeo, despois dispara!",
+      'hop': "Atascado? Baixa e segue a pé",
+      'zap': "Campo eléctrico! Só un dash o atravesa",
       'guardian': "A porta está selada: vence o seu garda",
       'mech': "Salta dentro do robot!",
       'punch': "Os seus puños rompen o aceiro",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Cancelar",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Pechar",
   'ok': "Aceptar",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Acceso denegado: compra unha licenza."
-  },
+  },
+
   'forcedDark': {
     'title': "Desactiva o modo escuro para este xogo",
     'body': "O teu navegador ou unha extensión está a cambiar as cores desta páxina. O xogo ten as súas propias cores e non funciona co modo escuro forzado.",

@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PLENA POVO",
       'lastStand': "LASTA ŜANCO",
       'rampage': "Furiozo!",
+      'emptyBar': "ENERGIO ELĈERPITA",
       'tankAuto': "LA TANKO SAVIS VIN!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Ŝoviĝu tra maldikaj muroj",
       'burst': "Tenu eksplodon: ĝi trairas murojn",
       'burst2': "Eksplodu denove tra la muro",
+      'shield': "Ŝildo? La malŝargo rompas ĝin, poste pafu!",
+      'hop': "Blokita? Elsaltu kaj iru piede",
+      'zap': "Ŝargita kampo! Nur ekkuro trapasas",
       'guardian': "La pordego estas sigelita: venku ĝian gardiston",
       'mech': "Saltu en la roboton!",
       'punch': "Ĝiaj pugnoj rompas ŝtalon",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Nuligi",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Fermi",
   'ok': "Bone",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Aliro rifuzita: bonvolu aĉeti licencon."
-  },
+  },
+
   'forcedDark': {
     'title': "Bonvolu malŝalti la malhelan reĝimon por ĉi tiu ludo",
     'body': "Via retumilo aŭ etendaĵo rekolorigas ĉi tiun paĝon. La ludo havas siajn proprajn kolorojn kaj ne funkcias kun devigita malhela reĝimo.",

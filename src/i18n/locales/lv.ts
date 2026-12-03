@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PILNA JAUDA",
       'lastStand': "PĒDĒJĀ IESPĒJA",
       'rampage': "Trakums!",
+      'emptyBar': "ENERĢIJA BEIGUSIES",
       'tankAuto': "TVERTNE IZGLĀBA!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Izlaido cauri plānām sienām",
       'burst': "Tur sprādzienu: tas iet cauri sienām",
       'burst2': "Vēlreiz sprādziens cauri sienai",
+      'shield': "Vairogs? Izlāde to pārsit, tad šauj!",
+      'hop': "Iestrēgi? Izlec un ej kājām",
+      'zap': "Lādēts lauks! Cauri tiek tikai rāviens",
       'guardian': "Vārti aizzīmogoti: uzvari sargu",
       'mech': "Lec robotā!",
       'punch': "Tā dūres sagrauj tēraudu",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Atcelt",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Aizvērt",
   'ok': "Labi",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Piekļuve liegta: lūdzu, iegādājies licenci."
-  },
+  },
+
   'forcedDark': {
     'title': "Lūdzu, izslēdz tumšo režīmu šai spēlei",
     'body': "Tavs pārlūks vai paplašinājums pārkrāso šo lapu. Spēlei ir savas krāsas, un tā nedarbojas ar tumšā režīma pārrakstīšanu.",

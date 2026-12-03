@@ -128,6 +128,7 @@ export default {
       'tankUsed': "ENERGIA AL MÀXIM",
       'lastStand': "ÚLTIMA OPORTUNITAT",
       'rampage': "Fúria!",
+      'emptyBar': "SENSE ENERGIA",
       'tankAuto': "EL TANC T'HA SALVAT!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Fes un dash a través de parets fines",
       'burst': "Mantén la ràfega: travessa parets",
       'burst2': "Ràfega a través de la paret, una altra vegada",
+      'shield': "Un escut? La descàrrega el trenca, després dispara!",
+      'hop': "Encallat? Baixa i segueix a peu",
+      'zap': "Camp elèctric! Només un dash el travessa",
       'guardian': "La porta està segellada: venç el guardià",
       'mech': "Salta dins del robot!",
       'punch': "Els seus punys trenquen l’acer",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Cancel·la",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Tanca",
   'ok': "D'acord",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Accés denegat: compra una llicència."
-  },
+  },
+
   'forcedDark': {
     'title': "Desactiva el mode fosc per a aquest joc",
     'body': "El teu navegador o una extensió està canviant els colors d'aquesta pàgina. El joc té els seus propis colors i no funciona amb el mode fosc forçat.",

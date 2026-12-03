@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PLNÁ SÍLA",
       'lastStand': "POSLEDNÍ ŠANCE",
       'rampage': "Zuřivost!",
+      'emptyBar': "DOŠLA ENERGIE",
       'tankAuto': "NÁDRŽ TĚ ZACHRÁNILA!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Prorazit tenké zdi dashem",
       'burst': "Podrž výboj: projde zdmi",
       'burst2': "Znovu výboj skrz zeď",
+      'shield': "Štít? Výboj ho prorazí, pak střílej!",
+      'hop': "Zasekl ses? Vystup a jdi pěšky",
+      'zap': "Nabité pole! Projde jen úskok",
       'guardian': "Brána je zapečetěná: poraz strážce",
       'mech': "Skoč do robota!",
       'punch': "Jeho pěsti drtí ocel",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Zrušit",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Zavřít",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Přístup odepřen: kup si prosím licenci."
-  },
+  },
+
   'forcedDark': {
     'title': "Vypni prosím pro tuto hru tmavý režim",
     'body': "Tvůj prohlížeč nebo rozšíření přebarvuje tuto stránku. Hra má vlastní barvy a s vynuceným tmavým režimem nefunguje.",

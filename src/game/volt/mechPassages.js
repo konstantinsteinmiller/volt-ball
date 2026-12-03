@@ -20,6 +20,12 @@ const kit = (level, atX, floorY) => {
     pit: (u, w, depth = 120) => plat({ x: X(u), y: Y(-depth), w, h: level.h - (floorY + depth) }),
     // a gap only a dash closes: the tip (tips.js) shows the dash when the hero stands before it
     dashgap: (u, w, up = 0) => add('dashGaps', { x: X(u), w, y: Y(0), up }),
+    // a CHARGED FIELD `w` wide under a ceiling `h` up: the floor and the ceiling arc into each other. Walk in or jump in and it
+    // bites hard and throws you back; a dash crosses it untouched (game.js). The ceiling block keeps anyone from going over.
+    zap: (u, w, h) => {
+      add('zaps', { x: X(u), y: Y(h), w, h });
+      plat({ x: X(u) - 20, y: Y(h) - 1600, w: w + 40, h: 1600 });
+    },
     // a switch only a burst reaches, walled in on all sides: a cavity (floor, two walls, a lid) of `w` x `h` inside
     vault: (u, w, h, switchU, switchV, door, v0 = 0) => {
       plat({ x: X(u), y: Y(v0 + h + 30), w: w + 60, h: 30 });
@@ -244,7 +250,7 @@ const PASSAGES = {
     // the yard: the charger runs at the ball while it swings at generator A
     k.foe('charger', 960, 40, { x1: 940, x2: 1160 });
     k.machine(1030, 'm1');
-    k.capsule(980, 40);
+    k.capsule(980, 40, true);                        // BIG: through the barricade, a refill (the yard ran a first robot dry — playtest-flaws)
     k.lift(1190, 14, 120, 560, 'm1');                // dead until A falls; then it rides to the deck
     k.crag(1330, 500, 110);                          // the wall under the deck: no way on at ground level
     // the deck (560 up): two turrets, a drone, a charger; generator B at its far end
@@ -275,38 +281,51 @@ const PASSAGES = {
   } }],
   // stage 14 (GAP RUN, second in play order): the three lesson yards that sat in the old stage 1 after its chimney.
   // THE GAP RUN. Two pits wider than a double jump: the dash closes the last stretch.
-  14: [{ atX: 400, floorY: 720, w: 1920, kind: 'dash', noFloor: true, build: (k) => {
-    k.ground(0, 300);
-    k.capsule(150, 40);
-    k.pit(300, 540); k.dashgap(300, 540);           // a jump and a double jump carry less than this: the dash adds the rest
-    k.ground(840, 260);
-    k.capsule(970, 40, true);                       // the dash costs energy: a refill before the second gap
-    k.pit(1100, 480); k.dashgap(1100, 480, 80);
-    k.ground(1580, 240, 80);                        // the far side is a step higher: reach it, not only cross
-    k.capsule(1700, 130);
-    k.ground(1820, 100);
+  // (3 Dec 2026, the owner: the dash is taught FIRST on its own, in a charged field whose floor and ceiling bite anyone who walks
+  // or jumps in, while a dash crosses untouched; then the two gaps ask for it after two jumps)
+  14: [{ atX: 400, floorY: 720, w: 2280, kind: 'dash', noFloor: true, build: (k) => {
+    k.ground(0, 660);
+    k.crag(60, 70, 110);                            // a step up and down on the way in (owner: the yards were flat floor)
+    k.capsule(115, 110);                            // ...with its capsule on top
+    k.zap(330, 150, 130);                           // THE FIELD: 150 across, under a ceiling 130 up (no going over it)
+    k.capsule(560, 40);                             // ...and a capsule for having crossed it
+    k.pit(660, 540); k.dashgap(660, 540);           // a jump and a double jump carry less than this: the dash adds the rest
+    k.ground(1200, 260);
+    k.capsule(1330, 40, true);                      // the dash costs energy: a refill before the second gap
+    k.pit(1460, 480); k.dashgap(1460, 480, 80);
+    k.ground(1940, 240, 80);                        // the far side is a step higher: reach it, not only cross
+    k.capsule(2060, 130);
+    k.ground(2180, 100);
   } },
   // ...and right behind it THE STATIC YARD: a shielded walker and a door whose switch sits sealed in a vault. Hold the burst:
   // the discharge goes through the walls, pops the shield and flips the switch.
-  { atX: 2320, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
+  { atX: 2680, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
     k.beacon(120);                                   // a checkpoint at each yard's door (the first stages never restart)
     k.hint(300, 200, 'radial');
     k.foe('shielded', 380, 40, { x1: 300, x2: 520 });
     k.vault(640, 130, 120, 735, 50, 'static-door');
+    k.crag(850, 90, 70);                             // a block to hop between the vault and its door
     k.gateDoor(1000, 'static-door');
     k.capsule(1120, 40);
-    k.capsule(1320, 40, true);
+    // through the door: two ledges up to the yard's big capsule
+    k.ledge(1170, 130, 120);
+    k.ledge(1320, 250, 110);
+    k.capsule(1375, 290, true);
   } },
   // ...and then THE ARMOR YARD: a turret in armor that small shots cannot dent (hold the shot to full, release: the full charge
   // cracks it), then a shielded walker with real hp: pop the shield with the discharge, finish it with a full charge. A door
   // waits for the walker.
-  { atX: 3820, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
-    k.beacon(80);
+  { atX: 4180, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
+    // (no beacon at this door: on a gentle stage every life comes back where it last stood — three beacons in a row read as
+    // filler, owner 3 Dec 2026)
     k.hint(240, 200, 'beam');
     k.capsule(140, 40, true); k.capsule(300, 40);
     k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64 });
-    k.capsule(560, 40); k.capsule(1000, 40, true);
-    k.foe('shielded', 1180, 40, { id: 'armor-walker', x1: 1100, x2: 1330, hp: 500 });
+    // a high route in front of the turret: two ledges up to a capsule, in its line of fire
+    k.ledge(380, 130, 120);
+    k.ledge(560, 250, 120);
+    k.capsule(620, 290); k.capsule(1000, 40, true);
+    k.foe('shielded', 1180, 40, { id: 'armor-walker', x1: 1100, x2: 1330, hp: 250 }); // (500 → 250, playtest-flaws: 60–81 s and 2–3 deaths at its door on every device)
     k.door(1560, 'armor-walker');
     k.capsule(1640, 40, true);
   } }

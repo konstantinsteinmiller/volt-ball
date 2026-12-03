@@ -128,6 +128,7 @@ export default {
       'tankUsed': "FULL KRAFT",
       'lastStand': "SISTA CHANSEN",
       'rampage': "Raseri!",
+      'emptyBar': "ENERGIN SLUT",
       'tankAuto': "TANKEN RÄDDADE DIG!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dasha genom tunna väggar",
       'burst': "Håll burst: den går genom väggar",
       'burst2': "Burst genom väggen igen",
+      'shield': "En sköld? Urladdningen spräcker den, skjut sen!",
+      'hop': "Fast? Hoppa ur och gå vidare",
+      'zap': "Strömfält! Bara en dash tar sig igenom",
       'guardian': "Porten är förseglad: besegra väktaren",
       'mech': "Hoppa in i roboten!",
       'punch': "Nävarna krossar stål",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Avbryt",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Stäng",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Åtkomst nekad: köp en licens."
-  },
+  },
+
   'forcedDark': {
     'title': "Stäng av mörkt läge för det här spelet",
     'body': "Din webbläsare eller ett tillägg färgar om den här sidan. Spelet har egna färger och fungerar inte med påtvingat mörkt läge.",

@@ -74,6 +74,8 @@ export class World {
     this.doors = level.doors.map((d) => ({ ...d, open: false }));
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
     this.traps = level.traps.map((t) => ({ ...t, armed: true }));
+    // charged fields (the dash lesson): floor and ceiling arc into each other; only a dash crosses (game.js _hazards)
+    this.zaps = (level.zaps || []).map((z) => ({ ...z, flash: 0 }));
     this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
     this.enemies = level.enemies.map((def0) => this._foe(def0));
     this.exit = level.exit ? { ...level.exit } : null;
@@ -307,11 +309,11 @@ export class World {
     // the siege tank (a mini-boss): its plating shrugs shots off; fists chip it, an exploding barrel next to it is what it fears
     if (e.siege) dmg = kind === 'blast' ? dmg : kind === 'fist' ? Math.min(dmg, 250) : Math.min(dmg * 0.12, 100);
     if (e.type === 'brute') dmg = kind === 'fist' ? 90 : kind === 'beam' || kind === 'max' ? Math.min(dmg * 0.25, 250) : Math.min(dmg, 60);
-    // Shielded foes are beam/projectile-proof until a Radial pops the shield.
+    // Shielded foes: a shot through the shield only grazes them (owner, 3 Dec 2026: "0 damage from the shot while the discharge
+    // kills with small shocks is stupid") — it bites at a fraction, so the discharge, which pops the shield, is simply the FAST way
     if (e.shield && kind !== 'radial') {
-      e.hitFlash = 0.1;
-      if (kind !== 'fist') { if (!(e.xMark > 0)) e.xAge = 0; e.xMark = 0.9; } // the painted ✗ over the foe (render.js drawRefusal)
-      return false;
+      dmg *= TUNING.shieldLeak;
+      if (kind !== 'fist' && !(e.xMark > 0)) { e.xAge = 0; e.xMark = 0.6; } // the painted ✗ still says "the wrong tool" (render.js drawRefusal)
     }
     e.hp -= dmg; e.hitFlash = 0.12;
     e.hitTick = (e.hitTick | 0) + 1; e.lastDmg = dmg; // the engine turns this into a nudge + damage number

@@ -128,6 +128,7 @@ export default {
       'tankUsed': "ĐẦY NĂNG LƯỢNG",
       'lastStand': "CƠ HỘI CUỐI",
       'rampage': "Cuồng nộ!",
+      'emptyBar': "HẾT NĂNG LƯỢNG",
       'tankAuto': "BÌNH NĂNG LƯỢNG ĐÃ CỨU BẠN!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Lao qua tường mỏng bằng dash",
       'burst': "Giữ burst: xuyên được tường",
       'burst2': "Burst xuyên tường lần nữa",
+      'shield': "Khiên à? Phóng điện phá nó, rồi bắn!",
+      'hop': "Kẹt rồi? Nhảy ra và đi bộ tiếp",
+      'zap': "Vùng điện! Chỉ lướt mới qua được",
       'guardian': "Cổng bị phong ấn: hạ người canh gác",
       'mech': "Nhảy vào robot!",
       'punch': "Nắm đấm phá được thép",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Hủy",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Đóng",
   'ok': "Đồng ý",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Truy cập bị từ chối: vui lòng mua giấy phép."
-  },
+  },
+
   'forcedDark': {
     'title': "Vui lòng tắt chế độ tối cho trò chơi này",
     'body': "Trình duyệt hoặc một tiện ích đang đổi màu trang này. Trò chơi có màu sắc riêng và không hoạt động đúng khi bị ép chế độ tối.",

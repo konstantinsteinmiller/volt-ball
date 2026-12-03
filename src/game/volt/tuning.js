@@ -36,6 +36,7 @@ export const TUNING = {
   // should drain through the player's own spending decisions, not through
   // incidental bumps (was 20/18/9/8 → a single bump ate a max-shot's worth).
   trapDrain: 14,         // trap contact
+  zapDrain: 26,          // a charged field touched without a dash: a heavy bite, and it throws you back out
   enemyContactDrain: 10, // generic enemy/hazard contact
   bossDiveDrain: 16,     // a boss's telegraphed dive / wall-dash body (diver, overlord)
   slamMult: 1.35,        // a SLAM hurts this much more: its falling body and both shockwaves (owner, 2026-11-29)
@@ -190,7 +191,8 @@ export const TUNING = {
   tankFireInterval: 2.6, // the tank lobs a shell this often while the player is in range
   tankRange: 620,
   tankShellGrav: 900,
-  shieldedHp: 36,        // shielded foe — beam-proof until a Radial pops the shield
+  shieldedHp: 36,        // shielded foe — a shot only grazes it (shieldLeak) until a Radial pops the shield
+  shieldLeak: 0.2,       // the share of a shot's damage that gets through a foe's shield
   // ── hit/kill feedback + boss telegraph (roadmap #5, #10) ──
   hitstopKill: 0.05,     // freeze on every kill (~3 frames)
   // Arc Mortar (Gunner's weapon, roadmap Phase 4)

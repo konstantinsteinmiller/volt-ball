@@ -128,6 +128,7 @@ export default {
       'tankUsed': "TAM GÜC",
       'lastStand': "SON ŞANS",
       'rampage': "Qəzəb!",
+      'emptyBar': "ENERJİ BİTDİ",
       'tankAuto': "TANK XİLAS ETDİ!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Nazik divarların arasından dash et",
       'burst': "Partlayışı saxla: divarlardan keçir",
       'burst2': "Divardan yenə partla",
+      'shield': "Qalxan? Boşalma onu partladır, sonra atəş aç!",
+      'hop': "İlişdin? Düş və piyada davam et",
+      'zap': "Elektrik sahəsi! Yalnız atılma keçir",
       'guardian': "Qapı bağlıdır: qoruyucunu məğlub et",
       'mech': "Robota tullan!",
       'punch': "Yumruqları poladı sındırır",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Ləğv et",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Bağla",
   'ok': "Oldu",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Giriş qadağandır: zəhmət olmasa, lisenziya al."
-  },
+  },
+
   'forcedDark': {
     'title': "Zəhmət olmasa, bu oyun üçün qaranlıq rejimi söndür",
     'body': "Brauzerin və ya genişlənmə bu səhifəni yenidən rəngləyir. Oyunun öz rəngləri var və qaranlıq rejim müdaxilələri ilə işləmir.",

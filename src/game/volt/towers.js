@@ -22,17 +22,20 @@ export const ROOMS = {
   chimney: { h: 380, build: (k) => {
     k.wall(0, 0, 380, 18);
     k.wall(HOLE, 100, 380, 24);
-    k.capsule(79, 220);
+    k.capsule(79, 220, true); // a BIG one: every climb opens here, and a first climb ran dry in it (playtest-flaws)
   } },
   // THE GAUNTLET: a zig-zag of ledges under a turret, with a spike strip that comes and goes
   gauntlet: { h: 400, build: (k) => {
+    // (3 Dec 2026, the owner: the last ledge sat 300 up, 34 under the head-room the ceiling leaves (376 − the ball's 42), so
+    // the hop to it from the middle ledge hit the next floor's slab and dropped the ball, "too hard for no reason". Both upper
+    // ledges now sit ~100 under it: the hop is a plain one, and the way out through the hatch is the room's only real jump.)
     k.slab(300, 130, 130);
-    k.slab(160, 260, 130);
-    k.slab(20, 300, 90);
+    k.slab(160, 230, 130);
+    k.slab(10, 240, 100);
     k.slab(540, 200, 60);
     k.enemy({ type: 'shooter', hp: 600, w: 50, h: 64 }, 545, 264);
     k.trap(345, 144, 50, 14, 2.0, 0.4);
-    k.capsule(225, 300);
+    k.capsule(225, 285);
   } },
   // THE HATCH: foes on the floor, a beacon, and a shut hatch whose switch sits in a sealed box: only the burst reaches it
   hatch: { h: 380, build: (k, id) => {
@@ -184,7 +187,7 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     platforms.push(p);
   }
   level.platforms = platforms;
-  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'warps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'zaps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'warps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
   for (const r of level.rails || []) move(r, ['x0', 'x1']);
   for (const e of level.enemies || []) {
     // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the

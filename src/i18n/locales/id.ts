@@ -128,6 +128,7 @@ export default {
       'tankUsed': "DAYA PENUH",
       'lastStand': "PENYELAMAT TERAKHIR",
       'rampage': "Mengamuk!",
+      'emptyBar': "ENERGI HABIS",
       'tankAuto': "DISELAMATKAN TANGKI!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dash menembus dinding tipis",
       'burst': "Tahan burst: menembus dinding",
       'burst2': "Burst menembus dinding lagi",
+      'shield': "Perisai? Lepaskan muatan untuk memecahnya, lalu tembak!",
+      'hop': "Macet? Turun dan lanjut jalan kaki",
+      'zap': "Medan listrik! Hanya dash yang bisa lewat",
       'guardian': "Gerbang tersegel: kalahkan penjaganya",
       'mech': "Lompat ke dalam robot!",
       'punch': "Tinjunya menghancurkan baja",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Batal",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Tutup",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Akses ditolak: silakan beli lisensi."
-  },
+  },
+
   'forcedDark': {
     'title': "Matikan mode gelap untuk game ini",
     'body': "Browser atau ekstensimu sedang mewarnai ulang halaman ini. Game ini punya warna sendiri dan tidak berfungsi dengan mode gelap paksa.",

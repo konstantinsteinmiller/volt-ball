@@ -51,6 +51,8 @@ const RC = TUNING.col;
 export const RC_REF = RC; // the live palette, for hazardsRender.js
 // tutorial captions painted on the canvas; the host sets them from i18n
 export const TUT_TEXT = { hold: 'HOLD', tap: 'TAP', walljump: 'WALL JUMP' };
+/** The device the world's own hints are drawn for (TutorialLayer sets it): a touch pad on screen shows its button, not a mouse. */
+export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K' } };
 // the canvas labels' font stack: the host sets it per language (i18n/localeDirection.fontStackFor), so a
 // language Russo One does not fully cover never mixes two fonts inside one word
 export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
@@ -203,6 +205,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   drawWarps(ctx, world, time, view);
   mk('drawWarps');
   drawTraps(ctx, world, time, view);
+  if (world.zaps?.length) drawZaps(ctx, world, time, view);
   mk('drawTraps');
   drawSwitches(ctx, world, time, view);
   drawVaults(ctx, world, time, view);
@@ -1215,6 +1218,40 @@ const drawBreakables = (ctx, world, time, view) => {
 };
 
 // ── Traps: arc-emitter strips with a visible charge-up before arming ─────────
+// A CHARGED FIELD (the dash lesson): an emitter rail on the floor and one under the ceiling, arcs crackling between them, brighter
+// when it bites or a dash crosses it (z.flash). Drawn in code until the field is painted (art-todo).
+const drawZaps = (ctx, world, time, view) => {
+  for (const z of world.zaps) {
+    if (!inView(view, z.x, z.y, z.w, z.h)) continue;
+    const top = z.y, bot = z.y + z.h, f = z.flash || 0;
+    ctx.save();
+    // the glow of the field itself
+    const gr = ctx.createLinearGradient(0, top, 0, bot);
+    gr.addColorStop(0, 'rgba(120,230,255,0.32)'); gr.addColorStop(0.5, `rgba(120,230,255,${0.08 + f * 0.25})`); gr.addColorStop(1, 'rgba(120,230,255,0.32)');
+    ctx.fillStyle = gr; ctx.fillRect(z.x, top, z.w, z.h);
+    // the two emitter rails (painted: lesson-ui sheet's rail; the ceiling one hangs upside down)
+    const rail = sprite('fx/zap-rail') || sprite('ui/zap-rail');
+    if (rail) {
+      const rh = Math.max(14, (z.w + 12) * rail.meta.h / rail.meta.w);
+      ctx.drawImage(rail.img, z.x - 6, bot - rh + 2, z.w + 12, rh);
+      ctx.save(); ctx.translate(0, top * 2 + rh - 2); ctx.scale(1, -1); ctx.drawImage(rail.img, z.x - 6, top, z.w + 12, rh); ctx.restore();
+    }
+    for (const y of rail ? [] : [top, bot - 10]) {
+      ctx.fillStyle = '#1a1730'; ctx.fillRect(z.x - 6, y, z.w + 12, 10);
+      ctx.fillStyle = f > 0.3 ? '#ffffff' : '#7fe9ff';
+      for (let x = z.x + 6; x < z.x + z.w; x += 18) ctx.fillRect(x, y + 3, 8, 4);
+      ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3; ctx.strokeRect(z.x - 6, y, z.w + 12, 10);
+    }
+    // the arcs: a few bolts floor to ceiling, re-seeded every few frames
+    const n = 3 + Math.round(f * 3), seed = (time * 14) | 0;
+    for (let i = 0; i < n; i++) {
+      const u = ((seed * 7 + i * 37) % 97) / 97, x = z.x + 10 + u * (z.w - 20);
+      strokeBolt(ctx, x, top + 10, x + (((seed + i) % 5) - 2) * 6, bot - 10, seed + i * 11, { w: 2.4 + f * 2, col: '#7fe9ff', core: '#ffffff', alpha: 0.7 + f * 0.3, branches: 1, seg: 7 });
+    }
+    ctx.restore();
+  }
+};
+
 const drawTraps = (ctx, world, time, view) => {
   for (const t of world.traps) {
     if (!inView(view, t.x, t.y, t.w, t.h)) continue;
@@ -2211,6 +2248,26 @@ const drawWarps = (ctx, world, time, view) => {
   for (const d of world.warps || []) {
     if (!inView(view, d.x, d.y - d.h, d.w, d.h)) continue;
     const cx = d.x + d.w / 2, pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    if (d.sealed) { // its core is won: the door is shut for good — dark, no glow, the painted tick over it
+      const e = sprite('prop/bdoor');
+      ctx.save();
+      const dh = 92, dw = e ? e.meta.w * dh / e.meta.h : d.w + 6, top = d.y + 2 - dh;
+      if (e) drawSprite(ctx, e, cx, d.y + 2, dh / e.meta.h, 1, 'bottom');
+      else { ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 3, d.y - d.h - 3, d.w + 6, d.h + 6); ctx.fillStyle = '#6a6040'; ctx.fillRect(d.x, d.y - d.h, d.w, d.h); }
+      // the opening, shut: dark, barred across
+      const ix = cx - dw * 0.3, iw = dw * 0.6, iy = top + dh * 0.22, ih = dh * 0.74;
+      ctx.globalAlpha = 0.85; ctx.fillStyle = '#141220'; roundRect(ctx, ix, iy, iw, ih, iw * 0.4); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const by = iy + ih * (0.28 + k * 0.24);
+        ctx.strokeStyle = INK_LINE; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ix - 3, by); ctx.lineTo(ix + iw + 3, by); ctx.stroke();
+        ctx.strokeStyle = '#9aa3b8'; ctx.lineWidth = 3.5; ctx.stroke();
+      }
+      ctx.restore();
+      const ck = sprite('fx/check');
+      if (ck) drawSprite(ctx, ck, cx, d.y - d.h - 26, 36 / ck.meta.h, 1, 'center');
+      continue;
+    }
     const g = ctx.createRadialGradient(cx, d.y - d.h / 2, 6, cx, d.y - d.h / 2, 78);
     g.addColorStop(0, `rgba(255,214,70,${0.32 + 0.2 * pulse})`); g.addColorStop(1, 'rgba(255,214,70,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, d.y - d.h / 2, 78, 0, TAU); ctx.fill();
@@ -3415,11 +3472,55 @@ const drawTutorial = (ctx, world, time, view) => {
     }
     const clear = view ? hintFade((tut.y - 34 - view.camY) * view.scale, view.h > view.w * 1.1) : 1;
     if (clear <= 0) continue;
+    const left = tut.skill === 'beam';
+    // THE PAINTED INPUT (owner, 3 Dec 2026: the hint still drew its own line mouse): the painted mouse with the held button
+    // lit on a keyboard, the painted touch button's icon on a touch pad; the line drawing only while neither is loaded
+    // ...and beside it, painted too, WHAT it fires (the touch button's own icon: the beam, the discharge), and on a keyboard
+    // the key itself as a keycap (owner, 3 Dec 2026: "read it from images, not just the mouse key"; the J and the K were missing)
+    const art = HINT_MODE.touch ? sprite(left ? 'ui/ctl-beam' : 'ui/ctl-burst') : sprite(left ? 'ui/mouse-left' : 'ui/mouse-right');
+    if (art) {
+      ctx.save(); ctx.translate(tut.x, tut.y);
+      const shot = sprite(left ? 'ui/ctl-beam' : 'ui/ctl-burst');
+      const hh = HINT_MODE.touch ? 62 : 78, ww = hh * art.meta.w / art.meta.h;
+      if (HINT_MODE.touch) { // the icon sits in a dark socket, as on the pad
+        ctx.globalAlpha = 0.75 * clear; ctx.fillStyle = 'rgba(14,12,26,0.78)'; ctx.beginPath(); ctx.arc(0, -4, 40, 0, TAU); ctx.fill();
+        ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.stroke();
+      } else {
+        // the keycap, left of the mouse: the player's own key (rebinding and keyboard layout included: TutorialLayer sets it)
+        const key = String((left ? HINT_MODE.keys.beam : HINT_MODE.keys.radial) || (left ? 'J' : 'K'));
+        ctx.font = `bold 22px ${CANVAS_FONT.stack}`;
+        const kw = Math.max(40, ctx.measureText(key).width + 22), kx = -ww / 2 - 18 - kw, ky = -24;
+        ctx.globalAlpha = 0.95 * clear;
+        roundRect(ctx, kx, ky + 4, kw, 40, 8); ctx.fillStyle = INK_LINE; ctx.fill();
+        roundRect(ctx, kx, ky, kw, 40, 8); ctx.fillStyle = pulse > 0.6 ? '#ffd23a' : '#fffdf2'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK_LINE; ctx.stroke();
+        ctx.fillStyle = INK_LINE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(key, kx + kw / 2, ky + 21); ctx.textBaseline = 'alphabetic';
+        ctx.font = `bold 18px ${CANVAS_FONT.stack}`; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
+        ctx.strokeText('/', -ww / 2 - 9, 2); ctx.fillText('/', -ww / 2 - 9, 2);
+      }
+      ctx.globalAlpha = (0.75 + pulse * 0.25) * clear;
+      ctx.drawImage(art.img, -ww / 2, -4 - hh / 2, ww, hh);
+      if (pulse > 0.6) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (pulse - 0.6) * 0.8 * clear; ctx.drawImage(art.img, -ww / 2, -4 - hh / 2, ww, hh); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.globalAlpha = (0.7 + pulse * 0.3) * clear; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
+      ctx.font = `18px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
+      ctx.strokeText(TUT_TEXT.hold, 0, 60); ctx.fillText(TUT_TEXT.hold, 0, 60);
+      // the shot it fires: the painted icon, swelling as if charging (the inked ring only while that is not loaded)
+      if (shot && !HINT_MODE.touch) {
+        const sh = 64 * (0.9 + 0.18 * pulse), sw = sh * shot.meta.w / shot.meta.h, sx = ww / 2 + 22;
+        ctx.globalAlpha = (0.8 + pulse * 0.2) * clear;
+        ctx.fillStyle = 'rgba(14,12,26,0.7)'; ctx.beginPath(); ctx.arc(sx + sw / 2, -4, sh * 0.62, 0, TAU); ctx.fill();
+        ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.stroke();
+        ctx.drawImage(shot.img, sx, -4 - sh / 2, sw, sh);
+      } else if (!HINT_MODE.touch) {
+        ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.globalAlpha = (0.4 + pulse * 0.5) * clear;
+        ctx.beginPath(); ctx.arc(70, 0, 16 + pulse * 8, 0, TAU); ctx.stroke();
+      }
+      ctx.restore();
+      continue;
+    }
     ctx.save(); ctx.translate(tut.x, tut.y);
     ctx.globalAlpha = (0.5 + pulse * 0.4) * clear;
     ctx.strokeStyle = RC.text; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(20,30,60,0.6)';
     roundRect(ctx, -22, -34, 44, 64, 20); ctx.fill();
-    const left = tut.skill === 'beam';
     ctx.save();
     roundRect(ctx, -22, -34, 44, 64, 20); ctx.clip();
     ctx.fillStyle = pulse > 0.5 ? RC.voltHi : RC.beam; ctx.globalAlpha = (0.45 + pulse * 0.45) * clear;

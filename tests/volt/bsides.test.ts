@@ -71,6 +71,14 @@ describe('the B-side rooms', () => {
     expect(g.cores.has(1)).toBe(true)
     expect(g.bside).toBeNull()
     expect(Math.abs(p.x - d.x)).toBeLessThan(120)
+    // cleared: the door is shut for good — walking back into it does nothing, now or on a later visit (owner, 3 Dec 2026)
+    expect(d.sealed).toBe(true)
+    for (let t = 0; t < 0.5; t += DT) g._step(DT)
+    p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
+    for (let t = 0; t < 0.4; t += DT) g._step(DT)
+    expect(g.bside).toBeNull()
+    const again = makeGame(2, 1, undefined, { cores: { load: () => [1], save: () => {} } })
+    expect(again.world.warps[0].sealed).toBe(true)
   })
   it('a new try finds the room whole again (foes made anew)', () => {
     const { g, r } = play()

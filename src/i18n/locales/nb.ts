@@ -128,6 +128,7 @@ export default {
       'tankUsed': "FULL KRAFT",
       'lastStand': "SISTE SJANSE",
       'rampage': "Raseri!",
+      'emptyBar': "TOM FOR ENERGI",
       'tankAuto': "TANKEN REDDET DEG!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dash gjennom tynne vegger",
       'burst': "Hold burst: den går gjennom vegger",
       'burst2': "Burst gjennom veggen igjen",
+      'shield': "Et skjold? Utladningen knuser det, skyt så!",
+      'hop': "Står fast? Hopp ut og gå videre",
+      'zap': "Strømfelt! Bare en dash kommer gjennom",
       'guardian': "Porten er forseglet: slå vokteren",
       'mech': "Hopp inn i roboten!",
       'punch': "Nevene knuser stål",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Avbryt",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Lukk",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Ingen tilgang: kjøp en lisens."
-  },
+  },
+
   'forcedDark': {
     'title': "Slå av mørk modus for dette spillet",
     'body': "Nettleseren din eller en utvidelse fargelegger denne siden på nytt. Spillet har egne farger og fungerer ikke med tvunget mørk modus.",

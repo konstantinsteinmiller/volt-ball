@@ -6,9 +6,9 @@ import { makeGame } from './bossBot'
 
 const kill = (g) => { g.player.alive = false; g._die() }
 
-describe('rewarded continue (from stage 4 on: the three gentle first stages respawn for free and never offer it)', () => {
+describe('rewarded continue (from stage 6 on: the four gentle first stages respawn for free and never offer it)', () => {
   it('second death with an ad ready freezes on a choice; continue = checkpoint at full Volt', () => {
-    const g = makeGame(3, 1, undefined, { canContinue: () => true })
+    const g = makeGame(5, 1, undefined, { canContinue: () => true })
     let shown = 0; g.ui.showDown = () => { shown++ }
     g.cp = { x: 1500, y: 300 }
     kill(g) // first death: the free checkpoint respawn
@@ -25,7 +25,7 @@ describe('rewarded continue (from stage 4 on: the three gentle first stages resp
     expect(shown).toBe(1); expect(g.phase).toBe('playing'); expect(g.cpUsed).toBe(false); expect(g.continued).toBe(false)
   })
   it('declining restarts the stage', () => {
-    const g = makeGame(3, 1, undefined, { canContinue: () => true })
+    const g = makeGame(5, 1, undefined, { canContinue: () => true })
     kill(g); kill(g)
     expect(g.phase).toBe('down')
     g.restartRun()
@@ -33,7 +33,7 @@ describe('rewarded continue (from stage 4 on: the three gentle first stages resp
     expect(g.player.x).toBe(g.world.spawn.x)
   })
   it('no ad ready: the second death restarts at once', () => {
-    const g = makeGame(3, 1, undefined, { canContinue: () => false })
+    const g = makeGame(5, 1, undefined, { canContinue: () => false })
     kill(g); kill(g)
     expect(g.phase).toBe('playing'); expect(g.cpUsed).toBe(false)
   })

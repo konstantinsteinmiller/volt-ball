@@ -128,6 +128,7 @@ export default {
       'tankUsed': "PILNA GALIA",
       'lastStand': "PASKUTINIS ŠANSAS",
       'rampage': "Įniršis!",
+      'emptyBar': "BAIGĖSI ENERGIJA",
       'tankAuto': "BAKAS IŠGELBĖJO!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Prasiverk pro plonas sienas šuoliu",
       'burst': "Laikyk sprogimą: jis eina pro sienas",
       'burst2': "Dar kartą sprogimas pro sieną",
+      'shield': "Skydas? Iškrova jį pramuša, tada šauk!",
+      'hop': "Įstrigai? Iššok ir eik pėsčias",
+      'zap': "Įelektrintas laukas! Praeina tik šuolis",
       'guardian': "Vartai užantspauduoti: nugalėk sargą",
       'mech': "Šok į robotą!",
       'punch': "Jo kumščiai daužo plieną",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Atšaukti",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Uždaryti",
   'ok': "Gerai",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Prieiga uždrausta: įsigyk licenciją."
-  },
+  },
+
   'forcedDark': {
     'title': "Išjunk tamsųjį režimą šiam žaidimui",
     'body': "Tavo naršyklė arba plėtinys perdažo šį puslapį. Žaidimas turi savo spalvas ir neveikia su tamsiojo režimo perrašymais.",

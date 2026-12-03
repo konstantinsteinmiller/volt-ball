@@ -128,6 +128,7 @@ export default {
       'tankUsed': "TÄYSI TEHO",
       'lastStand': "VIIMEINEN MAHDOLLISUUS",
       'rampage': "Raivo!",
+      'emptyBar': "ENERGIA LOPPUI",
       'tankAuto': "TANKKI PELASTI!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Syöksy ohuiden seinien läpi",
       'burst': "Pidä purkaus: se läpäisee seinät",
       'burst2': "Purkaus seinän läpi uudelleen",
+      'shield': "Kilpi? Purkaus rikkoo sen, ammu sitten!",
+      'hop': "Jumissa? Hyppää ulos ja jatka jalan",
+      'zap': "Sähkökenttä! Vain syöksy pääsee läpi",
       'guardian': "Portti on sinetöity: voita sen vartija",
       'mech': "Hyppää robottiin!",
       'punch': "Sen nyrkit murskaavat teräksen",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Peruuta",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Sulje",
   'ok': "OK",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Pääsy estetty: osta lisenssi."
-  },
+  },
+
   'forcedDark': {
     'title': "Kytke tumma tila pois tästä pelistä",
     'body': "Selaimesi tai laajennus värittää tämän sivun uudelleen. Pelillä on omat värinsä, eikä se toimi pakotetun tumman tilan kanssa.",

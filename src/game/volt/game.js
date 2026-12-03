@@ -63,6 +63,8 @@ const bossHintKey = (b) =>
   b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
       : 'volt.hint.boss';                                         // gunner, diver: height plus a full charge
 const GT = TUNING;
+/** How far a gentle stage's checkpoint keeps from a live foe's patrol (game.js _foeNear). */
+const FOE_SAFE = 220;
 const COARSE = () => !!window.matchMedia?.('(pointer: coarse)').matches; // a touch-first device has no physical layout to learn
 
 /** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
@@ -162,6 +164,9 @@ export class Game {
     this.juice.kick(6); this.juice.flashScreen('#aef2ff', 0.4); this.juice.say('woof'); this.juice.capsule(b.x + b.w / 2, b.y + b.h / 2, true); this.audio.capsule?.(true, 8);
     this._hud();
   }
+
+  /** Real seconds since a lesson or a tip last slowed the world (Infinity: never this session). */
+  sinceFreeze() { return this._freezeAt == null ? Infinity : this.tut.clock - this._freezeAt; }
 
   /** Drink a carried tank: Volt to 100 %. `auto`: the bar was about to flatline and a tank was carried — it saves the life
    *  by itself (fit test 0.5.1: players carried tanks and died of an empty bar anyway; the save shows what a tank is for). */
@@ -424,6 +429,7 @@ export class Game {
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
     const found = this.prism_state.found || [];
     for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
+    for (const d of this.world.warps || []) d.sealed = this._bsideWon(d); // a B-side whose core is won stays shut
     this.input.beamHeld = this.input.radialHeld = false;
     this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
@@ -446,13 +452,18 @@ export class Game {
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
     this.audio.quietLoops();
     const lv = LEVELS[i];
-    // Boss arena: name-plate intro + a short control lock (plan D3).
-    this.introT = this.world.boss ? GT.bossIntroTime : 0;
+    // Boss arena: name-plate intro + a short control lock (plan D3) — once: a retry after a death goes straight back in
+    // (playtest-flaws: the plate replayed ~2.5 s after every one of 10–21 deaths)
+    const retry = !!this.world.boss && i === this.deathLevel && (this.deathsHere | 0) > 0;
+    this.introT = this.world.boss ? (retry ? 0.4 : GT.bossIntroTime) : 0;
     this.ui.hideMessage(); this.ui.closeModal(); this.ui.hideHint?.(); this.hintT = 0;
     if (i !== this.deathLevel) { this.deathLevel = i; this.deathsHere = 0; } // a fresh stage starts the count again
     this.ui.showKeymap(lv.legend || null);
-    if (this.world.boss) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
+    if (this.world.boss && !retry) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
+    else if (this.world.boss) this.ui.showBossBar?.();
     else this.ui.hideBoss();
+    // ...and from the second death on, the painted arrow shows the high perch a full charge reaches the boss from
+    if (retry && this.deathsHere >= 2) this.tut.pointAt?.('perch', 6);
     if (!this.world.boss && !this._holdArrive) this._arrive();
     this.tut.onLevel(i); this.tips.onLevel(i);
     this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
@@ -565,6 +576,9 @@ export class Game {
     if (active && this.phase === 'playing') this.tut.frame(dt);
     else if (this.phase !== 'playing') this.tut.timeScale = 1;
     if (active && this.phase === 'playing') this.tips.frame(dt);
+    // the last moment a lesson or a tip slowed the world (tutorial.js FREEZE_GAP: no two freezes close together)
+    const slowed = this.tut.timeScale * this.tips.timeScale < 0.98;
+    if (slowed) this._freezeAt = this.tut.clock;
     let gdt = dt * (active && this.phase === 'playing' ? this.tut.timeScale * this.tips.timeScale : 1);
     // the click that answers a frozen lesson (or lands on a paused game) is not also a shot
     if (!active || this.tut.timeScale * this.tips.timeScale === 0) this.tapped.beam = this.tapped.radial = false;
@@ -574,7 +588,8 @@ export class Game {
     if (this.an && active && this.phase === 'playing' && !this.held) { this.an.play(dt, gdt > 0); if (!this.an.sawInput && this._anyInput()) this.an.input(); }
     // (real time, not the world's: it also crosses while a first lesson holds the world still — the player who has not pressed
     // anything yet is the one it is for)
-    if (this.flyby && active && this.phase === 'playing' && !this.held) this._stepFlyby(dt);
+    // ...but it waits while a lesson has the world slowed or stopped: the bird must not cross the lesson's countdown (playtest-flaws)
+    if (this.flyby && active && this.phase === 'playing' && !this.held && !slowed) this._stepFlyby(dt);
     this.acc += gdt;
     const ps = PERF.on ? performance.now() : 0;
     while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
@@ -954,7 +969,10 @@ export class Game {
 
     // checkpoint: remember the last ground touched (roadmap #3)
     // (never a Threshold slab or a mover: a respawn at 40 % would stand on nothing)
-    if (p.alive && p.onGround && !p.ride && !inPassage(this.world, p.cx) && !(p._ground && (p._ground.minVolt || p._ground.move || p._ground.crumble || p._ground.spring))) this.cp = { x: p.x, y: p.y };
+    // (and on a gentle stage never ground in a live foe's reach: the respawn there walked back into the foe — playtest-flaws, 33
+    // deaths in a row beside Gap Run's gate guardian. The last safe ground stays the checkpoint until that foe is gone)
+    if (p.alive && p.onGround && !p.ride && !inPassage(this.world, p.cx) && !(p._ground && (p._ground.minVolt || p._ground.move || p._ground.crumble || p._ground.spring))
+      && !(this.world.level?.gentle && this._foeNear(p.cx, p.cy))) this.cp = { x: p.x, y: p.y };
 
     this.juice.update(dt);
 
@@ -991,7 +1009,7 @@ export class Game {
       for (const d of w.warps) {
         const on = aabbOverlap(p.box, { x: d.x - 6, y: d.y - d.h, w: d.w + 12, h: d.h });
         if (!on) { if (d._hold) d._hold = false; continue; } // (a door that has just sent you back waits until you have stepped away)
-        if (d._hold) continue;
+        if (d._hold || d.sealed) continue;
         const r = w.bsides.find((b) => b.id === d.to);
         if (r) { this._enterBSide(d, r); return; }
       }
@@ -1006,6 +1024,12 @@ export class Game {
       return;
     }
     if (this.stats.hits > b.hits0 || !p.alive || p.volt <= 0) this._leaveBSide(false);
+  }
+
+  /** True once the golden core of the room behind door `d` is won (saved for good: cores.ts). */
+  _bsideWon(d) {
+    const core = (this.world.cores || []).find((c) => c.bside === d.to);
+    return !!core && this.cores.has(core.stage);
   }
 
   _enterBSide(d, r) {
@@ -1023,6 +1047,8 @@ export class Game {
     this.stats.hits = b.hits0; // a B-side never counts against the stage's untouched medal
     this.bside = null; w.bsideOn = null;
     d._hold = true;
+    // cleared: the door shuts behind you for good (owner, 3 Dec 2026: thrown out after the core, the open door stood right there)
+    if (won) d.sealed = true;
     p.alive = true; p.x = d.x - p.w - 24; p.y = d.y - p.h; p.vx = p.vy = 0; p.dashing = false; p.onGround = false;
     p.volt = Math.max(p.volt, won ? 100 : 70); p.invuln = 1;
     this.skills.reset(); w.projectiles = w.projectiles.filter((q) => q.from === 'player'); this.cp = { x: p.x, y: p.y }; this._cam = null;
@@ -1183,6 +1209,21 @@ export class Game {
     }
     // traps
     for (const t of w.traps) if (t.armed && !p.ride && aabbOverlap(p.box, t)) { if (p.hit(GT.trapDrain, 'trap')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); } }
+    // charged fields (the dash lesson, mechPassages.js zap): a body that entered DASHING crosses while it keeps moving; anything
+    // else that touches the field is bitten hard and thrown back the way it came
+    let inZap = null;
+    for (const z of w.zaps) if (aabbOverlap(p.box, z)) { inZap = z; break; }
+    if (!inZap) p.zapPass = null;
+    else if (p.dashing) { p.zapPass = inZap; inZap.flash = 1; }
+    else if (p.zapPass === inZap && Math.abs(p.vx) > 120) inZap.flash = Math.max(inZap.flash, 0.6);
+    else if (!p.ride && p.alive) {
+      const back = p.cx < inZap.x + inZap.w / 2 ? -1 : 1;
+      if (p.hit(GT.zapDrain, 'zap')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); this.juice.kick(5); }
+      // out of the field either way (invulnerable or not): never stuck inside it
+      p.x = back < 0 ? inZap.x - p.w - 2 : inZap.x + inZap.w + 2; p.vx = back * 420; p.vy = Math.min(p.vy, -380); p.dashing = false;
+      inZap.flash = 1;
+    }
+    for (const z of w.zaps) if (z.flash > 0) z.flash = Math.max(0, z.flash - FIXED * 2.5);
     // enemies (contact)
     for (const e of w.enemies) {
       if (!e.alive || (e.noContact && !p.over)) continue;
@@ -1268,11 +1309,24 @@ export class Game {
     this.juice.say('oof');
   }
 
+  /** A live foe whose patrol (or body) comes within FOE_SAFE of (x, y). */
+  _foeNear(x, y) {
+    for (const e of this.world.enemies) {
+      if (!e.alive || e.child) continue;
+      const lo = Math.min(e.x, e.x1 ?? e.x) - FOE_SAFE, hi = Math.max(e.x + e.w, (e.x2 ?? e.x) + e.w) + FOE_SAFE;
+      if (x > lo && x < hi && Math.abs(e.y + e.h / 2 - y) < 260) return true;
+    }
+    return false;
+  }
+
   _die() {
     if (this.phase !== 'playing') return;
     const p = this.player;
-    this.an?.death(this._deathCause(), this._anWhere().progress);
+    const cause = this._deathCause();
+    this.an?.death(cause, this._anWhere().progress);
     const dx = p.cx, dy = p.cy;
+    // a bar that ran dry with no hit says nothing by itself: say it (playtest-flaws: 16 empty-bar deaths in a row, no word why)
+    if (cause === 'volt') { this.juice.spawnLabel('volt.fx.emptyBar', dx, dy - 50, '#ff8a5c', 30); this.ui.hurt(); }
     this.audio.death(); this.audio.silenceHum && this.audio.silenceHum();
     if (this.world.flight && this.flightStage) {
       const at = this.flightStage;

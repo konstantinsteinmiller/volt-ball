@@ -88,6 +88,7 @@ export const board = (g, m) => {
   p.volt = Math.min(TUNING.voltMax, Math.max(p.volt, 25)); // the suit tops up a ball running on fumes
   p.invuln = Math.max(p.invuln, 0.3);
   p.ride = m; m.state = 'ridden'; m.near = 0; m.punch = 0;
+  m.boardedAt = g.time; // (a burst still held from before boarding, or a burst-spamming thumb, must not hop straight back out)
   // buttons already held belong to what came before: they must be pressed again
   g.mechLatch = { radial: g.input.radialHeld, beam: false };
   g.juice.capsule(p.cx, p.cy, true); g.juice.kick(4); g.juice.flashScreen('#fff2a0', 0.3); g.juice.say('cranked');
@@ -185,7 +186,8 @@ export const updateMechs = (g, dt) => {
   // its passage ends here
   if (p.x < m.min) { p.x = m.min; p.vx = Math.max(0, p.vx); }
   if (p.x + p.w >= m.dock) { p.x = m.dock - p.w; eject(g, 'dock'); return; }
-  if (input.radialHeld && !latch.radial) { latch.radial = true; eject(g, 'hop'); return; }
+  // HOP OUT — not in the first second aboard (playtest-flaws: a burst-spamming kid kept leaving the suit beside its dock)
+  if (input.radialHeld && !latch.radial) { latch.radial = true; if (g.time - (m.boardedAt ?? -9) >= 1) { eject(g, 'hop'); return; } }
   // the fists
   m.punch = Math.max(0, m.punch - dt);
   if (m.punch <= 0 && input.beamHeld) {

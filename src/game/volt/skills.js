@@ -117,7 +117,7 @@ export class Skills {
       hits.push({ x: e.x + e.w / 2, y: e.y + e.h / 2 });
       const tick = e.hitTick | 0;
       if (world.damageEnemy(e, dmg, isMax ? 'max' : 'beam', player.cx)) killed = true;
-      if ((e.hitTick | 0) !== tick) struck = true;
+      if ((e.hitTick | 0) !== tick && !e.shield) struck = true; // (a graze through a shield is not a real hit: no impact shake)
     }
     let walled = false; // a crystal plug, a generator or a barrel took it: the shot did its job
     for (const b of world.breakables) { if (!b.alive) continue; if (rows.some((r) => rayRect(x0, r.y + r.h / 2, dir, 0, b, reach) <= r.len + 1)) { world.damageBreakable(b, dmg); walled = true; } }

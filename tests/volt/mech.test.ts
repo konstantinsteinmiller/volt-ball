@@ -233,6 +233,11 @@ describe('riding', () => {
   })
   it('the burst button hops out; the suit waits and takes the ball back', () => {
     const { g, p, m, st } = aboard()
+    // not in the first second aboard (a burst-spamming thumb would hop straight back out — playtest-flaws)
+    step(g, st, { radial: true })
+    expect(p.ride).toBe(m)
+    step(g, st, {})
+    for (let t = 0; t < 1; t += DT) step(g, st, {})
     step(g, st, { radial: true })
     expect(p.ride).toBeNull()
     expect(m.state).toBe('parked')
@@ -300,17 +305,19 @@ describe('a lost suit never strands the ball at a steel barricade', () => {
 })
 
 describe('a shot that bounces off a shield', () => {
-  it('shows the painted ✗ over the foe (the static yard shielded walker), and a burst gets through', () => {
+  it('shows the painted ✗ over the foe (the static yard shielded walker): a shot only grazes it, a burst gets through', () => {
     const g = makeGame(1), w = g.world
-    const e = w.enemies.find((q) => q.type === 'shielded')
+    const e = w.enemies.find((q) => q.type === 'shielded' && q.maxHp > 20)
     expect(e.shield).toBe(true)
-    expect(w.damageEnemy(e, 100, 'beam')).toBe(false)
+    const hp0 = e.hp
+    w.damageEnemy(e, 10, 'beam')
     expect(e.xMark).toBeGreaterThan(0)
-    expect(e.hp).toBe(e.maxHp) // untouched
+    expect(hp0 - e.hp).toBeCloseTo(10 * TUNING.shieldLeak) // a graze: a fraction of the shot, never nothing (owner, 3 Dec 2026)
     for (let t = 0; t < 1.2; t += DT) { e.xMark = Math.max(0, e.xMark - DT); e.xAge += DT }
     expect(e.xMark).toBe(0)
-    w.damageEnemy(e, 100, 'radial') // (skills.js pops the shield itself, then the burst's damage lands)
-    expect(e.hp).toBeLessThan(e.maxHp)
+    const hp1 = e.hp
+    w.damageEnemy(e, 10, 'radial') // (skills.js pops the shield itself, then the burst's damage lands in full)
+    expect(hp1 - e.hp).toBe(10)
   })
 })
 

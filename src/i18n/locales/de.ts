@@ -128,6 +128,7 @@ export default {
       'tankUsed': "VOLLE ENERGIE",
       'lastStand': "LETZTE RETTUNG",
       'rampage': "Raserei!",
+      'emptyBar': "ENERGIE LEER",
       'tankAuto': "TANK-RETTUNG!",
     },
     'tut': {
@@ -174,6 +175,9 @@ export default {
       'phase': "Dash durch dünne Wände",
       'burst': "Burst halten: geht durch Wände",
       'burst2': "Wieder per Burst durch die Wand",
+      'shield': "Ein Schild? Die Entladung knackt ihn, dann schießen!",
+      'hop': "Fest? Aussteigen, zu Fuß weiter",
+      'zap': "Spannungsfeld! Nur ein Dash kommt durch",
       'guardian': "Das Tor ist versiegelt: besiege den Wächter",
       'mech': "Spring in den Roboter!",
       'punch': "Seine Fäuste knacken Stahl",
@@ -258,7 +262,8 @@ export default {
   'cancel': "Abbrechen",
   'app': {
     'title': "Volt Ball"
-  },
+  },
+
   'gameName': "Volt Ball",
   'close': "Schließen",
   'ok': "Ok",
@@ -319,7 +324,8 @@ export default {
   },
   'license': {
     'denied': "Zugriff verweigert: Bitte erwirb eine Lizenz."
-  },
+  },
+
   'forcedDark': {
     'title': "Bitte schalte den Dunkelmodus für dieses Spiel aus",
     'body': "Dein Browser oder eine Erweiterung färbt diese Seite um. Das Spiel hat eigene Farben und funktioniert nicht mit erzwungenem Dunkelmodus.",
