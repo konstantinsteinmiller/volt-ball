@@ -66,7 +66,11 @@ export const launch = async ({ profile = DEFAULT_PROFILE, port = 9333, chrome = 
     `--user-data-dir=${profile}`,
     '--no-first-run',
     '--no-default-browser-check',
-    '--disable-features=Translate,OptimizationGuideModelDownloading',
+    // CalculateNativeWinOcclusion: on Windows a window covered by other windows is
+    // reported HIDDEN and its pages stop rendering — no resize events, no
+    // ResizeObserver — so the resize check failed whenever the owner's editor sat
+    // over this window. A tab switch still hides the page for the pause check.
+    '--disable-features=Translate,OptimizationGuideModelDownloading,CalculateNativeWinOcclusion',
     // The QA pass hides the tab behind its own pause checks; Chrome's built-in
     // background throttling would otherwise produce the pause we are trying to
     // attribute to the GAME, and the check would pass for the wrong reason.

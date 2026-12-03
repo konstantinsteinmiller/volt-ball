@@ -606,14 +606,24 @@ export const runInspectorQa = async (cdp, {
       return true
     })()`).catch(() => false)
     if (!sized) return { err: 'no game frame' }
-    await sleep(2200)
-    const r = await cdp.eval(`(() => {
-      const c = document.querySelector('canvas')
-      if (!c) return JSON.stringify({ err: 'no canvas' })
-      const b = c.getBoundingClientRect()
-      return JSON.stringify({ iw: innerWidth, ih: innerHeight, cw: Math.round(b.width), ch: Math.round(b.height) })
-    })()`, { sessionId: frame }).catch(() => null)
-    return r ? JSON.parse(r) : { err: 'unreadable' }
+    // A page that is not rendering never sees the resize (an occluded or
+    // background window): put it in front, then wait for the canvas to follow —
+    // up to 8 s, a game may debounce its resize — instead of one fixed look.
+    await cdp.send('Page.bringToFront').catch(() => {})
+    let m = { err: 'unreadable' }
+    for (const t0 = Date.now(); Date.now() - t0 < 8000;) {
+      await sleep(400)
+      const r = await cdp.eval(`(() => {
+        const c = document.querySelector('canvas')
+        if (!c) return JSON.stringify({ err: 'no canvas' })
+        const b = c.getBoundingClientRect()
+        return JSON.stringify({ iw: innerWidth, ih: innerHeight, cw: Math.round(b.width), ch: Math.round(b.height), vis: document.visibilityState })
+      })()`, { sessionId: frame }).catch(() => null)
+      if (!r) continue
+      m = JSON.parse(r)
+      if (!m.err && m.iw === w && m.ih === h && m.cw / m.iw >= 0.98 && m.ch / m.ih >= 0.98) break
+    }
+    return m
   }
   const cov = []
   let covered = true
@@ -622,7 +632,7 @@ export const runInspectorQa = async (cdp, {
     if (m.err) { cov.push(`${w}x${h}: ${m.err}`); covered = false; continue }
     const fw = m.cw / m.iw, fh = m.ch / m.ih
     if (fw < 0.98 || fh < 0.98) covered = false
-    cov.push(`${w}x${h} → canvas ${m.cw}x${m.ch} in ${m.iw}x${m.ih} (${Math.round(fw * 100)}%x${Math.round(fh * 100)}%)`)
+    cov.push(`${w}x${h} → canvas ${m.cw}x${m.ch} in ${m.iw}x${m.ih} (${Math.round(fw * 100)}%x${Math.round(fh * 100)}%)${m.vis && m.vis !== 'visible' ? ` [page ${m.vis}]` : ''}`)
   }
   set('resizeDynamic', covered ? 'pass' : 'fail', cov.join(' | '))
 
