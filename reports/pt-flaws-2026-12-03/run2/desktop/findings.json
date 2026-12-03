@@ -1,0 +1,2056 @@
+{
+ "profile": "desktop",
+ "build": "b313ba6",
+ "device": "1280x720, deviceScaleFactor 1, keyboard + mouse, landscape; private headless system Chrome, muted, fresh --user-data-dir",
+ "method": "Same as run 1: reactive Node player at ~12 Hz reading window.__prism.snapshot()/engine as its eyes; every action is a real Playwright keyboard/mouse event after a 180–350 ms seeded reaction delay (kid seed 11: arrows + Space + mouse, mashes through freezes; average gamer seed 23: WASD + J/K/Shift, reads each freeze 1.7–3.2 s then does what it shows). New in run 2: the players recognise a charged field (the kid dashes at it with p 0.45 once it has seen the tip or been thrown back 4×, the average gamer with p 0.85) and the average gamer walks/hops toward the painted stuck arrow while exploring. Passive in-page wrappers record deaths, lessons, tips, wins, labels and every slow-down (tut.timeScale × tips.timeScale < 0.98, per rAF). Debug API only for the >120 s STUCK skip (kid ×2, avg ×1) and for the separate fix checks (setups: loadLevel, pin, setVolt, tanks, die; answers by real keys).",
+ "caveat": "A scripted player reads level geometry worse than a human (towers, robot yard); the STUCK spots are partly the bot. Freeze timings, tip triggers, respawns, the hop-tip placement and the perch-arrow bug are game facts measured in the runs or the fix checks. Some fix checks needed a second, cleaner setup (noted per check).",
+ "runs": [
+  {
+   "persona": "casual kid",
+   "seed": 11,
+   "reachedStage": 4,
+   "totalS": 956.7,
+   "firstInputToHeroMoveS": 4.4,
+   "note": "arrow keys + Space + mouse; reads nothing; capped 20 min; STUCK skips at Generator Yard (robot yard) and Conductor (tower); boss timeout after 7 min",
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "skippedByTester": false,
+     "timeS": 20.9,
+     "gameTimeS": 16.02,
+     "wallS": 20.9,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 0,
+     "lessons": [
+      {
+       "id": "move",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "double",
+       "kind": "lesson",
+       "shownS": 0,
+       "doneS": 4,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "energy",
+       "kind": "lesson",
+       "shownS": 4.8,
+       "doneS": 4.9,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "walljump",
+       "kind": "lesson",
+       "shownS": 8.4,
+       "doneS": 12.9,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "hurt",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "hurt",
+       "kind": "lesson",
+       "shownS": 15.6,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "guardian",
+       "kind": "tip",
+       "shownS": 14.4,
+       "doneS": 16.7,
+       "didIt": true,
+       "frozenOrLiveS": 2.3
+      }
+     ],
+     "freezes": [
+      {
+       "id": "double",
+       "x": 206,
+       "heldS": 2.28
+      },
+      {
+       "id": "energy",
+       "x": 786,
+       "heldS": 0.13
+      },
+      {
+       "id": "walljump",
+       "x": 1410,
+       "heldS": 2.6
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 1466,
+       "toX": 1550,
+       "s": 4.5,
+       "what": "lesson walljump → checkpoint"
+      },
+      {
+       "fromX": 2299,
+       "toX": 2571,
+       "s": 4.2,
+       "what": "checkpoint → clear"
+      },
+      {
+       "fromX": 663,
+       "toX": 839,
+       "s": 2.4,
+       "what": "lesson energy → checkpoint"
+      },
+      {
+       "fromX": 248,
+       "toX": 480,
+       "s": 2.3,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": 80.5,
+     "voltLowAtX": 2231,
+     "hitsTaken": 1,
+     "hitSources": {
+      "enemy": 1
+     },
+     "tanksUsed": 0,
+     "exploreAttempts": 0,
+     "emptyBarLabels": 0,
+     "beaconsLit": [],
+     "verdict": "good",
+     "note": "Cleared in 21 s (run 1: 31 s), 0 deaths. Three freezes (double 2.3 s, energy 0.1 s, wall jump 2.6 s), all slow in; the guardian tip did not stop the world. A click in the slow-in fired a shot and ended the energy lesson after 0.13 s, so the HOLD-to-charge part was never shown."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "skippedByTester": false,
+     "timeS": 76.3,
+     "gameTimeS": 67,
+     "wallS": 76.3,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 5,
+     "lessons": [
+      {
+       "id": "low",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "low",
+       "kind": "lesson",
+       "shownS": 15.9,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "zap",
+       "kind": "tip",
+       "shownS": 3,
+       "doneS": 8.3,
+       "didIt": true,
+       "frozenOrLiveS": 5.3
+      },
+      {
+       "id": "tank",
+       "kind": "tip",
+       "shownS": 18.4,
+       "doneS": 28.4,
+       "didIt": true,
+       "frozenOrLiveS": 10
+      },
+      {
+       "id": "dash",
+       "kind": "tip",
+       "shownS": 28.4,
+       "doneS": 33.9,
+       "didIt": true,
+       "frozenOrLiveS": 5.5
+      },
+      {
+       "id": "beacon",
+       "kind": "tip",
+       "shownS": 37.2,
+       "doneS": 44.4,
+       "didIt": true,
+       "frozenOrLiveS": 7.2
+      },
+      {
+       "id": "burst",
+       "kind": "tip",
+       "shownS": 47,
+       "doneS": 56.4,
+       "didIt": true,
+       "frozenOrLiveS": 9.4
+      },
+      {
+       "id": "shield",
+       "kind": "tip",
+       "shownS": 59.5,
+       "doneS": 69.3,
+       "didIt": true,
+       "frozenOrLiveS": 9.8
+      }
+     ],
+     "freezes": [
+      {
+       "id": "zap",
+       "x": 672,
+       "heldS": 2.4
+      },
+      {
+       "id": "low",
+       "x": 688,
+       "heldS": 2.57
+      },
+      {
+       "id": "dash",
+       "x": 2198,
+       "heldS": 2.45
+      },
+      {
+       "id": "burst",
+       "x": 3460,
+       "heldS": 2.48
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 548,
+       "toX": 451,
+       "s": 12.2,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 5935,
+       "toX": 6718,
+       "s": 7,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 5570,
+       "toX": 5935,
+       "s": 5.3,
+       "what": "tip shield → checkpoint"
+      },
+      {
+       "fromX": 4600,
+       "toX": 5570,
+       "s": 4.8,
+       "what": "checkpoint → tip shield"
+      }
+     ],
+     "voltLow": -0.8,
+     "voltLowAtX": 4054,
+     "hitsTaken": 3,
+     "hitSources": {
+      "zap": 1,
+      "enemy": 2
+     },
+     "tanksUsed": 1,
+     "exploreAttempts": 4,
+     "emptyBarLabels": 0,
+     "beaconsLit": [
+      2800
+     ],
+     "verdict": "good",
+     "note": "Cleared in 76 s (run 1: 83 s) with 0 deaths (run 1: 2) and 68 % Volt on the card (run 1: 6 %). The charged field bit it during its tip's slow-in and once more (Volt 70 → <30 in 10 s, low lesson at 13.8 s, 9 % at the tank tip, 1 % at the vault). The dash tip from the pit and the discharge tip on the vault both worked. No gate deaths."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "skippedByTester": true,
+     "timeS": null,
+     "gameTimeS": null,
+     "wallS": 259.4,
+     "deaths": [
+      {
+       "t": 76,
+       "gameT": 71.78,
+       "x": 4281,
+       "y": 678,
+       "cause": "volt",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 91.4,
+       "gameT": 86.24,
+       "x": 4281,
+       "y": 619,
+       "cause": "volt",
+       "voltAtDeath": -1.7
+      },
+      {
+       "t": 105.1,
+       "gameT": 100.02,
+       "x": 4243,
+       "y": 527,
+       "cause": "volt",
+       "voltAtDeath": -1.9
+      },
+      {
+       "t": 221.9,
+       "gameT": 216.56,
+       "x": 4796,
+       "y": 648,
+       "cause": "volt",
+       "voltAtDeath": -1.4
+      }
+     ],
+     "stuck": [
+      {
+       "x": 3470,
+       "y": 640,
+       "s": 31.4
+      },
+      {
+       "x": 3470,
+       "y": 640,
+       "s": 120,
+       "why": "STUCK >120 s, no progress",
+       "skipped": true
+      }
+     ],
+     "idleS": 169.3,
+     "lessons": [
+      {
+       "id": "charge",
+       "kind": "tip",
+       "shownS": 12.1,
+       "doneS": 21.5,
+       "didIt": true,
+       "frozenOrLiveS": 9.4
+      },
+      {
+       "id": "spring",
+       "kind": "tip",
+       "shownS": 32.8,
+       "doneS": 35.1,
+       "didIt": true,
+       "frozenOrLiveS": 2.3
+      },
+      {
+       "id": "hop",
+       "kind": "tip",
+       "shownS": 123.4,
+       "doneS": 133.5,
+       "didIt": true,
+       "frozenOrLiveS": 10.1
+      }
+     ],
+     "freezes": [
+      {
+       "id": "charge",
+       "x": 1713,
+       "heldS": 2.35
+      },
+      {
+       "id": "spring",
+       "x": 2826,
+       "heldS": 2.23
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 4754,
+       "toX": 4796,
+       "s": 98.5,
+       "what": "tip hop → death volt"
+      },
+      {
+       "fromX": 4796,
+       "toX": 3470,
+       "s": 37.5,
+       "what": "death volt → end"
+      },
+      {
+       "fromX": 3430,
+       "toX": 4277,
+       "s": 20.3,
+       "what": "checkpoint → death volt"
+      },
+      {
+       "fromX": 4281,
+       "toX": 4754,
+       "s": 18.3,
+       "what": "death volt → tip hop"
+      }
+     ],
+     "voltLow": -1.9,
+     "voltLowAtX": 4281,
+     "hitsTaken": 2,
+     "hitSources": {
+      "enemy": 2
+     },
+     "tanksUsed": 4,
+     "exploreAttempts": 32,
+     "emptyBarLabels": 4,
+     "beaconsLit": [
+      490,
+      1900
+     ],
+     "verdict": "confusing",
+     "note": "STUCK (run 1: cleared in 241 s). 3 empty-bar deaths at the barricade (x 4243–4281) out of the suit, then in the suit at the dead lift beside the crag (x 4754) the new \"STUCK? HOP OUT, GO ON FOOT\" tip told it to leave the suit. It did, could not climb the crag on foot (one more empty-bar death at x 4796) and spent 120 s at the yard's left end (x 3470) — skipped by the tester."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "skippedByTester": true,
+     "timeS": null,
+     "gameTimeS": null,
+     "wallS": 169.5,
+     "deaths": [
+      {
+       "t": 113.3,
+       "gameT": 108.6,
+       "x": 7506,
+       "y": 482,
+       "cause": "trap",
+       "voltAtDeath": -2.1
+      },
+      {
+       "t": 143.3,
+       "gameT": 138.11,
+       "x": 7219,
+       "y": 256,
+       "cause": "trap",
+       "voltAtDeath": -25.8
+      }
+     ],
+     "stuck": [
+      {
+       "x": 7506,
+       "y": 549,
+       "s": 8.9
+      },
+      {
+       "x": 7439,
+       "y": 532,
+       "s": 120,
+       "why": "STUCK >120 s, no progress",
+       "skipped": true
+      }
+     ],
+     "idleS": 145.1,
+     "lessons": [
+      {
+       "id": "dash",
+       "kind": "lesson",
+       "shownS": 5.5,
+       "doneS": 8.6,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "burst2",
+       "kind": "tip",
+       "shownS": 9.7,
+       "doneS": 10.1,
+       "didIt": true,
+       "frozenOrLiveS": 0.4
+      },
+      {
+       "id": "switch",
+       "kind": "tip",
+       "shownS": 33.9,
+       "doneS": 35.9,
+       "didIt": true,
+       "frozenOrLiveS": 2
+      }
+     ],
+     "freezes": [
+      {
+       "id": "dash",
+       "x": 858,
+       "heldS": 2.1
+      },
+      {
+       "id": "switch",
+       "x": 5400,
+       "heldS": 2.28
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 7457,
+       "toX": 7274,
+       "s": 28.1,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 7486,
+       "toX": 7361,
+       "s": 12.7,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 1758,
+       "toX": 4552,
+       "s": 10.3,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 7375,
+       "toX": 7403,
+       "s": 10.2,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -25.6,
+     "voltLowAtX": 7327,
+     "hitsTaken": 8,
+     "hitSources": {
+      "enemy": 1,
+      "trap": 7
+     },
+     "tanksUsed": 3,
+     "exploreAttempts": 21,
+     "emptyBarLabels": 0,
+     "beaconsLit": [
+      5460
+     ],
+     "verdict": "confusing",
+     "note": "Reached the tower in ~70 s (beacon before the bridge lit at 31 s); 2 trap deaths in the tower respawned in the tower (gentle works, run 1 went back to x 110). Then STUCK 120 s at x≈7439–7506 under the ledge the new stuck arrow points at — skipped."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "skippedByTester": true,
+     "timeS": null,
+     "gameTimeS": null,
+     "wallS": 421.3,
+     "deaths": [
+      {
+       "t": 28.2,
+       "gameT": 25.42,
+       "x": 260,
+       "y": 638,
+       "cause": "volt",
+       "voltAtDeath": -1.9
+      },
+      {
+       "t": 40.1,
+       "gameT": 11.54,
+       "x": 230,
+       "y": 521,
+       "cause": "boss",
+       "voltAtDeath": -33.4
+      },
+      {
+       "t": 55.3,
+       "gameT": 14.75,
+       "x": 190,
+       "y": 530,
+       "cause": "boss",
+       "voltAtDeath": -23.9
+      },
+      {
+       "t": 70.8,
+       "gameT": 15.02,
+       "x": 200,
+       "y": 522,
+       "cause": "volt",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 85.3,
+       "gameT": 14.57,
+       "x": 197,
+       "y": 520,
+       "cause": "boss",
+       "voltAtDeath": -10.3
+      },
+      {
+       "t": 100.2,
+       "gameT": 14.55,
+       "x": 233,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -32.1
+      },
+      {
+       "t": 113.9,
+       "gameT": 13.43,
+       "x": 294,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -2.3
+      },
+      {
+       "t": 132.5,
+       "gameT": 18.19,
+       "x": 1179,
+       "y": 525,
+       "cause": "boss",
+       "voltAtDeath": -2.2
+      },
+      {
+       "t": 149.3,
+       "gameT": 16.82,
+       "x": 177,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -25.2
+      },
+      {
+       "t": 173.7,
+       "gameT": 24.07,
+       "x": 1029,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -13.5
+      },
+      {
+       "t": 200.8,
+       "gameT": 26.63,
+       "x": 1142,
+       "y": 638,
+       "cause": "enemy",
+       "voltAtDeath": -7.9
+      },
+      {
+       "t": 219.4,
+       "gameT": 18.27,
+       "x": 234,
+       "y": 458,
+       "cause": "enemy",
+       "voltAtDeath": -2.2
+      },
+      {
+       "t": 230.9,
+       "gameT": 11.14,
+       "x": 178,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -6.5
+      },
+      {
+       "t": 254.3,
+       "gameT": 23.28,
+       "x": 567,
+       "y": 638,
+       "cause": "enemy",
+       "voltAtDeath": -1.8
+      },
+      {
+       "t": 269.7,
+       "gameT": 14.98,
+       "x": 222,
+       "y": 546,
+       "cause": "boss",
+       "voltAtDeath": -22.9
+      },
+      {
+       "t": 288.6,
+       "gameT": 18.97,
+       "x": 545,
+       "y": 112,
+       "cause": "boss",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 302.7,
+       "gameT": 13.91,
+       "x": 213,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -29.7
+      },
+      {
+       "t": 315.4,
+       "gameT": 12.64,
+       "x": 229,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -5.4
+      },
+      {
+       "t": 334.9,
+       "gameT": 19.26,
+       "x": 1067,
+       "y": 532,
+       "cause": "boss",
+       "voltAtDeath": -5.8
+      },
+      {
+       "t": 350.3,
+       "gameT": 14.84,
+       "x": 238,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -31.5
+      },
+      {
+       "t": 374.9,
+       "gameT": 24.56,
+       "x": 677,
+       "y": 612,
+       "cause": "enemy",
+       "voltAtDeath": -6.2
+      },
+      {
+       "t": 399.9,
+       "gameT": 24.07,
+       "x": 1170,
+       "y": 532,
+       "cause": "boss",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 415.2,
+       "gameT": 15.38,
+       "x": 170,
+       "y": 527,
+       "cause": "boss",
+       "voltAtDeath": -30.2
+      }
+     ],
+     "stuck": [
+      {
+       "x": 0,
+       "y": 0,
+       "s": 420,
+       "why": "boss not beaten in 7 min",
+       "skipped": true
+      }
+     ],
+     "idleS": 449.7,
+     "lessons": [
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 1.6,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 28.9,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 40.5,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 55.9,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 71.3,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 85.8,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 100.7,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 114.5,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 132.9,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 149.7,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 174.3,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 201.4,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 219.9,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 231.3,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 254.8,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 270.1,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 289,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 303.5,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 316,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 335.3,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 350.6,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 375.5,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 400.7,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 415.6,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      }
+     ],
+     "freezes": [
+      {
+       "id": "armor",
+       "x": 200,
+       "heldS": 2.5
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 297,
+       "toX": 296,
+       "s": 4.6,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 172,
+       "toX": 172,
+       "s": 4.5,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 200,
+       "toX": 194,
+       "s": 4,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 179,
+       "toX": 163,
+       "s": 3.8,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -33.4,
+     "voltLowAtX": 230,
+     "hitsTaken": 57,
+     "hitSources": {
+      "boss": 49,
+      "enemy": 8
+     },
+     "tanksUsed": 23,
+     "exploreAttempts": 0,
+     "emptyBarLabels": 2,
+     "beaconsLit": [],
+     "verdict": "too hard",
+     "note": "23 deaths in 7 min, 0 of 6 plates (run 1: 21 deaths, 0 plates). The armor lesson froze once (2.5 s); every retry skipped the name plate. Boss balance unchanged by design."
+    }
+   ]
+  },
+  {
+   "persona": "average gamer",
+   "seed": 23,
+   "reachedStage": 4,
+   "totalS": 937.2,
+   "firstInputToHeroMoveS": 4.9,
+   "note": "WASD + J + K + Shift; reads each freeze; capped 18 min; STUCK skip at Conductor (tower x 7506); boss timeout after 7 min (reached the boss at 8:37, run 1: 13:33)",
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "skippedByTester": false,
+     "timeS": 17.4,
+     "gameTimeS": 12.12,
+     "wallS": 17.4,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 0,
+     "lessons": [
+      {
+       "id": "move",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "double",
+       "kind": "lesson",
+       "shownS": 0,
+       "doneS": 3.2,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "energy",
+       "kind": "lesson",
+       "shownS": 4.4,
+       "doneS": 4.6,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "hurt",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "hurt",
+       "kind": "lesson",
+       "shownS": 5.7,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "walljump",
+       "kind": "lesson",
+       "shownS": 7.1,
+       "doneS": 10.8,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "guardian",
+       "kind": "tip",
+       "shownS": 12.5,
+       "doneS": 14,
+       "didIt": true,
+       "frozenOrLiveS": 1.5
+      }
+     ],
+     "freezes": [
+      {
+       "id": "double",
+       "x": 201,
+       "heldS": 2.97
+      },
+      {
+       "id": "energy",
+       "x": 918,
+       "heldS": 0.24
+      },
+      {
+       "id": "walljump",
+       "x": 1415,
+       "heldS": 2.6
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 1466,
+       "toX": 1656,
+       "s": 3.7,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 2402,
+       "toX": 2571,
+       "s": 3.4,
+       "what": "checkpoint → clear"
+      },
+      {
+       "fromX": 273,
+       "toX": 546,
+       "s": 3,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 933,
+       "toX": 1210,
+       "s": 1.3,
+       "what": "lesson energy → lesson hurt"
+      }
+     ],
+     "voltLow": 86,
+     "voltLowAtX": 1211,
+     "hitsTaken": 1,
+     "hitSources": {
+      "enemy": 1
+     },
+     "tanksUsed": 0,
+     "exploreAttempts": 0,
+     "emptyBarLabels": 0,
+     "beaconsLit": [],
+     "verdict": "good",
+     "note": "Cleared in 17 s (run 1: 27 s), 0 deaths. Freezes: double 3.0 s, energy 0.24 s (a shot in the slow-in ended it), wall jump 2.6 s; guardian tip live (1.5 s)."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "skippedByTester": false,
+     "timeS": 109.5,
+     "gameTimeS": 96.05,
+     "wallS": 109.5,
+     "deaths": [
+      {
+       "t": 79.8,
+       "gameT": 67.04,
+       "x": 5651,
+       "y": 263,
+       "cause": "volt",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 93.4,
+       "gameT": 80.14,
+       "x": 5706,
+       "y": 671,
+       "cause": "enemy",
+       "voltAtDeath": -1.1
+      }
+     ],
+     "stuck": [],
+     "idleS": 2,
+     "lessons": [
+      {
+       "id": "low",
+       "kind": "lesson",
+       "shownS": null,
+       "doneS": null,
+       "didIt": true,
+       "frozenOrLiveS": null,
+       "learnedBeforeShown": true
+      },
+      {
+       "id": "low",
+       "kind": "lesson",
+       "shownS": 36,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "zap",
+       "kind": "tip",
+       "shownS": 5.1,
+       "doneS": 7.1,
+       "didIt": true,
+       "frozenOrLiveS": 2
+      },
+      {
+       "id": "dash",
+       "kind": "tip",
+       "shownS": 7.3,
+       "doneS": 8.9,
+       "didIt": true,
+       "frozenOrLiveS": 1.6
+      },
+      {
+       "id": "beacon",
+       "kind": "tip",
+       "shownS": 19.3,
+       "doneS": 27.1,
+       "didIt": true,
+       "frozenOrLiveS": 7.8
+      },
+      {
+       "id": "burst",
+       "kind": "tip",
+       "shownS": 29.7,
+       "doneS": 32.3,
+       "didIt": true,
+       "frozenOrLiveS": 2.6
+      },
+      {
+       "id": "tank",
+       "kind": "tip",
+       "shownS": 38.1,
+       "doneS": 45,
+       "didIt": true,
+       "frozenOrLiveS": 6.9
+      },
+      {
+       "id": "charge",
+       "kind": "tip",
+       "shownS": 49.6,
+       "doneS": 61.4,
+       "didIt": true,
+       "frozenOrLiveS": 11.8
+      },
+      {
+       "id": "shield",
+       "kind": "tip",
+       "shownS": 64.9,
+       "doneS": 67.2,
+       "didIt": true,
+       "frozenOrLiveS": 2.3
+      }
+     ],
+     "freezes": [
+      {
+       "id": "zap",
+       "x": 636,
+       "heldS": 1.97
+      },
+      {
+       "id": "burst",
+       "x": 3640,
+       "heldS": 2.55
+      },
+      {
+       "id": "charge",
+       "x": 4586,
+       "heldS": 4.62
+      },
+      {
+       "id": "shield",
+       "x": 5425,
+       "heldS": 2.19
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 5519,
+       "toX": 5652,
+       "s": 14.9,
+       "what": "tip shield → death volt"
+      },
+      {
+       "fromX": 4694,
+       "toX": 5706,
+       "s": 11,
+       "what": "checkpoint → death enemy"
+      },
+      {
+       "fromX": 4667,
+       "toX": 5519,
+       "s": 10.6,
+       "what": "checkpoint → tip shield"
+      },
+      {
+       "fromX": 4802,
+       "toX": 5584,
+       "s": 6.2,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -1.9,
+     "voltLowAtX": 3601,
+     "hitsTaken": 7,
+     "hitSources": {
+      "zap": 1,
+      "enemy": 6
+     },
+     "tanksUsed": 3,
+     "exploreAttempts": 11,
+     "emptyBarLabels": 1,
+     "beaconsLit": [
+      2800,
+      6180
+     ],
+     "verdict": "good",
+     "note": "Cleared in 110 s with 2 deaths (run 1: 414 s, 34 deaths). Bitten by the charged field in its tip's slow-in, then dashed through; dash tip at the gap right after. Both deaths in the armor yard (x 5651 empty bar, x 5706 walker), respawned outside the walker's patrol; no gate death."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": true,
+     "skippedByTester": false,
+     "timeS": 189.2,
+     "gameTimeS": 183.02,
+     "wallS": 189.2,
+     "deaths": [
+      {
+       "t": 124.1,
+       "gameT": 121.99,
+       "x": 3026,
+       "y": -537,
+       "cause": "volt",
+       "voltAtDeath": -1
+      },
+      {
+       "t": 151.4,
+       "gameT": 148.98,
+       "x": 3031,
+       "y": 678,
+       "cause": "volt",
+       "voltAtDeath": -2.1
+      }
+     ],
+     "stuck": [],
+     "idleS": 3.5,
+     "lessons": [
+      {
+       "id": "spring",
+       "kind": "tip",
+       "shownS": 26.9,
+       "doneS": 30,
+       "didIt": true,
+       "frozenOrLiveS": 3.1
+      },
+      {
+       "id": "switch",
+       "kind": "tip",
+       "shownS": 181.7,
+       "doneS": 183.9,
+       "didIt": true,
+       "frozenOrLiveS": 2.2
+      }
+     ],
+     "freezes": [
+      {
+       "id": "spring",
+       "x": 2798,
+       "heldS": 2.25
+      },
+      {
+       "id": "switch",
+       "x": 6957,
+       "heldS": 2.58
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 3366,
+       "toX": 6982,
+       "s": 25,
+       "what": "checkpoint → tip switch"
+      },
+      {
+       "fromX": 2708,
+       "toX": 2866,
+       "s": 7.8,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 6982,
+       "toX": 6901,
+       "s": 7.5,
+       "what": "tip switch → clear"
+      },
+      {
+       "fromX": 2823,
+       "toX": 2770,
+       "s": 6.8,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -2,
+     "voltLowAtX": 2956,
+     "hitsTaken": 6,
+     "hitSources": {
+      "enemy": 6
+     },
+     "tanksUsed": 2,
+     "exploreAttempts": 22,
+     "emptyBarLabels": 2,
+     "beaconsLit": [
+      490,
+      1900
+     ],
+     "verdict": "good",
+     "note": "Cleared in 189 s with 2 empty-bar deaths in the first climb (x≈3030) (run 1: 126 s, 2 deaths). Robot yard crossed without a stall this time."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "skippedByTester": true,
+     "timeS": null,
+     "gameTimeS": null,
+     "wallS": 187,
+     "deaths": [
+      {
+       "t": 180.5,
+       "gameT": 180.1,
+       "x": 7506,
+       "y": 570,
+       "cause": "volt",
+       "voltAtDeath": -1.3
+      }
+     ],
+     "stuck": [
+      {
+       "x": 7506,
+       "y": 446,
+       "s": 120,
+       "why": "STUCK >120 s, no progress",
+       "skipped": true
+      }
+     ],
+     "idleS": 123.3,
+     "lessons": [
+      {
+       "id": "dash",
+       "kind": "lesson",
+       "shownS": 3.2,
+       "doneS": 3.5,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "burst2",
+       "kind": "tip",
+       "shownS": 4.8,
+       "doneS": 5,
+       "didIt": true,
+       "frozenOrLiveS": 0.2
+      }
+     ],
+     "freezes": [
+      {
+       "id": "dash",
+       "x": 857,
+       "heldS": 0.19
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 7499,
+       "toX": 7506,
+       "s": 19.4,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 7506,
+       "toX": 7506,
+       "s": 19.2,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 7506,
+       "toX": 7506,
+       "s": 15,
+       "what": "checkpoint → death volt"
+      },
+      {
+       "fromX": 1713,
+       "toX": 4728,
+       "s": 11.7,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -1.2,
+     "voltLowAtX": 7506,
+     "hitsTaken": 1,
+     "hitSources": {
+      "enemy": 1
+     },
+     "tanksUsed": 1,
+     "exploreAttempts": 25,
+     "emptyBarLabels": 1,
+     "beaconsLit": [
+      5460
+     ],
+     "verdict": "confusing",
+     "note": "STUCK 120 s at x 7506 in the climb tower — the same x as run 1 — after 1 death; the stuck arrow was up the whole time pointing at the ledge right over the ball. Up to the tower the stage went smoothly (no bridge-pit falls)."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "skippedByTester": true,
+     "timeS": null,
+     "gameTimeS": null,
+     "wallS": 420.7,
+     "deaths": [
+      {
+       "t": 46.3,
+       "gameT": 43.67,
+       "x": 185,
+       "y": 557,
+       "cause": "enemy",
+       "voltAtDeath": -2.2
+      },
+      {
+       "t": 73.9,
+       "gameT": 24.9,
+       "x": 227,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -10.8
+      },
+      {
+       "t": 95.9,
+       "gameT": 21.6,
+       "x": 324,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -10.8
+      },
+      {
+       "t": 124.3,
+       "gameT": 27.1,
+       "x": 204,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -22.4
+      },
+      {
+       "t": 154.6,
+       "gameT": 29.08,
+       "x": 1140,
+       "y": 584,
+       "cause": "boss",
+       "voltAtDeath": -10.2
+      },
+      {
+       "t": 166.2,
+       "gameT": 11.28,
+       "x": 210,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -27.7
+      },
+      {
+       "t": 197.8,
+       "gameT": 30.14,
+       "x": 366,
+       "y": 470,
+       "cause": "enemy",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 221.3,
+       "gameT": 23.31,
+       "x": 207,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -21.4
+      },
+      {
+       "t": 243.3,
+       "gameT": 20.99,
+       "x": 226,
+       "y": 590,
+       "cause": "boss",
+       "voltAtDeath": -31.2
+      },
+      {
+       "t": 271,
+       "gameT": 27.15,
+       "x": 177,
+       "y": 603,
+       "cause": "boss",
+       "voltAtDeath": -27.5
+      },
+      {
+       "t": 295.6,
+       "gameT": 24.15,
+       "x": 1195,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -29.2
+      },
+      {
+       "t": 315.2,
+       "gameT": 19.8,
+       "x": 211,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -5.5
+      },
+      {
+       "t": 340.4,
+       "gameT": 25.02,
+       "x": 143,
+       "y": 548,
+       "cause": "enemy",
+       "voltAtDeath": -10.5
+      },
+      {
+       "t": 361.2,
+       "gameT": 20.67,
+       "x": 286,
+       "y": 638,
+       "cause": "boss",
+       "voltAtDeath": -14.5
+      },
+      {
+       "t": 380.9,
+       "gameT": 19.65,
+       "x": 1181,
+       "y": 526,
+       "cause": "boss",
+       "voltAtDeath": -0.8
+      },
+      {
+       "t": 413.1,
+       "gameT": 30.85,
+       "x": 255,
+       "y": 638,
+       "cause": "volt",
+       "voltAtDeath": -1.6
+      }
+     ],
+     "stuck": [
+      {
+       "x": 0,
+       "y": 0,
+       "s": 420,
+       "why": "boss not beaten in 7 min",
+       "skipped": true
+      }
+     ],
+     "idleS": 429.8,
+     "lessons": [
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 1.7,
+       "doneS": 49.9,
+       "didIt": true,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "armor",
+       "kind": "lesson",
+       "shownS": 46.7,
+       "doneS": null,
+       "didIt": false,
+       "frozenOrLiveS": null
+      },
+      {
+       "id": "strike",
+       "kind": "tip",
+       "shownS": 68.7,
+       "doneS": 71.2,
+       "didIt": true,
+       "frozenOrLiveS": 2.5
+      }
+     ],
+     "freezes": [
+      {
+       "id": "armor",
+       "x": 200,
+       "heldS": 2.28
+      },
+      {
+       "id": "strike",
+       "x": 183,
+       "heldS": 2.47
+      }
+     ],
+     "pacingGaps": [
+      {
+       "fromX": 975,
+       "toX": 917,
+       "s": 4.1,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 233,
+       "toX": 322,
+       "s": 3.8,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 917,
+       "toX": 810,
+       "s": 3.6,
+       "what": "checkpoint → checkpoint"
+      },
+      {
+       "fromX": 206,
+       "toX": 38,
+       "s": 3.6,
+       "what": "checkpoint → checkpoint"
+      }
+     ],
+     "voltLow": -31.1,
+     "voltLowAtX": 268,
+     "hitsTaken": 58,
+     "hitSources": {
+      "boss": 47,
+      "enemy": 11
+     },
+     "tanksUsed": 16,
+     "exploreAttempts": 0,
+     "emptyBarLabels": 1,
+     "beaconsLit": [],
+     "verdict": "too hard",
+     "note": "16 deaths in 7 min; cracked one plate at ~50 s (the armor lesson learned) but never cleared. The strike tip came only after 20 s of fight time. Boss balance unchanged by design."
+    }
+   ]
+  }
+ ],
+ "fixChecks": [
+  {
+   "id": "F1",
+   "status": "verified",
+   "evidence": "Double lesson (fresh Spark, held right): timeScale 1.00 on frame 1 → 0.61 @0.25 s → 0.20 @0.5 s → 0.01 @0.75 s → 0 at 0.83 s; words/marks on frame 1 (render.lesson set on the first slowed frame); countdown max 2.25 s (0.75 + 1.5); a left press 0.0 s in turned vx +360 → −60 by 0.23 s (ts 0.68) → −360 by 0.36 s: the hero steers while it slows. Tips the same: zap 2.40/1.97 s, dash 2.45 s, discharge 2.48/2.55 s, spring 2.23/2.25 s held in the persona runs.",
+   "screenshot": "d2-0-lesson-double-slow-in.webp"
+  },
+  {
+   "id": "F2",
+   "status": "verified",
+   "evidence": "Every lesson/tip arrow seen in 27 screenshots is a painted one (straight yellow pointer, cream hint arrows for arcs and subject pointers); countdown ring painted (ring + lit arc); skip button = yellow plate with the fast-forward icon. One visual nit: the countdown ring sits at the top centre and on the Gunner it lands on the boss itself, covering its face and the ✗ (D2-11).",
+   "screenshot": "d2-0-lesson-double-frozen.webp"
+  },
+  {
+   "id": "F3",
+   "status": "partial",
+   "evidence": "Guardian, tank, beacon and hop tips never slowed the world (min timeScale 1.0 in both runs and in the tank/hop checks). A HELD right key ended the coachless spring tip at 2.25 s. Tips and hurt/low panels respected the 10 s gap (e.g. zap end → low 10.5 s; burst end → shield 9.9 s → shown live; Conductor dash lesson → discharge tip live 2 s later). BUT the core Spark lessons are outside the rule: double → energy → wall jump froze 1.75–3.3 s apart in both runs (D2-7).",
+   "screenshot": "d2-2-tip-spring-held-key.webp"
+  },
+  {
+   "id": "F4",
+   "status": "partial",
+   "evidence": "Spark freezes: 3 per persona (kid 2.28 + 0.13 + 2.6 = 5.0 s held; avg 2.97 + 0.24 + 2.6 = 5.8 s) vs run 1 up to 6 in 47 s. Energy lesson, answering player (J after the countdown, held 1.5 s): 3.88 s total (birth slow-in 2.37 s + charge hold 1.5 s). Idle player: 6.68 s (birth 3.66 s, then the charge phase holds the foes 3.0 s while the hero is free) — over the ~5 s target. In both persona runs a click during the 0.75 s slow-in fired a shot and finished the lesson in 0.13 / 0.24 s, so the HOLD part never showed (D2-4).",
+   "screenshot": "d2-0-lesson-energy-charge-hold.webp"
+  },
+  {
+   "id": "F5",
+   "status": "partial",
+   "evidence": "Gap Run vault switch: tip \"burst\" (HOLD BURST: IT PASSES THROUGH WALLS, K + right mouse) for both personas and in the check, never \"SHOOT THE SWITCH\". Conductor lift switch: \"burst2\" (K HOLD, live because the dash lesson had frozen 2 s earlier) for both. The shield tip names the discharge, but in both runs it came at the SECOND shielded walker (armor yard, x 5424–5531), not the first (x 3060): the beacon tip (live 7 s) and the vault tip held the slot while the ball passed it (D2-9).",
+   "screenshot": "d2-1-tip-discharge-vault.webp"
+  },
+  {
+   "id": "F6",
+   "status": "partial",
+   "evidence": "Jump into the field: Volt 92.2 → 65.4 (−26.8) and thrown back (vx −420). Dash: crossed (x 1182 past the field's end 880) untouched. Walking in hurt both personas (hit source \"zap\"). Tip \"CHARGED FIELD! ONLY A DASH GETS THROUGH\" shows the dash key. Dash tip at the gaps shows ␣ ␣ › E and fired with the ball inside the pit (kid at 28.4 s; check: shown, seq jump,jump,dash). BUT the field tip triggers only ~22–60 units before the field, and both personas were bitten during its slow-in (\"OUCH!\" in the tip's first second) (D2-3).",
+   "screenshot": "d2-1-tip-zap-bitten-in-slow-in.webp"
+  },
+  {
+   "id": "F7",
+   "status": "verified",
+   "evidence": "Check (Spark, 1 tank): at 20 % beside the open gate → no tip; at 40–45 % → no tip; at 29.4 % → tip, never frozen (timeScale 1.0); T pressed → tip gone 0.09 s later, Volt 100, tanks 0 (run 1: froze 12 s after T). Persona runs: shown at 9.6 % (kid) and 15.4 % (avg), live 10 s / 6.9 s, no freeze.",
+   "screenshot": "d2-1-tip-tank-arrow-past-field.webp"
+  },
+  {
+   "id": "F8",
+   "status": "verified",
+   "evidence": "Gate guardian deaths: 0 (kid) and 0 (avg) vs run 1 2 and 33. Armor-yard deaths (avg x 5651/5706) respawned at x 5264, outside the walker's 5280–5510 patrol; no loop (cleared after 2). Armor-yard walker 250 HP (run 1: 500). Low arrow at x 5480 before the shut door (5740): points at the capsule at 5180, not the BIG one at 5820 behind the door. Gap Run has 7 raised ledges (run 1: 4) and 2 beacons (2800, 6180; run 1: 4).",
+   "screenshot": "d2-1-low-arrow-before-door.webp"
+  },
+  {
+   "id": "F9",
+   "status": "verified",
+   "evidence": "Conductor is gentle: the kid's two tower deaths (x 7506, 7219) respawned at 7506 and 7201 (run 1: second death → x 110). Beacon at 5460 stands 100 before the moving bridge (5560–5830) and was lit by the kid at 31 s. Closest beacon pairs, stages 1–5: Spark 1 beacon, Gap Run 3380, Generator Yard 669, Conductor 866 — none under 400.",
+   "screenshot": "d2-3-beacon-before-bridge.webp"
+  },
+  {
+   "id": "F10",
+   "status": "verified",
+   "evidence": "Generator Yard: BIG capsule in the climb's first room (x 2821, y 500) and a BIG one right past the barricade (x 4430; barricade 4315–4395). Conductor gauntlet: hop from the middle ledge (7100, 390) to the upper-left ledge (6950, 380) with real keys landed both with one jump (apex y 245, slab underside 244) and a double jump; no bonk.",
+   "screenshot": "d2-3-gauntlet-room.webp"
+  },
+  {
+   "id": "F11",
+   "status": "partial",
+   "evidence": "No mech/punch tips in either run (not in TIP_IDS). Hop tip: shown after ~6 s riding without progress, never frozen (timeScale 1.0), check x 3552 and kid x 4754. A discharge 0.35 s after boarding did not eject (still aboard). BUT at x 4754 the suit stood on the dead lift beside the crag with generator A still whole — the fix there is to punch the generator; the tip told the kid to hop out, it did and got STUCK (D2-1).",
+   "screenshot": "d2-2-tip-hop-at-generator.webp"
+  },
+  {
+   "id": "F12",
+   "status": "partial",
+   "evidence": "First entry: name plate shown (intro 0.9 s left when sampled). Retry 1 and 2: intro 0, no plate (both persona runs: plate shot only once in 23/16 deaths). First 20 s: only the armor lesson (avg's strike tip came at 21.96 s of fight time). BROKEN part: after the 2nd death tut.guideKind = \"perch\" but guideT = 0 and no arrow — game.js loadLevel calls tut.pointAt(\"perch\", 6) and two lines later tut.onLevel(i), which zeroes guideT (D2-2).",
+   "screenshot": "d2-4-retry-2-no-perch-arrow.webp"
+  },
+  {
+   "id": "F13",
+   "status": "verified",
+   "evidence": "volt.fx.emptyBar (\"OUT OF ENERGY\") spawned on every empty-bar death: kid 4 in Generator Yard + 2 on Gunner, avg 1 on Gap Run, 2 on Generator Yard, 1 on Conductor, 1 on Gunner.",
+   "screenshot": "d2-1-out-of-energy.webp"
+  },
+  {
+   "id": "F15",
+   "status": "partial",
+   "evidence": "A full charge into a shielded walker (36 HP, shield up) took it to −75 HP and killed it with the shield still up — 20 % of a full charge outkills the walker. 4 tap shots from 170 units changed nothing measurable (inconclusive). Discharge tap: shield popped, 36 → 22 HP; a held discharge finished it. The ✗ over a grazed foe was not captured (D2-8).",
+   "screenshot": null
+  },
+  {
+   "id": "F16",
+   "status": "partial",
+   "evidence": "Walking into the summit door entered the B-side; after the core run the reloaded stage reported the door sealed ([true]) and walking into it did not enter (reentered false). The darkened/barred/tick look was not captured in a screenshot (the pinned setups fell off the narrow door ledge).",
+   "screenshot": null
+  },
+  {
+   "id": "F17",
+   "status": "partial",
+   "evidence": "Conductor tower: the painted arrow appeared for both personas after the 8 s stall (kid and avg screenshots at x 7439–7506) — but it points at the 60-wide ledge (x 7480–7540, y 420) directly over the ball's perch beside the tower wall, which a hop from there meets from below; both still sat there 120 s (D2-5). Generator Yard chimney (first climb room, wall kicks): 9.5 s stalled on its floor, no arrow (the room has no ledges to point at) (D2-10).",
+   "screenshot": "d2-3-tower-stuck-arrow-overhead.webp"
+  },
+  {
+   "id": "F18",
+   "status": "verified",
+   "evidence": "Gap Run caged switch: keycap K / painted mouse (right button lit) / painted discharge icon + HOLD. Generator Yard charge spot: keycap J / painted mouse (left) / painted beam icon + HOLD.",
+   "screenshot": "d2-1-hold-hint-caged-switch.webp"
+  }
+ ],
+ "flaws": [
+  {
+   "id": "D2-1",
+   "stage": 2,
+   "where": "Generator Yard robot yard, x≈4754 (dead lift beside the crag, generator A intact) — NEW, caused by the hop tip",
+   "kind": "onboarding",
+   "severity": 4,
+   "evidence": "Kid in the suit pushing at the crag for 6 s → tip \"STUCK? HOP OUT, GO ON FOOT\" (d2-2-tip-hop-at-generator). It hopped out; on foot the 500-tall crag cannot be climbed (d2-2-on-foot-at-crag), it died of an empty bar at x 4796 and spent 120 s at x 3470 (d2-2-STUCK-robot-yard). 98.5 s passed after the hop tip with nothing new. Run 1's kid cleared this stage (241 s).",
+   "screenshot": "d2-2-tip-hop-at-generator.webp",
+   "suggestion": "No hop tip while a fists-only breakable (machine/steel) is in reach or a lift there is unpowered; point at the generator (\"PUNCH IT\") instead. Reserve the hop tip for real dead ends (the suit's min/dock)."
+  },
+  {
+   "id": "D2-2",
+   "stage": 4,
+   "where": "Gunner, retry after the 2nd death — perch arrow",
+   "kind": "bug",
+   "severity": 4,
+   "evidence": "Retry 2: tut.guideKind \"perch\", tut.guideT 0, tut.render.arrow null; nothing on screen (d2-4-retry-2-no-perch-arrow). game.js loadLevel: line 466 tut.pointAt(\"perch\", 6), line 468 tut.onLevel(i) — tutorial.js onLevel sets this.guideT = 0.",
+   "screenshot": "d2-4-retry-2-no-perch-arrow.webp",
+   "suggestion": "Call pointAt after tut.onLevel (or keep guideT in onLevel when the same level reloads)."
+  },
+  {
+   "id": "D2-3",
+   "stage": 1,
+   "where": "Gap Run charged field x 730 (first obstacle of stage 2) — NEW",
+   "kind": "onboarding",
+   "severity": 3,
+   "evidence": "Both personas were bitten while the zap tip slowed in: tip at x 630–666 with the field at 730 (22–60 units), \"OUCH!\" in the tip's first second (d2-1-tip-zap-bitten-in-slow-in). Kid: 70 % → under 30 % in ~10 s (low lesson at 13.8 s), 9.6 % at the tank tip, 1 % at the vault 45 s later. Each bite is 26 % (zapDrain).",
+   "screenshot": "d2-1-tip-zap-bitten-in-slow-in.webp",
+   "suggestion": "Trigger the zap tip farther out (≥ RAMP_TRAVEL × run speed + 40) or clamp the hero at the field's lip during the slow-in like the dash lesson does; consider a softer first bite on a gentle stage."
+  },
+  {
+   "id": "D2-4",
+   "stage": 0,
+   "where": "Spark energy lesson x≈780–940 — NEW side effect of the slow-in",
+   "kind": "onboarding",
+   "severity": 3,
+   "evidence": "Both personas fired a shot during the 0.75 s slow-in (the patrol is right ahead), which completes the lesson: energy freeze 0.13 s (kid) / 0.24 s (avg); the charge phase (HOLD) never showed. Run 1: kid 2.1 → 5.3 s with the charge phase. The kid then never held a charge before the boss (0/6 plates in 7 min).",
+   "screenshot": "d2-0-energy-skipped-by-shot.webp",
+   "suggestion": "Let a shot during the birth slow-in count only as \"seen the bar\", then still run the HOLD phase; or swallow shots in the first RAMP of this one lesson."
+  },
+  {
+   "id": "D2-5",
+   "stage": 3,
+   "where": "Conductor climb tower t2, x≈7439–7506 — remaining (run 1 D7)",
+   "kind": "clarity",
+   "severity": 3,
+   "evidence": "Both personas STUCK 120 s at the same x as run 1's average gamer (7506). The new stuck arrow points at the 60-wide ledge x 7480–7540 / y 420 directly over the ball's perch by the tower wall (d2-3-tower-stuck-arrow-overhead); a hop up meets it from below; the way on is to step off left. Kid also died twice on the tower's traps.",
+   "screenshot": "d2-3-tower-stuck-arrow-overhead.webp",
+   "suggestion": "Skip ledges whose underside is over the ball (|dx| < ball width) when choosing the arrow's target, or point at the step-off side first; widen the head-room under that ledge."
+  },
+  {
+   "id": "D2-6",
+   "stage": 2,
+   "where": "Generator Yard barricade, x≈4243–4281 — remaining (run 1 D6)",
+   "kind": "pacing",
+   "severity": 3,
+   "evidence": "Kid: 3 empty-bar deaths in 30 s at the barricade, out of the suit, shooting steel (OUT OF ENERGY each time); 32 explore attempts in the yard. The avg crossed the yard cleanly this time.",
+   "screenshot": "d2-2-STUCK-robot-yard.webp",
+   "suggestion": "A hint when shots hit steel (\"FISTS ONLY\" + the suit), and refuse/flash shots on steel rather than spend Volt on them."
+  },
+  {
+   "id": "D2-7",
+   "stage": 0,
+   "where": "Spark, first 15 s",
+   "kind": "pacing",
+   "severity": 2,
+   "evidence": "double → energy → wall jump froze 1.75–3.3 s apart in both runs (avg: double ends 7.95 s, energy 9.70 s, ends 9.94, wall jump 12.05 s). FREEZE_GAP is applied only to tips and the hurt/low panels.",
+   "screenshot": "d2-0-lesson-double-frozen.webp",
+   "suggestion": "Acceptable for the core three if each stays short; otherwise make the wall-jump lesson live when another freeze ended < 5 s ago."
+  },
+  {
+   "id": "D2-8",
+   "stage": 1,
+   "where": "Shielded walkers (36 HP) — side effect of the 20 % graze",
+   "kind": "difficulty",
+   "severity": 2,
+   "evidence": "A full charge killed a shielded walker through its shield (36 → −75 HP, shield still up). The discharge is now optional for anyone who charges; the shield tip \"DISCHARGE POPS IT, THEN SHOOT\" teaches a step a charger never needs.",
+   "screenshot": null,
+   "suggestion": "Opinion: fine for the gentle stages; if the discharge must stay meaningful, cap a graze at e.g. 40 % of the foe's HP per shot."
+  },
+  {
+   "id": "D2-9",
+   "stage": 1,
+   "where": "Gap Run first shielded walker x≈2980–3200",
+   "kind": "onboarding",
+   "severity": 2,
+   "evidence": "The shield tip showed at the armor-yard walker (kid x 5531 at 59.5 s, avg x 5424 at 64.9 s), never at the first walker: the beacon tip (live 7–8 s, x 2455) and the vault tip held the slot while the ball passed it.",
+   "screenshot": "d2-1-tip-shield-second-walker.webp",
+   "suggestion": "Give the shield tip priority over the beacon pointer (or end the beacon pointer once the beacon is lit)."
+  },
+  {
+   "id": "D2-10",
+   "stage": 2,
+   "where": "Generator Yard climb, first room (chimney)",
+   "kind": "clarity",
+   "severity": 2,
+   "evidence": "Fix check: 9.5 s stalled on the chimney floor (x 2290) → tut.render.arrow null: the wall-kick room has no ledge to point at.",
+   "screenshot": null,
+   "suggestion": "In a chimney, point the arrow up the shaft (or replay the wall-jump coach live)."
+  },
+  {
+   "id": "D2-11",
+   "stage": 4,
+   "where": "Gunner armor lesson; Gap Run low arrow at the field",
+   "kind": "visual",
+   "severity": 2,
+   "evidence": "The countdown ring (top centre) is drawn on the boss and covers its face and the red ✗ (d2-4-armor-lesson-ring-over-boss). On Gap Run the low-Volt arrow pointed at a capsule on the far side of the charged field while the kid was at 9 % in front of it (d2-1-tip-tank-arrow-past-field). The countdown also reads \"3\" for a 2.25 s count.",
+   "screenshot": "d2-4-armor-lesson-ring-over-boss.webp",
+   "suggestion": "Move the ring off the spotlight when they overlap; skip capsules behind a zap for the low arrow, like the shut-door rule."
+  },
+  {
+   "id": "D2-12",
+   "stage": 4,
+   "where": "Gunner (first boss) — balance deliberately unchanged, not a regression",
+   "kind": "difficulty",
+   "severity": 4,
+   "evidence": "Kid: 23 deaths, 0/6 plates in 7 min (run 1: 21, 0). Avg: 16 deaths, one plate cracked at ~50 s, no clear (run 1 avg reached the boss only at 13:33). The perch arrow meant to help after 2 deaths never shows (D2-2).",
+   "screenshot": "d2-4-kid-7min-no-crack.webp",
+   "suggestion": "Fix D2-2 first, then re-measure; see run 1 D2 for the balance options."
+  }
+ ],
+ "onboarding": {
+  "first30s": "Page to playable 2.5 s; hero shown with the fly-by 1.7 s later; the first key press moved the hero at 4.4 s (kid) / 4.9 s (avg) after navigation (run 1: 8.5 / 9.8 s). Within 30 s both had seen double, energy, wall jump and the guardian tip and cleared Spark (21 / 17 s). Every freeze now slows in and keeps the hero steerable; the guardian tip no longer stops anything. The energy lesson was cut to 0.1–0.2 s by a shot in its slow-in, so the charge (HOLD) was not taught.",
+  "first60s": "Result card, Next → Gap Run at 26–28 s. The charged field is the first thing: both were bitten while its tip slowed in, then dashed through (kid after a second bite, Volt under 30 % at 13.8 s into the stage, low lesson + tank tip back to back). Dash tip at the gaps (avg 2 s after the field; kid from inside the pit).",
+  "first90s": "Gap Run flows: discharge tip on the vault, beacon, tank tip without a freeze. No gate death loop — the kid cleared Gap Run at 1:44 total, the avg at 2:15 with 2 armor-yard deaths. The first-90-s quit point of run 1 (the gate guardian, the 12 s tank freeze) is gone on desktop. The next quit points are later: the robot yard (kid, minute 4–6) and the Conductor tower (both, minute 8–9).",
+  "lessonsThatFail": [
+   "energy/charge lesson skipped by a shot during its slow-in (both personas) — D2-4",
+   "charged-field tip fires too late: bitten during its slow-in (both) — D2-3",
+   "hop tip at the dead lift tells the player to leave the suit the passage needs — D2-1",
+   "shield tip lands on the second walker, not the first — D2-9",
+   "stuck arrow points at a ledge directly overhead (Conductor tower) / missing in the chimney — D2-5, D2-10",
+   "boss perch arrow after 2 deaths never shows — D2-2"
+  ],
+  "verdict": "Much better than run 1 in the first two stages: Spark in 17–21 s and Gap Run in 76–110 s with 0–2 deaths (run 1: up to 34). The new slow-in works and the freezes are short. What still costs a first-timer: the charged field bites during its own tip, the charge is never taught in Spark, the robot yard (now made worse for a masher by the misplaced hop tip) and the Conductor tower ledge, then a boss nobody cleared."
+ },
+ "stageVerdicts": [
+  {
+   "index": 0,
+   "name": "Spark",
+   "verdict": "good",
+   "run1": "good",
+   "oneLine": "Cleared in 17–21 s, 0 deaths; 3 short slow-in freezes; the charge lesson gets skipped by a stray shot."
+  },
+  {
+   "index": 1,
+   "name": "Gap Run",
+   "verdict": "good",
+   "run1": "too hard",
+   "oneLine": "76–110 s, 0–2 deaths (run 1: 83–414 s, 2–34); the gate loop is gone; the charged field bites during its tip."
+  },
+  {
+   "index": 2,
+   "name": "Generator Yard",
+   "verdict": "confusing",
+   "run1": "confusing",
+   "oneLine": "Avg 189 s clean-ish; the kid STUCK in the robot yard after the new hop tip sent it out of the suit at the generator lift."
+  },
+  {
+   "index": 3,
+   "name": "Conductor",
+   "verdict": "confusing",
+   "run1": "too hard",
+   "oneLine": "Forgiving now (respawns in place, beacon before the bridge) and fast to the tower, but both STUCK 120 s at the tower ledge x≈7506 that the arrow points at from below."
+  },
+  {
+   "index": 4,
+   "name": "Gunner",
+   "verdict": "too hard",
+   "run1": "too hard",
+   "oneLine": "Kid 23 deaths 0/6 plates, avg 16 deaths 1 plate in 7 min; plate skipped on retries, but the perch arrow never shows (bug). Balance unchanged by design."
+  }
+ ],
+ "vsRun1": [
+  {
+   "metric": "first key press → hero moves (s after navigation)",
+   "run1": "kid 8.5, avg 9.8",
+   "run2": "kid 4.4, avg 4.9"
+  },
+  {
+   "metric": "Spark clear time / deaths",
+   "run1": "kid 30.7 s / 0, avg 26.9 s / 0",
+   "run2": "kid 20.9 s / 0, avg 17.4 s / 0"
+  },
+  {
+   "metric": "freezes in Spark (count, total held)",
+   "run1": "up to 6 in 47 s (energy birth+charge ~3 s, wall jump, guardian 1.9 s, beacon 1.9 s, hurt)",
+   "run2": "kid 3 (5.0 s), avg 3 (5.8 s); guardian and beacon tips never freeze"
+  },
+  {
+   "metric": "Gap Run clear time / deaths",
+   "run1": "kid 83 s / 2, avg 414.3 s / 34",
+   "run2": "kid 76.3 s / 0, avg 109.5 s / 2"
+  },
+  {
+   "metric": "Gap Run gate-guardian deaths",
+   "run1": "kid 2, avg 33",
+   "run2": "kid 0, avg 0"
+  },
+  {
+   "metric": "Gap Run Volt left / hits on the clear card (kid)",
+   "run1": "6 % / 20",
+   "run2": "68 % / 8"
+  },
+  {
+   "metric": "tank tip freeze after pressing T",
+   "run1": "12 s",
+   "run2": "never frozen; ends 0.09 s after T"
+  },
+  {
+   "metric": "Generator Yard clear time / deaths",
+   "run1": "kid 241 s / 4, avg 125.9 s / 2",
+   "run2": "kid STUCK after 259 s / 4 (robot yard), avg 189.2 s / 2"
+  },
+  {
+   "metric": "Conductor",
+   "run1": "kid STUCK (robot x 4703) / 4 deaths incl. restart from x 110; avg STUCK x 7499 / 9 deaths",
+   "run2": "kid STUCK tower x 7439 after 170 s / 2 deaths (respawned in place); avg STUCK tower x 7506 after 187 s / 1 death"
+  },
+  {
+   "metric": "Gunner (7 min cap)",
+   "run1": "kid 21 deaths 0/6 plates; avg reached it at 13:33",
+   "run2": "kid 23 deaths 0/6; avg 16 deaths, 1 plate at ~50 s, no clear (reached at 8:37)"
+  },
+  {
+   "metric": "stuck spots (>120 s skips)",
+   "run1": "kid: Conductor robot x 4703; avg: Conductor tower x 7499",
+   "run2": "kid: Generator Yard robot yard x 3470, Conductor tower x 7439; avg: Conductor tower x 7506"
+  },
+  {
+   "metric": "first 90 s",
+   "run1": "Spark fine, then Gap Run gate loop + 12 s tank freeze = first quit point",
+   "run2": "Spark + most of Gap Run cleared inside 90–135 s; only the charged-field bites hurt"
+  }
+ ],
+ "summary": "Run 2 on desktop confirms most fixes. Freezes now slow in over 0.75 s while the hero can still steer, their words show from the first frame, and the countdown is 2.25 s. Spark took 17–21 s with 3 short freezes. Gap Run is no longer a wall: 76–110 s with 0–2 deaths (run 1: up to 34) and no death at the gate. The vault gets the discharge tip and the tank tip ends the moment T is pressed. Conductor now respawns you in place, with a beacon before the bridge. Four problems remain or are new. (1) The new \"STUCK? HOP OUT\" tip fires at the Generator Yard's dead lift, where the suit is needed to punch the generator; the kid followed it and got stuck, which it did not in run 1. (2) The Gunner's perch arrow after two deaths never shows, because loadLevel resets it right after setting it. (3) Both players were bitten by the charged field while its own tip was slowing in. A stray shot during the slow-in also skips Spark's charge (HOLD) lesson. (4) Both players still got stuck at the Conductor tower ledge x≈7506, where the new stuck arrow points at a ledge directly overhead. The boss is unchanged and nobody cleared it."
+}

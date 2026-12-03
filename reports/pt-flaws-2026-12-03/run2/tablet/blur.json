@@ -1,0 +1,111 @@
+{
+ "tool": "render-sharpness-guard blur-probe.mjs image (probed on the lossless PNG before WebP encode)",
+ "note": "1180x820 css, dpr 2 (2360x1640)",
+ "results": {
+  "t2-1-spawn-button-arc.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.145,
+   "source": "probe-spawn.png"
+  },
+  "t2-1-lesson-energy.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.171,
+   "source": "0005-lesson-energy-s0.png"
+  },
+  "t2-1-gate-hero-under-beam-faded.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.198,
+   "source": "fx-spark-gate-hero-under-button.png"
+  },
+  "t2-1-exit-chargeup-behind-buttons.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.161,
+   "source": "fx-spark-exit-chargeup-glyphs.png"
+  },
+  "t2-1-tank-tip-no-freeze.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.176,
+   "source": "fx-tank-tip.png"
+  },
+  "t2-2-kid-zap-death-loop.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.178,
+   "source": "0044-death-s1.png"
+  },
+  "t2-2-dash-tip-subject-under-buttons.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.196,
+   "source": "0089-tip-dash-s1.png"
+  },
+  "t2-2-dash-tip-from-pit.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.179,
+   "source": "fx-gap-dash-tip-pit.png"
+  },
+  "t2-2-zap-dash-across.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.163,
+   "source": "fx-gap-zap-dash.png"
+  },
+  "t2-2-vault-discharge-tip.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.203,
+   "source": "fx-gap-vault-switch-tip.png"
+  },
+  "t2-2-shield-tip.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.2,
+   "source": "fx-gap-shield-tip.png"
+  },
+  "t2-2-out-of-energy-hold-hint.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.21,
+   "source": "0109-death-s1.png"
+  },
+  "t2-3-hop-tip-at-robot-start.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.189,
+   "source": "0244-tip-hop-s2.png"
+  },
+  "t2-3-robot-yard-on-foot-stuck.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.19,
+   "source": "0415-stuck-s2.png"
+  },
+  "t2-3-kid-fist-wall-on-foot-stuck.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.195,
+   "source": "0468-stuck-s2.png"
+  },
+  "t2-3-climb-death-under-beam-button.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.196,
+   "source": "0191-death-s2.png"
+  },
+  "t2-4-lift-discharge-tip.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.183,
+   "source": "0474-tip-burst-s3.png"
+  },
+  "t2-4-tower-ledge-arrow.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.213,
+   "source": "fx-cond-tower-stuck-arrow.png"
+  },
+  "t2-4-kid-tower-death-loop.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.198,
+   "source": "0654-stuck-s3.png"
+  },
+  "t2-5-retry-no-perch-arrow.webp": {
+   "verdict": "SHARP",
+   "meanDrop": 0.181,
+   "source": "fx-gunner-retry-perch-arrow.png"
+  },
+  "t2-5-hero-under-dash.webp": {
+   "verdict": "SOFT",
+   "meanDrop": 0.154,
+   "source": "0750-hero-under-dash-s4.png"
+  }
+ }
+}

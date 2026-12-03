@@ -1,0 +1,2444 @@
+{
+ "profile": "tablet-landscape",
+ "device": "1180x820 css, dpr 2, isMobile+hasTouch, iPad Safari UA, headless system Chrome (private profile, muted), CDP touch only",
+ "build": "b313ba6",
+ "runs": [
+  {
+   "persona": "young kid on the family iPad",
+   "seed": 11,
+   "reachedStage": 4,
+   "totalS": 840.05,
+   "firstInput": {
+    "firstInputS": 3.188,
+    "firstMove": [
+     4.036,
+     "first movement",
+     0.37
+    ]
+   },
+   "inputs": {
+    "jumps": 957,
+    "shots": 780,
+    "bursts": 149,
+    "dashes": 165
+   },
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "timeS": 21.5,
+     "gameClockS": 12.3,
+     "frozenByLessonsS": 3.54,
+     "deaths": [],
+     "stuck": [],
+     "idleS": 5.6,
+     "minVolt": 75,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 36.12,
+       "v0": 3,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "move",
+       "shownS": null,
+       "doneS": 0.5,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "shownS": 0.7,
+       "doneS": 1.3,
+       "didIt": true
+      },
+      {
+       "id": "double",
+       "shownS": null,
+       "doneS": 3.4,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "shownS": 6.2,
+       "doneS": 10.9,
+       "didIt": true
+      },
+      {
+       "id": "tip:guardian",
+       "shownS": 12.1,
+       "doneS": 14.7,
+       "didIt": null,
+       "froze": false
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:energy/birth",
+       "durS": 0.34,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.13,
+         0.71
+        ],
+        [
+         0.25,
+         0.51
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        360
+       ]
+      },
+      {
+       "src": "lesson:walljump/freeze",
+       "durS": 3.2,
+       "ramp": [
+        [
+         0.03,
+         0.87
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.26,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.51,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.76,
+         0
+        ],
+        [
+         1.68,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        1050
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-beam-faded": 4,
+      "under-radial-faded": 37
+     },
+     "pacingGaps": [],
+     "verdict": "good",
+     "note": "Cleared in 21.5 s (12.3 s game clock), 0 deaths. Energy lesson ended after 0.34 s (the kid fired at once), wall-jump freeze 3.2 s, guardian tip did not stop the world. Half of run 1's 44.6 s."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "timeS": 134.6,
+     "gameClockS": 111.3,
+     "frozenByLessonsS": 11.09,
+     "deaths": [
+      {
+       "t": 18.8,
+       "x": 607,
+       "y": 312,
+       "cause": "zap"
+      },
+      {
+       "t": 29.3,
+       "x": 686,
+       "y": 678,
+       "cause": "zap"
+      },
+      {
+       "t": 38.2,
+       "x": 584,
+       "y": 222,
+       "cause": "zap"
+      },
+      {
+       "t": 46.2,
+       "x": 619,
+       "y": 328,
+       "cause": "zap"
+      },
+      {
+       "t": 55.3,
+       "x": 650,
+       "y": 425,
+       "cause": "zap"
+      },
+      {
+       "t": 83.3,
+       "x": 4141,
+       "y": 613,
+       "cause": "volt"
+      },
+      {
+       "t": 111.3,
+       "x": 5636,
+       "y": 347,
+       "cause": "enemy"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 533,
+       "y": 138,
+       "s": 40.3,
+       "why": "no new ground for 40 s"
+      },
+      {
+       "x": 768,
+       "y": 699,
+       "s": 8.7,
+       "why": "no new ground for 9 s"
+      },
+      {
+       "x": 5767,
+       "y": 699,
+       "s": 26,
+       "why": "no new ground for 26 s"
+      }
+     ],
+     "idleS": 31.9,
+     "minVolt": -28,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 36.12,
+       "v0": 3,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "hurt",
+       "shownS": 1.6,
+       "doneS": 1.6,
+       "didIt": true
+      },
+      {
+       "id": "low",
+       "shownS": 9.3,
+       "doneS": 9.3,
+       "didIt": true
+      },
+      {
+       "id": "tip:zap",
+       "shownS": 1.4,
+       "doneS": 13.1,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:dash",
+       "shownS": 62.9,
+       "doneS": 68.8,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:beacon",
+       "shownS": 72.7,
+       "doneS": 80.4,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:charge",
+       "shownS": 89.8,
+       "doneS": 99,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:shield",
+       "shownS": 122.4,
+       "doneS": 125.9,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:hurt/freeze",
+       "durS": 2.72,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         1.4,
+         0.02
+        ],
+        [
+         1.42,
+         0.02
+        ],
+        [
+         1.43,
+         0.01
+        ]
+       ],
+       "heroVxDuringRamp": [
+        -363,
+        222
+       ]
+      },
+      {
+       "src": "tip:dash",
+       "durS": 2.92,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.27,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.52,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.77,
+         0
+        ],
+        [
+         1.77,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      },
+      {
+       "src": "tip:charge",
+       "durS": 2.17,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.14,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.39,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.64,
+         0.02
+        ],
+        [
+         1.52,
+         0
+        ],
+        [
+         1.54,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      },
+      {
+       "src": "tip:shield",
+       "durS": 3.28,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.26,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.51,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         1.51,
+         0
+        ],
+        [
+         1.53,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-beam-faded": 19,
+      "under-radial-faded": 45
+     },
+     "pacingGaps": [
+      {
+       "fromX": 629,
+       "toX": 878,
+       "s": 50,
+       "what": "no lesson/tip"
+      },
+      {
+       "fromX": 5657,
+       "toX": 6109,
+       "s": 23,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "134.6 s, 7 deaths — 5 of them in the first 60 s at the new charged field (x 584–686): the kid walks/jumps in, is bitten (−26 %) and thrown back, re-enters, dies, respawns right in front of it at ~60 %; 40 s without progress there. The zap tip showed WITHOUT a freeze; the hurt lesson froze instead. After it the stage flows (dash tip frozen with jump›jump›dash, armor yard only 1 death)."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "timeS": 310.1,
+     "gameClockS": 288.3,
+     "frozenByLessonsS": 3.17,
+     "deaths": [
+      {
+       "t": 31,
+       "x": 2558,
+       "y": 215,
+       "cause": "volt"
+      },
+      {
+       "t": 56,
+       "x": 3024,
+       "y": 297,
+       "cause": "volt"
+      },
+      {
+       "t": 74,
+       "x": 3075,
+       "y": 115,
+       "cause": "volt"
+      },
+      {
+       "t": 85,
+       "x": 3300,
+       "y": 678,
+       "cause": "volt"
+      },
+      {
+       "t": 143.6,
+       "x": 4690,
+       "y": 570,
+       "cause": "volt"
+      },
+      {
+       "t": 154,
+       "x": 4796,
+       "y": 378,
+       "cause": "volt"
+      },
+      {
+       "t": 195.5,
+       "x": 6157,
+       "y": 393,
+       "cause": "enemy"
+      },
+      {
+       "t": 232.3,
+       "x": 6328,
+       "y": 398,
+       "cause": "volt"
+      },
+      {
+       "t": 256.4,
+       "x": 6456,
+       "y": 293,
+       "cause": "volt"
+      },
+      {
+       "t": 298.2,
+       "x": 6413,
+       "y": 678,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 2493,
+       "y": 50,
+       "s": 13,
+       "why": "no new ground for 13 s"
+      },
+      {
+       "x": 2867,
+       "y": -63,
+       "s": 14.6,
+       "why": "no new ground for 15 s"
+      },
+      {
+       "x": 3162,
+       "y": 699,
+       "s": 34.4,
+       "why": "no new ground for 34 s"
+      },
+      {
+       "x": 4892,
+       "y": 43,
+       "s": 84.9,
+       "why": "no new ground for 85 s"
+      },
+      {
+       "x": 6470,
+       "y": 584,
+       "s": 120,
+       "why": "STUCK > 120 s: persona could not find/do the way on"
+      }
+     ],
+     "idleS": 49.3,
+     "minVolt": -20,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 36.12,
+       "v0": 3,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 4,
+     "teleportedAfterStuck": true,
+     "lessons": [
+      {
+       "id": "tip:spring",
+       "shownS": 13.9,
+       "doneS": 17.1,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "tip:spring",
+       "durS": 3.17,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.14,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.39,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.64,
+         0.02
+        ],
+        [
+         1.74,
+         0
+        ],
+        [
+         1.75,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        0
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-beam-NOTFADED": 6,
+      "under-beam-faded": 149
+     },
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "310 s, 10 deaths (9 empty bar): 4 at the climb (run 1: 9), 2 in the robot yard on foot, 4 next to the robot dock at x 6157–6456; then 120 s STUCK on foot at the punch-only steel wall x 6470 (the suit left behind) → moved on with loadLevel(3)."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "timeS": 185.7,
+     "gameClockS": 165.7,
+     "frozenByLessonsS": 5.7,
+     "deaths": [
+      {
+       "t": 70.6,
+       "x": 7463,
+       "y": 891,
+       "cause": "volt"
+      },
+      {
+       "t": 90.1,
+       "x": 7484,
+       "y": 958,
+       "cause": "trap"
+      },
+      {
+       "t": 110.1,
+       "x": 7488,
+       "y": 602,
+       "cause": "volt"
+      },
+      {
+       "t": 118.5,
+       "x": 7506,
+       "y": 437,
+       "cause": "trap"
+      },
+      {
+       "t": 133.9,
+       "x": 7506,
+       "y": 378,
+       "cause": "volt"
+      },
+      {
+       "t": 147.9,
+       "x": 7506,
+       "y": 543,
+       "cause": "volt"
+      },
+      {
+       "t": 164,
+       "x": 7506,
+       "y": 439,
+       "cause": "volt"
+      },
+      {
+       "t": 175,
+       "x": 6985,
+       "y": 190,
+       "cause": "volt"
+      },
+      {
+       "t": 185.7,
+       "x": 7343,
+       "y": 448,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 2665,
+       "y": 75,
+       "s": 9.3,
+       "why": "no new ground for 9 s"
+      },
+      {
+       "x": 7360,
+       "y": 469,
+       "s": 120,
+       "why": "STUCK > 120 s: persona could not find/do the way on"
+      }
+     ],
+     "idleS": 43.6,
+     "minVolt": -24,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 36.12,
+       "v0": 3,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": true,
+     "lessons": [
+      {
+       "id": "dash",
+       "shownS": null,
+       "doneS": 1.9,
+       "didIt": true
+      },
+      {
+       "id": "tip:burst",
+       "shownS": 3.3,
+       "doneS": 5.4,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:tank",
+       "shownS": 17,
+       "doneS": 28.2,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:switch",
+       "shownS": 34.3,
+       "doneS": 38.1,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "tip:burst",
+       "durS": 2.03,
+       "ramp": [
+        [
+         0.02,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.27,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.52,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         1.67,
+         0
+        ],
+        [
+         1.69,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        1050
+       ]
+      },
+      {
+       "src": "tip:switch",
+       "durS": 3.67,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.14,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.39,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.64,
+         0.02
+        ],
+        [
+         1.62,
+         0
+        ],
+        [
+         1.64,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-dash-faded": 53,
+      "under-beam-faded": 9,
+      "under-beam-NOTFADED": 1
+     },
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "Bridge pit passed without a fall (run 1 casual: 9 falls). Then 9 deaths in the tower (7 empty bar, 2 spike trap, all at x 7463–7506 / 6985) and 120 s STUCK at x 7360 y 469 → loadLevel(4). The new tower arrow did point at the next ledge."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "timeS": 184.5,
+     "gameClockS": 3.4,
+     "frozenByLessonsS": 3.35,
+     "deaths": [
+      {
+       "t": 0,
+       "x": 7343,
+       "y": 448,
+       "cause": "volt"
+      },
+      {
+       "t": 15.8,
+       "x": 936,
+       "y": 590,
+       "cause": "boss"
+      },
+      {
+       "t": 34.1,
+       "x": 1296,
+       "y": 340,
+       "cause": "boss"
+      },
+      {
+       "t": 46.4,
+       "x": 679,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 63.2,
+       "x": 366,
+       "y": 557,
+       "cause": "boss"
+      },
+      {
+       "t": 76.7,
+       "x": 342,
+       "y": 538,
+       "cause": "boss"
+      },
+      {
+       "t": 88.9,
+       "x": 540,
+       "y": 419,
+       "cause": "boss"
+      },
+      {
+       "t": 104.7,
+       "x": 591,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 121,
+       "x": 1021,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 137.3,
+       "x": 554,
+       "y": 571,
+       "cause": "boss"
+      },
+      {
+       "t": 153.1,
+       "x": 346,
+       "y": 625,
+       "cause": "boss"
+      },
+      {
+       "t": 163.2,
+       "x": 845,
+       "y": 486,
+       "cause": "boss"
+      },
+      {
+       "t": 179.5,
+       "x": 158,
+       "y": 603,
+       "cause": "enemy"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 994,
+       "y": 361,
+       "s": 16.8,
+       "why": "no new ground for 17 s"
+      },
+      {
+       "x": 253,
+       "y": 172,
+       "s": 135.6,
+       "why": "no new ground for 136 s"
+      }
+     ],
+     "idleS": 34.5,
+     "minVolt": -26,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 36.12,
+       "v0": 3,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "armor",
+       "shownS": 180.5,
+       "doneS": null,
+       "didIt": false
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:armor/freeze",
+       "durS": 3.35,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         0.88,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-dash-NOTFADED": 3,
+      "under-dash-faded": 29,
+      "under-radial-faded": 3,
+      "under-beam-NOTFADED": 1
+     },
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "184 s, 13 deaths, armor never cracked; retries are instant (no name plate) but the high-perch arrow never appears (see T2-4)."
+    }
+   ],
+   "freezeGapViolations": [],
+   "emptyBarDeaths": 17,
+   "outOfEnergyLabels": 17
+  },
+  {
+   "persona": "average casual gamer",
+   "seed": 23,
+   "reachedStage": 4,
+   "totalS": 840.12,
+   "firstInput": {
+    "firstInputS": 4.22,
+    "firstMove": [
+     4.715,
+     "first movement",
+     0.96
+    ]
+   },
+   "inputs": {
+    "jumps": 980,
+    "shots": 260,
+    "bursts": 86,
+    "dashes": 182
+   },
+   "stages": [
+    {
+     "index": 0,
+     "name": "Spark",
+     "cleared": true,
+     "timeS": 36.4,
+     "gameClockS": 22.4,
+     "frozenByLessonsS": 7.57,
+     "deaths": [],
+     "stuck": [
+      {
+       "x": 2588,
+       "y": 18,
+       "s": 14.2,
+       "why": "no new ground for 14 s"
+      }
+     ],
+     "idleS": 10.7,
+     "minVolt": 51,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 437.02,
+       "v0": 15,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "move",
+       "shownS": null,
+       "doneS": 1.1,
+       "didIt": true
+      },
+      {
+       "id": "double",
+       "shownS": 1.2,
+       "doneS": 5.5,
+       "didIt": true
+      },
+      {
+       "id": "energy",
+       "shownS": 5.5,
+       "doneS": 5.6,
+       "didIt": true
+      },
+      {
+       "id": "hurt",
+       "shownS": 8.3,
+       "doneS": 8.3,
+       "didIt": true
+      },
+      {
+       "id": "walljump",
+       "shownS": 8.9,
+       "doneS": 14.2,
+       "didIt": true
+      },
+      {
+       "id": "tip:guardian",
+       "shownS": 16.1,
+       "doneS": 23.9,
+       "didIt": null,
+       "froze": false
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:double/freeze",
+       "durS": 3.74,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ],
+        [
+         0.31,
+         0.79
+        ],
+        [
+         0.37,
+         0.67
+        ],
+        [
+         0.43,
+         0.57
+        ],
+        [
+         0.51,
+         0.41
+        ],
+        [
+         0.64,
+         0.22
+        ],
+        [
+         0.76,
+         0.1
+        ],
+        [
+         0.89,
+         0.02
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      },
+      {
+       "src": "lesson:energy/birth",
+       "durS": 0.12,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      },
+      {
+       "src": "lesson:walljump/freeze",
+       "durS": 3.71,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.26,
+         0.39
+        ],
+        [
+         1.33,
+         0.24
+        ],
+        [
+         1.36,
+         0.2
+        ],
+        [
+         1.38,
+         0.18
+        ],
+        [
+         1.4,
+         0.16
+        ],
+        [
+         1.41,
+         0.14
+        ]
+       ],
+       "heroVxDuringRamp": [
+        0,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-beam-faded": 17,
+      "under-radial-faded": 69,
+      "under-radial-NOTFADED": 1
+     },
+     "pacingGaps": [],
+     "verdict": "good",
+     "note": "Cleared in 36.4 s (22.4 s game clock), 0 deaths. Double jump freeze 3.7 s, energy birth 0.12 s, hurt shown live (no stop), wall-jump freeze 3.7 s only 3.97 s after the double-jump freeze ended."
+    },
+    {
+     "index": 1,
+     "name": "Gap Run",
+     "cleared": true,
+     "timeS": 74,
+     "gameClockS": 50.2,
+     "frozenByLessonsS": 8.28,
+     "deaths": [
+      {
+       "t": 17.2,
+       "x": 556,
+       "y": 313,
+       "cause": "zap"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 547,
+       "y": 274,
+       "s": 15,
+       "why": "no new ground for 15 s"
+      },
+      {
+       "x": 5753,
+       "y": 685,
+       "s": 12.3,
+       "why": "no new ground for 12 s"
+      }
+     ],
+     "idleS": 11.9,
+     "minVolt": -14,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 437.02,
+       "v0": 15,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "low",
+       "shownS": 4.7,
+       "doneS": 4.7,
+       "didIt": true
+      },
+      {
+       "id": "tip:zap",
+       "shownS": 12.7,
+       "doneS": 13.3,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:dash",
+       "shownS": 19.9,
+       "doneS": 22.8,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:beacon",
+       "shownS": 27.2,
+       "doneS": 36.5,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:shield",
+       "shownS": 40.5,
+       "doneS": 43.8,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:low/freeze",
+       "durS": 5.09,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.26,
+         0.39
+        ],
+        [
+         0.39,
+         0.2
+        ],
+        [
+         0.51,
+         0.08
+        ],
+        [
+         0.64,
+         0.01
+        ],
+        [
+         0.76,
+         0
+        ],
+        [
+         0.89,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        -363,
+        222
+       ]
+      },
+      {
+       "src": "tip:shield",
+       "durS": 3.19,
+       "ramp": [
+        [
+         0.02,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.26,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.51,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.76,
+         0
+        ],
+        [
+         1.84,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-radial-faded": 42,
+      "under-beam-NOTFADED": 1,
+      "under-beam-faded": 3,
+      "under-radial-NOTFADED": 1
+     },
+     "pacingGaps": [],
+     "verdict": "good",
+     "note": "74.0 s (run 1: 98.9 s), 1 death at the charged field (bitten before its tip appeared, then the tip showed live, no freeze); the dash tip also showed without a freeze. Armor yard: 0 deaths (run 1: 2–3)."
+    },
+    {
+     "index": 2,
+     "name": "Generator Yard",
+     "cleared": false,
+     "timeS": 302.4,
+     "gameClockS": 268.5,
+     "frozenByLessonsS": 9.96,
+     "deaths": [
+      {
+       "t": 68.3,
+       "x": 2866,
+       "y": 230,
+       "cause": "volt"
+      },
+      {
+       "t": 159.6,
+       "x": 4796,
+       "y": 416,
+       "cause": "volt"
+      },
+      {
+       "t": 194.7,
+       "x": 5986,
+       "y": 451,
+       "cause": "volt"
+      },
+      {
+       "t": 227,
+       "x": 4796,
+       "y": 535,
+       "cause": "volt"
+      },
+      {
+       "t": 253.2,
+       "x": 4796,
+       "y": 678,
+       "cause": "volt"
+      },
+      {
+       "t": 290.9,
+       "x": 4779,
+       "y": 178,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 1475,
+       "y": 211,
+       "s": 19.4,
+       "why": "no new ground for 19 s"
+      },
+      {
+       "x": 2919,
+       "y": -44,
+       "s": 37.8,
+       "why": "no new ground for 38 s"
+      },
+      {
+       "x": 3147,
+       "y": 699,
+       "s": 17.1,
+       "why": "no new ground for 17 s"
+      },
+      {
+       "x": 4816,
+       "y": -41,
+       "s": 9.2,
+       "why": "no new ground for 9 s"
+      },
+      {
+       "x": 5311,
+       "y": 139,
+       "s": 70.2,
+       "why": "no new ground for 70 s"
+      },
+      {
+       "x": 4813,
+       "y": 525,
+       "s": 120,
+       "why": "STUCK > 120 s: persona could not find/do the way on"
+      }
+     ],
+     "idleS": 32.1,
+     "minVolt": -24,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 437.02,
+       "v0": 15,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": true,
+     "lessons": [
+      {
+       "id": "tip:charge",
+       "shownS": 3.9,
+       "doneS": 16.1,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:spring",
+       "shownS": 36.3,
+       "doneS": 41.1,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:hop",
+       "shownS": 129,
+       "doneS": 132.6,
+       "didIt": null,
+       "froze": false
+      }
+     ],
+     "freezes": [
+      {
+       "src": "tip:charge",
+       "durS": 5.1,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         1.85,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      },
+      {
+       "src": "tip:spring",
+       "durS": 4.86,
+       "ramp": [
+        [
+         0,
+         0.91
+        ],
+        [
+         0.17,
+         0.61
+        ],
+        [
+         0.27,
+         0.36
+        ],
+        [
+         0.38,
+         0.2
+        ],
+        [
+         0.52,
+         0.07
+        ],
+        [
+         0.63,
+         0.01
+        ],
+        [
+         0.76,
+         0
+        ],
+        [
+         0.88,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        -360,
+        282
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-beam-faded": 111,
+      "under-beam-NOTFADED": 2
+     },
+     "pacingGaps": [
+      {
+       "fromX": 1574,
+       "toX": 2794,
+       "s": 20,
+       "what": "no lesson/tip"
+      },
+      {
+       "fromX": 2799,
+       "toX": 3508,
+       "s": 88,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "302 s, 6 empty-bar deaths; the climb cost 1 death (run 1: 4 deaths / 176 s). The robot yard is the wall now: after \"STUCK? HOP OUT\" at the suit's left end the persona went on foot and died 4× at the same brick column x 4796 (run 1 kid: 5× at 4796) → 120 s STUCK → loadLevel(3)."
+    },
+    {
+     "index": 3,
+     "name": "Conductor",
+     "cleared": false,
+     "timeS": 187.1,
+     "gameClockS": 173.3,
+     "frozenByLessonsS": 5.24,
+     "deaths": [
+      {
+       "t": 55,
+       "x": 5929,
+       "y": 1302,
+       "cause": "fall"
+      },
+      {
+       "t": 90.2,
+       "x": 7488,
+       "y": 518,
+       "cause": "volt"
+      },
+      {
+       "t": 106.5,
+       "x": 7506,
+       "y": 564,
+       "cause": "volt"
+      },
+      {
+       "t": 163.6,
+       "x": 7506,
+       "y": 249,
+       "cause": "volt"
+      },
+      {
+       "t": 185.4,
+       "x": 7506,
+       "y": 328,
+       "cause": "volt"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 7523,
+       "y": 371,
+       "s": 121,
+       "why": "STUCK > 120 s: persona could not find/do the way on"
+      }
+     ],
+     "idleS": 23.5,
+     "minVolt": -22,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 437.02,
+       "v0": 15,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": true,
+     "lessons": [
+      {
+       "id": "dash",
+       "shownS": null,
+       "doneS": 1.9,
+       "didIt": true
+      },
+      {
+       "id": "tip:burst",
+       "shownS": 6.9,
+       "doneS": 10.1,
+       "didIt": null,
+       "froze": true
+      },
+      {
+       "id": "tip:tank",
+       "shownS": 19,
+       "doneS": 20.5,
+       "didIt": null,
+       "froze": false
+      },
+      {
+       "id": "tip:switch",
+       "shownS": 35.2,
+       "doneS": 37.3,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "tip:burst",
+       "durS": 3.2,
+       "ramp": [
+        [
+         0.01,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.27,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.51,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         0.76,
+         0
+        ],
+        [
+         1.78,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        134,
+        360
+       ]
+      },
+      {
+       "src": "tip:switch",
+       "durS": 2.04,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.14,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.39,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.64,
+         0.02
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         1.65,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        360,
+        360
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-dash-faded": 9,
+      "under-beam-NOTFADED": 2,
+      "under-beam-faded": 10
+     },
+     "pacingGaps": [],
+     "verdict": "too hard",
+     "note": "1 fall at the moving bridge (run 1: 9) and respawns where it stood (fix works); then 4 empty-bar deaths in the tower at x 7488–7506 and 121 s STUCK at x 7523 y 371 → loadLevel(4)."
+    },
+    {
+     "index": 4,
+     "name": "Gunner",
+     "cleared": false,
+     "timeS": 236.4,
+     "gameClockS": 25.5,
+     "frozenByLessonsS": 7.62,
+     "deaths": [
+      {
+       "t": 27.3,
+       "x": 363,
+       "y": 210,
+       "cause": "boss"
+      },
+      {
+       "t": 49.8,
+       "x": 746,
+       "y": 503,
+       "cause": "enemy"
+      },
+      {
+       "t": 90.3,
+       "x": 843,
+       "y": 196,
+       "cause": "boss"
+      },
+      {
+       "t": 104.6,
+       "x": 1028,
+       "y": 399,
+       "cause": "boss"
+      },
+      {
+       "t": 112,
+       "x": 205,
+       "y": 638,
+       "cause": "boss"
+      },
+      {
+       "t": 143,
+       "x": 632,
+       "y": 23,
+       "cause": "boss"
+      },
+      {
+       "t": 159.7,
+       "x": 689,
+       "y": 638,
+       "cause": "volt"
+      },
+      {
+       "t": 184.4,
+       "x": 615,
+       "y": 638,
+       "cause": "enemy"
+      },
+      {
+       "t": 207.1,
+       "x": 704,
+       "y": 533,
+       "cause": "enemy"
+      }
+     ],
+     "stuck": [
+      {
+       "x": 669,
+       "y": 509,
+       "s": 14.9,
+       "why": "no new ground for 15 s"
+      },
+      {
+       "x": 1062,
+       "y": 124,
+       "s": 14.1,
+       "why": "no new ground for 14 s"
+      },
+      {
+       "x": 1206,
+       "y": 553,
+       "s": 15.8,
+       "why": "no new ground for 16 s"
+      },
+      {
+       "x": 457,
+       "y": -74,
+       "s": 92.4,
+       "why": "no new ground for 92 s"
+      }
+     ],
+     "idleS": 17.2,
+     "minVolt": -47,
+     "tankTapsThatDidNothing": 0,
+     "tankTaps": [
+      {
+       "t": 437.02,
+       "v0": 15,
+       "v1": 100,
+       "stickHeld": true,
+       "ok": true
+      }
+     ],
+     "beaconRespawns": 0,
+     "teleportedAfterStuck": false,
+     "lessons": [
+      {
+       "id": "armor",
+       "shownS": 1.4,
+       "doneS": 10.8,
+       "didIt": true
+      },
+      {
+       "id": "tip:strike",
+       "shownS": 73.2,
+       "doneS": 76.3,
+       "didIt": null,
+       "froze": true
+      }
+     ],
+     "freezes": [
+      {
+       "src": "lesson:armor/freeze",
+       "durS": 4.64,
+       "ramp": [
+        [
+         0,
+         0.96
+        ],
+        [
+         0.14,
+         0.64
+        ],
+        [
+         0.25,
+         0.42
+        ],
+        [
+         0.39,
+         0.22
+        ],
+        [
+         0.5,
+         0.1
+        ],
+        [
+         0.64,
+         0.02
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         1.64,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        -360,
+        -105
+       ]
+      },
+      {
+       "src": "tip:strike",
+       "durS": 2.98,
+       "ramp": [
+        [
+         0.02,
+         0.91
+        ],
+        [
+         0.13,
+         0.64
+        ],
+        [
+         0.27,
+         0.39
+        ],
+        [
+         0.38,
+         0.22
+        ],
+        [
+         0.52,
+         0.08
+        ],
+        [
+         0.63,
+         0.02
+        ],
+        [
+         1.57,
+         0
+        ],
+        [
+         1.59,
+         0
+        ]
+       ],
+       "heroVxDuringRamp": [
+        -360,
+        -217
+       ]
+      }
+     ],
+     "heroUnderButtonSamples": {
+      "under-dash-faded": 25,
+      "under-beam-faded": 12,
+      "under-beam-NOTFADED": 1,
+      "under-dash-NOTFADED": 2
+     },
+     "pacingGaps": [
+      {
+       "fromX": 57,
+       "toX": 1349,
+       "s": 62,
+       "what": "no lesson/tip"
+      }
+     ],
+     "verdict": "too hard",
+     "note": "236 s, 9 deaths, plate never cracked. The STRIKE tip froze the fight at exactly 20.0 s game time of the third attempt (BOSS_QUIET boundary)."
+    }
+   ],
+   "freezeGapViolations": [
+    {
+     "a": "lesson:double/freeze",
+     "z": "lesson:walljump/freeze",
+     "lvl": 0,
+     "gapEndToStartS": 3.97,
+     "startToStartS": 7.71
+    }
+   ],
+   "emptyBarDeaths": 11,
+   "outOfEnergyLabels": 11
+  }
+ ],
+ "flaws": [
+  {
+   "id": "T2-1",
+   "stage": 1,
+   "where": "Gap Run, the new charged field at the dash yard's door (field x 730–880, floor 720), 20–60 s into the stage",
+   "kind": "difficulty/onboarding (NEW)",
+   "severity": 5,
+   "evidence": "kid seed 11: 5 deaths by 'zap' in 37 s (t 43.9, 54.5, 63.3, 71.4, 80.4 s real; x 584–686, y 222–678, bar −1…−28 %), 40 s without progress at x 533; respawn lands in front of the field at ~60 %, two or three bites (−26 % each, −52.7 % for a jump-in in the controlled test) empty the bar again. The zap tip showed at x 619 WITHOUT stopping the world (frozen:false — FREEZE_GAP still counted the previous stage's wall-jump freeze); 0.2 s later the generic HURT lesson froze the world instead. The casual persona was bitten before the tip ever appeared (low lesson froze at x 694), died once there.",
+   "screenshot": "t2-2-kid-zap-death-loop.webp",
+   "suggestion": "Make the zap tip always stop the world (exempt it, like a stage's own first lesson, from FREEZE_GAP, or reset the gap on a new stage), arm it before the crag step (or on the crag top too), and on a gentle stage never let the field kill: leave the ball at 1 % and replay the dash ghost after the second bite."
+  },
+  {
+   "id": "T2-2",
+   "stage": 4,
+   "where": "Gunner retry after the 2nd death — game.js loadLevel: tut.pointAt('perch', 6) (line 466) is wiped by tut.onLevel(i) two lines later (tutorial.js onLevel sets guideT = 0)",
+   "kind": "bug (fix F12 not working)",
+   "severity": 4,
+   "evidence": "Controlled check: after 2 deaths deathsHere = 2, tut.guideKind = 'perch' but tut.guideT = 0 and render.arrow = null 250 ms into the retry; no arrow in the screenshot. In play the kid died 13× and the casual 9× in the arena without ever seeing the perch arrow; armor never cracked by either.",
+   "screenshot": "t2-5-retry-no-perch-arrow.webp",
+   "suggestion": "Call pointAt after tut.onLevel(i) (or keep guideT across onLevel for the same level) and add a test that the arrow is up on the 3rd attempt."
+  },
+  {
+   "id": "T2-3",
+   "stage": 3,
+   "where": "Conductor's tower, the turret/spike rooms at x 7460–7525, y 250–600 (and 6985,190)",
+   "kind": "difficulty / stuck",
+   "severity": 4,
+   "evidence": "Both personas got STUCK > 120 s here and were moved on with loadLevel(4): kid 9 deaths (7 empty bar, 2 spike trap) between t 540 and 655 s, casual 4 empty-bar deaths at x 7488–7506 then STUCK at x 7523 y 371. Respawns land back inside the same room with the turret in line (gentle stage = respawn where you stood), bar shows 'Debt −19 %'. The new tower arrow DID point at the next ledge (F17), but neither persona could reach it before the bar ran dry.",
+   "screenshot": "t2-4-kid-tower-death-loop.webp",
+   "suggestion": "Put a big capsule (as Generator Yard's climb now has) in this room and keep the checkpoint out of the turret's line of fire (the FOE_SAFE rule covers patrols, not turrets)."
+  },
+  {
+   "id": "T2-4",
+   "stage": 2,
+   "where": "Generator Yard robot yard (suit passage x 3470–6600): the hop tip, then on foot",
+   "kind": "onboarding / misleading tip (NEW)",
+   "severity": 4,
+   "evidence": "Casual: rode the suit BACK to its left end (x 3470, the passage's min) and sat there; after ~6 s 'STUCK? HOP OUT, GO ON FOOT' appeared with a finger on the eject button — the wrong advice at the start of a passage built for the suit. On foot the persona then died 4× at the same brick column x 4796 (y 178–678, all empty bar; run 1 kid: 5× at x 4796) and was STUCK 120 s → loadLevel(3). Kid: ended on foot at the punch-only steel wall x 6470 (fist sign) with the suit behind, 120 s STUCK, 4 empty-bar deaths beside it (x 6157–6456) with beacon respawns.",
+   "screenshot": "t2-3-hop-tip-at-robot-start.webp",
+   "suggestion": "Fire the hop tip only when the suit is blocked going FORWARD (against a wall it cannot punch, not at m.min), and when the ball is on foot inside a suit passage facing steel, point back at the suit (the removed hop-in tip's job, now as a painted arrow)."
+  },
+  {
+   "id": "T2-5",
+   "stage": 2,
+   "where": "Generator Yard robot (mech.js eject 'hop' + board on touch while airborne)",
+   "kind": "bug (NEW)",
+   "severity": 3,
+   "evidence": "Controlled: aboard and standing still 2 s, a tap on the eject button pops the ball out (ride 0 at 60 ms) and it falls straight back into the suit: ride = 1 again at 420 ms (board() runs because the ball is airborne and touching the parked suit). With the stick held away it does leave. A player who obeys 'STUCK? HOP OUT' by tapping the button lands back inside.",
+   "screenshot": "t2-3-hop-tip-at-robot-start.webp",
+   "suggestion": "After a 'hop' eject, set m.away = false (or a 0.6 s board lock) so the ball must step off the suit before it can board again; give the hop a sideways push."
+  },
+  {
+   "id": "T2-6",
+   "stage": 1,
+   "where": "Tip queue: a NO_FREEZE tip (beacon) still holds the single tip slot for LIVE_MAX 7 s + GAP 2.5 s",
+   "kind": "onboarding (fix side effect)",
+   "severity": 3,
+   "evidence": "Both runs: the beacon tip at Gap Run x 2454 (kid 97.9 s, casual 67.4 s) was live while the persona passed the burst-only vault switch (x 3415) and the first shielded walker (x 2985–3200). Neither the vault's DISCHARGE tip nor the shield tip showed there; the shield tip came at the armor-yard walker (casual x 5176) or the gate guardian (kid x 6086), the vault discharge tip never showed in play. With the beacon tip marked seen, the controlled setups get the right tips at both spots.",
+   "screenshot": "t2-2-shield-tip.webp",
+   "suggestion": "Let a tip that teaches an action (burst, shield, zap, dash) pre-empt a live NO_FREEZE tip, or end a live beacon/guardian tip as soon as its subject is behind the ball."
+  },
+  {
+   "id": "T2-7",
+   "stage": 0,
+   "where": "FREEZE_GAP (tutorial.js 10 s) and the boss quiet window",
+   "kind": "onboarding (fix side effect)",
+   "severity": 3,
+   "evidence": "The gap rule moves freezes to the wrong beats: Gap Run's zap tip (both runs) and the casual's dash tip showed live, while generic HURT (kid) and LOW (casual) lessons got the stop. The rule does not cover the core lessons: casual's double-jump freeze ended 3.97 s before the wall-jump freeze began (7.7 s start to start). In the Gunner arena the STRIKE tip froze the fight at exactly 20.01 s game time of the casual's third attempt (BOSS_QUIET ends at 20 s).",
+   "screenshot": "t2-2-dash-tip-subject-under-buttons.webp",
+   "suggestion": "Rank beats: a stage's new-mechanic tip wins over hurt/low, never the reverse; count the gap only within a stage; keep the boss's tips live (no freeze) for the whole fight."
+  },
+  {
+   "id": "T2-8",
+   "stage": 1,
+   "where": "Tablet landscape: the subject of a lesson and the action at a stage's end sit behind the button arc (x 820–1164, y 475–802 css)",
+   "kind": "touch layout",
+   "severity": 3,
+   "evidence": "Dash tip: the gap's lit circle and the jump arc lie under the cluster, so the painted pointer appears to point at the DISCHARGE button (t2-2-dash-tip-subject-under-buttons). Spark's exit charge-up: the dynamo, the hero and two painted finger hands play behind the beam button (t2-1-exit-chargeup-behind-buttons). Climb death at Generator Yard's spring under the beam button; Gunner hero under the dash button. The per-button fade works (opacity 0.4; ~620 'faded' samples vs 17 'not faded' at 120 ms polling), but at 0.4 the hexes still cover the subject.",
+   "screenshot": "t2-2-dash-tip-subject-under-buttons.webp",
+   "suggestion": "Shift the camera's framing up/left while a lesson's subject or the dynamo is inside the cluster's rect (as the view already settles on the dynamo), or fade the cluster to ~0.15 while a tip/lesson points into it."
+  },
+  {
+   "id": "T2-9",
+   "stage": 0,
+   "where": "Spark spawn",
+   "kind": "touch layout (carried over)",
+   "severity": 2,
+   "evidence": "The hero spawns 50 px from the stick base's centre (base radius 92 px) — under the left thumb; the stick now fades to 0.4 while the hero is near (is-near), which helps.",
+   "screenshot": "t2-1-spawn-button-arc.webp",
+   "suggestion": "Frame the first shot so the spawn sits right of the stick zone on wide screens (camera lookX at start), as on desktop."
+  },
+  {
+   "id": "T2-10",
+   "stage": 1,
+   "where": "Shielded walkers (world.js shieldLeak 0.2)",
+   "kind": "balance (fix side effect)",
+   "severity": 2,
+   "evidence": "Controlled: one full charged shot at Gap Run's first shielded walker (36 hp, shield up) took it to −164 hp, dead — 20 % of a max shot is 200. The new shield tip teaches the discharge for a foe a charged shot already one-shots; only the 250 hp armor walker still needs it.",
+   "screenshot": "t2-2-shield-tip.webp",
+   "suggestion": "Cap the graze (e.g. at 25 % of the foe's hp per hit) so a shield still asks for the discharge."
+  },
+  {
+   "id": "T2-11",
+   "stage": 1,
+   "where": "Gap Run zap tip trigger (tips.js FIND.zap: on the floor, 20–260 units before the field)",
+   "kind": "onboarding",
+   "severity": 2,
+   "evidence": "The trigger window starts right after the crag step (x 460–530, 70 up), so a player who hops off the crag lands in the field with no tip: the casual's first contact was the field itself (LOW lesson at x 694), the tip came 8 s later, live.",
+   "screenshot": "t2-2-zap-dash-across.webp",
+   "suggestion": "Arm the zap tip from the crag top too (feet within 90 of the field's floor), ~320 units out."
+  },
+  {
+   "id": "T2-12",
+   "stage": 0,
+   "where": "Exit charge-up glyph pair on the tablet",
+   "kind": "touch layout",
+   "severity": 1,
+   "evidence": "Both painted icon glyphs are on screen, but the discharge glyph sits flush against the right edge (≈1176 of 1180 css) above the discharge button.",
+   "screenshot": "t2-1-exit-chargeup-behind-buttons.webp",
+   "suggestion": "Clamp the pair 130 px in from the edge (not 110) when the icons are the bigger touch glyphs."
+  }
+ ],
+ "onboarding": {
+  "first30s": "Playable 2.3 s, hero shown 3.8 s after load (no fly-by wait); first touch moves the ball at once. Spark now flows: the kid clears it in 21.5 s, the casual in 36.4 s; the world stops only for the double jump (casual, 3.7 s) and the wall jump (3.2–3.7 s), slowing in over 0.75 s with the words up at once. The energy lesson no longer holds (≤0.34 s). The guardian tip and the hurt panel run live, so the first fight is not interrupted. Still: the double-jump and wall-jump stops are 4 s apart, and the hero starts inside the (now fading) stick base.",
+  "first60s": "Gap Run opens with the new charged field 1–2 s in. Its tip shows only as a live pointer (no stop), and the casual hops off the crag straight into the field before the tip triggers. A careful player reads the field's sign and dashes (casual: 1 death); the kid walks/jumps in and dies 5 times in 37 s, 40 s without progress — the steepest point of the first two minutes on the tablet.",
+  "first90s": "Past the field, Gap Run is good: the dash tip (jump›jump›dash, frozen for the kid) and the gaps work, beacon and armor yard no longer kill (armor walker 250 hp, tank taps answered with the stick held). The discharge is still not taught at the vault or the first shielded walker in play (the live beacon tip holds the slot), so the shield tip arrives only at the armor yard / gate guardian.",
+  "lessonsThatFail": [
+   "zap (charged field) tip: shown live, no stop, in both runs; trigger skipped by a hop off the crag",
+   "burst (discharge) tip at Gap Run's vault and shield tip at the first walker: eaten by the live beacon tip in both runs",
+   "hop tip: offered at the suit's left end after wandering back; a standing hop re-boards in 0.42 s",
+   "Gunner perch arrow after 2 deaths: never drawn (cleared by onLevel)",
+   "strike tip: freezes the boss fight at 20.0 s"
+  ]
+ },
+ "stageVerdicts": [
+  {
+   "index": 0,
+   "name": "Spark",
+   "verdict": "good",
+   "oneLine": "21.5 s / 36.4 s, 0 deaths, about half of run 1's time; freezes slow in and no longer pile up at the guardian. Only nit: double → wall-jump stops 4 s apart.",
+   "vsRun1": "better (run 1: good / confusing, 44.5 s with 15.5 s frozen)"
+  },
+  {
+   "index": 1,
+   "name": "Gap Run",
+   "verdict": "too hard (kid) / good (casual)",
+   "oneLine": "Casual 74 s with 1 death — the armor yard is fixed; but the new charged field kills a button-masher 5× in 37 s with its tip shown live.",
+   "vsRun1": "better for the casual (98.9 → 74 s), worse for the kid (2 → 7 deaths, new wall moved to the stage's first 20 s)"
+  },
+  {
+   "index": 2,
+   "name": "Generator Yard",
+   "verdict": "too hard",
+   "oneLine": "The climb is fixed (kid 9 → 4 deaths), the wall moved to the robot yard: both personas end up on foot without the suit (misleading hop tip, standing hop re-boards) and STUCK 120 s.",
+   "vsRun1": "partly better (kid gets through the climb), still a quit point"
+  },
+  {
+   "index": 3,
+   "name": "Conductor",
+   "verdict": "too hard",
+   "oneLine": "Bridge pit fixed (9 → 1 falls) and second deaths no longer restart the stage; the tower's turret/spike rooms now stop both personas (4–9 deaths, STUCK).",
+   "vsRun1": "better up to the tower, same stuck count"
+  },
+  {
+   "index": 4,
+   "name": "Gunner",
+   "verdict": "too hard",
+   "oneLine": "Retries are instant and quiet for 20 s, but neither persona cracked a plate in 3–4 min (13 / 9 deaths) and the promised perch arrow never shows.",
+   "vsRun1": "not comparable (run 1 saw 28 s); the perch help is broken"
+  }
+ ],
+ "summary": "On the iPad-sized screen the fixes land where run 1 hurt most at the very start: Spark now takes 21–36 s instead of ~45 s, lessons ease in over 0.75 s while the hero still steers, the energy lesson no longer holds the world, the first fight runs without a stack of freezes, empty-bar deaths say OUT OF ENERGY, and the tank chip answers a tap while the other thumb holds the stick (0 of 14 in run 1, every tap now). The button arc measures as designed (r 218 px, 180/135/90°, no overlap, 230 px clear of the stick zone) and each button fades while the hero is under it. What is new: Gap Run's charged field became the first quit point for the young player (5 deaths in 37 s) because its tip shows only as a live pointer — the 10-second freeze gap hands the stop to the generic hurt/low panels instead — and a live beacon tip still blocks the discharge and shield tips. Further in, the hard spots moved rather than vanished: Generator Yard's climb is fixed but both personas end up on foot in the robot yard (a hop tip at the suit's start, a standing hop that falls back in), Conductor's bridge is fixed but its tower stuck both, and the Gunner's perch arrow never appears because it is cleared two lines after it is set. On a tablet the button arc still covers the subject of some lessons and the whole exit charge-up.",
+ "fixChecks": [
+  {
+   "id": "F1",
+   "status": "verified",
+   "evidence": "21 measured stops across both runs: timeScale = tut*tips eased 0.96 → 0.64 → 0.42 → 0.22 → 0.10 → 0.02 → 0 at 0, .13, .25, .38, .5, .63, .75 s; the hero kept vx ±360 during the ramp (steers); cdMax 2.25 s on every lesson/tip; words/marks up on the first sampled frame (words0 true 21/21).",
+   "screenshot": "t2-2-dash-tip-subject-under-buttons.webp"
+  },
+  {
+   "id": "F2",
+   "status": "verified",
+   "evidence": "Painted countdown ring (2…), painted skip button (yellow plate + fast-forward icon) and painted pointer arrows on every frozen tip/lesson seen (dash, burst, shield, spring, energy bar). Caveat T2-8: on the tablet the dash tip's pointer subject lies under the button arc.",
+   "screenshot": "t2-4-lift-discharge-tip.webp"
+  },
+  {
+   "id": "F3",
+   "status": "partial",
+   "evidence": "Guardian, tank, beacon and hop tips never froze (8/8 shows live); 0 tip→tip stops within 10 s; Spark frozen 3.5 s (kid) / 7.6 s (casual) vs 9 / 15.5 s; Spark real time 21.5 s / 36.4 s for 12.3 / 22.4 s game clock (run 1: 44.5 s for 14.4 s). But core lessons are outside the rule (double → wall-jump stops 3.97 s apart, casual) and the gap moves the stop from the zap/dash tips to hurt/low (T2-7); the strike tip freezes the boss fight at 20.0 s.",
+   "screenshot": "t2-1-lesson-energy.webp"
+  },
+  {
+   "id": "F4",
+   "status": "verified",
+   "evidence": "Energy lesson stop lasted 0.34 s (kid) and 0.12 s (casual) — both fired early; the held-world charge phase never engaged. Code bounds: birth ≤ 2.4 s + 0.75 ramp, charge ≤ 3 s (+2.5 s while held) vs run 1's 10.4 s. A no-input worst case could not be armed in the targeted setup.",
+   "screenshot": "t2-1-lesson-energy.webp"
+  },
+  {
+   "id": "F5",
+   "status": "partial",
+   "evidence": "Targeted: Gap Run's burst-only vault → 'burst' (discharge) tip, frozen, coach radial; first shielded walker → 'shield' tip (frozen, coach radial) once the beacon tip is out of the way; Conductor's lift switch → 'burst' tip in both persona runs (x 1419/1423), the bridge switch keeps 'switch'. Never 'SHOOT THE SWITCH' on a burst switch. In play, the live beacon tip ate the vault and first-walker tips in both runs (T2-6).",
+   "screenshot": "t2-2-vault-discharge-tip.webp"
+  },
+  {
+   "id": "F6",
+   "status": "partial",
+   "evidence": "Controlled: walking in −26.7 % and thrown back (x 669 < field 730); jumping in −52.7 % (2 bites); dash across unharmed (−0.1 %, x 640 → 1180). Zap tip seq ['dash']. Dash tip: seq jump›jump›dash, fires for a ball inside the pit (frozen) and with tips.wait 2.5 s after another tip. But the zap tip showed without a freeze in both runs and the kid died 5× at the field (T2-1, T2-11).",
+   "screenshot": "t2-2-zap-dash-across.webp"
+  },
+  {
+   "id": "F7",
+   "status": "verified",
+   "evidence": "Controlled: tank chip and 'Tap: full energy' callout answered 6/6 taps with the other thumb holding the stick (≈20 → 100 %); in play 2/2 (kid at 3 %, casual at 15 %, stick held). Tank tip: none at 45 %, shown at 25 %, timeScale 1 (no freeze), ended on the tap (tip null after). Run 1: 0 of 14.",
+   "screenshot": "t2-1-tank-tip-no-freeze.webp"
+  },
+  {
+   "id": "F8",
+   "status": "verified",
+   "evidence": "Checkpoint never moved into a live foe's reach (4/4 Gap Run foes; standing in the patrol kept the old cp); armor walker 250 hp (was 500): kid 1 death in the armor yard, casual 0 (run 1: 2–3); low arrow → capsule x 5180 in front of the shut door (5740); 2 beacons (2800, 6180); ledges/crags in the yards.",
+   "screenshot": "t2-2-out-of-energy-hold-hint.webp"
+  },
+  {
+   "id": "F9",
+   "status": "verified",
+   "evidence": "Conductor gentle: two deaths in a row respawn where the ball stood (x 1446), not at x 110; beacon at x 5460 before the moving bridge; casual 1 fall at the bridge (run 1: 9), kid 0; no two beacons < 400 apart on stages 1–5.",
+   "screenshot": "t2-4-tower-ledge-arrow.webp"
+  },
+  {
+   "id": "F10",
+   "status": "partial",
+   "evidence": "Generator Yard: the climb's first room has a BIG capsule (2821, 500); robot yard big capsule at x 4430 right after the barricade at 4315. Climb empty-bar deaths kid 9 → 4, casual ≈4 → 1. Conductor tower: gauntlet ledges have ≥146 units of headroom (no slab hit), yet both personas died 4–9× in that tower and got stuck (T2-3).",
+   "screenshot": "t2-3-climb-death-under-beam-button.webp"
+  },
+  {
+   "id": "F11",
+   "status": "partial",
+   "evidence": "No 'hop into the robot' / 'fists' tips in either run; burst ×2 in the first second aboard did not eject; 'Stuck? Hop out' after 5.3 s aboard without progress, live (no freeze). But it fired at the suit's LEFT end after wandering back (wrong advice, T2-4), and a standing hop falls straight back into the suit in 0.42 s (T2-5).",
+   "screenshot": "t2-3-hop-tip-at-robot-start.webp"
+  },
+  {
+   "id": "F12",
+   "status": "broken",
+   "evidence": "Retry: no name plate (plate false, introT 0), boss bar shown; no tips in the first 8 s of a retry. But the perch arrow after 2 deaths never shows: guideKind 'perch', guideT 0, arrow null — pointAt is cleared by tut.onLevel (T2-2). The strike tip froze the 3rd attempt at 20.0 s.",
+   "screenshot": "t2-5-retry-no-perch-arrow.webp"
+  },
+  {
+   "id": "F13",
+   "status": "verified",
+   "evidence": "'OUT OF ENERGY' floats over every empty-bar death: 17/17 (kid), 11/11 (casual).",
+   "screenshot": "t2-2-out-of-energy-hold-hint.webp"
+  },
+  {
+   "id": "F14",
+   "status": "partial",
+   "evidence": "Arc measured: button centres on one circle r 218 px around (1101, 747) css, 108 px from the corner, at 180° (dash), 135° (charged shot, 166 px), 90° (discharge, 126 px); 20 px clear between neighbours, no overlap; the stick zone ends at x 590, the cluster starts at x 820 (230 px gap). Each button fades to 0.4 while the hero is under it (Spark gate probe + ~620 in-run samples). Coach glyphs show the painted icons; the world HOLD hint shows the painted touch beam icon. Exit charge-up: both painted glyphs on screen (one flush to the edge) but the mini-game plays behind the beam button; the hero spawns inside the stick base (faded). See T2-8, T2-9, T2-12.",
+   "screenshot": "t2-1-spawn-button-arc.webp"
+  },
+  {
+   "id": "F15",
+   "status": "verified",
+   "evidence": "A full charged shot at a shielded walker (shield up) now deals damage: 36 → −164 hp, killed outright (20 % of a max shot = 200 > 36). The discharge pop could not be measured on the same foe (already dead). Side effect T2-10.",
+   "screenshot": "t2-2-shield-tip.webp"
+  },
+  {
+   "id": "F16",
+   "status": "partial",
+   "evidence": "With stage-1's core won, Generator Yard's summit door loads with sealed: true and no B-side was entered; the controlled walk-into-the-door missed the door (pin landed on the floor), so 'cannot be re-entered' and the darkened/barred look were not seen.",
+   "screenshot": null
+  },
+  {
+   "id": "F17",
+   "status": "verified",
+   "evidence": "Conductor tower: standing 7.8 s on a ledge without gaining height → painted arrow at the next ledge up (6977, 374); also seen in the kid's tower stuck. Generator Yard's first room is a wall-jump chimney with no ledge: no arrow after 14 s there (by design of the rule).",
+   "screenshot": "t2-4-tower-ledge-arrow.webp"
+  },
+  {
+   "id": "F19",
+   "status": "verified",
+   "evidence": "The shipped bundle's mobileCheck regex contains ip(hone|od|ad)|tablet; with the iPad Safari UA the touch controls are shown and the landscape layout is used.",
+   "screenshot": "t2-1-spawn-button-arc.webp"
+  }
+ ],
+ "vsRun1": [
+  {
+   "metric": "Spark real time (kid / casual)",
+   "run1": "44.6 s / 44.5 s",
+   "run2": "21.5 s / 36.4 s"
+  },
+  {
+   "metric": "Spark time with the world slowed or stopped (kid / casual)",
+   "run1": "9 s / 15.5 s",
+   "run2": "3.5 s / 7.6 s"
+  },
+  {
+   "metric": "Energy lesson hold",
+   "run1": "10.4 s (casual)",
+   "run2": "0.34 s (kid) / 0.12 s (casual)"
+  },
+  {
+   "metric": "Freezes stacked at Spark's guardian fight",
+   "run1": "4 in ~30 s",
+   "run2": "0 (guardian tip live, hurt live)"
+  },
+  {
+   "metric": "Gap Run time (kid / casual)",
+   "run1": "97.4 s / 98.9 s",
+   "run2": "134.6 s / 74.0 s"
+  },
+  {
+   "metric": "Gap Run deaths (kid / casual)",
+   "run1": "2 / 0",
+   "run2": "7 (5 at the charged field) / 1"
+  },
+  {
+   "metric": "Gap Run armor-yard deaths (kid / casual)",
+   "run1": "2 / 0",
+   "run2": "1 / 0"
+  },
+  {
+   "metric": "Tank taps answered while the stick is held",
+   "run1": "0 of 14",
+   "run2": "2 of 2 in play, 6 of 6 controlled"
+  },
+  {
+   "metric": "Generator Yard (kid)",
+   "run1": "not cleared, 329 s, 16 empty-bar deaths",
+   "run2": "310 s, 10 deaths (9 empty bar), STUCK at the punch wall → moved on"
+  },
+  {
+   "metric": "Generator Yard (casual)",
+   "run1": "176 s, 4 deaths",
+   "run2": "302 s, 6 deaths, STUCK at x 4796 on foot → moved on"
+  },
+  {
+   "metric": "Generator Yard climb empty-bar deaths (kid)",
+   "run1": "9",
+   "run2": "4"
+  },
+  {
+   "metric": "Conductor (casual)",
+   "run1": "244 s, 11 deaths (9 bridge-pit falls), STUCK at the chimney",
+   "run2": "187 s, 5 deaths (1 fall), STUCK in the tower"
+  },
+  {
+   "metric": "Conductor restart after the 2nd death",
+   "run1": "back to x 110",
+   "run2": "respawn where it stood"
+  },
+  {
+   "metric": "Gunner (casual)",
+   "run1": "28 s observed, 0 deaths",
+   "run2": "236 s, 9 deaths, no crack, no perch arrow"
+  },
+  {
+   "metric": "Stage reached (kid / casual)",
+   "run1": "Generator Yard / Gunner",
+   "run2": "Gunner (2 STUCK moves) / Gunner (2 STUCK moves)"
+  },
+  {
+   "metric": "Empty-bar deaths explained on screen",
+   "run1": "0",
+   "run2": "28 of 28 ('OUT OF ENERGY')"
+  },
+  {
+   "metric": "Hero hidden under an action button",
+   "run1": "burst button at Spark's gate, never faded",
+   "run2": "button fades to 0.4 (≈97 % of samples), subject still behind it"
+  }
+ ],
+ "method": "Same two personas and seeds as run 1 (kid seed 11, casual seed 23), 14 min real time each, fresh private Chrome profile per run, CDP Input.dispatchTouchEvent only (stick + buttons on the arc queried at runtime), 200–380 ms reaction delays, jump-spam/idle shots, imperfect thumb placement; eyes = window.__prism.snapshot()/engine read-only, instrumentation wraps lesson/tip/_die and samples tut.timeScale*tips.timeScale every frame. Two STUCK > 120 s moves per run via loadLevel(next). Fix checks F1–F19 in a separate session using the debug API only to set up situations (loadLevel, pin, setVolt, retire/clear tips, die), every answer by touch. Screenshots probed with render-sharpness-guard on the lossless PNG (13 SHARP, 8 SOFT — dimmed lesson backdrops and large flat painted areas — none BLURRY; canvas backing store 2360×1640 = css × dpr), then WebP."
+}
