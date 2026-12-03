@@ -84,7 +84,21 @@ const checkNear = (): void => {
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2
   near.value = Math.hypot(hx - cx, hy - cy) < r.width / 2 + NEAR_PAD
 }
-onMounted(() => { nearTimer = setInterval(checkNear, 120) })
+// ...and so do the action buttons (playtest-flaws: at a stage's end the camera stops at the edge and the hero stood inside the
+// discharge button; tip targets hid under them on a phone). Each one fades on its own while the hero is under it.
+const actsEl = ref<HTMLElement | null>(null)
+const nearAct = reactive({ beam: false, radial: false, dash: false } as Record<string, boolean>)
+const checkActs = (): void => {
+  const g = voltGame.value as { player?: { cx: number, cy: number }, _view?: { camX: number, camY: number, scale: number } } | null
+  const box = actsEl.value
+  if (!g?.player || !g._view || !box) return
+  const v = g._view, hx = (g.player.cx - v.camX) * v.scale, hy = (g.player.cy - v.camY) * v.scale
+  for (const el of Array.from(box.querySelectorAll<HTMLElement>('[data-coach]'))) {
+    const r = el.getBoundingClientRect(), k = el.dataset.coach!
+    nearAct[k] = hx > r.left - 30 && hx < r.right + 30 && hy > r.top - 30 && hy < r.bottom + 30
+  }
+}
+onMounted(() => { nearTimer = setInterval(() => { checkNear(); checkActs() }, 120) })
 onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer) })
 const baseStyle = computed(() => (knob.cx < 0 ? undefined : { left: `${knob.cx}px`, top: `${knob.cy}px`, bottom: 'auto', transform: 'translate(-50%, -50%)' }))
 const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
@@ -137,16 +151,18 @@ const fit = (el: HTMLElement): void => {
         //- the jump zone at the top of the base: a chevron that lights while the stick is up and pops on every flick
         .stick-up(:key="knob.pop" :class="{ 'is-lit': knob.up, 'is-pop': knob.pop > 0 }")
         .stick-knob(:class="{ 'is-on': knob.on }" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }")
-    .actions
-      button.act.is-beam(v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
+    .actions(ref="actsEl")
+      //- the quarter-circle arc the two skill buttons sit on, drawn faintly around the main one
+      .act-arc(aria-hidden="true")
+      button.act.is-beam(:class="{ 'is-near': nearAct.beam }" v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
         span.act-face(v-if="ICON[beamAct]")
           img.act-icon(:class="`i-${beamAct}`" :src="ICON[beamAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${beamAct}`) }}
-      button.act.is-burst(v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
+      button.act.is-burst(:class="{ 'is-near': nearAct.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
         span.act-face(v-if="ICON[burstAct]")
           img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${burstAct}`) }}
-      button.act.is-dash(v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
+      button.act.is-dash(:class="{ 'is-near': nearAct.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t('volt.touch.dash') }}
@@ -156,9 +172,17 @@ const fit = (el: HTMLElement): void => {
 @use '@/assets/css/tech' as *
 
 .touch-controls
-  // one action button's width: the stick zone ends where the buttons begin (playtest-2: in portrait the dash button reached 13 px
-  // into the zone, so a left thumb pressed dash)
-  --act-w: clamp(6.1rem, 20.8vmin, 9.3rem)
+  // THE SKILL ARC (owner, 3 Dec 2026, "like other action mobile games"): the three buttons stand on ONE quarter circle around
+  // the screen's bottom-right corner — the dash at its lower-left end, the big charged shot in its MIDDLE, the discharge at its
+  // upper-right end — so the right thumb, resting in the corner, reaches each by the same swing.
+  // a skill button · the charged shot · the arc's radius: the shot (in the middle, 45° from either end) clears both neighbours,
+  // whose centres are 2·R·sin(22.5°) = 0.765·R from it (no comment after a custom property: Sass keeps it in the value)
+  --act-w: clamp(5.2rem, 17.6vmin, 7.9rem)
+  --act-main: clamp(6.6rem, 23vmin, 10.4rem)
+  --arc: calc((var(--act-main) + var(--act-w)) * 0.6536 + 3.2vmin)
+  // the whole cluster's width: the stick zone ends where it begins (playtest-2: in portrait the dash button reached 13 px into
+  // the zone, so a left thumb pressed dash)
+  --acts-w: calc(var(--arc) + var(--act-w))
   position: absolute
   inset: auto 0 0 0
   z-index: 12
@@ -184,7 +208,7 @@ const fit = (el: HTMLElement): void => {
   position: fixed
   left: 0
   bottom: 0
-  width: min(50vw, calc(100vw - 2 * var(--act-w) - 1.2vmin - 2vmin - env(safe-area-inset-right) - 0.75rem))
+  width: min(50vw, calc(100vw - var(--acts-w) - 2vmin - env(safe-area-inset-right) - 0.75rem))
   height: 78vh
   pointer-events: auto
   touch-action: none
@@ -292,19 +316,36 @@ const fit = (el: HTMLElement): void => {
     filter: brightness(1.3)
 
 .actions
+  // jump lives on the stick: three buttons on an arc centred half a skill button in from the corner (angles: dash 180°, the
+  // charged shot 135°, discharge 90°)
   margin-left: auto
-  display: grid
-  // jump lives on the stick now: three buttons in an L around the right thumb, the held beam where the thumb rests (bottom
-  // right), the burst above it, the dash beside it
-  grid-template-columns: repeat(2, auto)
-  grid-template-areas: '. burst' 'dash beam'
-  gap: 1.2vmin
+  position: relative
+  width: var(--acts-w)
+  height: calc(var(--arc) + var(--act-w) * 0.866)
+  flex: 0 0 auto
+  .act
+    position: absolute
+.act-arc
+  position: absolute
+  right: calc(var(--act-w) * 0.5 - var(--arc))
+  bottom: calc(var(--act-w) * 0.433 - var(--arc))
+  width: calc(var(--arc) * 2)
+  height: calc(var(--arc) * 2)
+  border-radius: 50%
+  border: 0.22rem solid color-mix(in srgb, var(--ui-cyan) 28%, transparent)
+  // only its upper-left quarter: the line the two skills sit on
+  clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%)
+  pointer-events: none
 .is-beam
-  grid-area: beam
-.is-burst
-  grid-area: burst
+  right: calc(var(--act-w) * 0.5 + var(--arc) * 0.7071 - var(--act-main) * 0.5)
+  bottom: calc(var(--act-w) * 0.433 + var(--arc) * 0.7071 - var(--act-main) * 0.433)
+  width: var(--act-main) !important
 .is-dash
-  grid-area: dash
+  right: var(--arc)
+  bottom: 0
+.is-burst
+  right: 0
+  bottom: var(--arc)
 
 .act
   position: relative
@@ -320,9 +361,13 @@ const fit = (el: HTMLElement): void => {
   text-transform: uppercase
   white-space: nowrap
   color: var(--ui-ink)
+  transition: opacity 0.2s ease-out
   &.is-on, &:active
     transform: scale(0.92)
     filter: brightness(1.3)
+  // the hero is under it: it steps aside, as the stick does (still pressable)
+  &.is-near:not(.is-on)
+    opacity: 0.4
 .is-dash
   +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #c9b4ff, #6a3fd0), var(--ui-rim-w))
 .is-beam

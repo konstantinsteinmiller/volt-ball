@@ -19,6 +19,12 @@ const { t } = useI18n()
 /** The key bound to an action, in this keyboard's letters (the caps follow a rebinding at once). */
 const keyOf = (a: 'weapon' | 'tank' | 'bolt'): string => keyLabel(primaryCode(a), t as KeyWords)
 const icon = artUrl('pickup/tank')
+// A tap must work while the other thumb holds the stick: Chrome and Safari fire no `click` while a second finger is down
+// (playtest-flaws T2: 14 taps at an empty bar, none answered). So a pointer acts on pointerdown, like the action buttons; the
+// `click` that follows a mouse press is swallowed, and a keyboard's click (Enter / Space) still drinks it.
+let pressedAt = -1e9
+const onDown = (e: PointerEvent): void => { if (e.button > 0) return; e.preventDefault(); pressedAt = performance.now(); voltGame.value?.useTank() }
+const onClick = (): void => { if (performance.now() - pressedAt > 700) voltGame.value?.useTank() }
 </script>
 
 <template lang="pug">
@@ -27,14 +33,15 @@ const icon = artUrl('pickup/tank')
       type="button"
       :class="{ 'is-hint': hud.tankHint }"
       :aria-label="`${t('volt.hud.tank')} (${hud.tanks})`"
-      @click="voltGame?.useTank()"
+      @pointerdown="onDown"
+      @click="onClick"
     )
       img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
       span.can(v-else) E
       span.count ×{{ hud.tanks }}
       kbd.key {{ keyOf('tank') }}
     //- the callout is a button too: "Tap: full energy" must do what it says (playtest-2)
-    button.tank-hint(v-if="hud.tankHint" type="button" aria-live="polite" @click="voltGame?.useTank()")
+    button.tank-hint(v-if="hud.tankHint" type="button" aria-live="polite" @pointerdown="onDown" @click="onClick")
       span.hint-keys
         kbd.hint-key {{ keyOf('tank') }}
         |  {{ t('volt.hud.tankHint') }}
