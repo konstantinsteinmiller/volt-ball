@@ -1539,5 +1539,41 @@
   "h": 224,
   "faces": "front",
   "from": "world-pieces"
+ },
+ "ui/countdown-ring": {
+  "w": 261,
+  "h": 256,
+  "faces": "front",
+  "from": "lesson-ui"
+ },
+ "ui/countdown-ring-lit": {
+  "w": 261,
+  "h": 256,
+  "faces": "front",
+  "from": "lesson-ui"
+ },
+ "ui/arrow-straight": {
+  "w": 411,
+  "h": 254,
+  "faces": "front",
+  "from": "lesson-ui"
+ },
+ "ui/skip-frame": {
+  "w": 261,
+  "h": 256,
+  "faces": "front",
+  "from": "lesson-ui"
+ },
+ "ui/skip-icon": {
+  "w": 326,
+  "h": 220,
+  "faces": "front",
+  "from": "lesson-ui"
+ },
+ "ui/zap-rail": {
+  "w": 476,
+  "h": 118,
+  "faces": "front",
+  "from": "lesson-ui"
  }
 }

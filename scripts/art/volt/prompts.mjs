@@ -672,6 +672,25 @@ export const JOBS = [
       scale: 'SIZE: each icon fills about 75% of its cell.'
     })
   },
+  // playtest-flaws (3 Dec 2026, the owner): the lesson's countdown ring, its skip button (a frame of its own, not the usual
+  // button) with its own icon, a straight arrow for every pointer, and the charged field's emitter rail
+  {
+    id: 'lesson-ui', grid: { cols: 3, rows: 2 },
+    prompt: sheet({
+      intro: 'a sheet of 6 GAME UI AND EFFECT SPRITES for the tutorial overlay of a cute action platformer, each a single bold drawing',
+      cols: 3, rows: 2,
+      cells: [
+        'COUNTDOWN RING, EMPTY: ONE perfect circle drawn as a thick ring track of dark slate-blue riveted metal with a thick black ink contour on its outer and inner edge, like an empty gauge. The INSIDE of the ring is plain background (nothing drawn inside it). The ring band is about one sixth of the width of the circle.',
+        'COUNTDOWN RING, LIT: the SAME ring, exactly the same size, thickness and contour, but its whole track is filled with glowing sulfur-yellow electric energy: a white-hot thin inner line, tiny crackling sparks along it. The INSIDE of the ring is plain background.',
+        'STRAIGHT POINTER ARROW: one chunky straight arrow lying flat and pointing to the RIGHT: a thick cream shaft with a sulfur-yellow edge and a big bold triangular head on the RIGHT end, a very thick black ink outline, a little halftone shading. About three times as long as it is tall.',
+        'SKIP BUTTON PLATE: a small SQUARE button plate with softly rounded corners, NOT a hexagon and NOT a metal tech plate: a chunky sulfur-yellow enamel badge with a thick black ink outline, a dark ink-blue square inset in its middle (plain, EMPTY: the icon is drawn separately), and four small rivets in its corners. Seen square on.',
+        'SKIP ICON: a fast-forward symbol: two fat right-pointing triangles side by side and a fat vertical bar right after them, cream white with a thin sulfur-yellow rim light, thick black ink outline. Nothing else.',
+        'CHARGED-FIELD EMITTER RAIL: one long thin horizontal metal rail lying flat, dark slate-blue with a thick black ink outline, a row of small glowing cyan-white electric diodes along its length, short crackling cyan sparks rising from its top edge. About eight times as long as it is tall.'
+      ],
+      consistency: 'All 6 share one hand: Storm Ink comic style, chunky shapes, very thick black ink outline, bold flat colours with a little halftone shading, centred, the same visual weight. Each drawing ALONE. NO frame, NO background shape, NO text, NO shadow.',
+      scale: 'SIZE: each drawing fills about 75% of its cell (the two rings: about 85%, perfectly round and exactly the same size; the arrow and the rail: about 85% of the cell width).'
+    })
+  },
   {
     id: 'hero-v1', grid: { cols: 2, rows: 2 },
     prompt: sheet({
