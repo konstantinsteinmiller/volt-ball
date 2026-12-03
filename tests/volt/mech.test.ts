@@ -70,7 +70,7 @@ describe('the passages', () => {
       for (let t = 0; t < 8; t += DT) { p.volt = 100; step(g, st, { move: 1, jump: t % 0.5 < 0.05, beam: t % 3 < 2.7 }) }
       expect(gate.alive).toBe(true)
       expect(gate.hp).toBe(gate.maxHp)
-      expect(p.x).toBeLessThan(gate.x)
+      // (since 4 Dec 2026 a ball on foot may get PAST it, through the opening over it — gateHole.test.ts — but never through it)
     })
   }
 })
@@ -171,7 +171,7 @@ describe('the crags need the robot, and never strand the ball', () => {
     })
     it(`stage ${i + 1}: from the far side the ball climbs back on its own`, () => {
       const { g, p, c, pas } = crag(i)
-      const crags = g.world.platforms.filter((q) => q.x > pas.x && q.x < pas.x + pas.w && q.y < pas.floorY - 100 && !q.wall || (q.slick && q.h >= 320 && q.h < 700 && q.x > pas.x && q.x < pas.x + pas.w))
+      const crags = g.world.platforms.filter((q) => q.x > pas.x && q.x < pas.x + pas.w && q.y < pas.floorY - 100 && !q.wall || ((q.slick && q.h >= 320 && q.h < 700 || q.gateHole) && q.x > pas.x && q.x < pas.x + pas.w))
       const right = Math.max(...crags.map((q) => q.x + q.w))
       p.x = right + 120; p.y = pas.floorY - p.h
       const st = { prevJump: false }

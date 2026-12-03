@@ -260,13 +260,15 @@ export const FIND = {
     for (const s of w.platforms) {
       if (s.bound || s.off || s.phase || s.move || s.slick) continue; // (a slick face gives no wall to cling to)
       const gap = dir > 0 ? s.x - (p.x + p.w) : p.x - (s.x + s.w);
-      if (gap < -2 || gap > 12) continue; // right against it
-      if (s.y > feet - 20 || s.y + s.h < feet - 8) continue; // it stands on this floor, not a lintel to walk under
+      // the stone under a steel barricade's opening stands on the slab (set 5 in from its faces), not on the floor (mechPassages.js)
+      const hole = s.gateHole && s.y + s.h >= feet - 200;
+      if (gap < (hole ? -8 : -2) || gap > 12) continue; // right against it
+      if (!hole && (s.y > feet - 20 || s.y + s.h < feet - 8)) continue; // it stands on this floor, not a lintel to walk under
       if (feet - s.y < WALL_TALL) continue; // a double jump clears it
       const fx = dir > 0 ? s.x : s.x + s.w;
       return {
         seq: ['jump', dir > 0 ? 'right' : 'left', 'jump'],
-        spots: [ball(p), { x: fx, y: feet - Math.min(260, (feet - s.y) / 2), r: 150 }],
+        spots: [ball(p), hole ? { x: s.x + s.w / 2, y: s.y - 50, r: 110 } : { x: fx, y: feet - Math.min(260, (feet - s.y) / 2), r: 150 }],
         marks: [] // (the lit wall and the three inputs say it: a drawn arc read as a slash, not a path)
       };
     }

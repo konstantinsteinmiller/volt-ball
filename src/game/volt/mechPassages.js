@@ -8,6 +8,12 @@
 //           Its far side has a half-way ledge, so a ball without the suit can always walk back.
 import { openStage } from './towers.js';
 
+/**
+ * The opening through the wall over a STEEL barricade: its sill and its lintel, above the passage floor. The sill is past a double
+ * jump (298) so it takes a wall jump; the opening is twice the ball's height (42) and lower than the suit.
+ */
+export const GATE_HOLE = [330, 430];
+
 const kit = (level, atX, floorY) => {
   const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
   const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
@@ -52,7 +58,14 @@ const kit = (level, atX, floorY) => {
     sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
     suit: (u, dockU, extra = {}) => add('mechs', { x: X(u), y: floorY, min: X(extra.minU ?? 20), dock: X(dockU), noReboot: !!extra.noReboot }),
     gate: (u, steel = true) => {
-      plat({ x: X(u), y: Y(720), w: 90, h: 720 - 170, wall: true, slick: true });
+      if (steel) {
+        // THE BALL'S WAY THROUGH (owner, 4 Dec 2026: a playtester who had lost the suit stood at the steel door and rage-quit):
+        // an opening in the wall above the slab, higher than a double jump reaches; the wall under it is stone, so a wall jump
+        // up its face (either side) gets the ball in. The suit is too tall for it and still smashes the door.
+        const [lo, hi] = GATE_HOLE;
+        plat({ x: X(u), y: Y(lo), w: 90, h: lo - 170, wall: true, gateHole: true });
+        plat({ x: X(u), y: Y(720), w: 90, h: 720 - hi, wall: true, slick: true });
+      } else plat({ x: X(u), y: Y(720), w: 90, h: 720 - 170, wall: true, slick: true });
       // the steel slab fills the corridor mouth (its painting is half as wide as it is tall); the crystal one is a plug
       add('breakables', steel ? { x: X(u + 5), y: Y(170), w: 80, h: 170, hp: 1200, steel } : { x: X(u + 28), y: Y(170), w: 34, h: 170, hp: 600 });
     },
