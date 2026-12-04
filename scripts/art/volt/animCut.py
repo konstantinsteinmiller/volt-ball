@@ -15,7 +15,7 @@ from collections import deque
 
 from PIL import Image, ImageDraw
 
-NAMES = ['mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'gunship', 'bombard', 'rocketeer']
+NAMES = ['mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'gunship', 'bombard', 'rocketeer', 'critter']
 FLYERS = {'mirror', 'jelly', 'spider', 'wheel', 'gunship', 'bombard', 'rocketeer'}
 SIDE = 200  # the longer side of a frame in the shipped strip
 OUT = 'public/images/art/anim'

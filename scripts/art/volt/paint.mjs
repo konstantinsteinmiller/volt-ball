@@ -49,7 +49,7 @@ const queue = JOBS.filter((j) => (only.length ? only.includes(j.id) : !found(j.i
 for (const j of queue) writeFileSync(join(promptDir, `${j.id}.md`), `# ${j.id}\n\n\`\`\`text\n${j.prompt}\n\`\`\`\n`)
 if (dry) { for (const j of queue) console.log(j.id, j.prompt.length, 'chars'); console.log(`queue ${queue.length}, used today ${usedToday()}/${DAILY_CAP}`); process.exit(0) }
 
-const gem = new Gemini({ root: PLAYWRIGHT_ROOT, profileDir: join(homedir(), '.art-desk', 'gemini-chrome'), url: 'https://gemini.google.com/app', chrome: null, chromeArgs: [], log })
+const gem = new Gemini({ root: PLAYWRIGHT_ROOT, profileDir: join(homedir(), '.art-desk', process.env.GEMINI_PROFILE || 'gemini-chrome'), url: 'https://gemini.google.com/app', chrome: null, chromeArgs: [], log })
 let fails = 0, n = 0
 log(`volt queue (${queue.length}): ${queue.map((j) => j.id).join(' ')}; used today ${usedToday()}/${DAILY_CAP}`)
 for (const job of queue) {

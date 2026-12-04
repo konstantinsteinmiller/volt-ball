@@ -70,6 +70,7 @@ export const ART_SHEETS = [
   { id: 'stone-tile', source: 'art-sheets/painted/stone-tile-seamless', kind: 'tile', name: 'stone', mode: 'opaque', maxW: 1135 },
   { id: 'secrets-kit', source: 'art-sheets/painted/secrets-kit', kind: 'ui', mode: 'grid', faces: 'front', maxH: 160, captions: false, rows: [['map-found', 'map-missed', 'map-hero']] },
   { id: 'tower-beams', source: 'art-sheets/painted/tower-beams', kind: 'prop', mode: 'grid', faces: 'front', maxH: 90, rows: [['girder'], ['hatch'], ['power-floor']] },
+  { id: 'sign-dash', source: 'art-sheets/painted/sign-dash', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['sign-dash']] },
   { id: 'hint-arrows', source: 'art-sheets/painted/hint-arrows-cells', kind: 'ui', mode: 'grid', faces: 'front', maxH: 260, rows: [['sign-double', 'hint-arrow', 'hint-arrow-lit']] },
   { id: 'loading-bar', source: 'art-sheets/painted/loading-bar', kind: 'ui', mode: 'grid', faces: 'front', maxH: 110, rows: [['loadbar-frame'], ['loadbar-fill'], ['loadbar-spark']] },
   { id: 'strike-fx', source: 'art-sheets/painted/strike-fx', kind: 'fx', mode: 'grid', faces: 'front', maxH: 300, rows: [['strike-rune', 'strike-bolt', 'strike-cloud'], [null, null, 'strike-burst']] },

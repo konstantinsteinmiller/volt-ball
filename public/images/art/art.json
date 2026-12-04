@@ -1587,5 +1587,36 @@
   "h": 118,
   "faces": "front",
   "from": "lesson-ui"
+ },
+ "anim/critter": {
+  "w": 152,
+  "h": 200,
+  "faces": "right",
+  "from": "foe-critter",
+  "frames": 8
+ },
+ "ui/sign-dash": {
+  "w": 115,
+  "h": 260,
+  "faces": "front",
+  "from": "sign-dash"
+ },
+ "ui/stick-base": {
+  "w": 252,
+  "h": 256,
+  "faces": "front",
+  "from": "stick-ui"
+ },
+ "ui/stick-knob": {
+  "w": 250,
+  "h": 256,
+  "faces": "front",
+  "from": "stick-ui"
+ },
+ "ui/stick-arrow": {
+  "w": 188,
+  "h": 256,
+  "faces": "front",
+  "from": "stick-ui"
  }
 }

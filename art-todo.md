@@ -111,13 +111,22 @@ hero does), the robot's glue pieces (`drawMechBlock` is only the fallback before
 10. **Scorch marks** (`drawScorches`) and the **ride-in robot glue pieces** (`drawMechBlock`, `drawMechRig`).
 11. **Crumbling-slab fallback marks** (`drawCrumbleMarks`): only seen before `prop/slab` has loaded.
 
+### 4b+. Painted on 2026-12-04 (Art Desk)
+
+- **Spark critter** (`anim/critter`, sheet `foe-critter`: four idle poses, four hop poses), drawn by `drawCritter`; the ink chick stays as
+  the fallback.
+- **Dash sign** (`ui/sign-dash`), the board before every charged field (roadmap #13), with the dash key on a keyboard.
+- **Touch stick** (`ui/stick-base`, `ui/stick-knob`; `ui/stick-arrow` is unused since the flick-up helper went): the joystick in
+  `TouchControls.vue` wears them; the CSS ring and ball stay as the fallback (4c's first item).
+- The airship drops (roadmap #14) reuse painted foes and the painted ship; the far walker (#13) is a silhouette drawn in code on purpose
+  (an inked IK rig whose feet stay planted; a painting could not walk).
+
 ### 4c. Interface pieces that are CSS, not painted
 
 The painted UI kit covers plates, buttons, sockets and the energy and progress bars. Still plain CSS or tech plates, so a little off the
 painted look beside them:
 
-- **The touch joystick** (new, `TouchControls.vue`): a ring and a ball made of gradients. A painted base and knob would match the painted
-  hexagon action buttons.
+- ~~**The touch joystick**~~: painted 2026-12-04 (above).
 - **The four touch action buttons** use `+tech-hex` plus a painted skin only on some skins; worth one painted hexagon per colour.
 - **Key caps** (`.cap` in the key legend, `kbd` on the weapon, tank and Bolt chips, the Controls tab's `.bind-key`): CSS keycaps; one painted
   keycap (and a wide one for Space) would unify the legend, the chips and the Controls tab.

@@ -20,6 +20,11 @@ const sheet = (who, walk, attack) => [
 ].join('\n\n')
 
 export const FOE_JOBS = [
+  // Spark's critter (hooks.js, roadmap #12 hook; painted 4 Dec 2026): it waits ahead of the ball and hops on, looking back at it
+  { id: 'foe-critter', prompt: sheet(
+    'SPARK CRITTER: a tiny friendly volt creature, not a robot: a plump round sulfur-yellow body like a chubby chick made of warm light, a cream belly, two big round black-and-white eyes, rosy little cheeks, two tiny stubby ink-black feet, and on top of its head one short zig-zag tuft shaped like a lightning bolt. Small and cute, a little mascot the player wants to catch.',
+    ['standing, looking over its shoulder to the LEFT (back at the player), body upright', 'standing, body squashed a little wider and lower (a breath)', 'standing, body stretched a little taller, eyes blinking half shut', 'standing, looking over its shoulder again, tuft wobbling to one side'],
+    ['crouch: body squashed low and wide, feet braced, ready to hop', 'take-off: body stretched tall and thin, feet pushing off, leaning RIGHT', 'mid-air: body round, feet tucked under, eyes happy', 'landing: body squashed flat on its feet, cheeks puffed']) },
   { id: 'foe-mole', prompt: sheet(
     'MAGNET MOLE: a round robot mole in rust orange with a cream snout, tiny goggled eyes, big metal digging claws, and a red-and-cream HORSESHOE MAGNET strapped on top of its head. Only its upper body shows, popping out of a small neat mound of dark soil that is part of the drawing.',
     ['peeking: only the magnet and the top of its head above the soil mound', 'rising: head and eyes above the mound', 'up: whole upper body out, claws resting on the mound edge', 'sinking: head and eyes above the mound again'],

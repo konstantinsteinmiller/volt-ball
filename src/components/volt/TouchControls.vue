@@ -155,6 +155,9 @@ const watchCharge = (): void => { if (!chargeRaf) chargeRaf = requestAnimationFr
 // action's icon, and its word becomes the accessible name; with the art layer off or a painting missing, the word shows as before.
 // (the jump and the airship's rise: their painted icons from the control-icons sheet, shipped again with the jump button)
 const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash'), jump: artUrl('ui/ctl-jump'), rise: artUrl('ui/ctl-rise') }
+// the stick's painted base and knob (stick-ui sheet; art-todo 4c), over the CSS ring and ball they replace when shipped
+const STICK = { base: artUrl('ui/stick-base'), knob: artUrl('ui/stick-knob') }
+const stickArt = STICK.base && STICK.knob ? { '--stick-base': `url("${STICK.base}")`, '--stick-knob': `url("${STICK.knob}")` } : null
 const jumpAct = computed(() => (flyingShip.value ? 'rise' : 'jump') as 'rise' | 'jump')
 const beamAct = computed(() => (riding.value ? 'punch' : 'beam') as 'punch' | 'beam')
 const burstAct = computed(() => (riding.value ? 'eject' : 'burst') as 'eject' | 'burst')
@@ -182,8 +185,8 @@ const fit = (el: HTMLElement): void => {
         ref="stickEl"
         data-coach="right"
         :data-coaching="tutor.coach === 'right' || tutor.coach === 'left' ? 'on' : undefined"
-        :class="{ 'is-held': knob.on, 'is-near': near }"
-        :style="baseStyle"
+        :class="{ 'is-held': knob.on, 'is-near': near, 'is-painted': !!stickArt }"
+        :style="[baseStyle, stickArt || {}]"
         role="slider"
         :aria-label="t('ui.forward')"
       )
@@ -289,6 +292,17 @@ const fit = (el: HTMLElement): void => {
   // the hero is close by: the stick steps aside (held or not)
   &.is-near
     opacity: 0.4
+  &.is-painted
+    background: var(--stick-base) center / 100% 100% no-repeat
+    border: none
+    box-shadow: none
+    .stick-knob
+      background: var(--stick-knob) center / 100% 100% no-repeat
+      border: none
+      box-shadow: none
+      filter: drop-shadow(0 0.2rem 0.4rem rgba(0, 0, 0, 0.5))
+      &.is-on
+        filter: drop-shadow(0 0.2rem 0.4rem rgba(0, 0, 0, 0.5)) brightness(1.2)
 .stick-knob
   position: absolute
   inset: 50% auto auto 50%

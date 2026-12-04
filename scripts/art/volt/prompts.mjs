@@ -167,6 +167,15 @@ export const JOBS = [
     consistency: 'The three drawings are the SAME machine with the SAME silhouette, proportions and camera: only the light and the sparks change.',
     scale: 'Each machine is a little wider than it is tall and fills most of its cell; the flat underside of the dais sits at the bottom.'
   }) },
+  // the dash reminder before the charged field (roadmap #13), drawn to match the double-jump signpost of hint-arrows
+  { id: 'sign-dash', prompt: sheet({
+    intro: 'ONE in-world hint drawing for a platformer: an instruction signpost', cols: 1, rows: 1,
+    cells: [
+      'A SIGNPOST: a short riveted slate-steel post carrying a squared board with a thick cream rim and a dark navy face. Painted on the face, large and simple: at the left a small cream ball shooting fast to the RIGHT with three bold sulfur-yellow speed streaks trailing behind it, passing straight through a narrow upright pale-blue zig-zag band in the middle of the board and coming out unharmed on the right, ending in a bold arrowhead pointing right. It means dash straight through. No letters or numbers. The post stands upright, its foot at the very bottom of the drawing.'
+    ],
+    consistency: 'One drawing only, centred.',
+    scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
+  }) },
   { id: 'hint-arrows', prompt: sheet({
     intro: 'a sheet of three in-world hint drawings for a platformer: one instruction signpost and two jump arrows', cols: 3, rows: 1,
     cells: [
