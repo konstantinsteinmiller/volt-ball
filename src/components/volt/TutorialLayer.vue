@@ -116,7 +116,7 @@ const frame = (now: number): void => {
     if (touchShown && mode === 'keys' && !keysSeen) mode = 'touch'
   }
   HINT_MODE.touch = mode === 'touch' && touchShown
-  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K" } // the world's keycaps
+  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K"; HINT_MODE.keys.dash = keyText.dash ?? "E" } // the world's keycaps
   placeDom()
   const tip = g?.tips?.render
   const R = T?.render

@@ -10,6 +10,12 @@
 //
 // Nothing here is solid or blocks a route: the critter is a drawing with a clock, the drone a plain float foe (one tap).
 // render.js draws both (drawHooksBack: the ship; drawHooks: the drone's capsule and the critter).
+//
+// THE AIRSHIP'S DROPS (roadmap #14, owner 4 Dec 2026: "incorporate that into every level 1-2 times per normal level, more dropped
+// enemy variations"): on every stage that is not a boss or the airship stage, the same ship crosses once or twice as the ball
+// nears a stretch of open floor, and drops one of five: the prize carrier, a drone, a capacitor jelly, a walker or a shutter
+// snail. The foe falls out of the sky harmless and becomes itself where it lands. The places are worked out from the stage
+// (dropSpots: a wide floor with open sky above it, clear of the stage's own foes, hazards and doors), so a new stage has them too.
 
 import { SPARK_OPEN as SO } from './levels.js';
 
@@ -42,10 +48,64 @@ export const CRITTER_PATH = [
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
+/** What the ship can drop: the foe type, and how high over the floor it settles (0: it stands on it). */
+export const DROP_KINDS = {
+  carrier: { type: 'float', hover: 34 + 26 + 4, prize: true },
+  float: { type: 'float', hover: 150 },
+  jelly: { type: 'jelly', hover: 130 },
+  patrol: { type: 'patrol', hover: 0 },
+  snail: { type: 'snail', hover: 0 }
+};
+const DROP_ORDER = ['float', 'patrol', 'jelly', 'snail', 'carrier'];
+/** The drop: the ship sets off when the ball is this far before the spot (so it lands ahead, in view)... */
+export const DROP_AT = { from: 620, to: 140, fall: 560 };
+
+/**
+ * Where the ship drops on a stage (none on a boss stage, the airship stage, or Spark, which has its own beat): up to two places,
+ * near 35 % and 70 % of the stage (one near the middle on a short stage), each on a solid floor at least 360 wide with nothing
+ * over it for 700 units, at least 300 from the stage's own foes and 200 from its hazards, doors, beacons and exit, 900 past the
+ * start, and 1400 apart. Each place carries the kind it drops (varied by stage).
+ */
+export const dropSpots = (level) => {
+  if (!level || level.boss || level.flight || level.id === 1) return [];
+  if (level.drops) return level.drops;
+  const plats = level.platforms || [];
+  const near = (x, list, d) => (list || []).some((o) => Math.abs((o.x + (o.w || 0) / 2) - x) < d + (o.w || 0) / 2);
+  const ok = (x, p) => {
+    if (x < 900 || x > level.w - 500) return false;
+    if (plats.some((q) => q !== p && q.x < x + 80 && q.x + q.w > x - 80 && q.y + q.h <= p.y && q.y + q.h > p.y - 700)) return false;
+    if ((level.enemies || []).some((e) => !e.bside && Math.abs(e.x - x) < 300)) return false;
+    if (near(x, level.mechs, 300) || near(x, level.signs, 140)) return false; // (not onto a ride-in robot or a sign: Generator Yard's carrier landed on its robot)
+    for (const k of ['zaps', 'traps', 'doors', 'grids', 'warps', 'breakables', 'switches', 'dashGaps', 'strikes', 'updrafts', 'nets']) if (near(x, level[k], 200)) return false;
+    return !(level.exit && Math.abs(level.exit.x - x) < 400);
+  };
+  const floors = plats.filter((p) => !p.wall && p.h > 26 && !p.move && !p.crumble && !p.minVolt && !p.bside && !p.slick && !p.spring && p.w >= 360);
+  const want = level.w >= 3000 ? [0.35, 0.7] : [0.5];
+  const out = [];
+  let anywhere = null; // (the nearest legal place to the first target, however far: a stage keeps at least one drop)
+  for (const f of want) {
+    const tx = level.w * f;
+    let best = null, bd = Infinity;
+    for (const p of floors) {
+      for (let x = p.x + 180; x <= p.x + p.w - 180; x += 40) {
+        const d = Math.abs(x - tx);
+        if (d < bd && ok(x, p) && out.every((o) => Math.abs(o.x - x) >= 1400)) { bd = d; best = { x, y: p.y, x1: p.x + 20, x2: p.x + p.w - 20 }; }
+      }
+    }
+    if (best && bd < level.w * 0.2) out.push(best);
+    anywhere ||= best;
+  }
+  if (!out.length && anywhere) out.push(anywhere);
+  // a gentle stage (the first hour) drops the prize or the plain drone; the others go round all five
+  const order = level.gentle ? ['carrier', 'float'] : DROP_ORDER;
+  return out.map((s, i) => ({ ...s, kind: order[((level.id | 0) * 2 + i) % order.length] }));
+};
+
 /** Set the stage's hooks up (game.loadLevel). `seen` = the session's set of hooks already played. */
 export const loadHooks = (g, levelId, seen) => {
   const w = g.world;
   w.hook = null; w.critter = null;
+  w.drops = dropSpots(w.level && w.level.id === levelId ? w.level : null).map((s) => ({ ...s, state: 'wait', ship: null, foe: null }));
   if (levelId !== 1) return;
   if (!seen.has('ship')) w.hook = { state: 'wait', ship: null, drone: null };
   if (!seen.has('critter')) {
@@ -58,6 +118,50 @@ export const loadHooks = (g, levelId, seen) => {
 export const stepHooks = (g, dt, seen) => {
   stepShip(g, dt, seen);
   stepCritter(g, dt, seen);
+  if (g.world.drops?.length) stepDrops(g, dt);
+};
+
+/** The other stages' drops: one ship in the sky at a time, never with the stage's own fly-by. */
+const stepDrops = (g, dt) => {
+  const w = g.world, p = g.player, v = g._view;
+  const busy = w.drops.some((d) => d.ship) || !!w.hook?.ship || !!g.flyby;
+  for (const d of w.drops) {
+    if (d.state === 'wait') {
+      if (!v || !p.alive) continue;
+      if (p.cx > d.x - DROP_AT.to) { d.state = 'missed'; continue; } // run past it (a dash): no ship behind the ball
+      if (busy || p.cx < d.x - DROP_AT.from) continue;
+      d.ship = { x: v.camX - 260, y: v.camY + v.h * 0.14, vx: (v.w + 520) / HOOK.shipCross, t: 0 };
+      d.state = 'cross';
+      g.an?.hook('drop');
+      g.audio.strike?.(); g.juice.kick?.(3);
+      continue;
+    }
+    const s = d.ship;
+    if (s) {
+      s.x += s.vx * dt; s.t += dt;
+      if (!d.foe && s.x >= d.x) d.foe = dropFoe(g, d, s);
+      if (v && s.x > v.camX + v.w + 400) d.ship = null;
+    }
+    const e = d.foe;
+    if (e && e.drop) { // falling out of the sky, harmless, until it lands
+      e.y = Math.min(e.drop.to, e.y + DROP_AT.fall * dt); e.baseY = e.y;
+      if (e.y >= e.drop.to) { e.noContact = e.drop.nc; e.drop = null; g.juice.kick?.(2); g.audio.land?.(900); }
+    }
+    if (e && DROP_KINDS[d.kind].prize && !e.alive && !d.popped) { d.popped = true; popDrone(g, e); }
+    if (d.state === 'cross' && !d.ship && d.foe && !d.foe.drop) d.state = 'done';
+  }
+};
+
+/** The ship lets its foe go over the spot: it falls from the ship to its place over (or on) the floor. */
+const dropFoe = (g, d, s) => {
+  const w = g.world, k = DROP_KINDS[d.kind];
+  const e = w._foe({ type: k.type, x: d.x - 22, y: s.y + 40, hp: k.prize ? 12 : undefined, x1: Math.max(d.x1, d.x - 170), x2: Math.min(d.x2, d.x + 170) });
+  e.x = d.x - e.w / 2; e.x1 = Math.max(d.x1, d.x - 170); e.x2 = Math.min(d.x2 - e.w, d.x + 170);
+  e.drop = { to: d.y - e.h - k.hover, nc: e.noContact }; e.noContact = true; e.dropped = true;
+  if (k.prize) { e.carrier = true; e.drop.nc = true; } // a prize, not a threat: it never bumps the ball
+  w.enemies.push(e);
+  g.audio.dash?.();
+  return e;
 };
 
 const stepShip = (g, dt, seen) => {

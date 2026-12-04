@@ -80,6 +80,7 @@ export class World {
     this.enemies = level.enemies.map((def0) => this._foe(def0));
     this.exit = level.exit ? { ...level.exit } : null;
     this.tutorial = (level.tutorial || []).map((t) => ({ ...t }));
+    this.chargeHints = (level.chargeHints || []).map((h) => ({ ...h })); // the first boss's full-charge icons (render.js)
     this.signs = (level.signs || []).map((t) => ({ ...t }));
     this.dashGaps = (level.dashGaps || []).map((t) => ({ ...t })); // gaps only a dash closes (tips.js)
     loadRails(this, level); // power cables to grind along (rails.js)

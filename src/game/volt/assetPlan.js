@@ -9,6 +9,8 @@
 // Pure data in, key lists out: tested against the level data, so a new foe or set
 // piece cannot be forgotten silently (tests/volt/assetPlan.test.ts).
 
+import { DROP_KINDS, dropSpots } from './hooks.js';
+
 /** Painted rig parts per enemy type (render.js RIGS), plus what that foe fires or wears. */
 const FOE_ART = {
   patrol: ['rig/walker-body', 'rig/walker-leg', 'enemy/patrol'],
@@ -71,6 +73,8 @@ export const stageArt = (level, ctx = {}) => {
   const plats = level.platforms || [];
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
+  add(level.signs?.some((s) => s.kind === 'dash'), 'ui/ctl-dash', 'ui/sign-dash');
+  add(level.chargeHints?.length, 'ui/ctl-beam');
   add(level.flight, ...AIR_ART);
   add(level.mechs?.length, ...MECH_ART);
   add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');
@@ -97,7 +101,11 @@ export const stageArt = (level, ctx = {}) => {
   add(level.warps?.length, 'prop/bdoor', 'prop/bcore');
   add(true, 'ui/mouse-left', 'ui/mouse-right', 'ui/finger'); // the coach's mouse and tapping hand
   add(true, 'fx/check', 'fx/cross'); // the coach's tick and the boss's shrug (small)
-  add(level.id === 1, 'air/fort'); // Spark's attention hook: the Overlord's airship crosses the sky (hooks.js)
+  add(level.id === 1, 'air/fort', 'anim/critter'); // Spark's attention hooks: the airship crosses the sky, the critter hops ahead (hooks.js)
+  // the airship's drops on every other normal stage (roadmap #14): the ship and what it may drop
+  const drops = dropSpots(level);
+  add(drops.length, 'air/fort');
+  for (const d of drops) { const t = DROP_KINDS[d.kind].type; for (const k of FOE_ART[t] || []) out.add(k); if (DROP_KINDS[d.kind].prize) out.add('pickup/capsule-big'); }
   add(level.rails?.length, 'prop/pylon', 'prop/cable');
   add(level.breakables?.some((b) => b.cage), 'prop/bolt-cage');
   add((level.id >= 4 && !level.gentle) || level.tanks?.some((t) => t.bolt), 'prop/bolt-stand', 'prop/bolt-spring'); // Bolt: freed in stage 4, called from then on

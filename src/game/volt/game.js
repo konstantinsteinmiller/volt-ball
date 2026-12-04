@@ -1078,7 +1078,7 @@ export class Game {
 
     this._bsides();
     this._wallNets(FIXED);
-    if (this.world.hook || this.world.critter) stepHooks(this, FIXED, this._hooksSeen);
+    if (this.world.hook || this.world.critter || this.world.drops?.length) stepHooks(this, FIXED, this._hooksSeen);
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
     // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction

@@ -305,6 +305,8 @@ export const LEVELS = [
     // 6 health bars: every shot wears them down in proportion to its charge (chips count), so a first boss is longer
     // but never a grind; each bar torn off still tightens its volley.
     l.boss.armor = 6;
+    // full-charge icons in the air either side (roadmap #13: players did not take the hint that a charged shot beats it)
+    l.chargeHints = [{ x: 210, y: 470 }, { x: 1190, y: 470 }];
     return l;
   })(),
 
@@ -908,6 +910,10 @@ for (const l of LEVELS) {
   l.grids = kept;
 }
 export const CLEARANCE_CHANGES = LEVELS.flatMap((l) => clearWalls(l)); // no slab or lift touches a pillar (clearance.js)
+// The airship's drops (roadmap #14) find their own places (hooks.js dropSpots). Generator Yard has none clear of its ride-in robot,
+// its foes and its hazards, so its one drop is placed by hand: a hovering drone over the open floor between the two patrol bots
+// past the robot (it floats well above them).
+LEVELS.find((l) => l.id === 15).drops = [{ x: 4070, y: 720, x1: 3470, x2: 6730, kind: 'float' }];
 
 // The painted Storm Ink backdrop each stage stands in front of (public/images/art/bg/<name>.webp);
 // a plate that is not painted yet falls back to the storm city.

@@ -55,7 +55,7 @@ const kit = (level, atX, floorY) => {
     boltCapsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big, bolt: true }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
     hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
-    sign: (u) => add('signs', { x: X(u), y: floorY, kind: 'mech' }),
+    sign: (u, kind = 'mech') => add('signs', { x: X(u), y: floorY, kind }),
     suit: (u, dockU, extra = {}) => add('mechs', { x: X(u), y: floorY, min: X(extra.minU ?? 20), dock: X(dockU), noReboot: !!extra.noReboot }),
     gate: (u, steel = true) => {
       if (steel) {
@@ -304,6 +304,7 @@ const PASSAGES = {
     // THE FIELD: 87 across (owner, 4 Dec 2026: 150 was too wide to cross easily with one dash — 42 % narrower, same centre),
     // under a ceiling 130 up (no going over it)
     k.zap(362, 87, 130);
+    k.sign(250, 'dash');                            // ...and before it a sign with the dash button (roadmap #13: a reminder that outlasts the tip)
     k.capsule(560, 40);                             // ...and a capsule for having crossed it
     k.pit(660, 540); k.dashgap(660, 540);           // a jump and a double jump carry less than this: the dash adds the rest
     k.ground(1200, 260);

@@ -7,6 +7,7 @@
 // chain-lightning kills, conductor wires, trap emitters and the extraction gate.
 // A storm-city parallax backdrop sits behind it all; bloom adds the glow.
 
+import { CRITTER_PATH, HOOK } from './hooks.js';
 import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite, drawBand } from './art.js';
@@ -53,7 +54,7 @@ export const RC_REF = RC; // the live palette, for hazardsRender.js
 export const TUT_TEXT = { hold: 'HOLD', tap: 'TAP', walljump: 'WALL JUMP' };
 /** The device the world's own hints are drawn for (TutorialLayer sets it): a touch pad on screen shows its button, not a mouse. */
 // (locked: a touch charge waiting for its tap — touchCharge.js: the world's HOLD hint for that skill says TAP then)
-export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K' }, locked: { beam: false, radial: false } };
+export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K', dash: 'E' }, locked: { beam: false, radial: false } };
 // the canvas labels' font stack: the host sets it per language (i18n/localeDirection.fontStackFor), so a
 // language Russo One does not fully cover never mixes two fonts inside one word
 export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
@@ -186,6 +187,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.translate(-view.camX, -view.camY);
 
   if (world.hook?.ship) drawHookShip(ctx, world.hook.ship, time); // Spark's airship: behind everything of the playfield
+  if (world.drops?.length) for (const d of world.drops) if (d.ship) drawHookShip(ctx, d.ship, time); // ...and every stage's drops (hooks.js)
   drawRails(ctx, world, time, view, player);
   mk('drawRails');
   drawWires(ctx, world, time, view);
@@ -225,7 +227,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (!TUNING.minimal) drawScorches(ctx, juice); // (the minimum tier, quality.js #perf-3: decoration only)
   mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
-  if (world.hook?.drone || world.critter) drawHooks(ctx, world, time, view);
+  if (world.hook?.drone || world.critter || world.drops?.length) drawHooks(ctx, world, time, view);
   mk('drawEnemies');
   drawFoeLinks(ctx, world, player, time);
   mk('drawFoeLinks');
@@ -247,7 +249,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawBurstAim');
   drawBeam(ctx, world, time);
   mk('drawBeam');
-  if (!CLEAN_FEED) drawTutorial(ctx, world, time, view);
+  if (!CLEAN_FEED) { drawTutorial(ctx, world, time, view); drawChargeHints(ctx, world, time); }
   mk('drawTutorial');
   if (!st.heroHidden) drawAura(ctx, player, st.extraction, time);
   mk('drawAura');
@@ -441,24 +443,57 @@ const stillBackdrop = (ctx, W, H, world, view, plate, meta) => {
 // the skyline, searchlights sweep the clouds, storm drones blink across, and a robot walker strides far off behind the
 // buildings. Screen-space, a handful of fills a frame; never drawn with reduced effects (weak phones and slow devices start or
 // end there: quality.js), so it costs the devices that can pay for it.
+/** The far walker's gait: a slow four-beat walk (hind left, fore left, hind right, fore right), each foot on the ground three
+ *  quarters of its cycle and fixed there while the body moves over it, then lifted high and swung forward. Units are the
+ *  walker's own (x 1 = s screen px); `x` is how far it has walked, `feet[i]` each foot relative to that and its lift. */
+export const WALKER = { speed: 9, cycle: 4.4, stance: 0.75, lift: 26, hips: [-46, 40, -46, 40], offs: [0, 0.25, 0.5, 0.75], far: [false, false, true, true] };
+export const walkerPose = (time) => {
+  const W = WALKER, x = time * W.speed, S = W.speed * W.cycle, cyc = time / W.cycle;
+  const feet = W.hips.map((hx, i) => {
+    const ph = ((cyc + W.offs[i]) % 1 + 1) % 1;
+    // the foot's place on the ground: where the last swing put it, fixed until the next swing (absolute, then relative to x)
+    if (ph < W.stance) return { x: hx + W.stance * S / 2 - ph * S, lift: 0, ph };
+    const u = (ph - W.stance) / (1 - W.stance), e = u * u * (3 - 2 * u);
+    return { x: hx - W.stance * S / 2 + S * e, lift: Math.sin(u * Math.PI) * W.lift, ph };
+  });
+  // the hull sinks a little while a foot is up (three feet carry it), and rocks toward the swinging side
+  const up = feet.reduce((m, f) => Math.max(m, f.lift), 0) / W.lift;
+  return { x, feet, sink: up * 3, rock: (feet[1].lift - feet[0].lift + feet[3].lift - feet[2].lift) / W.lift * 0.012 };
+};
+export const drawWalker = (ctx, wx, ground, s, pose, time) => {
+  const hipY = ground - 104 * s + pose.sink * s, A = 62 * s, B = 64 * s;
+  const leg = (i, col) => {
+    const f = pose.feet[i], hx = wx + WALKER.hips[i] * s + (WALKER.far[i] ? 7 * s : 0), fx = wx + f.x * s + (WALKER.far[i] ? 7 * s : 0), fy = ground - f.lift * s;
+    const dx = fx - hx, dy = fy - hipY, d = Math.min(Math.hypot(dx, dy), A + B - 1), th = Math.atan2(dy, dx);
+    const al = Math.acos(clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1)), k = WALKER.hips[i] > 0 ? -1 : 1; // fore knees forward, hind knees back
+    const kx = hx + A * Math.cos(th + k * al), ky = hipY + A * Math.sin(th + k * al);
+    ctx.strokeStyle = col; ctx.lineWidth = 12 * s; ctx.beginPath(); ctx.moveTo(hx, hipY); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.fillStyle = col; ctx.fillRect(fx - 11 * s, fy - 5 * s, 22 * s, 7 * s); // the foot pad
+  };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const i of [2, 3]) leg(i, 'rgba(10,12,28,0.5)'); // the far pair, a shade further back
+  ctx.translate(wx, hipY - 14 * s); ctx.rotate(pose.rock);
+  ctx.fillStyle = 'rgba(14,16,34,0.62)';
+  ctx.beginPath(); // the hull: a long armoured box, its front sloped
+  ctx.moveTo(-70 * s, -24 * s); ctx.lineTo(42 * s, -30 * s); ctx.lineTo(62 * s, -8 * s); ctx.lineTo(52 * s, 20 * s); ctx.lineTo(-66 * s, 22 * s); ctx.closePath(); ctx.fill();
+  ctx.fillRect(56 * s, -6 * s, 14 * s, 10 * s); // the neck
+  ctx.beginPath(); // the head, hung low and forward, with its twin guns
+  ctx.moveTo(68 * s, -16 * s); ctx.lineTo(96 * s, -12 * s); ctx.lineTo(104 * s, 4 * s); ctx.lineTo(90 * s, 16 * s); ctx.lineTo(68 * s, 14 * s); ctx.closePath(); ctx.fill();
+  ctx.fillRect(100 * s, 8 * s, 22 * s, 4 * s);
+  const eye = 0.55 + 0.45 * Math.sin(time * 3);
+  ctx.fillStyle = `rgba(255,80,60,${0.75 * eye})`; ctx.beginPath(); ctx.arc(92 * s, -2 * s, 4 * s, 0, TAU); ctx.fill();
+  ctx.restore(); ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; // (the near pair, over the hull)
+  for (const i of [0, 1]) leg(i, 'rgba(14,16,34,0.62)');
+  ctx.restore();
+};
+
 const drawSkyLife = (ctx, W, H, view, time) => {
   const sc = view.scale, horizon = H * 0.8;
   ctx.save();
-  // the walker: a dark silhouette on two legs, a long slow stride, drifting with the far skyline
-  const span = W * 2.4, wx = ((time * 14 - view.camX * 0.2 * sc) % span + span) % span - W * 0.4, s = H * 0.0028;
-  if (wx > -260 * s && wx < W + 260 * s) {
-    const step = time * 0.9, lift = Math.sin(step * Math.PI * 2), bodyY = horizon - 150 * s + Math.abs(lift) * 4 * s;
-    ctx.fillStyle = 'rgba(14,16,34,0.62)'; ctx.strokeStyle = 'rgba(14,16,34,0.62)'; ctx.lineCap = 'round';
-    ctx.lineWidth = 11 * s;
-    for (const k of [-1, 1]) { // the legs, knees bent backwards
-      const fx2 = wx + k * 26 * s + lift * k * 22 * s, ky = bodyY + 60 * s;
-      ctx.beginPath(); ctx.moveTo(wx + k * 18 * s, bodyY + 18 * s); ctx.lineTo(wx + k * 34 * s - lift * k * 8 * s, ky); ctx.lineTo(fx2, horizon); ctx.stroke();
-    }
-    ctx.beginPath(); ctx.ellipse(wx, bodyY, 54 * s, 30 * s, 0, 0, TAU); ctx.fill(); // the hull
-    ctx.fillRect(wx + 30 * s, bodyY - 6 * s, 46 * s, 9 * s); // the gun
-    const eye = 0.55 + 0.45 * Math.sin(time * 3);
-    ctx.fillStyle = `rgba(255,80,60,${0.75 * eye})`; ctx.beginPath(); ctx.arc(wx + 30 * s, bodyY - 8 * s, 4.5 * s, 0, TAU); ctx.fill();
-  }
+  // the walker (roadmap #13: the two-legged one slid its feet): a heavy four-legged machine plodding along behind the skyline,
+  // every foot PLANTED while it carries the weight (walkerPose), drifting with the far skyline
+  const s = H * 0.0028, span = W * 2.4, pose = walkerPose(time), wx = ((pose.x * s - view.camX * 0.2 * sc) % span + span) % span - W * 0.4;
+  if (wx > -260 * s && wx < W + 260 * s) drawWalker(ctx, wx, horizon, s, pose, time);
   // two searchlights from behind the skyline, sweeping slowly
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 2; i++) {
@@ -1596,7 +1631,11 @@ const drawSigns = (ctx, world, time) => {
   for (const sg of world.signs || []) {
     const x = sg.x, y = sg.y, bob = Math.sin(time * 2.4) * 1.5;
     const painted = sprite('ui/sign-' + sg.kind);
-    if (painted) { drawSprite(ctx, painted, x, y, 128 / painted.meta.h, 1, 'feet'); continue; }
+    if (painted) {
+      drawSprite(ctx, painted, x, y, 128 / painted.meta.h, 1, 'feet');
+      if (sg.kind === 'dash' && !HINT_MODE.touch) drawDashKey(ctx, x + 34, y - 74, time); // the player's own dash key on its corner
+      continue;
+    }
     if (sg.kind === 'climb') { drawClimbSign(ctx, x, y, time); continue; }
     ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     // post
@@ -1619,6 +1658,53 @@ const drawSigns = (ctx, world, time) => {
       ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(cx + 26, cy + 13); ctx.lineTo(cx + 19, cy + 8); ctx.lineTo(cx + 19, cy + 18); ctx.closePath(); ctx.fill();
       // the two press dots
       for (const [dx, dy] of [[-24, 52], [-4, 30]]) { ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 5, 0, TAU); ctx.fill(); }
+    }
+    if (sg.kind === 'dash') drawDashSignFace(ctx, x, by + bob, bw, bh, time);
+    ctx.restore();
+  }
+};
+
+/** The dash sign's face (roadmap #13: before the charged field, a reminder that outlasts the lesson): the dash button's own
+ *  painted icon, and on a keyboard the player's dash key as a keycap on the board's corner. */
+const drawDashSignFace = (ctx, x, by, bw, bh, time) => {
+  const ic = sprite('ui/ctl-dash'), pulse = 0.5 + 0.5 * Math.sin(time * 4);
+  if (ic) { const h = 52 * (0.94 + 0.08 * pulse), w = h * ic.meta.w / ic.meta.h; ctx.drawImage(ic.img, x - w / 2, by + bh / 2 - h / 2, w, h); }
+  else { // the line drawing while the icon is not loaded: a ball and its streak
+    ctx.fillStyle = '#ffd23a'; ctx.fillRect(x - 28, by + bh / 2 - 4, 30, 8);
+    ctx.beginPath(); ctx.arc(x + 12, by + bh / 2, 11, 0, TAU); ctx.fill();
+  }
+  if (!HINT_MODE.touch) drawDashKey(ctx, x + bw / 2 - 5, by + bh - 3, time);
+};
+/** The dash key as a keycap, centred on (cx, cy). */
+const drawDashKey = (ctx, cx, cy, time) => {
+  const key = String(HINT_MODE.keys.dash || 'E'), pulse = 0.5 + 0.5 * Math.sin(time * 4);
+  ctx.save(); ctx.font = `bold 20px ${CANVAS_FONT.stack}`;
+  const kw = Math.max(34, ctx.measureText(key).width + 18), kx = cx - kw / 2, ky = cy - 17;
+  roundRect(ctx, kx, ky + 4, kw, 34, 7); ctx.fillStyle = INK_LINE; ctx.fill();
+  roundRect(ctx, kx, ky, kw, 34, 7); ctx.fillStyle = pulse > 0.6 ? '#ffd23a' : '#fffdf2'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK_LINE; ctx.stroke();
+  ctx.fillStyle = INK_LINE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(key, kx + kw / 2, ky + 18);
+  ctx.restore();
+};
+
+/** The first boss's hint (roadmap #13: players did not see that a FULL charge is the way to beat it): the shot button's icon
+ *  hangs in the air in a dark socket while a charge ring fills round it, flashes full, and starts again. Wordless. */
+export const CHARGE_HINT = { fill: 1.3, hold: 0.5 };
+const drawChargeHints = (ctx, world, time) => {
+  if (!world.chargeHints?.length) return;
+  const ic = sprite('ui/ctl-beam'), per = CHARGE_HINT.fill + CHARGE_HINT.hold;
+  for (const h of world.chargeHints) {
+    const t = (time + h.x * 0.001) % per, k = Math.min(1, t / CHARGE_HINT.fill), full = t >= CHARGE_HINT.fill;
+    const bob = Math.sin(time * 1.8 + h.x) * 5, x = h.x, y = h.y + bob, r = 34;
+    ctx.save();
+    ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(14,12,26,0.78)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,210,58,0.25)'; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.strokeStyle = full ? '#fffdf2' : '#ffd23a'; ctx.lineWidth = full ? 7 : 5;
+    ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
+    if (ic) { const s = full ? 1.12 : 0.9 + 0.1 * k, hh = 46 * s, ww = hh * ic.meta.w / ic.meta.h; ctx.drawImage(ic.img, x - ww / 2, y - hh / 2, ww, hh); }
+    if (full) { // the full charge: sparks burst off the ring
+      const u = (t - CHARGE_HINT.fill) / CHARGE_HINT.hold;
+      ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 3; ctx.globalAlpha = 1 - u;
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, r0 = r + 4 + u * 10, r1 = r0 + 10; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -2372,14 +2458,21 @@ const drawHookShip = (ctx, s, time) => {
   ctx.restore();
 };
 const drawHooks = (ctx, world, time, view) => {
+  for (const q of world.drops || []) if (q.foe?.carrier && q.foe.alive) drawCarried(ctx, q.foe);
   const d = world.hook?.drone;
-  if (d && d.alive) { // the big capsule it carries, hanging under it on a short line
+  if (d && d.alive) drawCarried(ctx, d);
+  drawCritter(ctx, world, time, view);
+};
+const drawCarried = (ctx, d) => {
+  { // the big capsule it carries, hanging under it on a short line
     const cx = d.x + d.w / 2, top = d.y + d.h, cs = sprite('pickup/capsule-big');
     ctx.save(); ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, top - 4); ctx.lineTo(cx, top + 6); ctx.stroke();
     if (cs) drawSprite(ctx, cs, cx, top + 20, 30 / cs.meta.h, 1, 'center');
     else { ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(cx, top + 18, 11, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
+};
+const drawCritter = (ctx, world, time, view) => {
   const c = world.critter;
   if (c && c.gone < 1 && inView(view, c.x - 40, c.y - 70, 80, 80)) {
     const k = 1 - c.gone, cy = c.y - 22 - Math.abs(Math.sin(time * 7)) * (c.from ? 0 : 5), r = 15 * (1 + c.gone * 0.8);
@@ -2387,6 +2480,17 @@ const drawHooks = (ctx, world, time, view) => {
     const g = ctx.createRadialGradient(c.x, cy, 2, c.x, cy, r * 2.6);
     g.addColorStop(0, 'rgba(255,240,150,0.85)'); g.addColorStop(1, 'rgba(255,210,60,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, cy, r * 2.6, 0, TAU); ctx.fill();
+    const strip = sprite('anim/critter');
+    if (strip) { // the painted critter (foe-critter sheet): the idle row while it waits, the hop row through a hop; it faces the ball
+      const n = strip.meta.frames || 8, fw = strip.img.width / n, fh = strip.img.height;
+      const f = c.from ? 4 + Math.min(3, Math.floor(Math.min(1, c.t / HOOK.critterHop) * 4)) : Math.floor(time * 5) % 4;
+      const h = 40 * (1 + c.gone * 0.8), w = (h * fw) / fh;
+      const dir = c.from ? Math.sign(CRITTER_PATH[c.i].x - c.from.x) || 1 : c.face; // a hop looks where it goes; waiting, it looks back at the ball
+      ctx.translate(c.x, c.y); ctx.scale(dir < 0 ? -1 : 1, 1);
+      ctx.drawImage(strip.img, f * fw, 0, fw, fh, -w / 2, -h, w, h);
+      ctx.restore();
+      return;
+    }
     const sp = sprite('fx/spark');
     if (sp) { ctx.save(); ctx.translate(c.x, cy); ctx.rotate(Math.sin(time * 5) * 0.25); ctx.drawImage(sp.img, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); ctx.restore(); }
     ctx.restore(); ctx.save(); ctx.globalAlpha = k;
