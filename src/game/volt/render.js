@@ -167,7 +167,7 @@ const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && 
 
 // #perf-2: per-section time of a frame, collected only while `PERF.on` (the ?perf=1 probe, tools/perf/volt-probe.mjs)
 export const PERF = { on: false, t: 0, acc: {}, frames: 0, skip: {} };
-const mk = (n) => { if (!PERF.on) return; const t = performance.now(); PERF.acc[n] = (PERF.acc[n] || 0) + t - PERF.t; PERF.t = t; };
+const mk = (n) => { if (!PERF.on) return; const t = performance.now(); PERF.acc[n] = (PERF.acc[n] || 0) + t - PERF.t; PERF.t = t; PERF.onMark?.(n); }; // (onMark: the probe's per-section pixel count)
 
 export const drawScene = (ctx, cssW, cssH, st) => {
   const { world, player, skills, juice, view, time, dpr } = st;

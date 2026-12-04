@@ -60,9 +60,13 @@ const pops: { kind: string; x: number; y: number; t0: number }[] = []
 let ghostRef: unknown = null, lastIdx = -1
 let lastSeg: { x: number; y: number; w: number; h: number } | null = null
 
+/** The overlay's pixel ratio: the game canvas's own (it follows the resolution steps of a slow device: quality.js). At the
+ *  screen's full ratio over a game stepped down to 1x, a lesson's overlay painted 3x the game's pixels (Adreno 506 at 1.75,
+ *  the 0.8.1 playtest: 16-20 fps fell to 2-5 at the double-jump lesson). */
+const overlayDpr = (): number => Math.min((voltGame.value as any)?.dpr || window.devicePixelRatio || 1, 3)
 const resize = (): void => {
   const c = cv.value; if (!c) return
-  dpr = Math.min(window.devicePixelRatio || 1, 3) // never below the display's own ratio (render-sharpness-guard)
+  dpr = overlayDpr()
   W = window.innerWidth; H = window.innerHeight
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr)
   c.style.width = `${W}px`; c.style.height = `${H}px`
@@ -100,7 +104,7 @@ const frame = (now: number): void => {
   const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; clock += dt
   const c = cv.value, ctx = c?.getContext('2d')
   if (!c || !ctx) return
-  if (c.width !== Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1, 3))) resize()
+  if (c.width !== Math.round(window.innerWidth * overlayDpr())) resize()
   const g = voltGame.value as any
   const T = g?.tut, v = g?._view
   // which device: a touch phone whose pad is on screen, a pad in use, else keys (the world's own hints read it too)

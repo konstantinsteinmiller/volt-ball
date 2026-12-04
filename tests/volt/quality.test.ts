@@ -1,7 +1,7 @@
 // @ts-nocheck
 // The reduced-effects tier: who gets it, and what never changes with it.
 import { describe, expect, it } from 'vitest'
-import { RES_CAPS, TOO_SLOW, UNDER_12, UNDER_15, canvasDpr, createSlowWatch, limitsForStep, mediumPhone, nextResStep, sparkThinning, startsLite, veryWeakPhone, weakReason } from '@/game/volt/quality.js'
+import { RES_CAPS, WEAK_PHONE_STEP, TOO_SLOW, UNDER_12, UNDER_15, canvasDpr, createSlowWatch, limitsForStep, mediumPhone, nextResStep, sparkThinning, startsLite, veryWeakPhone, weakReason } from '@/game/volt/quality.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { makeGame } from './bossBot'
 
@@ -172,5 +172,17 @@ describe('#perf-3: the phones that still struggled', () => {
       TUNING.minimal = false; TUNING.lite = false
       if (was) Object.defineProperty(window, 'devicePixelRatio', was); else delete window.devicePixelRatio
     }
+  })
+})
+
+// #perf-5 (owner, 4 Dec 2026): the 0.8.1 playtest's Adreno 506 phone at 1.75 ran 2-5 fps at the double-jump lesson
+describe('#perf-5: a known-weak phone starts at 1x', () => {
+  it('Adreno 506 at 1.75: a very weak phone, so reduced effects and one canvas pixel per CSS pixel from the first frame', () => {
+    const adreno506 = { renderer: 'ANGLE (Qualcomm, Adreno (TM) 506, OpenGL ES 3.2)', ua: 'Mozilla/5.0 (Linux; Android 10; K) Mobile', cores: 8, webgl: 2 }
+    expect(veryWeakPhone(adreno506)).toBe(true)
+    expect(startsLite({ device: () => adreno506 })).toBe(true)
+    expect(WEAK_PHONE_STEP).toBe(3)
+    expect(canvasDpr(1.75, WEAK_PHONE_STEP)).toBe(1)
+    expect(canvasDpr(3, WEAK_PHONE_STEP)).toBe(1)
   })
 })

@@ -6,6 +6,7 @@
 
 import { heroGhostCanvas } from '@/game/volt/render.js'
 import { sprite } from '@/game/volt/art.js'
+import { TUNING } from '@/game/volt/tuning.js'
 
 /** The painted mark (fx/check, fx/cross), centred on x, y and `w` wide; false until it is in, then the inked strokes below stand in. */
 const paintedMark = (ctx: CanvasRenderingContext2D, key: string, x: number, y: number, w: number, a: number): boolean => {
@@ -54,11 +55,14 @@ export const drawDim = (ctx: CanvasRenderingContext2D, W: number, H: number, k: 
   ctx.save()
   ctx.fillStyle = `rgba(${SLATE},${0.72 * k})`
   ctx.fillRect(0, 0, W, H)
-  const ht = halftone(ctx)
+  // reduced effects: one full-screen pass, not two, and hard-edged holes (the halftone is a second screen-wide fill and the
+  // blurred cut a Gaussian over every hole: on a weak phone the dim cost more than the game's whole frame)
+  const lite = !!(TUNING as { lite?: boolean }).lite
+  const ht = lite ? null : halftone(ctx)
   if (ht) { ctx.globalAlpha = k; ctx.fillStyle = ht; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1 }
   // cut the holes, feathered
   ctx.globalCompositeOperation = 'destination-out'
-  ctx.shadowColor = 'rgba(0,0,0,1)'; ctx.shadowBlur = 22
+  if (!lite) { ctx.shadowColor = 'rgba(0,0,0,1)'; ctx.shadowBlur = 22 }
   ctx.fillStyle = '#000'
   for (const h of holes) {
     if (h.kind === 'circle') { ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill() }

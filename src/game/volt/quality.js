@@ -22,6 +22,11 @@
 // very weak starts at the 1.5x step with reduced effects (owner's call through the report: below the screen's own ratio, like
 // #perf-3's measured steps).
 //
+// #perf-5 (owner, 4 Dec 2026: "30 fps on all devices"; the 0.8.1 playtest's Adreno 506 at 1.75 ran 4-8 fps, then 16-20, then 2-5
+// at the double-jump lesson): measured on an emulated weak phone (software canvas, CPU throttled), the frame is PIXELS — the JS
+// and the draw calls are a small part, and 1x draws 40-60 % more frames than 1.5x. So a phone known to be very weak starts at 1x
+// (its css area is what it draws), and the lesson overlay draws at the game canvas's own ratio (it drew 3x the game's pixels).
+
 // #perf-2 (owner's decision, 2026-12-01): a phone KNOWN to be very weak (weak GPU, software renderer, WebGL 1 only, little memory) starts
 // at the 2x cap straight away instead of waiting to be measured slow, and keeps one spark in three; a mid-range phone keeps the full look
 // with half the sparks. The Full setting overrides all of it.
@@ -95,8 +100,8 @@ export const TOO_SLOW = { slowMs: 36, verySlowMs: 66 };
 export const UNDER_15 = { slowMs: 36, verySlowMs: 80 };
 /** The minimum tier: still under 25 fps at the lowest resolution. (#perf-4: was 12 fps) */
 export const UNDER_12 = { slowMs: 40, verySlowMs: 100 };
-/** The resolution step a phone known to be very weak starts at (#perf-4: 1.5x; it was 2x). */
-export const WEAK_PHONE_STEP = 2;
+/** The resolution step a phone known to be very weak starts at: 1x (#perf-5). (#perf-4: 1.5x; before that 2x.) */
+export const WEAK_PHONE_STEP = 3;
 /** Canvas pixels per CSS pixel at each resolution step: the screen's own (up to 3), then capped at 2, 1.5 and 1. */
 export const RES_CAPS = [3, 2, 1.5, 1];
 export const FULL_DPR = RES_CAPS[0];
