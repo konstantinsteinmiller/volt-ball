@@ -187,7 +187,7 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
     platforms.push(p);
   }
   level.platforms = platforms;
-  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'zaps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'warps', 'strikes', 'tutorial', 'signs']) for (const o of level[list] || []) move(o, ['x']);
+  for (const list of ['blockers', 'breakables', 'doors', 'switches', 'traps', 'zaps', 'capsules', 'tanks', 'grids', 'updrafts', 'crystals', 'dashGaps', 'warps', 'strikes', 'tutorial', 'signs', 'nets']) for (const o of level[list] || []) move(o, ['x']);
   for (const r of level.rails || []) move(r, ['x0', 'x1']);
   for (const e of level.enemies || []) {
     // a patrol on this side of the cut ends before it (and `calm` units earlier): carried across with the cut it ran the
@@ -257,6 +257,8 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
       }
     };
     room.build(k, rid);
+    // the wall-jump room's SAFETY NET (0.7.5 report, action 3): its shaft, floor and the height it must be climbed to
+    if (key === 'chimney') add('nets', { x: X(18, HOLE - 18), y: Y(0), w: HOLE - 18, top: Y(room.h) });
     if (!room.summit) {
       // the ceiling (the next room's floor) with the hatch on the exit side
       plat({ x: X(HOLE, ROOM_W - HOLE), y: Y(room.h), w: ROOM_W - HOLE, h: SLAB });

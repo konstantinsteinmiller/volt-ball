@@ -21,6 +21,9 @@ const nextId = computed(() => screens.clear ? (LEVELS as { id: number }[])[scree
         .next(v-if="nextId !== null")
           span.arrow ▶
           span {{ t(`volt.level.${nextId}`) }}
+    //- a label across the play field for a few seconds (host.banner): the B-side's "No-hit challenge!", its locked door
+    Transition(name="clear")
+      .room-banner(v-if="screens.banner && !screens.clear" :key="screens.banner" role="status" :class="{ 'is-gold': screens.banner === 'volt.bside.nohit' }") {{ t(screens.banner) }}
 </template>
 
 <style scoped lang="sass">
@@ -62,6 +65,27 @@ const nextId = computed(() => screens.clear ? (LEVELS as { id: number }[])[scree
     text-shadow: var(--ui-text-outline)
     .arrow
       animation: nudge 0.7s ease-in-out infinite
+
+.room-banner
+  +tech-plate(#ff7a4c, tech-fill(#ff7a4c, 30%), 0.7rem)
+  position: absolute
+  left: 0
+  right: 0
+  top: 18%
+  width: fit-content
+  margin: 0 auto
+  padding: 0.9vmin 4vmin
+  max-width: calc(100% - 32px)
+  font-size: clamp(1rem, 4.4vmin, 2.2rem)
+  letter-spacing: 0.06em
+  text-transform: uppercase
+  text-align: center
+  color: #ffffff
+  text-shadow: var(--ui-text-outline)
+  &.is-gold
+    +tech-plate(#ffd23a, tech-fill(#ffd23a, 26%), 0.7rem)
+    color: #fff3c4
+    text-shadow: var(--ui-text-outline), 0 0 16px rgba(255, 210, 58, 0.7)
 
 .clear-enter-active
   transition: transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s

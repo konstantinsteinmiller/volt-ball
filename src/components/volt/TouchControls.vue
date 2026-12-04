@@ -1,16 +1,19 @@
 <script setup lang="ts">
 /**
- * Touch pad for phones and tablets: the stick under the left thumb MOVES and JUMPS (flick it up), and three hexagon action
- * buttons under the right: beam and burst are HOLD to charge, dash a tap. So a charged shot can be held with the right thumb
- * while the left one jumps and steers — the two-thumb answer to "jump, then release the charge mid-air" (owner, 2026-12-02:
- * a separate jump button made that impossible). Pointer events with capture, so a thumb that slides off still releases.
- * Hidden on fine-pointer devices.
+ * Touch pad for phones and tablets: the stick under the left thumb only MOVES; under the right thumb a big JUMP button in the
+ * corner and three hexagons on the arc around it — the charged shot, the discharge and the dash (owner, 4 Dec 2026: the flick-up
+ * jump on the stick failed most phone players in the Poki recordings, a wall jump could not be steered with it).
+ *
+ * THE LOCKED CHARGE (touchCharge.js): beam and burst are a TAP for the quick shot; held past a beat the charge LOCKS, the thumb
+ * lifts and is free to jump, the button fills and shows TAP, and the next tap fires it. So "charge, jump, fire at the top"
+ * is one thumb, never a chord. Pointer events with capture, so a thumb that slides off still lets go. Hidden on fine-pointer
+ * devices. (The fallback scheme, should this not work out: mega-man-touch-controls.md.)
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { riding, tutor, voltGame } from '@/game/volt/host'
+import { flyingShip, riding, tutor, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
-import { createStickJump, stickJumpStep } from '@/game/volt/stickJump'
+import { TUNING } from '@/game/volt/tuning.js'
 
 const { t } = useI18n()
 const pressed = new Set<string>()
@@ -19,17 +22,9 @@ const pressed = new Set<string>()
 // nobody has to find a small base in the corner. The knob follows the thumb, and the game gets -1 / 0 / 1: a dead zone in the middle keeps a
 // resting thumb from walking the hero, pushing past it runs. The base waits near the corner, away from the screen edge, until it is used.
 const DEAD = 0.28
-// FLICK UP TO JUMP: the thresholds and the cone live in stickJump.ts (tested there)
-const knob = reactive({ x: 0, y: 0, on: false, cx: -1, cy: -1, up: false, pop: 0 })
+const knob = reactive({ x: 0, y: 0, on: false, cx: -1, cy: -1 })
 const haptic = (): void => { try { navigator.vibrate?.(9) } catch { /* not allowed here: the jump is felt on screen */ } }
-const setUp = (on: boolean): void => {
-  if (on === knob.up) return
-  knob.up = on
-  if (on) { voltGame.value?.touchJump(); knob.pop++; haptic() }
-  voltGame.value?.setTouchRise(on)
-}
 let stickId = -1
-const jumpState = createStickJump()
 let reach = 40
 // the push is measured from where the thumb LANDED, never from the drawn base: a base kept on screen near an edge sits a little
 // away from the thumb, and measured from it a thumb landing high in the zone jumped, one at the left edge walked (playtest-2)
@@ -44,8 +39,6 @@ const stickMoveTo = (e: PointerEvent): void => {
   if (kl > kr) { kx = kx / kl * kr; ky = ky / kl * kr }
   knob.x = kx; knob.y = ky
   voltGame.value?.setTouchMove(Math.abs(dx) / reach < DEAD ? 0 : Math.sign(dx))
-  const next = stickJumpStep(jumpState, dx, dy, reach) // (a small pump of the thumb is a second flick: stickJump.ts)
-  if (next) setUp(next === 'fire')
 }
 const stickDown = (e: PointerEvent): void => {
   e.preventDefault()
@@ -67,8 +60,6 @@ const stickMove = (e: PointerEvent): void => { if (e.pointerId === stickId) stic
 const stickUp = (e: PointerEvent): void => {
   if (e.pointerId !== stickId) return
   stickId = -1; knob.on = false; knob.x = knob.y = 0; knob.cx = knob.cy = -1
-  jumpState.up = false; jumpState.peak = jumpState.trough = 0
-  setUp(false)
   voltGame.value?.setTouchMove(0)
 }
 // THE STICK STEPS ASIDE (owner, 2026-12-02): while the hero is on screen near the stick, it fades to 40 % so the hero is never
@@ -89,10 +80,10 @@ const checkNear = (): void => {
 // ...and so do the action buttons (playtest-flaws: at a stage's end the camera stops at the edge and the hero stood inside the
 // discharge button; tip targets hid under them on a phone). Each one fades on its own while the hero is under it.
 const actsEl = ref<HTMLElement | null>(null)
-const nearAct = reactive({ beam: false, radial: false, dash: false } as Record<string, boolean>)
+const nearAct = reactive({ jump: false, beam: false, radial: false, dash: false } as Record<string, boolean>)
 // ...and a foe behind a button (owner, 3 Dec 2026): the buttons stand at 80 % and drop to 60 % while a live foe (or the boss) is
 // under one, so the player sees what is coming; back to 80 % once the area is clear
-const foeAct = reactive({ beam: false, radial: false, dash: false } as Record<string, boolean>)
+const foeAct = reactive({ jump: false, beam: false, radial: false, dash: false } as Record<string, boolean>)
 interface Box { x: number, y: number, w: number, h: number, alive?: boolean }
 const FOE_PAD = 10 // css px: a foe touching the button's edge counts
 const checkActs = (): void => {
@@ -112,7 +103,7 @@ const checkActs = (): void => {
   }
 }
 onMounted(() => { nearTimer = setInterval(() => { checkNear(); checkActs() }, 120) })
-onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer) })
+onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer); cancelAnimationFrame(chargeRaf) })
 const baseStyle = computed(() => (knob.cx < 0 ? undefined : { left: `${knob.cx}px`, top: `${knob.cy}px`, bottom: 'auto', transform: 'translate(-50%, -50%)' }))
 const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
   e.preventDefault()
@@ -122,14 +113,49 @@ const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
   el.classList.toggle('is-on', on)
   if (on) el.setPointerCapture?.(e.pointerId)
   voltGame.value?.setTouchHold(which, on)
+  watchCharge()
 }
 const tap = (which: 'jump' | 'dash', e: PointerEvent): void => {
   e.preventDefault()
   if (which === 'jump') voltGame.value?.touchJump(); else voltGame.value?.touchDash()
 }
+// THE JUMP BUTTON: a press jumps (again in the air: the double jump; at a wall: the wall jump), and while it is held the
+// airship climbs
+const jumpDown = (e: PointerEvent): void => {
+  e.preventDefault()
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  voltGame.value?.touchJump(); voltGame.value?.setTouchRise(true); haptic()
+}
+const jumpUp = (e: PointerEvent): void => { e.preventDefault(); voltGame.value?.setTouchRise(false) }
+
+// THE LOCKED CHARGE ON THE BUTTON: while a charge runs (held past the lock, or locked with the thumb off) the button's ring
+// fills with it, and a locked one shows TAP and breathes. Written straight onto the elements from one rAF loop that runs only
+// while a charge does (no per-frame Vue update).
+const beamEl = ref<HTMLElement | null>(null)
+const burstEl = ref<HTMLElement | null>(null)
+const locked = reactive({ beam: false, radial: false })
+let chargeRaf = 0
+interface ChargeGame { touchCharge?: { charging: (k: string) => boolean, locked: (k: string) => boolean }, skills?: { beamCharge: number, radialCharge: number } }
+const chargeFrame = (): void => {
+  chargeRaf = 0
+  const g = voltGame.value as ChargeGame | null
+  const tc = g?.touchCharge, sk = g?.skills
+  let any = false
+  for (const [k, el, f] of [['beam', beamEl.value, sk ? sk.beamCharge / TUNING.beamMaxHold : 0], ['radial', burstEl.value, sk ? sk.radialCharge / TUNING.radialMaxHold : 0]] as const) {
+    const on = !!tc?.charging(k), lock = !!tc?.locked(k)
+    if (locked[k] !== lock) locked[k] = lock
+    el?.style.setProperty('--charge', on ? String(Math.min(1, Math.max(0, f))) : '0')
+    el?.classList.toggle('is-charging', on)
+    any ||= on || pressed.has(k)
+  }
+  if (any) chargeRaf = requestAnimationFrame(chargeFrame)
+}
+const watchCharge = (): void => { if (!chargeRaf) chargeRaf = requestAnimationFrame(chargeFrame) }
 // THE PAINTED ICONS (owner, 2026-12-02: "SUPER CLEARLY" what each button does; control-icons sheet). Each button shows its
 // action's icon, and its word becomes the accessible name; with the art layer off or a painting missing, the word shows as before.
-const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash') }
+// (the jump and the airship's rise: their painted icons from the control-icons sheet, shipped again with the jump button)
+const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst: artUrl('ui/ctl-burst'), eject: artUrl('ui/ctl-eject'), dash: artUrl('ui/ctl-dash'), jump: artUrl('ui/ctl-jump'), rise: artUrl('ui/ctl-rise') }
+const jumpAct = computed(() => (flyingShip.value ? 'rise' : 'jump') as 'rise' | 'jump')
 const beamAct = computed(() => (riding.value ? 'punch' : 'beam') as 'punch' | 'beam')
 const burstAct = computed(() => (riding.value ? 'eject' : 'burst') as 'eject' | 'burst')
 // a long word in some language ("SALTAR") must not run out of the hexagon: shrink the label until it fits the middle of the button
@@ -155,26 +181,30 @@ const fit = (el: HTMLElement): void => {
       .stick(
         ref="stickEl"
         data-coach="right"
-        :data-coaching="tutor.coach === 'right' || tutor.coach === 'jump' ? 'on' : undefined"
-        :class="{ 'is-held': knob.on, 'is-near': near, 'is-up': knob.up }"
+        :data-coaching="tutor.coach === 'right' || tutor.coach === 'left' ? 'on' : undefined"
+        :class="{ 'is-held': knob.on, 'is-near': near }"
         :style="baseStyle"
         role="slider"
         :aria-label="t('ui.forward')"
       )
-        //- the jump zone at the top of the base: a chevron that lights while the stick is up and pops on every flick
-        .stick-up(:key="knob.pop" :class="{ 'is-lit': knob.up, 'is-pop': knob.pop > 0 }")
         .stick-knob(:class="{ 'is-on': knob.on }" :style="{ transform: `translate(${knob.x}px, ${knob.y}px)` }")
     .actions(ref="actsEl")
       //- the quarter-circle arc the two skill buttons sit on, drawn faintly around the main one
       .act-arc(aria-hidden="true")
-      button.act.is-beam(:class="{ 'is-near': nearAct.beam, 'is-foe': foeAct.beam }" v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
+      button.act.is-jump(:class="{ 'is-near': nearAct.jump, 'is-foe': foeAct.jump }" v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" :aria-label="t(`volt.touch.${jumpAct}`)" @pointerdown="jumpDown" @pointerup="jumpUp" @pointercancel="jumpUp")
+        span.act-face(v-if="ICON[jumpAct]")
+          img.act-icon(:class="`i-${jumpAct}`" :src="ICON[jumpAct]" alt="" aria-hidden="true" draggable="false")
+        template(v-else) {{ t(`volt.touch.${jumpAct}`) }}
+      button.act.is-beam(ref="beamEl" :class="{ 'is-near': nearAct.beam, 'is-foe': foeAct.beam, 'is-locked': locked.beam }" v-fit data-coach="beam" :data-coaching="tutor.coach === 'beam' ? 'on' : undefined" :aria-label="t(`volt.touch.${beamAct}`)" @pointerdown="hold('beam', true, $event)" @pointerup="hold('beam', false, $event)" @pointercancel="hold('beam', false, $event)")
         span.act-face(v-if="ICON[beamAct]")
           img.act-icon(:class="`i-${beamAct}`" :src="ICON[beamAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${beamAct}`) }}
-      button.act.is-burst(:class="{ 'is-near': nearAct.radial, 'is-foe': foeAct.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
+        span.act-tap(v-if="locked.beam" aria-hidden="true") {{ t('volt.tut.tap') }}
+      button.act.is-burst(ref="burstEl" :class="{ 'is-near': nearAct.radial, 'is-foe': foeAct.radial, 'is-locked': locked.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
         span.act-face(v-if="ICON[burstAct]")
           img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${burstAct}`) }}
+        span.act-tap(v-if="locked.radial" aria-hidden="true") {{ t('volt.tut.tap') }}
       button.act.is-dash(:class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
@@ -185,17 +215,23 @@ const fit = (el: HTMLElement): void => {
 @use '@/assets/css/tech' as *
 
 .touch-controls
-  // THE SKILL ARC (owner, 3 Dec 2026, "like other action mobile games"): the three buttons stand on ONE quarter circle around
-  // the screen's bottom-right corner — the dash at its lower-left end, the big charged shot in its MIDDLE, the discharge at its
-  // upper-right end — so the right thumb, resting in the corner, reaches each by the same swing.
-  // a skill button · the charged shot · the arc's radius: the shot (in the middle, 45° from either end) clears both neighbours,
-  // whose centres are 2·R·sin(22.5°) = 0.765·R from it (no comment after a custom property: Sass keeps it in the value)
+  // THE SKILL ARC (owner, 3 Dec 2026, "like other action mobile games"; 4 Dec 2026: jump is a button again): the big JUMP sits
+  // in the screen's bottom-right corner where the right thumb rests, and the three skills stand on ONE quarter circle around it
+  // — the dash at its lower-left end, the big charged shot in its MIDDLE, the discharge at its upper end — so the thumb reaches
+  // each by the same swing from the jump.
+  // a skill button · the charged shot · the jump · the arc's radius: the shot (in the middle, 45° from either end) clears both
+  // neighbours, whose centres are 2·R·sin(22.5°) = 0.765·R from it, and every one clears the jump at the centre
+  // (no comment after a custom property: Sass keeps it in the value)
   --act-w: clamp(5.2rem, 17.6vmin, 7.9rem)
   --act-main: clamp(6.6rem, 23vmin, 10.4rem)
+  --act-jump: var(--act-main)
   --arc: calc((var(--act-main) + var(--act-w)) * 0.6536 + 3.2vmin)
+  // the jump's centre, from the cluster's right and bottom edges (the arc's centre)
+  --jx: calc(var(--act-jump) * 0.5)
+  --jy: calc(var(--act-jump) * 0.433)
   // the whole cluster's width: the stick zone ends where it begins (playtest-2: in portrait the dash button reached 13 px into
   // the zone, so a left thumb pressed dash)
-  --acts-w: calc(var(--arc) + var(--act-w))
+  --acts-w: calc(var(--jx) + var(--arc) + var(--act-w) * 0.5)
   position: absolute
   inset: auto 0 0 0
   z-index: 12
@@ -224,6 +260,7 @@ const fit = (el: HTMLElement): void => {
   .touch-controls
     --act-w: min(clamp(5.2rem, 17.6vmin, 7.9rem), 18vw)
     --act-main: min(clamp(6.6rem, 23vmin, 10.4rem), 23vw)
+    --act-jump: min(clamp(6.6rem, 23vmin, 10.4rem), 23vw)
 
 // the left half of the screen below the top bar takes the thumb; the base is only drawn
 .stick-zone
@@ -252,32 +289,6 @@ const fit = (el: HTMLElement): void => {
   // the hero is close by: the stick steps aside (held or not)
   &.is-near
     opacity: 0.4
-.stick-up
-  position: absolute
-  left: 50%
-  top: 9%
-  width: 26%
-  height: 13%
-  transform: translateX(-50%)
-  clip-path: polygon(50% 0, 100% 70%, 82% 100%, 50% 45%, 18% 100%, 0 70%)
-  background: color-mix(in srgb, var(--ui-cyan-hi) 45%, transparent)
-  pointer-events: none
-  transition: background 0.12s ease-out
-  &.is-lit
-    background: #ffffff
-    filter: drop-shadow(0 0 0.35rem var(--ui-cyan-hi))
-  &.is-pop
-    animation: stick-up-pop 0.28s ease-out
-@keyframes stick-up-pop
-  0%
-    transform: translateX(-50%) translateY(0) scale(1)
-  40%
-    transform: translateX(-50%) translateY(-28%) scale(1.35)
-  100%
-    transform: translateX(-50%) translateY(0) scale(1)
-@media (prefers-reduced-motion: reduce)
-  .stick-up.is-pop
-    animation: none
 .stick-knob
   position: absolute
   inset: 50% auto auto 50%
@@ -320,6 +331,10 @@ const fit = (el: HTMLElement): void => {
   &.i-dash, &.i-burst
     width: 100%
     height: 100%
+  // the jump and the rise: tall icons, the whole height of their window
+  &.i-jump, &.i-rise
+    width: 90%
+    height: 100%
 
 // the first-play coach points at this button: it breathes (the ring and the finger are
 // drawn by TutorialLayer over it, so a class churn here can never clobber them)
@@ -338,19 +353,22 @@ const fit = (el: HTMLElement): void => {
     filter: brightness(1.3)
 
 .actions
-  // jump lives on the stick: three buttons on an arc centred half a skill button in from the corner (angles: dash 180°, the
-  // charged shot 135°, discharge 90°)
-  margin-left: auto
-  position: relative
+  // the jump in the corner, three buttons on an arc centred on it (angles: dash 180°, the charged shot 135°, discharge 90°)
+  // PINNED to the corner, not pushed there by flex (`margin-left: auto`): Poki's playtest recorder films the DOM through a
+  // clone that lost the flex push, and its videos showed the whole cluster at the LEFT, over the stick (roadmap #12; probe:
+  // tools/poki-recorder/probe.mjs --profile phone)
+  position: absolute
+  right: calc(2vmin + env(safe-area-inset-right))
+  bottom: calc(2.2vmin + env(safe-area-inset-bottom))
   width: var(--acts-w)
-  height: calc(var(--arc) + var(--act-w) * 0.866)
+  height: calc(var(--jy) + max(var(--arc) + var(--act-w) * 0.433, var(--arc) * 0.7071 + var(--act-main) * 0.433))
   flex: 0 0 auto
   .act
     position: absolute
 .act-arc
   position: absolute
-  right: calc(var(--act-w) * 0.5 - var(--arc))
-  bottom: calc(var(--act-w) * 0.433 - var(--arc))
+  right: calc(var(--jx) - var(--arc))
+  bottom: calc(var(--jy) - var(--arc))
   width: calc(var(--arc) * 2)
   height: calc(var(--arc) * 2)
   border-radius: 50%
@@ -358,16 +376,20 @@ const fit = (el: HTMLElement): void => {
   // only its upper-left quarter: the line the two skills sit on
   clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%)
   pointer-events: none
+.is-jump
+  right: 0
+  bottom: 0
+  width: var(--act-jump) !important
 .is-beam
-  right: calc(var(--act-w) * 0.5 + var(--arc) * 0.7071 - var(--act-main) * 0.5)
-  bottom: calc(var(--act-w) * 0.433 + var(--arc) * 0.7071 - var(--act-main) * 0.433)
+  right: calc(var(--jx) + var(--arc) * 0.7071 - var(--act-main) * 0.5)
+  bottom: calc(var(--jy) + var(--arc) * 0.7071 - var(--act-main) * 0.433)
   width: var(--act-main) !important
 .is-dash
-  right: var(--arc)
-  bottom: 0
+  right: calc(var(--jx) + var(--arc) - var(--act-w) * 0.5)
+  bottom: calc(var(--jy) - var(--act-w) * 0.433)
 .is-burst
-  right: 0
-  bottom: var(--arc)
+  right: calc(var(--jx) - var(--act-w) * 0.5)
+  bottom: calc(var(--jy) + var(--arc) - var(--act-w) * 0.433)
 
 .act
   position: relative
@@ -396,10 +418,58 @@ const fit = (el: HTMLElement): void => {
   // the hero is under it: it steps aside, as the stick does (still pressable)
   &.is-near:not(.is-on)
     opacity: 0.4
+.is-jump
+  +tech-hex(#e8fbff, radial-gradient(circle at 50% 35%, var(--ui-cyan-hi), #1f6f9c), var(--ui-rim-w))
 .is-dash
   +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #c9b4ff, #6a3fd0), var(--ui-rim-w))
 .is-beam
   +tech-hex(#fff6c8, radial-gradient(circle at 50% 35%, var(--ui-gold-hi), #d9a400), var(--ui-rim-w))
 .is-burst
   +tech-hex(#efe6ff, radial-gradient(circle at 50% 35%, #b08bff, #7a3fd0), var(--ui-rim-w))
+// THE CHARGE ON ITS BUTTON (touchCharge.js): a bright band rises up the hexagon's face as the charge grows (--charge 0..1, set
+// per frame by chargeFrame), and a LOCKED charge breathes and carries a TAP chip: the next tap fires it
+.is-beam, .is-burst
+  &::after
+    content: ''
+    position: absolute
+    // the face window inside the painted frame (as .act-face): the charge never spills over the rim
+    inset: 13% 10.5%
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)
+    background: linear-gradient(to top, rgba(255, 210, 58, 0.5) calc(var(--charge, 0) * 100%), transparent calc(var(--charge, 0) * 100%))
+    pointer-events: none
+    opacity: 0
+    transition: opacity 0.12s ease-out
+  &.is-charging::after
+    opacity: 1
+  &.is-locked
+    opacity: 1
+    animation: charge-locked 0.7s ease-in-out infinite
+// a glow that breathes around the button (no strong brightness: it washed the icon and the chip out)
+@keyframes charge-locked
+  0%, 100%
+    filter: brightness(1.08) drop-shadow(0 0 0.15rem rgba(255, 210, 58, 0.6))
+  50%
+    filter: brightness(1.15) drop-shadow(0 0 0.7rem rgba(255, 210, 58, 1))
+@media (prefers-reduced-motion: reduce)
+  .is-beam.is-locked, .is-burst.is-locked
+    animation: none
+    filter: brightness(1.1) drop-shadow(0 0 0.5rem rgba(255, 210, 58, 0.9))
+.act-tap
+  position: absolute
+  // inside the hexagon (the button is clipped to it): low on its face, under the icon
+  left: 50%
+  bottom: 5%
+  transform: translateX(-50%)
+  padding: 0.05rem 0.45rem
+  border-radius: 0.4rem
+  // a fixed size: the label fitting (v-fit) shrinks the button's own font, never this chip
+  font-size: 0.85rem
+  line-height: 1.2
+  letter-spacing: 0.04em
+  color: #120e1a
+  background: #ffd23a
+  border: 0.15rem solid #120e1a
+  text-shadow: none
+  pointer-events: none
+  white-space: nowrap
 </style>

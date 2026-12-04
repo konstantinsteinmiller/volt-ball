@@ -194,7 +194,9 @@ export default {
       'wheel': "Xả điện làm nó khựng",
       'airship': "Nhảy vào phi thuyền!",
       'fly': "Giữ nhảy để bay lên",
-      'flyTouch': "Giữ cần điều khiển hướng lên để bay lên",
+      'walljumpTouch': "Nhảy, đẩy về phía tường, rồi cứ chạm nhảy liên tục!",
+      'chargeTouch': "Giữ bắn để nạp, chạm để bắn: phát bắn đầy sức phá được giáp!",
+      'burstTouch': "Giữ burst để nạp, chạm để phóng: xuyên được tường",
       'crystal': "Pha lê tia lửa: nhảy tiếp!",
       'dash': "Lướt nhanh để vượt qua khoảng trống!",
       'charge': "Giữ bắn đến khi đầy: phát bắn đầy sức phá được giáp!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "KHÔNG TRÚNG ĐÒN!",
       'woof': "GÂU!",
       'taunt': "BẮT ĐƯỢC TA THÌ BẮT ĐI! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Thử thách không trúng đòn!",
+      'locked': "Vượt màn này để mở",
     },
     'graphics': {
       'auto': "Tự động",

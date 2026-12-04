@@ -65,6 +65,8 @@ export const screens = reactive({
   /** The first stages hand over without a result card: the banner over the clear, and the stage that loads next (an index). */
   clear: null as { level: number; next: number } | null,
   stageSelect: false,
+  /** A label across the play field for a few seconds (i18n key): the B-side's "No-hit challenge!", its locked door; or null. */
+  banner: null as string | null,
   /** i18n key of the coaching hint over the boss bar, or null. */
   hint: null as string | null,
   /** The rewarded-continue card after a second death on a normal stage. */
@@ -95,6 +97,8 @@ export type TutorPatch = Partial<typeof tutor>
 
 /** The ball is aboard the ride-in robot (the touch buttons say what they do there). */
 export const riding = ref(false)
+/** The hero flies the airship (the touch jump button climbs there: it shows the painted RISE icon). */
+export const flyingShip = ref(false)
 
 /** The one-time mechanic tip on screen (tips.js), or null. */
 export const tipState = reactive({ id: null as string | null, frozen: false })
@@ -102,11 +106,14 @@ export const tipState = reactive({ id: null as string | null, frozen: false })
 /** The running engine, for components that send input or commands. */
 export const voltGame = shallowRef<Game | null>(null)
 
+let bannerTimer = 0
+
 /** The `host.ui` object the engine expects (see game.js header). */
 export const createUiBridge = () => ({
-  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; tankHint?: boolean; levelTotal?: number; riding?: number | null; progress?: number | null; bolt?: { cd: number; cost: number; ready: boolean; pulse: number } | null }): void {
+  update(m: { levelNum: number; levelId: number; volt: number; over: boolean; cost: CostPreview | null; boss: BossHud | null; weapon?: WeaponHud; threshold?: number | null; tanks?: number; tankHint?: boolean; levelTotal?: number; riding?: number | null; flying?: boolean; progress?: number | null; bolt?: { cd: number; cost: number; ready: boolean; pulse: number } | null }): void {
     const aboard = m.riding != null
     if (riding.value !== aboard) riding.value = aboard
+    if (m.flying != null && flyingShip.value !== m.flying) flyingShip.value = m.flying
     if (m.tanks != null && hud.tanks !== m.tanks) hud.tanks = m.tanks
     const th0 = !!m.tankHint
     if (hud.tankHint !== th0) hud.tankHint = th0
@@ -179,6 +186,12 @@ export const createUiBridge = () => ({
   },
   hideMessage(): void { screens.result = null; screens.clear = null; clearToken++ },
   showHint(key: string): void { screens.hint = key },
+  /** Show `key` across the play field for `ms` (null clears it); a newer banner replaces an older one. */
+  banner(key: string | null, ms = 3000): void {
+    window.clearTimeout(bannerTimer)
+    screens.banner = key
+    if (key) bannerTimer = window.setTimeout(() => { if (screens.banner === key) screens.banner = null }, ms)
+  },
   showDown(beacon = false): void { screens.downBeacon = beacon; screens.down = true },
   hideDown(): void { screens.down = false },
   hideHint(): void { screens.hint = null },
@@ -202,7 +215,7 @@ let clearToken = 0
 
 /** Reset every overlay (scene unmount / HMR). */
 export const resetScreens = (): void => {
-  screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.clear = null; clearToken++; screens.stageSelect = false; screens.hint = null; screens.down = false
+  screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.clear = null; clearToken++; screens.stageSelect = false; screens.hint = null; screens.banner = null; screens.down = false
   hud.cost = null; hud.boss = null
   tipState.id = null; tipState.frozen = false
   tutor.active = false; tutor.lesson = null; tutor.coach = null; tutor.bar = 'shown'; tutor.badge = null

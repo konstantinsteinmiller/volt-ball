@@ -194,7 +194,9 @@ export default {
       'wheel': "Purkaus pysäyttää sen",
       'airship': "Hyppää alukseen!",
       'fly': "Pidä hyppyä noustaksesi",
-      'flyTouch': "Pidä tikkua ylhäällä noustaksesi",
+      'walljumpTouch': "Hyppää, työnnä kohti seinää ja jatka hyppynapin napautusta!",
+      'chargeTouch': "Pidä laukausta ladataksesi, napauta ampuaksesi: täysi lataus rikkoo panssarin!",
+      'burstTouch': "Pidä purkausta ladataksesi, napauta laukaistaksesi: se läpäisee seinät",
       'crystal': "Kipinäkide: hyppää uudestaan!",
       'dash': "Syöksy aukon yli!",
       'charge': "Pidä laukaus pohjassa täyteen: täysi lataus rikkoo panssarin!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "EI OSUMIA!",
       'woof': "HAU!",
       'taunt': "OTA KIINNI JOS SAAT! HAH HAH HAA!",
+    },
+    'bside': {
+      'nohit': "Haaste ilman osumia!",
+      'locked': "Läpäise tämä taso avataksesi",
     },
     'graphics': {
       'auto': "Automaattinen",

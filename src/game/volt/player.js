@@ -70,13 +70,17 @@ export class Player {
     this.hitFlash = Math.max(0, this.hitFlash - dt * 5); // the red flash of a hit: 0.2 s (then the i-frames blink, render.js)
     this.coyote = Math.max(0, this.coyote - dt);
     this.wallGrace = Math.max(0, (this.wallGrace || 0) - dt);
+    this.kickT = Math.max(0, (this.kickT || 0) - dt);
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     this.dashCd = Math.max(0, this.dashCd - dt);
     this.squash = Math.max(0, this.squash - dt * 7);
     this.fireT = Math.max(0, (this.fireT || 0) - dt); // the painted FIRING pose shows for a beat after a shot
     if (this.volt > PT.lastStandReset) this.lastStand = true; // back above 30 %: the last stand is armed again
 
-    const dir = input.moveDir | 0;
+    const assist = !!input.wallAssist && !this.ride; // the touch pad: the wall assists (tuning.js wallReach…)
+    if (!assist || this.onGround) this.kickT = 0;
+    // a wall kick carrying the ball across (touch): the stick has no say until it is spent
+    const dir = this.kickT > 0 ? this.kickDir : input.moveDir | 0;
     if (dir !== 0 && !this.dashing) this.facing = dir;
 
     const solids = world.solids();
@@ -86,7 +90,7 @@ export class Player {
     if (this.dashQueued) {
       this.dashQueued = false;
       if (!this.dashing && this.dashCd <= 0 && (this.ride || this.canSpend(PT.costDash))) {
-        this.dashing = true; this.dashTimer = M.dashTime; this.dashDir = this.facing;
+        this.dashing = true; this.dashTimer = M.dashTime; this.dashDir = this.facing; this.kickT = 0;
         if (!this.ride) this.spend(this.price(PT.costDash)); this.justDashed = true; this.invuln = Math.max(this.invuln, M.dashTime + 0.02);
         this.vy = 0;
       }
@@ -100,7 +104,7 @@ export class Player {
       // ── horizontal (3× while OVERPOWERED — roadmap #20) ──
       const target = dir * M.runSpeed * (this.over ? PT.overSpeedMult : 1);
       const accel = (this.onGround ? (dir !== 0 ? M.runAccel : M.runDecel) : M.airAccel) * (this.over ? PT.overSpeedMult : 1) * dt;
-      this.vx = approach(this.vx, target, accel);
+      this.vx = this.kickT > 0 ? this.kickDir * PT.wallJumpVX : approach(this.vx, target, accel); // (a touch wall kick keeps its speed)
       // ── gravity / wall slide ──
       this.vy += PT.gravity * dt;
       this.sliding = false;
@@ -113,11 +117,14 @@ export class Player {
       if (this.jumpBuffer > 0) {
         if (this.onGround || this.coyote > 0) {
           this.vy = -M.jumpVel; this.jumpBuffer = 0; this.coyote = 0; this.airJumps = M.maxAirJumps; this.justJumped = true;
-        } else if ((this.wallDir !== 0 || this.wallGrace > 0) && !this.ride) {
+        } else if ((this.wallDir !== 0 || this.wallGrace > 0 || (assist && this._wallNear(solids))) && !this.ride) {
           // the wall's GRACE (owner, 3 Dec 2026: walls felt like they would not hold): a jump up to wallStickTime after the ball
-          // left a wall — let go of it, or pushed away from it first, as other platformers allow — is still the wall jump
-          const side = this.wallDir || this.lastWallDir;
-          this.wallJumpX = this.wallDir ? (side > 0 ? this.x + this.w : this.x) : this.lastWallX;
+          // left a wall — let go of it, or pushed away from it first, as other platformers allow — is still the wall jump.
+          // On touch a stone face within wallReach is the wall too, pushed into or not (_wallNear)
+          const near = !this.wallDir && !(this.wallGrace > 0) ? this._near : null;
+          const side = this.wallDir || (near ? near.side : this.lastWallDir);
+          this.wallJumpX = this.wallDir ? (side > 0 ? this.x + this.w : this.x) : near ? near.x : this.lastWallX;
+          if (assist) { this.kickT = PT.wallKickHold; this.kickDir = -side; }
           this.vy = -PT.wallJumpVY; this.vx = -side * PT.wallJumpVX;
           this.facing = -side; this.jumpBuffer = 0; this.airJumps = PT.maxAirJumps;
           this.justWallJumped = true; this.wallDir = 0; this.wallGrace = 0;
@@ -138,7 +145,7 @@ export class Player {
     this.y += this.vy * dt;
     this._resolve(solids, 'y');
     this.wallDir = (!this.onGround && wall !== 0) ? wall : 0;
-    if (this.wallDir) { this.wallGrace = PT.wallStickTime; this.lastWallDir = this.wallDir; this.lastWallX = this.wallDir > 0 ? this.x + this.w : this.x; }
+    if (this.wallDir) { this.wallGrace = assist ? PT.wallStickTimeTouch : PT.wallStickTime; this.lastWallDir = this.wallDir; this.lastWallX = this.wallDir > 0 ? this.x + this.w : this.x; }
     else if (this.onGround || this.ride) this.wallGrace = 0;
     if (this.onGround) { this.airJumps = M.maxAirJumps; this.coyote = PT.coyoteTime; }
     else if (wasGround) { this.coyote = PT.coyoteTime; }
@@ -150,6 +157,26 @@ export class Player {
     // trail fade
     for (const t of this.trail) t.a -= dt * 3.5;
     while (this.trail.length && this.trail[0].a <= 0) this.trail.shift();
+  }
+
+  /**
+   * A stone face within wallReach of the ball's side (touch: no push into it needed), or null. One the ball is moving toward wins;
+   * else the nearer one. A slick (steel) face is never a wall. Kept in `_near` for the jump that asked.
+   */
+  _wallNear(solids) {
+    let best = null, bd = Infinity;
+    for (const s of solids) {
+      if (s.slick || s.off) continue;
+      if (s.y >= this.y + this.h - 4 || s.y + s.h <= this.y + 4) continue; // beside the ball, not under or over it
+      const r = s.x - (this.x + this.w), l = this.x - (s.x + s.w);
+      for (const [gap, side, x] of [[r, 1, s.x], [l, -1, s.x + s.w]]) {
+        if (gap < -2 || gap > PT.wallReach) continue;
+        const d = gap - (Math.sign(this.vx) === side ? PT.wallReach : 0); // moving toward it: it wins
+        if (d < bd) { bd = d; best = { side, x }; }
+      }
+    }
+    this._near = best;
+    return best;
   }
 
   _resolve(solids, axis, onWall) {

@@ -61,6 +61,19 @@
 //   summary / deaths / n0 … n20+          deaths this session (best effort)
 //   summary / attempts / n1 … n20+        attempts this session (best effort)
 //   summary / seconds / <time bucket>     active play this session (best effort)
+//
+// ADDED AFTER THE 0.7.5 MOBILE FIT TEST (report: reports/p4d-events-0.7.5, "Analytics fixes before the next fit test"):
+//   bside   / S03 / enter|won|out|back    a B-side room: walked in, its core won, thrown out (a hit or an empty bar), walked out of its
+//                                         entry door. While the hero
+//                                         is in one, prog / idle / stuck / death_at are NOT sent: the room lies past the exit, so its
+//                                         x read as p100 and latched the stage's progress (no p50-p90 after it, a false stuck p100)
+//   wj      / S01 / first|chain5          the first wall jump on that stage this session; five wall jumps without touching ground
+//   stuckwall / S01 / p50                 the wall-jump safety net rose (a spring pad at the foot of a climb the player was stuck at)
+//   fps_on  / S01 / f15                   the drawn frame rate on that stage, once, after 20 s of active play on it
+//   stuck_fps / f15 / S01, leave_fps / f15 / S01   the frame rate at the moment a stuck / a leave was sent: slow phones and hurdles
+//                                         read together
+//   hook    / S01 / seen|shot             the opening's attention hook (the airship's drone): it came into view; it was shot
+//   session / first / yes|no              now really sent (it never was): from whether a save existed when the game started
 
 export const lv = (pos) => `S${String(pos | 0).padStart(2, '0')}`;
 const bucket = (v, edges, labels) => { for (let i = 0; i < edges.length; i++) if (v < edges[i]) return labels[i]; return labels[labels.length - 1]; };
@@ -80,6 +93,8 @@ const band = (frac) => Number(tens(frac));
 export const fpsBucket = (fps) => bucket(fps, [5, 10, 15, 20, 25, 30, 45, 55], ['f0', 'f5', 'f10', 'f15', 'f20', 'f25', 'f30', 'f45', 'f55']);
 /** Active-play seconds at which the drawn frame rate is reported, and the label each goes out under. */
 export const FPS_MARKS = [{ at: 30, what: 'fps' }, { at: 120, what: 'fpslate' }];
+/** Active-play seconds on a stage before its own frame rate is sent (`fps_on / S01 / f15`). */
+export const FPS_ON_STAGE_S = 20;
 
 export class Analytics {
   /** @param {(category: string, what: string, action: string) => void} emit */
@@ -94,6 +109,7 @@ export class Analytics {
     this.frames = new Float32Array(240); this.nFrames = 0; this.lastDrew = 0; this.fpsMark = 0; // drawn frame intervals (ms)
     this.att = null;            // the attempt in progress
     this.lastId = 0;            // the stage last played (a player closing the tab on the result card has no attempt any more)
+    this.inBside = false;       // the hero is in a B-side room: no prog / idle / stuck / death_at (bside())
     this.closed = false;
   }
 
@@ -105,12 +121,15 @@ export class Analytics {
 
   sessionStart(touch, first) {
     this.send('session', 'start', touch ? 'touch' : 'desktop');
-    if (first != null) this.send('session', 'first', first ? 'yes' : 'no');
+    if (first != null) this.sessionFirst(first);
   }
+  /** A first visit (no save when the game started) or a returning player: once a session. */
+  sessionFirst(first) { this._onceTo('session', 'first', first ? 'yes' : 'no'); }
 
   /** A stage was loaded: a new attempt (`id` = its place in play order, 1-based). The one before it, if it never ended, ends as a fail. */
   levelStart(id, capsules) {
     if (this.att) this.levelEnd('fail');
+    this.inBside = false;
     this.attempts++;
     this.att = { id, capsules: capsules || [], t: 0, real: 0, first: null, died: 0,
       pos: 0, top: 0, topT: 0, idle: 0, idleSent: false, stuckAt: -1, deathsAt: {} };
@@ -127,10 +146,14 @@ export class Analytics {
     if (!a) return;
     a.real += dt; // the clock the first press is read on: it runs while a first-play lesson holds the stage still (the player is reading it)
     if (live) {
-      a.t += dt; this.seconds += dt; a.topT += dt;
+      a.t += dt; this.seconds += dt;
+      if (!this.inBside) a.topT += dt;
+      a.stageT = (a.stageT || 0) + dt;
+      if (!a.fpsSent && a.stageT >= FPS_ON_STAGE_S) { const f = this.fps(); if (f) { a.fpsSent = true; this._onceTo('fps_on', lv(a.id), f); } }
       while (this.minute < MARKS.length && this.seconds >= MARKS[this.minute].at) this.send('played', MARKS[this.minute++].label, lv(a.id));
       while (this.fpsMark < FPS_MARKS.length && this.seconds >= FPS_MARKS[this.fpsMark].at) this._sendFps(FPS_MARKS[this.fpsMark++].what);
     }
+    if (this.inBside) { if (pressing) a.idle = 0; return; } // (the room past the exit: no progress, idle or stuck from it)
     if (where != null && Number.isFinite(where)) {
       a.pos = where;
       const b = band(where);
@@ -139,15 +162,48 @@ export class Analytics {
     // idle: real time with nothing pressed (it runs while a lesson holds the world: a player who never answers it is the one wanted)
     if (pressing) { a.idle = 0; a.idleSent = false; } else a.idle += dt;
     if (a.idle >= IDLE_S && !a.idleSent) { a.idleSent = true; this._once('idle', a.id, band(a.pos)); }
-    if (a.topT >= STUCK_S && a.stuckAt !== a.top) { a.stuckAt = a.top; this._once('stuck', a.id, a.top); }
+    if (a.topT >= STUCK_S && a.stuckAt !== a.top) {
+      a.stuckAt = a.top;
+      if (this._once('stuck', a.id, a.top)) { const f = this.fps(); if (f) this.send('stuck_fps', f, lv(a.id)); }
+    }
   }
+
+  /** `category / what / action`, once per session. */
+  _onceTo(category, what, action) {
+    const k = `${category}:${what}:${action}`;
+    if (this.once.has(k)) return false;
+    this.once.add(k);
+    this.send(category, what, action);
+    return true;
+  }
+
+  /** A B-side room: `enter`, `won` (its core), `out` (a hit or an empty bar threw the hero back to the door). */
+  bside(kind) {
+    this.inBside = kind === 'enter';
+    if (this.att) this.send('bside', lv(this.att.id), kind);
+  }
+
+  /** A wall jump; `chain` = wall jumps since the ball last stood on ground. The first one per stage, and the first chain of five. */
+  wallJump(chain) {
+    const a = this.att;
+    if (!a) return;
+    this._onceTo('wj', lv(a.id), 'first');
+    if (chain >= 5) this._onceTo('wj', lv(a.id), 'chain5');
+  }
+
+  /** The wall-jump safety net rose (game.js _wallNet): where. */
+  stuckWall(progress) { if (this.att) this._onceTo('stuckwall', lv(this.att.id), `p${tens(progress)}`); }
+
+  /** The opening's attention hook (game.js _hook): `seen` (it came into view), `shot` (the drone was shot down). */
+  hook(kind) { if (this.att) this._onceTo('hook', lv(this.att.id), kind); }
 
   /** `category / S07 / p40`, once per session for that stage and place. */
   _once(category, id, b) {
     const k = `${category}:${id}:${b}`;
-    if (this.once.has(k)) return;
+    if (this.once.has(k)) return false;
     this.once.add(k);
     this.send(category, lv(id), `p${b}`);
+    return true;
   }
 
   /** The player's state right now: idle (no press for IDLE_S) · dying (two lives lost in this tenth of the stage) · stuck (STUCK_S of
@@ -177,7 +233,7 @@ export class Analytics {
     if (!a) return;
     a.died++; this.deaths++;
     this.send('death', lv(a.id), cause);
-    if (progress != null) { this.send('death_at', lv(a.id), `p${tens(progress)}`); const b = band(progress); a.deathsAt[b] = (a.deathsAt[b] | 0) + 1; }
+    if (progress != null && !this.inBside) { this.send('death_at', lv(a.id), `p${tens(progress)}`); const b = band(progress); a.deathsAt[b] = (a.deathsAt[b] | 0) + 1; }
   }
 
   /** Stage 1 caught a life that would have ended (game._reviveHere): what drained it, and where. Not a death. */
@@ -209,11 +265,17 @@ export class Analytics {
     this.frames[this.nFrames++ % this.frames.length] = d;
   }
 
-  _sendFps(what) {
+  /** The median drawn frame rate of the last 240 frames, as a bucket (f0 … f55), or null before 10 frames. */
+  fps() {
     const n = Math.min(this.nFrames, this.frames.length);
-    if (n < 10) return;
+    if (n < 10) return null;
     const median = Array.from(this.frames.subarray(0, n)).sort((x, y) => x - y)[n >> 1];
-    this.send('perf', what, fpsBucket(1000 / median));
+    return fpsBucket(1000 / median);
+  }
+
+  _sendFps(what) {
+    const f = this.fps();
+    if (f) this.send('perf', what, f);
   }
 
   /** What the graphics did for this device (game.js setQuality / the slow watches): each label once a session. */
@@ -234,7 +296,7 @@ export class Analytics {
   levelEnd(kind) {
     const a = this.att;
     if (!a) return;
-    this.att = null;
+    this.att = null; this.inBside = false;
     if (a.first == null) this.send('first_input', lv(a.id), 'never');
     this.send('time', lv(a.id), timeBucket(a.t));
     if (a.capsules.length) this.send('capsules', lv(a.id), `c${tens(a.capsules.filter((c) => c.taken).length / a.capsules.length)}`);
@@ -246,6 +308,8 @@ export class Analytics {
     if (!this.att) return;
     this.send('leave', lv(this.att.id), `p${tens(progress)}`);
     this.send('leave_as', this.mood(), lv(this.att.id));
+    const f = this.fps();
+    if (f) this.send('leave_fps', f, lv(this.att.id));
   }
 
   /** The page is going away (once): where, what they were looking at, and the session in numbers. */

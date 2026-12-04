@@ -194,7 +194,9 @@ export default {
       'wheel': "Wyładowanie je zatrzyma",
       'airship': "Wskocz do ścigacza!",
       'fly': "Trzymaj skok, by się wznieść",
-      'flyTouch': "Trzymaj gałkę w górze, by się wznosić",
+      'walljumpTouch': "Skocz, pchnij w stronę ściany i dalej stukaj skok!",
+      'chargeTouch': "Przytrzymaj strzał, by naładować, stuknij, by wystrzelić: pełny ładunek kruszy pancerz!",
+      'burstTouch': "Przytrzymaj wyładowanie, by naładować, stuknij, by uwolnić: przenika ściany",
       'crystal': "Kryształ: skocz jeszcze raz!",
       'dash': "Użyj doskoku, by pokonać lukę!",
       'charge': "Przytrzymaj strzał do pełna: pełny ładunek kruszy pancerz!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "BEZ TRAFIEŃ!",
       'woof': "HAU!",
       'taunt': "ZŁAP MNIE, JEŚLI DASZ RADĘ! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Wyzwanie bez trafienia!",
+      'locked': "Ukończ ten etap, by otworzyć",
     },
     'graphics': {
       'auto': "Automatycznie",

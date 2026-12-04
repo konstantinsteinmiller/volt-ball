@@ -64,6 +64,10 @@ const bossArena = (id, name, tier, archetype) => mk({
   boss: { x: 540, y: 70, w: 240, h: 160, tier, archetype }
 });
 
+/** Spark's new opening (roadmap #12): everything of the old stage 1 starts this far right (tutorial.js reads it too). */
+export const SPARK_OPEN = 1000;
+const SO = SPARK_OPEN;
+
 export const LEVELS = [
   // ══ THE FIRST HOUR, SPLIT IN THREE (fit test 0.5.1, 2 Dec 2026) ══
   // Stage 1 used to teach EVERYTHING in one 16 400-unit run — move, double jump, wall-jump, the dash gap run, the static yard,
@@ -72,49 +76,65 @@ export const LEVELS = [
   // GAP RUN (id 14) carries the dash / discharge / charge yards, GENERATOR YARD (id 15) the rest of the old stage.
   // All three are `gentle`: every life respawns at the last checkpoint, never a full restart (game.js _die).
 
-  // ── 1 ── SPARK — run, jump, double jump, wall-jump, the first foe ──────────
-  //  TEACH   hop a step, clear a gap (its pit is shallow + rewarded, not lethal),
+  // ── 1 ── SPARK — run, hop, jump, double jump, wall-jump, the first foe ─────
+  //  OPENING (roadmap #12, owner 4 Dec 2026: the double jump came too soon for a first-timer): x 0..SPARK_OPEN is new — a few
+  //          plain hops onto low slabs with capsules on them, all over one unbroken floor (a slip off a slab lands on it and the
+  //          run goes on), and one slow walker that a single shot pops. No lesson stops the world here.
+  //  TEACH   hop a step, double-jump the gate, clear a gap (its pit is shallow + rewarded, not lethal),
   //          climb a two-wall CHIMNEY by wall-jumping → big capsule on top.
   //  TEST    a walker guards the gate on the far floor: two taps and the way out opens.
-  //  The geometry up to x 1920 is the old stage 1's, unchanged: the tutorial's ghosts and arm zones are drawn on it.
+  //  Past SPARK_OPEN the geometry is the old stage 1's, moved right by SPARK_OPEN: the lessons' ghosts and arm zones
+  //  (tutorial.js) are written on it with the same offset.
   mk({
-    id: 1, name: 'Spark', w: 2700, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
+    id: 1, name: 'Spark', w: SO + 2700, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
     noOvercharge: true, // OVERPOWERED is taught later: here a full player's capsules stop at 100 %
     gentle: true,
     legend: ['move', 'jump', 'beam'],
     platforms: [
       { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
-      { x: 2676, y: 0, w: 24, h: 900, wall: true, bound: true },
-      { x: 0, y: 720, w: 700, h: 180 },                  // A  (T720)
-      { x: 420, y: 668, w: 120, h: 52 },                 // hop step
-      { x: 600, y: 490, w: 90, h: 230, slick: true },    // DOUBLE-JUMP GATE: 230 tall = past one jump (149), inside two (298); a slick face: nothing to wall-jump
-      { x: 700, y: 820, w: 160, h: 80 },                 // shallow pit floor (safe)
-      { x: 860, y: 720, w: 640, h: 180 },                // B  → chimney floor
-      { x: 1380, y: 300, w: 24, h: 340, wall: true },    // CHIMNEY left wall (walk under at 640..720)
-      { x: 1500, y: 380, w: 420, h: 340, wall: true },   // CHIMNEY right face = block (top T380)
-      { x: 1240, y: 230, w: 110, h: 16 },                // SECRET ledge above the chimney (double jump up-left off the block): energy tank
-      { x: 1920, y: 720, w: 780, h: 180 }                // C  the gate floor
+      { x: SO + 2676, y: 0, w: 24, h: 900, wall: true, bound: true },
+      { x: 0, y: 720, w: SO + 700, h: 180 },             // the opening's floor, on into A (T720): nothing to fall into
+      // OPENING: a running jump carries ~220 units, so each piece sits a whole jump past the last (a jump from the floor beside a
+      // slab never meets its edge: tests/volt/routes.test.ts)
+      { x: 300, y: 664, w: 120, h: 56 },                 //   a low block, one small hop
+      { x: 560, y: 612, w: 150, h: 18 },                 //   a slab ~110 up (the ball walks under it)
+      { x: 790, y: 580, w: 150, h: 18 },                 //   a slab ~140 up, a short hop from the first
+      { x: 1010, y: 630, w: 110, h: 18 },                //   and one on the way down
+      { x: SO + 420, y: 668, w: 120, h: 52 },            // hop step
+      { x: SO + 600, y: 490, w: 90, h: 230, slick: true }, // DOUBLE-JUMP GATE: 230 tall = past one jump (149), inside two (298); a slick face: nothing to wall-jump
+      { x: SO + 700, y: 820, w: 160, h: 80 },            // shallow pit floor (safe)
+      { x: SO + 860, y: 720, w: 640, h: 180 },           // B  → chimney floor
+      { x: SO + 1380, y: 300, w: 24, h: 340, wall: true }, // CHIMNEY left wall (walk under at 640..720)
+      { x: SO + 1500, y: 380, w: 420, h: 340, wall: true }, // CHIMNEY right face = block (top T380)
+      { x: SO + 1240, y: 230, w: 110, h: 16 },           // SECRET ledge above the chimney (double jump up-left off the block): energy tank
+      { x: SO + 1920, y: 720, w: 780, h: 180 }           // C  the gate floor
     ],
     // the secret tank above the chimney, and one on the path that nobody can miss: every player carries a tank by the time
     // the bar first runs low, and the low-Volt helper shows what it does (TankHint.vue)
-    tanks: [{ id: 's1', x: 1295, y: 196 }, { id: 'p1', x: 1180, y: 686 }],
+    tanks: [{ id: 's1', x: SO + 1295, y: 196 }, { id: 'p1', x: SO + 1180, y: 686 }],
     capsules: [
       // THE FIRST PRESS PAYS AT ONCE (0.6.1 fit test: 54 % left Spark uncleared, almost none of them by dying): a row on the run-in,
-      // two seconds of walking from the spawn — every step right is a pickup and a chime
-      { x: 190, y: 690 }, { x: 240, y: 690 }, { x: 285, y: 690 },
-      { x: 330, y: 690 }, { x: 780, y: 790 },            // run-in · pit reward
-      { x: 645, y: 446 },                                // on the gate: the reward for two jumps
-      { x: 1600, y: 340, big: true },                    // chimney summit
-      { x: 2080, y: 690 }
+      // a second of walking from the spawn — every step right is a pickup and a chime; then one on each slab of the opening
+      { x: 175, y: 690 }, { x: 215, y: 690 }, { x: 255, y: 690 },
+      { x: 345, y: 634 },                                // on the block (a fourth pickup within 250 of the spawn)
+      { x: 635, y: 582 },                                // on the first slab
+      { x: 865, y: 550 },                                // on the second
+      { x: SO + 780, y: 790 },                           // pit reward
+      { x: SO + 645, y: 446 },                           // on the gate: the reward for two jumps
+      { x: SO + 1600, y: 340, big: true },               // chimney summit
+      { x: SO + 2080, y: 690 }
     ],
     enemies: [
-      { x: 1000, y: 680, type: 'patrol', x1: 960, x2: 1300 },                    // TEACH: the first foe, alone on open ground
-      { x: 2300, y: 680, type: 'patrol', x1: 2200, x2: 2440, guardian: true }    // the GUARDIAN: two taps
+      { x: SO + 240, y: 680, type: 'patrol', x1: SO + 160, x2: SO + 370 },        // OPENING: a slow walker on flat ground, one tap pops it
+      { x: SO + 1000, y: 680, type: 'patrol', x1: SO + 960, x2: SO + 1300 },      // the first foe past the gate, alone on open ground
+      { x: SO + 2300, y: 680, type: 'patrol', x1: SO + 2200, x2: SO + 2440, guardian: true } // the GUARDIAN: two taps
     ],
-    grids: [{ x: 2010, y: 720 }],
-    exit: { x: 2560, y: 600, w: 56, h: 120 },
-    signs: [{ x: 548, y: 720, kind: 'double' }],            // a reminder that outlasts the lesson: two jumps here
-    tutorial: [{ x: 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
+    grids: [{ x: SO + 2010, y: 720 }],
+    exit: { x: SO + 2560, y: 600, w: 56, h: 120 },
+    signs: [{ x: SO + 548, y: 720, kind: 'double' }],       // a reminder that outlasts the lesson: two jumps here
+    // the wall-jump SAFETY NET (game.js _wallNets): 20 s at the chimney's foot without topping it and a spring pad rises
+    nets: [{ x: SO + 1404, y: 720, w: 96, top: 380 }],
+    tutorial: [{ x: SO + 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
   }),
 
   // ── 2 ── GAP RUN — the dash, the discharge, the charge (three yards) ───────
@@ -184,8 +204,9 @@ export const LEVELS = [
       { x: 1980, y: 680, type: 'charger', x1: 1810, x2: 2160 },   // TEST: rusher at the plug
       { x: 2520, y: 656, type: 'shooter', hp: 900, w: 50, h: 64, guardian: true } // the GUARDIAN: the gate stays sealed until it falls
     ],
-    // a beacon at the foot of the stairs to the perch (0.6.1: the deaths' peak was the perch and its turret, 20 % along)
-    grids: [{ x: 490, y: 720 }, { x: 1010, y: 720 }, { x: 1900, y: 720 }],
+    // a beacon at the foot of the stairs to the perch (0.6.1: the deaths' peak was the perch and its turret, 20 % along); the one
+    // before the walker ledge is gone (owner, 4 Dec 2026: two beacons 520 apart, either side of the ledge, "back to back")
+    grids: [{ x: 1010, y: 720 }, { x: 1900, y: 720 }],
     exit: { x: 2630, y: 600, w: 56, h: 120 },
     tutorial: [{ x: 1260, y: 330, skill: 'beam' }]
   }),

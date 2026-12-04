@@ -194,7 +194,9 @@ export default {
       'wheel': "A descarga detena",
       'airship': "Sobe á nave!",
       'fly': "Mantén salto para subir",
-      'flyTouch': "Mantén o joystick arriba para subir",
+      'walljumpTouch': "Salta, empurra cara á parede e segue tocando saltar!",
+      'chargeTouch': "Mantén o tiro para cargar e tócao para disparar: unha carga completa rompe o blindaxe!",
+      'burstTouch': "Mantén a ráfaga para cargar e tócaa para lanzala: atravesa muros",
       'crystal': "Cristal: salta outra vez!",
       'dash': "Fai un dash para cruzar o oco!",
       'charge': "Mantén o tiro ata o final: unha carga completa rompe o blindaxe!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "SEN GOLPES!",
       'woof': "GUAU!",
       'taunt': "COLLEME SE PODES! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Reto sen golpes!",
+      'locked': "Supera esta fase para abrila",
     },
     'graphics': {
       'auto': "Automático",

@@ -194,7 +194,9 @@ export default {
       'wheel': "Išlydis jį sustabdo",
       'airship': "Šok į laivą!",
       'fly': "Laikyk šuolį, kad kiltum",
-      'flyTouch': "Laikyk svirtį viršuje, kad kiltum",
+      'walljumpTouch': "Šok, stumk link sienos, tada vis spausk šuolį!",
+      'chargeTouch': "Laikyk šūvį, kad užsitaisytų, bakstelk, kad iššautum: pilnas užtaisas pramuša šarvus!",
+      'burstTouch': "Laikyk sprogimą, kad užsitaisytų, bakstelk, kad paleistum: jis eina pro sienas",
       'crystal': "Kibirkšties kristalas: šok vėl!",
       'dash': "Naudok dash, kad peršoktum tarpą!",
       'charge': "Laikyk šūvį iki galo: pilnas užtaisas pramuša šarvus!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "BE SMŪGIŲ!",
       'woof': "AUU!",
       'taunt': "PAGAUK, JEI GALI! CHA CHA CHA!",
+    },
+    'bside': {
+      'nohit': "Iššūkis be smūgio!",
+      'locked': "Įveik šį lygį, kad atsidarytų",
     },
     'graphics': {
       'auto': "Automatiškai",

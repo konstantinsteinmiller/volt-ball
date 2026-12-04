@@ -31,8 +31,10 @@ describe('the B-side rooms', () => {
     const l = towered[0][1], plug = l.platforms.find((p) => p.wall && p.w === 300 && p.y + p.h === 640)
     expect(plug.y).toBe(l.top)
   })
+  // (a stage already cleared once: its B-side door is open — on a first visit it is locked, see below)
+  const CLEARED = { load: () => ({ unlockedCount: 15 }) }
   const play = () => {
-    const g = makeGame(2)
+    const g = makeGame(2, 1, undefined, CLEARED)
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], r = g.world.bsides[0]
     return { g, d, r, p: g.player }
@@ -59,7 +61,7 @@ describe('the B-side rooms', () => {
   })
   it('the golden core is kept for good, saved, and sends the hero back with it', () => {
     const saved = []
-    const g = makeGame(2, 1, undefined, { cores: { load: () => [], save: (s) => saved.push(s) } })
+    const g = makeGame(2, 1, undefined, { ...CLEARED, cores: { load: () => [], save: (s) => saved.push(s) } })
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], c = g.world.cores[0], p = g.player
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
@@ -77,8 +79,44 @@ describe('the B-side rooms', () => {
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
     for (let t = 0; t < 0.4; t += DT) g._step(DT)
     expect(g.bside).toBeNull()
-    const again = makeGame(2, 1, undefined, { cores: { load: () => [1], save: () => {} } })
+    const again = makeGame(2, 1, undefined, { ...CLEARED, cores: { load: () => [1], save: () => {} } })
     expect(again.world.warps[0].sealed).toBe(true)
+  })
+  // 0.7.5 mobile fit test (report action 3): first-time players walked into Generator Yard's no-hit room past the exit
+  it('on a stage not yet cleared the door is locked: walking into it does nothing, and says "clear this stage to open"', () => {
+    const banners = []
+    const g = makeGame(2)
+    g.ui.banner = (k) => banners.push(k)
+    g.introT = 0; g.tut.retire(); g.world.enemies = []
+    const d = g.world.warps[0], p = g.player
+    expect(d.locked).toBe(true)
+    p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
+    for (let t = 0; t < 0.5; t += DT) g._step(DT)
+    expect(g.bside).toBeNull()
+    expect(banners).toContain('volt.bside.locked')
+    // cleared once (the save's unlockedCount is past it): open on the next visit
+    expect(makeGame(2, 1, undefined, CLEARED).world.warps[0].locked).toBe(false)
+  })
+  it('every entry shows "No-hit challenge!" and the door at the entry walks you back out, no hit needed', () => {
+    const banners = []
+    const { g, d, r, p } = play()
+    g.ui.banner = (k) => banners.push(k)
+    p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
+    for (let t = 0; t < 0.3; t += DT) g._step(DT)
+    expect(g.bside?.id).toBe(r.id)
+    expect(banners).toContain('volt.bside.nohit')
+    const hits = g.stats.hits
+    // walk left into the way-back door
+    for (let t = 0; t < 3 && g.bside; t += DT) { g.uiMove = -1; g._step(DT) }
+    g.uiMove = 0
+    expect(g.bside).toBeNull()
+    expect(g.stats.hits).toBe(hits)
+    expect(Math.abs(p.x - d.x)).toBeLessThan(120)
+    expect(d.sealed).toBeFalsy() // the room is still there to try
+    // and in again: the label again
+    for (let t = 0; t < 0.6; t += DT) { g.uiMove = 1; g._step(DT) }
+    g.uiMove = 0
+    expect(banners.filter((k) => k === 'volt.bside.nohit').length).toBeGreaterThanOrEqual(2)
   })
   it('a new try finds the room whole again (foes made anew)', () => {
     const { g, r } = play()

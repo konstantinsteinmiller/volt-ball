@@ -116,6 +116,11 @@ export const TUNING = {
   wallJumpVX: 520,
   wallJumpVY: 820,
   wallStickTime: 0.12,
+  // TOUCH WALL JUMPS (owner, 4 Dec 2026: jump is a button again; Poki recordings showed phone players unable to steer a wall
+  // jump). On a touch pad only (input.wallAssist), so the jump button alone climbs a chimney:
+  wallReach: 12,         // a stone face this close counts as the wall (no push into it needed)
+  wallKickHold: 0.2,     // after a wall jump the kick carries the ball this long, whatever the stick says (reaches the other wall)
+  wallStickTimeTouch: 0.2, // the wall's grace, on touch
   dashSpeed: 1050,
   dashTime: 0.16,
   dashCooldown: 0.30,

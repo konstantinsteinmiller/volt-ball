@@ -33,6 +33,7 @@
 
 import { TUNING } from './tuning.js';
 import { Player } from './player.js';
+import { SPARK_OPEN as SO } from './levels.js';
 
 const T = TUNING;
 export const TUT_LESSONS = ['move', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
@@ -40,6 +41,8 @@ export const TUT_LESSONS = ['move', 'double', 'energy', 'walljump', 'hurt', 'low
 export const TUT_CORE = ['move', 'double', 'energy', 'walljump', 'dash', 'armor'];
 
 const STEP = 1 / 120;
+/** Seconds on Spark without moving before the ▶ coach shows (roadmap #12: the player finds the controls first). */
+export const MOVE_WAIT = 4;
 /** The least time (s) a freeze-frame lesson stays up before a press can dismiss it (counted from the end of the slow-down). */
 export const MIN_FREEZE = 1.5;
 /**
@@ -106,13 +109,13 @@ export const DEMOS = {
   // past one jump; the real physics)
   double: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true, facing: 1 },
     (q, st) => {
-      const out = { move: st.j2 && q.x + q.w / 2 > 622 && !q.onGround ? -1 : 1 }; // over the block: ease off so it LANDS on it
-      if (q.onGround && !st.j1 && q.x + q.w >= 400) { st.j1 = true; out.jump = true; }
+      const out = { move: st.j2 && q.x + q.w / 2 > SO + 622 && !q.onGround ? -1 : 1 }; // over the block: ease off so it LANDS on it
+      if (q.onGround && !st.j1 && q.x + q.w >= SO + 400) { st.j1 = true; out.jump = true; }
       else if (st.j1 && !st.j2 && !q.onGround && q.vy > -140) { st.j2 = true; out.jump = true; }
       return out;
-    }, (q) => q.onGround && q.y + q.h <= 492 && q.x > 600, 3),
+    }, (q) => q.onGround && q.y + q.h <= 492 && q.x > SO + 600, 3),
   // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the block
-  walljump: (w) => recordGhost(w, { x: 1435, y: 678, onGround: true }, (q, st) => {
+  walljump: (w) => recordGhost(w, { x: SO + 1435, y: 678, onGround: true }, (q, st) => {
     st.dir ??= 1;
     if (q.y + q.h < 375) return { move: 1 };
     if (q.onGround) return { move: st.dir, jump: once(st, 'j0') };
@@ -120,7 +123,7 @@ export const DEMOS = {
     if (q.sliding) { st.slide = (st.slide || 0) + STEP; if (st.slide > 0.09) { st.slide = 0; st.dir = -q.wallDir; return { move: st.dir, jump: true }; } return { move: q.wallDir }; }
     if (q.wallDir !== 0 && q.vy > -100) return { move: q.wallDir };
     return { move: st.dir };
-  }, (q) => q.onGround && q.y + q.h <= 381 && q.x > 1500, 3),
+  }, (q) => q.onGround && q.y + q.h <= 381 && q.x > SO + 1500, 3),
   // stage 2: a jump would hit the low ceiling; a dash at the lip crosses
   dash: (w, p) => recordGhost(w, { x: Math.min(p.x, 760), y: p.y, vx: 360, onGround: true },
     (q, st) => ({ move: 1, dash: q.x + q.w >= 882 && once(st, 'd') }), (q) => q.onGround && q.x > 1120, 2)
@@ -128,13 +131,13 @@ export const DEMOS = {
 
 // where each lesson arms (pure: tested) — p = player, s = run state
 export const ARM = {
-  // the moment the hero has landed (0.6.1 fit test: 19 % of Spark's players left without one press — the prompt must already be
-  // up while they look for what to do)
-  move: (p, s) => s.time > 0.25,
+  // roadmap #12 (owner, 4 Dec 2026: "let the player find out the base controls on his own first"): no prompt at the landing any
+  // more — only a player who has not moved after MOVE_WAIT seconds gets the live ▶ coach (no lightbox, the world runs)
+  move: (p, s) => s.time > MOVE_WAIT,
   // short of the hop step (stage 1), standing — measured where the slow-down will have stopped the hero
-  double: (p) => p.onGround && ahead(p) > 318 && ahead(p) < 420,
-  energy: (p, s) => (p.onGround && p.x > 875) || s.beam || s.hit || p.volt < 70,
-  walljump: (p) => p.x > 1404 && p.x + p.w < 1500 && p.y > 560,
+  double: (p) => p.onGround && ahead(p) > SO + 318 && ahead(p) < SO + 420,
+  energy: (p, s) => (p.onGround && p.x > SO + 875) || s.beam || s.hit || p.volt < 70,
+  walljump: (p) => p.x > SO + 1404 && p.x + p.w < SO + 1500 && p.y > 560,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
   armor: (p, s) => !!s.boss && s.boss.alive && !s.boss.shielded && s.intro <= 0,
   hurt: (p, s) => s.hit && s.done.has('energy'),
@@ -151,7 +154,7 @@ export const FIRST_BOSS_AT = 4;
 const inStage = (id, i) => { const s = STAGE_OF[id]; return Array.isArray(s) ? s.includes(i) : s === i; };
 
 const BLOCK_TOP = 380; // stage 1: the chimney's right block
-const onBlock = (p) => (p.onGround && p.y + p.h <= BLOCK_TOP + 2 && p.x > 1480) || p.x > 1920;
+const onBlock = (p) => (p.onGround && p.y + p.h <= BLOCK_TOP + 2 && p.x > SO + 1480) || p.x > SO + 1920;
 
 export class Tutorial {
   /** @param {any} g the Game · @param {{ load: () => any, save: (r: any) => void } | undefined} store */
@@ -272,19 +275,17 @@ export class Tutorial {
     const p = this.g.player;
     const ball = () => ({ x: p.cx, y: p.cy, r: 78 });
     switch (id) {
-      case 'move': return this._show('move', 'hint', { hold: 'world', dim: 0.32, coach: 'right', max: 99, spots: () => [ball()] });
-      // the core lessons keep the 10 s gap too (run 2: they still stopped the world 2–6 s apart): one that comes sooner is a live
-      // coach — the glyph and the lit spot, the world running
-      case 'double': return this._calm()
-        ? this._show('double', 'freeze', { hold: 'full', dim: 0.58, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] })
-        : this._show('double', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [ball(), { x: 600, y: 590, r: 170 }] });
+      // roadmap #12 (owner, 4 Dec 2026): the first two lessons no longer stop the world or dim it — "too many tutorial
+      // interruptions": a live coach (the glyph, the ghost, the spot), the world running
+      case 'move': return this._show('move', 'live', { hold: 'none', dim: 0, coach: 'right', max: 99, spots: () => [ball()] });
+      case 'double': return this._show('double', 'live', { hold: 'none', dim: 0, coach: 'jump', spots: () => [ball(), { x: SO + 600, y: 590, r: 170 }] });
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
         // (playtest-flaws: the birth + charge held the world 10.4 s, wordless: now the birth is ≤ 3 s and the charge hold ≤ 3 s)
         return this._show('energy', 'birth', { hold: 'full', dim: 0.62, ghost: false, exact: true, max: 2.4, min: 0.9, spots: () => [ball()], bar: true });
-      case 'walljump': if (!this._calm()) return this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: 1452, y: 500, r: 190 }] });
-        return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: 1452, y: 500, r: 190 }] });
+      case 'walljump': if (!this._calm()) return this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: SO + 1452, y: 500, r: 190 }] });
+        return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: SO + 1452, y: 500, r: 190 }] });
       // the two panels that only SAY something stop the world only when nothing else has lately (FREEZE_GAP): a hit in the
       // middle of the first fight, right after the guardian's own beat, gets the badge and the bar's light without a stop
       case 'hurt': {
@@ -388,8 +389,8 @@ export class Tutorial {
     // the current lesson's own exits
     const c = this.cur;
     if (c) {
-      if (c.id === 'double' && c.phase === 'live' && (p.x > 780 || p.x < 200)) this._end(); // walked away from the gate: the coach rests
-      else if (c.id === 'walljump' && c.phase === 'live' && (p.x < 1340 || p.x > 1560)) this._end(); // left the chimney: the coach rests until they come back
+      if (c.id === 'double' && c.phase === 'live' && (p.x > SO + 780 || p.x < SO + 200)) this._end(); // walked away from the gate: the coach rests
+      else if (c.id === 'walljump' && c.phase === 'live' && (p.x < SO + 1340 || p.x > SO + 1560)) this._end(); // left the chimney: the coach rests until they come back
       else if (c.id === 'dash' && c.phase === 'live' && p.x > 1200) this._end();
     }
 
@@ -409,7 +410,7 @@ export class Tutorial {
       }
       // the chimney coach comes back (live, no freeze) whenever they stand in it again
       if (!this.cur && lv === 0 && !this.done.has('walljump') && this.ev._wjSeen && ARM.walljump(p)) {
-        this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: 1452, y: 500, r: 190 }] });
+        this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: SO + 1452, y: 500, r: 190 }] });
       }
     }
     E.jumped = E.air = E.dashed = E.fired = E.hit = false;
@@ -476,7 +477,6 @@ export class Tutorial {
     if (cc) {
       R.spots = this._spots();
       R.urgent = cc.id === 'walljump' && p.sliding;
-      if (cc.id === 'move' && c.t > 6) cc.dim = 0.12;
     }
     this._arrow();
   }

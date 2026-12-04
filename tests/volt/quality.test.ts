@@ -29,13 +29,15 @@ describe('weak devices are known by what they report', () => {
 })
 
 describe('slow play', () => {
-  it('60, 30 and 26 fps keep the full look', () => {
-    for (const ms of [16.7, 33.3, 38]) expect(run(ms, 20), String(ms)).toBeNull()
+  // #perf-4 (0.7.5 report, action 2): the target is 30 fps — a 30 Hz phone (battery saver caps rAF there) keeps the full look
+  it('60 and 30 fps keep the full look', () => {
+    for (const ms of [16.7, 33.3, 35]) expect(run(ms, 20), String(ms)).toBeNull()
   })
-  it('under 25 fps drops within a few seconds', () => {
-    expect(run(50, 20)).toBeLessThanOrEqual(5)
-    expect(run(125, 20)).toBeLessThanOrEqual(4.5)
-    expect(run(500, 20)).toBeLessThanOrEqual(6)
+  it('under ~28 fps drops within a few seconds', () => {
+    expect(run(38, 20)).toBeLessThanOrEqual(3.5)
+    expect(run(50, 20)).toBeLessThanOrEqual(3.5)
+    expect(run(125, 20)).toBeLessThanOrEqual(3)
+    expect(run(500, 20)).toBeLessThanOrEqual(4)
   })
   it('a hitch every second or a long tab switch does not', () => {
     const w = createSlowWatch()
@@ -45,9 +47,9 @@ describe('slow play', () => {
 })
 
 describe('the lower resolution is only for the too slow', () => {
-  it('needs under 20 fps: 22 fps keeps the screen resolution', () => {
-    expect(run(45, 20, createSlowWatch(TOO_SLOW))).toBeNull()
-    expect(run(60, 20, createSlowWatch(TOO_SLOW))).toBeLessThanOrEqual(5)
+  it('needs under ~28 fps: 30 fps keeps the screen resolution', () => {
+    expect(run(33.3, 20, createSlowWatch(TOO_SLOW))).toBeNull()
+    expect(run(45, 20, createSlowWatch(TOO_SLOW))).toBeLessThanOrEqual(3.5)
   })
   it('caps at 2x and never touches a screen of 2x or less', () => {
     expect(canvasDpr(3, false)).toBe(3)
@@ -126,13 +128,18 @@ describe('#perf-3: the phones that still struggled', () => {
     expect([nextResStep(0, 3), nextResStep(1, 3), nextResStep(2, 3)]).toEqual([1, 2, 3])
     expect(nextResStep(0, 1)).toBeNull()
   })
-  it('to 2x under 20 fps, below 2x only under 15 fps, the minimum tier only under 12', () => {
+  it('every resolution step under ~28 fps, the minimum tier only under 25 (#perf-4)', () => {
     expect(limitsForStep(1)).toBe(TOO_SLOW)
     expect(limitsForStep(2)).toBe(UNDER_15)
-    expect(run(55, 20, createSlowWatch(UNDER_15))).toBeNull() // 18 fps: stays at 2x
-    expect(run(80, 20, createSlowWatch(UNDER_15))).not.toBeNull() // 12.5 fps: steps down
-    expect(run(75, 20, createSlowWatch(UNDER_12))).toBeNull() // 13 fps: no minimum tier
-    expect(run(100, 20, createSlowWatch(UNDER_12))).not.toBeNull()
+    expect(run(33.3, 20, createSlowWatch(UNDER_15))).toBeNull() // 30 fps: stays
+    expect(run(40, 20, createSlowWatch(UNDER_15))).not.toBeNull() // 25 fps: steps down
+    expect(run(38, 20, createSlowWatch(UNDER_12))).toBeNull() // 26 fps: no minimum tier
+    expect(run(45, 20, createSlowWatch(UNDER_12))).not.toBeNull()
+  })
+  it('a 3x phone at 20 fps reaches its last step within ~12 s of play (the funnel is decided in the first minute)', () => {
+    let t = 0
+    for (const limits of [undefined, TOO_SLOW, UNDER_15, UNDER_15]) t += run(50, 20, createSlowWatch(limits))
+    expect(t).toBeLessThanOrEqual(12)
   })
   it('a 1.75 phone at 9 fps walks the whole ladder: reduced effects, 1.5x, 1x, the minimum tier — each remembered', () => {
     const was = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')

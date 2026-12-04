@@ -194,7 +194,9 @@ export default {
       'wheel': "En urladdning stoppar den",
       'airship': "Hoppa in i skeppet!",
       'fly': "Håll hopp för att stiga",
-      'flyTouch': "Håll spaken uppåt för att stiga",
+      'walljumpTouch': "Hoppa, tryck mot väggen och fortsätt trycka på hopp!",
+      'chargeTouch': "Håll skottet för att ladda, tryck för att skjuta: en full laddning krossar pansar!",
+      'burstTouch': "Håll burst för att ladda, tryck för att släppa: den går genom väggar",
       'crystal': "Gnistkristall: hoppa igen!",
       'dash': "Dasha över gapet!",
       'charge': "Håll in skottet tills det är fullt: en full laddning krossar pansar!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "INGA TRÄFFAR!",
       'woof': "VOFF!",
       'taunt': "TA MIG OM DU KAN! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Utmaning utan träffar!",
+      'locked': "Klara banan för att öppna",
     },
     'graphics': {
       'auto': "Auto",

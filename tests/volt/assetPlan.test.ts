@@ -21,6 +21,8 @@ describe('stage art', () => {
       if (l.boss) expect(art).toContain(`boss/${l.boss.archetype || 'gunner'}`)
       if (l.grids?.length) expect(art).toContain('prop/grid-on')
       if (l.platforms.some((p) => p.spring)) expect(art).toContain('prop/spring')
+      // a wide slick block's steel faces wear the painted smooth wall too (Spark's double-jump gate drew in code: 4 Dec 2026)
+      if (l.platforms.some((p) => p.slick)) expect(art, `${l.id} slick`).toContain('prop/wall-smooth')
     }
   })
   it('keeps the first load small: one backdrop, a fraction of the paintings', () => {

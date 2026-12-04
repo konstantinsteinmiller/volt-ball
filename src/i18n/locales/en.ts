@@ -198,7 +198,9 @@ export default {
       'wheel': "A burst stalls it",
       'airship': "Hop into the skimmer!",
       'fly': "Hold jump to climb",
-      'flyTouch': "Hold the stick up to climb",
+      'walljumpTouch': "Jump, push toward the wall, then keep tapping jump!",
+      'chargeTouch': "Hold the shot to charge, tap it to fire: a full charge cracks armor!",
+      'burstTouch': "Hold burst to charge, tap it to fire: it passes through walls",
       'crystal': "Spark crystal: jump again!",
       'dash': "Dash to close the gap!",
       'charge': "Hold the shot to full: a full charge cracks armor!",
@@ -232,6 +234,10 @@ export default {
       'nohit': "NO HITS!",
       'woof': "WOOF!",
       'taunt': "CATCH ME IF YOU CAN! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "No-hit challenge!",
+      'locked': "Clear this stage to open",
     },
     'graphics': {
       'auto': "Auto",

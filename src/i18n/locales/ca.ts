@@ -194,7 +194,9 @@ export default {
       'wheel': "La descàrrega l'atura",
       'airship': "Salta a la nau!",
       'fly': "Mantén salt per pujar",
-      'flyTouch': "Mantén el joystick amunt per pujar",
+      'walljumpTouch': "Salta, empeny cap a la paret i continua tocant saltar!",
+      'chargeTouch': "Mantén el tret per carregar i toca'l per disparar: una càrrega completa trenca el blindatge!",
+      'burstTouch': "Mantén la ràfega per carregar i toca-la per llançar-la: travessa parets",
       'crystal': "Cristall: torna a saltar!",
       'dash': "Fes un dash per travessar el buit!",
       'charge': "Mantén el tret fins al final: una càrrega completa trenca el blindatge!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "CAP COP!",
       'woof': "GUAU!",
       'taunt': "ATRAPA'M SI POTS! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Repte sense cops!",
+      'locked': "Supera aquesta fase per obrir-la",
     },
     'graphics': {
       'auto': "Automàtic",

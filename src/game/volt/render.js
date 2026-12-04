@@ -52,7 +52,8 @@ export const RC_REF = RC; // the live palette, for hazardsRender.js
 // tutorial captions painted on the canvas; the host sets them from i18n
 export const TUT_TEXT = { hold: 'HOLD', tap: 'TAP', walljump: 'WALL JUMP' };
 /** The device the world's own hints are drawn for (TutorialLayer sets it): a touch pad on screen shows its button, not a mouse. */
-export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K' } };
+// (locked: a touch charge waiting for its tap — touchCharge.js: the world's HOLD hint for that skill says TAP then)
+export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K' }, locked: { beam: false, radial: false } };
 // the canvas labels' font stack: the host sets it per language (i18n/localeDirection.fontStackFor), so a
 // language Russo One does not fully cover never mixes two fonts inside one word
 export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
@@ -184,6 +185,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   ctx.scale(view.scale, view.scale);
   ctx.translate(-view.camX, -view.camY);
 
+  if (world.hook?.ship) drawHookShip(ctx, world.hook.ship, time); // Spark's airship: behind everything of the playfield
   drawRails(ctx, world, time, view, player);
   mk('drawRails');
   drawWires(ctx, world, time, view);
@@ -223,6 +225,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   if (!TUNING.minimal) drawScorches(ctx, juice); // (the minimum tier, quality.js #perf-3: decoration only)
   mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
+  if (world.hook?.drone || world.critter) drawHooks(ctx, world, time, view);
   mk('drawEnemies');
   drawFoeLinks(ctx, world, player, time);
   mk('drawFoeLinks');
@@ -434,6 +437,52 @@ const stillBackdrop = (ctx, W, H, world, view, plate, meta) => {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(_still, 0, 0); ctx.restore();
 };
 
+// BACKGROUND LIFE (0.7.5 report, "the attention hook"; owner 4 Dec 2026: medium devices and up only): between the far plate and
+// the skyline, searchlights sweep the clouds, storm drones blink across, and a robot walker strides far off behind the
+// buildings. Screen-space, a handful of fills a frame; never drawn with reduced effects (weak phones and slow devices start or
+// end there: quality.js), so it costs the devices that can pay for it.
+const drawSkyLife = (ctx, W, H, view, time) => {
+  const sc = view.scale, horizon = H * 0.8;
+  ctx.save();
+  // the walker: a dark silhouette on two legs, a long slow stride, drifting with the far skyline
+  const span = W * 2.4, wx = ((time * 14 - view.camX * 0.2 * sc) % span + span) % span - W * 0.4, s = H * 0.0028;
+  if (wx > -260 * s && wx < W + 260 * s) {
+    const step = time * 0.9, lift = Math.sin(step * Math.PI * 2), bodyY = horizon - 150 * s + Math.abs(lift) * 4 * s;
+    ctx.fillStyle = 'rgba(14,16,34,0.62)'; ctx.strokeStyle = 'rgba(14,16,34,0.62)'; ctx.lineCap = 'round';
+    ctx.lineWidth = 11 * s;
+    for (const k of [-1, 1]) { // the legs, knees bent backwards
+      const fx2 = wx + k * 26 * s + lift * k * 22 * s, ky = bodyY + 60 * s;
+      ctx.beginPath(); ctx.moveTo(wx + k * 18 * s, bodyY + 18 * s); ctx.lineTo(wx + k * 34 * s - lift * k * 8 * s, ky); ctx.lineTo(fx2, horizon); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.ellipse(wx, bodyY, 54 * s, 30 * s, 0, 0, TAU); ctx.fill(); // the hull
+    ctx.fillRect(wx + 30 * s, bodyY - 6 * s, 46 * s, 9 * s); // the gun
+    const eye = 0.55 + 0.45 * Math.sin(time * 3);
+    ctx.fillStyle = `rgba(255,80,60,${0.75 * eye})`; ctx.beginPath(); ctx.arc(wx + 30 * s, bodyY - 8 * s, 4.5 * s, 0, TAU); ctx.fill();
+  }
+  // two searchlights from behind the skyline, sweeping slowly
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 2; i++) {
+    const per = W * 1.3, bx = ((W * (0.25 + i * 0.55) - view.camX * 0.3 * sc) % per + per) % per - W * 0.15;
+    const ang = -Math.PI / 2 + Math.sin(time * (0.23 + i * 0.07) + i * 2.1) * 0.55, len = H * 0.95, half = 0.06;
+    const tx = bx + Math.cos(ang) * len, ty = horizon + Math.sin(ang) * len;
+    const g = ctx.createLinearGradient(bx, horizon, tx, ty);
+    g.addColorStop(0, 'rgba(200,225,255,0.16)'); g.addColorStop(0.6, 'rgba(200,225,255,0.05)'); g.addColorStop(1, 'rgba(200,225,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx, horizon);
+    ctx.lineTo(bx + Math.cos(ang - half) * len, horizon + Math.sin(ang - half) * len);
+    ctx.lineTo(bx + Math.cos(ang + half) * len, horizon + Math.sin(ang + half) * len); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  // storm drones: small dark shapes with a blinking light, crossing at their own heights and speeds
+  for (let i = 0; i < 3; i++) {
+    const sp = 22 + i * 9, per = W + 160, dx = ((time * sp * (i === 1 ? -1 : 1) + i * 390 - view.camX * (0.12 + i * 0.04) * sc) % per + per) % per - 80;
+    const dy = H * (0.17 + i * 0.07) + Math.sin(time * 1.3 + i) * 5, r = H * (0.009 + i * 0.002);
+    ctx.fillStyle = 'rgba(16,18,36,0.7)'; ctx.beginPath(); ctx.ellipse(dx, dy, r * 2, r, 0, 0, TAU); ctx.fill();
+    ctx.fillRect(dx - r * 2.6, dy - r * 1.4, r * 5.2, r * 0.35); // the rotor
+    if ((time * 1.7 + i * 0.37) % 1 < 0.18) { ctx.fillStyle = 'rgba(255,70,60,0.9)'; ctx.beginPath(); ctx.arc(dx, dy + r * 0.2, r * 0.45, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+};
+
 const drawBackdrop = (ctx, W, H, world, view, time) => {
   // the painted Storm Ink plate: it covers the view with a little overscan and
   // drifts with the camera (far parallax), pushed back under a storm-slate wash
@@ -449,6 +498,7 @@ const drawBackdrop = (ctx, W, H, world, view, time) => {
     const top = world.top || 0;
     const fx = clamp(view.camX / Math.max(1, world.w - view.w), 0, 1), fy = clamp((view.camY - top) / Math.max(1, world.h - top - view.h), 0, 1);
     ctx.drawImage(plate, -(dw - W) * fx, -(dh - H) * fy, dw, dh);
+    if (!world.flight && !world.boss) drawSkyLife(ctx, W, H, view, time); // (the full look only: reduced effects returned above)
     drawMidLayer(ctx, W, H, world, view);
     if (world.level?.tint) { ctx.fillStyle = world.level.tint; ctx.fillRect(0, 0, W, H); }
     return;
@@ -659,7 +709,11 @@ const drawInkSlab = (ctx, p, world, view, time) => {
   if (!girder) { ctx.strokeStyle = INK_LINE; ctx.lineWidth = 3.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, h - 2); }
   // a WIDE slick block (the robot's crags, the barricade walls, Spark's double-jump gate) keeps its stone top, but both its faces
   // wear the smooth steel casing: stone takes a cling, steel never does (owner, 3 Dec 2026: these read as climbable stone)
-  if (p.slick) { const band = slickBand(p); drawSlickWall(ctx, { x: p.x, y: p.y, w: band }, h, view); drawSlickWall(ctx, { x: p.x + p.w - band, y: p.y, w: band }, h, view); }
+  // (the painted smooth-wall tile when it is in, as the narrow slick walls wear; the code drawing stands in until then)
+  if (p.slick) {
+    const band = slickBand(p);
+    for (const x of [p.x, p.x + p.w - band]) { const face = { x, y: p.y, w: band, h }; if (!tilePainted(ctx, 'prop/wall-smooth', face, view)) drawSlickWall(ctx, face, h, view); }
+  }
   if (p.move) {
     const off = !!(p.power && !world.powered[p.power]);
     const pod = sprite(off ? 'prop/hover-pod-off' : 'prop/hover-pod');
@@ -731,6 +785,10 @@ const drawPlatforms = (ctx, world, view, time) => {
     else if (INK) drawInkSlab(ctx, p, world, view, time);
     if (p.crumble && !slab) drawCrumbleMarks(ctx, p);
     if (p.spring) drawSpringCoil(ctx, p, time);
+    if (p.net) { // the wall-jump safety net's pad: the lessons' painted arrow bobbing over it, pointing up the climb
+      const ar = sprite('ui/arrow-straight'), bob = Math.abs(Math.sin(time * 3.2)) * 10, ay = p.y - 46 - bob, cx = p.x + p.w / 2;
+      if (ar) { ctx.save(); ctx.translate(cx, ay); ctx.rotate(-Math.PI / 2); drawSprite(ctx, ar, 0, 0, 34 / ar.meta.h, 1, 'center'); ctx.restore(); }
+    }
     if (shake) ctx.restore();
     if (INK || slab) continue;
     const thin = p.h <= 26;
@@ -2296,6 +2354,55 @@ const drawRails = (ctx, world, time, view, player) => {
   }
 };
 
+// ── Spark's attention hooks (hooks.js): the Overlord's airship, the capsule its drone carries, the spark critter ──────────
+const drawHookShip = (ctx, s, time) => {
+  const e = sprite('air/fort'), bob = Math.sin(time * 1.6) * 6;
+  ctx.save();
+  if (e) drawSprite(ctx, e, s.x, s.y + bob, 190 / e.meta.w, 1, 'center');
+  else { // the drawn hull: a dark cigar with a lit bridge
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.ellipse(s.x, s.y + bob, 100, 30, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3a3550'; ctx.beginPath(); ctx.ellipse(s.x, s.y + bob, 94, 25, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ff5a4a'; ctx.fillRect(s.x + 40, s.y + bob - 6, 18, 8);
+  }
+  // its engines' glow behind it
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(s.x - 100, s.y + bob, 2, s.x - 100, s.y + bob, 46);
+  g.addColorStop(0, 'rgba(255,170,80,0.55)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x - 100, s.y + bob, 46, 0, TAU); ctx.fill();
+  ctx.restore();
+};
+const drawHooks = (ctx, world, time, view) => {
+  const d = world.hook?.drone;
+  if (d && d.alive) { // the big capsule it carries, hanging under it on a short line
+    const cx = d.x + d.w / 2, top = d.y + d.h, cs = sprite('pickup/capsule-big');
+    ctx.save(); ctx.strokeStyle = INK_LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, top - 4); ctx.lineTo(cx, top + 6); ctx.stroke();
+    if (cs) drawSprite(ctx, cs, cx, top + 20, 30 / cs.meta.h, 1, 'center');
+    else { ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(cx, top + 18, 11, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  const c = world.critter;
+  if (c && c.gone < 1 && inView(view, c.x - 40, c.y - 70, 80, 80)) {
+    const k = 1 - c.gone, cy = c.y - 22 - Math.abs(Math.sin(time * 7)) * (c.from ? 0 : 5), r = 15 * (1 + c.gone * 0.8);
+    ctx.save(); ctx.globalAlpha = k;
+    const g = ctx.createRadialGradient(c.x, cy, 2, c.x, cy, r * 2.6);
+    g.addColorStop(0, 'rgba(255,240,150,0.85)'); g.addColorStop(1, 'rgba(255,210,60,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, cy, r * 2.6, 0, TAU); ctx.fill();
+    const sp = sprite('fx/spark');
+    if (sp) { ctx.save(); ctx.translate(c.x, cy); ctx.rotate(Math.sin(time * 5) * 0.25); ctx.drawImage(sp.img, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); ctx.restore(); }
+    ctx.restore(); ctx.save(); ctx.globalAlpha = k;
+    // the body and its eyes (it looks back at the ball)
+    ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(c.x, cy, r * 0.82, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffe36a'; ctx.beginPath(); ctx.arc(c.x, cy, r * 0.68, 0, TAU); ctx.fill();
+    const blink = (time % 3.1) < 0.12 ? 0.2 : 1;
+    for (const s of [-1, 1]) {
+      const ex = c.x + c.face * 3 + s * r * 0.3;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, cy - 2, r * 0.2, r * 0.24 * blink, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(ex + c.face * 1.5, cy - 2, r * 0.1 * blink + 0.5, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+};
+
 // ── The B-side rooms (bsides.js): the summit door, and the golden core at the far end of its room ─────────────────────────
 // The door glints (a sulfur ring that widens and fades) so a player who looks up will find it; the core bobs, spins its sparks
 // and breathes a golden glow. Both are painted (Art Desk: bside sheet); a plain gold shape stands in until they are in.
@@ -2303,6 +2410,22 @@ const drawWarps = (ctx, world, time, view) => {
   for (const d of world.warps || []) {
     if (!inView(view, d.x, d.y - d.h, d.w, d.h)) continue;
     const cx = d.x + d.w / 2, pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    if (d.locked) { // a stage not yet cleared: the door is there, dimmed, with a padlock on it ("clear this stage to open": game.js)
+      const e = sprite('prop/bdoor');
+      ctx.save();
+      if (e) { ctx.filter = 'saturate(0.35) brightness(0.7)'; drawSprite(ctx, e, cx, d.y + 2, 92 / e.meta.h, 1, 'bottom'); ctx.filter = 'none'; }
+      else { ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 3, d.y - d.h - 3, d.w + 6, d.h + 6); ctx.fillStyle = '#5a5444'; ctx.fillRect(d.x, d.y - d.h, d.w, d.h); }
+      const lock = sprite('fx/padlock'), ly = d.y - d.h * 0.45;
+      if (lock) drawSprite(ctx, lock, cx, ly, 44 / lock.meta.h, 1, 'center');
+      else {
+        ctx.lineWidth = 7; ctx.strokeStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, ly - 8, 9, Math.PI, 0); ctx.stroke();
+        ctx.lineWidth = 3.5; ctx.strokeStyle = '#cdd3e6'; ctx.stroke();
+        ctx.fillStyle = INK_LINE; roundRect(ctx, cx - 15, ly - 10, 30, 26, 6); ctx.fill();
+        ctx.fillStyle = '#e8562a'; roundRect(ctx, cx - 12, ly - 7, 24, 20, 5); ctx.fill();
+      }
+      ctx.restore();
+      continue;
+    }
     if (d.sealed) { // its core is won: the door is shut for good — dark, no glow, the painted tick over it
       const e = sprite('prop/bdoor');
       ctx.save();
@@ -2331,6 +2454,18 @@ const drawWarps = (ctx, world, time, view) => {
     else { ctx.fillStyle = INK_LINE; ctx.fillRect(d.x - 3, d.y - d.h - 3, d.w + 6, d.h + 6); ctx.fillStyle = '#ffd23a'; ctx.fillRect(d.x, d.y - d.h, d.w, d.h); ctx.fillStyle = '#5ff0e0'; ctx.fillRect(d.x + 8, d.y - d.h + 10, d.w - 16, d.h - 10); }
     const pr = (time * 0.7) % 1; // the glint
     ctx.save(); ctx.strokeStyle = `rgba(255,226,120,${0.7 * (1 - pr)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, d.y - d.h / 2, 24 + pr * 40, 40 + pr * 50, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  // inside a room: THE WAY BACK, a door at its entry with an arrow pointing out (game.js _bsides walks you through it)
+  const room = world.bsideOn && (world.bsides || []).find((r) => r.id === world.bsideOn), back = room && room.back;
+  if (back && inView(view, back.x - 20, back.y - back.h - 70, back.w + 40, back.h + 70)) {
+    const cx = back.x + back.w / 2, e = sprite('prop/bdoor');
+    ctx.save();
+    if (e) { ctx.filter = 'hue-rotate(150deg) saturate(0.8)'; drawSprite(ctx, e, cx, back.y + 2, 84 / e.meta.h, 1, 'bottom'); ctx.filter = 'none'; }
+    else { ctx.fillStyle = INK_LINE; ctx.fillRect(back.x - 3, back.y - back.h - 3, back.w + 6, back.h + 6); ctx.fillStyle = '#3f8fb0'; ctx.fillRect(back.x, back.y - back.h, back.w, back.h); }
+    const ar = sprite('ui/arrow-straight'), bob = Math.sin(time * 4) * 4, ay = back.y - back.h - 30;
+    if (ar) { ctx.translate(cx - 4 + bob, ay); ctx.scale(-1, 1); drawSprite(ctx, ar, 0, 0, 30 / ar.meta.h, 1, 'center'); }
+    else { ctx.fillStyle = '#7fe9ff'; ctx.beginPath(); ctx.moveTo(cx - 22 + bob, ay); ctx.lineTo(cx + bob, ay - 14); ctx.lineTo(cx + bob, ay + 14); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
   }
   for (const c of world.cores || []) {
     if (c.taken || !inView(view, c.x - 40, c.y - 40, 80, 80)) continue;
@@ -3558,7 +3693,8 @@ const drawTutorial = (ctx, world, time, view) => {
       if (pulse > 0.6) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (pulse - 0.6) * 0.8 * clear; ctx.drawImage(art.img, -ww / 2, -4 - hh / 2, ww, hh); ctx.globalCompositeOperation = 'source-over'; }
       ctx.globalAlpha = (0.7 + pulse * 0.3) * clear; ctx.fillStyle = '#f4ecd6'; ctx.strokeStyle = INK_LINE; ctx.lineWidth = 4;
       ctx.font = `18px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
-      ctx.strokeText(TUT_TEXT.hold, 0, 60); ctx.fillText(TUT_TEXT.hold, 0, 60);
+      const verb = HINT_MODE.touch && HINT_MODE.locked[left ? 'beam' : 'radial'] ? TUT_TEXT.tap : TUT_TEXT.hold; // a locked charge: tap it
+      ctx.strokeText(verb, 0, 60); ctx.fillText(verb, 0, 60);
       // the shot it fires: the painted icon, swelling as if charging (the inked ring only while that is not loaded)
       if (shot && !HINT_MODE.touch) {
         const sh = 64 * (0.9 + 0.18 * pulse), sw = sh * shot.meta.w / shot.meta.h, sx = ww / 2 + 22;

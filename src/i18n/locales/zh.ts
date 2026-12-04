@@ -194,7 +194,9 @@ export default {
       'wheel': "放电能让它停下",
       'airship': "跳进飞艇！",
       'fly': "按住跳跃上升",
-      'flyTouch': "按住摇杆向上以爬升",
+      'walljumpTouch': "跳起，朝墙壁推，然后持续点击跳跃！",
+      'chargeTouch': "按住射击蓄力，点一下发射：满蓄力能击碎装甲！",
+      'burstTouch': "按住爆发蓄力，点一下释放：可穿墙",
       'crystal': "电花水晶：再跳一次！",
       'dash': "冲刺越过缺口！",
       'charge': "按住射击蓄满：满蓄力能击碎装甲！",
@@ -228,6 +230,10 @@ export default {
       'nohit': "无伤！",
       'woof': "汪！",
       'taunt': "有本事来抓我啊！哈哈哈！",
+    },
+    'bside': {
+      'nohit': "无伤挑战！",
+      'locked': "通关本关卡即可开启",
     },
     'graphics': {
       'auto': "自动",

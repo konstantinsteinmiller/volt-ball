@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeGame } from './bossBot'
 import { TUNING } from '../../src/game/volt/tuning.js'
+import { SPARK_OPEN } from '../../src/game/volt/levels.js'
 /** The listed prices: stage 1's actions are 30 % cheaper since the 0.6.1 fit test (fitTest061.test pins that relief). */
 const base = (g) => { g.player.costMul = 1; return g }
 
@@ -62,6 +63,7 @@ describe('a full charge pulverises hostile shots', () => {
   }
   it('a full charge destroys the fireballs and shells in its band', () => {
     const g = base(makeGame(0, 1)); g.player.volt = 100; g.player.facing = 1; g.world.enemies = []
+    g.player.x = SPARK_OPEN + 40 // open floor (the opening's slabs would catch the shots)
     incoming(g)
     shoot(g, TUNING.beamMaxHold)
     g._step(1 / 120)
@@ -69,6 +71,7 @@ describe('a full charge pulverises hostile shots', () => {
   })
   it('a partial charge does not', () => {
     const g = base(makeGame(0, 1)); g.player.volt = 100; g.player.facing = 1; g.world.enemies = []
+    g.player.x = SPARK_OPEN + 40 // open floor (the opening's slabs would catch the shots)
     incoming(g)
     shoot(g, 1.0)
     g._step(1 / 120)

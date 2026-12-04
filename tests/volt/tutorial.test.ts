@@ -6,7 +6,8 @@
 // actually performs its move with the real physics.
 import { describe, expect, it } from 'vitest'
 import { makeGame } from './bossBot'
-import { DEMOS, TUT_CORE, TUT_LESSONS } from '@/game/volt/tutorial.js'
+import { DEMOS, MOVE_WAIT, TUT_CORE, TUT_LESSONS } from '@/game/volt/tutorial.js'
+import { SPARK_OPEN as SO } from '@/game/volt/levels.js'
 import { TUNING } from '@/game/volt/tuning.js'
 
 const FRAME = 1 / 60
@@ -45,6 +46,9 @@ export const obedient = (g, st) => {
   if (g.tut.level === 0 && !st.moved && !g.tut.done.has('move')) { if (R.coach === 'right') st.moved = true; else return {} }
   const out = { move: 1 }
   const tap = (k) => { if (!st[k]) { st[k] = true; out[k] = true } }
+  // Spark's opening (roadmap #12): plain hops over the block and the slabs, a jump every half second
+  if (g.tut.level === 0 && p.x < SO - 40 && p.onGround && Math.abs(p.vx) < 30) out.jump = (st.hop = (st.hop || 0) + 1) % 8 === 0 // blocked: hop
+  if (g.tut.level === 0 && p.onGround && p.x + p.w > SO + 395 && p.x + p.w <= SO + 420) out.jump = true // the hop step (a live coach: nothing taps it for them)
   if (!(c && c.phase === 'freeze' && R.coach === 'jump')) st.jump = false
   if (c && R.coach === 'beam') { out.move = 0; st.charging = true }
   if (st.charging) {
@@ -58,21 +62,21 @@ export const obedient = (g, st) => {
   // the double-jump gate (a 230-tall block at 600): jump, and jump AGAIN at the top
   if (g.tut.level === 0 && (!c || (c.id === 'double' && c.phase === 'live'))) {
     if (p.onGround) st.dj = false
-    const gate = p.x + p.w > 540 && p.x + p.w <= 600 // (up against the gate counts: the slow-down into the lesson may carry them there)
-    const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x < 700 && !st.dj
+    const gate = p.x + p.w > SO + 540 && p.x + p.w <= SO + 600 // (up against the gate counts: the slow-down into the lesson may carry them there)
+    const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x > SO && p.x < SO + 700 && !st.dj
     if (second) { st.dj = true; out.jump = true }
     else if (p.onGround && gate) out.jump = true
   }
   // the route: the pit lip, then the chimney (the way the ghost shows it)
-  if (g.tut.level === 0 && p.onGround && p.y + p.h > 700 && p.x + p.w > 680 && p.x < 700) out.jump = !st.lip && (st.lip = true)
-  if (g.tut.level === 0 && p.onGround && p.y + p.h > 800 && p.x > 700 && p.x < 860) out.jump = (st.pit = (st.pit || 0) + 1) % 2 === 0 // out of the shallow pit
-  if (p.x >= 1400 && p.x + p.w <= 1500 && p.y + p.h > 381) {
+  if (g.tut.level === 0 && p.onGround && p.y + p.h > 700 && p.x + p.w > SO + 680 && p.x < SO + 700) out.jump = !st.lip && (st.lip = true)
+  if (g.tut.level === 0 && p.onGround && p.y + p.h > 800 && p.x > SO + 700 && p.x < SO + 860) out.jump = (st.pit = (st.pit || 0) + 1) % 2 === 0 // out of the shallow pit
+  if (g.tut.level === 0 && p.x >= SO + 1400 && p.x + p.w <= SO + 1500 && p.y + p.h > 381) {
     st.dir ??= 1
     if (p.onGround) { st.dir = 1; out.move = 1; out.jump = (st.k = (st.k || 0) + 1) % 2 === 0 } // a fresh press every other frame
     else if (p.wallDir !== 0 && p.vy > -100) { st.dir = -p.wallDir; out.move = st.dir; out.jump = true }
     else out.move = st.dir
   }
-  if (p.y + p.h < 381 && p.x > 1380 && p.x < 1500) out.move = 1
+  if (g.tut.level === 0 && p.y + p.h < 381 && p.x > SO + 1380 && p.x < SO + 1500) out.move = 1
   return out
 }
 
@@ -98,8 +102,9 @@ describe('first-play coach', () => {
     const { g, box } = tutGame(0)
     const seen = new Set()
     let held = 0 // real seconds the coach slowed or stopped the clock: the tutorial's overhead
-    run(g, (gg, st) => { if (gg.tut.cur) seen.add(gg.tut.cur.id); if (gg.tut.timeScale < 0.99) held += FRAME; return obedient(gg, st) }, 40, (gg) => gg.tut.done.has('walljump'))
-    expect(held).toBeLessThan(26) // each freeze now holds at least its 3 s countdown; still well under the 60 s budget
+    run(g, (gg, st) => { if (gg.tut.cur) seen.add(gg.tut.cur.id); if (gg.tut.timeScale < 0.99) held += FRAME; return obedient(gg, st) }, 50, (gg) => gg.tut.done.has('walljump'))
+    // roadmap #12: move and the double jump no longer stop the world — only the bar's birth and the chimney do
+    expect(held).toBeLessThan(16)
     const where = `x=${g.player.x.toFixed(0)} y=${g.player.y.toFixed(0)} cur=${g.tut.cur?.id}/${g.tut.cur?.phase} done=${[...g.tut.done]} alive=${g.player.alive}`
     for (const id of ['move', 'double', 'energy', 'walljump']) expect(g.tut.done.has(id), id + ' ' + where).toBe(true)
     for (const id of ['move', 'double', 'energy', 'walljump']) expect(seen.has(id), `${id} showed`).toBe(true)
@@ -112,7 +117,7 @@ describe('first-play coach', () => {
     const { g } = tutGame(0)
     const ui = []
     g.ui.tutor = (p) => ui.push({ ...p })
-    g.player.x = 880; g.player.y = 678; g.player.onGround = true
+    g.player.x = SO + 880; g.player.y = 678; g.player.onGround = true
     g.tut.done.add('move'); g.tut.done.add('double')
     frame(g, {}); frame(g, {})
     expect(g.tut.cur?.id).toBe('energy')
@@ -124,7 +129,7 @@ describe('first-play coach', () => {
     expect(g.time).toBeCloseTo(t0, 5)
     waitCountdown(g) // a press before the countdown ends is ignored
     // the first press moves on to the charge: the world holds (the walker stands still) while the hero charges
-    const walker = g.world.enemies.find((e) => e.type === 'patrol')
+    const walker = g.world.enemies.find((e) => e.type === 'patrol' && e.x > SO + 900)
     for (let i = 0; i < 40; i++) frame(g, { beam: true })
     expect(g.tut.cur?.phase).toBe('charge')
     const wx = walker.x
@@ -141,8 +146,8 @@ describe('first-play coach', () => {
 
   it('never dead-locks: a player who touches nothing is released from every freeze within seconds', () => {
     const { g } = tutGame(0)
-    // stand at each trigger and do nothing: the freeze must give the clock back
-    for (const [x, y] of [[330, 678], [880, 678], [1430, 678]]) {
+    // stand at each trigger and do nothing: the freeze must give the clock back (the double jump no longer freezes: roadmap #12)
+    for (const [x, y] of [[SO + 880, 678], [SO + 1430, 678]]) {
       g.player.x = x; g.player.y = y; g.player.vx = 0; g.player.onGround = true
       g.tut.done.add('move')
       let frozen = 0, released = false
@@ -160,8 +165,8 @@ describe('first-play coach', () => {
 
   it('three clicks in a row skip the countdown of a frozen lesson', () => {
     const { g } = tutGame(0)
-    g.tut.done.add('move')
-    g.player.x = 330; g.player.y = 678; g.player.onGround = true
+    for (const k of ['move', 'double', 'energy']) g.tut.done.add(k)
+    g.player.x = SO + 1430; g.player.y = 678; g.player.onGround = true // the chimney: the wall-jump lesson freezes
     for (let i = 0; i < 50; i++) frame(g, {}) // past the 0.75 s slow-down
     expect(g.tut.timeScale).toBeLessThan(0.01)
     g.tut.click(); frame(g, {}); g.tut.click(); frame(g, {})
@@ -173,10 +178,10 @@ describe('first-play coach', () => {
 
   it('any input of any kind ends a freeze (not only the taught one)', () => {
     const { g } = tutGame(0)
-    g.tut.done.add('move')
-    g.player.x = 330; g.player.y = 678; g.player.onGround = true
+    for (const k of ['move', 'double', 'energy']) g.tut.done.add(k)
+    g.player.x = SO + 1430; g.player.y = 678; g.player.onGround = true
     for (let i = 0; i < 50; i++) frame(g, {}) // past the 0.75 s slow-down
-    expect(g.tut.cur?.id).toBe('double') // the first jump lesson IS the double jump
+    expect(g.tut.cur?.id).toBe('walljump')
     expect(g.tut.timeScale).toBeLessThan(0.01)
     frame(g, { beam: true }); frame(g, { beam: true }) // a stray press during the countdown: nothing happens
     expect(g.tut.timeScale).toBeLessThan(0.01)
@@ -185,13 +190,26 @@ describe('first-play coach', () => {
     frame(g, { beam: true }) // a wrong button
     frame(g, { beam: true })
     expect(g.tut.timeScale).toBe(1)
-    expect(g.tut.cur?.phase).toBe('live') // the hint stays until they jump
-    expect(g.tut.done.has('double')).toBe(false)
-    frame(g, { jump: true }); for (let i = 0; i < 12; i++) frame(g, {})
-    expect(g.tut.done.has('double'), 'one jump is not enough').toBe(false)
+    expect(g.tut.cur?.phase).toBe('live') // the hint stays until they climb
+    expect(g.tut.done.has('walljump')).toBe(false)
+  })
+
+  it('roadmap #12: the first two lessons never stop or dim the world — move waits for a still player, double is a live coach', () => {
+    const { g } = tutGame(0)
+    for (let i = 0; i < 60 * (MOVE_WAIT - 1); i++) frame(g, {})
+    expect(g.tut.cur).toBe(null) // a few seconds to find the controls alone
+    for (let i = 0; i < 60 * 2; i++) frame(g, {})
+    expect(g.tut.cur?.id).toBe('move')
     expect(g.tut.cur?.phase).toBe('live')
-    frame(g, { jump: true }); frame(g, {})
-    expect(g.tut.done.has('double')).toBe(true)
+    expect(g.tut.timeScale).toBe(1)
+    expect(g.tut.render.dim).toBeLessThan(0.01)
+    g.tut._end(); g.tut.done.add('move')
+    g.player.x = SO + 330; g.player.y = 678; g.player.onGround = true; g.player.volt = 100
+    for (let i = 0; i < 50; i++) frame(g, {})
+    expect(g.tut.cur?.id).toBe('double')
+    expect(g.tut.cur?.phase).toBe('live')
+    expect(g.tut.timeScale).toBe(1)
+    expect(g.tut.render.ghost).toBeTruthy() // the ghost still shows the two jumps
   })
 
   it('a move done before its lesson shows counts as learned (no lesson for it)', () => {
@@ -208,8 +226,8 @@ describe('first-play coach', () => {
     const { g, box } = tutGame(0)
     const ui = []
     g.ui.tutor = (p) => ui.push({ ...p })
-    g.player.x = 330; g.player.y = 678; g.player.onGround = true
-    g.tut.done.add('move')
+    g.player.x = SO + 1430; g.player.y = 678; g.player.onGround = true
+    for (const k of ['move', 'double', 'energy']) g.tut.done.add(k)
     for (let i = 0; i < 50; i++) frame(g, {})
     expect(g.tut.timeScale).toBeLessThan(0.01)
     g.tut.retire()
@@ -307,9 +325,9 @@ describe('first-play coach', () => {
   it('every ghost demo performs its move with the real physics', () => {
     const lv0 = makeGame(0), lv1 = makeGame(3)
     const at = (x, y, extra = {}) => ({ x, y, w: 34, h: 42, vx: 0, vy: 0, facing: 1, airJumps: 1, onGround: true, ...extra, get cx() { return this.x + 17 } })
-    expect(DEMOS.move(lv0.world, at(110, 678)).ok).toBe(true)
-    // from anywhere the lesson can freeze: one jump before the step, one more in the air, onto the block
-    for (const x of [286, 330, 385]) {
+    expect(DEMOS.move(lv0.world, at(SO + 110, 678)).ok).toBe(true)
+    // from anywhere the lesson can arm: one jump before the step, one more in the air, onto the block
+    for (const x of [SO + 286, SO + 330, SO + 385]) {
       const dj = DEMOS.double(lv0.world, at(x, 678))
       expect(dj.ok, `from ${x}`).toBe(true)
       expect(dj.frames.filter((f) => f.press === 'jump').length).toBe(2)
@@ -334,13 +352,13 @@ describe('run 2: the lessons keep their distance, and the arrows show up', () =>
     const { g } = tutGame(0)
     g.tut.done.add('move')
     g._freezeAt = g.tut.clock // something just held the world
-    const step0 = g.world.platforms.find((q) => q.x >= 560 && q.x <= 640 && q.y < 678)
-    g.player.reset((step0?.x ?? 600) - 360, 678 - g.player.h + 42 - 42, 1); g.player.onGround = true
+    const step0 = g.world.platforms.find((q) => q.x >= SO + 560 && q.x <= SO + 640 && q.y < 678)
+    g.player.reset((step0?.x ?? SO + 600) - 360, 678 - g.player.h + 42 - 42, 1); g.player.onGround = true
     frame(g, {}); frame(g, {})
     if (g.tut.cur?.id === 'double') { expect(g.tut.cur.phase).toBe('live'); expect(g.tut.timeScale).toBe(1) }
     // the energy lesson does not arm inside the gap...
     g.tut._end(); g.tut.done.add('double'); g._freezeAt = g.tut.clock
-    g.player.x = 880; g.player.y = 678; g.player.onGround = true
+    g.player.x = SO + 880; g.player.y = 678; g.player.onGround = true
     frame(g, {}); frame(g, {})
     expect(g.tut.cur?.id).not.toBe('energy')
     // ...and does once it is over
@@ -350,7 +368,7 @@ describe('run 2: the lessons keep their distance, and the arrows show up', () =>
   })
   it('a shot fired while the bar is being born does not end the energy lesson: "hold to charge" still comes', () => {
     const { g } = tutGame(0)
-    g.player.x = 880; g.player.y = 678; g.player.onGround = true
+    g.player.x = SO + 880; g.player.y = 678; g.player.onGround = true
     g.tut.done.add('move'); g.tut.done.add('double')
     frame(g, {}); frame(g, {})
     expect(g.tut.cur?.phase).toBe('birth')

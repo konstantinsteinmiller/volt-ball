@@ -9,6 +9,7 @@
  * reads "[T] Full energy" (touch: "Tap: full energy"). It never stops the game. (A tank also saves a life by itself when the bar
  * would flatline: game.js useTank(auto).)
  */
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { primaryCode } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
@@ -25,6 +26,19 @@ const icon = artUrl('pickup/tank')
 let pressedAt = -1e9
 const onDown = (e: PointerEvent): void => { if (e.button > 0) return; e.preventDefault(); pressedAt = performance.now(); voltGame.value?.useTank() }
 const onClick = (): void => { if (performance.now() - pressedAt > 700) voltGame.value?.useTank() }
+
+// A tank picked up (roadmap #12): the count flashes yellow and swells to twice its size for 0.75 s, so the player sees what they
+// just took. The swollen copy floats over the chip (the chip's cut corners would clip it); the count under it waits.
+const GOT_MS = 750
+const got = ref(0)
+let gotTimer = 0
+watch(() => hud.tanks, (n, was) => {
+  if (!(n > (was ?? 0))) return
+  window.clearTimeout(gotTimer)
+  got.value = 0
+  requestAnimationFrame(() => { got.value = n; gotTimer = window.setTimeout(() => { got.value = 0 }, GOT_MS) })
+})
+onBeforeUnmount(() => window.clearTimeout(gotTimer))
 </script>
 
 <template lang="pug">
@@ -38,8 +52,9 @@ const onClick = (): void => { if (performance.now() - pressedAt > 700) voltGame.
     )
       img.icon(v-if="icon" :src="icon" alt="" aria-hidden="true" draggable="false")
       span.can(v-else) E
-      span.count ×{{ hud.tanks }}
+      span.count(:class="{ 'is-got': got }") ×{{ hud.tanks }}
       kbd.key {{ keyOf('tank') }}
+    span.count-pop(v-if="got" :key="got" aria-hidden="true") ×{{ got }}
     //- the callout is a button too: "Tap: full energy" must do what it says (playtest-2)
     button.tank-hint(v-if="hud.tankHint" type="button" aria-live="polite" @pointerdown="onDown" @click="onClick")
       span.hint-keys
@@ -90,6 +105,37 @@ const onClick = (): void => { if (performance.now() - pressedAt > 700) voltGame.
 .count
   color: #bff6ff
   text-shadow: var(--ui-text-outline)
+  &.is-got
+    visibility: hidden
+
+// the picked-up count: yellow, swelling to 2x and back over 0.75 s, over the chip's count
+.count-pop
+  position: absolute
+  left: 2.4em
+  top: 50%
+  z-index: 2
+  font-size: clamp(0.65rem, 2vmin, 0.95rem)
+  font-weight: 700
+  color: #ffd23a
+  white-space: nowrap
+  pointer-events: none
+  text-shadow: var(--ui-text-outline), 0 0 0.6em rgba(255, 210, 58, 0.8)
+  transform-origin: left center
+  animation: tank-got 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) both
+
+@keyframes tank-got
+  0%
+    transform: translateY(-50%) scale(1)
+  25%
+    transform: translateY(-50%) scale(2.15) rotate(-6deg)
+  45%
+    transform: translateY(-50%) scale(1.9) rotate(4deg)
+  75%
+    transform: translateY(-50%) scale(2)
+    color: #fff3a8
+  100%
+    transform: translateY(-50%) scale(1)
+    color: #bff6ff
 
 .key
   font: inherit
@@ -142,7 +188,7 @@ const onClick = (): void => { if (performance.now() - pressedAt > 700) voltGame.
     transform: translate(-50%, -0.4em)
 
 @media (prefers-reduced-motion: reduce)
-  .tank-chip.is-hint, .tank-hint
+  .tank-chip.is-hint, .tank-hint, .count-pop
     animation: none
 
 @media (pointer: coarse)

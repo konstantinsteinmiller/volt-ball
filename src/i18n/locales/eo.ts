@@ -194,7 +194,9 @@ export default {
       'wheel': "Malŝargo haltigas ĝin",
       'airship': "Saltu en la ŝipeton!",
       'fly': "Tenu salton por supreniri",
-      'flyTouch': "Tenu la stirstangon supren por grimpi",
+      'walljumpTouch': "Saltu, puŝu al la muro, kaj daŭre frapetu salton!",
+      'chargeTouch': "Tenu la pafon por ŝargi, frapetu ĝin por pafi: plena ŝargo rompas kirason!",
+      'burstTouch': "Tenu eksplodon por ŝargi, frapetu ĝin por lanĉi: ĝi trairas murojn",
       'crystal': "Sparkkristalo: resaltu!",
       'dash': "Ŝprucu por transsalti la breĉon!",
       'charge': "Tenu la pafon plene: plena ŝargo rompas kirason!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "NENIU BATO!",
       'woof': "BUB!",
       'taunt': "KAPTU MIN, SE VI POVAS! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Defio sen trafo!",
+      'locked': "Finu ĉi tiun etapon por malfermi",
     },
     'graphics': {
       'auto': "Aŭtomata",

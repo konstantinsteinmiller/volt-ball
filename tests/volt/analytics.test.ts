@@ -121,7 +121,7 @@ describe('the engine feeds it', () => {
     const g = makeGame(0, 1, undefined, { analytics: emit })
     g._bindInput()
     try {
-      expect(ev.slice(0, 3)).toEqual(['session/start/desktop', 'level/S01/start', 'reach/S01/first'])
+      expect(ev.slice(0, 4)).toEqual(['session/start/desktop', 'session/first/yes', 'level/S01/start', 'reach/S01/first'])
       g.player.y = g.world.h + 300 // below the world's edge
       g._die()
       expect(ev).toContain('death/S01/fall')

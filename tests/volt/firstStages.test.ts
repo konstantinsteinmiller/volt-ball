@@ -3,7 +3,7 @@
 // sessions died of an empty bar there). Stage 1 was split in three; nothing is Max-Power-only; the first stages never restart;
 // a carried tank saves a life by itself and a helper says what it does; a boss crosses the sky early in stage 1.
 import { describe, expect, it } from 'vitest'
-import { LEVELS, stretchOf } from '@/game/volt/levels.js'
+import { LEVELS, SPARK_OPEN, stretchOf } from '@/game/volt/levels.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { softHp } from '@/game/volt/world.js'
 import { DT, makeGame } from './bossBot'
@@ -21,8 +21,9 @@ describe('the split of stage 1', () => {
   })
   it('the new stage 1 is short, with two foes and nothing tougher than a tap or two', () => {
     const g = makeGame(0)
-    expect(g.world.w).toBeLessThan(3000)
-    expect(g.world.enemies.length).toBeLessThanOrEqual(3)
+    // (roadmap #12 put a SPARK_OPEN-wide opening of plain hops and one slow walker in front of the old stage)
+    expect(g.world.w).toBeLessThan(3000 + SPARK_OPEN)
+    expect(g.world.enemies.length).toBeLessThanOrEqual(4)
     expect(Math.max(...g.world.enemies.map((e) => e.hp))).toBeLessThanOrEqual(TUNING.beamTapDmg * 2)
     expect(g.world.tanks.some((t) => t.id === 'p1')).toBe(true) // the tank on the path nobody can miss
   })

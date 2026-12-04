@@ -210,7 +210,7 @@ export const addBSides = (level) => {
   for (const list of ['platforms', 'blockers', 'doors', 'breakables']) for (const o of level[list] || []) {
     if (o.y === 0 && !o.bside && o.h > 0 && !o.move && level.top < 0) { o.h += -level.top; o.y = level.top; }
   }
-  (level.bsides || (level.bsides = [])).push({ id, kind, n, x0, x1, enter: { x: x0 + 40 + r.enter.u, y: floorY - 42 }, core: { x: x0 + 40 + r.core.u, y: floorY - r.core.v }, door: doors[0].id });
+  (level.bsides || (level.bsides = [])).push({ id, kind, n, x0, x1, enter: { x: x0 + 40 + r.enter.u, y: floorY - 42 }, back: { x: x0 + 40 + 8, y: floorY, w: 44, h: 72 }, core: { x: x0 + 40 + r.core.u, y: floorY - r.core.v }, door: doors[0].id });
   (level.cores || (level.cores = [])).push({ id: `core-${key}`, stage: key, bside: id, x: x0 + 40 + r.core.u, y: floorY - r.core.v });
   doors[0].to = id;
   level.w = x1;

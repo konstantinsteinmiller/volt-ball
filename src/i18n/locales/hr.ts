@@ -194,7 +194,9 @@ export default {
       'wheel': "Izboj ga zaustavlja",
       'airship': "Uskoči u letjelicu!",
       'fly': "Drži skok za uspon",
-      'flyTouch': "Drži palicu gore za penjanje",
+      'walljumpTouch': "Skoči, gurni prema zidu, pa nastavi dodirivati skok!",
+      'chargeTouch': "Drži pucanj za punjenje, dodirni ga za paljbu: puni naboj probija oklop!",
+      'burstTouch': "Drži burst za punjenje, dodirni ga za ispaljivanje: prolazi kroz zidove",
       'crystal': "Kristal: skoči opet!",
       'dash': "Koristi dash za prelazak procjepa!",
       'charge': "Drži pucanj do kraja: puni naboj probija oklop!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "BEZ POGODAKA!",
       'woof': "VAU!",
       'taunt': "UHVATI ME AKO MOŽEŠ! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Izazov bez pogotka!",
+      'locked': "Prijeđi ovu razinu da se otvore",
     },
     'graphics': {
       'auto': "Automatski",

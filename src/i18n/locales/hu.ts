@@ -194,7 +194,9 @@ export default {
       'wheel': "A kisülés megállítja",
       'airship': "Ugorj a siklóba!",
       'fly': "Tartsd az ugrást: emelkedj",
-      'flyTouch': "Tartsd felfelé a kart az emelkedéshez",
+      'walljumpTouch': "Ugorj, told a fal felé, aztán csak koppints az ugrásra!",
+      'chargeTouch': "Tartsd a lövést a töltéshez, koppints a tüzeléshez: a teljes töltés áttöri a páncélt!",
+      'burstTouch': "Tartsd a burstöt a töltéshez, koppints a kioldáshoz: átmegy a falon",
       'crystal': "Szikrakristály: ugorj újra!",
       'dash': "Száguldj át a résen!",
       'charge': "Tartsd lenyomva teljesen: a teljes töltés áttöri a páncélt!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "EGY TALÁLAT SEM!",
       'woof': "VAFF!",
       'taunt': "KAPJ EL, HA TUDSZ! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Találat nélküli kihívás!",
+      'locked': "Teljesítsd ezt a pályát a nyitáshoz",
     },
     'graphics': {
       'auto': "Automatikus",

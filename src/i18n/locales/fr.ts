@@ -194,7 +194,9 @@ export default {
       'wheel': "La décharge la bloque",
       'airship': "Montez dans l'aéroglisseur !",
       'fly': "Maintenez saut : monter",
-      'flyTouch': "Maintiens le joystick vers le haut pour monter",
+      'walljumpTouch': "Saute, pousse vers le mur, puis continue de toucher saut !",
+      'chargeTouch': "Maintiens le tir pour charger, touche-le pour tirer : une charge pleine brise le blindage !",
+      'burstTouch': "Maintiens la rafale pour charger, touche-la pour la lâcher : elle traverse les murs",
       'crystal': "Cristal : ressaute !",
       'dash': "Fonce en dash pour combler le vide !",
       'charge': "Maintiens le tir jusqu’au bout : une charge pleine brise le blindage !",
@@ -228,6 +230,10 @@ export default {
       'nohit': "AUCUN COUP !",
       'woof': "OUAF !",
       'taunt': "ATTRAPE-MOI SI TU PEUX ! HA HA HA !",
+    },
+    'bside': {
+      'nohit': "Défi sans coup !",
+      'locked': "Termine ce niveau pour l'ouvrir",
     },
     'graphics': {
       'auto': "Auto",

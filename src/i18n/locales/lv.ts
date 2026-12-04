@@ -194,7 +194,9 @@ export default {
       'wheel': "Izlāde to aptur",
       'airship': "Lec kuģītī!",
       'fly': "Turi lēcienu, lai celtos",
-      'flyTouch': "Turi sviru augšā, lai celtos",
+      'walljumpTouch': "Lec, spied pret sienu, tad turpini pieskarties lēcienam!",
+      'chargeTouch': "Turi šāvienu, lai uzlādētu, pieskaries, lai šautu: pilna uzlāde pārlauž bruņas!",
+      'burstTouch': "Turi sprādzienu, lai uzlādētu, pieskaries, lai palaistu: tas iet cauri sienām",
       'crystal': "Dzirksteļu kristāls: lec vēlreiz!",
       'dash': "Izmanto dash, lai tiktu pāri spraugai!",
       'charge': "Tur šāvienu līdz galam: pilna uzlāde pārlauž bruņas!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "BEZ SITIENIEM!",
       'woof': "VAU!",
       'taunt': "NOĶER MANI, JA VARI! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Izaicinājums bez trāpījuma!",
+      'locked': "Pabeidz šo līmeni, lai atvērtu",
     },
     'graphics': {
       'auto': "Automātiski",

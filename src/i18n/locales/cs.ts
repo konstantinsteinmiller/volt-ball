@@ -194,7 +194,9 @@ export default {
       'wheel': "Výboj ho zastaví",
       'airship': "Naskoč do člunu!",
       'fly': "Drž skok a stoupej",
-      'flyTouch': "Drž páčku nahoře a stoupej",
+      'walljumpTouch': "Skoč, zatlač ke zdi a pak dál ťukej na skok!",
+      'chargeTouch': "Podrž výstřel pro nabití, ťukni pro výstřel: plný náboj prorazí pancíř!",
+      'burstTouch': "Podrž výboj pro nabití, ťukni pro uvolnění: projde zdmi",
       'crystal': "Jiskrový krystal: skoč znovu!",
       'dash': "Použij výpad k překonání mezery!",
       'charge': "Drž výstřel naplno: plný náboj prorazí pancíř!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "ŽÁDNÝ ZÁSAH!",
       'woof': "HAF!",
       'taunt': "CHYŤ MĚ, JESTLI TO DOKÁŽEŠ! CHA CHA CHA!",
+    },
+    'bside': {
+      'nohit': "Výzva bez zásahu!",
+      'locked': "Dokonči tuto úroveň, aby se otevřely",
     },
     'graphics': {
       'auto': "Automaticky",

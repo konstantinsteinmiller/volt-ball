@@ -194,7 +194,9 @@ export default {
       'wheel': "Descărcarea o oprește",
       'airship': "Sari în navetă!",
       'fly': "Ține săritura ca să urci",
-      'flyTouch': "Ține joystick-ul în sus ca să urci",
+      'walljumpTouch': "Sari, împinge spre perete, apoi tot atinge săritura!",
+      'chargeTouch': "Ține tragerea ca să încarci, atinge ca să tragi: o încărcare completă sparge armura!",
+      'burstTouch': "Ține explozia ca să încarci, atinge ca s-o eliberezi: trece prin pereți",
       'crystal': "Cristal: sari din nou!",
       'dash': "Folosește dash-ul ca să treci peste gol!",
       'charge': "Ține tragerea până la capăt: o încărcare completă sparge armura!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "FĂRĂ LOVITURI!",
       'woof': "HAM!",
       'taunt': "PRINDE-MĂ DACĂ POȚI! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Provocare fără lovituri!",
+      'locked': "Termină nivelul ca să se deschidă",
     },
     'graphics': {
       'auto': "Automat",

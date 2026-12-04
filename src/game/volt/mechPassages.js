@@ -301,7 +301,9 @@ const PASSAGES = {
     k.ground(0, 660);
     k.crag(60, 70, 110);                            // a step up and down on the way in (owner: the yards were flat floor)
     k.capsule(115, 110);                            // ...with its capsule on top
-    k.zap(330, 150, 130);                           // THE FIELD: 150 across, under a ceiling 130 up (no going over it)
+    // THE FIELD: 87 across (owner, 4 Dec 2026: 150 was too wide to cross easily with one dash — 42 % narrower, same centre),
+    // under a ceiling 130 up (no going over it)
+    k.zap(362, 87, 130);
     k.capsule(560, 40);                             // ...and a capsule for having crossed it
     k.pit(660, 540); k.dashgap(660, 540);           // a jump and a double jump carry less than this: the dash adds the rest
     k.ground(1200, 260);

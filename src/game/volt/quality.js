@@ -16,6 +16,12 @@
 // one still under 12 fps at its lowest resolution gets the MINIMUM tier (render.js: at most 30 frames a second, no screen-wide
 // glows, a quarter of the sparks). The Mali-G56/G57 and the first Bifrost parts (G71/G72/G76) count as weak GPUs from the start.
 //
+// #perf-4 (0.7.5 mobile fit test, report action 2: 60 % of the phones flagged weak-gpu, and the first 60 s decide the funnel):
+// the target is 30 fps, not 20 / 15 / 12 — every step down fires under ~28 fps (the minimum tier under 25), each watch judges
+// 1 s windows after a 1 s warm-up, so a slow device has reached its last tier by ~10-12 s instead of ~60; and a phone KNOWN to be
+// very weak starts at the 1.5x step with reduced effects (owner's call through the report: below the screen's own ratio, like
+// #perf-3's measured steps).
+//
 // #perf-2 (owner's decision, 2026-12-01): a phone KNOWN to be very weak (weak GPU, software renderer, WebGL 1 only, little memory) starts
 // at the 2x cap straight away instead of waiting to be measured slow, and keeps one spark in three; a mid-range phone keeps the full look
 // with half the sparks. The Full setting overrides all of it.
@@ -82,13 +88,15 @@ export const readDevice = () => {
   return d;
 };
 
-export const WATCH = { warmMs: 1500, windowMs: 1500, minFrames: 3, stallMs: 3000, slowMs: 40, verySlowMs: 80 };
-/** The second step: under 20 fps with reduced effects already on (a screen denser than 2x drops to 2x). */
-export const TOO_SLOW = { slowMs: 50, verySlowMs: 100 };
-/** Below 2x: only for a device still under 15 fps (1.5x, then 1x). */
-export const UNDER_15 = { slowMs: 66, verySlowMs: 125 };
-/** The minimum tier: still under 12 fps at the lowest resolution. */
-export const UNDER_12 = { slowMs: 83, verySlowMs: 160 };
+export const WATCH = { warmMs: 1000, windowMs: 1000, minFrames: 3, stallMs: 3000, slowMs: 36, verySlowMs: 66 };
+/** The second step: under ~28 fps with reduced effects already on (a screen denser than 2x drops to 2x). (#perf-4: was 20 fps) */
+export const TOO_SLOW = { slowMs: 36, verySlowMs: 66 };
+/** Below 2x: a device still under ~28 fps (1.5x, then 1x). (#perf-4: was 15 fps; the name stays for its callers) */
+export const UNDER_15 = { slowMs: 36, verySlowMs: 80 };
+/** The minimum tier: still under 25 fps at the lowest resolution. (#perf-4: was 12 fps) */
+export const UNDER_12 = { slowMs: 40, verySlowMs: 100 };
+/** The resolution step a phone known to be very weak starts at (#perf-4: 1.5x; it was 2x). */
+export const WEAK_PHONE_STEP = 2;
 /** Canvas pixels per CSS pixel at each resolution step: the screen's own (up to 3), then capped at 2, 1.5 and 1. */
 export const RES_CAPS = [3, 2, 1.5, 1];
 export const FULL_DPR = RES_CAPS[0];

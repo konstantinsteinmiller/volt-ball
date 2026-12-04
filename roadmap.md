@@ -22,6 +22,7 @@
 - [x] #9 add a small screen shake on hitting enemies or bosses with a fully charged shot, the screen shake should not go overboard, check c:/users/konst/chaos-arena project, it had a useScreenshake composable just as Nexusorbiter or Spin&Mow.
 - [x] #10 are there any unpainted assets left in the game? list them in art-todo.md
 - [x] #11 rename "Storm Flicker" to "Storm Flutter". Make the boss fly-by like on level 1 for every level after a boss level, the next boss is shorty previewed like the first boss on level 1.
+- [ ] #12 picking up an energy tank should have the number in the badge flash yellow and grow cartoonishly to 2x for 0.75seconds, so the player notices what he just picked up. the poki recordings still renders the action buttons over the thumb stick ![img_6.png](img_6.png) on touch devices. I feel like most player are overwhelmed by too many tutorial interuptions, maybe remove the 2 first lightbox tutorials and freezes, to let the player find out the base controls on his own first, before giving him lectures. real player got stuck here as he wasnt able to jump left and right with his touch device![img_7.png](img_7.png). The B-side rooms should clearly state that its a no-hit challenge, show a label for 5 seconds after entering the room, every entry shows that label e.g. "No-hit Challenge!" move the double jump lesson a bit later in the stage 1, as it's too complex for the first-time player, better start with some very simple platform jumps that are easy to pull off and a simple enemy that is easy to kill and where falling down from a platform does not kill you but you can keep moving forward, put capsules on the simple platforms. To solve the big problem with the dash tutorial hurdle, show a ghost(dashing trough it on a loop, remove the big arrow that is weird and covers too much of the screen) of the player character dashing through the full lighting wall. 
 
 - [x] #keyboard-layout  build a controls key-rebinding tab on desktop like in   
   __p/mega-droid project, also add the automatic keyboard layout detection like implemented in mega-droid and make the game UI show the adjusted     
@@ -65,10 +66,17 @@ give me a report and open a structured report in
   tab or game viewport teardown hooked). all this events should fire during the Player fit test to get Big Data analysis to be able to       
   optimize levels and gameplay behaviour. I want to use this data collection with the next and following Poki builds
 
-- [x] #Event-Analysis I ran a Player Fit Test was an average playtime of 3 minutes 53 seconds. In order for this game to be successful it needs to reach a minimum of 8 minutes' average playtime (which is the new goal). Analyze the game events page as we had added the analytics events. Find out why the players are quitting at certain moments and how we can avoid that. Is it something in the level design that we can change to make the game more interesting to play? Is it some point in the level that is frustrating or some point in the level that is so boring that people quit? How can we raise the average playtime and keep more players engaged because I can see a lot of players are playing for 5 to 10 minutes? A big cohort is actually playing exactly 5 minutes. How can we keep early quitters from quitting? The lightning strike entrance is already a cool start but maybe it needs some kind of attention hook. Maybe something in the background flying around or maybe some other cool shit that is happening early, which surprises the player and keeps him interested in the game to try out.
+- [ ] #Event-Analysis I ran a Player Fit Test was an average playtime
+ of 3 minutes 13 seconds with version "0.7.5-mobile Fit test". In order for this game to be successful it 
+ needs to reach a minimum of 8 minutes' average playtime (which is the new goal). 
+ Analyze the game events page https://app.poki.dev/hyperg8/games/b5145cb0-d20d-4fd3-ac90-7e2c5748f92f/game-events/progress-events as we had added the analytics events. 
+ Find out why the players are quitting at certain moments and how we can avoid that. 
+ Is it something in the level design that we can change to make the game more interesting to play? Is it some point in the level that is frustrating or some point in the level that is so boring that people quit? How can we raise the average playtime and keep more players engaged because I can see a lot of players are playing for 5 to 10 minutes? A big cohort is actually playing exactly 5 minutes. How can we keep early quitters from quitting? The lightning strike entrance is already a cool start but maybe it needs some kind of attention hook. Maybe something in the background flying around or maybe some other cool shit that is happening early, which surprises 
+ the player and keeps him interested in the game to try out.
+ create and open a structured report in brave
 
 - [ ] #playtest-2 run an opus high effort subagent that reruns the        
-  playtest from file:///C:/Users/konst/Documents/__p/volt-flicker/reports/  
+  playtest from file:///C:/Users/konst/Documents/__p/volt-ball/reports/  
   pt-2026-11-28/report.html and update the report and opens in brave
 
 - [ ] #playtest-flaws Run a different type of playtesters with 3 opus playtester subagents, 1

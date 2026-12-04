@@ -194,7 +194,9 @@ export default {
       'wheel': "En utladning stopper den",
       'airship': "Hopp inn i farkosten!",
       'fly': "Hold hopp for å stige",
-      'flyTouch': "Hold spaken oppe for å stige",
+      'walljumpTouch': "Hopp, skyv mot veggen, og fortsett å trykke hopp!",
+      'chargeTouch': "Hold skuddet for å lade, trykk for å skyte: en full ladning knuser panser!",
+      'burstTouch': "Hold burst for å lade, trykk for å utløse: den går gjennom vegger",
       'crystal': "Gnistkrystall: hopp igjen!",
       'dash': "Dash over gapet!",
       'charge': "Hold inne skuddet til det er fullt: en full ladning knuser panser!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "INGEN TREFF!",
       'woof': "VOFF!",
       'taunt': "TA MEG HVIS DU KAN! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Utfordring uten treff!",
+      'locked': "Fullfør brettet for å åpne",
     },
     'graphics': {
       'auto': "Auto",

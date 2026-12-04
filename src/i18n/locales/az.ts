@@ -194,7 +194,9 @@ export default {
       'wheel': "Boşalma onu saxlayır",
       'airship': "Gəmiyə atıl!",
       'fly': "Qalxmaq üçün tullanmanı saxla",
-      'flyTouch': "Qalxmaq üçün çubuğu yuxarı tut",
+      'walljumpTouch': "Tullan, divara tərəf it, sonra tullanmaya toxunmağa davam et!",
+      'chargeTouch': "Doldurmaq üçün atəşi saxla, atmaq üçün toxun: tam yük zirehi qırır!",
+      'burstTouch': "Doldurmaq üçün partlayışı saxla, buraxmaq üçün toxun: divarlardan keçir",
       'crystal': "Qığılcım kristalı: yenə tullan!",
       'dash': "Boşluğu keçmək üçün dash et!",
       'charge': "Atəşi sona qədər basılı saxla: tam yük zirehi qırır!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "VURULMA YOX!",
       'woof': "HAV!",
       'taunt': "BACARIRSANSA, TUT MƏNİ! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Zərbəsiz sınaq!",
+      'locked': "Açmaq üçün bu mərhələni keç",
     },
     'graphics': {
       'auto': "Avtomatik",

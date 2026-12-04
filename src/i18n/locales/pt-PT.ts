@@ -194,7 +194,9 @@ export default {
       'wheel': "A descarga trava-a",
       'airship': "Entra na nave!",
       'fly': "Mantém saltar para subir",
-      'flyTouch': "Mantém o joystick para cima para subir",
+      'walljumpTouch': "Salta, empurra na direção da parede e continua a tocar em saltar!",
+      'chargeTouch': "Mantém o tiro para carregar e toca para disparar: a carga total parte a blindagem!",
+      'burstTouch': "Mantém a rajada para carregar e toca para a lançar: atravessa paredes",
       'crystal': "Cristal: salta outra vez!",
       'dash': "Usa o dash para atravessar o vão!",
       'charge': "Mantém o tiro até ao máximo: a carga total parte a blindagem!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "SEM DANOS!",
       'woof': "AU AU!",
       'taunt': "APANHA-ME SE CONSEGUIRES! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Desafio sem dano!",
+      'locked': "Conclui este nível para abrir",
     },
     'graphics': {
       'auto': "Automático",

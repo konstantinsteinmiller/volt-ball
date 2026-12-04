@@ -5,7 +5,7 @@
 // block (the dash pit without a dash, the conductor wall without power, the
 // crystal plug) really do block. Ported from the prototype's routes.sim.mjs.
 import { describe, expect, it } from 'vitest'
-import { FLAT_LEVELS as LEVELS } from '@/game/volt/levels.js';
+import { FLAT_LEVELS as LEVELS, SPARK_OPEN as SO } from '@/game/volt/levels.js';
 import { World } from '@/game/volt/world.js';
 import { Player } from '@/game/volt/player.js';
 
@@ -44,31 +44,54 @@ const chimney = (side0 = 1, enterX = -Infinity) => (p, st) => {
 
 describe('stages 1–3: every route clears, every gate holds', () => {
   // ── L1 Spark ──
+  // roadmap #12: the opening (x 0..SO) is plain hops over one unbroken floor — no double jump, no pit, no wall
+  it('L1 opening: plain single jumps carry the ball from the spawn to the old run-in, up onto the block and both high slabs', () => {
+    const on = new Set()
+    const r = run(0, 110, 670, (p) => {
+      if (p.onGround && p.y + p.h < 700) on.add(p.y + p.h < 600 ? 'slab2' : p.y + p.h < 640 ? 'slab1' : 'block')
+      // one jump just short of each: the block, the first slab, then from the first slab up to the second
+      const jump = p.onGround && ((p.x > 120 && p.x < 170) || (p.x > 355 && p.x < 385 && p.y + p.h < 700) || (p.x > 640 && p.x < 670 && p.y + p.h < 620))
+      return { move: 1, jump }
+    }, (p) => p.x > SO + 40, 10, (w) => { w.enemies = []; });
+    expect(r.ok, at(r)).toBe(true)
+    expect([...on].sort()).toEqual(['block', 'slab1', 'slab2'])
+  })
+  it('L1 opening: a ball that never jumps is stopped by the low block only (nothing to fall into, nothing that hurts)', () => {
+    const r = run(0, 110, 670, () => ({ move: 1 }), (p) => p.x + p.w > 302, 3, (w) => { w.enemies = []; });
+    expect(r.ok).toBe(false)
+    expect(r.why).toBe('timeout')
+  })
+  it('L1 opening: a ball walking off any slab lands on the floor and walks on', () => {
+    for (const [x, y] of [[570, 570], [800, 538], [1020, 588]]) {
+      const r = run(0, x, y, () => ({ move: 1 }), (p) => p.onGround && p.y + p.h >= 719 && p.x > x + 60, 4, (w) => { w.enemies = []; });
+      expect(r.ok, at(r)).toBe(true)
+    }
+  })
   it('L1 teach: hop the step + clear the gap', () => {
-    const r = run(0, 110, 670, (p, st) => {
+    const r = run(0, SO + 110, 670, (p, st) => {
       if (p.onGround) st.dj = false
       // the gate (a 230-tall slick block at 600): jump, and jump AGAIN at the top
-      const gate = p.x + p.w > 540 && p.x + p.w < 600
-      const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x < 700 && !st.dj
+      const gate = p.x + p.w > SO + 540 && p.x + p.w < SO + 600
+      const second = !p.onGround && p.vy > -60 && p.y + p.h > 492 && p.x < SO + 700 && !st.dj
       if (second) st.dj = true
-      return { move: 1, jump: (p.x + p.w > 395 && p.x < 430) || (p.x + p.w > 700 && p.x < 730 && p.y + p.h > 700) || (p.onGround && gate) || second }
-    }, (p) => p.onGround && p.x > 1000 && p.y < 690);
+      return { move: 1, jump: (p.x + p.w > SO + 395 && p.x < SO + 430) || (p.x + p.w > SO + 700 && p.x < SO + 730 && p.y + p.h > 700) || (p.onGround && gate) || second }
+    }, (p) => p.onGround && p.x > SO + 1000 && p.y < 690, 12, (w) => { w.enemies = []; });
     expect(r.ok, at(r)).toBe(true)
   })
   it('L1 gate is NOT skippable with single jumps (and has no wall to climb)', () => {
-    const r = run(0, 300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > 720, 6)
+    const r = run(0, SO + 300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > SO + 720, 6, (w) => { w.enemies = []; })
     expect(!r.ok, at(r)).toBe(true)
   })
   it('L1 teach: wall-jump the chimney to the block top', () => {
-    const r = run(0, 1300, 678, chimney(1, 1406), (p) => p.onGround && p.y + p.h <= 381 && p.x >= 1500, 10);
+    const r = run(0, SO + 1300, 678, chimney(1, SO + 1406), (p) => p.onGround && p.y + p.h <= 381 && p.x >= SO + 1500, 10);
     expect(r.ok, at(r)).toBe(true)
   })
   it('L1 chimney is NOT skippable with plain jumps', () => {
-    const r = run(0, 1300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.y + p.h <= 381 && p.x >= 1500, 6);
+    const r = run(0, SO + 1300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.y + p.h <= 381 && p.x >= SO + 1500, 6);
     expect(!r.ok, at(r)).toBe(true)
   })
   it('L1 (since the split): block top → down onto the gate floor → the exit', () => {
-    const r = run(0, 1600, 338, (p) => ({ move: 1 }), (p) => p.onGround && p.x + p.w > 2560, 5, (w) => { w.enemies = []; });
+    const r = run(0, SO + 1600, 338, (p) => ({ move: 1 }), (p) => p.onGround && p.x + p.w > SO + 2560, 5, (w) => { w.enemies = []; });
     expect(r.ok, at(r)).toBe(true)
   })
   it('L1→stage 3 develop: get up on the walker ledge', () => {

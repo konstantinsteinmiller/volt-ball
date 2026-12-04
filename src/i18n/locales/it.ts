@@ -194,7 +194,9 @@ export default {
       'wheel': "La scarica la blocca",
       'airship': "Salta sulla navetta!",
       'fly': "Tieni salto per salire",
-      'flyTouch': "Tieni la levetta in alto per salire",
+      'walljumpTouch': "Salta, spingi verso il muro e continua a toccare salto!",
+      'chargeTouch': "Tieni premuto il colpo per caricare, toccalo per sparare: una carica piena spezza la corazza!",
+      'burstTouch': "Tieni premuta la raffica per caricare, toccala per lanciarla: attraversa i muri",
       'crystal': "Cristallo: salta ancora!",
       'dash': "Scatta per superare il vuoto!",
       'charge': "Tieni premuto fino al massimo: una carica piena spezza la corazza!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "NIENTE COLPI!",
       'woof': "BAU!",
       'taunt': "PRENDIMI SE CI RIESCI! AH AH AH!",
+    },
+    'bside': {
+      'nohit': "Sfida senza colpi!",
+      'locked': "Completa questo livello per aprirla",
     },
     'graphics': {
       'auto': "Automatico",

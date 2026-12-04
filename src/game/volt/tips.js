@@ -16,7 +16,7 @@
 //
 // This file decides; TutorialLayer.vue draws `render` (world coordinates).
 
-import { MIN_FREEZE, RAMP, FREEZE_GAP, rampScale, countClick } from './tutorial.js';
+import { MIN_FREEZE, RAMP, FREEZE_GAP, rampScale, countClick, recordGhost } from './tutorial.js';
 import { railY } from './rails.js';
 
 // (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
@@ -115,7 +115,11 @@ export const FIND = {
     // during the tip's own slow-down)
     const p = g.player, z = p.onGround && g.world.zaps?.find((q) => q.x - (p.x + p.w) > 20 && q.x - (p.x + p.w) < ZAP_REACH && Math.abs(q.y + q.h - (p.y + p.h)) < 130);
     if (!z) return null;
-    return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [{ k: 'arrow', x: p.cx + 30, y: p.cy, x2: z.x + z.w + 50, y2: p.cy }] };
+    // roadmap #12: no big arrow over the field (it covered too much of the screen) — a GHOST of the ball runs up and dashes
+    // through the whole field, on a loop (the real Player physics, recorded once when the tip opens)
+    const ghost = () => recordGhost(g.world, { x: p.x, y: p.y, onGround: true, facing: 1 },
+      (q, st) => ({ move: 1, dash: q.x + q.w >= z.x - 14 && !st.d && (st.d = true) }), (q) => q.x > z.x + z.w + 30, 3);
+    return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [], ghost };
   },
   // the first SHIELDED foe in reach: the discharge pops its shield, a shot finishes it (Gap Run's walkers needed it before the
   // discharge had ever been taught — playtest-flaws)
@@ -319,7 +323,8 @@ export class Tips {
     // and marks up from the first frame of the slow-down
     const frozen = this._freezes(id);
     const min = MIN + RAMP;
-    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null, subject: found.subject || null };
+    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null, subject: found.subject || null, ghost: null };
+    if (found.ghost) { const r = found.ghost(); if (r && r.frames.length) this.cur.ghost = { frames: r.frames, dt: r.dt }; }
     this.timeScale = 1; this._q.length = 0; // (frame() eases a frozen tip's clock down over RAMP)
     if (frozen) this.g.audio.tutFreeze?.();
     this._ui();

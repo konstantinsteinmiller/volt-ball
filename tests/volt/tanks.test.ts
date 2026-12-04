@@ -3,6 +3,7 @@
 // found once ever, carried (max 4), spent to refill Volt to 100 %.
 import { describe, expect, it } from 'vitest'
 import { climb, makeGame } from './bossBot'
+import { SPARK_OPEN } from '@/game/volt/levels.js'
 
 const DT = 1 / 120
 const step = (g, n = 1) => { for (let i = 0; i < n; i++) g._step(DT) }
@@ -51,10 +52,10 @@ describe('energy tanks', () => {
   })
   it('stage 1: the secret ledge is a double jump up-left off the chimney block', () => {
     const g = makeGame(0); g.world.enemies = []
-    const p = g.player; p.x = 1560; p.y = 380 - p.h; p.vx = p.vy = 0
+    const p = g.player; p.x = SPARK_OPEN + 1560; p.y = 380 - p.h; p.vx = p.vy = 0
     const st = { t: 0 }; let prev = false
     for (; st.t < 6 && g.prism_state.tanks === 0; st.t += DT) {
-      const c = climb(g, st, [{ x: 1240, y: 230, w: 110 }]) || { move: -1 }
+      const c = climb(g, st, [{ x: SPARK_OPEN + 1240, y: 230, w: 110 }]) || { move: -1 }
       g.uiMove = c.move || 0
       if (c.jump && !prev) g._jumpInput()
       prev = !!c.jump

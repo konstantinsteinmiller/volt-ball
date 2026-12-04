@@ -194,7 +194,9 @@ export default {
       'wheel': "Entladung stoppt es",
       'airship': "Steig in den Gleiter!",
       'fly': "Sprung halten: steigen",
-      'flyTouch': "Stick nach oben halten zum Steigen",
+      'walljumpTouch': "Spring, drück zur Wand, dann weiter Springen tippen!",
+      'chargeTouch': "Schuss halten zum Aufladen, antippen zum Feuern: Nur ein voller Schuss knackt Panzerung!",
+      'burstTouch': "Burst halten zum Aufladen, antippen zum Auslösen: geht durch Wände",
       'crystal': "Funkenkristall: spring nochmal!",
       'dash': "Dash schließt die Lücke!",
       'charge': "Schuss voll aufladen: Nur ein voller Schuss knackt Panzerung!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "KEIN TREFFER!",
       'woof': "WUFF!",
       'taunt': "FANG MICH DOCH! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "No-Hit-Challenge!",
+      'locked': "Schließe dieses Level ab, um sie zu öffnen",
     },
     'graphics': {
       'auto': "Automatisch",

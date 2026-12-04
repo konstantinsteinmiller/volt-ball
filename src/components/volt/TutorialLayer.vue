@@ -25,7 +25,7 @@ import { primaryCode, type Action } from '@/game/volt/keyBindings'
 import { keyLabel, type KeyWords } from '@/game/volt/keyLabels'
 import { MIN_FREEZE } from '@/game/volt/tutorial.js'
 import {
-  COL, FINGER_DOWN, countdownRadius, countdownSpot, fingerDist, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawFlick, drawGhost, drawGlyph, drawHoldRing, drawSeq, drawMark, drawTag, easeOutBack, inkBolt,
+  COL, FINGER_DOWN, countdownRadius, countdownSpot, fingerDist, drawCheck, drawCountdown, drawPointer, drawCross, drawDim, drawPlateCrack, drawFinger, drawGhost, drawGlyph, drawHoldRing, drawSeq, drawMark, drawTag, easeOutBack, inkBolt,
   type GhostFrame, type GlyphText, type Hole, type InputMode, type RectHole
 } from './tutorialDraw'
 
@@ -79,8 +79,9 @@ const rectOf = (sel: string): DOMRect | null => {
   return r.width > 0 && r.height > 0 ? r : null
 }
 
-// a tip that names the jump INPUT says the stick on a touch screen (jump is a flick of the stick there)
-const TOUCH_TIP: Record<string, string> = { fly: 'flyTouch' }
+// a tip whose words name an input says it the touch pad's way on a touch screen: the wall jump (the kick carries the ball across:
+// keep tapping jump), and a charge (it LOCKS once held: a tap fires it — touchCharge.js)
+const TOUCH_TIP: Record<string, string> = { walljump: 'walljumpTouch', charge: 'chargeTouch', burst: 'burstTouch' }
 const tipText = (id: string): string => (touchShown && TOUCH_TIP[id] ? TOUCH_TIP[id]! : id)
 const glyphText = (): GlyphText => {
   refreshKeys()
@@ -90,7 +91,7 @@ const glyphText = (): GlyphText => {
   touch: { jump: t('volt.touch.jump'), beam: t(riding.value ? 'volt.touch.punch' : 'volt.touch.beam'), dash: t('volt.touch.dash'), radial: t(riding.value ? 'volt.touch.eject' : 'volt.touch.burst') },
   hold: TUT_TEXT.hold,
   // the touch buttons' painted icons (control-icons sheet): a coach glyph on a touch screen shows the icon, not a word
-  icons: { beam: riding.value ? 'ui/ctl-punch' : 'ui/ctl-beam', radial: riding.value ? 'ui/ctl-eject' : 'ui/ctl-burst', dash: 'ui/ctl-dash' }
+  icons: { beam: riding.value ? 'ui/ctl-punch' : 'ui/ctl-beam', radial: riding.value ? 'ui/ctl-eject' : 'ui/ctl-burst', dash: 'ui/ctl-dash', jump: 'ui/ctl-jump' }
   }
 }
 
@@ -134,8 +135,10 @@ const frame = (now: number): void => {
 
   if (g.pad?.active && (g.pad.move || g.pad.beam || g.pad.radial || g.pad.prevJump || g.pad.prevDash)) mode = 'pad'
   const m: InputMode = mode === 'touch' && !touchShown ? 'keys' : mode
-  // on a touch screen the coach points at the real control: a button, or for the jump, the stick (it is flicked up)
-  const btn = R.coach && m === 'touch' ? rectOf(R.coach === 'jump' ? '.touch-controls .stick' : `.touch-controls [data-coach="${R.coach}"]`) : null
+  // on a touch screen the coach points at the real control: a button (the jump too), or the stick for a move
+  const btn = R.coach && m === 'touch' ? rectOf(`.touch-controls [data-coach="${R.coach}"]`) : null
+  // a charge LOCKED on its touch button (touchCharge.js): the coach says TAP and the finger taps it, the charge is running
+  const tapNow = m === 'touch' && (R.coach === 'beam' || R.coach === 'radial') && !!g.touchCharge?.locked(R.coach)
   const bar = rectOf('.volt-track')
 
   // the extraction: the two inputs that pump it, alternately lit (and a finger on each touch button)
@@ -216,14 +219,13 @@ const frame = (now: number): void => {
     const gx = Math.max(70, Math.min(W - 70, ball.x)), gy = Math.max(hudBottom + s * (R.hold ? 3.4 : 1.8), ball.y - ballR - s * (R.hold ? 3 : 2.6))
     if (R.hold) {
       drawHoldRing(ctx, gx, gy, s * 2, R.holdProg, clock)
-      drawTag(ctx, gt.hold, gx, gy - s * 2 - 14, COL.CREAM, font, Math.round(s * 0.7)) // above the ring: never over the ball
+      drawTag(ctx, tapNow ? TUT_TEXT.tap : gt.hold, gx, gy - s * 2 - 14, tapNow ? COL.SULFUR : COL.CREAM, font, Math.round(s * 0.7)) // above the ring: never over the ball
     }
     // the wall jump is THREE inputs (owner, 3 Dec 2026: "nothing teaches that wall jumps are possible by jumping and sticking to the
     // wall with the controls"): jump › toward the wall (Spark's block is to the right) › jump, each lit in turn
     if (R.lesson === 'walljump') drawSeq(ctx, m, ['jump', 'right', 'jump'], gx, gy, s * 1.05, calm ? 0 : clock, gt, font)
     else drawGlyph(ctx, m, R.coach, gx, gy, s, pulse > 0.6 || R.holdProg > 0, gt, font)
-    if (btn && R.coach === 'jump') drawFlick(ctx, btn, calm ? 0.3 : clock)
-    else if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold, R.holdProg)
+    if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold && !tapNow, tapNow ? 0 : R.holdProg)
   }
 
   // ── THE ONE BAR: the charge pours out of the bar into the ball ──
@@ -285,7 +287,7 @@ const frame = (now: number): void => {
   }
 
   if (R.arrow) { const q = S(R.arrow.x, R.arrow.y); drawPointer(ctx, q.x, q.y, Math.max(18, (R.arrow.r || 24) * v.scale), W, H, calm ? 0 : clock) }
-  if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock)
+  if (tip) drawTip(ctx, tip, S, v, ball, m, font, calm ? 0 : clock, ballR, clock)
   if (tip && tip.frozen && tip.cd > 0) {
     const ts = (tip.spots || []).map((s: { x: number; y: number; r: number }) => { const q = S(s.x, s.y); return { x: q.x, y: q.y, r: Math.max(44, s.r * v.scale) } })
     const c = cdAt(W, H, ts, hudB); drawCountdown(ctx, c.x, c.y, tip.cd, tip.cdMax || MIN_FREEZE, font, calm)
@@ -303,7 +305,7 @@ const lessonSubject = (spots: { x: number; y: number; r: number }[], S: (x: numb
 }
 
 /** A mechanic tip (tips.js): the lightbox on the thing, its drawn marks, and the chip or button that answers it. */
-const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }, m: InputMode, font: string, time: number): void => {
+const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: number) => { x: number; y: number }, v: { scale: number }, ball: { x: number; y: number }, m: InputMode, font: string, time: number, ballR: number, clock: number): void => {
   const chip = tip.coach === 'weapon' ? rectOf('.weapon-chip') : tip.coach === 'tank' ? rectOf('.tank-chip') : null
   const btn = (tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && m === 'touch' ? rectOf(`.touch-controls [data-coach="${tip.coach}"]`) : chip
   const shown = tip.frozen || tip.live // a frozen tip, or one that never stops the world: its marks and its pointer are up
@@ -322,9 +324,17 @@ const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: numb
       drawMark(ctx, k.k, a, b, (k.lift || 0) * v.scale, time)
     }
     ctx.restore()
+    // a tip's ghost (the charged field: the ball dashing through it), on a loop with a breath between runs
+    if (tip.ghost) {
+      const G = tip.ghost, frames = G.frames as GhostFrame[], n = frames.length, period = n + 40
+      G.t0 ??= clock
+      const idx = Math.floor((clock - G.t0) / G.dt) % period
+      if (idx < n) drawGhost(ctx, frames, idx, S, ballR, 1, time)
+      else drawGhost(ctx, frames, 0, S, ballR, Math.min(1, (idx - n) / 30), time)
+    }
     if (tip.tag) { const q = S(tip.tag.x, tip.tag.y); drawTag(ctx, tip.tag.text, q.x, q.y, COL.SULFUR, font, 18) }
     const sub = chip ? { x: chip.left + chip.width / 2, y: chip.bottom, r: chip.height * 0.6 } : lessonSubject(tip.spots || [], S, v, ball)
-    if (sub) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, time)
+    if (sub && !tip.ghost) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, time) // (a ghost shows the move itself: no big arrow — roadmap #12)
   }
   if (tip.seq && shown) { // a move made of several presses (the dash gap: jump, jump, dash; the wall jump): all of them in a row over the ball
     drawSeq(ctx, m, tip.seq, ball.x, ball.y - 120, 22, time, glyphText(), font)

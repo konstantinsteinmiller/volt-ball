@@ -162,44 +162,12 @@ const hexPath = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
 const TOUCH_TONE: Record<string, [string, string]> = { jump: ['#7fe9ff', '#2a9fd0'], beam: ['#ffe680', '#d9a400'], dash: ['#c9b4ff', '#6a3fd0'], radial: ['#8fffe0', '#12b79c'] }
 /** The real touch buttons' look (TouchControls.vue: .is-beam / .is-burst / .is-dash, tokens.sass): body gradient and rim. */
 const BUTTON_LOOK: Record<string, { hi: string; lo: string; edge: string }> = {
+  jump: { hi: '#9ff3ff', lo: '#1f6f9c', edge: '#e8fbff' },
   beam: { hi: '#ffe98f', lo: '#d9a400', edge: '#fff6c8' },
   radial: { hi: '#b08bff', lo: '#7a3fd0', edge: '#efe6ff' },
   dash: { hi: '#c9b4ff', lo: '#6a3fd0', edge: '#efe6ff' }
 }
 const PAD: Record<string, [string, string]> ={ left: ['◀', '#6a6f80'], weapon: ['LB', '#6a6f80'], tank: ['Y', '#e0b93b'], jump: ['A', '#5fc36b'], beam: ['X', '#3b8fe0'], dash: ['RB', '#6a6f80'], radial: ['B', '#e0643b'], right: ['▶', '#6a6f80'] }
-
-type StickArt = { base: Spr; knob: Spr; arrow: Spr | null }
-/** The painted thumbstick's pieces, or null while the base or the knob is not in (the drawn glyph stands in). */
-const paintedStick = (): StickArt | null => {
-  const base = sprite('ui/stick-base') as Spr | null, knob = sprite('ui/stick-knob') as Spr | null
-  return base && knob ? { base, knob, arrow: sprite('ui/stick-arrow') as Spr | null } : null
-}
-/** One flick a little over every second: rest (0–.2), push up (.2–.42), hold at the top (.42–.72), spring back (.72–1). */
-export const flickPhase = (t: number): number => {
-  const c = (t * 0.9) % 1
-  if (c < 0.2) return 0
-  if (c < 0.42) { const k = (c - 0.2) / 0.22; return 1 - (1 - k) * (1 - k) }
-  if (c < 0.72) return 1
-  const k = (c - 0.72) / 0.28; return 1 - k * k
-}
-/** The flick-up helper's opacity (painted or drawn). */
-export const STICK_HELPER_ALPHA = 0.8
-const drawPaintedStick = (ctx: CanvasRenderingContext2D, a: StickArt, x: number, y: number, s: number, lit: boolean): void => {
-  const k = flickPhase(performance.now() / 1000)
-  const a0 = ctx.globalAlpha
-  const D = s * 1.75 // the base's width: the size of the drawn glyph's disc
-  const bh = D * a.base.meta.h / a.base.meta.w
-  ctx.drawImage(a.base.img, x - D / 2, y - bh / 2, D, bh)
-  // the knob: half the base, pushed up toward the base's top notch (a quarter of the base at the top of the flick)
-  const kw = D * 0.5, kh = kw * a.knob.meta.h / a.knob.meta.w
-  ctx.drawImage(a.knob.img, x - kw / 2, y - kh / 2 - k * D * 0.24, kw, kh)
-  if (a.arrow) { // the arrow above the base: it swells and brightens as the knob reaches the top
-    const aw = s * (0.85 + 0.25 * k), ah = aw * a.arrow.meta.h / a.arrow.meta.w
-    ctx.globalAlpha = a0 * (lit ? 1 : 0.55 + 0.45 * k)
-    ctx.drawImage(a.arrow.img, x - aw / 2, y - bh / 2 - ah - s * 0.08 - k * s * 0.12, aw, ah)
-    ctx.globalAlpha = a0
-  } else upArrow(ctx, x, y - s * 1.2, s * 0.42, lit ? SULFUR : CREAM)
-}
 
 /**
  * The input for `coach` as the player's own device shows it: a keycap (and the mouse
@@ -210,17 +178,9 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
   if (!(s > 2)) return // a pop still easing in from nothing
   ctx.save()
   if (mode === 'touch') {
-    const stick = coach === 'jump' ? paintedStick() : null
-    // the flick-up helper stands at 80 %, as the touch buttons do (owner, 3 Dec 2026: the play behind it shows through)
-    if (coach === 'jump') ctx.globalAlpha *= STICK_HELPER_ALPHA
-    if (stick) { // THE PAINTED THUMBSTICK (stick-ui sheet; owner, 3 Dec 2026): its knob flicks up inside its base, the arrow pulses above
-      drawPaintedStick(ctx, stick, x, y, s, lit)
-    } else if (coach === 'jump') { // jump lives on the stick: its base, the knob pushed up, and a fat up arrow (no word)
-      ctx.beginPath(); ctx.arc(x, y + 3, s * 0.85, 0, TAU); ctx.fillStyle = INK; ctx.fill()
-      ctx.beginPath(); ctx.arc(x, y, s * 0.85, 0, TAU); ctx.fillStyle = lit ? '#2a6f9c' : '#1d3f63'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
-      ctx.beginPath(); ctx.arc(x, y - s * 0.32, s * 0.4, 0, TAU); ctx.fillStyle = lit ? '#9ff3ff' : '#4fc3e8'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke()
-      upArrow(ctx, x, y - s * 1.2, s * 0.42, lit ? SULFUR : CREAM)
-    } else if (coach === 'right' || coach === 'left') { // the stick pushed that way (the wall jump: toward the wall)
+    // (jump is a button again, the big one in the corner — owner, 4 Dec 2026: the flick-up stick is gone — so it is drawn as
+    // the other buttons are: a copy of the real one, below)
+    if (coach === 'right' || coach === 'left') { // the stick pushed that way (the wall jump: toward the wall)
       const d = coach === 'left' ? -1 : 1
       roundRect(ctx, x - s * 0.75, y - s * 0.75 + 3, s * 1.5, s * 1.5, 8); ctx.fillStyle = INK; ctx.fill()
       roundRect(ctx, x - s * 0.75, y - s * 0.75, s * 1.5, s * 1.5, 8); ctx.fillStyle = lit ? '#9ff3ff' : '#4a7fb8'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke()
@@ -251,9 +211,9 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
         // 17 % to the right; the dash and the discharge 100 %)
         const fw = R * 2 * 0.79, fh = R * 1.732 * 0.74
         ctx.save(); hexPath(ctx, x, y, fw / 2); ctx.clip()
-        const [sw, sh, dx] = coach === 'beam' ? [1.18, 0.92, 0.17] : coach === 'dash' || coach === 'radial' ? [1, 1, 0] : [0.8, 0.8, 0]
-        const bw = fw * sw, bh = fh * sh, k = Math.min(bw / icon.meta.w, bh / icon.meta.h), iw = icon.meta.w * k, ih = icon.meta.h * k
+        const [sw, sh, dx] = coach === 'beam' ? [1.18, 0.92, 0.17] : coach === 'dash' || coach === 'radial' || coach === 'jump' ? [1, 1, 0] : [0.8, 0.8, 0]
         ctx.shadowColor = 'rgba(10,8,18,0.55)'; ctx.shadowOffsetY = Math.max(1, R * 0.05)
+        const bw = fw * sw, bh = fh * sh, k = Math.min(bw / icon.meta.w, bh / icon.meta.h), iw = icon.meta.w * k, ih = icon.meta.h * k
         ctx.drawImage(icon.img, x + bw * dx - iw / 2, y - ih / 2, iw, ih)
         ctx.restore()
       } else {
@@ -299,55 +259,6 @@ export const drawHoldRing = (ctx: CanvasRenderingContext2D, x: number, y: number
     ctx.strokeStyle = prog >= 1 ? (Math.sin(time * 30) > 0 ? CREAM : SULFUR) : SULFUR
     ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + prog * TAU); ctx.stroke()
   }
-  ctx.restore()
-}
-
-/** A fat inked arrow pointing up, its tip at (x, y - h). */
-const upArrow = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number, fill: string): void => {
-  ctx.beginPath()
-  ctx.moveTo(x, y - h); ctx.lineTo(x + h * 0.8, y); ctx.lineTo(x + h * 0.34, y); ctx.lineTo(x + h * 0.34, y + h * 0.75)
-  ctx.lineTo(x - h * 0.34, y + h * 0.75); ctx.lineTo(x - h * 0.34, y); ctx.lineTo(x - h * 0.8, y); ctx.closePath()
-  ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke()
-}
-
-/**
- * The jump lesson on a touch screen: a finger lands on the stick and FLICKS it up, again and again, with an arrow growing
- * along the flick (jump moved from a button onto the stick: owner, 2026-12-02). `rect` is the stick's base.
- */
-export const drawFlick = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number): void => {
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, R = Math.min(rect.width, rect.height) / 2
-  const cyc = (time * 0.9) % 1
-  // land (0–.18), flick up (.18–.42), hold at the top (.42–.7), lift away (.7–1)
-  const k = cyc < 0.18 ? 0 : cyc < 0.42 ? (cyc - 0.18) / 0.24 : 1
-  const ease = 1 - (1 - k) * (1 - k)
-  const lift = cyc < 0.18 ? 16 * (1 - cyc / 0.18) : cyc > 0.7 ? 16 * ((cyc - 0.7) / 0.3) : 0
-  const fx = cx, fy = cy - ease * R * 0.62
-  ctx.save()
-  // the trail of the flick, and the arrow it grows into
-  if (k > 0 && cyc <= 0.86) {
-    ctx.globalAlpha = cyc > 0.7 ? 1 - (cyc - 0.7) / 0.16 : 1
-    ctx.strokeStyle = SULFUR; ctx.lineWidth = 6; ctx.lineCap = 'round'
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(fx, fy); ctx.stroke()
-    upArrow(ctx, cx, fy - R * 0.12, R * 0.34 * (0.6 + 0.4 * ease), SULFUR)
-    ctx.globalAlpha = 1
-  }
-  // the press ring where the thumb lands
-  const pr = cyc < 0.3 ? cyc / 0.3 : 1
-  ctx.globalAlpha = 1 - pr; ctx.strokeStyle = SULFUR; ctx.lineWidth = 4
-  ctx.beginPath(); ctx.arc(cx, cy, R * (0.35 + pr * 0.4), 0, TAU); ctx.stroke()
-  ctx.globalAlpha = 1
-  // the finger (the painted hand when it is in), coming up from below the stick
-  const hand = sprite('ui/finger') as { img: CanvasImageSource, meta: { w: number, h: number } } | null
-  if (hand) {
-    const hh = R * 2 * 1.35, hw = hh * hand.meta.w / hand.meta.h
-    ctx.translate(fx + lift * 0.4, fy + lift)
-    ctx.drawImage(hand.img, -hw * 0.2, -hh * 0.06, hw, hh)
-    ctx.restore(); return
-  }
-  const L = R * 1.5, W = Math.max(14, R * 0.4), x0 = fx + lift * 0.4, y0 = fy + lift
-  ctx.lineCap = 'round'
-  ctx.strokeStyle = INK; ctx.lineWidth = W + 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + L * 0.35, y0 + L); ctx.stroke()
-  ctx.strokeStyle = CREAM; ctx.lineWidth = W; ctx.stroke()
   ctx.restore()
 }
 

@@ -194,7 +194,9 @@ export default {
       'wheel': "Et udladning stopper den",
       'airship': "Hop op i skibet!",
       'fly': "Hold hop for at stige",
-      'flyTouch': "Hold pinden opad for at stige",
+      'walljumpTouch': "Hop, skub mod væggen, og bliv ved med at trykke hop!",
+      'chargeTouch': "Hold skuddet for at lade, tryk for at skyde: en fuld ladning knuser panser!",
+      'burstTouch': "Hold burst for at lade, tryk for at udløse: den går gennem vægge",
       'crystal': "Gnistkrystal: hop igen!",
       'dash': "Dash over hullet!",
       'charge': "Hold skuddet inde til det er fuldt: en fuld ladning knuser panser!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "INGEN HIT!",
       'woof': "VOV!",
       'taunt': "FANG MIG HVIS DU KAN! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Udfordring uden træffere!",
+      'locked': "Gennemfør banen for at åbne",
     },
     'graphics': {
       'auto': "Auto",

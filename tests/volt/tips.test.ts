@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { makeGame } from './bossBot'
 import { FIND, TIP_IDS } from '@/game/volt/tips.js'
 import en from '@/i18n/locales/en'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, SPARK_OPEN } from '@/game/volt/levels.js'
 import { TOWER_W } from '@/game/volt/towers.js'
 
 /** A spot given in the stage's authored numbers, moved past the tower cut and the robot passage where there are any. */
@@ -257,7 +257,7 @@ describe('run 2: tips that teach before they bite, and never point at nothing', 
 describe('the wall jump is taught to anyone the first-play lesson missed', () => {
   const atBlock = (g) => { // Spark's chimney, pushed against the block's face (340 tall: past a double jump)
     g.tut.retire?.()
-    put(g, 1500 - g.player.w - 1, 720 - g.player.h)
+    put(g, SPARK_OPEN + 1500 - g.player.w - 1, 720 - g.player.h)
     g.uiMove = 1
     for (let i = 0; i < 40 && g.tips.cur?.id !== 'walljump'; i++) step(g)
   }
@@ -283,17 +283,17 @@ describe('the wall jump is taught to anyone the first-play lesson missed', () =>
   it('a wall a double jump clears, a lintel to walk under, or standing still: no tip', () => {
     const { g } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
     g.tut.retire?.()
-    put(g, 600 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1 // Spark's double-jump gate: 230 tall, and slick
+    put(g, SPARK_OPEN + 600 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1 // Spark's double-jump gate: 230 tall, and slick
     for (let i = 0; i < 40; i++) step(g)
     expect(g.tips.cur?.id).not.toBe('walljump')
-    put(g, 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 0 // at the block, not pushing
+    put(g, SPARK_OPEN + 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 0 // at the block, not pushing
     for (let i = 0; i < 40; i++) step(g)
     expect(g.tips.cur?.id).not.toBe('walljump')
   })
   it('with the first-play lesson on, Spark leaves it to the lesson', () => {
     const { g } = tipGame(0, TIP_IDS.filter((id) => id !== 'walljump'))
     g.tut.on = true
-    put(g, 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1
+    put(g, SPARK_OPEN + 1500 - g.player.w - 1, 720 - g.player.h); g.uiMove = 1
     expect(FIND.walljump(g)).toBeNull()
   })
 })

@@ -93,7 +93,7 @@ export const ART_SHEETS = [
   { id: 'fx-strips', source: 'art-sheets/painted/fx-strips', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['beam-1'], ['beam-2'], ['laser'], ['hp-frame']] },
   { id: 'world-pieces', source: 'art-sheets/painted/world-pieces', kind: 'prop', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['vault', 'vault-open', 'power-floor-off', 'pip-full'], ['pip-empty', 'wind', 'lock-on', 'smoke']] },
   // the touch buttons and the level-select button: one icon per action (prompts.mjs control-icons)
-  { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], [null, 'ctl-punch', 'ctl-eject', null]] },
+  { id: 'control-icons', source: 'art-sheets/painted/control-icons', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['ctl-levels', 'ctl-beam', 'ctl-burst', 'ctl-dash'], ['ctl-jump', 'ctl-punch', 'ctl-eject', 'ctl-rise']] },
   // the tutorial overlay's own pieces and the charged field's rail (prompts.mjs lesson-ui)
   { id: 'lesson-ui', source: 'art-sheets/painted/lesson-ui', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 256, rows: [['countdown-ring', 'countdown-ring-lit', 'arrow-straight'], ['skip-frame', 'skip-icon', 'zap-rail']] },
   // the touch jump coach's thumbstick, in three pieces the game moves apart (prompts.mjs stick-ui)

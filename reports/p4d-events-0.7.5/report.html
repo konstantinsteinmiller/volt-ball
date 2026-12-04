@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt Ball 0.7.5 Event Analysis</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#152033; --mute:#5b6678; --line:#e2e6ef;
+  --accent:#2f6fec; --good:#1f9d63; --warn:#c77a06; --bad:#d23c3c; --bar:#2f6fec; --bar2:#9db8f5;
+  --chip:#eef2fb; --fixed:#e3f5ec; --fixedInk:#17714a; --open:#fdf0dc; --openInk:#8a5200; --watch:#eceff5; --watchInk:#4a5568;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --card:#171e29; --ink:#e7ecf4; --mute:#9aa6b8; --line:#2a3442;
+    --accent:#6c9cff; --good:#4cc38a; --warn:#f0a83a; --bad:#ff6b6b; --bar:#6c9cff; --bar2:#34507f;
+    --chip:#202a39; --fixed:#173527; --fixedInk:#7fdcae; --open:#3a2a12; --openInk:#f5c27a; --watch:#232c3a; --watchInk:#b8c2d2;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 12px;padding-top:8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav a{background:var(--chip);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.good b{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bars{display:grid;grid-template-columns:minmax(120px,210px) 1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
+.bars .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--chip);border-radius:6px;height:20px;position:relative;overflow:hidden}
+.fill{background:var(--bar);height:100%;border-radius:6px}
+.fill.b2{background:var(--bar2)}
+.fill.bad{background:var(--bad)} .fill.warn{background:var(--warn)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.drop{color:var(--bad);font-size:12px;grid-column:2 / 4;margin:-2px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.tag.fixed{background:var(--fixed);color:var(--fixedInk)}
+.tag.open{background:var(--open);color:var(--openInk)}
+.tag.watch{background:var(--watch);color:var(--watchInk)}
+.act{border-left:4px solid var(--accent)}
+.act.p1{border-left-color:var(--bad)} .act.p2{border-left-color:var(--warn)} .act.p3{border-left-color:var(--line)}
+.act .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.act h3{font-size:17px}
+.ev{color:var(--mute);font-size:14px}
+ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.note{font-size:13px;color:var(--mute)}
+.callout{background:var(--open);border-radius:10px;padding:10px 14px;margin:10px 0}
+.callout b{color:var(--openInk)}
+</style>
+</head>
+<body>
+<main>
+<h1>Volt Ball 0.7.5: why mobile players leave, and the road to 8 minutes</h1>
+<p class="sub">P4D Player Fit Test “Volt Ball 0.7.5 mobile Fit test” (version <code>5ae64ee7</code>, build = commit <code>5e475c5</code>), mobile, landscape, 500 players, 4 Dec 2026. Game events: 561 game loads (548 phone, 13 tablet). Read on 4 Dec 2026 from P4D’s own query API (the data behind the Progress Events page). Raw query results are in <code>data/</code>.</p>
+<nav>
+  <a href="#headline">Headline</a><a href="#time">Where the 3:13 comes from</a><a href="#funnel">Stage funnel</a>
+  <a href="#q1">① Spark’s chimney</a><a href="#q2">② The first 45 s</a><a href="#q3">③ Gap Run</a><a href="#q4">④ Generator Yard</a>
+  <a href="#perf">Frame rate</a><a href="#mood">Bored or stuck?</a><a href="#actions">Actions, ranked</a><a href="#hook">The attention hook</a>
+  <a href="#analytics">Analytics fixes</a><a href="#compare">vs 0.6.1 desktop</a><a href="#data">Reading the data</a>
+</nav>
+
+<section id="headline">
+<div class="kpis">
+  <div class="kpi warn"><b>3 m 15 s</b><span>average playtime (P4D), 30.0 % played 3 min or more. Passes Poki’s bar (3 min, 25 %), well short of the 8 min goal</span></div>
+  <div class="kpi bad"><b>91 s</b><span>median playtime: half the players are gone in about a minute and a half</span></div>
+  <div class="kpi bad"><b>202 of 408</b><span>players who reached Spark’s wall-jump chimney never got out of it (37 % of all players)</span></div>
+  <div class="kpi bad"><b>31 %</b><span>of sessions ever reached stage 2 (Gap Run). 19 % reached stage 3, 4 % stage 4</span></div>
+  <div class="kpi warn"><b>60 %</b><span>of devices flagged as weak GPUs at boot. 27 % ended on the minimum graphics tier. Fit-test median 38 fps</span></div>
+  <div class="kpi good"><b>2.5–5×</b><span>more “stuck” than “idle” events on every stage: players leave at hurdles, not out of boredom</span></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>The answer in five lines</h3>
+<ol>
+  <li><b>One spot costs more than everything else combined: the two-wall chimney in Spark at 55–65 % of the stage.</b> 408 players arrived there and 206 got out. 145 of them sat there 30 s or more without getting higher. The wall-jump lesson was shown 377 times and finished 195 times. On touch a jump is a flick of the movement stick, so the chimney asks one thumb to go up → sideways → up while switching sides on every bounce. The same block cannot be cleared with a double jump (it is 340 tall, a double jump reaches 298), so <b>Spark cannot be finished without a wall jump</b>.</li>
+  <li><b>The players who get past it play a lot.</b> Ranked by playtime, the 37 % who left the chimney average roughly 7 minutes, and the 19 % who reached Generator Yard roughly 10–11 minutes. The game holds people once they are through. It just loses most of them before that.</li>
+  <li><b>The 5–10 minute players all end on stage 3, Generator Yard,</b> on mobile and on desktop alike. Two things there: a second wall-jump chimney (the tower: 62 players stuck), and the <b>golden B-side door at the tower’s summit</b>. 54 of the 82 who climbed the tower walked into it. The room behind it is a no-hit challenge that only lets you out when you get hit.</li>
+  <li><b>Gap Run (stage 2) loses 40 % of its players,</b> half of them in the first 10 %: the charged field that only a dash crosses (36 of 104 deaths are <code>zap</code>, 44 players stuck there).</li>
+  <li><b>Frame rate is the likely silent killer.</b> At 30 s of play, 15 % of devices drew under 20 fps. Two minutes in, only 2 % of reports were that low. Either those players quit or the automatic step-downs rescued them, and the events can’t tell which. A precise wall jump at 15 fps is close to impossible either way.</li>
+</ol>
+<p><b>No 5-minute cohort in this test.</b> Only 5 of 500 durations fall between 290 and 310 s. The group that “plays about 5 minutes” is the Generator Yard group: 53 players passed 5 minutes of active play while on stage 3, 35 passed 8 minutes and 23 passed 10 minutes there, and only 23 ever reached stage 4.</p>
+</div>
+</section>
+
+<section id="time">
+<h2>Where the 3:13 comes from</h2>
+<div class="two">
+<div class="card">
+<h3>Fit-test playtime, 500 players (P4D durations)</h3>
+<div class="bars">
+  <div class="lbl">0–15 s</div><div class="track"><div class="fill bad" style="width:24.7%"></div></div><div class="v">23</div>
+  <div class="lbl">15–30 s</div><div class="track"><div class="fill bad" style="width:21.5%"></div></div><div class="v">20</div>
+  <div class="lbl">30–45 s</div><div class="track"><div class="fill bad" style="width:74.2%"></div></div><div class="v">69</div>
+  <div class="lbl">45–60 s</div><div class="track"><div class="fill bad" style="width:35.5%"></div></div><div class="v">33</div>
+  <div class="lbl">1–1.5 min</div><div class="track"><div class="fill warn" style="width:100%"></div></div><div class="v">93</div>
+  <div class="lbl">1.5–2 min</div><div class="track"><div class="fill warn" style="width:61.3%"></div></div><div class="v">57</div>
+  <div class="lbl">2–3 min</div><div class="track"><div class="fill warn" style="width:59.1%"></div></div><div class="v">55</div>
+  <div class="lbl">3–4 min</div><div class="track"><div class="fill" style="width:39.8%"></div></div><div class="v">37</div>
+  <div class="lbl">4–5 min</div><div class="track"><div class="fill" style="width:23.7%"></div></div><div class="v">22</div>
+  <div class="lbl">5–6 min</div><div class="track"><div class="fill" style="width:16.1%"></div></div><div class="v">15</div>
+  <div class="lbl">6–8 min</div><div class="track"><div class="fill" style="width:24.7%"></div></div><div class="v">23</div>
+  <div class="lbl">8–10 min</div><div class="track"><div class="fill" style="width:16.1%"></div></div><div class="v">15</div>
+  <div class="lbl">10–15 min</div><div class="track"><div class="fill" style="width:22.6%"></div></div><div class="v">21</div>
+  <div class="lbl">15–20 min</div><div class="track"><div class="fill" style="width:9.7%"></div></div><div class="v">9</div>
+  <div class="lbl">20+ min (max 33.7)</div><div class="track"><div class="fill" style="width:8.6%"></div></div><div class="v">8</div>
+</div>
+<p class="note">63 players (12.6 %) account for half of all minutes played. 295 of 500 (59 %) left inside 2 minutes.</p>
+</div>
+<div class="card">
+<h3>Active play reached, and on which stage (game events, 557 sessions)</h3>
+<p class="note">The game’s own clock: only time with the stage playable counts. Paused, loading and menus don’t. Lower than P4D’s durations.</p>
+<div class="scroll"><table>
+<tr><th>mark</th><th class="n">sessions</th><th class="n">on Spark</th><th class="n">Gap Run</th><th class="n">Gen. Yard</th><th class="n">S04+</th></tr>
+<tr><td>15 s</td><td class="n">468</td><td class="n">462</td><td class="n">0</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>30 s</td><td class="n">392</td><td class="n">377</td><td class="n">9</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>45 s</td><td class="n">314</td><td class="n">267</td><td class="n">41</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>1 min</td><td class="n">268</td><td class="n"><b>184</b></td><td class="n">78</td><td class="n">5</td><td class="n">1</td></tr>
+<tr><td>2 min</td><td class="n">169</td><td class="n">59</td><td class="n">97</td><td class="n">12</td><td class="n">1</td></tr>
+<tr><td>3 min</td><td class="n">127</td><td class="n">28</td><td class="n">66</td><td class="n">33</td><td class="n">0</td></tr>
+<tr><td>5 min</td><td class="n">86</td><td class="n">13</td><td class="n">19</td><td class="n"><b>53</b></td><td class="n">1</td></tr>
+<tr><td>8 min</td><td class="n">47</td><td class="n">3</td><td class="n">3</td><td class="n"><b>35</b></td><td class="n">6</td></tr>
+<tr><td>10 min</td><td class="n">36</td><td class="n">2</td><td class="n">3</td><td class="n"><b>23</b></td><td class="n">8</td></tr>
+<tr><td>15 min</td><td class="n">16</td><td class="n">1</td><td class="n">3</td><td class="n">4</td><td class="n">8</td></tr>
+</table></div>
+<p class="note">At 1 minute, 184 players are still on Spark. By 2 minutes, 59 are. Most of the other 125 left at the chimney.</p>
+</div>
+</div>
+
+<div class="card">
+<h3>What an 8-minute average needs, in numbers</h3>
+<p>The average is carried by the tail. To move it from 195 s to 480 s, the <b>median player has to reach Gap Run and Generator Yard</b>. Today only 31 % and 19 % do. A rough model: rank the 500 durations and assume the players who got further are the ones who played longer. That is an approximation, but the order of magnitude holds.</p>
+<div class="scroll"><table>
+<tr><th>group (by how far they got)</th><th class="n">share</th><th class="n">≈ mean playtime</th></tr>
+<tr><td>left before Spark’s chimney</td><td class="n">26 %</td><td class="n">31 s</td></tr>
+<tr><td>reached the chimney, never got out</td><td class="n">37 %</td><td class="n">84 s</td></tr>
+<tr><td>got out of the chimney</td><td class="n">37 %</td><td class="n">≈ 7 min</td></tr>
+<tr><td>… of whom reached Generator Yard</td><td class="n">19 %</td><td class="n">≈ 10.7 min</td></tr>
+<tr><td>… of whom reached Conductor (stage 4)</td><td class="n">4 %</td><td class="n">≈ 19 min</td></tr>
+</table></div>
+<p><b>The chimney alone:</b> if 70 % of the players who reach it got out instead of 50 %, the average moves to roughly <b>4:40</b>. At 85 % it moves to roughly <b>5:00</b>. The rest of the gap to 8:00 has to come from the next two walls (Gap Run’s dash yard, Generator Yard) and from the first 45 seconds. Only clearing all of them gets the median player into the 7–10 minute group.</p>
+</div>
+</section>
+
+<section id="funnel">
+<h2>Stage funnel (sessions that reached each stage)</h2>
+<div class="card">
+<div class="bars">
+  <div class="lbl">S01 Spark</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">552</div>
+  <div class="drop">−382 (69 %): 171 attempts cleared Spark</div>
+  <div class="lbl">S02 Gap Run</div><div class="track"><div class="fill" style="width:30.8%"></div></div><div class="v">170</div>
+  <div class="drop">−67 (39 %): 99 cleared</div>
+  <div class="lbl">S03 Generator Yard</div><div class="track"><div class="fill" style="width:18.7%"></div></div><div class="v">103</div>
+  <div class="drop">−80 (78 %): 22 cleared. The longest players’ sessions end here</div>
+  <div class="lbl">S04 Conductor</div><div class="track"><div class="fill" style="width:4.2%"></div></div><div class="v">23</div>
+  <div class="lbl">S05 Gunner (boss)</div><div class="track"><div class="fill" style="width:.6%"></div></div><div class="v">3</div>
+  <div class="lbl">S06–S09</div><div class="track"><div class="fill" style="width:.6%"></div></div><div class="v">3 / 1 / 1 / 1</div>
+</div>
+</div>
+</section>
+
+<section id="q1">
+<h2>① Spark’s chimney: half the players who reach it never get out</h2>
+<div class="two">
+<div class="card">
+<h3>How far along Spark (first time per session)</h3>
+<div class="bars">
+  <div class="lbl">started</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">552</div>
+  <div class="lbl">p10 run-in capsules</div><div class="track"><div class="fill" style="width:90%"></div></div><div class="v">497</div>
+  <div class="lbl">p20 double-jump gate</div><div class="track"><div class="fill" style="width:83%"></div></div><div class="v">458</div>
+  <div class="lbl">p30 pit</div><div class="track"><div class="fill" style="width:80.4%"></div></div><div class="v">444</div>
+  <div class="lbl">p40 first foe</div><div class="track"><div class="fill" style="width:78.4%"></div></div><div class="v">433</div>
+  <div class="lbl">p50 chimney floor</div><div class="track"><div class="fill" style="width:75.9%"></div></div><div class="v">419</div>
+  <div class="lbl">p60 in the chimney</div><div class="track"><div class="fill" style="width:73.9%"></div></div><div class="v">408</div>
+  <div class="drop">−202: half of everyone who got here</div>
+  <div class="lbl">p70 on top of the block</div><div class="track"><div class="fill bad" style="width:37.3%"></div></div><div class="v">206</div>
+  <div class="lbl">p90 the guardian</div><div class="track"><div class="fill" style="width:36%"></div></div><div class="v">199</div>
+  <div class="lbl">p100 the exit</div><div class="track"><div class="fill" style="width:35.3%"></div></div><div class="v">195</div>
+</div>
+<p class="note">p60 = the hero’s x between 1473 and 1721 (spawn 110, exit 2588). The chimney is x 1404–1500 and the block beyond it is 1500–1920, top at 380.</p>
+</div>
+<div class="card">
+<h3>The evidence, all pointing at one spot</h3>
+<ul>
+  <li><b>stuck / S01 / p60: 145</b> players spent 30 s of play there without getting further. The next highest Spark spot is p20 with 21.</li>
+  <li><b>lesson / walljump: shown 377, done 195,</b> skipped 8. Compare move (415 → 398) and double jump (393 → 372).</li>
+  <li><b>No deaths on Spark at all</b> (stage 1 never takes a life). 57 revives are the bar running dry, spread over p0–p60. Nobody is dying at the chimney. They are failing to climb it.</li>
+  <li>The wall-jump tip that catches “pushing into a wall taller than a double jump” fired only <b>13</b> times on Spark. At the chimney the lesson is already open, so the tip doesn’t add anything.</li>
+  <li>Timing: 184 players were still on Spark at 1 min of play, 59 at 2 min. That is the minute in which the chimney decides the session.</li>
+</ul>
+<h3 style="margin-top:12px">Why it fails on touch</h3>
+<p>On touch, jumping is a <b>flick of the movement stick</b> (<code>stickJump.ts</code>: past 55 % of its reach inside a 60° cone around straight up). A wall jump needs the ball to be <b>touching a wall in the air</b> (<code>player.js</code>: <code>wallDir</code> is set only when it pushes into a non-slick face, plus 0.12 s of grace). In a 96-unit chimney that means: flick up, push sideways to one wall (out of the jump cone), flick up again, push the <i>other</i> way, flick again. All of it on one thumb, on glass, possibly at 20 fps. And Spark has no other way up: the block is 340 tall and a double jump reaches 298.</p>
+</div>
+</div>
+</section>
+
+<section id="q2">
+<h2>② The first 45 seconds: 26 % leave before the chimney</h2>
+<div class="card">
+<ul>
+  <li><b>55 sessions never got 10 % along Spark</b> (552 started, 497 reached p10). <code>idle / S01 / p0</code>: <b>37</b> went 10 s without a single press at the spawn. 64 took 4 s or more to their first press (<code>i4</code> 31, <code>i8</code> 33).</li>
+  <li>P4D’s durations: 43 players under 30 s, and a spike of <b>69 at 30–45 s</b>. Load time is not it: the splash took under 6 s for 482 of 555 loads.</li>
+  <li>Between p10 and p60, 89 more leave, spread out: the double-jump gate (stuck p20: 21), the pit and the first foe. No single wall, a steady leak.</li>
+  <li>The lessons open in quick succession here: energy (442 shown), move (415), double jump (393), then walljump (377). Each one slows the world into a freeze. In the first minute a player reads more than they play.</li>
+</ul>
+<p>This is where the attention hook idea belongs (see <a href="#hook">below</a>). It is the second-largest pool, about 144 players, but it is spread thin. The chimney is one spot with 202.</p>
+</div>
+</section>
+
+<section id="q3">
+<h2>③ Gap Run (stage 2): the charged field and the charge yard</h2>
+<div class="two">
+<div class="card">
+<h3>How far along Gap Run</h3>
+<div class="bars">
+  <div class="lbl">reached</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">170</div>
+  <div class="lbl">p10 dash yard</div><div class="track"><div class="fill" style="width:91.2%"></div></div><div class="v">155</div>
+  <div class="lbl">p20 dash gaps</div><div class="track"><div class="fill" style="width:81.8%"></div></div><div class="v">139</div>
+  <div class="lbl">p50 discharge yard</div><div class="track"><div class="fill" style="width:79.4%"></div></div><div class="v">135</div>
+  <div class="lbl">p60</div><div class="track"><div class="fill" style="width:74.7%"></div></div><div class="v">127</div>
+  <div class="lbl">p80 charge yard</div><div class="track"><div class="fill" style="width:72.9%"></div></div><div class="v">124</div>
+  <div class="lbl">p90 past its door</div><div class="track"><div class="fill warn" style="width:62.4%"></div></div><div class="v">106</div>
+  <div class="lbl">p100 exit</div><div class="track"><div class="fill" style="width:60%"></div></div><div class="v">102</div>
+</div>
+</div>
+<div class="card">
+<h3>What happens there</h3>
+<ul>
+  <li><b>The charged field at x 730</b> (the dash yard’s first obstacle, “only a dash crosses”): <code>death / S02 / zap</code> <b>36</b>, <code>death_at p10</code> 38, <code>stuck p10</code> <b>44</b>. Of the 104 death reports on Gap Run, 43 are the bar running dry and 36 are this field. The field bites, throws the ball back and drains the Volt that is also its health.</li>
+  <li><b>The charge yard (p80, x 5096–5761):</b> the armored turret (hp 900), the shielded walker (hp 250), and the door at 5740. 32 stuck, 18 lost between p80 and p90.</li>
+  <li>The discharge yard (p50, the vault switch, x 3415) holds up 24 but loses few.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="q4">
+<h2>④ Generator Yard (stage 3): where the long sessions end</h2>
+<div class="two">
+<div class="card">
+<h3>How far along Generator Yard</h3>
+<div class="bars">
+  <div class="lbl">reached</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">103</div>
+  <div class="lbl">p10</div><div class="track"><div class="fill" style="width:93.2%"></div></div><div class="v">96</div>
+  <div class="lbl">p20 perch + turret</div><div class="track"><div class="fill" style="width:90.3%"></div></div><div class="v">93</div>
+  <div class="lbl">p30 tower foot</div><div class="track"><div class="fill" style="width:82.5%"></div></div><div class="v">85</div>
+  <div class="lbl">p40 in the tower</div><div class="track"><div class="fill" style="width:79.6%"></div></div><div class="v">82</div>
+  <div class="lbl">p50–p90 robot yard</div><div class="track"><div class="fill bad" style="width:4.9%"></div></div><div class="v">5</div>
+  <div class="lbl">“p100”</div><div class="track"><div class="fill warn" style="width:52.4%"></div></div><div class="v">54</div>
+  <div class="lbl">cleared (attempts)</div><div class="track"><div class="fill" style="width:21.4%"></div></div><div class="v">22</div>
+</div>
+<p class="note">p50–p90 show 5 and “p100” shows 54. That can’t be walking. It is the B-side room: it lies to the right of the stage, past the exit, so the progress clamps to 100 % the moment a player enters it. After that the session’s top is latched at 100, and no p50–p90 is ever sent again. See <a href="#analytics">Analytics fixes</a>.</p>
+</div>
+<div class="card">
+<h3>What happens there</h3>
+<ul>
+  <li><b>The tower (x 2140–3100) is a second chimney:</b> <code>stuck / S03 / p40</code> <b>62</b>, the stage’s highest. Wall jumping again, now with foes.</li>
+  <li><b>The B-side door at the tower summit:</b> 54 of 82 tower climbers entered it. It is a golden door on a ledge one double jump up, and <b>walking into it is enough to enter</b> (<code>game.js _bsides</code>). Behind it is the Switchyard, a dense no-hit puzzle room meant as an end-game Celeste-style challenge. You leave it only by winning or by taking a hit. To a first-time phone player on stage 3 it looks like the way on.</li>
+  <li><code>stuck / S03 / p100</code> 45 is mostly the latch: 30 s after entering the room, every player reports “stuck at p100”.</li>
+  <li>The robot yard (x 3450–6750) is where the 0.7.x playtester rage-quit at the last steel door. Openings over all six barricades shipped in this build. Because of the latch, this test can’t show whether they work.</li>
+  <li>The perch and its turret (p20) still cost a little: 85 of 93 went on.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="perf">
+<h2>Frame rate: probably costing players, not proven yet</h2>
+<div class="two">
+<div class="card">
+<h3>Median drawn fps at 30 s and at 2 min of active play</h3>
+<div class="scroll"><table>
+<tr><th>fps bucket</th><th class="n">at 30 s</th><th class="n">at 2 min</th></tr>
+<tr><td>under 5</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>5–10</td><td class="n">9</td><td class="n">0</td></tr>
+<tr><td>10–15</td><td class="n">26</td><td class="n">2</td></tr>
+<tr><td>15–20</td><td class="n">24</td><td class="n">2</td></tr>
+<tr><td>20–25</td><td class="n">29</td><td class="n">9</td></tr>
+<tr><td>25–30</td><td class="n">34</td><td class="n">18</td></tr>
+<tr><td>30–45</td><td class="n">41</td><td class="n">20</td></tr>
+<tr><td>45–55</td><td class="n">13</td><td class="n">5</td></tr>
+<tr><td>55+</td><td class="n">215</td><td class="n">113</td></tr>
+<tr><td><b>total</b></td><td class="n"><b>392</b></td><td class="n"><b>169</b></td></tr>
+</table></div>
+</div>
+<div class="card">
+<h3>What it says</h3>
+<ul>
+  <li><b>60 sessions (15 %) drew under 20 fps</b> 30 s in. Two minutes in, 4 reports were that low.</li>
+  <li>Reaching 2 min, by bucket at 30 s: 55+ fps 113 of 215 (53 %), 25–55 fps 43 of 88 (49 %), under 20 fps <b>4 of 60 (7 %)</b>. This is <i>not</i> a clean comparison: a device that stepped down could move up a bucket by 2 min. It is still the biggest gap in the data.</li>
+  <li>At boot, <code>perf / boot / weak-gpu</code> fired for 336 of 557 (60 %). 220 stepped down to 1× resolution, and <b>152 (27 %) reached the minimum tier</b>, which needs under 12 fps at the lowest resolution. P4D measured a median of 38 fps (desktop 0.6.1: 60).</li>
+  <li>The step-down thresholds (under 20, 15 and 12 fps) were set to rescue 3–11 fps phones. For a wall-jump platformer, 15–20 fps is already unplayable at the chimney.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="mood">
+<h2>Bored or stuck? Stuck.</h2>
+<div class="card">
+<div class="scroll"><table>
+<tr><th>stage</th><th class="n">idle (10 s no press)</th><th class="n">stuck (30 s no progress)</th><th class="n">deaths</th><th class="n">tanks used</th><th>reads as</th></tr>
+<tr><td>S01 Spark</td><td class="n">87</td><td class="n"><b>217</b></td><td class="n">0 (60 revives)</td><td class="n">123</td><td>a hurdle (the chimney: 145 of the 217)</td></tr>
+<tr><td>S02 Gap Run</td><td class="n">25</td><td class="n"><b>133</b></td><td class="n">104</td><td class="n">88</td><td>hard: the zap field and Volt running dry</td></tr>
+<tr><td>S03 Generator Yard</td><td class="n">36</td><td class="n"><b>163</b></td><td class="n">37</td><td class="n">22</td><td>a hurdle (the tower) plus the B-side latch</td></tr>
+<tr><td>S04 Conductor</td><td class="n">2</td><td class="n">32</td><td class="n">18</td><td class="n">9</td><td>small numbers</td></tr>
+</table></div>
+<p>Idle events cluster at the spawn (37 at Spark p0), which is the “didn’t get it yet” group. Everywhere else, stuck dominates. <code>leave_as</code> (the tab sent to the background) says <i>moving</i> 39, <i>stuck</i> 21, <i>idle</i> 10, <i>dying</i> 5. Players aren’t drifting off bored in the middle of a level. They run into something they can’t do.</p>
+</div>
+</section>
+
+<section id="actions">
+<h2>Actions, ranked by how many players each one reaches</h2>
+
+<div class="card act p1">
+<div class="head"><h3>1. Make Spark’s chimney passable for a thumb</h3><span><span class="tag open">≈ 200 players</span><span class="tag watch">avg ≈ +60–100 s</span></span></div>
+<p class="ev">Evidence: 202 of 408 lost there, 145 stuck, the wall-jump lesson finished by about half.</p>
+<ul>
+  <li><b>a) Wall kick without the sideways push.</b> In the air within a few units of a climbable wall, a jump is the wall jump, whether or not the ball is pressing into the wall. That turns the chimney into flick, flick, flick. It changes only touching-distance detection (<code>wallDir</code> from proximity, not only from a collision while pushing), so keyboard play gets the same forgiveness.</li>
+  <li><b>b) A safety net on the gentle stages.</b> After about 20 s at the foot of a wall-jump spot without getting higher, a spring pad rises out of the floor, with a “boing” and the lesson’s arrow on it. Nobody sits in Spark’s chimney for more than 20 s again, and the next 160 m of the game still get played. The same net works for Generator Yard’s tower.</li>
+  <li><b>c) Optional (your call): take the wall jump off Spark’s critical path.</b> Lower the block to a double jump’s reach and keep the chimney as the route to the big capsule and the secret tank. The first mandatory wall jump then comes in Generator Yard’s tower, with (a) and (b) in place.</li>
+  <li><b>Verify:</b> a touch bot that only flicks (no sideways push), at 20 fps and at 60 fps, through the chimney. Then the next fit test’s <code>prog / S01 / p70</code> ÷ <code>p60</code>, target ≥ 85 % (today 50 %).</li>
+</ul>
+</div>
+
+<div class="card act p1">
+<div class="head"><h3>2. Keep weak phones at a playable frame rate, and measure it per stage</h3><span><span class="tag open">60–150 players</span><span class="tag watch">effect unproven</span></span></div>
+<ul>
+  <li>Step down sooner: target 30 fps, not 20/15/12. A phone flagged <code>weak-gpu</code> at boot (60 % of this audience) could start at the 1.5× step with the lite effects instead of finding its way down over a minute.</li>
+  <li>The first 60 s is where the funnel is decided, so a device should be on its final tier by about 10 s, not by about 60 s.</li>
+  <li>Measure it: send the fps bucket with <code>stuck</code>, <code>leave</code> and the minute marks (for example <code>fps30 / S01 / f15</code> once per stage), so the next test shows whether slow phones fail the chimney more.</li>
+</ul>
+</div>
+
+<div class="card act p1">
+<div class="head"><h3>3. Generator Yard: shut the B-side door on a first visit, and net the tower</h3><span><span class="tag open">≈ 55–80 players, the 5–10 min group</span></span></div>
+<ul>
+  <li>Keep the summit’s B-side door shut, with a lock and “clear this stage to open”, until the stage has been cleared once. Same for every stage with a B-side room. The room stays a challenge for players who come back to it.</li>
+  <li>Inside a B-side room, a visible way back (a door at the entry), so nobody has to get hurt on purpose to leave.</li>
+  <li>The tower’s chimney gets action 1’s (a) and (b).</li>
+  <li>Then read the robot yard in the next test. It is invisible in this one.</li>
+</ul>
+</div>
+
+<div class="card act p2">
+<div class="head"><h3>4. Gap Run’s charged field: teach the dash before it can hurt</h3><span><span class="tag open">≈ 40 players</span></span></div>
+<ul>
+  <li>The first field’s bite on Gap Run is small (or a push-back with no Volt cost) until the player has dashed once. The touch dash button pulses while the ball stands before the field.</li>
+  <li>Or put a plain dash gap (a safe pit) <i>before</i> the field, so the dash is done once where a miss costs nothing.</li>
+  <li>Charge yard (p80): a refill before the turret, or the turret waking late like Generator Yard’s pillar turret.</li>
+</ul>
+</div>
+
+<div class="card act p2">
+<div class="head"><h3>5. The first 45 seconds: an attention hook plus fewer stops</h3><span><span class="tag open">≈ 90–140 players</span></span></div>
+<ul>
+  <li>See <a href="#hook">The attention hook</a>. Combine a surprise beat with fewer full-screen freezes in the first minute: energy, move, double jump and walljump lessons all slow the world inside about 60 s.</li>
+  <li>The 37 who never press at the spawn: the move prompt is already 0.25 s after landing. Next step: the hero starts rolling on its own toward the first capsule (one capsule chime without input), then stops and waits. Motion is the strongest “this is playable” signal.</li>
+</ul>
+</div>
+
+<div class="card act p3">
+<div class="head"><h3>6. Then: depth for the players who stay</h3><span><span class="tag watch">later</span></span></div>
+<p>With actions 1–5 in, more players reach stages 4–6, and only 23 players did in this test. Re-read the next fit test before adding content. 0.6.1 on desktop had the same shape (S03 the end for the long group), so the game past stage 3 has hardly been tested by real players yet.</p>
+</div>
+</section>
+
+<section id="hook">
+<h2>The attention hook: your idea, checked against the data</h2>
+<div class="card">
+<p><b>Verdict: worth doing, but as the second fix, not the first.</b> The pool it can win back, the 26 % who leave before the chimney, is real. Even a perfect hook only gets those players to the chimney, where half of them would leave next. Fix the chimney first, or ship them together.</p>
+<p>Where to put it: <b>between 15 and 40 seconds</b>. The lightning entrance covers 0–4 s. The first foe arrives at about p40. The losses are spread across p0–p50 (the run-in, the double-jump gate, the pit).</p>
+<p>Candidates, each cheap with the systems already there:</p>
+<ul>
+  <li><b>The Overlord’s airship crosses the sky</b> behind the city (the fly-by already exists) and <b>drops a drone</b> that lands in front of the pit carrying a big capsule. Shoot it and the capsule bursts in a shower. A surprise, a reward and the first shot, in one beat.</li>
+  <li><b>A lightning strike splits the double-jump gate</b> the first time the player stands under it for 3 s without getting over. The world reacts to the player. It also works as a hint.</li>
+  <li><b>A spark creature</b> (a little volt critter) flees ahead of the ball along the run-in. It leads the eye to the right and gets “caught” at the chimney top, where it gives up the big capsule. That gives the chimney a reason to climb.</li>
+  <li>Background life: storm drones and searchlights over the skyline, and a robot walker silhouette in the distance. Cheap, but measure the frame rate (60 % weak GPUs). Draw it on the static background layer only.</li>
+</ul>
+<p class="note">Measure it with a <code>hook / seen|shot / S01</code> event and the <code>prog</code> p10–p50 drops: the target is the 552 → 408 loss before the chimney shrinking to ≤ 15 %.</p>
+</div>
+</section>
+
+<section id="analytics">
+<h2>Analytics fixes before the next fit test</h2>
+<div class="card">
+<ul>
+  <li><b>B-side rooms latch progress at 100 %.</b> <code>_progress()</code> clamps any x past the exit to 1, so entering a B-side room sends <code>prog p100</code>. After that no p50–p90 is sent (the top never rises) and “stuck p100” fires 30 s later. Fix: while <code>this.bside</code> is set, send <code>bside / S03 / enter|won|out</code> and skip <code>prog</code>, <code>idle</code>, <code>stuck</code> and <code>death_at</code>.</li>
+  <li><b>Wall-jump funnel:</b> <code>wj / S01 / first|5</code> (first wall jump, five in a row) and <code>stuckwall / S01</code> when the safety net fires. That gives a direct read on action 1.</li>
+  <li><b>Frame rate with the hurdle</b> (see action 2).</li>
+  <li><code>session / first</code> never arrived (only <code>session / start</code>), so returning and new players can’t be told apart. All 500 fit-test players are new, so it doesn’t matter here, but check the host passes <code>first</code>.</li>
+</ul>
+</div>
+</section>
+
+<section id="compare">
+<h2>vs the 0.6.1 desktop fit test (2 Dec)</h2>
+<div class="card scroll">
+<table>
+<tr><th></th><th class="n">0.5.x any device</th><th class="n">0.6.1 desktop</th><th class="n">0.7.5 mobile</th></tr>
+<tr><td>average playtime (P4D)</td><td class="n">3:53</td><td class="n">3:35</td><td class="n">3:15</td></tr>
+<tr><td>median playtime</td><td class="n">131 s</td><td class="n">91 s</td><td class="n">91 s</td></tr>
+<tr><td>played ≥ 3 min</td><td class="n">37.6 %</td><td class="n">33.0 %</td><td class="n">30.0 %</td></tr>
+<tr><td>reached stage 2</td><td class="n">n/a (one long stage 1)</td><td class="n">37 %</td><td class="n">31 %</td></tr>
+<tr><td>reached stage 3</td><td class="n">n/a</td><td class="n">17 %</td><td class="n">19 %</td></tr>
+<tr><td>reached stage 4</td><td class="n">n/a</td><td class="n">7 %</td><td class="n">4 %</td></tr>
+<tr><td>fps median (P4D)</td><td class="n">58</td><td class="n">60</td><td class="n">38</td></tr>
+<tr><td>5+ min of play on stage 3</td><td class="n">n/a</td><td class="n">55</td><td class="n">53</td></tr>
+</table>
+<p class="note">Mobile held up about as well as desktop through Spark, despite 38 fps and touch controls. The stage-3 wall is the same on both. The 0.5.x test had one long stage 1 and different labels, so only the P4D numbers compare.</p>
+</div>
+</section>
+
+<section id="data">
+<h2>Reading the data</h2>
+<div class="card">
+<ul>
+  <li><b>Sources:</b> P4D’s query API (<code>devs-api.poki.io/_data</code>, tables <code>dbt_p4d_game_events_v2</code> and <code>_funnel_v2</code>), filtered to <code>p4d_version_id = 5ae64ee7…</code>, plus the fit test’s raw per-player durations (<code>/player_fit_tests</code>). Files: <code>data/0.7.5-labels.json</code> (every category / action / label), <code>-labelsDev</code> (split by device), <code>fit-tests.json</code> (all three fit tests with durations).</li>
+  <li><b>“Gameplays”</b> counts sessions that sent that exact event at least once. Different labels of one category can’t be added up to people, except where each session sends only one (the <code>prog</code>, <code>reach</code> and played marks).</li>
+  <li><b>pN</b> is how far along the stage the hero was: x from spawn to the exit’s centre, in tens of % (p60 = 55–65 %).</li>
+  <li>The funnel table only stores sequences five events deep, so single sessions can’t be followed to their last event.</li>
+  <li>Events sent while the tab closes (<code>quit</code>, <code>summary</code>) still don’t arrive. The live events (<code>prog</code>, <code>stuck</code>, <code>idle</code>, the minute marks) carry the whole analysis.</li>
+  <li>The playtime model in “What an 8-minute average needs” ranks players by duration and assumes further = longer. Treat its minutes as an order of magnitude.</li>
+</ul>
+</div>
+</section>
+</main>
+</body>
+</html>

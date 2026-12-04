@@ -194,7 +194,9 @@ export default {
       'wheel': "Een ontlading stopt het",
       'airship': "Stap in de glijder!",
       'fly': "Houd sprong om te stijgen",
-      'flyTouch': "Houd de stick omhoog om te stijgen",
+      'walljumpTouch': "Spring, duw richting de muur en blijf op springen tikken!",
+      'chargeTouch': "Houd het schot vast om te laden, tik om te vuren: een volle lading kraakt pantser!",
+      'burstTouch': "Houd burst vast om te laden, tik om te ontladen: gaat door muren",
       'crystal': "Vonkkristal: spring nog eens!",
       'dash': "Dash om de kloof te overbruggen!",
       'charge': "Houd het schot ingedrukt tot vol: een volle lading kraakt pantser!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "GEEN TREFFERS!",
       'woof': "WOEF!",
       'taunt': "VANG ME DAN, ALS JE KAN! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "No-hit-uitdaging!",
+      'locked': "Haal dit level om hem te openen",
     },
     'graphics': {
       'auto': "Automatisch",

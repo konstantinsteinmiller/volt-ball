@@ -86,6 +86,7 @@ export class World {
     this.warps = (level.warps || []).map((t) => ({ ...t })); // doors to the B-side rooms (bsides.js)
     this.cores = (level.cores || []).map((c) => ({ ...c, taken: false })); // their golden cores
     this.bsides = level.bsides || [];
+    this.nets = (level.nets || []).map((n) => ({ ...n, t: 0, done: false, pad: null })); // wall-jump safety nets (game.js _wallNets)
     loadHazards(this, level); // updrafts, sky strikes, the blackout chase
     loadMechs(this, level);
     this.flight = createFlight(level);

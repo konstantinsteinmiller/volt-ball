@@ -1408,6 +1408,12 @@
   "faces": "front",
   "from": "control-icons"
  },
+ "ui/ctl-jump": {
+  "w": 145,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
  "ui/ctl-punch": {
   "w": 280,
   "h": 256,
@@ -1416,6 +1422,12 @@
  },
  "ui/ctl-eject": {
   "w": 196,
+  "h": 256,
+  "faces": "front",
+  "from": "control-icons"
+ },
+ "ui/ctl-rise": {
+  "w": 180,
   "h": 256,
   "faces": "front",
   "from": "control-icons"

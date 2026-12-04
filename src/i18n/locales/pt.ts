@@ -194,7 +194,9 @@ export default {
       'wheel': "A descarga a trava",
       'airship': "Entre na nave!",
       'fly': "Segure pular para subir",
-      'flyTouch': "Segure o joystick para cima para subir",
+      'walljumpTouch': "Pule, empurre na direção da parede e continue tocando em pular!",
+      'chargeTouch': "Segure o tiro para carregar e toque para disparar: a carga total quebra a blindagem!",
+      'burstTouch': "Segure a rajada para carregar e toque para soltar: atravessa paredes",
       'crystal': "Cristal: salta outra vez!",
       'dash': "Use o dash para cruzar o vão!",
       'charge': "Segure o tiro até o máximo: a carga total quebra a blindagem!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "SEM DANO!",
       'woof': "AU AU!",
       'taunt': "ME PEGA SE PUDER! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Desafio sem dano!",
+      'locked': "Conclua esta fase para abrir",
     },
     'graphics': {
       'auto': "Automático",

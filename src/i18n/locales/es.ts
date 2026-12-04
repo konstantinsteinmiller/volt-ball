@@ -194,7 +194,9 @@ export default {
       'wheel': "La descarga la frena",
       'airship': "¡Sube a la nave!",
       'fly': "Mantén salto para subir",
-      'flyTouch': "Mantén el joystick arriba para subir",
+      'walljumpTouch': "¡Salta, empuja hacia la pared y sigue tocando saltar!",
+      'chargeTouch': "Mantén el disparo para cargar y tócalo para disparar: ¡una carga completa rompe el blindaje!",
+      'burstTouch': "Mantén la ráfaga para cargar y tócala para lanzarla: atraviesa muros",
       'crystal': "Cristal: ¡salta otra vez!",
       'dash': "¡Usa el dash para cruzar el hueco!",
       'charge': "Mantén el disparo al máximo: ¡una carga completa rompe el blindaje!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "¡SIN GOLPES!",
       'woof': "¡GUAU!",
       'taunt': "¡ATRÁPAME SI PUEDES! ¡JA JA JA!",
+    },
+    'bside': {
+      'nohit': "¡Reto sin golpes!",
+      'locked': "Supera esta fase para abrirla",
     },
     'graphics': {
       'auto': "Automático",

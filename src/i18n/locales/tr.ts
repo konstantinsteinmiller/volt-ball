@@ -194,7 +194,9 @@ export default {
       'wheel': "Deşarj onu durdurur",
       'airship': "Gemiye atla!",
       'fly': "Yükselmek için zıplayı tut",
-      'flyTouch': "Yükselmek için çubuğu yukarıda tut",
+      'walljumpTouch': "Zıpla, duvara doğru it, sonra zıplamaya dokunmaya devam et!",
+      'chargeTouch': "Şarj için atışı basılı tut, ateş etmek için dokun: tam şarj zırhı kırar!",
+      'burstTouch': "Şarj için patlamayı basılı tut, salmak için dokun: duvarlardan geçer",
       'crystal': "Kıvılcım kristali: yine zıpla!",
       'dash': "Boşluğu atılarak geç!",
       'charge': "Atışı sonuna kadar basılı tut: tam şarj zırhı kırar!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "VURULMAK YOK!",
       'woof': "HAV!",
       'taunt': "YAKALAYABİLİRSEN YAKALA! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Hasarsız meydan okuma!",
+      'locked': "Açmak için bu bölümü bitir",
     },
     'graphics': {
       'auto': "Otomatik",

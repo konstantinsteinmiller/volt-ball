@@ -76,6 +76,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');
   add(level.towers?.length, 'prop/wall-smooth', 'prop/wall-climb', 'prop/hatch');
   add(plats.some((p) => p.wall && p.w <= 40 && p.h >= 100), 'prop/wall-climb');
+  add(plats.some((p) => p.slick), 'prop/wall-smooth'); // every slick face, narrow or a wide block's steel casing, wears it
   add(true, 'tile/stone', 'prop/girder'); // the masonry and its cream lip are in every stage
   add(plats.some((p) => p.minVolt), 'prop/power-floor');
   add(plats.some((p) => p.move), 'prop/hover-pod', 'prop/hover-pod-off'); // a lift hangs on two painted thrusters
@@ -86,7 +87,8 @@ export const stageArt = (level, ctx = {}) => {
   add(true, 'ui/countdown-ring', 'ui/countdown-ring-lit'); // a lesson's countdown (lesson-ui sheet)
   add(level.zaps?.length, 'ui/zap-rail'); // the charged field's emitter rails (the dash lesson)
   // the touch buttons' icons: the world's HOLD hint and every coach glyph on a touch pad draw them (small: always)
-  add(true, 'ui/ctl-beam', 'ui/ctl-burst', 'ui/ctl-dash');
+  add(true, 'ui/ctl-beam', 'ui/ctl-burst', 'ui/ctl-dash', 'ui/ctl-jump');
+  add(level.flight, 'ui/ctl-rise'); // the jump button climbs the airship
   add(level.mechs?.length, 'ui/ctl-punch', 'ui/ctl-eject');
   add(level.strikes?.length || level.boss, 'fx/strike-rune', 'fx/strike-cloud', 'fx/strike-bolt', 'fx/strike-burst'); // sky strikes (and the bosses' marked floor strikes)
   add(level.switches?.length, 'prop/switch', 'prop/switch-on', 'prop/node', 'prop/node-on');
@@ -95,6 +97,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.warps?.length, 'prop/bdoor', 'prop/bcore');
   add(true, 'ui/mouse-left', 'ui/mouse-right', 'ui/finger'); // the coach's mouse and tapping hand
   add(true, 'fx/check', 'fx/cross'); // the coach's tick and the boss's shrug (small)
+  add(level.id === 1, 'air/fort'); // Spark's attention hook: the Overlord's airship crosses the sky (hooks.js)
   add(level.rails?.length, 'prop/pylon', 'prop/cable');
   add(level.breakables?.some((b) => b.cage), 'prop/bolt-cage');
   add((level.id >= 4 && !level.gentle) || level.tanks?.some((t) => t.bolt), 'prop/bolt-stand', 'prop/bolt-spring'); // Bolt: freed in stage 4, called from then on
@@ -102,7 +105,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');
   add(level.crystals?.length, 'prop/dashcrystal', 'prop/dashcrystal-spent');
-  add(plats.some((p) => p.spring), 'prop/spring', 'prop/spring-squash');
+  add(plats.some((p) => p.spring) || (level.gentle && level.nets?.length), 'prop/spring', 'prop/spring-squash'); // (a wall-jump net rises a spring)
   add(plats.some((p) => p.crumble), 'prop/slab');
   add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');
   // art-todo 4b (2026-12-02): the hero's attacks are in every stage (beam body, muzzle, wall splash, the wave rings, the dial, the
@@ -110,7 +113,7 @@ export const stageArt = (level, ctx = {}) => {
   add(true, 'fx/beam-1', 'fx/beam-2', 'fx/beam-muzzle', 'fx/beam-impact', 'fx/ring-tap', 'fx/ring-big', 'fx/dial-face', 'fx/scorch', 'prop/lock-on');
   add(level.enemies?.length || level.boss, 'fx/hp-frame');
   add(level.boss, 'fx/boss-pointer', 'prop/pip-full', 'prop/pip-empty');
-  add(level.enemies?.some((e) => e.guardian), 'fx/padlock');
+  add(level.enemies?.some((e) => e.guardian) || level.warps?.length, 'fx/padlock'); // (and a B-side door on a stage not yet cleared)
   add(plats.some((p) => p.minVolt), 'prop/power-floor-off');
   add(level.updrafts?.length, 'prop/wind');
   add(level.vaults?.length, 'prop/vault', 'prop/vault-open');

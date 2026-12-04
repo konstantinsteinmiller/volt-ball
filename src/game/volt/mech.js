@@ -81,7 +81,7 @@ export const inPassage = (world, x) => (world.mechs || []).some((m) => m.state !
 
 export const board = (g, m) => {
   const p = g.player;
-  g.skills.reset();
+  if (g._resetSkills) g._resetSkills(); else g.skills.reset(); // (a locked touch charge goes too: the buttons work the robot now)
   p.x = m.x; p.y = m.y; p.w = MECH.w; p.h = MECH.h;
   p.vx = 0; p.vy = 0; p.dashing = false; p.sliding = false; p.wallDir = 0; p.trail.length = 0;
   p.airJumps = MECH.maxAirJumps; p.jumpBuffer = 0; p.over = false;

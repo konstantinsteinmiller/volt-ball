@@ -194,7 +194,9 @@ export default {
       'wheel': "Ledakan menghentikannya",
       'airship': "Naik ke pesawat!",
       'fly': "Tahan lompat untuk naik",
-      'flyTouch': "Tahan stik ke atas untuk naik",
+      'walljumpTouch': "Lompat, dorong ke arah dinding, lalu terus ketuk lompat!",
+      'chargeTouch': "Tahan tembakan untuk mengisi, ketuk untuk menembak: muatan penuh memecahkan zirah!",
+      'burstTouch': "Tahan burst untuk mengisi, ketuk untuk melepas: menembus dinding",
       'crystal': "Kristal percik: lompat lagi!",
       'dash': "Dash untuk melewati celah!",
       'charge': "Tahan tembakan sampai penuh: muatan penuh memecahkan zirah!",
@@ -228,6 +230,10 @@ export default {
       'nohit': "TANPA KENA!",
       'woof': "GUK!",
       'taunt': "TANGKAP AKU KALAU BISA! HA HA HA!",
+    },
+    'bside': {
+      'nohit': "Tantangan tanpa terkena!",
+      'locked': "Selesaikan tahap ini untuk membukanya",
     },
     'graphics': {
       'auto': "Otomatis",

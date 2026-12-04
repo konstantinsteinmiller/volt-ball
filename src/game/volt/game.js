@@ -17,6 +17,7 @@
 //   host.onHappy   a boss went down — the portals' "happy moment" signal
 
 import { updateHazards, resetChase } from './hazards.js';
+import { loadHooks, stepHooks } from './hooks.js';
 import { inPassage, resetMechs, updateMechs } from './mech.js';
 import { TUNING, actionCostMul, REVIVE_IN_PLACE_UNTIL } from './tuning.js';
 import { skyDrones } from './portrait.js';
@@ -27,7 +28,7 @@ import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
 import { stepShip, updateFlight, resumeFlight, flying, fortressHud } from './flight.js';
 import { createFrameWatch } from './frameWatch.js';
-import { UNDER_12, canvasDpr, createSlowWatch, forcedTier, limitsForStep, nextResStep, readDevice, sparkThinning, startsLite, veryWeakPhone, weakReason } from './quality.js';
+import { UNDER_12, WEAK_PHONE_STEP, canvasDpr, createSlowWatch, forcedTier, limitsForStep, nextResStep, readDevice, sparkThinning, startsLite, veryWeakPhone, weakReason } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
 
@@ -44,7 +45,8 @@ import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } fr
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
-import { drawScene, drawEnemies, PERF, flybyPath, flybyArt, TAUNT_FROM } from './render.js';
+import { drawScene, drawEnemies, PERF, flybyPath, flybyArt, TAUNT_FROM, HINT_MODE } from './render.js';
+import { TouchCharge } from './touchCharge.js';
 import { loadArt } from './art.js';
 import { actionForCode } from './keyBindings';
 import { observeKey } from './keyLabels';
@@ -63,6 +65,8 @@ const bossHintKey = (b) =>
   b.archetype === 'overlord' ? 'volt.hint.finale'             // it comes to your height: charge and wait for it
       : 'volt.hint.boss';                                         // gunner, diver: height plus a full charge
 const GT = TUNING;
+/** Seconds at the foot of a wall-jump climb without topping it before its safety net rises (game.js _wallNets). */
+export const NET_AFTER = 20;
 /** How far a gentle stage's checkpoint keeps from a live foe's patrol (game.js _foeNear). */
 const FOE_SAFE = 220;
 /** How far left of the stage a touch screen's camera may look, as a share of the view (the stick's width, about). */
@@ -76,8 +80,6 @@ const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
 export const SEAMLESS_UNTIL = 3;
 /** The minimum tier's frame interval: a frame is drawn only this long after the last (~30 a second on a 60 Hz screen). */
 const MIN_TIER_FRAME_MS = 28;
-/** Flick and hold (touch): the second jump fires once the first one's rise has slowed under this (world units a second, up). */
-const HOLD_DOUBLE_APEX_VY = 90;
 /**
  * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
  * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
@@ -115,6 +117,11 @@ export class Game {
     this.acc = 0; this.last = 0; this.running = false;
     this.keys = { left: false, right: false, beam: false, radial: false, up: false, down: false }; this.uiMove = 0;
     this.uiRise = false; // the touch JUMP button held: the airship climbs while it is
+    // THE LOCKED CHARGE (touchCharge.js): on a touch pad a charge held past a beat keeps going with the thumb lifted; a tap fires it
+    this.touchCharge = new TouchCharge();
+    // the touch pad is in use: the wall assists are on (player.js: a wall in reach, the kick that carries across). A key or a pad
+    // turns them off again; any touch control turns them on.
+    this.touchPlay = COARSE();
     // Every hold source is tracked apart and OR-ed each step, so releasing one
     // (mouse) never cancels another still held (gamepad) and vice versa.
     this.mouse = { beam: false, radial: false };
@@ -132,6 +139,7 @@ export class Game {
     this.cp = null;          // checkpoint: last ground touched (roadmap #3)
     this.cpUsed = false;     // one checkpoint respawn per run; 2nd death = full reset
     this.prism_state = this._load();
+    this.an?.sessionFirst(!this._hadSave); // (0.7.5: session / first never arrived — nothing passed it)
     this.arsenal = new Arsenal();   // boss weapons (roadmap Phase 4)
     this.tut = new Tutorial(this, host.tutorial); // the first-play coach (off unless the host hands it a fresh record)
     /** Behind the loader: 'all' draws and moves nothing, 'sim' draws a still stage. */
@@ -150,13 +158,17 @@ export class Game {
     if (this.phase !== 'playing') return;
     const before = this.arsenal.current;
     if (this.arsenal.cycle(this.prism_state.unlockedCount) === before) return;
-    this.skills.reset(); this.input.beamHeld = false;
+    this._resetSkills(); this.input.beamHeld = false;
     this.audio.resume(); this.audio.weaponSwitch?.();
     this._hud();
   }
 
   _default() { return { version: 1, currentLevel: 0, unlockedCount: 1, tanks: 0, found: [] }; }
-  _load() { const s = this.host.load(); return Object.assign(this._default(), s && typeof s === 'object' ? s : {}); }
+  _load() {
+    const s = this.host.load();
+    this._hadSave = !!(s && typeof s === 'object' && ((s.unlockedCount | 0) > 1 || (s.currentLevel | 0) > 0 || (s.tanks | 0) > 0 || (s.found && s.found.length)));
+    return Object.assign(this._default(), s && typeof s === 'object' ? s : {});
+  }
   _save() {
     const s = this.prism_state;
     this.host.save({ version: 1, currentLevel: s.currentLevel, unlockedCount: s.unlockedCount, tanks: s.tanks | 0, found: [...(s.found || [])] });
@@ -196,12 +208,31 @@ export class Game {
   }
 
   // Host-facing controls (touch pad, HUD buttons) — the Vue side calls these.
-  setTouchMove(d) { this.uiMove = d; }
-  setTouchHold(which, v) { if (which === 'beam') this.uiHold.beam = v; else this.uiHold.radial = v; if (v) this._tap(which); this.audio.resume(); }
+  setTouchMove(d) { this.uiMove = d; if (d) this.touchPlay = true; }
+  /** A touch skill button down (v true) or up: a tap fires the quick shot, a hold past a beat LOCKS the charge (touchCharge.js). */
+  setTouchHold(which, v) {
+    const k = which === 'beam' ? 'beam' : 'radial';
+    this.touchPlay = true;
+    if (v) { const r = this.touchCharge.press(k, this._canLock(k)); this.uiHold[k] = r.held; if (r.start) this._tap(k); }
+    else this.uiHold[k] = this.touchCharge.release(k);
+    this.audio.resume();
+  }
+  /** Is a press of this skill a charge that may lock? Not the robot's punch / hop-out, a boss weapon, nor the airship's take-off. */
+  _canLock(k) {
+    const fl = this.world.flight;
+    return !this.player.ride && !(fl && fl.stage === 'takeoff') && (k === 'radial' || this.arsenal.isBuster);
+  }
+  /** Every charge thrown away (death, respawn, boarding, a new stage): a locked touch charge with it, silently (no shot). */
+  _resetSkills() {
+    this.skills.reset();
+    const was = this.touchCharge.drop();
+    if (was.beam) this.uiHold.beam = false;
+    if (was.radial) this.uiHold.radial = false;
+  }
   _tap(which) { if (this.phase === 'playing' && !this.host.isPaused()) this.tapped[which] = true; }
-  touchJump() { this._jumpInput(); }
+  touchJump() { this.touchPlay = true; this._jumpInput(); }
   setTouchRise(on) { this.uiRise = !!on; }
-  touchDash() { this._dashInput(); }
+  touchDash() { this.touchPlay = true; this._dashInput(); }
   toggleEditor() { if (this.host.editor) this.editor.toggle(); }
 
   boot(root) {
@@ -241,7 +272,7 @@ export class Game {
     this.setLite(q ? startsLite({ ...q, search: window.location.search, device: () => this.device }) : false);
     // a device already found too slow, or a phone known to be very weak, starts at the lower resolution it learnt (never under Full)
     const learnt = Math.max(Number(q?.autoRes) || 0, q?.autoLowRes ? 1 : 0);
-    this.setResStep(GT.lite && this.setting !== 'full' ? Math.max(learnt, veryWeakPhone(this.device) ? 1 : 0) : 0);
+    this.setResStep(GT.lite && this.setting !== 'full' ? Math.max(learnt, veryWeakPhone(this.device) ? WEAK_PHONE_STEP : 0) : 0);
     // ...and one found too slow even at its lowest resolution starts in the minimum tier
     this.setMinimal(GT.lite && this.setting !== 'full' && !!q?.autoMinimal);
     if (q) this.an?.perf('boot', weakReason(this.device) || 'none'); // (what the device said about itself: once a session)
@@ -286,6 +317,7 @@ export class Game {
       const k = e.code;
       if (k === 'F2' && this.host.editor) { this.editor.toggle(); e.preventDefault(); return; } // level editor (#19)
       if (this.editor.enabled) return; // editor open → ignore gameplay keys
+      this.touchPlay = false; // a keyboard plays: the touch wall assists are off
       if (!COARSE()) observeKey(e); // what this keyboard calls its keys (keyLabels.ts): a typed Z on the W key says AZERTY
       const act = k === 'Escape' ? 'levels' : actionForCode(k); // the player's own bindings (keyBindings.ts; Escape is never rebound)
       if (this.extraction && !e.repeat) { // the charge-up: shot / burst keys pump hard, the movement keys a third as much
@@ -331,6 +363,7 @@ export class Game {
       this.keys.left = this.keys.right = this.keys.beam = this.keys.radial = this.keys.up = this.keys.down = false; this.uiRise = false;
       this.mouse.beam = this.mouse.radial = false; this.uiHold.beam = this.uiHold.radial = false;
       this.tapped.beam = this.tapped.radial = false;
+      this.touchCharge.drop();
     };
     // (tab-hide is NOT read here: the shell's pause gate owns the Page Visibility
     // API — the Playgama/Playables build may not touch it — and the host calls
@@ -367,7 +400,7 @@ export class Game {
     this.extraction = createExtraction(w, p, this.time);
     this.extraction.held = { beam: this.uiHold.beam || this.pad.beam, radial: this.uiHold.radial || this.pad.radial, move: this._moveDir() };
     p.invuln = 99; p.dashing = false; p.sliding = false; p.trail.length = 0;
-    this.skills.reset(); this.audio.quietLoops(); this.audio.musicDuck(0.6);
+    this._resetSkills(); this.audio.quietLoops(); this.audio.musicDuck(0.6);
     // nothing of the last shot may hang in the air: the world stops stepping during the extraction, so a charged shot or burst left now would stay
     w.projectiles = []; w.strikes = []; w.radial = null; w.beamBlast = null;
     if (w.chase) w.chase.done = true;
@@ -396,22 +429,6 @@ export class Game {
     this.juice.update(dt);
     if (ev === 'done') this._win(false);
     this._hud();
-  }
-
-  /**
-   * FLICK AND HOLD = THE DOUBLE JUMP (touch; owner, 3 Dec 2026: almost every phone and tablet player failed Spark's double-jump
-   * wall, which needed two flicks in quick succession). A jump that left the ground with the stick pushed up and still held at the
-   * top of its rise jumps again by itself, once. A short flick stays a single jump; keys and pads are untouched (their up is
-   * never `uiRise`).
-   */
-  _holdDoubleJump() {
-    const p = this.player;
-    // let go, or landed: nothing pending
-    if (!this.uiRise || p.onGround) { this._holdJump = null; return; }
-    // only a jump from the ground arms it (it leaves the air jump unspent; a walk off a ledge with the stick up never jumps by itself)
-    if (this._holdJump == null) { if (p.justJumped && p.airJumps > 0) this._holdJump = 'armed'; return; }
-    if (this._holdJump !== 'armed' || this.world.flight || p.wallDir !== 0 || p.airJumps <= 0 || p.dashing) return;
-    if (p.vy > -HOLD_DOUBLE_APEX_VY) { this._holdJump = 'spent'; this._jumpInput(); }
   }
 
   _jumpInput() {
@@ -468,11 +485,14 @@ export class Game {
     this.world.player = this.player;
     this.player.reset(this.world.spawn.x, this.world.spawn.y, this.world.facing);
     this.player.costMul = actionCostMul(i + 1); // the first stages' actions are cheaper (tuning.js ACTION_COST_RELIEF)
-    this.skills.reset(); this.juice.reset(); this.mechLatch = null; this.rideLegend = false;
+    this._resetSkills(); this.juice.reset(); this.mechLatch = null; this.rideLegend = false;
     this.arsenal.validate(this.prism_state.unlockedCount); this.arsenal.reset();
     const found = this.prism_state.found || [];
     for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
-    for (const d of this.world.warps || []) d.sealed = this._bsideWon(d); // a B-side whose core is won stays shut
+    // a B-side whose core is won stays shut; one on a stage never cleared is LOCKED (0.7.5 fit test: the Generator Yard summit door
+    // pulled first-time players into a no-hit room past the exit — "clear this stage to open")
+    const cleared = this.prism_state.unlockedCount > i + 1;
+    for (const d of this.world.warps || []) { d.sealed = this._bsideWon(d); d.locked = !d.sealed && !cleared; }
     this.input.beamHeld = this.input.radialHeld = false;
     this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
     this.time = 0; this.phase = 'playing'; this.host.onPhase?.('playing');
@@ -489,6 +509,8 @@ export class Game {
       this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -FLYBY.delay, dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
       void loadArt(flybyArt(sky)).catch(() => {}); // its rig pieces: fetched now, small, never blocking
     }
+    loadHooks(this, this.rush || this.host.editor ? 0 : LEVELS[i].id, this._hooksSeen ||= new Set()); // Spark's attention hooks (hooks.js)
+    this.ui.banner?.(null); // (a room's banner never follows the ball into another stage)
     this.bside = null; this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
@@ -579,6 +601,7 @@ export class Game {
       levelNum: this.prism_state.currentLevel + 1, levelId: lv.id, volt: this.player.volt, over: this.player.over,
       threshold: this.world.thresholdLine ?? null,
       riding: this.player.ride ? this.player.ride.armor : null,
+      flying: flying(this.world.flight),
       cost: this.arsenal.isBuster ? this.skills.previewCost(this.player) : null,
       tanks: this.prism_state.tanks | 0,
       // the low-Volt helper (TankHint.vue): on the first stages, a tank carried and the bar under 30 %, it says what the tank does
@@ -858,7 +881,8 @@ export class Game {
     T.beam = T.radial = false;
     this.input.moveDir = this._moveDir();
     this.input.jumpHeld = K.up || this.uiRise || !!P.up || !!D.up;
-    this._holdDoubleJump();
+    this.input.wallAssist = this.touchPlay && !P.active; // (player.js: touch wall jumps)
+    HINT_MODE.locked.beam = this.touchCharge.locked('beam'); HINT_MODE.locked.radial = this.touchCharge.locked('radial'); // the world's HOLD hint says TAP
     this.input.downHeld = K.down || !!P.down || !!D.down;
     // Boss intro: the arena is shown, the name plate slides in, and control is
     // locked for a beat so the first volley never lands before the player reads it.
@@ -900,7 +924,8 @@ export class Game {
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
     if (pl.justJumped) { this.audio.jump(); this.juice.jumpPuff(pl.cx, pl.y + pl.h); }
-    if (pl.justWallJumped) { this.audio.wallJump(); this.juice.wallSpark(pl.wallJumpX ?? pl.cx, pl.cy, 10); }
+    if (pl.justWallJumped) { this.audio.wallJump(); this.juice.wallSpark(pl.wallJumpX ?? pl.cx, pl.cy, 10); this._wjChain = (this._wjChain | 0) + 1; this.an?.wallJump(this._wjChain); }
+    else if (pl.onGround) this._wjChain = 0;
     if (pl.justDashed) { this.audio.dash(); this.juice.dash(pl.cx, pl.cy); }
     // landing: spark dust scaled by impact speed + squash (plan B2)
     if (!wasGround && pl.onGround && fallV > 300) { this.juice.land(pl.cx, pl.y + pl.h, fallV); pl.squash = Math.min(1, fallV / 1400); this.audio.land(fallV); }
@@ -1052,6 +1077,8 @@ export class Game {
     this.juice.update(dt);
 
     this._bsides();
+    this._wallNets(FIXED);
+    if (this.world.hook || this.world.critter) stepHooks(this, FIXED, this._hooksSeen);
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
     // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction
@@ -1083,14 +1110,24 @@ export class Game {
       if (!p.alive || p.ride || !p.onGround || this.extraction) return;
       for (const d of w.warps) {
         const on = aabbOverlap(p.box, { x: d.x - 6, y: d.y - d.h, w: d.w + 12, h: d.h });
+        if (d.locked && Math.abs(p.cx - (d.x + d.w / 2)) < 140 && Math.abs(p.y + p.h - d.y) < 60 && !(this._lockSaidT > this.time)) {
+          this._lockSaidT = this.time + 4; this.ui.banner?.('volt.bside.locked', 3000); // "clear this stage to open"
+        }
         if (!on) { if (d._hold) d._hold = false; continue; } // (a door that has just sent you back waits until you have stepped away)
-        if (d._hold || d.sealed) continue;
+        if (d._hold || d.sealed || d.locked) continue;
         const r = w.bsides.find((b) => b.id === d.to);
         if (r) { this._enterBSide(d, r); return; }
       }
       return;
     }
     const b = this.bside;
+    // THE WAY BACK (0.7.5 report): the door at the room's entry walks you out, no hit needed (the stage's hit count is untouched)
+    const r = w.bsides.find((o) => o.id === b.id), back = r && r.back;
+    if (back) {
+      const atBack = p.alive && aabbOverlap(p.box, { x: back.x, y: back.y - back.h, w: back.w, h: back.h });
+      if (!atBack) b.backReady = true;
+      else if (b.backReady && p.onGround) { this._leaveBSide(false, true); return; }
+    }
     for (const c of w.cores) {
       if (c.taken || c.bside !== b.id || !aabbOverlap(p.box, { x: c.x - 24, y: c.y - 24, w: 48, h: 48 })) continue;
       c.taken = true; this.cores.add(c.stage); this.host.cores?.save?.(c.stage);
@@ -1099,6 +1136,36 @@ export class Game {
       return;
     }
     if (this.stats.hits > b.hits0 || !p.alive || p.volt <= 0) this._leaveBSide(false);
+  }
+
+  /**
+   * THE WALL-JUMP SAFETY NET (0.7.5 report, actions 1b and 3: 145 of Spark's 217 stuck players were stuck in its chimney). On a
+   * gentle stage, NET_AFTER seconds of play at the foot of a wall-jump climb without topping it and a spring pad rises out of the
+   * floor there, "boing", the lessons' arrow bobbing over it. It springs the ball to the top, and it stays for the attempt.
+   */
+  _wallNets(dt) {
+    const w = this.world, p = this.player;
+    if (!w.nets || !w.nets.length || !w.level?.gentle) return;
+    const feet = p.y + p.h;
+    for (const n of w.nets) {
+      if (n.done) continue;
+      const by = p.cx > n.x - 140 && p.cx < n.x + n.w + 160;
+      if (by && feet < n.top + 6) { n.done = true; continue; } // they topped it: no net here this attempt
+      if (p.alive && !p.ride && by && feet > n.top + 40 && feet <= n.y + 4) n.t += dt;
+      if (n.t >= NET_AFTER) this._raiseNet(n);
+    }
+  }
+
+  _raiseNet(n) {
+    const w = this.world, p = this.player;
+    n.done = true;
+    const vy = Math.sqrt(2 * GT.gravity * (n.y - n.top + 70)); // the climb's height and a bit: a double jump still follows
+    const pad = { x: n.x + n.w / 2 - 34, y: n.y - 12, w: 68, h: 12, wall: false, bound: false, spring: Math.round(vy), net: true, rose: this.time };
+    n.pad = pad; w.platforms.push(pad);
+    // a ball standing where it rises is lifted onto it (and springs at once)
+    if (p.x + p.w > pad.x && p.x < pad.x + pad.w && p.y + p.h > pad.y - 2 && p.y + p.h <= n.y + 4) { p.y = pad.y - p.h; p.vy = 0; }
+    this.juice.kick?.(3); this.juice.puff?.(['rig/bomb-blast'], pad.x + pad.w / 2, pad.y, 60, 0.3); this.audio.spring?.();
+    this.an?.stuckWall(this._anWhere().progress);
   }
 
   /** True once the golden core of the room behind door `d` is won (saved for good: cores.ts). */
@@ -1113,21 +1180,26 @@ export class Game {
     w.resetBSide(r.id); w.bsideOn = r.id;
     p.x = r.enter.x - p.w / 2; p.y = r.enter.y - p.h + 42; p.vx = p.vy = 0; p.onGround = false; p.dashing = false;
     p.volt = GT.voltMax; p.over = false; p.invuln = 0.6;
-    this.skills.reset(); this.cp = { x: p.x, y: p.y }; this._cam = null;
+    this._resetSkills(); this.cp = { x: p.x, y: p.y }; this._cam = null;
     this.juice.flashScreen('#ffd23a', 0.45); this.juice.say('bside'); this.juice.kick(4); this.audio.dash?.();
+    this.an?.bside('enter');
+    this.ui.banner?.('volt.bside.nohit', 5000); // the "No-hit challenge!" label, 5 s, on every entry (roadmap #12)
   }
 
-  _leaveBSide(won) {
+  _leaveBSide(won, walked = false) {
     const w = this.world, p = this.player, b = this.bside, d = b.door;
     this.stats.hits = b.hits0; // a B-side never counts against the stage's untouched medal
     this.bside = null; w.bsideOn = null;
     d._hold = true;
+    this.an?.bside(won ? 'won' : walked ? 'back' : 'out');
+    this.ui.banner?.(null);
     // cleared: the door shuts behind you for good (owner, 3 Dec 2026: thrown out after the core, the open door stood right there)
     if (won) d.sealed = true;
     p.alive = true; p.x = d.x - p.w - 24; p.y = d.y - p.h; p.vx = p.vy = 0; p.dashing = false; p.onGround = false;
     p.volt = Math.max(p.volt, won ? 100 : 70); p.invuln = 1;
-    this.skills.reset(); w.projectiles = w.projectiles.filter((q) => q.from === 'player'); this.cp = { x: p.x, y: p.y }; this._cam = null;
-    if (!won) { this.juice.flashScreen('#ff5a4a', 0.4); this.juice.say('nohit'); this.audio.hit?.(); }
+    this._resetSkills(); w.projectiles = w.projectiles.filter((q) => q.from === 'player'); this.cp = { x: p.x, y: p.y }; this._cam = null;
+    if (!won && !walked) { this.juice.flashScreen('#ff5a4a', 0.4); this.juice.say('nohit'); this.audio.hit?.(); }
+    else if (walked) this.audio.dash?.();
   }
 
   /** MegaMan boss doors: open as the hero walks up; the entry one slams shut behind him while the room's foe lives. */
@@ -1184,7 +1256,7 @@ export class Game {
   /** What the airship stage asks of the engine: boarding, the fortress, lasers landing, the bail-out and the crash. */
   _flightEvents() {
     const w = this.world, p = this.player, f = w.flight;
-    if (w.boarded) { w.boarded = false; this.audio.mechBoard?.(); this.audio.dash(); this.juice.kick(4); this.juice.flashScreen('#aef2ff', 0.2); this.skills.reset(); this.flightStage = 'cruise'; }
+    if (w.boarded) { w.boarded = false; this.audio.mechBoard?.(); this.audio.dash(); this.juice.kick(4); this.juice.flashScreen('#aef2ff', 0.2); this._resetSkills(); this.flightStage = 'cruise'; }
     if (w.fortressArrived) {
       w.fortressArrived = false; this.flightStage = 'boss';
       this.ui.showBossIntro(w.level.id); this.audio.bossIntro(); this.audio.music('boss'); this.juice.kick(6); this.fortIntroT = 2.2;
@@ -1197,7 +1269,7 @@ export class Game {
     if (w.bailed) {
       w.bailed = false; this.flightStage = null;
       this.ui.hideBoss(); this.audio.music('run'); this.audio.beamFire(true);
-      this.juice.flashScreen('#fff2a0', 0.6); this.juice.kick(GT.shakeCap); this.juice.say('bye'); this.skills.reset();
+      this.juice.flashScreen('#fff2a0', 0.6); this.juice.kick(GT.shakeCap); this.juice.say('bye'); this._resetSkills();
       for (let i = 0; i < 9; i++) this.juice.explode(f.fall.x + Math.random() * 320, f.fall.y + Math.random() * 200);
       // the follow camera takes over from where the flight's own stood, and eases to the ball
       const v = this._view; if (v) this._cam = { t: this.time, fx: p.cx, fy: p.cy, sx: v.camX + v.w / 2, sy: v.camY + v.h * 0.5 };
