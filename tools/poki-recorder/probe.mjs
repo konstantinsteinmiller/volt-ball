@@ -22,6 +22,7 @@ import http from 'node:http'
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import os, { tmpdir } from 'node:os'
 import { join, resolve, extname, normalize } from 'node:path'
+import { maskCells, isOff, recentRects, maskWindowMs, MIN_CANVAS_SHARE } from './judge.mjs'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d }
@@ -42,7 +43,7 @@ const CPU = +arg('cpu', 1)
 const SNAP_MS = 2500
 /** Worst 12 px cell a recorded frame may differ from the screen by (0..1). The DOM layer is up to ~2 s older than the canvas
  *  layer, so moving pieces differ a little; a layer covering the playfield, or a black hole, differs by far more. */
-const WORST_CELL = +arg('worst-cell', 0.3)
+const WORST_CELL = +arg('worst-cell', 0.3) // (on the canvas cells: judge.mjs)
 const PROFILES = {
   desktop: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.25, isMobile: false, hasTouch: false },
   phone: {
@@ -131,7 +132,8 @@ const serve = () => new Promise((ok) => {
 })
 
 /** In-page: score a recorder frame against a page screenshot (both PNG bytes) on 64 px-wide thumbnails. */
-const SCORE = async ([recB64, shotB64]) => {
+// (the grid is judge.mjs's THUMB_W x CELL: this function runs in the page, so the numbers are written out)
+const SCORE = async ([recB64, shotB64, mask]) => {
   const bm = async (b64) => createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob())
   const rec = await bm(recB64), shot = await bm(shotB64)
   const W = 96, H = Math.max(8, Math.round(96 * shot.height / shot.width))
@@ -139,19 +141,23 @@ const SCORE = async ([recB64, shotB64]) => {
   const a = px(rec), s = px(shot)
   // also per cell of a 12 px grid: a whole-frame mean forgives a covered playfield on a dark page, the worst cell does not
   const C = 12, cols = Math.ceil(W / C), rows = Math.ceil(H / C), cell = new Float64Array(cols * rows), cellN = new Float64Array(cols * rows)
-  let diff = 0, dark = 0, shotDark = 0
+  let diff = 0, dark = 0, shotDark = 0, cDiff = 0, cN = 0
   for (let i = 0; i < a.length; i += 4) {
     const d = (Math.abs(a[i] - s[i]) + Math.abs(a[i + 1] - s[i + 1]) + Math.abs(a[i + 2] - s[i + 2])) / 3
     diff += d
     const p = i / 4, k = Math.floor((p / W) / C) * cols + Math.floor((p % W) / C)
     cell[k] += d; cellN[k]++
+    if (mask && !mask[k]) { cDiff += d; cN++ }
     if (a[i] + a[i + 1] + a[i + 2] < 24) dark++
     if (s[i] + s[i + 1] + s[i + 2] < 24) shotDark++
   }
   const n = a.length / 4
-  let worst = 0
-  for (let k = 0; k < cell.length; k++) if (cellN[k]) worst = Math.max(worst, cell[k] / cellN[k] / 255)
-  return { diff: +(diff / n / 255).toFixed(3), worstCell: +worst.toFixed(3), dark: +(dark / n).toFixed(3), shotDark: +(shotDark / n).toFixed(3) }
+  let worst = 0, cWorst = 0
+  for (let k = 0; k < cell.length; k++) if (cellN[k]) { const v = cell[k] / cellN[k] / 255; worst = Math.max(worst, v); if (mask && !mask[k]) cWorst = Math.max(cWorst, v) }
+  const out = { diff: +(diff / n / 255).toFixed(3), worstCell: +worst.toFixed(3), dark: +(dark / n).toFixed(3), shotDark: +(shotDark / n).toFixed(3) }
+  // the game's canvas alone: the cells no DOM piece has covered in this run (judge.mjs: a low-cost recording's HUD is seconds old by design)
+  if (mask) Object.assign(out, { canvasDiff: cN ? +(cDiff / cN / 255).toFixed(3) : 0, canvasWorstCell: +cWorst.toFixed(3), canvasShare: +(cN / n).toFixed(3) })
+  return out
 }
 
 const run = async (name, srv) => {
@@ -196,6 +202,31 @@ const run = async (name, srv) => {
     const tap = async (x, y) => { if (prof.hasTouch) await page.touchscreen.tap(x, y); else { await page.mouse.move(x, y); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up() } }
     const drag = async (x1, y1, x2, y2) => { await page.mouse.move(x1, y1); await page.mouse.down(); for (let i = 1; i <= 14; i++) { await page.mouse.move(x1 + (x2 - x1) * i / 14, y1 + (y2 - y1) * i / 14); await page.waitForTimeout(16) } await page.waitForTimeout(250); await page.mouse.up() }
     let seen = 0
+    // every DOM piece that paints something, with when it was last on screen (a floating stick moves; the video's DOM layer is a
+    // snapshot seconds old): the pieces seen since that snapshot are masked out of the verdict, see judge.mjs
+    const uiRects = new Map()
+    const UI_RECTS = () => {
+      const vw = innerWidth, vh = innerHeight, out = []
+      const paints = (el, cs) => {
+        if (/^(IMG|SVG|svg|VIDEO|PICTURE|BUTTON|INPUT)$/.test(el.tagName)) return true
+        if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return true
+        if (cs.backgroundImage !== 'none' || cs.boxShadow !== 'none' || cs.borderImageSource !== 'none') return true
+        const bg = cs.backgroundColor.match(/[\d.]+/g); if (bg && (bg.length < 4 || +bg[3] > 0.02)) return true
+        return ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs['border' + k + 'Width']) > 0 && !/rgba\([^)]*,\s*0\)|transparent/.test(cs['border' + k + 'Color']))
+      }
+      for (const el of document.body.querySelectorAll('*')) {
+        if (el instanceof HTMLCanvasElement || /^(SCRIPT|STYLE|LINK|META)$/.test(el.tagName)) continue
+        const r = el.getBoundingClientRect()
+        if (r.width < 1 || r.height < 1 || r.right < 0 || r.bottom < 0 || r.left > vw || r.top > vh) continue
+        if (r.width * r.height > vw * vh * 0.5) continue // a full-screen layer, not a piece of the HUD
+        if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+        const cs = getComputedStyle(el)
+        if (!paints(el, cs)) continue
+        out.push([Math.floor(r.left / 4) * 4, Math.floor(r.top / 4) * 4, Math.ceil(r.width / 4) * 4 + 4, Math.ceil(r.height / 4) * 4 + 4])
+      }
+      return { lowCost: !!window.__pokiRecLowCost, rects: out }
+    }
+    let lowCost = false
     // --cpuprofile: a V8 profile of the main thread from 12 s on, summarised by self time (where a snapshot's cost goes)
     const cdp = flag('cpuprofile') ? await ctx.newCDPSession(page) : null
     let profiling = false
@@ -206,6 +237,7 @@ const run = async (name, srv) => {
         await drag(W / 2, H * 0.72, W / 2 + (Math.random() - 0.5) * 60, H * 0.9)
       }
       await page.waitForTimeout(400)
+      if (MODE !== 'none') { const u = await page.evaluate(UI_RECTS).catch(() => null); if (u) { lowCost = u.lowCost; const at = Date.now(); for (const r of u.rects) uiRects.set(r.join(','), { r, at }) } }
       if (MODE === 'none') { // same screenshot load as a recorded run, so the fps numbers compare
         if (Date.now() - (run.lastShot || 0) > SNAP_MS) { run.lastShot = Date.now(); await page.screenshot({ type: 'png' }) }
         continue
@@ -217,14 +249,18 @@ const run = async (name, srv) => {
         const rec = await page.evaluate(async () => {
           const s = window.__probe.snaps[window.__probe.snaps.length - 1]
           const u8 = new Uint8Array(s.png); let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000))
-          return { b64: btoa(bin), w: s.w, h: s.h, html: s.html, htmlSize: s.htmlSize, sources: s.sources, encoded: s.encoded }
+          // when the DOM layer this frame carries first reached the worker (the oldest frame with the same snapshot count)
+          let first = s; for (let k = window.__probe.snaps.length - 1; k >= 0 && window.__probe.snaps[k].served === s.served; k--) first = window.__probe.snaps[k]
+          return { b64: btoa(bin), w: s.w, h: s.h, html: s.html, htmlSize: s.htmlSize, sources: s.sources, encoded: s.encoded, layerAt: s.html ? first.at : null }
         })
         seen = snaps
-        const score = await page.evaluate(SCORE, [rec.b64, shot])
+        const now = Date.now(), win = maskWindowMs(now, rec.layerAt)
+        const mask = [...maskCells(recentRects(uiRects, now, win), W, H)]
+        const score = await page.evaluate(SCORE, [rec.b64, shot, mask])
         const i = result.frames.length
         writeFileSync(join(dir, `rec-${String(i).padStart(2, '0')}.png`), Buffer.from(rec.b64, 'base64'))
         writeFileSync(join(dir, `screen-${String(i).padStart(2, '0')}.png`), Buffer.from(shot, 'base64'))
-        result.frames.push({ t: +((Date.now() - t0) / 1000).toFixed(1), video: `${rec.w}x${rec.h}`, htmlLayer: rec.html, htmlSize: rec.htmlSize, canvasSources: rec.sources, ...score })
+        result.frames.push({ t: +((Date.now() - t0) / 1000).toFixed(1), video: `${rec.w}x${rec.h}`, htmlLayer: rec.html, htmlSize: rec.htmlSize, canvasSources: rec.sources, lowCost, layerAgeS: rec.layerAt == null ? null : +((now - rec.layerAt) / 1000).toFixed(1), ...score })
       }
     }
     if (profiling) {
@@ -258,7 +294,13 @@ const run = async (name, srv) => {
     // this game: so a frame is judged against the darkest screenshot beside it (previous, same, next), never against one instant. A black recording is ~90 %.
     const nearShot = (f) => { const i = result.frames.indexOf(f); return Math.max(...[i - 1, i, i + 1].map((k) => result.frames[k]?.shotDark ?? 0)) }
     const blackish = (f) => f.dark > nearShot(f) + 0.04
-    const off = (f) => f.diff > 0.09 || f.worstCell > WORST_CELL
+    const off = (f) => isOff(f, { worstCell: WORST_CELL })
+    if (judged.length) {
+      const share = Math.min(...judged.map((f) => f.canvasShare ?? 0)), full = judged.filter((f) => (f.canvasShare ?? 0) < MIN_CANVAS_SHARE).length
+      const ages = judged.map((f) => f.layerAgeS).filter((a) => a != null)
+      result.notes.push(`judged on the game canvas (the HUD and controls seen since the video's DOM snapshot are masked: it was ${ages.length ? `${Math.min(...ages)}-${Math.max(...ages)} s` : 'not yet'} old), at least ${Math.round(share * 100)}% of the frame${full ? `; ${full} frame(s) mostly DOM, judged in full` : ''}`)
+      if (judged.some((f) => f.lowCost)) result.notes.push('the game recorded at LOW COST (a slow device: no in-play DOM snapshots)')
+    }
     // A black or blank recording fails outright. The DOM layer is a ~1 fps snapshot that costs 0.5-3 s to take, so at a SCREEN CHANGE (a story card closing,
     // the duel opening) the video lags the screen for about one snapshot: that is inherent in the SDK's recorder, not a defect. So the frames that differ
     // from the screen may be at most STALE_SHARE of the settled ones, and the last TAIL must match (the steady state is what a reviewer watches).
@@ -360,7 +402,7 @@ const main = async () => {
   writeFileSync(join(OUT, 'report.json'), JSON.stringify(results, null, 2))
   for (const r of results) {
     console.log(`\n${r.ok ? 'PASS' : 'FAIL'}  ${r.profile}  — recorder canvas sources: ${r.sources.map(s => `${s.cls || s.id || 'canvas'} ${s.rect.slice(2).join('x')}`).join(', ') || 'none (HTML capture only)'}`)
-    for (const f of r.frames) console.log(`  t=${String(f.t).padStart(5)}s  video ${f.video}  html-layer ${f.htmlLayer ? f.htmlSize : 'no '}  diff ${f.diff}  worst cell ${f.worstCell}  black ${f.dark} (screen ${f.shotDark})`)
+    for (const f of r.frames) console.log(`  t=${String(f.t).padStart(5)}s  video ${f.video}  html-layer ${f.htmlLayer ? f.htmlSize : 'no '}  diff ${f.diff}  worst cell ${f.worstCell}  black ${f.dark} (screen ${f.shotDark})  · canvas: diff ${f.canvasDiff} worst cell ${f.canvasWorstCell} (${Math.round((f.canvasShare || 0) * 100)}%)${f.layerAgeS != null ? `, DOM layer ${f.layerAgeS} s old` : ''}${f.lowCost ? ', low cost' : ''}`)
     if (r.calibMs != null) console.log(`  snapshot calibration: ${r.calibMs.toFixed(1)} ms`)
     if (r.fps) console.log(`  game while recorded: ${r.fps.avg} fps, worst frame ${r.fps.worstMs} ms, ${r.fps.over100ms} frames over 100 ms, long tasks ${r.fps.longTaskMsPerSec} ms/s${r.fps.snapshots ? `, ${r.fps.snapshots} DOM snapshots ≈ ${r.fps.msPerSnapshot} ms each` : ''}`)
     for (const n of r.notes.filter(n => !n.includes('playtestCaptureHtmlOnce(')).slice(0, 12)) console.log('  · ' + n)

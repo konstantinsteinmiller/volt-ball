@@ -231,7 +231,11 @@ let lowCost = false
 const LOW_COST_FPS = 10
 const frameMs = (): number => (lowCost ? 1000 / LOW_COST_FPS : slowMachine ? 1000 / 15 : 1000 / 30)
 /** Called by the scene when the game's graphics tier changes (VoltScene onLite). */
-export const setRecordingLowCost = (on: boolean): void => { lowCost = !!on; FRAME_MS = frameMs() }
+export const setRecordingLowCost = (on: boolean): void => {
+  lowCost = !!on; FRAME_MS = frameMs()
+  // for the recording probe (tools/poki-recorder/judge.mjs): a low-cost recording's HUD is stale by design, so it judges the canvas
+  if (typeof window !== 'undefined') (window as unknown as { __pokiRecLowCost?: boolean }).__pokiRecLowCost = lowCost
+}
 /** What the last snapshot cost (ms of long task): the next one waits at least 4x that, so the recorder never holds the game more than a fifth of the time. */
 let lastCostMs = 0
 let pendingSince = 0
