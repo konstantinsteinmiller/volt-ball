@@ -175,7 +175,7 @@ const finger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number, hold
   const s = Math.max(rect.width, rect.height) * 2.6, side = rect.left + rect.width / 2 > window.innerWidth * 0.6 ? -1 : 1
   const left = Math.round(side > 0 ? rect.left - s * 0.15 : rect.right - s + s * 0.15), top = Math.round(rect.top - s * 0.1)
   const d = overlayDpr(), px = Math.round(s * d)
-  if (el.width !== px) { el.width = px; el.height = px; el.style.width = `${s}px`; el.style.height = `${s}px` }
+  if (el.width !== px) { el.width = px; el.height = px; el.style.width = `${s}px`; el.style.height = `${s}px`; el.style.display = 'block' } // (out of layout until sized: never a 300x150 default stretched)
   el.style.transform = `translate(${left}px, ${top}px)`
   const x = el.getContext('2d')
   if (!x) return
@@ -539,6 +539,7 @@ $rust: #e8562a
 
 // a finger on a touch button while the coach draws in the game canvas (TutorialLayer finger)
 .tut-finger
+  display: none
   position: absolute
   left: 0
   top: 0
