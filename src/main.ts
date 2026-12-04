@@ -29,6 +29,7 @@ import { resolveSaveStrategy } from '@/platforms/resolveSaveStrategy'
 import { installSaveStatus } from '@/use/useSaveStatus'
 import { bootstrapVConsoleFromUrl } from '@/use/useVConsole'
 import { startForcedDarkModeGuard, summariseSignals } from '@/use/useForcedDarkModeGuard'
+import { importRetry, isChunkError, reloadOnce } from '@/utils/importRetry'
 
 // Build-config self-check moved inline below — the previous top-level
 // `looksLikeCrazyGamesPortal` helper baked `crazygames.com` /
@@ -501,7 +502,7 @@ const bootstrap = async () => {
   // boot never flashes LTR in a Latin-only face.
   applyLocaleDirection(initial)
   const needsFallback = initial !== 'en'
-  const appPromise = import('@/App.vue')
+  const appPromise = importRetry(() => import('@/App.vue')).catch((e) => { if (isChunkError(e)) reloadOnce(); throw e })
   const localesPromise = Promise.all([
     loadLocaleMessages(initial).catch(() => ({})),
     needsFallback ? loadLocaleMessages('en').catch(() => ({})) : Promise.resolve(null)

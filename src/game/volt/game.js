@@ -16,6 +16,7 @@
 //   host.canContinue  is a rewarded continue on offer right now (ad ready)?
 //   host.onHappy   a boss went down — the portals' "happy moment" signal
 
+import { watchContextLoss } from './canvasReset.js';
 import { updateHazards, resetChase } from './hazards.js';
 import { loadHooks, stepHooks } from './hooks.js';
 import { inPassage, resetMechs, updateMechs } from './mech.js';
@@ -112,6 +113,7 @@ export class Game {
     this.an?.sessionStart(COARSE());
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.dpr = 1;
     this._ac = new AbortController(); // every listener the engine adds dies with dispose()
+    watchContextLoss(canvas, this._ac.signal, () => { this._drewAt = -1e9; }); // a lost context comes back blank: every canvas cache is painted again (canvasReset.js)
     this.world = new World(); this.player = new Player(); this.skills = new Skills();
     this.juice = new Juice(); this.juice.tr = (k) => host.t(k); this.audio = new Audio2();
     this.juice.onSay = (k) => this.audio.voice(k); // the callout is heard as it appears

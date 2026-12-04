@@ -3,6 +3,7 @@
 // full-screen passes, no gradients made per frame. Every piece has a code-drawn stand-in until its painting is in.
 
 import { sprite, drawSprite } from './art.js';
+import { onCanvasReset } from './canvasReset.js';
 import { EXTRACT, dynamoAt, formOf } from './extract.js';
 
 const INK = '#0a0812';
@@ -24,6 +25,7 @@ const tips = () => (sprite('prop/extractor-on') ? { x: 31, y: 236 - SINK, low: 5
 const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 const _glows = new Map();
+onCanvasReset(() => _glows.clear());
 const glow = (form) => {
   const rgb = FORMS[form].glow, hit = _glows.get(form);
   if (hit) return hit;
@@ -38,6 +40,7 @@ const drawGlow = (ctx, x, y, rx, ry, a, form = 1) => { ctx.globalAlpha = a; ctx.
 
 // A painted bolt in another colour, keeping its light and ink: tinted once, then reused.
 const _tints = new Map();
+onCanvasReset(() => _tints.clear());
 export const tinted = (key, img, col) => {
   if (!col) return img;
   const id = key + col, hit = _tints.get(id);

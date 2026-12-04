@@ -7,6 +7,7 @@
 import { heroGhostCanvas } from '@/game/volt/render.js'
 import { sprite } from '@/game/volt/art.js'
 import { TUNING } from '@/game/volt/tuning.js'
+import { onCanvasReset } from '@/game/volt/canvasReset.js'
 
 /** The painted mark (fx/check, fx/cross), centred on x, y and `w` wide; false until it is in, then the inked strokes below stand in. */
 const paintedMark = (ctx: CanvasRenderingContext2D, key: string, x: number, y: number, w: number, a: number): boolean => {
@@ -40,6 +41,7 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 let _dots: CanvasPattern | null = null
+onCanvasReset(() => { _dots = null })
 const halftone = (ctx: CanvasRenderingContext2D): CanvasPattern | null => {
   if (_dots) return _dots
   const c = document.createElement('canvas'); c.width = c.height = 8
@@ -454,6 +456,7 @@ export const countdownRadius = (scale = COUNTDOWN_SCALE): number => 46 * scale *
 /** The painted track's band, as a share of the painting's half width (measured on ui/countdown-ring): the lit ring is cut to it. */
 const TRACK_BAND: [number, number] = [0.645, 0.945]
 let numCanvas: HTMLCanvasElement | null = null
+onCanvasReset(() => { numCanvas = null })
 
 export const drawCountdown = (ctx: CanvasRenderingContext2D, x: number, y: number, left: number, total: number, font: string, calm: boolean, scale = COUNTDOWN_SCALE): void => {
   if (left <= 0) return

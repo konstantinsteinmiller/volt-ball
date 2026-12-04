@@ -49,11 +49,13 @@ import {
   type RouteRecordRaw,
   type RouterHistory
 } from 'vue-router'
+import { importRetry, isChunkError, reloadOnce } from '@/utils/importRetry'
 
 /** Exported so the regression spec can drive the REAL table through a
  *  host-shaped location without pulling the view components into its graph. */
 export const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'main', component: () => import('@/views/VoltScene.vue') },
+  // (a chunk that did not arrive is fetched again, then the page reloads once: importRetry.ts)
+  { path: '/', name: 'main', component: () => importRetry(() => import('@/views/VoltScene.vue')) },
 
   // ─── Catch-all → main menu ───────────────────────────────────────────────
   //
@@ -106,6 +108,7 @@ const router = createRouter({
   history,
   routes: [...devRoutes, ...routes]
 })
+router.onError((e) => { if (isChunkError(e)) reloadOnce() })
 
 /** Which history this build ended up with. Surfaced for QA consoles so a
  *  screenshot answers "was the host's URL in play?". */

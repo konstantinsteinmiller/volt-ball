@@ -8,6 +8,7 @@
 // A storm-city parallax backdrop sits behind it all; bloom adds the glow.
 
 import { CRITTER_PATH, HOOK } from './hooks.js';
+import { onCanvasReset } from './canvasReset.js';
 import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
 import { ART, sprite, drawSprite, flashSprite, drawBand } from './art.js';
@@ -59,6 +60,7 @@ export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K', dash: '
 // language Russo One does not fully cover never mixes two fonts inside one word
 export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
 let _bloomC = null, _bloomCtx = null;
+onCanvasReset(() => { _bloomC = _bloomCtx = null; });
 
 // Bloom (roadmap #8): downsample the frame, blur it, add it back so bright /
 // additive areas (arcs, beams, capsules) glow.
@@ -324,6 +326,7 @@ const buildBackdrop = (world) => {
 };
 // Storm Ink halftone: a dot pattern built once (comic-print shading on slabs)
 let _halftone = null;
+onCanvasReset(() => { _halftone = null; });
 const halftone = (ctx) => {
   if (_halftone !== null) return _halftone;
   try {
@@ -340,6 +343,7 @@ const halftone = (ctx) => {
 // the gameplay instead of competing with it (a per-frame canvas filter would cost
 // every frame; this costs one draw at load).
 const _plates = new Map();
+onCanvasReset(() => _plates.clear());
 const bakedPlate = (bgs) => {
   const hit = _plates.get(bgs.img); if (hit) return hit;
   const c = document.createElement('canvas');
@@ -356,6 +360,7 @@ const bakedPlate = (bgs) => {
 // The mid layer: a painted band of silhouettes that scrolls faster than the sky and slower than the
 // play field. Mirrored copies tile it sideways without a seam, so any level length works.
 const _mids = new Map();
+onCanvasReset(() => _mids.clear());
 /** The runs of columns [from, to) that are painted right up to the top edge, from the alpha of one row near it. */
 export const cutRuns = (alpha, min = 6) => {
   const out = [];
@@ -423,6 +428,7 @@ const drawMidLayer = (ctx, W, H, world, view) => {
 // Reduced effects: the sky, the middle skyline and the tint are painted once into a picture the size of the screen and
 // copied 1:1 every frame. No parallax drift, but three stretched full-screen fills become one plain copy.
 let _still = null, _stillCtx = null, _stillKey = '';
+onCanvasReset(() => { _stillKey = ''; _still = _stillCtx = null; }); // (a FRESH canvas: the old one's context may never come back)
 const stillBackdrop = (ctx, W, H, world, view, plate, meta) => {
   const cw = ctx.canvas.width, ch = ctx.canvas.height;
   const key = `${world.level?.id}|${cw}x${ch}|${sprite(`bg/par-${world.level?.backdrop || 'storm'}`) ? 1 : 0}`;
@@ -607,6 +613,7 @@ const tracesFor = (p) => {
 // Storm Ink terrain: a masonry tile (inked courses, staggered seams, bolts,
 // halftone grit) baked ONCE into a pattern; slabs and walls are filled with it
 let _stone = null;
+onCanvasReset(() => { _stone = null; });
 const stonePattern = (ctx) => {
   if (_stone !== null) return _stone;
   try {
@@ -631,6 +638,7 @@ const stonePattern = (ctx) => {
 // wall alike. Baked once at 3 px per world unit into a pattern.
 const COURSE = 20, STONE_PX = 3;
 let _paintedStone = null;
+onCanvasReset(() => { _paintedStone = null; });
 const paintedStone = (ctx) => {
   if (_paintedStone) return _paintedStone;
   const s = sprite('tile/stone');
@@ -811,6 +819,7 @@ const TILE_PX = 1024, CELL_PX = 32;
 const staticSlab = (p) => p._x0 !== undefined && !p.move && !p.crumble && !p.minVolt && !p.spring && !p.net && !p.off;
 const groundSlab = (p, world) => p.h > 26 && p.y + p.h >= world.h - 4; // runs on below the screen (drawInkSlab)
 let _tc = null; // { key, k, T, statics, map: Map<'i,j', {c, rects}>, stable }
+onCanvasReset(() => { _tc = null; });
 const tileKey = (world) => `${world.level?.id}|${world.platforms.length}|${world.h}|${TUNING.lite ? 1 : 0}|${['tile/stone', 'prop/girder', 'prop/wall-smooth', 'prop/wall-climb'].map((k) => (sprite(k) ? 1 : 0)).join('')}`;
 const buildTile = (tc, world, view, i, j) => {
   const T = tc.T, x0 = i * T, y0 = j * T, k = tc.k;
@@ -1105,6 +1114,7 @@ const drawDoors = (ctx, world, time) => {
 // ── The ride-in robot (mech.js): the same cut-out method. Torso, two legs, two arms with big fists; the ball rides in
 // the round cockpit, painted by the hero's own code. Facing right in the local frame, origin at the feet centre.
 let COCKPIT_CV = null, _cockKey = '';
+onCanvasReset(() => { _cockKey = ''; COCKPIT_CV = null; });
 const cockpitBall = (R, face, time, k) => {
   const px = Math.round(R * k), key = `${px}|${face}|${Math.floor(time * 8)}`;
   if (key !== _cockKey) {
@@ -1825,6 +1835,7 @@ let RIG_FLASH = 0;
 /** Draw part `key` with its pivot at (x, y), `h` world units tall, turned by `rot`; false if not painted. */
 // the far limb is the same drawing in shade: baked once per part (no per-frame canvas filter)
 const SHADED = new Map();
+onCanvasReset(() => SHADED.clear());
 const shaded = (e) => {
   let c = SHADED.get(e);
   if (c === undefined) {
@@ -3413,6 +3424,7 @@ const fluffLive = (ctx, R, roll, time, vf, p, lowV, flash, cf = 0, rf = 0, loop 
 // cross-faded images, turned by the roll. Charging, a hit flash and the suit forms draw live; so does a device that cannot make the canvases.
 const FLUFF_N = 16, FLUFF_T = 4.8, FLUFF_HALF = 1.75, FLUFF_SETS = 8;
 const _fluffSets = new Map();
+onCanvasReset(() => _fluffSets.clear());
 let _fluffPx = 0, _fluffBakes = 0;
 const fluffSet = (R, p, lowV, vfq, px) => {
   if (px !== _fluffPx) { _fluffSets.clear(); _fluffPx = px; }
@@ -3594,6 +3606,7 @@ const drawInkBall = (ctx, p, skills, time, cx, vf, cf, full) => {
 // The tutorial's GHOST is the hero itself, drawn by the very same code (fluff, face, painted bolts), just paler and
 // see-through: it is rendered into a small canvas that the coach overlay then stamps along the demo's path.
 let GHOST_CV = null;
+onCanvasReset(() => { GHOST_CV = null; });
 export const heroGhostCanvas = (R, face, time, sliding = false, into = null, wash = true) => {
   const size = Math.ceil(R * 6);
   const c = into || (GHOST_CV ||= document.createElement('canvas'));
@@ -3616,6 +3629,7 @@ export const heroGhostCanvas = (R, face, time, sliding = false, into = null, was
 // The best run's ghost: the pale hero of the tutorial, repainted eight times a second (it costs a whole hero) and
 // stamped where the kept run was at this moment. Painted at device pixels, so it is as sharp as the rest.
 let _gh = null, _ghKey = '';
+onCanvasReset(() => { _ghKey = ''; _gh = null; });
 const drawBestGhost = (ctx, g, time, view, dpr, h) => {
   const k = view.scale * dpr, R = Math.round(h * HERO_R * k);
   const key = `${R}|${g.face}|${Math.floor(time * 8)}`;
