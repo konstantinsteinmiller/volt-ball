@@ -10,7 +10,7 @@
  * ALL projects (~/.art-desk/usage.json), one re-roll per job, and a hard stop on
  * a quota message, a sign-out, a dialog, or 3 failures in a row.
  *
- * volt-flicker has no Playwright, so Playwright is resolved from another
+ * volt-ball has no Playwright, so Playwright is resolved from another
  * project's node_modules (PLAYWRIGHT_ROOT, default ../mega-droid).
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

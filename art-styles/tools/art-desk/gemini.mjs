@@ -274,7 +274,7 @@ export class Gemini {
       }
 
       onPhase('attaching the reference')
-      if (refFile) await this.attach(page, refFile)  // volt-flicker: text-only jobs have no reference
+      if (refFile) await this.attach(page, refFile)  // volt-ball: text-only jobs have no reference
 
       onPhase('pasting the prompt')
       await this.type(page, prompt)

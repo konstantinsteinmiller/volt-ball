@@ -9,7 +9,7 @@ const PROBE = 'C:/Users/konst/.claude/skills/render-sharpness-guard/scripts/blur
 const files = readdirSync(dir).filter((f) => f.endsWith('.png')).sort()
 const res = {}
 const run = (f) => new Promise((ok) => {
-  const c = spawn(process.execPath, [PROBE, 'image', join(dir, f), '--project', 'C:/Users/konst/Documents/__p/volt-flicker'], { stdio: ['ignore', 'pipe', 'pipe'] })
+  const c = spawn(process.execPath, [PROBE, 'image', join(dir, f), '--project', 'C:/Users/konst/Documents/__p/volt-ball'], { stdio: ['ignore', 'pipe', 'pipe'] })
   let s = ''; c.stdout.on('data', (d) => { s += d }); c.stderr.on('data', (d) => { s += d })
   c.on('close', (code) => {
     const regions = [...s.matchAll(/^\S+\s+acutance.*\b(SHARP|SOFT|BLURRY)\s*$/gm)].map((m) => m[1])

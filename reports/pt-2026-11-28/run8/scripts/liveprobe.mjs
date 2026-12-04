@@ -11,7 +11,7 @@ const res = []
 const run = (args) => new Promise((ok) => { const c = spawn(process.execPath, [PROBE, ...args], { stdio: ['ignore', 'pipe', 'pipe'] }); let s = ''; c.stdout.on('data', (d) => { s += d }); c.stderr.on('data', (d) => { s += d }); c.on('close', (code) => ok({ code, s })) })
 for (const [vp, dpr] of [['390x844', 3], ['844x390', 3], ['1280x720', 1]]) for (const b of ['old', 'new']) {
   const dir = `${out}/live-${b}-${vp}`
-  const r = await run(['live', srv[b].url + '?lite=0', '--viewport', vp, '--dpr', String(dpr), '--seconds', '20', '--throttle', '4', '--out', dir, '--project', 'C:/Users/konst/Documents/__p/volt-flicker'])
+  const r = await run(['live', srv[b].url + '?lite=0', '--viewport', vp, '--dpr', String(dpr), '--seconds', '20', '--throttle', '4', '--out', dir, '--project', 'C:/Users/konst/Documents/__p/volt-ball'])
   const ratio = [...r.s.matchAll(/ratio[^\n]*/gi)].map((m) => m[0]).slice(0, 4)
   const overall = (/OVERALL[^\n]*/.exec(r.s) || [''])[0]
   res.push({ build: b, vp, dpr, code: r.code, ratio, overall, tail: r.s.trim().split('\n').slice(-18).join('\n') })

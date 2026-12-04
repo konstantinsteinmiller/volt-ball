@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { mkdtempSync, rmSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-const require = createRequire('C:/Users/konst/Documents/__p/volt-flicker/package.json')
+const require = createRequire('C:/Users/konst/Documents/__p/volt-ball/package.json')
 const { chromium } = require('playwright-core')
 const [url, out] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })

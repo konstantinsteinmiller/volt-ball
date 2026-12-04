@@ -5,7 +5,7 @@ import http from 'node:http'
 import { readFileSync, existsSync, statSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, extname } from 'node:path'
-const require = createRequire('C:/Users/konst/Documents/__p/volt-flicker/package.json')
+const require = createRequire('C:/Users/konst/Documents/__p/volt-ball/package.json')
 const { chromium } = require('playwright-core')
 const a = process.argv.slice(2); const val = (n, d) => (a.includes(`--${n}`) ? a[a.indexOf(`--${n}`) + 1] : d)
 const DIRS = { old: a[0], new: a[1] }, OUT = a[2], runs = +val('runs', 5), slowRuns = +val('slowruns', 3)

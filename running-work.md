@@ -1,6 +1,6 @@
 # Volt Ball: running work (handoff, 2026-11-27, night)
 
-The repo folder is still `__p/volt-flicker`. The remote is `origin` → https://github.com/konstantinsteinmiller/volt-ball.git.
+The repo folder is still `__p/volt-ball`. The remote is `origin` → https://github.com/konstantinsteinmiller/volt-ball.git.
 
 The last commit, pushed to `main`, is `64dd312`. **Everything since is UNCOMMITTED.** Commit only when the user asks.
 
@@ -38,7 +38,7 @@ Read first: user-level `CLAUDE.md`, memory (`storm-ink-art`, `game-name`, `paint
 - Cover A/B (only after publishing). Load time on a real low-end phone (~15 s at 4x throttle, headless).
 - Preview videos show the old portrait boss framing.
 - `bash.exe.stackdump` is junk; delete before committing.
-- Leaderboard worker URL `volt-flicker-leaderboard…workers.dev`: kept until redeployed under a new name.
+- Leaderboard worker URL `volt-ball-leaderboard…workers.dev`: kept until redeployed under a new name.
 
 ## Handy commands
 

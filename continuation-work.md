@@ -1,6 +1,6 @@
 # Volt Ball: continuation work (handoff to another account, 2026-11-28)
 
-Repo folder `__p/volt-flicker`, remote `origin` → https://github.com/konstantinsteinmiller/volt-ball.git.
+Repo folder `__p/volt-ball`, remote `origin` → https://github.com/konstantinsteinmiller/volt-ball.git.
 Last commit on `main`: `64dd312`. **Everything since is UNCOMMITTED. Commit only when the owner asks.**
 Delete the junk `bash.exe.stackdump` before committing.
 

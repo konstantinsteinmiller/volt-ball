@@ -5,7 +5,7 @@ import http from 'node:http'
 import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, extname } from 'node:path'
-const require = createRequire('C:/Users/konst/Documents/__p/volt-flicker/package.json')
+const require = createRequire('C:/Users/konst/Documents/__p/volt-ball/package.json')
 export const { chromium } = require('playwright-core')
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.jpg': 'image/jpeg' }
