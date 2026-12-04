@@ -71,6 +71,10 @@
 //   stuckwall / S01 / p50                 the wall-jump safety net rose (a spring pad at the foot of a climb the player was stuck at)
 //   fps_on  / S01 / f15                   the drawn frame rate on that stage, once, after 20 s of active play on it
 //   stuck_fps / f15 / S01, leave_fps / f15 / S01   the frame rate at the moment a stuck / a leave was sent: slow phones and hurdles
+//   bound   / S01 / js|render|gpu|ok      with fps_on: what holds the frame back (Long Animation Frames, Chrome 123+; #perf-6
+//                                         step 7). ok: 30 fps or more. Under 30: js = the main thread busy over half the time,
+//                                         mostly in script; render = busy, mostly style/layout/paint; gpu = the main thread mostly
+//                                         free (raster, compositing, the GPU). Not sent where the browser has no LoAF.
 //                                         read together
 //   hook    / S01 / seen|shot             the opening's attention hook (the airship's drone): it came into view; it was shot
 //   session / first / yes|no              now really sent (it never was): from whether a save existed when the game started
@@ -93,6 +97,9 @@ const band = (frac) => Number(tens(frac));
 export const fpsBucket = (fps) => bucket(fps, [5, 10, 15, 20, 25, 30, 45, 55], ['f0', 'f5', 'f10', 'f15', 'f20', 'f25', 'f30', 'f45', 'f55']);
 /** Active-play seconds at which the drawn frame rate is reported, and the label each goes out under. */
 export const FPS_MARKS = [{ at: 30, what: 'fps' }, { at: 120, what: 'fpslate' }];
+/** The `bound` label: the fps bucket, the share of wall time in long animation frames, the script share of those. */
+export const boundLabel = (f, busy, script) => (['f30', 'f45', 'f55'].includes(f) ? 'ok' : busy > 0.5 ? (script > 0.5 ? 'js' : 'render') : 'gpu');
+
 /** Active-play seconds on a stage before its own frame rate is sent (`fps_on / S01 / f15`). */
 export const FPS_ON_STAGE_S = 20;
 
@@ -111,6 +118,16 @@ export class Analytics {
     this.lastId = 0;            // the stage last played (a player closing the tab on the result card has no attempt any more)
     this.inBside = false;       // the hero is in a B-side room: no prog / idle / stuck / death_at (bside())
     this.closed = false;
+    // Long Animation Frames (#perf-6 step 7): main-thread time in frames over 50 ms, and the script share of it
+    this.loaf = null;
+    try {
+      if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')) {
+        this.loaf = { busy: 0, script: 0, mark: null };
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) { this.loaf.busy += e.duration; for (const sc of e.scripts || []) this.loaf.script += sc.duration; }
+        }).observe({ type: 'long-animation-frame' });
+      }
+    } catch { this.loaf = null; }
   }
 
   send(category, what, action) {
@@ -134,6 +151,7 @@ export class Analytics {
     this.att = { id, capsules: capsules || [], t: 0, real: 0, first: null, died: 0,
       pos: 0, top: 0, topT: 0, idle: 0, idleSent: false, stuckAt: -1, deathsAt: {} };
     this.lastId = id;
+    if (this.loaf) this.loaf.mark = { busy: this.loaf.busy, script: this.loaf.script, at: performance.now() };
     this.send('level', lv(id), 'start');
     if (!this.seen.has(id)) { this.seen.add(id); this.send('reach', lv(id), 'first'); }
     if (id > this.maxLevel) this.maxLevel = id;
@@ -149,7 +167,7 @@ export class Analytics {
       a.t += dt; this.seconds += dt;
       if (!this.inBside) a.topT += dt;
       a.stageT = (a.stageT || 0) + dt;
-      if (!a.fpsSent && a.stageT >= FPS_ON_STAGE_S) { const f = this.fps(); if (f) { a.fpsSent = true; this._onceTo('fps_on', lv(a.id), f); } }
+      if (!a.fpsSent && a.stageT >= FPS_ON_STAGE_S) { const f = this.fps(); if (f) { a.fpsSent = true; this._onceTo('fps_on', lv(a.id), f); const b = this.bound(f); if (b) this._onceTo('bound', lv(a.id), b); } }
       while (this.minute < MARKS.length && this.seconds >= MARKS[this.minute].at) this.send('played', MARKS[this.minute++].label, lv(a.id));
       while (this.fpsMark < FPS_MARKS.length && this.seconds >= FPS_MARKS[this.fpsMark].at) this._sendFps(FPS_MARKS[this.fpsMark++].what);
     }
@@ -271,6 +289,13 @@ export class Analytics {
     if (n < 10) return null;
     const median = Array.from(this.frames.subarray(0, n)).sort((x, y) => x - y)[n >> 1];
     return fpsBucket(1000 / median);
+  }
+
+  /** What holds the frame back since the stage started (see `bound` above), or null without Long Animation Frames. */
+  bound(f, now = performance.now()) {
+    const L = this.loaf, m = L?.mark;
+    if (!L || !m || now - m.at < 1000) return null;
+    return boundLabel(f, (L.busy - m.busy) / (now - m.at), (L.script - m.script) / Math.max(1, L.busy - m.busy));
   }
 
   _sendFps(what) {

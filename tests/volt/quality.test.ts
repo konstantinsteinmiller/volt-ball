@@ -185,4 +185,11 @@ describe('#perf-5: a known-weak phone starts at 1x', () => {
     expect(canvasDpr(1.75, WEAK_PHONE_STEP)).toBe(1)
     expect(canvasDpr(3, WEAK_PHONE_STEP)).toBe(1)
   })
+  it('the other weak phones the playtests met boot the same way (Mali-T830 among them, owner 4 Dec 2026)', () => {
+    for (const renderer of ['Mali-T830', 'Mali-T830 MP2', 'Mali-G52', 'Mali-G52 MC2', 'Adreno (TM) 505', 'Adreno (TM) 308', 'PowerVR Rogue GE8320']) {
+      const d = { renderer, ua: 'Mozilla/5.0 (Linux; Android 9; K) Mobile', cores: 8, webgl: 2 }
+      expect(veryWeakPhone(d), renderer).toBe(true)
+      expect(startsLite({ device: () => d }), renderer).toBe(true)
+    }
+  })
 })

@@ -156,3 +156,21 @@ export const startsLite = ({ setting = 'auto', autoLite = false, search = '', de
   if (setting === 'full') return false;
   return autoLite || weakReason(device()) !== null;
 };
+
+/**
+ * #perf-6 (perf-30fps-guide.md step 4): should a weak phone be held at a steady 30? Fed the interval between rAF ticks (ms);
+ * true once, after 2 s of frames, when their running average is slower than 45 fps (22 ms): a phone that draws an uneven
+ * 30-45 then draws an even 30 (a 33 ms beat; the time it frees goes to the sim and the browser). Gaps over 200 ms (a hidden tab,
+ * a stage load) are not frames.
+ */
+export const PACE_FROM_MS = 22;
+export const createPaceWatch = (from = PACE_FROM_MS) => {
+  let n = 0, avg = 0;
+  return {
+    frame(ms) {
+      if (!(ms > 0 && ms < 200)) return false;
+      avg = avg ? avg * 0.95 + ms * 0.05 : ms;
+      return ++n > 120 && avg > from;
+    }
+  };
+};

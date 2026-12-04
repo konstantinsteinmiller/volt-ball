@@ -31,6 +31,8 @@ import {
 
 const { t } = useI18n()
 const cv = ref<HTMLCanvasElement | null>(null)
+const f0 = ref<HTMLCanvasElement | null>(null)
+const f1 = ref<HTMLCanvasElement | null>(null)
 const badgeBox = ref<HTMLElement | null>(null)
 const skipBox = ref<HTMLElement | null>(null)
 /** The pump rhythm of the exit charge-up: one shot press and one discharge press every this many seconds. */
@@ -125,11 +127,76 @@ const frame = (now: number): void => {
   const idle = !g || !T || !v || (!charging && !tip && !(R.dim > 0) && !(R.cd > 0) && !R.ghost && !R.coach && !R.charge && !R.arrow && !R.demo && !R.bar && !R.pips && !R.spots?.length && !pops.length && !flights.length && !T.fx.length)
   if (idle) {
     if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden'
+    if (g) g.overlayDraw = null
+    hideFingers(0)
     return
   }
-  if (c.style.visibility === 'hidden') c.style.visibility = ''
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, W, H)
+  // #perf-6 (perf-30fps-guide.md step 3): WHERE it draws. With a lightbox up, or charge flying to or from the HUD's bar, the
+  // overlay needs its own layer over the HUD: this canvas. Otherwise the coach
+  // (glyphs, ghosts, pointers, countdowns) is drawn into the game canvas at the end of the game's frame, and this full-screen
+  // layer leaves the compositor; a finger on a touch button gets a small canvas of its own over that button.
+  const dimUp = R.dim > 0.01 || !!tip?.frozen
+  const own = !OVERLAY.inGame || dimUp || !!R.charge || flights.length > 0 || T.fx.length > 0
+  if (own) {
+    g.overlayDraw = null
+    if (c.style.visibility === 'hidden') c.style.visibility = ''
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, W, H)
+    paint(ctx, true)
+  } else {
+    if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden'
+    g.overlayDraw = paintInGame
+  }
+}
+
+/** #perf-6: the switch the weak-phone probe turns off (the coach then always draws on the overlay canvas, as before). A dim as a CSS
+ *  layer was measured and dropped: the rings round its holes keep this canvas up anyway, so it only added a second full-screen
+ *  layer (perf-30fps-guide.md). */
+const OVERLAY = { inGame: true }
+;(globalThis as any).__voltOverlay = OVERLAY
+
+/** The game's frame calls this at its end (game.js render) while the coach draws in the game canvas. */
+const paintInGame = (gctx: CanvasRenderingContext2D): void => {
+  const g = voltGame.value as any
+  const r = gctx.canvas.getBoundingClientRect(), gd = g?.dpr || 1
+  gctx.save()
+  gctx.setTransform(gd, 0, 0, gd, -r.left * gd, -r.top * gd)
+  paint(gctx, false)
+  gctx.restore()
+}
+
+let ownNow = true, fingerN = 0
+/** The inked finger on a touch button: on the overlay canvas, or (coach in the game canvas) on a small canvas over the button. */
+const finger = (ctx: CanvasRenderingContext2D, rect: DOMRect, time: number, hold: boolean, prog: number, beat?: { cycle: number; at: number }): void => {
+  if (ownNow) { drawFinger(ctx, rect, time, hold, prog, beat); return }
+  const el = [f0, f1][fingerN]?.value
+  if (!el) return
+  fingerN++
+  const s = Math.max(rect.width, rect.height) * 2.6, side = rect.left + rect.width / 2 > window.innerWidth * 0.6 ? -1 : 1
+  const left = Math.round(side > 0 ? rect.left - s * 0.15 : rect.right - s + s * 0.15), top = Math.round(rect.top - s * 0.1)
+  const d = overlayDpr(), px = Math.round(s * d)
+  if (el.width !== px) { el.width = px; el.height = px; el.style.width = `${s}px`; el.style.height = `${s}px` }
+  el.style.transform = `translate(${left}px, ${top}px)`
+  const x = el.getContext('2d')
+  if (!x) return
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px)
+  x.setTransform(d, 0, 0, d, -left * d, -top * d)
+  drawFinger(x, rect, time, hold, prog, beat)
+  if (el.style.visibility !== 'visible') el.style.visibility = 'visible'
+}
+const hideFingers = (from: number): void => {
+  for (let i = from; i < 2; i++) { const el = [f0, f1][i]?.value; if (el && el.style.visibility !== 'hidden') el.style.visibility = 'hidden' }
+}
+
+/** One frame of the coach into `ctx` (screen coordinates, CSS px): the overlay canvas (`own`) or the game canvas. */
+const paint = (ctx: CanvasRenderingContext2D, own: boolean): void => {
+  const g = voltGame.value as any
+  const T = g?.tut, v = g?._view
+  if (!g || !T || !v) return
+  const tip = g?.tips?.render
+  const R = T.render
+  const charging = g?.extraction?.phase === 'charge'
+  ownNow = own; fingerN = 0
   const font = CANVAS_FONT.stack
   const calm = prefs.reduceMotion
   const S = (x: number, y: number): { x: number; y: number } => ({ x: (x - v.camX) * v.scale, y: (y - v.camY) * v.scale })
@@ -162,7 +229,7 @@ const frame = (now: number): void => {
     const cx = Math.max(half, Math.min(ball.x, right - half))
     drawGlyph(ctx, m, 'beam', cx - 90, gy, s, beat, glyphText(), font)
     drawGlyph(ctx, m, 'radial', cx + 90, gy, s, beat2, glyphText(), font)
-    if (m === 'touch') for (const [k, at] of [['beam', 0.25], ['radial', 0.75]] as const) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) drawFinger(ctx, b, clock * 2, false, 0, { cycle, at }) }
+    if (m === 'touch') for (const [k, at] of [['beam', 0.25], ['radial', 0.75]] as const) { const b = rectOf(`.touch-controls [data-coach="${k}"]`); if (b) finger(ctx, b, clock * 2, false, 0, { cycle, at }) }
   }
 
   // ── the lightbox ──
@@ -229,7 +296,7 @@ const frame = (now: number): void => {
     // wall with the controls"): jump › toward the wall (Spark's block is to the right) › jump, each lit in turn
     if (R.lesson === 'walljump') drawSeq(ctx, m, ['jump', 'right', 'jump'], gx, gy, s * 1.05, calm ? 0 : clock, gt, font)
     else drawGlyph(ctx, m, R.coach, gx, gy, s, pulse > 0.6 || R.holdProg > 0, gt, font)
-    if (btn) drawFinger(ctx, btn, calm ? 0.3 : clock, !!R.hold && !tapNow, tapNow ? 0 : R.holdProg)
+    if (btn) finger(ctx, btn, calm ? 0.3 : clock, !!R.hold && !tapNow, tapNow ? 0 : R.holdProg)
   }
 
   // ── THE ONE BAR: the charge pours out of the bar into the ball ──
@@ -296,6 +363,7 @@ const frame = (now: number): void => {
     const ts = (tip.spots || []).map((s: { x: number; y: number; r: number }) => { const q = S(s.x, s.y); return { x: q.x, y: q.y, r: Math.max(44, s.r * v.scale) } })
     const c = cdAt(W, H, ts, hudB); drawCountdown(ctx, c.x, c.y, tip.cd, tip.cdMax || MIN_FREEZE, font, calm)
   }
+  hideFingers(fingerN)
 }
 
 /** The spot a lesson is about: of its lit circles, the one farthest from the ball (the ball itself is never the subject). */
@@ -344,11 +412,11 @@ const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: numb
     drawSeq(ctx, m, tip.seq, ball.x, ball.y - 120, 22, time, glyphText(), font)
   }
   if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
-    drawFinger(ctx, chip, time, false, 0)
+    finger(ctx, chip, time, false, 0)
     if (m !== 'touch') drawGlyph(ctx, m, tip.coach, chip.left + chip.width / 2, chip.bottom + 34, 20, true, glyphText(), font)
   } else if ((tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && !tip.seq) {
     drawGlyph(ctx, m, tip.coach, ball.x, ball.y - 90, 20, true, glyphText(), font)
-    if (btn) drawFinger(ctx, btn, time, false, 0)
+    if (btn) finger(ctx, btn, time, false, 0)
   }
 }
 
@@ -410,6 +478,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
+  const g = voltGame.value as any
+  if (g) g.overlayDraw = null
   window.removeEventListener('resize', resize)
   window.removeEventListener('keydown', onKey, true)
   window.removeEventListener('pointerdown', onPointer, true)
@@ -419,6 +489,8 @@ onBeforeUnmount(() => {
 <template lang="pug">
   .tutorial-layer
     canvas.tut-canvas(ref="cv" data-rec-layer="tutorial")
+    canvas.tut-finger(ref="f0")
+    canvas.tut-finger(ref="f1")
     .tut-badge(v-if="tutor.badge" ref="badgeBox" :key="tutor.badge" :class="`is-${tutor.badge}`")
       span.side.is-life
         svg(viewBox="0 0 24 24" aria-hidden="true")
@@ -463,6 +535,14 @@ $rust: #e8562a
   position: absolute
   inset: 0
   display: block
+  pointer-events: none
+
+// a finger on a touch button while the coach draws in the game canvas (TutorialLayer finger)
+.tut-finger
+  position: absolute
+  left: 0
+  top: 0
+  visibility: hidden
   pointer-events: none
 
 // ♥ LIFE = ⚡ AMMO: an ink caption stamped under the bar

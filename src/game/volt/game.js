@@ -28,7 +28,7 @@ import { Skills, updateRadial, updateBeamBlast, beamRects } from './skills.js';
 import { updateEnemies, updateBoss, updateMines, resetFoes, bossTakeHit } from './enemies.js';
 import { stepShip, updateFlight, resumeFlight, flying, fortressHud } from './flight.js';
 import { createFrameWatch } from './frameWatch.js';
-import { UNDER_12, WEAK_PHONE_STEP, canvasDpr, createSlowWatch, forcedTier, limitsForStep, nextResStep, readDevice, sparkThinning, startsLite, veryWeakPhone, weakReason } from './quality.js';
+import { UNDER_12, WEAK_PHONE_STEP, canvasDpr, createSlowWatch, forcedTier, limitsForStep, nextResStep, readDevice, sparkThinning, startsLite, veryWeakPhone, weakReason, createPaceWatch } from './quality.js';
 import { createRecorder, ghostAt, keepGhost, loadGhost } from './ghost.js';
 import { PORTRAIT_BOSS_MAX, PORTRAIT_BOSS_PAD, PORTRAIT_BOSS_W, PORTRAIT_FLOOR_ROOM, fitScale } from './viewport.js';
 
@@ -45,7 +45,7 @@ import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } fr
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
-import { drawScene, drawEnemies, PERF, flybyPath, flybyArt, TAUNT_FROM, HINT_MODE } from './render.js';
+import { CLEAN_FEED, drawScene, drawEnemies, PERF, flybyPath, flybyArt, TAUNT_FROM, HINT_MODE } from './render.js';
 import { TouchCharge } from './touchCharge.js';
 import { loadArt } from './art.js';
 import { actionForCode } from './keyBindings';
@@ -80,6 +80,9 @@ const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
 export const SEAMLESS_UNTIL = 3;
 /** The minimum tier's frame interval: a frame is drawn only this long after the last (~30 a second on a 60 Hz screen). */
 const MIN_TIER_FRAME_MS = 28;
+/** #perf-6 step 4's switch (the weak-phone probe turns it off): pace a weak phone that cannot hold 45 fps at a steady 30. */
+export const PACE = { weak: true };
+PERF.pace = PACE;
 /**
  * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
  * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
@@ -269,6 +272,7 @@ export class Game {
     // a phone or tablet never pays for the full-screen bloom (#perf-2: it is a third of the frame on a busy stage and the glow is not missed on a small screen)
     if (window.matchMedia?.('(pointer: coarse)').matches) GT.bloom = false;
     this.device = q ? readDevice() : { ua: '' };
+    this.weakPhone = veryWeakPhone(this.device); this._pace30 = false; this.paceWatch = null;
     this.setLite(q ? startsLite({ ...q, search: window.location.search, device: () => this.device }) : false);
     // a device already found too slow, or a phone known to be very weak, starts at the lower resolution it learnt (never under Full)
     const learnt = Math.max(Number(q?.autoRes) || 0, q?.autoLowRes ? 1 : 0);
@@ -696,11 +700,18 @@ export class Game {
       beam: this.input.beamHeld,
       radial: this.input.radialHeld
     });
+    // #perf-6 (perf-30fps-guide.md step 4): a weak phone on reduced effects that cannot hold 45 fps is paced to a steady 30 (an
+    // even 33 ms beat instead of an uneven 30-45, and the spare time is the sim's); found once, kept for the session
+    if (PACE.weak && GT.lite && this.weakPhone && !this._pace30) {
+      const d = t - (this._paceAt ?? t); this._paceAt = t;
+      if ((this.paceWatch ||= createPaceWatch()).frame(d)) this._pace30 = true;
+    }
     // the minimum tier (quality.js #perf-3) draws at most ~30 frames a second; the world still steps on its fixed clock
-    if (GT.minimal && t - (this._drewAt ?? -1e9) < MIN_TIER_FRAME_MS) return;
+    if ((GT.minimal || (PACE.weak && this._pace30)) && t - (this._drewAt ?? -1e9) < MIN_TIER_FRAME_MS) return;
     this._drewAt = t;
     this.an?.drew(t); // (analytics: the frame rate players really see — perf / fps)
     drawScene(this.ctx, this.cssW, this.cssH, this._rs());
+    if (this.overlayDraw && !CLEAN_FEED) this.overlayDraw(this.ctx); // the first-play coach, drawn into this frame (TutorialLayer, #perf-6; never in a clean trailer feed)
     if (this.editor.enabled) {
       const v = this.computeView();
       this.ctx.save();

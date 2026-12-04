@@ -164,7 +164,7 @@ const drawBossPointer = (ctx, world, view, time) => {
 };
 
 // Preview videos are "pure gameplay": with ?clean=1 (dev server only) the canvas draws none of its own interface.
-const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('clean') === '1';
+export const CLEAN_FEED = !!import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('clean') === '1';
 
 // #perf-2: per-section time of a frame, collected only while `PERF.on` (the ?perf=1 probe, tools/perf/volt-probe.mjs)
 export const PERF = { on: false, t: 0, acc: {}, frames: 0, skip: {} };
@@ -799,13 +799,92 @@ const drawSpringCoil = (ctx, p, time) => {
   ctx.restore();
 };
 
+// ── #perf-6: THE STATIC LEVEL IN TILES (perf-30fps-guide.md step 1) ────────────────────────────────────────────────────────
+// On reduced effects (the weak phones, quality.js) the slabs that never change are painted once into tiles of TILE_PX device
+// pixels at the canvas's own scale, and each frame copies only the cells of those tiles that hold stone, whole device pixels
+// to whole device pixels (no resampling: as sharp as drawn live). A moving, crumbling, Volt-gated, spring or net slab, and
+// anything pushed in during play, is still drawn live on top. Measured: perf-30fps-guide.md.
+/** The perf switches the weak-phone probe turns off one at a time (on by default). */
+export const OPT = { tiles: true };
+PERF.opt = OPT;
+const TILE_PX = 1024, CELL_PX = 32;
+const staticSlab = (p) => p._x0 !== undefined && !p.move && !p.crumble && !p.minVolt && !p.spring && !p.net && !p.off;
+const groundSlab = (p, world) => p.h > 26 && p.y + p.h >= world.h - 4; // runs on below the screen (drawInkSlab)
+let _tc = null; // { key, k, T, statics, map: Map<'i,j', {c, rects}>, stable }
+const tileKey = (world) => `${world.level?.id}|${world.platforms.length}|${world.h}|${TUNING.lite ? 1 : 0}|${['tile/stone', 'prop/girder', 'prop/wall-smooth', 'prop/wall-climb'].map((k) => (sprite(k) ? 1 : 0)).join('')}`;
+const buildTile = (tc, world, view, i, j) => {
+  const T = tc.T, x0 = i * T, y0 = j * T, k = tc.k;
+  const c = document.createElement('canvas'); c.width = TILE_PX; c.height = TILE_PX;
+  const x = c.getContext('2d');
+  x.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  const tv = { camX: x0, camY: y0, w: T, h: T, scale: view.scale };
+  const n = TILE_PX / CELL_PX, occ = new Uint8Array(n * n);
+  const mark = (rx, ry, rw, rh) => { // the cells a slab's paint can reach (its box, a lip above it, a girder's overhang below)
+    const c0 = Math.max(0, Math.floor(((rx - 6 - x0) * k) / CELL_PX)), c1 = Math.min(n - 1, Math.floor(((rx + rw + 6 - x0) * k) / CELL_PX));
+    const r0 = Math.max(0, Math.floor(((ry - 8 - y0) * k) / CELL_PX)), r1 = Math.min(n - 1, Math.floor(((ry + rh + 8 - y0) * k) / CELL_PX));
+    for (let r = r0; r <= r1; r++) for (let q = c0; q <= c1; q++) occ[r * n + q] = 1;
+  };
+  for (const p of tc.statics) {
+    const bottom = groundSlab(p, world) ? y0 + T + 80 : p.y + p.h + (p.h <= 26 ? p.h * 0.2 : 0);
+    if (p.x > x0 + T + 8 || p.x + p.w < x0 - 8 || p.y > y0 + T + 12 || bottom < y0 - 12) continue;
+    drawInkSlab(x, p, world, tv, 0);
+    mark(p.x, p.y, p.w, bottom - p.y);
+  }
+  if (x0 < 0) for (const p of tc.statics) if (p.bound && !p.wall && p.x <= 0 && p.y < y0 + T && p.y + p.h > y0) { // the first floor runs on out past the stage's left edge
+    const q = { ...p, x: x0 - 40, w: -x0 + 40 }; drawInkSlab(x, q, world, tv, 0); mark(q.x, q.y, q.w, (groundSlab(p, world) ? y0 + T + 80 : p.y + p.h) - p.y);
+  }
+  // the marked cells as rectangles: runs along each row, then equal runs stacked down
+  const rects = [];
+  let open = new Map();
+  for (let r = 0; r <= n; r++) {
+    const runs = new Map();
+    if (r < n) for (let q = 0; q < n;) { if (!occ[r * n + q]) { q++; continue; } const s0 = q; while (q < n && occ[r * n + q]) q++; runs.set(`${s0},${q}`, [s0, q]); }
+    for (const [key, o] of open) if (!runs.has(key)) { rects.push(o); open.delete(key); }
+    for (const [key, [a, b]] of runs) if (open.has(key)) open.get(key).h += CELL_PX; else open.set(key, { x: a * CELL_PX, y: r * CELL_PX, w: (b - a) * CELL_PX, h: CELL_PX });
+  }
+  return { c, rects };
+};
+/** Draws the static slabs from the tiles; false when it cannot (not reduced effects, a zoom still settling): draw them live. */
+const drawTiles = (ctx, world, view) => {
+  if (!OPT.tiles || !TUNING.lite || !INK || typeof document === 'undefined') return false;
+  const k = ctx.getTransform().a, key = tileKey(world); // (drawPlatforms runs inside dpr x scale: k device px per world unit)
+  if (!_tc || _tc.key !== key || Math.abs(_tc.k - k) > k * 1e-4) {
+    const was = _tc && _tc.key === key ? _tc : null; // the same stage at another scale
+    // a zoom (a new scale) settles for a few frames before its tiles are worth painting; the art loading in only repaints
+    _tc = { key, k, T: TILE_PX / k, statics: world.platforms.filter(staticSlab), map: new Map(), settle: was ? 6 : 0 };
+  }
+  if (_tc.settle > 0) { _tc.settle--; return false; }
+  const m = ctx.getTransform(), T = _tc.T;
+  const i0 = Math.floor((view.camX - 8) / T), i1 = Math.floor((view.camX + view.w + 8) / T), j0 = Math.floor((view.camY - 8) / T), j1 = Math.floor((view.camY + view.h + 8) / T);
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const id = `${i},${j}`;
+    let t = _tc.map.get(id);
+    if (!t) { t = buildTile(_tc, world, view, i, j); _tc.map.set(id, t); }
+    const ox = Math.round(m.e + i * TILE_PX), oy = Math.round(m.f + j * TILE_PX); // the tile's corner in device pixels (T world units = TILE_PX)
+    for (const r of t.rects) {
+      const sx = Math.max(r.x, -ox), sy = Math.max(r.y, -oy), ex = Math.min(r.x + r.w, W - ox), ey = Math.min(r.y + r.h, H - oy);
+      if (ex > sx && ey > sy) ctx.drawImage(t.c, sx, sy, ex - sx, ey - sy, ox + sx, oy + sy, ex - sx, ey - sy);
+    }
+  }
+  ctx.restore();
+  // keep the tiles near the view, drop the rest (a long stage would otherwise keep every tile it passed)
+  if (_tc.map.size > 12) for (const id of [..._tc.map.keys()]) { const [i, j] = id.split(',').map(Number); if (i < i0 - 1 || i > i1 + 1 || j < j0 - 1 || j > j1 + 1) _tc.map.delete(id); }
+  return true;
+};
+
+// ── #perf-6: NO SKY UNDER THE FLOOR (perf-30fps-guide.md step 2) ──────────────────────────────────────────────────────────
+// The still backdrop (reduced effects) was copied over the whole canvas and the floor painted over most of its lower part.
 const drawPlatforms = (ctx, world, view, time) => {
   const vx0 = view.camX - 40, vx1 = view.camX + view.w + 40, vy0 = view.camY - 40, vy1 = view.camY + view.h + 40;
   // a touch screen's camera may look a little left of the stage (game.js TOUCH_LEFT_ROOM: the hero must not start under the
   // stick): the stage's first floor runs on out there, behind its boundary wall
-  if (view.camX < 0) for (const p of world.platforms) if (p.bound && !p.wall && p.x <= 0 && p.y < vy1 && p.y + p.h > vy0) drawInkSlab(ctx, { ...p, x: view.camX - 40, w: -view.camX + 40 }, world, view, time);
+  const tiled = drawTiles(ctx, world, view);
+  if (!tiled && view.camX < 0) for (const p of world.platforms) if (p.bound && !p.wall && p.x <= 0 && p.y < vy1 && p.y + p.h > vy0) drawInkSlab(ctx, { ...p, x: view.camX - 40, w: -view.camX + 40 }, world, view, time);
   for (const p of world.platforms) {
     if (p.x > vx1 || p.x + p.w < vx0 || p.y > vy1 || p.y + p.h < vy0) continue;
+    if (tiled && staticSlab(p)) continue; // (in the tiles)
     if (p.minVolt) { drawThreshold(ctx, p, world, time); continue; }
     if (p.crumble && p.off) { // gone: a dashed ghost where it will come back, filling as it returns
       ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(232,220,192,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(p.x + 2, p.y + 2, p.w - 4, p.h - 4);
