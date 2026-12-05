@@ -10,6 +10,15 @@
 // Selectors start at `html.art-ui` and add the component's own classes, so they
 // outrank the components' scoped rules without !important.
 
+// The kit's inked slate plate (the stage plate's look), for the plates that have no painting of their own: an ink border,
+// a rim in the plate's colour inside it, a dotted slate fill. Takes the place of a tech plate (cut corners, corner marks).
+=ink-slate($rim, $r: 0.4rem, $bw: 0.16rem)
+  clip-path: none
+  border: $bw solid #120e1a
+  border-radius: $r
+  box-shadow: inset 0 0 0 0.12rem $rim, 0 0.14em 0 rgba(10, 8, 18, 0.6)
+  background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, #2d3752, #1d2438)
+
 html.art-ui
   // ── buttons: a painted plate per tone ──
   .f-button
@@ -458,3 +467,59 @@ html.art-ui
       background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, #2d3752, #1d2438)
       color: #ffe680
       text-shadow: 0 0.1em 0 #120e1a
+
+  // ── the first stages' clear banner and the room banner (StageClearBanner): "Stage clear" on the painted plaque, like
+  // the boss's name; the next stage's name in gold under it; the room banner an inked slate plate with a rust rim ──
+  .stage-clear
+    filter: drop-shadow(0 0.3em 0 rgba(10, 8, 18, 0.55))
+    .title
+      clip-path: none
+      border: 0
+      box-shadow: none
+      background: var(--art-plaque) center / 100% 100% no-repeat
+      // the plaque's jagged rim eats the sides: the words keep to the flat plate
+      padding: 3.2vmin 12vmin 3vmin
+      min-width: min(70vw, 20rem)
+      color: #ffd23a
+      text-shadow: 0 0.06em 0 #120e1a, 0.04em 0 0 #120e1a, -0.04em 0 0 #120e1a, 0 -0.04em 0 #120e1a, 0 0.12em 0 #120e1a
+    .next
+      color: #f4ecd6
+      text-shadow: 0 0.1em 0 #120e1a, 0 0 0.25em #120e1a
+      .arrow
+        color: #ffd23a
+  .room-banner, .room-banner.is-gold // (the gold one again: its scoped rule lays the tech plate, corner marks and all, back on)
+    clip-path: none
+    border: 0.18rem solid #120e1a
+    border-radius: 0.4rem
+    box-shadow: inset 0 0 0 0.13rem #e8562a, 0 0.16em 0 rgba(10, 8, 18, 0.7)
+    background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, #2d3752, #1d2438)
+    color: #f4ecd6
+    text-shadow: 0 0.1em 0 #120e1a
+  .room-banner
+    &.is-gold
+      box-shadow: inset 0 0 0 0.13rem #ffd23a, 0 0.16em 0 rgba(10, 8, 18, 0.7)
+      color: #ffe680
+      text-shadow: 0 0.1em 0 #120e1a
+
+  // ── every other plate a Volt Ball session can show: the keyboard-focus prompt, the energy-tank hint, the rewarded
+  // badge, the confirm dialog, the ad-blocked card, the save toast, the window's tabs (a tech plate here reads as another
+  // game's UI; tests/volt/artUiCoverage.test.ts keeps the list complete) ──
+  .focus-prompt
+    +ink-slate(#ffd23a, 0.5rem)
+  .tank-hint
+    +ink-slate(#7fe9ff)
+  .reward-ad-badge
+    +ink-slate(rgba(232, 220, 192, 0.5), 0.3em, 1px)
+  .confirm-dialog .box, .ab-card
+    +ink-slate(rgba(232, 220, 192, 0.55), 0.35rem, 0.22rem)
+  .status-plate.is-ok
+    +ink-slate(#6fd38a)
+  .status-plate.is-warn
+    +ink-slate(#ffd23a)
+  .f-tabs__body
+    +ink-slate(rgba(232, 220, 192, 0.35))
+  .f-tabs__tab:hover .f-tabs__body
+    box-shadow: inset 0 0 0 0.12rem #7fb8ff, 0 0.14em 0 rgba(10, 8, 18, 0.6)
+  .f-tabs__tab.is-active .f-tabs__body
+    box-shadow: inset 0 0 0 0.14rem #ffd23a, 0 0.14em 0 rgba(10, 8, 18, 0.6)
+    background: radial-gradient(circle at 1px 1px, rgba(10, 8, 18, 0.35) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(180deg, #4a4232, #2a2620)
