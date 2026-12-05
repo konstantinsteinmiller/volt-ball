@@ -1,8 +1,8 @@
 {
-  "version": "Volt Ball 0.8.6",
-  "versionId": "2eaab87a-cea6-4133-a295-3b140ffd5814",
-  "when": "2026-12-05T01:54:09.546Z",
-  "inspector": "https://inspector.poki.dev/?game=poki-2eaab87a-cea6-4133-a295-3b140ffd5814",
+  "version": "Volt Ball 0.9.0",
+  "versionId": "f8faa964-14ca-45b3-a17d-0977c0ed0fd1",
+  "when": "2026-12-05T16:11:34.849Z",
+  "inspector": "https://inspector.poki.dev/?game=poki-f8faa964-14ca-45b3-a17d-0977c0ed0fd1",
   "evidence": {
     "sdkInit": {
       "verdict": "pass",
@@ -17,20 +17,20 @@
       "evidence": "fired after a trusted pointer gesture"
     },
     "pauseBracket": {
-      "verdict": "unproven",
-      "evidence": "no gameplayStop when the tab lost the foreground — check by hand whether the game pauses on visibility loss"
+      "verdict": "pass",
+      "evidence": "a gameplayStop followed another tab taking the foreground"
     },
     "commercialBreak": {
-      "verdict": "pass",
-      "evidence": "Event log: commercial break, with \"Force show ads\" on"
-    },
-    "adNotInterrupted": {
-      "verdict": "pass",
-      "evidence": "space, arrow and escape did not end the break"
+      "verdict": "unproven",
+      "evidence": "no commercial break within 180 s of play, even with \"Force show ads\" on"
     },
     "adAudioMuted": {
-      "verdict": "pass",
-      "evidence": "46 sample(s) while the ad video played: worst 0 audible game element(s), 0 running AudioContext(s) — of 0 element(s) + 2 context(s) the game created (the SDK's own 2 ad/probe media excluded)"
+      "verdict": "unproven",
+      "evidence": "no break occurred to sample audio during"
+    },
+    "adNotInterrupted": {
+      "verdict": "unproven",
+      "evidence": "no break occurred to interrupt"
     },
     "gameplayStop": {
       "verdict": "pass",
@@ -38,7 +38,7 @@
     },
     "noDuplicates": {
       "verdict": "pass",
-      "evidence": "sequence: start → stop → start → stop → start → stop → start → stop"
+      "evidence": "sequence: start → stop → start"
     },
     "rewardedBreak": {
       "verdict": "unproven",
@@ -62,7 +62,7 @@
     },
     "noExternal": {
       "verdict": "pass",
-      "evidence": "9 host(s) requested, all Poki or its ad stack"
+      "evidence": "6 host(s) requested, all Poki or its ad stack"
     },
     "cookieLabels": {
       "verdict": "unproven",
@@ -120,7 +120,7 @@
       "match": {},
       "probe": "loadingFinished",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "gameplay-start",
@@ -128,7 +128,7 @@
       "match": {},
       "probe": "gameplayStart",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "gameplay-stop",
@@ -136,15 +136,15 @@
       "match": {},
       "probe": "gameplayStop",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "pause-bracket",
       "module": "SDK Basics",
       "match": {},
       "probe": "pauseBracket",
-      "verdict": "unproven",
-      "action": "already ticked"
+      "verdict": "pass",
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "no-duplicates",
@@ -152,7 +152,7 @@
       "match": {},
       "probe": "noDuplicates",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "no-crashes",
@@ -160,7 +160,7 @@
       "match": {},
       "probe": "noCrashes",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "no-breaking-bugs",
@@ -168,7 +168,7 @@
       "match": {},
       "probe": "noBreakingBugs",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "saves-progress",
@@ -176,7 +176,7 @@
       "match": {},
       "probe": "savesProgress",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "incognito",
@@ -184,7 +184,7 @@
       "match": {},
       "probe": "incognito",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "mobile-playable",
@@ -192,7 +192,7 @@
       "match": {},
       "probe": "mobilePlayable",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "mobile-scaling",
@@ -200,7 +200,7 @@
       "match": {},
       "probe": "mobileScaling",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "mobile-controls",
@@ -208,7 +208,7 @@
       "match": {},
       "probe": "mobileControls",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "no-external",
@@ -216,7 +216,7 @@
       "match": {},
       "probe": "noExternal",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "cookie-labels",
@@ -224,7 +224,7 @@
       "match": {},
       "probe": "cookieLabels",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "username-filter",
@@ -232,7 +232,7 @@
       "match": {},
       "probe": "usernameFilter",
       "verdict": "na",
-      "action": "already ticked"
+      "action": "ticked (not applicable to this game)"
     },
     {
       "id": "chat-moderation",
@@ -240,7 +240,7 @@
       "match": {},
       "probe": "chatModeration",
       "verdict": "na",
-      "action": "already ticked"
+      "action": "ticked (not applicable to this game)"
     },
     {
       "id": "resize-dynamic",
@@ -248,7 +248,7 @@
       "match": {},
       "probe": "resizeDynamic",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "adblock",
@@ -256,7 +256,7 @@
       "match": {},
       "probe": "adblock",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "focus-scroll",
@@ -264,15 +264,15 @@
       "match": {},
       "probe": "focusScroll",
       "verdict": "pass",
-      "action": "already ticked"
+      "action": "ticked (proven by this run)"
     },
     {
       "id": "commercial-breaks",
       "module": "Ad Implementation",
       "match": {},
       "probe": "commercialBreak",
-      "verdict": "pass",
-      "action": "already ticked"
+      "verdict": "unproven",
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "rewarded-breaks",
@@ -280,23 +280,23 @@
       "match": {},
       "probe": "rewardedBreak",
       "verdict": "unproven",
-      "action": "already ticked"
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "ad-audio-muted",
       "module": "Ad Implementation",
       "match": {},
       "probe": "adAudioMuted",
-      "verdict": "pass",
-      "action": "already ticked"
+      "verdict": "unproven",
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "ad-not-interrupted",
       "module": "Ad Implementation",
       "match": {},
       "probe": "adNotInterrupted",
-      "verdict": "pass",
-      "action": "already ticked"
+      "verdict": "unproven",
+      "action": "ticked (not decidable by the harness — your declaration)"
     },
     {
       "id": "pointer-lock",
@@ -304,37 +304,25 @@
       "match": {},
       "probe": "pointerLock",
       "verdict": "na",
-      "action": "already ticked"
+      "action": "ticked (not applicable to this game)"
     }
   ],
   "warnings": [],
   "hosts": [
     [
       "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f.gdn.poki.com",
-      973
+      995
     ],
     [
       "api.poki.io",
       4
     ],
     [
-      "api.poki.com",
-      2
-    ],
-    [
-      "a.poki-cdn.com",
-      10
-    ],
-    [
-      "v.poki-cdn.com",
-      2
-    ],
-    [
-      "t.poki.io",
+      "game-cdn.poki.com",
       5
     ],
     [
-      "game-cdn.poki.com",
+      "a.poki-cdn.com",
       4
     ],
     [
