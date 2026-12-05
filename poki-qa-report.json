@@ -1,8 +1,8 @@
 {
-  "version": "Volt Ball 0.8.4",
-  "versionId": "0f445beb-4146-45f2-a0e7-f5bdc7ea743c",
-  "when": "2026-12-05T00:42:24.622Z",
-  "inspector": "https://inspector.poki.dev/?game=poki-0f445beb-4146-45f2-a0e7-f5bdc7ea743c",
+  "version": "Volt Ball 0.8.5",
+  "versionId": "b7e1979e-7ba6-4483-a157-5e6a5cedef6d",
+  "when": "2026-12-05T00:58:57.305Z",
+  "inspector": "https://inspector.poki.dev/?game=poki-b7e1979e-7ba6-4483-a157-5e6a5cedef6d",
   "evidence": {
     "sdkInit": {
       "verdict": "pass",
@@ -38,7 +38,7 @@
     },
     "noDuplicates": {
       "verdict": "pass",
-      "evidence": "sequence: start → stop → start → stop → start"
+      "evidence": "sequence: start → stop → start"
     },
     "rewardedBreak": {
       "verdict": "unproven",
@@ -311,7 +311,7 @@
   "hosts": [
     [
       "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f.gdn.poki.com",
-      976
+      959
     ],
     [
       "api.poki.io",
@@ -319,7 +319,7 @@
     ],
     [
       "game-cdn.poki.com",
-      4
+      5
     ],
     [
       "a.poki-cdn.com",
