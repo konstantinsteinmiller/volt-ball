@@ -76,6 +76,10 @@ const COARSE = () =>!!window.matchMedia?.('(pointer: coarse)').matches; // a tou
 
 /** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
 const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
+/** Spark's Storm Flutter crosses this soon after the hero's lightning arrival (owner, 5 Dec 2026: 5 s came too late). */
+export const SPARK_FLYBY_DELAY = 2;
+/** Seconds the focusing click rolls the ball forward (a step, not a run). */
+export const NUDGE_S = 0.3;
 /** Stages (1-based play order) whose clear hands over to the next one without a result card (0.6.1 fit test: 19 % of the players
  *  who cleared Spark quit on its card). From stage 4 on, the card with its medals and secrets map comes back. */
 export const SEAMLESS_UNTIL = 3;
@@ -96,6 +100,34 @@ export const flybyFor = (i) => {
 };
 /** The stage right after the FIRST boss: the Storm Flutter crosses again, and this time it mocks the hero (bubble + cackle). */
 export const tauntsAt = (i) => i > 0 && i === LEVELS.findIndex((l) => l.boss) + 1;
+/**
+ * SPARK'S SECOND CROSSING (owner, 5 Dec 2026): the ball comes within this far of Spark's exit gate and the Storm Flutter sweeps over
+ * once more, mocking the hero as on the stage after the first boss (bubble + cackle), then gone off to the right. Once a session.
+ */
+export const SPARK_TAUNT_AT = 900;
+/** From this stage on (Conductor, in play order) a B-side door is open on the first visit; before it, only once the stage is cleared. */
+export const BSIDE_OPEN_AT = LEVELS.findIndex((l) => l.id === 2);
+/** The key legend stays on Spark until the ball is this far along it (owner, 5 Dec 2026), whatever has been pressed. */
+export const LEGEND_HOLD = 0.5;
+/** Gap Run's place in play order: the stage that introduces the dash (its charged field) and the burst (its vault). */
+export const GAP_RUN_AT = LEVELS.findIndex((l) => l.id === 14);
+/** How near a charged field or a burst-only switch the ball comes before its button appears (the tips arm from about here). */
+export const SKILL_INTRO_REACH = 430;
+/**
+ * THE SKILL BUTTONS ARRIVE WITH THEIR LESSON (owner, 5 Dec 2026: "hide the dash button until it is introduced in the charged field
+ * tutorial, then the button appears and takes the player's interest; the burst the same way, at the switch behind the bars"). Which
+ * of the dash and the burst are on screen: both from the first stage past Gap Run on (and on any stage once Gap Run was cleared),
+ * neither before it; on Gap Run itself each from the moment the ball comes up to the thing that needs it. `shown` is the session's
+ * record (a retry of Gap Run keeps what it was shown). Pure: tested.
+ */
+export const skillsShown = (stage, unlocked, ball, world, shown = { dash: false, radial: false }) => {
+  if (stage > GAP_RUN_AT || unlocked > GAP_RUN_AT + 1 || stage < 0) return { dash: true, radial: true };
+  if (stage < GAP_RUN_AT) return { dash: shown.dash, radial: shown.radial };
+  const near = (x, y) => x - ball.cx < SKILL_INTRO_REACH && Math.abs(y - ball.cy) < 260;
+  const dash = shown.dash || (world.zaps || []).some((z) => near(z.x, z.y + z.h - 40)) || (world.dashGaps || []).some((d) => ball.cx > d.x - 300);
+  const radial = shown.radial || (world.switches || []).some((q) => q.burst && near(q.x, q.y));
+  return { dash, radial };
+};
 
 export class Game {
   /**
@@ -253,7 +285,13 @@ export class Game {
     // counts touchend / click (not pointerdown) as the activation. resume() itself skips while an ad holds the gate.
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, () => this.audio.resume(), { capture: true, passive: true, signal: this._ac.signal });
     // inside a portal iframe, keys go to the portal page until the frame has focus
-    if (window.top !== window.self) window.addEventListener('pointerdown', () => window.focus(), { capture: true, passive: true, signal: this._ac.signal });
+    // (0.8.6 fit test: 24 % of the desktop players never left the spawn. The click that gives the game its focus also rolls the
+    // ball a step, so the first click is already play: FocusPrompt.vue says "click to play")
+    if (window.top !== window.self) window.addEventListener('pointerdown', (e) => {
+      const unfocused = !document.hasFocus();
+      window.focus();
+      if (unfocused && e.pointerType === 'mouse' && this.phase === 'playing' && !this.held) this.nudgeT = NUDGE_S;
+    }, { capture: true, passive: true, signal: this._ac.signal });
     this.loadLevel(clamp(this.prism_state.currentLevel | 0, 0, LEVELS.length - 1));
     this.start();
   }
@@ -454,7 +492,35 @@ export class Game {
     this.dashFlash = this.time;
   }
 
-  _moveDir() { const kd = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0); const d = kd + this.uiMove + this.pad.move; return d > 0 ? 1 : d < 0 ? -1 : 0; }
+  _moveDir() {
+    const kd = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0); const d = kd + this.uiMove + this.pad.move;
+    if (!d && this.nudgeT > 0) return 1; // the click that gave the game its focus also takes a step (FocusPrompt.vue)
+    return d > 0 ? 1 : d < 0 ? -1 : 0;
+  }
+
+  /** Which skill buttons are on screen (skillsShown), and the key legend to match; written to the shell change-only. */
+  _skills() {
+    const m = this._skillMemo ||= { dash: false, radial: false };
+    if (m.dash && m.radial && this._skillSent) return; // (both out: nothing can change until the next stage)
+    const s = this.rush || this.editor?.enabled ? { dash: true, radial: true } : skillsShown(this.prism_state.currentLevel, this.prism_state.unlockedCount | 0, this.player, this.world, m);
+    if (m.dash === s.dash && m.radial === s.radial && this._skillSent) return;
+    const fresh = this._skillSent ? (s.dash && !m.dash ? 'dash' : s.radial && !m.radial ? 'radial' : null) : null;
+    m.dash = s.dash; m.radial = s.radial; this._skillSent = true;
+    this.ui.skills?.({ dash: s.dash, radial: s.radial, fresh });
+    if (fresh) { this.audio.tutBirth?.(); this.juice.kick(2); }
+    this._showLegend();
+  }
+
+  /** The stage's key legend, without a skill whose button has not appeared yet. */
+  _showLegend() {
+    if (this.rideLegend) return;
+    const m = this._skillMemo, lv = LEVELS[this.prism_state.currentLevel];
+    const legend = (lv?.legend || []).filter((k) => !m || (k !== 'dash' || m.dash) && (k !== 'radial' || m.radial));
+    const key = legend.join(',');
+    if (key === this._legendKey) return;
+    this._legendKey = key;
+    this.ui.showKeymap(legend.length ? legend : null);
+  }
 
   // Standard-mapping gamepad (plan A2): stick/D-pad move, A jump, X beam (hold),
   // B radial (hold), RB/RT dash, Start pause. Polled once per frame, edge-
@@ -497,7 +563,9 @@ export class Game {
     for (const t of this.world.tanks) if (found.includes(t.id)) t.taken = true; // each tank is found once, ever
     // a B-side whose core is won stays shut; one on a stage never cleared is LOCKED (0.7.5 fit test: the Generator Yard summit door
     // pulled first-time players into a no-hit room past the exit — "clear this stage to open")
-    const cleared = this.prism_state.unlockedCount > i + 1;
+    // ...but only on the stages before Conductor (owner, 5 Dec 2026: by Conductor the player has learnt the basics, and its door
+    // stands open on the first visit)
+    const cleared = this.prism_state.unlockedCount > i + 1 || i >= BSIDE_OPEN_AT;
     for (const d of this.world.warps || []) { d.sealed = this._bsideWon(d); d.locked = !d.sealed && !cleared; }
     this.input.beamHeld = this.input.radialHeld = false;
     this.dbgHold.beam = this.dbgHold.radial = this.dbgHold.up = this.dbgHold.down = false;
@@ -512,10 +580,12 @@ export class Game {
     const sky = this.rush || this.world.flight || (this._flybys ||= new Set()).has(i) ? null : flybyFor(i);
     if (sky) {
       this._flybys.add(i);
-      this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -FLYBY.delay, dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
+      // (its clock runs from the arrival: it stands still while beginSpawn holds the stage)
+      this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -(LEVELS[i].id === 1 ? SPARK_FLYBY_DELAY : FLYBY.delay), dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
       void loadArt(flybyArt(sky)).catch(() => {}); // its rig pieces: fetched now, small, never blocking
     }
-    loadHooks(this, this.rush || this.host.editor ? 0 : LEVELS[i].id, this._hooksSeen ||= new Set()); // Spark's attention hooks (hooks.js)
+    // (off in the boss rush and while the F2 editor is open — not in every dev build, which hid them from the owner's own playtests)
+    loadHooks(this, this.rush || this.editor?.enabled ? 0 : LEVELS[i].id, this._hooksSeen ||= new Set()); // Spark's attention hooks (hooks.js)
     this.ui.banner?.(null); // (a room's banner never follows the ball into another stage)
     this.bside = null; this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
@@ -529,7 +599,7 @@ export class Game {
     this.introT = this.world.boss ? (retry ? 0.4 : GT.bossIntroTime) : 0;
     this.ui.hideMessage(); this.ui.closeModal(); this.ui.hideHint?.(); this.hintT = 0;
     if (i !== this.deathLevel) { this.deathLevel = i; this.deathsHere = 0; } // a fresh stage starts the count again
-    this.ui.showKeymap(lv.legend || null);
+    this._legendKey = null; this._skillSent = false; this._legendFree = false; this._skills(); this._showLegend();
     if (this.world.boss && !retry) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else if (this.world.boss) this.ui.showBossBar?.();
     else this.ui.hideBoss();
@@ -681,7 +751,9 @@ export class Game {
     // (real time, not the world's: it also crosses while a first lesson holds the world still — the player who has not pressed
     // anything yet is the one it is for)
     // ...but it waits while a lesson has the world slowed or stopped: the bird must not cross the lesson's countdown (playtest-flaws)
+    if (active && this.phase === 'playing' && !this.held && !slowed) this._sparkTaunt();
     if (this.flyby && active && this.phase === 'playing' && !this.held && !slowed) this._stepFlyby(dt);
+    if (this.nudgeT > 0) this.nudgeT -= dt;
     this.acc += gdt;
     const ps = PERF.on ? performance.now() : 0;
     while (this.acc >= FIXED) { if (active && this.phase === 'playing') this._step(FIXED); this.acc -= FIXED; }
@@ -727,6 +799,16 @@ export class Game {
   _anyInput() {
     const k = this.keys, P = this.pad;
     return !!(this._moveDir() || k.up || k.beam || k.radial || this.uiHold.beam || this.uiHold.radial || this.mouse.beam || this.mouse.radial || this.uiRise || P.move || P.beam || P.radial);
+  }
+
+  /** Spark's second crossing: the Storm Flutter mocks the hero as the exit gate comes into view (SPARK_TAUNT_AT), once a session. */
+  _sparkTaunt() {
+    if (this._sparkTaunted || this.flyby || this.rush || this.editor?.enabled) return;
+    const lv = LEVELS[this.prism_state.currentLevel], e = this.world.exit, p = this.player;
+    if (!lv || lv.id !== 1 || !e || !p.alive || p.cx < e.x - SPARK_TAUNT_AT) return;
+    this._sparkTaunted = true;
+    this.flyby = { archetype: 'diver', taunt: true, laughed: false, t: 0, dur: FLYBY.dur, bolt: 0, struck: false, seed: 41, boltX0: 0, boltY0: 0, boltX: 0 };
+    void loadArt(flybyArt('diver')).catch(() => {});
   }
 
   /** The sky hook's clock: it waits out its delay, throws its bolt at the bottom of the swoop, and is gone. */
@@ -876,6 +958,10 @@ export class Game {
     const sx = (p.cx - view.camX) / view.w, sy = (p.cy - view.camY) / view.h;
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
+    // ...and on Spark it stays up until the ball is half way along (LEGEND_HOLD), even with every key already pressed
+    const lh = this.prism_state.currentLevel === 0 && !this._legendFree && (this._progress() ?? 0) < LEGEND_HOLD;
+    if (!lh && this.prism_state.currentLevel === 0) this._legendFree = true; // (once past half way: for the rest of the attempt)
+    if (lh !== this._legendHold) { this._legendHold = lh; this.ui.legendHold?.(lh); }
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
       heroHidden: this.heroHidden, flyby: this.flyby, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
       ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
@@ -936,7 +1022,7 @@ export class Game {
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
     const pl = this.player;
-    if (pl.justJumped) { this.audio.jump(); this.juice.jumpPuff(pl.cx, pl.y + pl.h); }
+    if (pl.justJumped) { this.audio.jump(); this.juice.jumpPuff(pl.cx, pl.y + pl.h); this.an?.firstJump?.(); }
     if (pl.justWallJumped) { this.audio.wallJump(); this.juice.wallSpark(pl.wallJumpX ?? pl.cx, pl.cy, 10); this._wjChain = (this._wjChain | 0) + 1; this.an?.wallJump(this._wjChain); }
     else if (pl.onGround) this._wjChain = 0;
     if (pl.justDashed) { this.audio.dash(); this.juice.dash(pl.cx, pl.cy); }
@@ -1104,6 +1190,7 @@ export class Game {
       if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); }
     }
     this._hud();
+    this._skills();
   }
 
   _beamSwitches() {

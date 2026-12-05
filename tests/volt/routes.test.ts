@@ -78,9 +78,11 @@ describe('stages 1–3: every route clears, every gate holds', () => {
     }, (p) => p.onGround && p.x > SO + 1000 && p.y < 690, 12, (w) => { w.enemies = []; });
     expect(r.ok, at(r)).toBe(true)
   })
-  it('L1 gate is NOT skippable with single jumps (and has no wall to climb)', () => {
-    const r = run(0, SO + 300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 }), (p) => p.x > SO + 720, 6, (w) => { w.enemies = []; })
-    expect(!r.ok, at(r)).toBe(true)
+  // (0.8.6 fit test: 46 players stopped at the 230-tall gate that asked for a double jump; owner, 5 Dec 2026: "lower it, so everyone
+  // can pass" — the double jump is found, not taught)
+  it('L1 gate: plain single jumps clear it', () => {
+    const r = run(0, SO + 300, 678, (p, st) => ({ move: 1, jump: p.onGround && st.t % 0.4 < 0.05 && !(st.dj = false) }), (p) => p.x > SO + 720, 6, (w) => { w.enemies = []; })
+    expect(r.ok, at(r)).toBe(true)
   })
   it('L1 teach: wall-jump the chimney to the block top', () => {
     const r = run(0, SO + 1300, 678, chimney(1, SO + 1406), (p) => p.onGround && p.y + p.h <= 381 && p.x >= SO + 1500, 10);

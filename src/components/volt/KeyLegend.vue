@@ -3,7 +3,8 @@
  * The per-stage key legend (plan A2): each stage lists only the actions it
  * teaches (`legend` in levels.js). A key cap lights while held, an action's
  * label turns green once it has been used, and when every action has been
- * used the legend slides away. Desktop only — touch devices have the pad.
+ * used the legend slides away — on Spark not before the ball is half way along (screens.legendHold, owner 5 Dec 2026: the floor
+ * under it is solid there, it hides nothing). Desktop only — touch devices have the pad.
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -52,8 +53,15 @@ watch(() => ({ ...screens.active }), (a) => {
   if (!legend) return
   const act: Record<LegendId, boolean> = { move: a.left || a.right, jump: a.jump, dash: a.dash, beam: a.beam, radial: a.radial, punch: a.beam, eject: a.radial }
   for (const id of legend) if (act[id] && !used.value[id]) used.value = { ...used.value, [id]: true }
-  if (!hideTimer && legend.every((id) => used.value[id])) hideTimer = setTimeout(() => { hidden.value = true }, 1800)
+  maybeHide()
 })
+watch(() => screens.legendHold, () => maybeHide())
+/** Every action used, and nothing holding it: it slides away after a moment. */
+function maybeHide (): void {
+  const legend = screens.legend
+  if (!legend || hideTimer || screens.legendHold || !legend.every((id) => used.value[id])) return
+  hideTimer = setTimeout(() => { hideTimer = null; if (!screens.legendHold) hidden.value = true }, 1800)
+}
 </script>
 
 <template lang="pug">

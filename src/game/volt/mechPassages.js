@@ -13,6 +13,8 @@ import { openStage } from './towers.js';
  * jump (298) so it takes a wall jump; the opening is twice the ball's height (42) and lower than the suit.
  */
 export const GATE_HOLE = [330, 430];
+/** Gap Run's charged field: how wide it is (tips.js shows a ghost dashing through it). */
+export const ZAP_W = 70;
 
 const kit = (level, atX, floorY) => {
   const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
@@ -28,9 +30,14 @@ const kit = (level, atX, floorY) => {
     dashgap: (u, w, up = 0) => add('dashGaps', { x: X(u), w, y: Y(0), up }),
     // a CHARGED FIELD `w` wide under a ceiling `h` up: the floor and the ceiling arc into each other. Walk in or jump in and it
     // bites hard and throws you back; a dash crosses it untouched (game.js). The ceiling block keeps anyone from going over.
-    zap: (u, w, h) => {
+    // With `hatch`, the block has an opening at GATE_HOLE's heights, like the one over a steel barricade: the stone under it is
+    // climbed by wall jumps, so a ball that cannot make the dash still gets through (owner, 5 Dec 2026: "an escape hatch").
+    zap: (u, w, h, hatch = false) => {
       add('zaps', { x: X(u), y: Y(h), w, h });
-      plat({ x: X(u) - 20, y: Y(h) - 1600, w: w + 40, h: 1600 });
+      if (!hatch) { plat({ x: X(u) - 20, y: Y(h) - 1600, w: w + 40, h: 1600 }); return; }
+      const [lo, hi] = GATE_HOLE;
+      plat({ x: X(u) - 20, y: Y(lo), w: w + 40, h: lo - h, wall: true, gateHole: true });
+      plat({ x: X(u) - 20, y: Y(hi) - 1600, w: w + 40, h: 1600, wall: true, slick: true });
     },
     // a switch only a burst reaches, walled in on all sides: a cavity (floor, two walls, a lid) of `w` x `h` inside
     vault: (u, w, h, switchU, switchV, door, v0 = 0) => {
@@ -301,9 +308,9 @@ const PASSAGES = {
     k.ground(0, 660);
     k.crag(60, 70, 110);                            // a step up and down on the way in (owner: the yards were flat floor)
     k.capsule(115, 110);                            // ...with its capsule on top
-    // THE FIELD: 87 across (owner, 4 Dec 2026: 150 was too wide to cross easily with one dash — 42 % narrower, same centre),
-    // under a ceiling 130 up (no going over it)
-    k.zap(362, 87, 130);
+    // THE FIELD: 70 across (owner, 4 Dec 2026: 150 was too wide to cross easily with one dash — 87; 5 Dec 2026: 20 % less again,
+    // same centre), under a ceiling 130 up, with a hatch in it at the steel door's heights (the way over for a ball that cannot dash it)
+    k.zap(371, ZAP_W, 130, true);
     k.sign(250, 'dash');                            // ...and before it a sign with the dash button (roadmap #13: a reminder that outlasts the tip)
     k.capsule(560, 40);                             // ...and a capsule for having crossed it
     k.pit(660, 540); k.dashgap(660, 540);           // a jump and a double jump carry less than this: the dash adds the rest
@@ -319,11 +326,16 @@ const PASSAGES = {
   { atX: 2680, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
     k.beacon(120);                                   // a checkpoint at each yard's door (the first stages never restart)
     k.hint(300, 200, 'radial');
-    k.capsule(210, 40);                              // a refill before the walker (0.6.1: Gap Run's lives ran dry here — 50 % along)
-    k.foe('shielded', 380, 40, { x1: 300, x2: 520 });
+    k.capsule(210, 40);                              // a refill before the vault (0.6.1: Gap Run's lives ran dry here — 50 % along)
+    // a painted sign before the vault: the burst button and a switch lit through a wall (0.8.6 fit test: the vault was where Gap
+    // Run's players stood longest; owner, 5 Dec 2026: "a painted sign that tells the player to use the burst on the switch")
+    k.sign(520, 'burst');
     k.vault(640, 130, 120, 735, 50, 'static-door');
     k.crag(850, 90, 70);                             // a block to hop between the vault and its door
     k.gateDoor(1000, 'static-door');
+    // (no shielded walker in this yard any more: it stood before the vault, and the burst button appears AT the vault, where it is
+    // first needed — game.js skillsShown. Past the door there is no room for its patrol before the armor yard's cut, and the armor
+    // yard's own shielded walker teaches popping a shield with the burst right after.)
     k.capsule(1120, 40);
     // through the door: two ledges up to the yard's big capsule
     k.ledge(1170, 130, 120);

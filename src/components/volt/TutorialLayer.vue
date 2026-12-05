@@ -18,7 +18,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { riding, tipState, tutor, voltGame } from '@/game/volt/host'
-import { CANVAS_FONT, TUT_TEXT, HINT_MODE } from '@/game/volt/render.js'
+import { CANVAS_FONT, TUT_TEXT, HINT_MODE, drawChargeGauge, chargeLoop } from '@/game/volt/render.js'
 import { prefs } from '@/use/usePrefs'
 import { artUrl } from '@/game/volt/art.js'
 import { primaryCode, type Action } from '@/game/volt/keyBindings'
@@ -289,7 +289,8 @@ const paint = (ctx: CanvasRenderingContext2D, own: boolean): void => {
     const hudBottom = rectOf('.volt-hud')?.bottom ?? 0
     const gx = Math.max(70, Math.min(W - 70, ball.x)), gy = Math.max(hudBottom + s * (R.hold ? 3.4 : 1.8), ball.y - ballR - s * (R.hold ? 3 : 2.6))
     if (R.hold) {
-      drawHoldRing(ctx, gx, gy, s * 2, R.holdProg, clock)
+      if (R.coach === 'beam') drawChargeGauge(ctx, gx, gy, s * 2, R.holdProg > 0 ? R.holdProg : chargeLoop(clock), calm ? 0 : clock)
+      else drawHoldRing(ctx, gx, gy, s * 2, R.holdProg, clock)
       drawTag(ctx, tapNow ? TUT_TEXT.tap : gt.hold, gx, gy - s * 2 - 14, tapNow ? COL.SULFUR : COL.CREAM, font, Math.round(s * 0.7)) // above the ring: never over the ball
     }
     // the wall jump is THREE inputs (owner, 3 Dec 2026: "nothing teaches that wall jumps are possible by jumping and sticking to the
@@ -409,12 +410,14 @@ const drawTip = (ctx: CanvasRenderingContext2D, tip: any, S: (x: number, y: numb
     if (sub && !tip.ghost) drawPointer(ctx, sub.x, sub.y, sub.r, W, H, time) // (a ghost shows the move itself: no big arrow — roadmap #12)
   }
   if (tip.seq && shown) { // a move made of several presses (the dash gap: jump, jump, dash; the wall jump): all of them in a row over the ball
+    if (tip.seq.length === 1 && tip.seq[0] === 'beam') drawChargeGauge(ctx, ball.x, ball.y - 120, 50, chargeLoop(clock), time)
     drawSeq(ctx, m, tip.seq, ball.x, ball.y - 120, 22, time, glyphText(), font)
   }
   if (chip) { // the HUD chip that answers it: a finger on it, and its key on a keyboard or pad
     finger(ctx, chip, time, false, 0)
     if (m !== 'touch') drawGlyph(ctx, m, tip.coach, chip.left + chip.width / 2, chip.bottom + 34, 20, true, glyphText(), font)
   } else if ((tip.coach === 'beam' || tip.coach === 'dash' || tip.coach === 'radial') && !tip.seq) {
+    if (tip.coach === 'beam') drawChargeGauge(ctx, ball.x, ball.y - 90, 46, chargeLoop(clock), time)
     drawGlyph(ctx, m, tip.coach, ball.x, ball.y - 90, 20, true, glyphText(), font)
     if (btn) finger(ctx, btn, time, false, 0)
   }
@@ -436,7 +439,7 @@ const drawArmorDemo = (ctx: CanvasRenderingContext2D, d: { t: number; perch: { x
   drawGhost(ctx, [{ x: d.perch.x, y: d.perch.y, s: 0, d: 0, f: dir, press: null }], 0, S, R, 1, calm ? 0 : d.t)
   // its charge ring: a sliver for the short shot, all the way round for the full one
   const ring = t < 0.4 ? t / 0.4 * 0.18 : t < 0.6 ? 0.18 : t > 1.5 && t < 2.8 ? Math.min(1, (t - 1.5) / 1.2) : t >= 2.8 && t < 2.9 ? 1 : 0
-  if (ring > 0) drawHoldRing(ctx, gc.x, gc.y, R * 1.55, ring, d.t)
+  if (ring > 0) drawChargeGauge(ctx, gc.x, gc.y, R * 1.55, ring, calm ? 0 : d.t) // (the hero's own ring: six cells, light blue when full)
   // the short shot and its ✗
   if (t >= 0.4 && t < 0.6) inkBolt(ctx, gc.x + dir * R, gc.y, edge, gc.y, ((d.t * 30) | 0), COL.SULFUR, 3)
   if (t >= 0.55 && t < 1.35) { const k = (t - 0.55) / 0.8; drawCross(ctx, bc.x, bc.y, 24 * easeOutBack(Math.min(1, k * 4)), k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25) }

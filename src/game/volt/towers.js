@@ -12,6 +12,12 @@ export const ROOM_W = 600;
 const IN = 160;               // where the rooms start, from atX
 const HOLE = 140;             // the hatch in a ceiling
 const SLAB = 24;
+/**
+ * A tower's WAY ROUND (owner, 5 Dec 2026: "make the tower climb optional, with an escape route one jump reaches, so a player who
+ * struggles in the climb can go on with the level"): an opening through the first room's far side — the chimney's panel and the
+ * tower's far wall — from this sill to this lintel above the ground. One jump (149) clears the sill; it lets out into the chute.
+ */
+export const BYPASS = [60, 160];
 
 /**
  * The room kit. Each gets `k`, the builder for its own frame, and returns nothing; `h` is its height. `mid` rooms get a ceiling
@@ -20,7 +26,8 @@ const SLAB = 24;
 export const ROOMS = {
   // WALL KICK: a narrow shaft between a panel and a pillar; walk under the pillar, kick up
   chimney: { h: 380, build: (k) => {
-    k.wall(0, 0, 380, 18);
+    if (k.bypass) { k.wall(0, 0, BYPASS[0], 18); k.wall(0, BYPASS[1], 380, 18); } // (the way round goes through this panel)
+    else k.wall(0, 0, 380, 18);
     k.wall(HOLE, 100, 380, 24);
     k.capsule(79, 220, true); // a BIG one: every climb opens here, and a first climb ran dry in it (playtest-flaws)
   } },
@@ -216,7 +223,8 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
  * Cut a tower into `level` at `atX`, whose ground there is at `floorY`. `rooms` are ROOMS keys, bottom to top, ending with
  * 'summit'. Returns the level.
  */
-export const addTower = (level, { id, atX, floorY, rooms }) => {
+export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summitTank = null }) => {
+  if (bypass && (rooms[0] !== 'chimney')) throw new Error(`${id}: a way round needs a chimney first`);
   openStage(level, atX);
   const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
   const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
@@ -228,6 +236,7 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
     const X = (u, w = 0) => atX + IN + (mirrored ? ROOM_W - u - w : u);
     const Y = (v) => floorY - (b + v);
     const k = {
+      bypass: bypass && i === 0,
       slab: (u, top, w, h = 16, extra) => plat({ x: X(u, w), y: Y(top), w, h, ...extra }),
       wall: (u, v0, v1, w) => plat({ x: X(u, w), y: Y(v1), w, h: v1 - v0, wall: true }),
       mover: (u, top, w, m) => plat({ x: X(u, w), y: Y(top), w, h: 18, move: { x2: X(u, w), y2: Y(m.top2), period: m.period }, power: m.power }),
@@ -246,7 +255,8 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
       // the door to this climb's B-side room (bsides.js): its base stands at (u, v)
       warp: (u, v) => add('warps', { id: `${rid}-door`, x: X(u), y: Y(v), w: 44, h: 72, tower: id }),
       beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
-      tank: (u, v) => add('tanks', { id: `${rid}-tank`, x: X(u), y: Y(v) }),
+      // (`summitTank`: a climb that lost rooms keeps its summit tank's old id — saves list the tanks found by id)
+      tank: (u, v) => add('tanks', { id: room.summit && summitTank ? summitTank : `${rid}-tank`, x: X(u), y: Y(v) }),
       updraft: (u, v0, w, h) => add('updrafts', { x: X(u, w), y: Y(v0 + h), w, h }),
       // (u, top): the enemy's left edge and the height of its TOP
       enemy: (e, u, top) => {
@@ -272,7 +282,10 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
   // the ground under the whole cut, and the two outer walls
   plat({ x: atX, y: floorY, w: TOWER_W, h: level.h - floorY });
   plat({ x: atX + IN - 40, y: floorY - roof, w: 40, h: roof - 110, wall: true, slick: true });
-  plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip, wall: true, slick: true });
+  if (bypass) { // the far wall with the way round through it (BYPASS): the sill is stone, the rest slick as ever
+    plat({ x: atX + IN + ROOM_W, y: floorY - BYPASS[0], w: 40, h: BYPASS[0], wall: true });
+    plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip - BYPASS[1], wall: true, slick: true });
+  } else plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip, wall: true, slick: true });
   // the reward on the way down the chute, and the beacon at the door
   const chuteX = atX + IN + ROOM_W + 40 + 80;
   add('capsules', { x: chuteX, y: floorY - lip * 0.4, big: false });
@@ -281,6 +294,6 @@ export const addTower = (level, { id, atX, floorY, rooms }) => {
   add('signs', { x: atX + 62, y: floorY, kind: 'climb' });
 
   level.top = Math.min(level.top || 0, floorY - roof - 80);
-  (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof });
+  (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof, bypass });
   return level;
 };

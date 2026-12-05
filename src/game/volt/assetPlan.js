@@ -74,6 +74,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.exit, 'prop/extractor-off', 'prop/extractor-on', 'prop/extractor-full', ...PUMP_ART);
   add(level.signs?.length, 'ui/sign-double', 'prop/sign-climb');
   add(level.signs?.some((s) => s.kind === 'dash'), 'ui/ctl-dash', 'ui/sign-dash');
+  add(level.signs?.some((s) => s.kind === 'burst'), 'ui/ctl-burst', 'ui/sign-burst');
   add(level.chargeHints?.length, 'ui/ctl-beam');
   add(level.flight, ...AIR_ART);
   add(level.mechs?.length, ...MECH_ART);

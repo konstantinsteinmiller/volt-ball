@@ -2,8 +2,9 @@
 // each one a short beat with ONE job:
 //
 //   move      the ball rolls a ghost of itself to the right; the ▶ input glows
-//   double    THE jump lesson (one, not a single and then a double): a freeze-frame before the hop step; the ghost
-//             jumps, jumps again in mid-air and lands on top of the gate
+//   jump      (0.8.6 fit test: 42 touch players never got past the first knee-high block) the ball is pushed against a wall one
+//             jump clears and has never jumped: the jump input glows (the touch button breathes, a finger taps it), the world
+//             runs. The double jump has no lesson any more (owner, 5 Dec 2026): it is found
 //   energy    THE ONE BAR: the Volt bar is born out of the ball (it was hidden until now),
 //             stamps ♥ LIFE = ⚡ AMMO, and the first charge visibly pours out of that bar
 //             into the ball; the kill's capsules fly back into it
@@ -36,13 +37,34 @@ import { Player } from './player.js';
 import { SPARK_OPEN as SO } from './levels.js';
 
 const T = TUNING;
-export const TUT_LESSONS = ['move', 'double', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
+export const TUT_LESSONS = ['move', 'jump', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
 /** The run is over once these are learned (the others are opportunistic beats). */
-export const TUT_CORE = ['move', 'double', 'energy', 'walljump', 'dash', 'armor'];
+export const TUT_CORE = ['move', 'energy', 'walljump', 'dash', 'armor'];
 
 const STEP = 1 / 120;
 /** Seconds on Spark without moving before the ▶ coach shows (roadmap #12: the player finds the controls first). */
 export const MOVE_WAIT = 4;
+/** ...on a keyboard (0.8.6 fit test: 24 % of the desktop players never moved 170 units from the spawn, against 9 % of the phones):
+ *  the arrow / WASD keys show beside the ball much sooner. */
+export const MOVE_WAIT_KEYS = 1.5;
+/** Seconds pushed against a wall one jump clears, never having jumped, before the jump coach shows. */
+export const JUMP_WAIT = 1.2;
+/** The tallest step the jump coach answers (a jump rises 149; taller is the double jump's or the wall's business). */
+export const JUMP_STEP = 140;
+/** The solid the ball (on the ground) is pushed against in direction `dir`, if it is a step one jump clears; else null. */
+export const stepAhead = (p, world, dir) => {
+  if (!dir || !p.onGround) return null;
+  const feet = p.y + p.h;
+  for (const s of world.platforms) {
+    if (s.bound || s.off || s.move || s.phase) continue;
+    const gap = dir > 0 ? s.x - (p.x + p.w) : p.x - (s.x + s.w);
+    if (gap < -2 || gap > 6) continue;
+    const rise = feet - s.y;
+    if (rise < 12 || rise > JUMP_STEP || s.y + s.h < feet - 4) continue;
+    return s;
+  }
+  return null;
+};
 /** The least time (s) a freeze-frame lesson stays up before a press can dismiss it (counted from the end of the slow-down). */
 export const MIN_FREEZE = 1.5;
 /**
@@ -56,8 +78,6 @@ export const rampScale = (t, floor = 0) => (t >= RAMP ? floor : floor + (1 - flo
 /** Game seconds that pass during a whole ramp to a stop: ∫(1-u)² over RAMP = RAMP / 3. A lesson that must stop the hero at a
  *  spot arms this much travel early (`ahead`). */
 export const RAMP_TRAVEL = RAMP / 3;
-/** Where the hero's feet will be once a ramp that starts now has stopped the world (running right). */
-const ahead = (p) => p.x + p.w + Math.max(0, p.vx) * RAMP_TRAVEL;
 /** No two freezes within this many seconds of each other: a beat that would arm sooner shows without stopping the world. */
 export const FREEZE_GAP = 10;
 /** ...unless the player clearly means it: this many clicks or taps in a row, each within SKIP_GAP seconds of the last. */
@@ -105,15 +125,6 @@ export const recordGhost = (world, start, policy, goal, maxT = 3) => {
 const once = (st, k) => (st[k] ? false : (st[k] = true));
 export const DEMOS = {
   move: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true }, () => ({ move: 1 }), (q) => q.x > p.x + 230, 1.4),
-  // the step and the gate behind it in one move: jump before the step, jump AGAIN at the top, land on the gate (a block
-  // past one jump; the real physics)
-  double: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true, facing: 1 },
-    (q, st) => {
-      const out = { move: st.j2 && q.x + q.w / 2 > SO + 622 && !q.onGround ? -1 : 1 }; // over the block: ease off so it LANDS on it
-      if (q.onGround && !st.j1 && q.x + q.w >= SO + 400) { st.j1 = true; out.jump = true; }
-      else if (st.j1 && !st.j2 && !q.onGround && q.vy > -140) { st.j2 = true; out.jump = true; }
-      return out;
-    }, (q) => q.onGround && q.y + q.h <= 492 && q.x > SO + 600, 3),
   // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the block
   walljump: (w) => recordGhost(w, { x: SO + 1435, y: 678, onGround: true }, (q, st) => {
     st.dir ??= 1;
@@ -133,9 +144,9 @@ export const DEMOS = {
 export const ARM = {
   // roadmap #12 (owner, 4 Dec 2026: "let the player find out the base controls on his own first"): no prompt at the landing any
   // more — only a player who has not moved after MOVE_WAIT seconds gets the live ▶ coach (no lightbox, the world runs)
-  move: (p, s) => s.time > MOVE_WAIT,
-  // short of the hop step (stage 1), standing — measured where the slow-down will have stopped the hero
-  double: (p) => p.onGround && ahead(p) > SO + 318 && ahead(p) < SO + 420,
+  move: (p, s) => s.time > (s.touch ? MOVE_WAIT : MOVE_WAIT_KEYS),
+  // pushed against a step one jump clears for a moment, never having jumped (s.pushT: tutorial.postStep)
+  jump: (p, s) => s.pushT >= JUMP_WAIT,
   energy: (p, s) => (p.onGround && p.x > SO + 875) || s.beam || s.hit || p.volt < 70,
   walljump: (p) => p.x > SO + 1404 && p.x + p.w < SO + 1500 && p.y > 560,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
@@ -148,7 +159,7 @@ export const ARM = {
 };
 /** The stage (level index) each lesson belongs to. */
 // (stage 1 was split in three: Conductor, the dash lesson's stage, is index 3 now and the first boss index 4)
-export const STAGE_OF = { move: 0, double: 0, energy: 0, walljump: 0, hurt: [0, 1, 2, 3], low: [0, 1, 2, 3], dash: 3, armor: 4 };
+export const STAGE_OF = { move: 0, jump: 0, energy: 0, walljump: 0, hurt: [0, 1, 2, 3], low: [0, 1, 2, 3], dash: 3, armor: 4 };
 /** The first boss's arena: its fall ends the tutorial run. */
 export const FIRST_BOSS_AT = 4;
 const inStage = (id, i) => { const s = STAGE_OF[id]; return Array.isArray(s) ? s.includes(i) : s === i; };
@@ -278,7 +289,10 @@ export class Tutorial {
       // roadmap #12 (owner, 4 Dec 2026): the first two lessons no longer stop the world or dim it — "too many tutorial
       // interruptions": a live coach (the glyph, the ghost, the spot), the world running
       case 'move': return this._show('move', 'live', { hold: 'none', dim: 0, coach: 'right', max: 99, spots: () => [ball()] });
-      case 'double': return this._show('double', 'live', { hold: 'none', dim: 0, coach: 'jump', spots: () => [ball(), { x: SO + 600, y: 590, r: 170 }] });
+      case 'jump': {
+        const st = this._step;
+        return this._show('jump', 'live', { hold: 'none', dim: 0, coach: 'jump', max: 99, spots: () => (st ? [ball(), { x: st.x + st.w / 2, y: st.y + 10, r: 90 }] : [ball()]) });
+      }
       case 'energy':
         this.badgeKind = 'both'; this.badgeT = 0;
         this.g.audio.tutBirth?.(); this.barBorn = true;
@@ -367,7 +381,14 @@ export class Tutorial {
     const lv = this.level, has = (id) => this.done.has(id);
     if (lv === 0) {
       if (!has('move') && Math.abs(p.x - w.spawn.x) > 40) this._finish('move', !this.cur || this.cur.id !== 'move');
-      if (!has('double') && E.air) this._finish('double', !this.cur || this.cur.id !== 'double');
+      if (!has('jump') && E.jumped) this._finish('jump', !this.cur || this.cur.id !== 'jump');
+      // the jump coach's clock: pushed against a step one jump clears (never counts once a jump was made)
+      const st = !has('jump') && stepAhead(p, w, Math.sign(g._moveDir?.() || 0));
+      if (st && Math.abs(p.vx) < 20) {
+        const was = this.pushT || 0;
+        this.pushT = was + STEP; this._step = st;
+        if (was < JUMP_WAIT && this.pushT >= JUMP_WAIT) g.an?.blocked?.(g._anWhere?.().progress ?? 0);
+      } else this.pushT = 0;
       if (!has('walljump') && onBlock(p)) this._finish('walljump', !this.cur || this.cur.id !== 'walljump');
       // (a shot during the bar's birth — the world still slowing in — is not the answer: "hold to charge" is shown first. Run 2:
       // a stray shot ended the lesson at once, and that player never learned to charge)
@@ -377,7 +398,9 @@ export class Tutorial {
         this.badgeKind = 'both'; this.badgeT = 3.5; this.payback = 8;
       }
     }
-    if (lv === STAGE_OF.dash && !has('dash') && E.dashed) this._finish('dash', !this.cur || this.cur.id !== 'dash');
+    // a dash anywhere past Spark is the dash learned (Gap Run's charged field teaches it now: Conductor's freeze is only for a
+    // player who never dashed there)
+    if (lv >= 1 && !has('dash') && E.dashed) this._finish('dash', !this.cur || this.cur.id !== 'dash');
     if (lv === FIRST_BOSS_AT && !has('armor')) {
       const b = w.boss;
       if (b && this._armor != null && b.armor < this._armor) { this._finish('armor'); this.fx.push({ kind: 'crack' }); }
@@ -389,14 +412,14 @@ export class Tutorial {
     // the current lesson's own exits
     const c = this.cur;
     if (c) {
-      if (c.id === 'double' && c.phase === 'live' && (p.x > SO + 780 || p.x < SO + 200)) this._end(); // walked away from the gate: the coach rests
+      if (c.id === 'jump' && c.phase === 'live' && c.t > 0.6 && !stepAhead(p, w, Math.sign(g._moveDir?.() || 0)) && p.onGround && Math.abs(p.vx) > 60) this._end(); // walked away from the step: the coach rests
       else if (c.id === 'walljump' && c.phase === 'live' && (p.x < SO + 1340 || p.x > SO + 1560)) this._end(); // left the chimney: the coach rests until they come back
       else if (c.id === 'dash' && c.phase === 'live' && p.x > 1200) this._end();
     }
 
     // arm the next lesson (one at a time; the run state is what ARM reads)
     if (!this.cur && p.alive) {
-      const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT };
+      const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT, touch: !!g.touchPlay, pushT: this.pushT || 0 };
       for (const id of this.pending()) {
         if (id === 'energy' && !this.done.has('move')) continue;
         if (id === 'energy' && !this._calm()) continue; // the bar's birth waits out the gap (it has no place it must happen)

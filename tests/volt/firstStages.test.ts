@@ -121,10 +121,11 @@ describe('the energy tank', () => {
 })
 
 describe('the sky hook', () => {
-  it('crosses the sky once a session, a few seconds into stage 1, and is gone', () => {
+  it('crosses the sky once a session, 2 s after the arrival on stage 1, and is gone', () => {
     const g = makeGame(0)
     expect(g.flyby).toBeTruthy()
-    g._stepFlyby(4.9); expect(g.flyby.t).toBeLessThan(0) // still waiting
+    g._stepFlyby(1.9); expect(g.flyby.t).toBeLessThan(0) // still waiting
+    g._stepFlyby(0.2); expect(g.flyby.t).toBeGreaterThan(0) // (owner, 5 Dec 2026: 2 s after the lightning arrival, not 5)
     g._stepFlyby(3); expect(g.flyby.struck).toBe(true) // the bolt at the bottom of its swoop
     g._stepFlyby(5); expect(g.flyby).toBeNull()
     g.loadLevel(0); expect(g.flyby).toBeNull() // once a session

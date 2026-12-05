@@ -16,7 +16,7 @@ import { recordRushBest, recordVoltBest, type BestResult } from './progress'
 import { playResultInterstitial } from '@/use/useBreakInterstitial'
 
 /** How long the "Stage clear" banner holds before the next of the first stages loads (no result card there: game.js SEAMLESS_UNTIL). */
-export const STAGE_CLEAR_HOLD_MS = 1900
+export const STAGE_CLEAR_HOLD_MS = 2600 // (0.8.6: the banner carries the road to the boss and the next skill now: 1.9 s was too short to read it)
 
 export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
@@ -60,6 +60,8 @@ export const screens = reactive({
   legend: null as LegendId[] | null,
   /** The hero is under the legend: it fades so it never hides the play. */
   legendDim: false,
+  /** The legend may not slide away yet (Spark's first half: game.js LEGEND_HOLD). */
+  legendHold: false,
   active: { left: false, right: false, jump: false, dash: false, beam: false, radial: false } as ActiveMap,
   result: null as ResultInfo | null,
   /** The first stages hand over without a result card: the banner over the clear, and the stage that loads next (an index). */
@@ -99,6 +101,12 @@ export type TutorPatch = Partial<typeof tutor>
 export const riding = ref(false)
 /** The hero flies the airship (the touch jump button climbs there: it shows the painted RISE icon). */
 export const flyingShip = ref(false)
+
+/**
+ * Which skill buttons are on screen (game.js skillsShown: the dash and the burst arrive with the lesson that needs them, on Gap
+ * Run), and the one that has just appeared (`fresh`, bumped by `freshTick`): its button pops in.
+ */
+export const skillsUi = reactive({ dash: true, radial: true, fresh: null as null | 'dash' | 'radial', freshTick: 0 })
 
 /** The one-time mechanic tip on screen (tips.js), or null. */
 export const tipState = reactive({ id: null as string | null, frozen: false })
@@ -148,6 +156,7 @@ export const createUiBridge = () => ({
   hideBoss(): void { screens.bossIntro = null; screens.bossBar = false },
   showKeymap(legend: LegendId[] | null): void { screens.legend = legend && legend.length ? [...legend] : null },
   legendDim(v: boolean): void { screens.legendDim = v },
+  legendHold(v: boolean): void { screens.legendHold = v },
   setActive(map: ActiveMap): void {
     const a = screens.active
     for (const k in map) {
@@ -198,6 +207,11 @@ export const createUiBridge = () => ({
   openModal(_levels: unknown, unlocked: number, current: number): void {
     screens.unlocked = unlocked; screens.current = current; screens.stageSelect = true
   },
+  skills(v: { dash: boolean, radial: boolean, fresh?: 'dash' | 'radial' | null }): void {
+    if (skillsUi.dash !== v.dash) skillsUi.dash = v.dash
+    if (skillsUi.radial !== v.radial) skillsUi.radial = v.radial
+    if (v.fresh) { skillsUi.fresh = v.fresh; skillsUi.freshTick++ }
+  },
   tip(v: { id: string, frozen: boolean } | null): void { tipState.id = v?.id ?? null; tipState.frozen = !!v?.frozen },
   tutor(patch: TutorPatch): void {
     const t = tutor as Record<string, unknown>
@@ -219,4 +233,5 @@ export const resetScreens = (): void => {
   hud.cost = null; hud.boss = null
   tipState.id = null; tipState.frozen = false
   tutor.active = false; tutor.lesson = null; tutor.coach = null; tutor.bar = 'shown'; tutor.badge = null
+  skillsUi.dash = true; skillsUi.radial = true; skillsUi.fresh = null
 }

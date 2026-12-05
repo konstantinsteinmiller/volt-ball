@@ -230,6 +230,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
   if (world.hook?.drone || world.critter || world.drops?.length) drawHooks(ctx, world, time, view);
+  drawGuardianTethers(ctx, world, time);
   mk('drawEnemies');
   drawFoeLinks(ctx, world, player, time);
   mk('drawFoeLinks');
@@ -1688,12 +1689,38 @@ const drawGateLock = (ctx, world, e, time) => {
   ctx.fillStyle = pulse > 0.5 ? '#ff7a4c' : '#e8562a'; roundRect(ctx, cx - w / 2, top + 1, w, h, 6); ctx.fill();
   ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx, top + h * 0.45, 4, 0, TAU); ctx.fill(); ctx.fillRect(cx - 1.5, top + h * 0.45, 3, 9);
   }
-  // the tether to the guardian
-  const g = world.enemies.find((o) => o.guardian && o.alive);
-  if (g && Math.hypot(g.x + g.w / 2 - cx, g.y + g.h / 2 - cy) < 700) {
-    ctx.setLineDash([10, 12]); ctx.lineDashOffset = -time * 40; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,122,76,${0.35 + 0.25 * pulse})`;
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(g.x + g.w / 2, g.y + g.h / 2); ctx.stroke(); ctx.setLineDash([]);
+  // THE TETHER (0.8.6 fit test: 279 of 300 players reached Spark's gate with its guardian still standing — a faint dashed line did
+  // not say "this one holds the door"; owner, 5 Dec 2026: "a strong connection to the exit gate"). A live bolt crackles from the
+  // guardian into the padlock, re-struck several times a second, with a glow at both ends: the lock is powered BY the guardian.
+  // (drawn after the foes, drawGuardianTethers: a guardian standing in front of the gate would cover it)
+  ctx.restore();
+};
+
+/** Every live guardian's tether into the locked gate's padlock, over the foes. */
+const drawGuardianTethers = (ctx, world, time) => {
+  const e = world.exit;
+  if (!e || !world.exitLocked) return;
+  const cx = e.x + e.w / 2, ly = e.y + e.h * 0.52 + 1.4; // the padlock (drawGateLock)
+  for (const g of world.enemies) if (g.guardian && g.alive && Math.hypot(g.x + g.w / 2 - cx, g.y + g.h / 2 - ly) < 700) drawGuardianTether(ctx, g, cx, ly, time);
+};
+
+/** Seconds between two strikes of the guardian's tether (the bolt is re-drawn with a new seed each time: it crackles). */
+export const TETHER_STRIKE = 0.09;
+const drawGuardianTether = (ctx, g, x1, y1, time) => {
+  const x0 = g.x + g.w / 2, y0 = g.y + g.h * 0.2, seed = 900 + ((time / TETHER_STRIKE) | 0);
+  const flick = 0.75 + 0.25 * Math.sin(time * 23);
+  ctx.save();
+  if (!TUNING.minimal) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [x, y] of [[x0, y0], [x1, y1]]) {
+      const gl = ctx.createRadialGradient(x, y, 0, x, y, 58);
+      gl.addColorStop(0, `rgba(255,150,90,${0.75 * flick})`); gl.addColorStop(1, 'rgba(255,150,90,0)');
+      ctx.fillStyle = gl; ctx.fillRect(x - 58, y - 58, 116, 116);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
+  strokeBolt(ctx, x0, y0, x1, y1, seed, { amp: 18, w: 6, col: '#ff7a3c', core: '#fff3d6', alpha: Math.min(1, 1.1 * flick), branches: TUNING.minimal ? 0 : 3, seg: 12 });
+  strokeBolt(ctx, x0, y0, x1, y1, seed + 37, { amp: 26, w: 2.4, col: '#ffd23a', core: '#ffffff', alpha: 0.8 * flick, branches: 0, seg: 16, thin: true });
   ctx.restore();
 };
 
@@ -1749,8 +1776,26 @@ const drawSigns = (ctx, world, time) => {
       for (const [dx, dy] of [[-24, 52], [-4, 30]]) { ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fffdf2'; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 5, 0, TAU); ctx.fill(); }
     }
     if (sg.kind === 'dash') drawDashSignFace(ctx, x, by + bob, bw, bh, time);
+    if (sg.kind === 'burst') drawBurstSignFace(ctx, x, by + bob, bw, bh, time);
     ctx.restore();
   }
+};
+
+/** The burst sign's face (owner, 5 Dec 2026: at a switch only a burst reaches): the burst button's painted icon on the left, and a
+ *  switch behind a wall on the right, lit by a ring that passes through the wall in time with the icon's pulse. */
+const drawBurstSignFace = (ctx, x, by, bw, bh, time) => {
+  const ic = sprite('ui/ctl-burst'), ph = (time * 0.8) % 1, cy = by + bh / 2;
+  if (ic) { const h = 40, w = h * ic.meta.w / ic.meta.h; ctx.drawImage(ic.img, x - 36 - w / 2 + 10, cy - h / 2, w, h); }
+  else { ctx.fillStyle = '#5ff0e0'; ctx.beginPath(); ctx.arc(x - 18, cy, 10, 0, TAU); ctx.fill(); }
+  // the wall
+  ctx.fillStyle = '#8a7a64'; ctx.fillRect(x + 4, cy - 20, 7, 40);
+  // the ring, through the wall
+  ctx.strokeStyle = `rgba(95,240,224,${1 - ph})`; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x - 18, cy, 8 + ph * 40, -0.9, 0.9); ctx.stroke();
+  // the switch: lit once the ring has passed it
+  const lit = ph > 0.55;
+  ctx.fillStyle = INK_LINE; roundRect(ctx, x + 16, cy - 11, 18, 22, 4); ctx.fill();
+  ctx.fillStyle = lit ? '#7dff8a' : '#e8562a'; roundRect(ctx, x + 19, cy - 8, 12, 16, 3); ctx.fill();
 };
 
 /** The dash sign's face (roadmap #13: before the charged field, a reminder that outlasts the lesson): the dash button's own
@@ -1777,24 +1822,33 @@ const drawDashKey = (ctx, cx, cy, time) => {
 
 /** The first boss's hint (roadmap #13: players did not see that a FULL charge is the way to beat it): the shot button's icon
  *  hangs in the air in a dark socket while a charge ring fills round it, flashes full, and starts again. Wordless. */
-export const CHARGE_HINT = { fill: 1.3, hold: 0.5 };
+export const CHARGE_HINT = { fill: 1.3, hold: 0.8 };
+/** The bouncing hint's hop: a 0.9 s beat, up 26 for the first 60 % of it (a parabola), then a squash on landing. */
+export const chargeHop = (t) => {
+  const u = (t % 0.9) / 0.9;
+  if (u < 0.6) { const k = u / 0.6; return { lift: 26 * 4 * k * (1 - k), sx: 0.96, sy: 1.05 }; }
+  const k = (u - 0.6) / 0.4, sq = Math.sin(k * Math.PI) * (1 - k);
+  return { lift: 0, sx: 1 + 0.16 * sq, sy: 1 - 0.14 * sq };
+};
 const drawChargeHints = (ctx, world, time) => {
   if (!world.chargeHints?.length) return;
   const ic = sprite('ui/ctl-beam'), per = CHARGE_HINT.fill + CHARGE_HINT.hold;
   for (const h of world.chargeHints) {
+    // a hint tied to a gate (Spark's guardian) is gone once the gate is open
+    if (h.bounce && !world.exitLocked) continue;
     const t = (time + h.x * 0.001) % per, k = Math.min(1, t / CHARGE_HINT.fill), full = t >= CHARGE_HINT.fill;
-    const bob = Math.sin(time * 1.8 + h.x) * 5, x = h.x, y = h.y + bob, r = 34;
+    // THE ATTENTION BOUNCE (owner, 5 Dec 2026, Spark's guardian): a hop every beat, squashed as it lands — the eye catches a jump
+    const hop = h.bounce ? chargeHop(time + h.x * 0.001) : null;
+    const bob = hop ? -hop.lift : Math.sin(time * 1.8 + h.x) * 5, x = h.x, y = h.y + bob, r = 34;
     ctx.save();
-    ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(14,12,26,0.78)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,210,58,0.25)'; ctx.stroke();
-    ctx.globalAlpha = 1; ctx.strokeStyle = full ? '#fffdf2' : '#ffd23a'; ctx.lineWidth = full ? 7 : 5;
-    ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
-    if (ic) { const s = full ? 1.12 : 0.9 + 0.1 * k, hh = 46 * s, ww = hh * ic.meta.w / ic.meta.h; ctx.drawImage(ic.img, x - ww / 2, y - hh / 2, ww, hh); }
-    if (full) { // the full charge: sparks burst off the ring
-      const u = (t - CHARGE_HINT.fill) / CHARGE_HINT.hold;
-      ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 3; ctx.globalAlpha = 1 - u;
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, r0 = r + 4 + u * 10, r1 = r0 + 10; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.stroke(); }
-    }
+    if (hop) { ctx.translate(x, y + r); ctx.scale(hop.sx, hop.sy); ctx.translate(-x, -y - r); }
+    ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(14,12,26,0.78)'; ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, TAU); ctx.fill();
+    // THE HERO'S OWN CHARGE RING (owner, 5 Dec 2026: "replicate the player character's 6-pocket charge indicator, light-blue on full,
+    // for the helper icons too"): the six cells fill one by one, sparks spiral in, and at full the cells go hot teal under the crown
+    // — exactly what the player sees round the ball while holding the shot
+    ctx.globalAlpha = 1;
+    drawChargeGauge(ctx, x, y, r, full ? 1 : k, time);
+    if (ic) { const s = full ? 1.08 : 0.92 + 0.08 * k, hh = 40 * s, ww = hh * ic.meta.w / ic.meta.h; ctx.globalAlpha = 1; ctx.drawImage(ic.img, x - ww / 2, y - hh / 2, ww, hh); }
     ctx.restore();
   }
 };
@@ -3246,7 +3300,21 @@ const gripBolt = (ctx, x0, y0, x1, y1, time, k, vf) => {
 // lightning, sparks spiral INTO the ball (more as it fills), orbs orbit from half
 // charge, and at full the cells go white-hot teal under a pulsing lightning crown.
 const CHARGE_CELLS = 6;
-const drawChargeRing = (ctx, R, cf, full, time, skills) => {
+/**
+ * THE HERO'S CHARGE RING AS A HELPER (owner, 5 Dec 2026: "add the indicator the player uses, the 6 yellowish pockets and the
+ * light-blue tint at full charge, everywhere the charged shot is taught, so the player can relate to his character"): the very
+ * ring drawn round the ball while the shot is held, centred at (x, y) with its cells on a circle of radius r. `prog` 0..1 fills it;
+ * at 1 the cells go light blue under the crown. Its frame shows even at 0 (the six empty pockets). Every lesson, tip, hint and
+ * demo that teaches the charged shot draws this — never a plain arc.
+ */
+export const drawChargeGauge = (ctx, x, y, r, prog, time) => {
+  ctx.save(); ctx.translate(x, y);
+  drawChargeRing(ctx, r / 1.7, clamp(prog, 0, 1), prog >= 1, time, null, true);
+  ctx.restore();
+};
+/** A helper that is not tied to a held input loops the charge: it fills over CHARGE_HINT.fill, then holds full. 0..1. */
+export const chargeLoop = (t) => { const u = ((t % (CHARGE_HINT.fill + CHARGE_HINT.hold)) + CHARGE_HINT.fill + CHARGE_HINT.hold) % (CHARGE_HINT.fill + CHARGE_HINT.hold); return u >= CHARGE_HINT.fill ? 1 : u / CHARGE_HINT.fill; };
+const drawChargeRing = (ctx, R, cf, full, time, skills, always = false) => {
   const frame = sprite('fx/charge-ring'), cell = sprite('fx/charge-cell');
   const Rr = R * 1.7;
   if (!frame || !cell) { // fallback: the plain arc
@@ -3255,7 +3323,7 @@ const drawChargeRing = (ctx, R, cf, full, time, skills) => {
     return;
   }
   ctx.save();
-  const appear = clamp(cf * 8, 0, 1); // pops in over the first moment of a charge
+  const appear = always ? 1 : clamp(cf * 8, 0, 1); // pops in over the first moment of a charge (a helper's is always up)
   const pop = 0.7 + 0.3 * appear + (full ? 0.05 * Math.sin(time * 30) : 0);
   ctx.scale(pop, pop);
   // the full-charge crown, behind everything
@@ -3885,9 +3953,10 @@ const drawTutorial = (ctx, world, time, view) => {
       ctx.save(); ctx.translate(tut.x, tut.y);
       const shot = sprite(left ? 'ui/ctl-beam' : 'ui/ctl-burst');
       const hh = HINT_MODE.touch ? 62 : 78, ww = hh * art.meta.w / art.meta.h;
-      if (HINT_MODE.touch) { // the icon sits in a dark socket, as on the pad
+      if (HINT_MODE.touch) { // the icon sits in a dark socket, as on the pad — the shot's in the hero's own charge ring
         ctx.globalAlpha = 0.75 * clear; ctx.fillStyle = 'rgba(14,12,26,0.78)'; ctx.beginPath(); ctx.arc(0, -4, 40, 0, TAU); ctx.fill();
-        ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.stroke();
+        if (left) { ctx.globalAlpha = clear; drawChargeGauge(ctx, 0, -4, 44, chargeLoop(time), time); }
+        else { ctx.strokeStyle = RC.radial; ctx.lineWidth = 3; ctx.stroke(); }
       } else {
         // the keycap, left of the mouse: the player's own key (rebinding and keyboard layout included: TutorialLayer sets it)
         const key = String((left ? HINT_MODE.keys.beam : HINT_MODE.keys.radial) || (left ? 'J' : 'K'));
@@ -3912,7 +3981,8 @@ const drawTutorial = (ctx, world, time, view) => {
         const sh = 64 * (0.9 + 0.18 * pulse), sw = sh * shot.meta.w / shot.meta.h, sx = ww / 2 + 22;
         ctx.globalAlpha = (0.8 + pulse * 0.2) * clear;
         ctx.fillStyle = 'rgba(14,12,26,0.7)'; ctx.beginPath(); ctx.arc(sx + sw / 2, -4, sh * 0.62, 0, TAU); ctx.fill();
-        ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.stroke();
+        if (left) { ctx.save(); ctx.globalAlpha = clear; drawChargeGauge(ctx, sx + sw / 2, -4, 40, chargeLoop(time), time); ctx.restore(); }
+        else { ctx.strokeStyle = RC.radial; ctx.lineWidth = 3; ctx.stroke(); }
         ctx.drawImage(shot.img, sx, -4 - sh / 2, sw, sh);
       } else if (!HINT_MODE.touch) {
         ctx.strokeStyle = left ? RC.voltHi : RC.radial; ctx.lineWidth = 3; ctx.globalAlpha = (0.4 + pulse * 0.5) * clear;

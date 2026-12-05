@@ -43,7 +43,7 @@ export const HOOK = {
  *  its top. The last one is where it is caught. */
 export const CRITTER_PATH = [
   { x: 420, y: 664 }, { x: 640, y: 612 }, { x: 870, y: 580 }, { x: 1070, y: 630 }, { x: SO + 160, y: 720 },
-  { x: SO + 645, y: 490 }, { x: SO + 900, y: 720 }, { x: SO + 1200, y: 720 }, { x: SO + 1452, y: 560 }, { x: SO + 1600, y: 380 }
+  { x: SO + 645, y: 610 }, { x: SO + 900, y: 720 }, { x: SO + 1200, y: 720 }, { x: SO + 1452, y: 560 }, { x: SO + 1600, y: 380 }
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -67,20 +67,22 @@ export const DROP_AT = { from: 620, to: 140, fall: 560 };
  * start, and 1400 apart. Each place carries the kind it drops (varied by stage).
  */
 export const dropSpots = (level) => {
-  if (!level || level.boss || level.flight || level.id === 1) return [];
-  if (level.drops) return level.drops;
+  if (!level || level.boss || level.flight) return [];
+  if (level.drops) return level.drops; // (a stage that places its own: Spark's mid-stage drone)
+  if (level.id === 1) return [];
   const plats = level.platforms || [];
   const near = (x, list, d) => (list || []).some((o) => Math.abs((o.x + (o.w || 0) / 2) - x) < d + (o.w || 0) / 2);
   const ok = (x, p) => {
     if (x < 900 || x > level.w - 500) return false;
     if (plats.some((q) => q !== p && q.x < x + 80 && q.x + q.w > x - 80 && q.y + q.h <= p.y && q.y + q.h > p.y - 700)) return false;
     if ((level.enemies || []).some((e) => !e.bside && Math.abs(e.x - x) < 300)) return false;
-    if (near(x, level.mechs, 300) || near(x, level.signs, 140)) return false; // (not onto a ride-in robot or a sign: Generator Yard's carrier landed on its robot)
+    if (near(x, level.mechs, 300) || near(x, level.signs, 160)) return false; // (not onto a ride-in robot or a sign: Generator Yard's carrier landed on its robot)
     for (const k of ['zaps', 'traps', 'doors', 'grids', 'warps', 'breakables', 'switches', 'dashGaps', 'strikes', 'updrafts', 'nets']) if (near(x, level[k], 200)) return false;
     return !(level.exit && Math.abs(level.exit.x - x) < 400);
   };
   const floors = plats.filter((p) => !p.wall && p.h > 26 && !p.move && !p.crumble && !p.minVolt && !p.bside && !p.slick && !p.spring && p.w >= 360);
-  const want = level.w >= 3000 ? [0.35, 0.7] : [0.5];
+  // a stage with a `midDrop` (Gap Run): the ship drops that foe half way, and the prize later on
+  const want = level.midDrop ? [0.5, 0.8] : level.w >= 3000 ? [0.35, 0.7] : [0.5];
   const out = [];
   let anywhere = null; // (the nearest legal place to the first target, however far: a stage keeps at least one drop)
   for (const f of want) {
@@ -98,14 +100,56 @@ export const dropSpots = (level) => {
   if (!out.length && anywhere) out.push(anywhere);
   // a gentle stage (the first hour) drops the prize or the plain drone; the others go round all five
   const order = level.gentle ? ['carrier', 'float'] : DROP_ORDER;
+  if (level.midDrop) return out.map((s) => ({ ...s, kind: Math.abs(s.x - level.w * 0.5) < Math.abs(s.x - level.w * 0.8) ? level.midDrop : 'carrier' }));
   return out.map((s, i) => ({ ...s, kind: order[((level.id | 0) * 2 + i) % order.length] }));
+};
+
+/**
+ * THE OPENING DROP (0.8.6 fit test, report action 2: every stage should start with something happening within 2 s, and a small
+ * reward at its spawn): on a gentle stage past Spark the airship crosses as the stage starts and drops its prize carrier on the
+ * spawn floor, a short roll ahead. The spot: on the floor under the spawn, OPEN_DROP.ahead past it (kept OPEN_DROP.edge inside the
+ * floor's ends), never nearer than OPEN_DROP.min, with open sky over it. Null where there is no such floor.
+ */
+export const OPEN_DROP = { ahead: 420, min: 250, max: 620, edge: 120, sky: 420, at: 0.3, cross: 2.2 };
+export const openingDrop = (level) => {
+  if (!level || !level.gentle || level.boss || level.flight || level.id === 1 || !level.spawn) return null;
+  const { x: sx, y: sy } = level.spawn, plats = level.platforms || [];
+  const solid = (p) => !p.move && !p.crumble && !p.minVolt && !p.bside && !p.spring;
+  const floor = plats.filter((p) => solid(p) && !p.wall && p.x <= sx && p.x + p.w >= sx && p.y >= sy - 10).sort((a, b) => a.y - b.y)[0];
+  if (!floor) return null;
+  // the run of floor at that height, across pieces that touch (a passage's ground joins the stage's)
+  let x0 = floor.x, x1 = floor.x + floor.w, grew = true;
+  while (grew) {
+    grew = false;
+    for (const p of plats) {
+      if (!solid(p) || p.wall || p.y !== floor.y) continue;
+      if (p.x <= x1 + 1 && p.x + p.w > x1) { x1 = p.x + p.w; grew = true; }
+      if (p.x + p.w >= x0 - 1 && p.x < x0) { x0 = p.x; grew = true; }
+    }
+  }
+  // what stands on that floor, or hangs low over it (a step, a wall, a ceiling): the carrier keeps clear of it
+  const over = plats.filter((q) => q.y + q.h <= floor.y + 1 && q.y + q.h > floor.y - OPEN_DROP.sky && q.x < x1 && q.x + q.w > x0);
+  const free = (x) => x >= x0 + OPEN_DROP.edge && x <= x1 - OPEN_DROP.edge && !over.some((q) => q.x < x + 80 && q.x + q.w > x - 80);
+  let x = null;
+  for (let d = 0; d <= OPEN_DROP.max - OPEN_DROP.min; d += 20) {
+    for (const c of [sx + OPEN_DROP.ahead + d, sx + OPEN_DROP.ahead - d]) if (x == null && c - sx >= OPEN_DROP.min && c - sx <= OPEN_DROP.max && free(c)) x = c;
+    if (x != null) break;
+  }
+  if (x == null) return null;
+  // its patrol: along the floor, short of anything standing on it either side, never back over the spawn
+  let lo = Math.max(x0 + 20, sx + 120), hi = x1 - 20;
+  for (const q of over) { if (q.x + q.w <= x) lo = Math.max(lo, q.x + q.w + 20); else if (q.x >= x) hi = Math.min(hi, q.x - 20); }
+  return { x, y: floor.y, x1: lo, x2: hi, kind: 'carrier', opening: true };
 };
 
 /** Set the stage's hooks up (game.loadLevel). `seen` = the session's set of hooks already played. */
 export const loadHooks = (g, levelId, seen) => {
   const w = g.world;
   w.hook = null; w.critter = null;
-  w.drops = dropSpots(w.level && w.level.id === levelId ? w.level : null).map((s) => ({ ...s, state: 'wait', ship: null, foe: null }));
+  const lv = w.level && w.level.id === levelId ? w.level : null;
+  w.drops = dropSpots(lv).map((s) => ({ ...s, state: 'wait', ship: null, foe: null }));
+  const open = !seen.has(`open${levelId}`) && openingDrop(lv);
+  if (open) { seen.add(`open${levelId}`); w.drops.unshift({ ...open, state: 'wait', ship: null, foe: null, t: 0 }); }
   if (levelId !== 1) return;
   if (!seen.has('ship')) w.hook = { state: 'wait', ship: null, drone: null };
   if (!seen.has('critter')) {
@@ -126,6 +170,16 @@ const stepDrops = (g, dt) => {
   const w = g.world, p = g.player, v = g._view;
   const busy = w.drops.some((d) => d.ship) || !!w.hook?.ship || !!g.flyby;
   for (const d of w.drops) {
+    if (d.state === 'wait' && d.opening) { // (the opening drop goes on the clock, not on the ball's place: OPEN_DROP)
+      d.t += dt;
+      if (!v || !p.alive || d.t < OPEN_DROP.at) continue;
+      if (p.cx > d.x - DROP_AT.to) { d.state = 'missed'; continue; }
+      d.ship = { x: v.camX - 260, y: v.camY + v.h * 0.14, vx: (v.w + 520) / OPEN_DROP.cross, t: 0 };
+      d.state = 'cross';
+      g.an?.hook('opening');
+      g.audio.strike?.(); g.juice.kick?.(3);
+      continue;
+    }
     if (d.state === 'wait') {
       if (!v || !p.alive) continue;
       if (p.cx > d.x - DROP_AT.to) { d.state = 'missed'; continue; } // run past it (a dash): no ship behind the ball

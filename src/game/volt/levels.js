@@ -25,7 +25,7 @@ import { clearWalls } from './clearance.js';
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 22;
+export const LEVELS_REV = 24;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -80,15 +80,18 @@ export const LEVELS = [
   //  OPENING (roadmap #12, owner 4 Dec 2026: the double jump came too soon for a first-timer): x 0..SPARK_OPEN is new — a few
   //          plain hops onto low slabs with capsules on them, all over one unbroken floor (a slip off a slab lands on it and the
   //          run goes on), and one slow walker that a single shot pops. No lesson stops the world here.
-  //  TEACH   hop a step, double-jump the gate, clear a gap (its pit is shallow + rewarded, not lethal),
+  //  TEACH   hop a step, jump the low gate, clear a gap (its pit is shallow + rewarded, not lethal),
   //          climb a two-wall CHIMNEY by wall-jumping → big capsule on top.
-  //  TEST    a walker guards the gate on the far floor: two taps and the way out opens.
+  //  TEST    a small tank guards the gate on the far floor, tied to it by a tether: two taps and the way out opens.
   //  Past SPARK_OPEN the geometry is the old stage 1's, moved right by SPARK_OPEN: the lessons' ghosts and arm zones
   //  (tutorial.js) are written on it with the same offset.
   mk({
     id: 1, name: 'Spark', w: SO + 2700, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
     noOvercharge: true, // OVERPOWERED is taught later: here a full player's capsules stop at 100 %
     gentle: true,
+    // THE MID-STAGE DROP (owner, 5 Dec 2026: "an airship dropping an enemy in the middle of level 1 and 2"): half way, past the
+    // pit, the ship drops a drone over the walker's stretch (the floor has a walker of its own, so this one hovers over it)
+    drops: [{ x: SO + 1100, y: 720, x1: SO + 880, x2: SO + 1360, kind: 'float' }],
     legend: ['move', 'jump', 'beam'],
     platforms: [
       { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
@@ -101,7 +104,9 @@ export const LEVELS = [
       { x: 790, y: 580, w: 150, h: 18 },                 //   a slab ~140 up, a short hop from the first
       { x: 1010, y: 630, w: 110, h: 18 },                //   and one on the way down
       { x: SO + 420, y: 668, w: 120, h: 52 },            // hop step
-      { x: SO + 600, y: 490, w: 90, h: 230, slick: true }, // DOUBLE-JUMP GATE: 230 tall = past one jump (149), inside two (298); a slick face: nothing to wall-jump
+      // THE GATE (0.8.6 fit test: 46 players, 14 % of the phones, stopped at it when it was 230 tall and asked for a double jump;
+      // owner, 5 Dec 2026: "lower it, so everyone can pass"): 110 tall, one plain jump (149) clears it. The double jump is found, not taught.
+      { x: SO + 600, y: 610, w: 90, h: 110, slick: true },
       { x: SO + 700, y: 820, w: 160, h: 80 },            // shallow pit floor (safe)
       { x: SO + 860, y: 720, w: 640, h: 180 },           // B  → chimney floor
       { x: SO + 1380, y: 300, w: 24, h: 340, wall: true }, // CHIMNEY left wall (walk under at 640..720)
@@ -120,18 +125,22 @@ export const LEVELS = [
       { x: 635, y: 582 },                                // on the first slab
       { x: 865, y: 550 },                                // on the second
       { x: SO + 780, y: 790 },                           // pit reward
-      { x: SO + 645, y: 446 },                           // on the gate: the reward for two jumps
+      { x: SO + 645, y: 566 },                           // on the gate: the reward for jumping it
       { x: SO + 1600, y: 340, big: true },               // chimney summit
       { x: SO + 2080, y: 690 }
     ],
     enemies: [
       { x: SO + 240, y: 680, type: 'patrol', x1: SO + 160, x2: SO + 370 },        // OPENING: a slow walker on flat ground, one tap pops it
       { x: SO + 1000, y: 680, type: 'patrol', x1: SO + 960, x2: SO + 1300 },      // the first foe past the gate, alone on open ground
-      { x: SO + 2300, y: 680, type: 'patrol', x1: SO + 2200, x2: SO + 2440, guardian: true } // the GUARDIAN: two taps
+      // THE GUARDIAN (0.8.6 fit test: 300 players stood at the sealed gate, 253 got through — the walker that held it was jumped
+      // past and never shot; owner, 5 Dec 2026: "a simple weak tank, clearly a guardian, strongly tied to the gate"): a small
+      // tank parked just before the gate, two taps or one charge, a live lightning tether from it into the gate's padlock
+      // (render.js drawGuardianTethers) and a bouncing charged-shot icon over it (chargeHints)
+      { x: SO + 2400, y: 648, type: 'tank', hp: 50, w: 72, h: 72, guardian: true, fireMul: 1.6 }
     ],
+    chargeHints: [{ x: SO + 2436, y: 520, bounce: true }],
     grids: [{ x: SO + 2010, y: 720 }],
     exit: { x: SO + 2560, y: 600, w: 56, h: 120 },
-    signs: [{ x: SO + 548, y: 720, kind: 'double' }],       // a reminder that outlasts the lesson: two jumps here
     // the wall-jump SAFETY NET (game.js _wallNets): 20 s at the chimney's foot without topping it and a spring pad rises
     nets: [{ x: SO + 1404, y: 720, w: 96, top: 380 }],
     tutorial: [{ x: SO + 1452, y: 660, skill: 'walljump', w: 70, h: 260 }]
@@ -145,6 +154,7 @@ export const LEVELS = [
     id: 14, name: 'Gap Run', w: 1400, h: 900, spawn: { x: 110, y: 670 }, facing: 1,
     noOvercharge: true,
     gentle: true,
+    midDrop: 'patrol', // (hooks.js dropSpots: half way the ship drops a walker, and the prize later on)
     legend: ['dash', 'radial', 'beam'],
     platforms: [
       { x: 0, y: 0, w: 24, h: 720, wall: true, bound: true },
@@ -290,7 +300,9 @@ export const LEVELS = [
       { x: 5790, y: 930, type: 'shielded', x1: 5760, x2: 5830, guardian: true } // the GUARDIAN (a burst pops its shield first)
     ],
     exit: { x: 5900, y: 880, w: 56, h: 120 },
-    tutorial: [{ x: 1640, y: 820, skill: 'radial' }, { x: 3282, y: 940, skill: 'walljump', w: 70, h: 300 }]
+    tutorial: [{ x: 1640, y: 820, skill: 'radial' }, { x: 3282, y: 940, skill: 'walljump', w: 70, h: 300 }],
+    // the painted burst sign before the lift's switch behind the wall (owner, 5 Dec 2026: as at Gap Run's vault)
+    signs: [{ x: 1470, y: 1000, kind: 'burst' }]
   }),
 
   // ── 3 ── BOSS I: GUNNER — height is safety, height is damage ──────────────
@@ -885,8 +897,12 @@ LEVELS.splice(LEVELS.findIndex((l) => l.id === 4) + 1, 0, mk(SKY_LEVEL));
 // Cut at a spot where no patrol, door or moving platform straddles the line.
 const TOWERS = [
   // (the old stage 1's climb, now in the generator yard: 3660 in the old stage's frame, moved 1520 left with the rest of it)
-  [15, { id: 't1', atX: 2140, floorY: 720, rooms: ['chimney', 'summit'] }],
-  [2, { id: 't2', atX: 3880, floorY: 1000, rooms: ['chimney', 'gauntlet', 'hatch', 'crumble', 'summit'] }],
+  // (0.8.6 fit test: the generator yard's climb is where Generator Yard's players stopped; owner, 5 Dec 2026: the climb is for the
+  // B-side door, a way round through the first room lets the others go on — towers.js BYPASS)
+  [15, { id: 't1', atX: 2140, floorY: 720, rooms: ['chimney', 'summit'], bypass: true }],
+  // (0.8.6 fit test: "the five-room tower stops the best players" — Conductor's climb is three rooms now: the gauntlet and the
+  // hatch room went, the chimney, the crumbling slabs and the summit stay)
+  [2, { id: 't2', atX: 3880, floorY: 1000, rooms: ['chimney', 'crumble', 'summit'], summitTank: 't2-4-tank' }],
   [4, { id: 't4', atX: 2000, floorY: 760, rooms: ['chimney', 'crumble', 'summit'] }],
   [5, { id: 't5', atX: 2880, floorY: 1040, rooms: ['chimney', 'gauntlet', 'lift', 'hatch', 'locks', 'crumble', 'summit'] }],
   [7, { id: 't7', atX: 3560, floorY: 760, rooms: ['chimney', 'gauntlet', 'sparkTeach', 'summit'] }],

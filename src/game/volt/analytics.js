@@ -215,6 +215,12 @@ export class Analytics {
   /** The opening's attention hook (game.js _hook): `seen` (it came into view), `shot` (the drone was shot down). */
   hook(kind) { if (this.att) this._onceTo('hook', lv(this.att.id), kind); }
 
+  /** The ball stood pushed against a step one jump clears, never having jumped (tutorial.js JUMP_WAIT): `blocked / S01 / p10`. */
+  blocked(progress) { if (this.att) this._onceTo('blocked', lv(this.att.id), `p${tens(progress)}`); }
+
+  /** The session's first jump, and on which stage: `jump / first / S01`. */
+  firstJump() { if (this.att && !this.jumped) { this.jumped = true; this.send('jump', 'first', lv(this.att.id)); } }
+
   /** `category / S07 / p40`, once per session for that stage and place. */
   _once(category, id, b) {
     const k = `${category}:${id}:${b}`;

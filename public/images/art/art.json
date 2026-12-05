@@ -1618,5 +1618,11 @@
   "h": 256,
   "faces": "front",
   "from": "stick-ui"
+ },
+ "ui/sign-burst": {
+  "w": 187,
+  "h": 260,
+  "faces": "front",
+  "from": "sign-burst"
  }
 }

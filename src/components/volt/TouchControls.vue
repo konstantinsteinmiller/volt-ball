@@ -9,9 +9,9 @@
  * is one thumb, never a chord. Pointer events with capture, so a thumb that slides off still lets go. Hidden on fine-pointer
  * devices. (The fallback scheme, should this not work out: mega-man-touch-controls.md.)
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref, type Directive } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { flyingShip, riding, tutor, voltGame } from '@/game/volt/host'
+import { flyingShip, riding, skillsUi, tutor, voltGame } from '@/game/volt/host'
 import { artUrl } from '@/game/volt/art.js'
 import { TUNING } from '@/game/volt/tuning.js'
 
@@ -103,7 +103,7 @@ const checkActs = (): void => {
   }
 }
 onMounted(() => { nearTimer = setInterval(() => { checkNear(); checkActs() }, 120) })
-onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer); cancelAnimationFrame(chargeRaf) })
+onBeforeUnmount(() => { if (nearTimer) clearInterval(nearTimer); cancelAnimationFrame(chargeRaf); window.clearTimeout(arrivedTimer) })
 const baseStyle = computed(() => (knob.cx < 0 ? undefined : { left: `${knob.cx}px`, top: `${knob.cy}px`, bottom: 'auto', transform: 'translate(-50%, -50%)' }))
 const hold = (which: 'beam' | 'radial', on: boolean, e: PointerEvent): void => {
   e.preventDefault()
@@ -158,6 +158,20 @@ const ICON = { beam: artUrl('ui/ctl-beam'), punch: artUrl('ui/ctl-punch'), burst
 // the stick's painted base and knob (stick-ui sheet; art-todo 4c), over the CSS ring and ball they replace when shipped
 const STICK = { base: artUrl('ui/stick-base'), knob: artUrl('ui/stick-knob') }
 const stickArt = STICK.base && STICK.knob ? { '--stick-base': `url("${STICK.base}")`, '--stick-knob': `url("${STICK.knob}")` } : null
+// THE SKILL BUTTONS ARRIVE WITH THEIR LESSON (owner, 5 Dec 2026): the dash and the burst are not on the pad until Gap Run's charged
+// field and vault introduce them (game.js skillsShown); the one that has just arrived pops in with a ring of sparks and keeps the
+// coach's breathing for a few seconds, so the eye goes to it
+const arrived = reactive({ dash: false, radial: false } as Record<'dash' | 'radial', boolean>)
+let arrivedTimer = 0
+watch(() => skillsUi.freshTick, () => {
+  const k = skillsUi.fresh
+  if (!k) return
+  arrived.dash = k === 'dash'; arrived.radial = k === 'radial'
+  window.clearTimeout(arrivedTimer)
+  arrivedTimer = window.setTimeout(() => { arrived.dash = arrived.radial = false }, ARRIVE_MS)
+})
+/** How long a just-arrived skill button keeps its welcome (the pop, then the breathing). */
+const ARRIVE_MS = 4200
 const jumpAct = computed(() => (flyingShip.value ? 'rise' : 'jump') as 'rise' | 'jump')
 const beamAct = computed(() => (riding.value ? 'punch' : 'beam') as 'punch' | 'beam')
 const burstAct = computed(() => (riding.value ? 'eject' : 'burst') as 'eject' | 'burst')
@@ -203,12 +217,12 @@ const fit = (el: HTMLElement): void => {
           img.act-icon(:class="`i-${beamAct}`" :src="ICON[beamAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${beamAct}`) }}
         span.act-tap(v-if="locked.beam" aria-hidden="true") {{ t('volt.tut.tap') }}
-      button.act.is-burst(ref="burstEl" :class="{ 'is-near': nearAct.radial, 'is-foe': foeAct.radial, 'is-locked': locked.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
+      button.act.is-burst(v-show="skillsUi.radial || riding" ref="burstEl" :class="{ 'is-near': nearAct.radial, 'is-foe': foeAct.radial, 'is-locked': locked.radial, 'is-arrived': arrived.radial }" v-fit data-coach="radial" :data-coaching="tutor.coach === 'radial' || arrived.radial ? 'on' : undefined" :aria-label="t(`volt.touch.${burstAct}`)" @pointerdown="hold('radial', true, $event)" @pointerup="hold('radial', false, $event)" @pointercancel="hold('radial', false, $event)")
         span.act-face(v-if="ICON[burstAct]")
           img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${burstAct}`) }}
         span.act-tap(v-if="locked.radial" aria-hidden="true") {{ t('volt.tut.tap') }}
-      button.act.is-dash(:class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
+      button.act.is-dash(v-show="skillsUi.dash || riding" :class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash, 'is-arrived': arrived.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' || arrived.dash ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t('volt.touch.dash') }}
@@ -349,6 +363,28 @@ const fit = (el: HTMLElement): void => {
   &.i-jump, &.i-rise
     width: 90%
     height: 100%
+
+// a skill button that has just arrived (skillsUi.fresh): it pops in from nothing, overshoots with a white flash, then breathes like
+// a coached button for a few seconds (the hexagon is clipped: nothing can be drawn round its outside, so the pop and the flash say it)
+.act.is-dash.is-arrived, .act.is-burst.is-arrived
+  animation: arrive-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both, coach-breathe 0.9s ease-in-out 0.7s infinite
+@keyframes arrive-pop
+  0%
+    transform: scale(0) rotate(-30deg)
+    filter: brightness(3)
+    opacity: 0
+  60%
+    transform: scale(1.3) rotate(4deg)
+    filter: brightness(2)
+    opacity: 1
+  100%
+    transform: scale(1) rotate(0)
+    filter: brightness(1)
+    opacity: 1
+@media (prefers-reduced-motion: reduce)
+  .act.is-dash.is-arrived, .act.is-burst.is-arrived
+    animation: none
+    filter: brightness(1.3)
 
 // the first-play coach points at this button: it breathes (the ring and the finger are
 // drawn by TutorialLayer over it, so a class churn here can never clobber them)

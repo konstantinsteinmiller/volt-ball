@@ -52,6 +52,8 @@ describe('the armor yard', () => {
     g.player.reset(walker.x - 250, pas.floorY - g.player.h, 1)
     hold(g, 'beam', 3)
     expect(walker.alive && walker.shield).toBe(true)
+    // (back within a discharge's reach of it: where its patrol took it meanwhile hangs on the seeded foes' dice)
+    g.player.reset(walker.x - 200, pas.floorY - g.player.h, 1)
     hold(g, 'radial', 2.2)
     expect(walker.shield).toBe(false)
     hold(g, 'beam', 3)

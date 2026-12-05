@@ -176,6 +176,15 @@ export const JOBS = [
     consistency: 'One drawing only, centred.',
     scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
   }) },
+  // the burst reminder at a switch only a burst reaches (owner, 5 Dec 2026: Gap Run's vault, Conductor's lift), matching sign-dash
+  { id: 'sign-burst', prompt: sheet({
+    intro: 'ONE in-world hint drawing for a platformer: an instruction signpost', cols: 1, rows: 1,
+    cells: [
+      'A SIGNPOST: a short riveted slate-steel post carrying a squared board with a thick cream rim and a dark navy face. Painted on the face, large and simple: at the left a small cream ball giving off three bold concentric rings of bright teal-cyan energy that spread out to the right; the rings pass straight through a short upright grey stone wall in the middle of the board, and on the right, behind that wall, a round switch lamp lights up bright green with a few tiny teal sparks. It means: the burst goes through the wall and turns on the switch. No letters or numbers. The post stands upright, its foot at the very bottom of the drawing.'
+    ],
+    consistency: 'One drawing only, centred. Same style as the other signposts: thick black ink outline, a little halftone shading.',
+    scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
+  }) },
   { id: 'hint-arrows', prompt: sheet({
     intro: 'a sheet of three in-world hint drawings for a platformer: one instruction signpost and two jump arrows', cols: 3, rows: 1,
     cells: [

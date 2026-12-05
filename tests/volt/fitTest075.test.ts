@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS, SPARK_OPEN as SO } from '@/game/volt/levels.js'
 import { Analytics } from '@/game/volt/analytics.js'
 import { TUNING } from '@/game/volt/tuning.js'
+import { ZAP_W } from '@/game/volt/mechPassages.js'
 import { NET_AFTER } from '@/game/volt/game.js'
 import { CRITTER_PATH, HOOK } from '@/game/volt/hooks.js'
 import { DT, makeGame } from './bossBot'
@@ -18,11 +19,13 @@ describe('checkpoints and the charged field', () => {
       }
     }
   })
-  it('the charged field is 87 across (42 % narrower): one dash crosses it with room to spare', () => {
+  // (0.8.6: 20 % less again, owner 5 Dec 2026 — ZAP_W)
+  it('the charged field is 70 across: one dash crosses it with room to spare', () => {
     const zaps = LEVELS.flatMap((l) => l.zaps || [])
     expect(zaps.length).toBeGreaterThan(0)
+    expect(ZAP_W).toBe(70)
     for (const z of zaps) {
-      expect(z.w).toBe(87)
+      expect(z.w).toBe(ZAP_W)
       expect(TUNING.dashSpeed * TUNING.dashTime).toBeGreaterThan(z.w + 60)
     }
   })

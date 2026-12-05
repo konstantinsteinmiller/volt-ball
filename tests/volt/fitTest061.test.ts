@@ -142,12 +142,15 @@ describe('the stages around the death peaks', () => {
     const g = makeGame(0)
     expect(g.world.capsules.filter((c) => !c.bside && c.x > g.world.spawn.x && c.x < g.world.spawn.x + 250).length).toBeGreaterThanOrEqual(4)
   })
-  it('Generator Yard keeps a beacon at the foot of the perch; Gap Run has a refill before the static yard\'s walker', () => {
+  // (the static yard's walker stands past its door since 0.8.6: the yard's first demand is the vault's burst switch now)
+  it('Generator Yard keeps a beacon at the foot of the perch; Gap Run has a refill before the static yard\'s vault', () => {
     expect(makeGame(2).world.grids.some((q) => q.x === 1010)).toBe(true)
     const g = makeGame(1)
-    const walker = g.world.enemies.find((e) => e.type === 'shielded' && !e.guardian && e.x < 4000)
-    const door = g.world.grids.find((q) => q.x < walker.x1 && q.x > walker.x1 - 400)
+    const sw = g.world.switches.find((q) => q.burst && q.x < 4000)
+    const door = g.world.grids.find((q) => q.x < sw.x && q.x > sw.x - 700)
     expect(door).toBeTruthy()
-    expect(g.world.capsules.some((c) => c.x > door.x && c.x < walker.x1)).toBe(true)
+    expect(g.world.capsules.some((c) => c.x > door.x && c.x < sw.x)).toBe(true)
+    // ...and no shield stands between the yard's door and its vault
+    expect(g.world.enemies.some((e) => e.type === 'shielded' && e.x > door.x && e.x < sw.x)).toBe(false)
   })
 })

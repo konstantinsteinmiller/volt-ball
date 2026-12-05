@@ -22,12 +22,16 @@ import { railY } from './rails.js';
 // (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
 export const TIP_IDS = ['walljump', 'airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { walljump: 'jump', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial' };
+const COACH = { walljump: 'jump', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial', guardian: 'beam' };
 /**
- * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). The guardian is in
- * plain sight, a tank is a chip to tap, a beacon is walked past: a pointer and a few words are enough, and the run goes on.
+ * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). A tank is a chip to
+ * tap, a beacon is walked past: a pointer and a few words are enough, and the run goes on. (The guardian left this set after the
+ * 0.8.6 fit test: 279 of 300 players stood at Spark's sealed gate with its guardian alive. Its tip now slows the world like any
+ * other — still not inside FREEZE_GAP — and points at the shot.)
  */
-export const NO_FREEZE = new Set(['guardian', 'tank', 'beacon', 'hop']);
+export const NO_FREEZE = new Set(['tank', 'beacon', 'hop']);
+/** A live charged-field tip (its dash ghost on a loop) stays up until the ball is past the field or this far from it. */
+const ZAP_FAR = 900;
 /** In a boss arena only the boss's own tip may show in the first seconds: the fight's opening is the armor lesson's. */
 const BOSS_QUIET = 20, BOSS_TIPS = new Set(['wall']);
 /** Seconds riding the robot without getting anywhere before "hop out" is offered. */
@@ -119,7 +123,7 @@ export const FIND = {
     // through the whole field, on a loop (the real Player physics, recorded once when the tip opens)
     const ghost = () => recordGhost(g.world, { x: p.x, y: p.y, onGround: true, facing: 1 },
       (q, st) => ({ move: 1, dash: q.x + q.w >= z.x - 14 && !st.d && (st.d = true) }), (q) => q.x > z.x + z.w + 30, 3);
-    return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [], ghost };
+    return { seq: ['dash'], spots: [ball(p), { x: z.x + z.w / 2, y: z.y + z.h / 2, r: Math.max(z.w, z.h) * 0.62 }], marks: [], ghost, field: z };
   },
   // the first SHIELDED foe in reach: the discharge pops its shield, a shot finishes it (Gap Run's walkers needed it before the
   // discharge had ever been taught — playtest-flaws)
@@ -249,7 +253,7 @@ export const FIND = {
   guardian: (g) => {
     const e = g.world.exit, p = g.player, gd = g.world.enemies.find((o) => o.guardian && o.alive);
     if (!e || !gd || !g.world.exitLocked || Math.abs(e.x - p.cx) > 560 || Math.abs(e.y - p.cy) > 300) return null;
-    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }], subject: gd };
+    return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }], subject: gd, seq: ['beam'] };
   },
   // THE WALL JUMP, for anyone the first-play lesson did not reach (owner, 3 Dec 2026: "nothing teaches that wall jumps are possible by
   // jumping and sticking to the wall with the controls"): on the ground, pushing into a wall taller than a double jump reaches and
@@ -309,7 +313,7 @@ export class Tips {
   press(kind) { if (this.cur) this._q.push(kind); }
   click() { const c = this.cur; if (c && c.frozen && countClick(c)) c.skip = true; }
   /** The skip button: no more tips, ever. */
-  retire() { for (const id of TIP_IDS) this.seen.add(id); this._end(); this._save(); }
+  retire() { this.retired = true; for (const id of TIP_IDS) this.seen.add(id); this._end(); this._save(); }
   /** Options → replay tutorial. */
   replay() { this.seen.clear(); this._end(); this._save(); }
 
@@ -323,10 +327,21 @@ export class Tips {
     // and marks up from the first frame of the slow-down
     const frozen = this._freezes(id);
     const min = MIN + RAMP;
-    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null, subject: found.subject || null, ghost: null };
+    this.cur = { id, t: 0, cd: frozen ? min : 0, cdMax: min, min, frozen, live: !frozen, coach: COACH[id] || null, spots: found.spots, marks: found.marks, tag: found.tag || null, seq: found.seq || null, subject: found.subject || null, ghost: null, field: found.field || null };
     if (found.ghost) { const r = found.ghost(); if (r && r.frames.length) this.cur.ghost = { frames: r.frames, dt: r.dt }; }
     this.timeScale = 1; this._q.length = 0; // (frame() eases a frozen tip's clock down over RAMP)
     if (frozen) this.g.audio.tutFreeze?.();
+    this._ui();
+  }
+
+  /**
+   * THE FIELD'S GHOST, AGAIN (owner, 5 Dec 2026: "show a ghost of the player dashing through the charged field"): back at a field
+   * not crossed yet, the charged-field tip comes back as a live pointer — the ghost dashing through on a loop, the dash input lit —
+   * without stopping the world, without a second analytics event, until the ball is through.
+   */
+  _again(found) {
+    this.cur = { id: 'zap', t: 0, cd: 0, cdMax: 0, min: 0, frozen: false, live: true, again: true, coach: COACH.zap, spots: found.spots, marks: found.marks, tag: null, seq: found.seq || null, subject: null, ghost: null, field: found.field || null };
+    const r = found.ghost?.(); if (r && r.frames.length) this.cur.ghost = { frames: r.frames, dt: r.dt };
     this._ui();
   }
 
@@ -345,7 +360,11 @@ export class Tips {
       if (!this.seen.has('walljump')) { this.seen.add('walljump'); this._save(); }
       if (this.cur?.id === 'walljump') { if (this.cur.frozen) g.audio.tutRelease?.(); this._end(); return; }
     }
+    // a charged field the ball is past is crossed (its ghost is not offered again on this attempt)
+    for (const z of g.world.zaps || []) if (!z.crossed && p.x > z.x + z.w && Math.abs(z.y + z.h - (p.y + p.h)) < 160) z.crossed = true;
     const c = this.cur;
+    // the field's live pointer ends once the ball is through it, or has walked far off
+    if (c && c.id === 'zap' && !c.frozen && c.field && (c.field.crossed || Math.abs(c.field.x - p.cx) > ZAP_FAR)) { this._end(); this.wait = 0.4; return; }
     // while the world slows in, and while a tip is a live pointer, its marks follow what they point at
     if (c && (c.t < RAMP || !c.frozen)) { const f = FIND[c.id]?.(g); if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; } }
     // what it points at is gone (the foe killed, the switch or beacon lit): no arrow at an empty spot (owner, 3 Dec 2026)
@@ -353,6 +372,11 @@ export class Tips {
     // a live pointer holds the one tip slot, but gives way to a tip that stops the world (run 2: the beacon tip held it ~9.5 s,
     // and the vault's discharge tip and the first walker's shield tip were never shown)
     const yielding = c && !c.frozen;
+    // the charged-field ghost, again, at a field the ball has not crossed (the tip was seen on an earlier visit or attempt; this
+    // runs after every tip was seen too, but not once the player skipped them)
+    if (!this.cur && this.store && !this.retired && this.seen.has('zap') && this.wait <= 0 && p.alive && g.phase === 'playing' && !(g.introT > 0) && !g.tut.cur) {
+      const f = FIND.zap(g); if (f && !f.field.crossed) { this._again(f); return; }
+    }
     if (!this.on || (this.cur && !yielding) || !p.alive || g.phase !== 'playing' || g.introT > 0 || g.tut.cur) return;
     const bossQuiet = g.world.boss && g.time < BOSS_QUIET;
     for (const id of TIP_IDS) {
@@ -380,7 +404,9 @@ export class Tips {
     this._pm = md; this._pb = beam; this._pr = radial;
     if (!c) { this.timeScale = 1; return; }
     c.t += dt;
-    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || (c.id === 'switch' && edges.includes('beam')) || ((c.id === 'phase' || c.id === 'dash' || c.id === 'zap') && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2' || c.id === 'shield' || c.id === 'hop') && edges.includes('radial'));
+    // (the charged field's tip is not "used" by a dash press: a dash too early lands in the field — it ends once the ball is
+    // through, postStep; a frozen one still hands the world back on the press)
+    const used = (c.id === 'weapon' && !g.arsenal.isBuster) || (c.id === 'tank' && g.player.volt >= 99) || ((c.id === 'switch' || c.id === 'guardian') && edges.includes('beam')) || ((c.id === 'phase' || c.id === 'dash' || (c.id === 'zap' && c.frozen)) && edges.includes('dash')) || ((c.id === 'burst' || c.id === 'burst2' || c.id === 'shield' || c.id === 'hop') && edges.includes('radial'));
     if (c.frozen) {
       // only presses after the countdown count; a tip that only says something also ends on a HELD direction (a held key is
       // what a player does while reading — playtest-flaws: the guardian tip sat 11.7 s under a held arrow)
@@ -397,6 +423,7 @@ export class Tips {
       return;
     }
     this.timeScale = 1;
+    if (c.id === 'zap' && c.field) return; // (the field's ghost loops until the ball is through: postStep)
     if (used || c.t > LIVE_MAX + (c.live && c.coach ? 3 : 0)) this._end();
   }
 }
