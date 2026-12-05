@@ -137,7 +137,7 @@ export class Skills {
     // spend AFTER firing: an unaffordable shot is fatal (GDD warning), unless the last stand catches it once
     player.spend(this._pay(player, due, juice, audio));
     player.fireT = 0.2;
-    world.beamBlast = { x: band.x, y: band.y, w: band.w, h: band.h, dir, x0, yC, len, rows, hits, frac: isMax ? 1 : frac, life: isMax ? ST.beamMaxDuration : 0.18, maxLife: isMax ? ST.beamMaxDuration : 0.18, max: isMax };
+    world.beamBlast = { x: band.x, y: band.y, w: band.w, h: band.h, dir, x0, yC, len, reach, rows, hits, frac: isMax ? 1 : frac, life: isMax ? ST.beamMaxDuration : 0.18, maxLife: isMax ? ST.beamMaxDuration : 0.18, max: isMax };
     pulverise(world); // the shots already in the band die with the release
     // scorch + impact sparks where the beam stopped against a wall (plan B3)
     if (len < reach - 1) juice?.scorch(dir > 0 ? x0 + len : x0 - len, yC, dir, isMax ? 1 : 0.35 + frac * 0.5);

@@ -2975,14 +2975,29 @@ const drawBeam = (ctx, world, time) => {
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yC, r * (b.max ? 2.2 : 1), 0, TAU); ctx.fill();
   }
   ctx.restore();
-  // where the beam's middle stops on a wall: the painted splash against it (beams that run out of reach just fade)
-  const imp = INK && b.len < b.w - 2 && sprite('fx/beam-impact');
+  // where the beam's middle stops on a wall: the painted splash against it (beams that run out of reach just fade). Measured
+  // against the beam's REACH: against its longest row, a wall that blocked the whole band showed no impact at all
+  const imp = INK && beamStopped(b) && sprite('fx/beam-impact');
   if (imp) {
-    const bh = b.h * (b.max ? 0.62 : 0.55);
+    const at = impactPlacement(x1, b.dir, b.h * (b.max ? 0.62 : 0.55), imp.meta);
     ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.4);
-    drawSprite(ctx, imp, x1 - b.dir * bh * 0.35, yC, (bh * 1.9) / imp.meta.h, b.dir);
+    drawSprite(ctx, imp, at.cx, yC, at.scale, b.dir);
     ctx.restore();
   }
+};
+
+/** Did the beam's centre line stop on something before its reach (a wall, a crystal, a breakable)? */
+export const beamStopped = (b) => b.len < (b.reach ?? b.w) - 2;
+/** fx/beam-impact's flat cut edge: this many source pixels in from the painting's leading side (measured on its alpha). */
+export const IMPACT_EDGE_PX = 3;
+/**
+ * Where the beam's impact splash goes (owner, 5 Dec 2026): its flat cut edge ON the face that stopped the beam (`x1`), the
+ * burst spraying back toward the shooter, never over the wall or the target; and 45 % smaller than it was (1.9 beam
+ * heights tall, now 1.045). Returns the sprite's centre x and its scale.
+ */
+export const impactPlacement = (x1, dir, bandH, meta) => {
+  const scale = (bandH * 1.9 * 0.55) / meta.h;
+  return { cx: x1 - dir * ((meta.w / 2 - IMPACT_EDGE_PX) * scale), scale };
 };
 
 // ── The burst, aimed: where it will reach and what it will hit ───────────────────────────────────────────
