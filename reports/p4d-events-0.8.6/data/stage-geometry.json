@@ -1,0 +1,1219 @@
+{
+ "1": {
+  "name": 0,
+  "w": 3700,
+  "x0": 110,
+  "x1": 3588,
+  "bands": [
+   {
+    "p": 0,
+    "from": -64,
+    "to": 284
+   },
+   {
+    "p": 10,
+    "from": 284,
+    "to": 632
+   },
+   {
+    "p": 20,
+    "from": 632,
+    "to": 980
+   },
+   {
+    "p": 30,
+    "from": 980,
+    "to": 1327
+   },
+   {
+    "p": 40,
+    "from": 1327,
+    "to": 1675
+   },
+   {
+    "p": 50,
+    "from": 1675,
+    "to": 2023
+   },
+   {
+    "p": 60,
+    "from": 2023,
+    "to": 2371
+   },
+   {
+    "p": 70,
+    "from": 2371,
+    "to": 2719
+   },
+   {
+    "p": 80,
+    "from": 2719,
+    "to": 3066
+   },
+   {
+    "p": 90,
+    "from": 3066,
+    "to": 3414
+   },
+   {
+    "p": 100,
+    "from": 3414,
+    "to": 3762
+   }
+  ],
+  "enemies": [
+   {
+    "t": "patrol",
+    "x": 1240,
+    "y": 680,
+    "p": 32,
+    "g": false
+   },
+   {
+    "t": "patrol",
+    "x": 2000,
+    "y": 680,
+    "p": 54,
+    "g": false
+   },
+   {
+    "t": "patrol",
+    "x": 3300,
+    "y": 680,
+    "p": 92,
+    "g": true
+   }
+  ],
+  "zaps": [],
+  "walls": [
+   {
+    "x": 2380,
+    "y": 300,
+    "w": 24,
+    "h": 340,
+    "p": 65
+   },
+   {
+    "x": 2500,
+    "y": 380,
+    "w": 420,
+    "h": 340,
+    "p": 69
+   }
+  ],
+  "grids": [
+   {
+    "x": 3010,
+    "y": 720,
+    "p": 83
+   }
+  ],
+  "switches": [],
+  "doors": [],
+  "nets": [
+   {
+    "x": 2404,
+    "p": 66
+   }
+  ],
+  "tut": [
+   {
+    "s": "walljump",
+    "x": 2452,
+    "p": 67
+   }
+  ],
+  "signs": [
+   {
+    "k": "double",
+    "x": 1548,
+    "p": 41
+   }
+  ],
+  "pits": [],
+  "springs": [],
+  "tanks": [
+   {
+    "x": 2295,
+    "p": 63
+   },
+   {
+    "x": 2180,
+    "p": 60
+   }
+  ],
+  "keys": [
+   "w",
+   "h",
+   "top",
+   "platforms",
+   "blockers",
+   "breakables",
+   "doors",
+   "switches",
+   "traps",
+   "capsules",
+   "enemies",
+   "projectiles",
+   "blasts",
+   "impacts",
+   "pulverised",
+   "tanks",
+   "boss",
+   "mines",
+   "wind",
+   "rampage",
+   "bombs",
+   "swarmBites",
+   "opened",
+   "pull",
+   "booms",
+   "tether",
+   "bites",
+   "flight",
+   "boarded",
+   "fortressArrived",
+   "bailed",
+   "laserHit",
+   "crashes",
+   "mechs",
+   "exit",
+   "signs",
+   "spawn",
+   "facing",
+   "tutorial",
+   "time",
+   "level",
+   "powered",
+   "thresholdLine",
+   "zaps",
+   "chargeHints",
+   "dashGaps",
+   "rails",
+   "warps",
+   "cores",
+   "bsides",
+   "nets",
+   "updrafts",
+   "strikes",
+   "crystals",
+   "grids",
+   "chase",
+   "player",
+   "hook",
+   "critter",
+   "drops"
+  ]
+ },
+ "2": {
+  "name": 1,
+  "w": 6880,
+  "x0": 110,
+  "x1": 6758,
+  "bands": [
+   {
+    "p": 0,
+    "from": -222,
+    "to": 442
+   },
+   {
+    "p": 10,
+    "from": 442,
+    "to": 1107
+   },
+   {
+    "p": 20,
+    "from": 1107,
+    "to": 1772
+   },
+   {
+    "p": 30,
+    "from": 1772,
+    "to": 2437
+   },
+   {
+    "p": 40,
+    "from": 2437,
+    "to": 3102
+   },
+   {
+    "p": 50,
+    "from": 3102,
+    "to": 3766
+   },
+   {
+    "p": 60,
+    "from": 3766,
+    "to": 4431
+   },
+   {
+    "p": 70,
+    "from": 4431,
+    "to": 5096
+   },
+   {
+    "p": 80,
+    "from": 5096,
+    "to": 5761
+   },
+   {
+    "p": 90,
+    "from": 5761,
+    "to": 6426
+   },
+   {
+    "p": 100,
+    "from": 6426,
+    "to": 7090
+   }
+  ],
+  "enemies": [
+   {
+    "t": "shielded",
+    "x": 6530,
+    "y": 680,
+    "p": 97,
+    "g": true
+   },
+   {
+    "t": "shielded",
+    "x": 3060,
+    "y": 680,
+    "p": 44,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 4980,
+    "y": 656,
+    "p": 73,
+    "g": false
+   },
+   {
+    "t": "shielded",
+    "x": 5360,
+    "y": 680,
+    "p": 79,
+    "g": false
+   }
+  ],
+  "zaps": [
+   {
+    "x": 762,
+    "w": 87,
+    "p": 10
+   }
+  ],
+  "walls": [
+   {
+    "x": 460,
+    "y": 650,
+    "w": 110,
+    "h": 70,
+    "p": 5
+   },
+   {
+    "x": 3320,
+    "y": 600,
+    "w": 30,
+    "h": 120,
+    "p": 48
+   },
+   {
+    "x": 3480,
+    "y": 600,
+    "w": 30,
+    "h": 120,
+    "p": 51
+   },
+   {
+    "x": 3530,
+    "y": 630,
+    "w": 70,
+    "h": 90,
+    "p": 51
+   }
+  ],
+  "grids": [
+   {
+    "x": 2800,
+    "y": 720,
+    "p": 40
+   },
+   {
+    "x": 6180,
+    "y": 720,
+    "p": 91
+   }
+  ],
+  "switches": [
+   {
+    "x": 3415,
+    "p": 50
+   }
+  ],
+  "doors": [
+   {
+    "x": 3680,
+    "p": 54
+   },
+   {
+    "x": 5740,
+    "p": 85
+   }
+  ],
+  "nets": [],
+  "tut": [
+   {
+    "s": "radial",
+    "x": 2980,
+    "p": 43
+   },
+   {
+    "s": "beam",
+    "x": 4420,
+    "p": 65
+   }
+  ],
+  "signs": [
+   {
+    "k": "dash",
+    "x": 650,
+    "p": 8
+   }
+  ],
+  "pits": [],
+  "springs": [],
+  "tanks": [],
+  "keys": [
+   "w",
+   "h",
+   "top",
+   "platforms",
+   "blockers",
+   "breakables",
+   "doors",
+   "switches",
+   "traps",
+   "capsules",
+   "enemies",
+   "projectiles",
+   "blasts",
+   "impacts",
+   "pulverised",
+   "tanks",
+   "boss",
+   "mines",
+   "wind",
+   "rampage",
+   "bombs",
+   "swarmBites",
+   "opened",
+   "pull",
+   "booms",
+   "tether",
+   "bites",
+   "flight",
+   "boarded",
+   "fortressArrived",
+   "bailed",
+   "laserHit",
+   "crashes",
+   "mechs",
+   "exit",
+   "signs",
+   "spawn",
+   "facing",
+   "tutorial",
+   "time",
+   "level",
+   "powered",
+   "thresholdLine",
+   "zaps",
+   "chargeHints",
+   "dashGaps",
+   "rails",
+   "warps",
+   "cores",
+   "bsides",
+   "nets",
+   "updrafts",
+   "strikes",
+   "crystals",
+   "grids",
+   "chase",
+   "player",
+   "hook",
+   "critter",
+   "drops"
+  ]
+ },
+ "3": {
+  "name": 2,
+  "w": 9760,
+  "x0": 110,
+  "x1": 6918,
+  "bands": [
+   {
+    "p": 0,
+    "from": -230,
+    "to": 450
+   },
+   {
+    "p": 10,
+    "from": 450,
+    "to": 1131
+   },
+   {
+    "p": 20,
+    "from": 1131,
+    "to": 1812
+   },
+   {
+    "p": 30,
+    "from": 1812,
+    "to": 2493
+   },
+   {
+    "p": 40,
+    "from": 2493,
+    "to": 3174
+   },
+   {
+    "p": 50,
+    "from": 3174,
+    "to": 3854
+   },
+   {
+    "p": 60,
+    "from": 3854,
+    "to": 4535
+   },
+   {
+    "p": 70,
+    "from": 4535,
+    "to": 5216
+   },
+   {
+    "p": 80,
+    "from": 5216,
+    "to": 5897
+   },
+   {
+    "p": 90,
+    "from": 5897,
+    "to": 6578
+   },
+   {
+    "p": 100,
+    "from": 6578,
+    "to": 7258
+   }
+  ],
+  "enemies": [
+   {
+    "t": "patrol",
+    "x": 680,
+    "y": 560,
+    "p": 8,
+    "g": false
+   },
+   {
+    "t": "float",
+    "x": 730,
+    "y": 470,
+    "p": 9,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 1665,
+    "y": 356,
+    "p": 23,
+    "g": false
+   },
+   {
+    "t": "charger",
+    "x": 1980,
+    "y": 680,
+    "p": 27,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 6780,
+    "y": 656,
+    "p": 98,
+    "g": true
+   },
+   {
+    "t": "patrol",
+    "x": 4010,
+    "y": 680,
+    "p": 57,
+    "g": false
+   },
+   {
+    "t": "patrol",
+    "x": 4170,
+    "y": 680,
+    "p": 60,
+    "g": false
+   },
+   {
+    "t": "charger",
+    "x": 4410,
+    "y": 680,
+    "p": 63,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 4990,
+    "y": 96,
+    "p": 72,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 5400,
+    "y": 96,
+    "p": 78,
+    "g": false
+   },
+   {
+    "t": "charger",
+    "x": 5100,
+    "y": 120,
+    "p": 73,
+    "g": false
+   },
+   {
+    "t": "float",
+    "x": 5150,
+    "y": -110,
+    "p": 74,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 6150,
+    "y": -324,
+    "p": 89,
+    "g": false
+   },
+   {
+    "t": "tank",
+    "x": 6420,
+    "y": 624,
+    "p": 93,
+    "g": false
+   }
+  ],
+  "zaps": [],
+  "walls": [
+   {
+    "x": 2882,
+    "y": 340,
+    "w": 18,
+    "h": 380,
+    "p": 41
+   },
+   {
+    "x": 2736,
+    "y": 340,
+    "w": 24,
+    "h": 280,
+    "p": 39
+   },
+   {
+    "x": 2260,
+    "y": -540,
+    "w": 40,
+    "h": 1150,
+    "p": 32
+   },
+   {
+    "x": 2900,
+    "y": -20,
+    "w": 40,
+    "h": 740,
+    "p": 41
+   },
+   {
+    "x": 4310,
+    "y": 390,
+    "w": 90,
+    "h": 160,
+    "p": 62
+   },
+   {
+    "x": 4310,
+    "y": -620,
+    "w": 90,
+    "h": 910,
+    "p": 62
+   },
+   {
+    "x": 4830,
+    "y": 220,
+    "w": 60,
+    "h": 500,
+    "p": 69
+   },
+   {
+    "x": 6020,
+    "y": 80,
+    "w": 110,
+    "h": 640,
+    "p": 87
+   },
+   {
+    "x": 6490,
+    "y": 390,
+    "w": 90,
+    "h": 160,
+    "p": 94
+   },
+   {
+    "x": 6490,
+    "y": -620,
+    "w": 90,
+    "h": 910,
+    "p": 94
+   }
+  ],
+  "grids": [
+   {
+    "x": 1010,
+    "y": 720,
+    "p": 13
+   },
+   {
+    "x": 1900,
+    "y": 720,
+    "p": 26
+   },
+   {
+    "x": 2450,
+    "y": 340,
+    "p": 34
+   },
+   {
+    "x": 6350,
+    "y": 720,
+    "p": 92
+   }
+  ],
+  "switches": [
+   {
+    "x": 7310,
+    "p": 106
+   }
+  ],
+  "doors": [
+   {
+    "x": 7560,
+    "p": 109
+   }
+  ],
+  "nets": [
+   {
+    "x": 2760,
+    "p": 39
+   }
+  ],
+  "tut": [
+   {
+    "s": "beam",
+    "x": 1260,
+    "p": 17
+   }
+  ],
+  "signs": [
+   {
+    "k": "climb",
+    "x": 2202,
+    "p": 31
+   },
+   {
+    "k": "mech",
+    "x": 3530,
+    "p": 50
+   }
+  ],
+  "pits": [],
+  "springs": [
+   {
+    "x": 2520,
+    "p": 35
+   }
+  ],
+  "tanks": [
+   {
+    "x": 2390,
+    "p": 33
+   }
+  ],
+  "keys": [
+   "w",
+   "h",
+   "top",
+   "platforms",
+   "blockers",
+   "breakables",
+   "doors",
+   "switches",
+   "traps",
+   "capsules",
+   "enemies",
+   "projectiles",
+   "blasts",
+   "impacts",
+   "pulverised",
+   "tanks",
+   "boss",
+   "mines",
+   "wind",
+   "rampage",
+   "bombs",
+   "swarmBites",
+   "opened",
+   "pull",
+   "booms",
+   "tether",
+   "bites",
+   "flight",
+   "boarded",
+   "fortressArrived",
+   "bailed",
+   "laserHit",
+   "crashes",
+   "mechs",
+   "exit",
+   "signs",
+   "spawn",
+   "facing",
+   "tutorial",
+   "time",
+   "level",
+   "powered",
+   "thresholdLine",
+   "zaps",
+   "chargeHints",
+   "dashGaps",
+   "rails",
+   "warps",
+   "cores",
+   "bsides",
+   "nets",
+   "updrafts",
+   "strikes",
+   "crystals",
+   "grids",
+   "chase",
+   "player",
+   "hook",
+   "critter",
+   "drops"
+  ]
+ },
+ "4": {
+  "name": 3,
+  "w": 12680,
+  "x0": 110,
+  "x1": 9788,
+  "bands": [
+   {
+    "p": 0,
+    "from": -374,
+    "to": 594
+   },
+   {
+    "p": 10,
+    "from": 594,
+    "to": 1562
+   },
+   {
+    "p": 20,
+    "from": 1562,
+    "to": 2530
+   },
+   {
+    "p": 30,
+    "from": 2530,
+    "to": 3497
+   },
+   {
+    "p": 40,
+    "from": 3497,
+    "to": 4465
+   },
+   {
+    "p": 50,
+    "from": 4465,
+    "to": 5433
+   },
+   {
+    "p": 60,
+    "from": 5433,
+    "to": 6401
+   },
+   {
+    "p": 70,
+    "from": 6401,
+    "to": 7369
+   },
+   {
+    "p": 80,
+    "from": 7369,
+    "to": 8336
+   },
+   {
+    "p": 90,
+    "from": 8336,
+    "to": 9304
+   },
+   {
+    "p": 100,
+    "from": 9304,
+    "to": 10272
+   }
+  ],
+  "enemies": [
+   {
+    "t": "patrol",
+    "x": 1300,
+    "y": 960,
+    "p": 12,
+    "g": false
+   },
+   {
+    "t": "shielded",
+    "x": 5050,
+    "y": 920,
+    "p": 51,
+    "g": false
+   },
+   {
+    "t": "float",
+    "x": 5780,
+    "y": 860,
+    "p": 59,
+    "g": false
+   },
+   {
+    "t": "shooter",
+    "x": 6370,
+    "y": 556,
+    "p": 65,
+    "g": false
+   },
+   {
+    "t": "float",
+    "x": 9460,
+    "y": 400,
+    "p": 97,
+    "g": false
+   },
+   {
+    "t": "patrol",
+    "x": 9560,
+    "y": 960,
+    "p": 98,
+    "g": false
+   },
+   {
+    "t": "shielded",
+    "x": 9650,
+    "y": 927,
+    "p": 99,
+    "g": true
+   },
+   {
+    "t": "shooter",
+    "x": 7485,
+    "y": 356,
+    "p": 76,
+    "g": false
+   },
+   {
+    "t": "patrol",
+    "x": 7280,
+    "y": 180,
+    "p": 74,
+    "g": false
+   },
+   {
+    "t": "shielded",
+    "x": 7300,
+    "y": 50,
+    "p": 74,
+    "g": false
+   },
+   {
+    "t": "float",
+    "x": 7240,
+    "y": -350,
+    "p": 74,
+    "g": false
+   },
+   {
+    "t": "tank",
+    "x": 3430,
+    "y": 830,
+    "p": 34,
+    "g": false
+   }
+  ],
+  "zaps": [],
+  "walls": [
+   {
+    "x": 1700,
+    "y": 380,
+    "w": 40,
+    "h": 620,
+    "p": 16
+   },
+   {
+    "x": 6120,
+    "y": 560,
+    "w": 24,
+    "h": 360,
+    "p": 62
+   },
+   {
+    "x": 6240,
+    "y": 620,
+    "w": 336,
+    "h": 380,
+    "p": 63
+   },
+   {
+    "x": 7522,
+    "y": 620,
+    "w": 18,
+    "h": 380,
+    "p": 77
+   },
+   {
+    "x": 7376,
+    "y": 620,
+    "w": 24,
+    "h": 280,
+    "p": 75
+   },
+   {
+    "x": 7002,
+    "y": -50,
+    "w": 14,
+    "h": 80,
+    "p": 71
+   },
+   {
+    "x": 6900,
+    "y": -1480,
+    "w": 40,
+    "h": 2370,
+    "p": 70
+   },
+   {
+    "x": 7540,
+    "y": -960,
+    "w": 40,
+    "h": 1960,
+    "p": 77
+   },
+   {
+    "x": 2620,
+    "y": 300,
+    "w": 40,
+    "h": 370,
+    "p": 26
+   },
+   {
+    "x": 4020,
+    "y": 300,
+    "w": 40,
+    "h": 370,
+    "p": 40
+   }
+  ],
+  "grids": [
+   {
+    "x": 1820,
+    "y": 1000,
+    "p": 18
+   },
+   {
+    "x": 5460,
+    "y": 1000,
+    "p": 55
+   },
+   {
+    "x": 6660,
+    "y": 1000,
+    "p": 68
+   },
+   {
+    "x": 7110,
+    "y": 220,
+    "p": 72
+   },
+   {
+    "x": 7390,
+    "y": -600,
+    "p": 75
+   }
+  ],
+  "switches": [
+   {
+    "x": 1765,
+    "p": 17
+   },
+   {
+    "x": 5370,
+    "p": 54
+   },
+   {
+    "x": 6974,
+    "p": 71
+   }
+  ],
+  "doors": [
+   {
+    "x": 7400,
+    "p": 75
+   },
+   {
+    "x": 2620,
+    "p": 26
+   },
+   {
+    "x": 4020,
+    "p": 40
+   }
+  ],
+  "nets": [
+   {
+    "x": 7400,
+    "p": 75
+   }
+  ],
+  "tut": [
+   {
+    "s": "radial",
+    "x": 1640,
+    "p": 16
+   },
+   {
+    "s": "walljump",
+    "x": 6182,
+    "p": 63
+   }
+  ],
+  "signs": [
+   {
+    "k": "climb",
+    "x": 6842,
+    "p": 70
+   },
+   {
+    "k": "mech",
+    "x": 2130,
+    "p": 21
+   }
+  ],
+  "pits": [],
+  "springs": [
+   {
+    "x": 7740,
+    "p": 79
+   },
+   {
+    "x": 8540,
+    "p": 87
+   },
+   {
+    "x": 9150,
+    "p": 93
+   },
+   {
+    "x": 7250,
+    "p": 74
+   }
+  ],
+  "tanks": [
+   {
+    "x": 1838,
+    "p": 18
+   },
+   {
+    "x": 7450,
+    "p": 76
+   }
+  ],
+  "keys": [
+   "w",
+   "h",
+   "top",
+   "platforms",
+   "blockers",
+   "breakables",
+   "doors",
+   "switches",
+   "traps",
+   "capsules",
+   "enemies",
+   "projectiles",
+   "blasts",
+   "impacts",
+   "pulverised",
+   "tanks",
+   "boss",
+   "mines",
+   "wind",
+   "rampage",
+   "bombs",
+   "swarmBites",
+   "opened",
+   "pull",
+   "booms",
+   "tether",
+   "bites",
+   "flight",
+   "boarded",
+   "fortressArrived",
+   "bailed",
+   "laserHit",
+   "crashes",
+   "mechs",
+   "exit",
+   "signs",
+   "spawn",
+   "facing",
+   "tutorial",
+   "time",
+   "level",
+   "powered",
+   "thresholdLine",
+   "zaps",
+   "chargeHints",
+   "dashGaps",
+   "rails",
+   "warps",
+   "cores",
+   "bsides",
+   "nets",
+   "updrafts",
+   "strikes",
+   "crystals",
+   "grids",
+   "chase",
+   "player",
+   "hook",
+   "critter",
+   "drops"
+  ]
+ }
+}
