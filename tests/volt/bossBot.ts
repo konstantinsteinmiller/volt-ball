@@ -94,7 +94,7 @@ export const climb = (g, st, steps) => {
 }
 
 // L3 arena: the low left ledge, then the 280 perch under the gunner's sway
-const LEFT_ROUTE = [{ x: 120, y: 500, w: 200 }, { x: 340, y: 280, w: 160 }]
+const LEFT_ROUTE = [{ x: 150, y: 500, w: 140 }, { x: 364, y: 280, w: 112 }] // (the perches 30 % shorter since 5 Dec 2026, same centres)
 
 /** The intended play: climb to the perch, face the boss, charge to Max Power, release. */
 export const perchCharger = (g, st) => {

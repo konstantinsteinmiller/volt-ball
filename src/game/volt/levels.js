@@ -300,7 +300,10 @@ export const LEVELS = [
   (() => {
     const l = bossArena(3, 'Gunner', 1, 'gunner');
     l.noOvercharge = true; // the crack drops refuel, never tip you OVERPOWERED (boss-contact immunity)
-    l.platforms.push({ x: 24, y: 200, w: 110, h: 20 }, { x: 1266, y: 200, w: 110, h: 20 });
+    // every perch 30 % shorter (owner, 5 Dec 2026): the Gunner's fireballs find gaps past them instead of all dying on the
+    // stone. The floating ones keep their centres, the wall-top ones stay against their walls.
+    for (const p of l.platforms) if (!p.wall && !p.bound && p.w < l.w * 0.8) { p.x += p.w * 0.15; p.w *= 0.7; }
+    l.platforms.push({ x: 24, y: 200, w: 77, h: 20 }, { x: 1299, y: 200, w: 77, h: 20 });
     l.bossName = 'GUNNER'; l.bossTitle = 'artillery core · unit 01';
     // 6 health bars: every shot wears them down in proportion to its charge (chips count), so a first boss is longer
     // but never a grind; each bar torn off still tightens its volley.

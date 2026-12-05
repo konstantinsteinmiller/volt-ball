@@ -120,8 +120,9 @@ describe('every boss', () => {
   }
   it('each has its own new attacks', () => {
     const gunner = states(4, 90, 0.45), diver = states(8, 90, 0.45), warden = states(11, 200, 0.45)
-    expect(gunner.mines, 'mines').toBeGreaterThan(0)
-    expect(gunner.barrage, 'walking barrage').toBeGreaterThan(0)
+    // the Gunner fights with three moves only since 5 Dec 2026 (gunnerMoves.test.ts): no mines, no walking barrage
+    expect(gunner.seen.has('fan') && gunner.seen.has('rain') && gunner.seen.has('plunge'), 'fan, flight, slam').toBe(true)
+    expect(gunner.mines + gunner.barrage, 'no mines, no barrage').toBe(0)
     expect(diver.wind, 'gust').toBeGreaterThan(0)
     expect(warden.cross, 'crossfire').toBeGreaterThan(0)
   })

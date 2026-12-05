@@ -4,7 +4,7 @@
 
 import { TUNING } from './tuning.js';
 import { isNewFoe, updateNewFoe, resetNewFoe, floorBelow } from './newFoes.js';
-import { TAU, rrange, clamp, rng, approach, aabbOverlap } from './core.js';
+import { TAU, rrange, clamp, rng, approach, aabbOverlap, rayRect } from './core.js';
 
 const ET = TUNING;
 
@@ -422,14 +422,6 @@ const spawnChicks = (world, b, dt, player) => {
   world.enemies.push({ x, y, w: 36, h: 32, type: 'chick', child: true, noDrop: true, contact: ET.chickDrain * (ET.bossBulletDrain / 7), x1: x, x2: x, baseY: y, baseX: x, phase: rng() * 6, hp: 8, maxHp: 8, shield: false, dir: 1, vx: 0, vy: 0, cvx: rrange(-80, 80), cvy: 60, alive: true, hitFlash: 0, shootT: 0 });
 };
 
-/** Mines: lobbed, they lie on the floor, blink, then burst into a ring of shots. */
-const layMines = (world, b, player) => {
-  const floorY = floorOf(world), cx = b.x + b.w / 2;
-  for (const o of [-200, 0, 200]) {
-    const tx = clamp(player.cx + o, 70, world.w - 70);
-    (world.mines ||= []).push({ x: cx, y: b.y + b.h, tx, ty: floorY - 12, t: 0, fly: 0.7, fuse: 1.5 });
-  }
-};
 export const updateMines = (world, dt) => {
   if (!world.mines?.length) return;
   for (let i = world.mines.length - 1; i >= 0; i--) {
@@ -461,14 +453,49 @@ const walkBarrage = (world, b, dt) => {
 
 // ── archetype brains ────────────────────────────────────────────────────────
 
-// L3 — GUNNER (a saucer): sways across the top and picks a move. FAN = the telegraphed aimed spread; RAIN = a slow bombing run
-// edge to edge; PILLARS = marked floor strikes around where you stand (move once, early); RING = a pulse of bullets.
+// L3 — GUNNER (a saucer): sways across the top and draws its next move from a shuffled bag of four (owner, 5 Dec 2026: the
+// constant slams made the first boss too hard). FAN twice: three fireballs, the middle one at the ball and the outer two
+// turned off the perches; RAIN once: the horizontal flight edge to edge, bombing; SLAM once, a single one (no forced slam
+// for a floor fighter, no double). Below half it still rages: rings pulse for 8 s whatever the move.
+export const GUNNER_BAG = ['fan', 'fan', 'rain', 'slam'];
+const nextGunnerMove = (b) => {
+  if (!b.bag?.length) {
+    const bag = [...GUNNER_BAG];
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (bag[0] === b.last && b.last !== 'fan') bag.push(bag.shift()); // never the same slam or flight twice running
+    b.bag = bag;
+  }
+  return (b.last = b.bag.shift());
+};
+/** The angle between the outer fireballs and the middle one, before they are turned off a perch. */
+export const GUNNER_SPREAD = 0.18;
+/** Would a fireball (radius r) flying from (x, y) at `ang` meet a perch before it reaches the floor? */
+export const perchInPath = (world, x, y, ang, r = 9) => {
+  const dx = Math.cos(ang), dy = Math.sin(ang), floorY = floorOf(world);
+  const maxT = dy > 0.05 ? Math.max(0, (floorY - r - y) / dy) : 1600;
+  for (const q of world.platforms) {
+    if (q.wall || q.bound || q.w >= world.w * 0.8) continue; // the floor and the arena walls are where it ends anyway
+    if (rayRect(x, y, dx, dy, { x: q.x - r, y: q.y - r, w: q.w + 2 * r, h: q.h + 2 * r }, maxT) < maxT) return true;
+  }
+  return false;
+};
+/** The angles an outer fireball tries, nearest the usual spread first; out to 0.7 rad (40 deg) it still reads as part of the fan. */
+export const OUTER_TRIES = [GUNNER_SPREAD, 0.24, 0.13, 0.3, 0.36, 0.09, 0.42, 0.5, 0.6, 0.7];
+/** An outer fireball's angle: the nearest one to the usual spread on its own side whose path misses every perch. */
+export const outerFireballAngle = (world, x, y, ang, side, r = 9) => {
+  for (const o of OUTER_TRIES) { const a = ang + side * o; if (!perchInPath(world, x, y, a, r)) return a; }
+  return ang + side * GUNNER_SPREAD; // boxed in on that side: the usual spread
+};
+/** The Gunner's three fireballs: the middle at the ball (a perch over the ball still shelters it), the outer two around the perches. */
+const fireGunnerFan = (world, b, player) => {
+  const cx = b.x + b.w / 2, cy = b.y + b.h, ang = Math.atan2(player.cy - cy, player.cx - cx);
+  for (const a of [outerFireballAngle(world, cx, cy, ang, -1), ang, outerFireballAngle(world, cx, cy, ang, 1)]) shoot(world, cx, cy, a, ET.bossBulletSpeed, ET.bossBulletDmg);
+};
 const bossGunner = (world, b, dt, player) => {
   const lost = worn(b);
   b.sway += dt;
   if (!b.state) { b.state = 'sway'; b.cool = 1.2; }
   const home = b.baseX + Math.sin(b.sway * 0.7) * 180;
-  walkBarrage(world, b, dt);
   // raging: it keeps pulsing rings whatever else it is doing
   if (b.rampage > 0) { b.rageT -= dt; if (b.rageT <= 0 && player.alive) { b.rageT = 2.2; fireRing(world, b, 12); } }
   if (b.state === 'rise' || b.state === 'plunge' || b.state === 'grounded') { b.stateT -= dt; updatePlunge(world, b, dt, player, { top: b.baseY, recover: 0.7 }); return; }
@@ -477,24 +504,16 @@ const bossGunner = (world, b, dt, player) => {
     b.x += (home - b.x) * Math.min(1, dt * 3); b.y += (b.baseY - b.y) * Math.min(1, dt * 4);
     b.cool -= dt;
     if (b.cool <= 0 && player.alive) {
-      const mv = slamDue(b) ? (b.last = 'slam') : choose(b, [['fan', 3], ['rain', (b.rampage > 0 ? 6 : 1.6) + lost], ['pillars', lost > 0.12 ? 2.4 : 0], ['ring', lost > 0.35 ? 1.6 : 0], ['slam', slamWeight(b, world, player, 1.2)], ['mines', lost > 0.2 ? 2 : 0], ['barrage', lost > 0.3 && !b.walk ? 2 : 0]]);
-      if (mv === 'slam') { slamAt(b, player, world); return; }
-      if (mv === 'mines') { layMines(world, b, player); b.cool = rest(b, 1.7); return; }
-      if (mv === 'barrage') { barrage(world, b, player, lost); b.cool = rest(b, 2.4); return; }
-      if (mv === 'fan') { b.state = 'fan'; b.telegraph = ET.bossTelegraph; b.volleys = b.rampage > 0 ? 3 : lost > 0.5 ? 2 : 1; }
-      else if (mv === 'rain') { b.state = 'rain'; b.stateT = 3.4; b.rainDir = b.x > world.w / 2 ? -1 : 1; b.bombT = 0.3; }
-      else if (mv === 'pillars') { b.state = 'pillars'; b.stateT = 1.9; b.telegraph = ET.bossTelegraph; markPillars(world, player, lost); }
-      else { b.state = 'ring'; b.telegraph = ET.bossTelegraph; }
+      const mv = nextGunnerMove(b);
+      if (mv === 'slam') { slamAt(b, player, world, 0); return; }
+      if (mv === 'fan') { b.state = 'fan'; b.telegraph = ET.bossTelegraph; }
+      else { b.state = 'rain'; b.stateT = 3.4; b.rainDir = b.x > world.w / 2 ? -1 : 1; b.bombT = 0.3; }
     }
     return;
   }
   if (b.state === 'fan') {
     b.telegraph -= dt;
-    if (b.telegraph <= 0) {
-      fireSpread(world, b, player);
-      if (--b.volleys > 0) b.telegraph = ET.bossTelegraph * 0.7;
-      else { b.state = 'sway'; b.cool = rest(b, 1.5 - lost * 0.5); }
-    }
+    if (b.telegraph <= 0) { fireGunnerFan(world, b, player); b.state = 'sway'; b.cool = rest(b, 1.5 - lost * 0.5); }
   } else if (b.state === 'rain') {
     b.stateT -= dt;
     const wallL = 40, wallR = world.w - 40 - b.w;
@@ -506,18 +525,7 @@ const bossGunner = (world, b, dt, player) => {
       world.projectiles.push({ x: b.x + b.w / 2, y: b.y + b.h, vx: 0, vy: 60, grav: 640, r: 13, dmg: ET.bossBulletDmg * 1.3, from: 'boss', skin: 'tank-shell', life: 4, alive: true });
     }
     if (b.stateT <= 0 || (b.rainDir > 0 ? b.x >= wallR : b.x <= wallL)) { b.state = 'sway'; b.cool = rest(b, 1.1); }
-  } else if (b.state === 'pillars') {
-    b.telegraph = Math.max(0, b.telegraph - dt); b.stateT -= dt;
-    if (b.stateT <= 0) { b.state = 'sway'; b.cool = rest(b, 1.2); }
-  } else if (b.state === 'ring') {
-    b.telegraph -= dt;
-    if (b.telegraph <= 0) { fireRing(world, b, 14 + Math.round(lost * 12)); b.state = 'sway'; b.cool = rest(b, 1.4); }
   }
-};
-/** Floor strikes around the player: one under them (move!) and flanking columns that close the easy exits. */
-const markPillars = (world, player, lost) => {
-  const offs = lost > 0.55 ? [-240, -80, 80, 240] : lost > 0.3 ? [-190, 0, 190] : [-150, 150];
-  for (const o of offs) markStrike(world, clamp(player.cx + o + rrange(-20, 20), 70, world.w - 70), 90);
 };
 
 // L6 — DIVER (Storm Eagle): hovers dropping a feather fan, then one of three runs. DIVE locks your height and charges the
