@@ -82,8 +82,8 @@ give me a report and open a structured report in
   tab or game viewport teardown hooked). all this events should fire during the Player fit test to get Big Data analysis to be able to       
   optimize levels and gameplay behaviour. I want to use this data collection with the next and following Poki builds
 
-- [x] #Event-Analysis I ran a Player Fit Test was an average playtime
- of 7 minutes 48 seconds with version "0.8.6". In order for this game to be successful it 
+- [ ] #Event-Analysis I ran a Player Fit Test was an average playtime
+ of 4 minutes 41 seconds with version "0.9.2". In order for this game to be successful it 
  needs to reach a minimum of 8 minutes' average playtime (which is the new goal). 
  Analyze the game events page https://app.poki.dev/hyperg8/games/b5145cb0-d20d-4fd3-ac90-7e2c5748f92f/game-events/progress-events as we had added the analytics events. 
  Find out why the players are quitting at certain moments and how we can avoid that. 

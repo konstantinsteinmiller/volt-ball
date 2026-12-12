@@ -1,0 +1,29 @@
+
+=== Generator Yard spawn 110 exit 5918 towers [{"x":2140,"P":"35.0","Pend":"51.5","wall":"48.0","floorY":720,"lip":800,"rooms":["fans","summit"]}]
+p30.8  beacon 1900
+p32.2  plat 1980,300 w130 h16
+p32.2  FOE charger 1980,680  hp50
+p35.0  plat 2140,720 w960 h180
+p37.0  plat 2260,-600 w40 h1210 wall slick
+p37.7  plat 2300,280 w460 h24
+p38.4  plat 2340,-160 w100 h16
+p39.4  plat 2400,654 w100 h10
+p40.3  beacon 2450
+p41.5  plat 2520,274 w70 h6 spring
+p42.9  plat 2600,480 w130 h16
+p42.9  plat 2600,160 w100 h18 move
+p45.1  plat 2730,10 w140 h16
+p45.8  plat 2770,530 w110 h10
+p45.8  plat 2770,-160 w110 h16
+p48.0  plat 2900,660 w40 h60 wall
+p48.0  plat 2900,-80 w40 h640 wall slick
+p51.5  plat 3100,720 w350 h180
+p52.2  plat 3140,-680 w300 h1320 wall
+p52.5  break 3160,640 30x80
+p57.5  plat 3450,720 w2300 h180
+p67.1  FOE patrol 4010,680  hp12
+p72.3  plat 4310,390 w90 h160 wall
+p72.3  plat 4310,-680 w90 h970 wall slick
+p72.4  break 4315,550 80x170
+p74.0  FOE charger 4410,680  hp50
+level h 900 top -680 deathY? 900

@@ -1,0 +1,6 @@
+Generator Yard (t1): hold right: fell back down the hatch 0x in 30 s, never got out
+Generator Yard (t1): hold right + jump on ground: fell back down the hatch 0x in 30 s, never got out
+Generator Yard (t1): hold right + double jump: fell back down the hatch 21x in 30 s, never got out
+Capacitor Run (t7): hold right: fell back down the hatch 1x in 30 s, never got out
+Capacitor Run (t7): hold right + jump on ground: fell back down the hatch 43x in 30 s, never got out
+Capacitor Run (t7): hold right + double jump: fell back down the hatch 26x in 30 s, never got out

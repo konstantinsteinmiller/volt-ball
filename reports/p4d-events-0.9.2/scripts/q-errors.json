@@ -1,0 +1,2 @@
+{"errors":{"from":"dbt_p4d_game_errors_per_gameplay","select":[{"field":"p4d_game_version_id"},{"field":"device_category"},{"field":"error_message"},{"field":"errors","aggregate":"sum"}],
+"where":{"expressions":[["team_id","==","84d59def-1f3c-491a-97f3-5e96369b5b23"],["p4d_game_id","==","b5145cb0-d20d-4fd3-ac90-7e2c5748f92f"],["date_hour",">=","2026-12-09 00:00:00"]]},"group":["p4d_game_version_id","device_category","error_message"],"order":[{"field":"errors","direction":"desc"}],"limit":60}}

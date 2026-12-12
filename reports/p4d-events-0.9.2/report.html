@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt Ball 0.9.2 Event Analysis</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#152033; --mute:#5b6678; --line:#e2e6ef;
+  --accent:#2f6fec; --good:#1f9d63; --warn:#c77a06; --bad:#d23c3c; --bar:#2f6fec; --bar2:#9db8f5;
+  --chip:#eef2fb; --fixed:#e3f5ec; --fixedInk:#17714a; --open:#fdf0dc; --openInk:#8a5200; --watch:#eceff5; --watchInk:#4a5568;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --card:#171e29; --ink:#e7ecf4; --mute:#9aa6b8; --line:#2a3442;
+    --accent:#6c9cff; --good:#4cc38a; --warn:#f0a83a; --bad:#ff6b6b; --bar:#6c9cff; --bar2:#34507f;
+    --chip:#202a39; --fixed:#173527; --fixedInk:#7fdcae; --open:#3a2a12; --openInk:#f5c27a; --watch:#232c3a; --watchInk:#b8c2d2;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 12px;padding-top:8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav a{background:var(--chip);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.good b{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bars{display:grid;grid-template-columns:minmax(120px,210px) 1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
+.bars .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--chip);border-radius:6px;height:20px;position:relative;overflow:hidden}
+.fill{background:var(--bar);height:100%;border-radius:6px}
+.fill.b2{background:var(--bar2)}
+.fill.bad{background:var(--bad)} .fill.warn{background:var(--warn)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.drop{color:var(--bad);font-size:12px;grid-column:2 / 4;margin:-2px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.tag.fixed{background:var(--fixed);color:var(--fixedInk)}
+.tag.open{background:var(--open);color:var(--openInk)}
+.tag.watch{background:var(--watch);color:var(--watchInk)}
+.act{border-left:4px solid var(--accent)}
+.act.p1{border-left-color:var(--bad)} .act.p2{border-left-color:var(--warn)} .act.p3{border-left-color:var(--line)}
+.act .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.act h3{font-size:17px}
+.ev{color:var(--mute);font-size:14px}
+ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.note{font-size:13px;color:var(--mute)}
+.callout{background:var(--open);border-radius:10px;padding:10px 14px;margin:10px 0}
+.callout b{color:var(--openInk)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Volt Ball 0.9.2: 4:41, and the summits are now the wall</h1>
+<p class="sub">P4D Player Fit Test on “Volt Ball 0.9.2” (version <code>b107c11a</code>, the build with the 0.9.1 report’s actions A–F): any device, landscape, 500 players, 9–10 Dec 2026, average 4:41. Game events of 9 and 10 Dec for this version: 566 game loads (161 desktop, 337 phone, 68 tablet). 514 sessions started Spark. Compared with the 0.9.1 test (8–9 Dec, 577 sessions). Read on 10 Dec 2026 from P4D’s query API. Raw results are in <code>data/</code>, and <code>scripts/build.mjs</code> builds this page from them. With about 500 sessions a difference under ~4 points is within chance.</p>
+
+<nav>
+<a href="#headline">Headline</a><a href="#changed">What A–F did</a><a href="#playtime">Playtime</a><a href="#funnel">Stage funnel</a>
+<a href="#summits">The summits</a><a href="#genyard">Generator Yard</a><a href="#conductor">Conductor</a><a href="#gaprun">Gap Run</a><a href="#spark">Spark</a><a href="#gunner">The Gunner</a>
+<a href="#devices">Devices</a><a href="#errors">Errors</a><a href="#eight">What 8 minutes takes</a><a href="#actions">Actions, ranked</a><a href="#analytics">Analytics gaps</a>
+</nav>
+
+<div class="kpis" id="headline">
+<div class="kpi warn"><b>4:41</b><span>average playtime (0.9.1: 4:37, 0.9.0: 4:00). Flat. Capped at 30 minutes per player it is 4:22 against 4:31: one 108-minute session holds the average up. Goal 8:00</span></div>
+<div class="kpi warn"><b>41 % / 27 % / 17 %</b><span>played 3 / 5 / 8 minutes or more (0.9.1: 44 % / 31 % / 19 %). Median 2:00 (was 2:11)</span></div>
+<div class="kpi good"><b>52 %</b><span>of Generator Yard’s players finish it (0.9.1: 41 %). The fan shaft and the half-length yard worked: 30-second stalls in the climb fell from 72 to 9</span></div>
+<div class="kpi bad"><b>67</b><span>sessions stood 30 s at Generator Yard’s summit (0.9.1: 2). Its exit corner is the hatch the fan comes up through: hold right and the ball falls back into the fan, again and again</span></div>
+<div class="kpi bad"><b>44 → 25</b><span>reached Conductor’s summit and got out of the tower (0.9.1: 40 → 25). The block by the wall changed nothing in real play. 32 of the 44 walked into the glowing B-side door first</span></div>
+<div class="kpi bad"><b>47 %</b><span>of Gap Run’s players finish it (0.9.1: 52 %). The loss is spread over its middle, from the vault to the bird’s yard, and is mostly on desktop</span></div>
+</div>
+
+<div class="card">
+<h3>The answer in seven lines</h3>
+<ol>
+<li><b>0.9.2 is a wash: 4:37 → 4:41.</b> The share still playing at 3, 5 and 8 minutes is 1–4 points lower than in 0.9.1 and the long tail is longer. Inside the noise, both ways.</li>
+<li><b>Two of the six actions clearly worked.</b> Generator Yard (A) now passes 52 % of its players instead of 41 %. Spark’s gate (F) keeps 88 % of the players on its floor (was 84 %), and 30-second stalls there fell from 61 to 36. The Storm Flutter (D) kills half as often (deaths in its yard 24, was 51).</li>
+<li><b>Conductor’s summit (B) did not move:</b> 25 of 44 got out, the same 25 as before. A simulated player gets out 51 times in 90, but real players do not find the block. The summit’s brightest thing is the B-side door, and 73 % of them go through it first.</li>
+<li><b>Generator Yard’s summit is the new worst spot.</b> In a two-room climb the summit’s exit corner is the hatch the ball came up through, so a player who holds right drops back into the fan and is carried up again. In a simulation, holding right never gets out in 30 s. 67 sessions stood 30 s there and 25 never went on. The same summit ends stage 10’s climb.</li>
+<li><b>Gap Run lost ground:</b> 47 % finish it (was 52 %). From the vault to the bird’s yard it lost 27 % of its players (was 18 %), a few at every tenth, mostly on desktop. The vault’s help (E) did not change the vault.</li>
+<li><b>Spark’s power line (C) is seen by 82 % of the players and makes Spark faster, but the early leak is unchanged:</b> 20 % end before p30 (was 20 %), most of them before the cable is even on screen.</li>
+<li><b>8:00 still needs every one of the first four stage ends to keep about 70 %;</b> today they keep 56 % / 47 % / 52 % / 34 %. Fixing both summits is the biggest single step left (rank model: 5:05–5:44).</li>
+</ol>
+</div>
+
+<h2 id="changed">What the 0.9.1 report’s actions did</h2>
+<div class="card scroll">
+<table>
+<tr><th>Action (0.9.1 report)</th><th class="n">0.9.2</th><th class="n">0.9.1</th><th>Verdict</th></tr>
+<tr><td>A · Generator Yard: of those who start it, reached Conductor</td><td class="n">52.2 %</td><td class="n">40.7 %</td><td><span class="tag fixed">worked: +11 pts (target 60 %)</span></td></tr>
+<tr><td>A · …entered the first tower room → reached the summit</td><td class="n">79.4 %</td><td class="n">70.3 %</td><td><span class="tag fixed">worked: fans beat the chimney</span></td></tr>
+<tr><td>A · …stood 30 s in the climb (stuck p40, of those who reached it)</td><td class="n">8.4 %</td><td class="n">56.3 %</td><td><span class="tag fixed">worked</span></td></tr>
+<tr><td>A · …stood 30 s at the summit and after it (stuck p50)</td><td class="n">62.6 %</td><td class="n">2.0 %</td><td><span class="tag open">new problem: the summit loop</span></td></tr>
+<tr><td>B · Conductor: of those in the summit, got out of the tower</td><td class="n">56.8 %</td><td class="n">62.5 %</td><td><span class="tag open">no change (target 85 %)</span></td></tr>
+<tr><td>B · …took the B-side door (of those in the summit)</td><td class="n">72.7 %</td><td class="n">90.0 %</td><td><span class="tag open">the door the eye goes to</span></td></tr>
+<tr><td>C · Spark: of those who start it, past p30 (the power line)</td><td class="n">79.6 %</td><td class="n">80.2 %</td><td><span class="tag watch">no change</span></td></tr>
+<tr><td>C · …stood 30 s before p20 (stuck p0 + p10)</td><td class="n">7.0 %</td><td class="n">10.4 %</td><td><span class="tag fixed">fewer stalls in the run-in</span></td></tr>
+<tr><td>D · Storm Flutter: of those who met it, beat it</td><td class="n">82.1 %</td><td class="n">79.4 %</td><td><span class="tag watch">within chance</span></td></tr>
+<tr><td>D · …died in its yard (death_at p90)</td><td class="n">16.6 %</td><td class="n">26.3 %</td><td><span class="tag fixed">worked: deaths halved</span></td></tr>
+<tr><td>D · Gap Run deaths with an empty bar</td><td class="n">13.9 %</td><td class="n">19.4 %</td><td><span class="tag fixed">better</span></td></tr>
+<tr><td>E · Gap Run’s vault: of those at it (p40), past its door (p50)</td><td class="n">92.1 %</td><td class="n">95.2 %</td><td><span class="tag open">not better</span></td></tr>
+<tr><td>E · …stood 30 s at the vault</td><td class="n">27.1 %</td><td class="n">25.1 %</td><td><span class="tag open">same</span></td></tr>
+<tr><td>F · Spark’s gate: of those on its floor (p90), reached Gap Run</td><td class="n">87.5 %</td><td class="n">84.2 %</td><td><span class="tag fixed">worked: +3 pts</span></td></tr>
+<tr><td>F · …stood 30 s on the gate floor (stuck p90)</td><td class="n">11.0 %</td><td class="n">16.4 %</td><td><span class="tag fixed">worked</span></td></tr>
+</table>
+<p class="note">A share is of all sessions that started Spark unless the row says “of those”. Tags: <span class="tag fixed">worked</span> <span class="tag watch">watch</span> <span class="tag open">open</span>.</p>
+</div>
+
+<h2 id="playtime">Playtime</h2>
+<div class="two">
+<div class="card scroll"><h3>Fit-test durations, 500 players each</h3>
+<table><tr><th>played</th><th class="n">0.9.2</th><th class="n">0.9.1</th><th class="n">Δ</th></tr><tr><td>0–30 s</td><td class="n">52</td><td class="n">43</td><td class="n" style="color:var(--good)">+9</td></tr><tr><td>30–60 s</td><td class="n">91</td><td class="n">80</td><td class="n" style="color:var(--good)">+11</td></tr><tr><td>1–2 min</td><td class="n">105</td><td class="n">112</td><td class="n" style="color:var(--bad)">-7</td></tr><tr><td>2–3 min</td><td class="n">48</td><td class="n">45</td><td class="n" style="color:var(--mute)">+3</td></tr><tr><td>3–4 min</td><td class="n">36</td><td class="n">36</td><td class="n" style="color:var(--mute)">0</td></tr><tr><td>4–5 min</td><td class="n">35</td><td class="n">31</td><td class="n" style="color:var(--mute)">+4</td></tr><tr><td>5–6 min</td><td class="n">18</td><td class="n">23</td><td class="n" style="color:var(--bad)">-5</td></tr><tr><td>6–8 min</td><td class="n">32</td><td class="n">35</td><td class="n" style="color:var(--mute)">-3</td></tr><tr><td>8–10 min</td><td class="n">19</td><td class="n">31</td><td class="n" style="color:var(--bad)">-12</td></tr><tr><td>10–15 min</td><td class="n">30</td><td class="n">31</td><td class="n" style="color:var(--mute)">-1</td></tr><tr><td>15 min +</td><td class="n">34</td><td class="n">33</td><td class="n" style="color:var(--mute)">+1</td></tr></table>
+<p class="note">Median 120 s (0.9.1: 131), 75th percentile 315 s (was 370), 90th 711 s (was 749). 143 players left inside a minute (was 123).</p></div>
+<div class="card scroll"><h3>Still playing, and where</h3>
+<table><tr><th>at</th><th class="n">0.9.2</th><th class="n">0.9.1</th><th class="n">Spark</th><th class="n">Gap Run</th><th class="n">Gen. Yard</th><th class="n">Cond.</th><th class="n">Gunner</th></tr><tr><td>15 s</td><td class="n">94.6 %</td><td class="n">89.9 %</td><td class="n">442</td><td class="n">16</td><td class="n">19</td><td class="n">7</td><td class="n">2</td></tr><tr><td>30 s</td><td class="n">79.4 %</td><td class="n">80.4 %</td><td class="n">347</td><td class="n">35</td><td class="n">18</td><td class="n">6</td><td class="n">2</td></tr><tr><td>45 s</td><td class="n">68.1 %</td><td class="n">71.6 %</td><td class="n">255</td><td class="n">72</td><td class="n">16</td><td class="n">6</td><td class="n">1</td></tr><tr><td>1 min</td><td class="n">58.2 %</td><td class="n">62.2 %</td><td class="n">158</td><td class="n">121</td><td class="n">13</td><td class="n">6</td><td class="n">1</td></tr><tr><td>2 min</td><td class="n">43.6 %</td><td class="n">45.8 %</td><td class="n">42</td><td class="n">163</td><td class="n">15</td><td class="n">4</td><td class="n"></td></tr><tr><td>3 min</td><td class="n">34.0 %</td><td class="n">37.4 %</td><td class="n">13</td><td class="n">134</td><td class="n">25</td><td class="n">3</td><td class="n"></td></tr><tr><td>5 min</td><td class="n">22.0 %</td><td class="n">25.5 %</td><td class="n">2</td><td class="n">49</td><td class="n">51</td><td class="n">10</td><td class="n">1</td></tr><tr><td>8 min</td><td class="n">13.2 %</td><td class="n">14.4 %</td><td class="n">1</td><td class="n">11</td><td class="n">29</td><td class="n">25</td><td class="n">2</td></tr><tr><td>10 min</td><td class="n">10.5 %</td><td class="n">9.2 %</td><td class="n"></td><td class="n">5</td><td class="n">19</td><td class="n">24</td><td class="n">5</td></tr><tr><td>15 min</td><td class="n">5.1 %</td><td class="n">3.1 %</td><td class="n"></td><td class="n">2</td><td class="n">6</td><td class="n">10</td><td class="n">5</td></tr></table>
+<p class="note">Share of the sessions that started Spark, by the game’s own active-play clock. The stage columns are 0.9.2 counts. Every mark from 30 s to 8 minutes is 1–4 points below 0.9.1; 10 and 15 minutes are above.</p></div>
+</div>
+<div class="callout"><b>The “5-minute cohort”</b>: 69 players stopped between 5 and 10 minutes (0.9.1: 89). At the 5-minute mark 51 sessions are on Generator Yard (was 76) and 49 on Gap Run; at 8 minutes 29 on Generator Yard and 25 on Conductor. These are the players who reach the summits. 61 % of all playtime comes from the 83 who stay 8 minutes or more.</div>
+
+<h2 id="funnel">Stage funnel</h2>
+<div class="card scroll">
+<table><tr><th>Stage</th><th class="n">started</th><th class="n">of all</th><th class="n">ended here</th><th class="n">went on</th><th class="n">0.9.1 went on</th></tr><tr><td>Spark</td><td class="n">514</td><td class="n">100 %</td><td class="n">227</td><td class="n"><b>56 %</b></td><td class="n">54 %</td></tr><tr><td>Gap Run</td><td class="n">287</td><td class="n">56 %</td><td class="n">151</td><td class="n"><b>47 %</b></td><td class="n">52 %</td></tr><tr><td>Generator Yard</td><td class="n">136</td><td class="n">26 %</td><td class="n">65</td><td class="n"><b>52 %</b></td><td class="n">41 %</td></tr><tr><td>Conductor</td><td class="n">71</td><td class="n">14 %</td><td class="n">47</td><td class="n"><b>34 %</b></td><td class="n">33 %</td></tr><tr><td>Gunner (boss)</td><td class="n">24</td><td class="n">5 %</td><td class="n">19</td><td class="n"><b>21 %</b></td><td class="n">59 %</td></tr></table>
+<p class="note">By rank, players who end in Spark average 46 s, Gap Run 3:00, Generator Yard 6:55, Conductor 13:00, the Gunner or later 30:24.</p>
+</div>
+
+<h2 id="summits">The summits: where the deeper players stop</h2>
+<div class="card">
+<p>Every climb ends in the same summit room (towers.js). After the 0.9.1 report it builds its way out on the side where the tower’s exit wall is:</p>
+<ul>
+<li><b>Climbs with an odd number of rooms before the summit</b> (Conductor, stages 6, 8, 11, 13, 14): the exit wall is across the room from the hatch, on solid floor. 0.9.2 put a brick block against it there.</li>
+<li><b>Climbs with an even number</b> (Generator Yard, stage 10): the exit wall stands over the hatch the ball came up through. The only way out is the high step above the hatch, reached from a low step on the left, and then a jump over the wall.</li>
+</ul>
+<p>Both lose players, for different reasons.</p>
+</div>
+
+<h2 id="genyard">Generator Yard: the climb is fixed, its summit loops</h2>
+<div class="card"><div class="bars"><div class="lbl" title="started">started</div><div class="track"><div class="fill " style="width:100.0%"></div></div><div class="v">136<span class="note"> / 162</span></div><div class="lbl" title="p10 walker + drone">p10 walker + drone</div><div class="track"><div class="fill " style="width:95.6%"></div></div><div class="v">130<span class="note"> / 150</span></div><div class="lbl" title="p20 pillar turret">p20 pillar turret</div><div class="track"><div class="fill " style="width:91.9%"></div></div><div class="v">125<span class="note"> / 146</span></div><div class="lbl" title="p30 charger (p32), tower door (p35)">p30 charger (p32), tower door (p35)</div><div class="track"><div class="fill " style="width:87.5%"></div></div><div class="v">119<span class="note"> / 131</span></div><div class="lbl" title="p40 the fan shaft (p37–48)">p40 the fan shaft (p37–48)</div><div class="track"><div class="fill " style="width:78.7%"></div></div><div class="v">107<span class="note"> / 128</span></div><div class="drop">−12 (10 %)</div><div class="lbl" title="p50 fan 2, the summit, the chute, the plug (p45–55)">p50 fan 2, the summit, the chute, the plug (p45–55)</div><div class="track"><div class="fill " style="width:78.7%"></div></div><div class="v">107<span class="note"> / 98</span></div><div class="drop">107 reached the top of the shaft or got round it, 82 went on (−25). 67 sessions stood 30 s in this tenth (0.9.1: 2): the summit over the hatch (below)</div><div class="lbl" title="p60 the yard: suit, generator (p58–63)">p60 the yard: suit, generator (p58–63)</div><div class="track"><div class="fill " style="width:60.3%"></div></div><div class="v">82<span class="note"> / 98</span></div><div class="drop">−25 (23 %)</div><div class="lbl" title="p70 lift + deck">p70 lift + deck</div><div class="track"><div class="fill " style="width:60.3%"></div></div><div class="v">82<span class="note"> / 96</span></div><div class="lbl" title="p80 deck, charger, drone">p80 deck, charger, drone</div><div class="track"><div class="fill " style="width:58.1%"></div></div><div class="v">79<span class="note"> / 81</span></div><div class="lbl" title="p90 drop off the deck">p90 drop off the deck</div><div class="track"><div class="fill " style="width:55.9%"></div></div><div class="v">76<span class="note"> / 78</span></div><div class="lbl" title="p100 beacon, gate, exit">p100 beacon, gate, exit</div><div class="track"><div class="fill " style="width:51.5%"></div></div><div class="v">70<span class="note"> / 65</span></div></div>
+<div class="two">
+<div><figure style="margin:12px 0"><img src="img/genyard-fans.png" alt="The fan shaft (0.9.2): fan 1 on its table by the door, the ledge, fan 2 on its shelf by the exit wall. Blur probe: SHARP." style="width:100%;border-radius:8px"><figcaption class="note">The fan shaft (0.9.2): fan 1 on its table by the door, the ledge, fan 2 on its shelf by the exit wall. Blur probe: SHARP.</figcaption></figure></div>
+<div><figure style="margin:12px 0"><img src="img/genyard-summit.png" alt="Its summit: fan 2 comes up through the hatch right at the exit wall (striped). Holding right puts the ball back over the hatch. Blur probe: SHARP." style="width:100%;border-radius:8px"><figcaption class="note">Its summit: fan 2 comes up through the hatch right at the exit wall (striped). Holding right puts the ball back over the hatch. Blur probe: SHARP.</figcaption></figure></div>
+</div>
+<p class="ev">The fan shaft works: 85 of 107 who entered it reached the summit (chimney in 0.9.1: 90 of 128), and 30-second stalls in the climb fell from 72 to 9. The cut yard after it keeps most of them (p60 → p100: 82 → 70).</p>
+<p class="ev"><b>The new loss is one tenth: p50</b> (45–55 %: fan 2, the summit, the drop outside and the crate plug). 67 sessions stood 30 s there (0.9.1: 2), 25 never got past it. The crate plug and the drop were the same in 0.9.1, when this tenth lost nobody. What changed is how the ball arrives: the second fan carries it up through the hatch right beside the exit wall.</p>
+<p class="ev"><b>Simulated</b> (data/summit-sim.txt): a ball that arrives the way the fan delivers it and holds right <b>never gets out in 30 s</b>. One that also double-jumps falls back down the hatch 21 times in 30 s, and the fan returns it every time. Stage 10’s summit (four rooms) fails the same way, falling back 26–43 times. The way out exists (left, the low step, the high step, the wall), but it means turning away from the exit wall and climbing back over the hatch.</p>
+</div>
+
+<h2 id="conductor">Conductor: the summit nobody leaves by the wall</h2>
+<div class="card"><div class="bars"><div class="lbl" title="started">started</div><div class="track"><div class="fill " style="width:100.0%"></div></div><div class="v">71<span class="note"> / 66</span></div><div class="lbl" title="p10 first walker">p10 first walker</div><div class="track"><div class="fill " style="width:94.4%"></div></div><div class="v">67<span class="note"> / 60</span></div><div class="lbl" title="p20 burst switch, mech">p20 burst switch, mech</div><div class="track"><div class="fill " style="width:93.0%"></div></div><div class="v">66<span class="note"> / 59</span></div><div class="lbl" title="p30 crates">p30 crates</div><div class="track"><div class="fill " style="width:90.1%"></div></div><div class="v">64<span class="note"> / 57</span></div><div class="lbl" title="p40 siege tank, door">p40 siege tank, door</div><div class="track"><div class="fill " style="width:88.7%"></div></div><div class="v">63<span class="note"> / 57</span></div><div class="lbl" title="p50 carrier drop, shielded walker">p50 carrier drop, shielded walker</div><div class="track"><div class="fill " style="width:87.3%"></div></div><div class="v">62<span class="note"> / 54</span></div><div class="lbl" title="p60 switch, drifter, pit bridge">p60 switch, drifter, pit bridge</div><div class="track"><div class="fill " style="width:85.9%"></div></div><div class="v">61<span class="note"> / 51</span></div><div class="lbl" title="p70 turret (p65), the tower: conduit, ferry (p69–76)">p70 turret (p65), the tower: conduit, ferry (p69–76)</div><div class="track"><div class="fill " style="width:81.7%"></div></div><div class="v">58<span class="note"> / 50</span></div><div class="lbl" title="p80 the ferry’s right side and the summit (p75–77), the drop outside">p80 the ferry’s right side and the summit (p75–77), the drop outside</div><div class="track"><div class="fill " style="width:80.3%"></div></div><div class="v">57<span class="note"> / 50</span></div><div class="lbl" title="p90 past the crumble trench (p85–95)">p90 past the crumble trench (p85–95)</div><div class="track"><div class="fill " style="width:35.2%"></div></div><div class="v">25<span class="note"> / 25</span></div><div class="drop">44 reached the summit, 25 got out of the tower (0.9.1: 40 → 25). The block by the wall did not change it</div><div class="lbl" title="p100 guardian, exit">p100 guardian, exit</div><div class="track"><div class="fill " style="width:31.0%"></div></div><div class="v">22<span class="note"> / 25</span></div></div>
+<div class="two">
+<div><figure style="margin:12px 0"><img src="img/conductor-summit.png" alt="Conductor’s summit (0.9.2). The B-side door glows top left; the block with its lift cap stands against the striped exit wall, right. Nothing says the way on is over that wall. Blur probe: SHARP." style="width:100%;border-radius:8px"><figcaption class="note">Conductor’s summit (0.9.2). The B-side door glows top left; the block with its lift cap stands against the striped exit wall, right. Nothing says the way on is over that wall. Blur probe: SHARP.</figcaption></figure></div>
+<div>
+<p class="ev">The rooms keep their players (58 → 53 → 44). Then 25 get out of the tower, the same as in 0.9.1 (40 → 25). 51 sessions stood 30 s in that tenth (was 41).</p>
+<p class="ev"><b>32 of the 44 went into the B-side door</b> (0.9.1: 36 of 40). It is the brightest, most door-like thing in the summit and it is where the ball arrives. Behind it is the hardest room in the game: 13 won it, 21 were thrown out (hit or empty bar), 18 walked back out. Every one of them comes back to the summit facing the same unmarked wall.</p>
+<p class="ev">A simulated hold-right-and-jump player gets over the block 51 times in 90. Real players do not, which says the block is not read as the way out. A tall striped wall reads as “no”, and its top is 360 units above the floor, near the top of the screen.</p>
+<p class="ev">Phone: 15 of 29 got out. Desktop: 9 of 13.</p>
+</div></div>
+<p class="ev">Outside the tower: deaths at p90 (the spring and crumble slabs after the trench) rose to 15 (was 6), but nearly everyone there goes on (p90 → p100: 25 → 22).</p>
+</div>
+
+<h2 id="gaprun">Gap Run: the middle leaks</h2>
+<div class="card"><div class="bars"><div class="lbl" title="started">started</div><div class="track"><div class="fill " style="width:100.0%"></div></div><div class="v">287<span class="note"> / 314</span></div><div class="lbl" title="p10 charged field, carrier drop">p10 charged field, carrier drop</div><div class="track"><div class="fill " style="width:89.5%"></div></div><div class="v">257<span class="note"> / 274</span></div><div class="drop">−30 (10 %)</div><div class="lbl" title="p20 dash gap 1 (p16)">p20 dash gap 1 (p16)</div><div class="track"><div class="fill " style="width:81.5%"></div></div><div class="v">234<span class="note"> / 261</span></div><div class="drop">−23 (9 %)</div><div class="lbl" title="p30 dash gap 2 (p27), mid drop (p31)">p30 dash gap 2 (p27), mid drop (p31)</div><div class="track"><div class="fill " style="width:80.1%"></div></div><div class="v">230<span class="note"> / 260</span></div><div class="lbl" title="p40 burst sign, the vault (p43–45)">p40 burst sign, the vault (p43–45)</div><div class="track"><div class="fill " style="width:74.6%"></div></div><div class="v">214<span class="note"> / 251</span></div><div class="drop">−16 (7 %)</div><div class="lbl" title="p50 vault door (p48), two ledges (p50–52)">p50 vault door (p48), two ledges (p50–52)</div><div class="track"><div class="fill " style="width:68.6%"></div></div><div class="v">197<span class="note"> / 239</span></div><div class="drop">−17 (8 %)</div><div class="lbl" title="p60 armor yard opens (p54), ledges (p59–62)">p60 armor yard opens (p54), ledges (p59–62)</div><div class="track"><div class="fill " style="width:63.1%"></div></div><div class="v">181<span class="note"> / 223</span></div><div class="drop">−16 (8 %)</div><div class="lbl" title="p70 armored turret (p65), shielded walker (p70)">p70 armored turret (p65), shielded walker (p70)</div><div class="track"><div class="fill " style="width:59.9%"></div></div><div class="v">172<span class="note"> / 214</span></div><div class="lbl" title="p80 walker’s door (p75), the bird’s yard (p77)">p80 walker’s door (p75), the bird’s yard (p77)</div><div class="track"><div class="fill " style="width:54.7%"></div></div><div class="v">157<span class="note"> / 207</span></div><div class="drop">−15 (9 %)</div><div class="lbl" title="p90 the Storm Flutter’s yard">p90 the Storm Flutter’s yard</div><div class="track"><div class="fill " style="width:50.5%"></div></div><div class="v">145<span class="note"> / 194</span></div><div class="drop">−12 (8 %)</div><div class="lbl" title="p100 at the gate">p100 at the gate</div><div class="track"><div class="fill " style="width:47.7%"></div></div><div class="v">137<span class="note"> / 190</span></div><div class="drop">145 met the Storm Flutter, 119 beat it (82 %; 0.9.1: 79 %)</div></div>
+<div class="two">
+<div>
+<p class="ev">From the vault (p40) to the bird’s yard (p80), Gap Run lost 57 of 214 (27 %); 0.9.1 lost 44 of 251 (18 %). No single tenth explains it: the vault 214 → 197, the two ledges and the armor yard’s entrance 197 → 181, the turret and the walker 181 → 157.</p>
+<p class="ev">This stretch is four lessons in a row: burst through a wall, a door, a charged shot through armor, a shield popped with the burst. It has no platforming between them except two plain ledges. On desktop it lost 37 % (0.9.1: 15 %). On phones it lost 23 % (was 20 %).</p>
+<p class="ev"><b>Gap Run got slower:</b> 15 sessions cleared it in 1–2 minutes of active play (was 40), 79 in 2–4 minutes (was 93). The only gameplay changes on this stage were the vault’s help (visual) and the Storm Flutter (D). The bird’s first round now swaps its strike for a feather volley, so it shoots more often. That would make the fight longer, not the middle.</p>
+</div>
+<div><figure style="margin:12px 0"><img src="img/gaprun-vault-help.png" alt="The vault’s help (E): rings and the discharge button after 10 s at the dark switch. Blur probe: SHARP." style="width:100%;border-radius:8px"><figcaption class="note">The vault’s help (E): rings and the discharge button after 10 s at the dark switch. Blur probe: SHARP.</figcaption></figure>
+<p class="ev">The Storm Flutter: 119 of 145 beat it (82 %, was 79 %). On phones 83/101 (was 95/120), on desktop 26/34 (was 45/49). The desktop drop is 4 → 8 players: too few to call.</p></div>
+</div></div>
+
+<h2 id="spark">Spark</h2>
+<div class="card"><div class="bars"><div class="lbl" title="started">started</div><div class="track"><div class="fill " style="width:100.0%"></div></div><div class="v">514<span class="note"> / 577</span></div><div class="lbl" title="p10 the run-in, the low block">p10 the run-in, the low block</div><div class="track"><div class="fill " style="width:88.1%"></div></div><div class="v">453<span class="note"> / 506</span></div><div class="drop">−61 (12 %)</div><div class="lbl" title="p20 the slabs">p20 the slabs</div><div class="track"><div class="fill " style="width:80.9%"></div></div><div class="v">416<span class="note"> / 466</span></div><div class="drop">−37 (8 %)</div><div class="lbl" title="p30 the power line (p23–36)">p30 the power line (p23–36)</div><div class="track"><div class="fill " style="width:79.6%"></div></div><div class="v">409<span class="note"> / 463</span></div><div class="lbl" title="p40 first walker under it (p33)">p40 first walker under it (p33)</div><div class="track"><div class="fill " style="width:79.4%"></div></div><div class="v">408<span class="note"> / 450</span></div><div class="lbl" title="p50 the 110 gate (p43)">p50 the 110 gate (p43)</div><div class="track"><div class="fill " style="width:76.3%"></div></div><div class="v">392<span class="note"> / 423</span></div><div class="drop">−16 (4 %)</div><div class="lbl" title="p60 second walker, mid drop (p55–57)">p60 second walker, mid drop (p55–57)</div><div class="track"><div class="fill " style="width:72.8%"></div></div><div class="v">374<span class="note"> / 413</span></div><div class="drop">−18 (5 %)</div><div class="lbl" title="p70 chimney (p65–75)">p70 chimney (p65–75)</div><div class="track"><div class="fill " style="width:71.2%"></div></div><div class="v">366<span class="note"> / 405</span></div><div class="lbl" title="p80 chimney top">p80 chimney top</div><div class="track"><div class="fill " style="width:65.0%"></div></div><div class="v">334<span class="note"> / 378</span></div><div class="drop">−32 (9 %)</div><div class="lbl" title="p90 the gate floor, the curtain">p90 the gate floor, the curtain</div><div class="track"><div class="fill " style="width:63.8%"></div></div><div class="v">328<span class="note"> / 373</span></div><div class="lbl" title="p100 at the tank / gate open">p100 at the tank / gate open</div><div class="track"><div class="fill " style="width:54.9%"></div></div><div class="v">282<span class="note"> / 310</span></div><div class="drop">−46 (14 %)</div></div>
+<p class="ev">The power line is seen (rail tip: 419 sessions) and Spark is quicker: 125 cleared it in 30–60 s of active play, 92 in 1–2 minutes (0.9.1: 121, 126). The early loss did not move. 61 sessions (12 %) end before p10, which is the first two seconds of rolling, and 44 more before p30. The cable starts at p23, off the first screen.</p>
+<p class="ev">The gate (F) works. The tank steps up and the icon flares after the second bump: 88 % of the players on the gate floor go on (was 84 %), and 30-second stalls there fell from 61 to 36.</p>
+</div>
+
+<h2 id="gunner">The Gunner: a different crowd arrives</h2>
+<div class="card">
+<p class="ev">24 reached the Gunner (stage 5) and 5 beat it (0.9.1: 22 → 13). That looks like a collapse, but the crowd changed. Generator Yard now lets phone players through, so 17 of the 24 were on phones (0.9.1: 7 of 22) and only 6 on desktop (was 14). Deaths before the boss door (p10–p50) rose from 20 to 38. On these numbers it is a watch item: play the Gunner on a phone before changing it.</p>
+</div>
+
+<h2 id="devices">Devices</h2>
+<div class="card scroll">
+<table><tr><th>device</th><th class="n">started</th><th class="n">reach 2</th><th class="n">reach 3</th><th class="n">reach 4</th><th class="n">reach 5</th><th class="n">3 min</th><th class="n">5 min</th><th class="n">8 min</th></tr>
+<tr><td>Desktop</td><td class="n">145<span class="note"> / 154</span></td><td class="n">50 %<span class="note"> / 51</span></td><td class="n">21 %<span class="note"> / 29</span></td><td class="n">13 %<span class="note"> / 15</span></td><td class="n">4 %<span class="note"> / 9</span></td><td class="n">30 %<span class="note"> / 40</span></td><td class="n">19 %<span class="note"> / 27</span></td><td class="n">12 %<span class="note"> / 17</span></td></tr><tr><td>Phone</td><td class="n">305<span class="note"> / 339</span></td><td class="n">61 %<span class="note"> / 58</span></td><td class="n">31 %<span class="note"> / 30</span></td><td class="n">16 %<span class="note"> / 10</span></td><td class="n">6 %<span class="note"> / 2</span></td><td class="n">40 %<span class="note"> / 39</span></td><td class="n">26 %<span class="note"> / 28</span></td><td class="n">16 %<span class="note"> / 15</span></td></tr><tr><td>Tablet</td><td class="n">64<span class="note"> / 84</span></td><td class="n">44 %<span class="note"> / 45</span></td><td class="n">16 %<span class="note"> / 18</span></td><td class="n">5 %<span class="note"> / 10</span></td><td class="n">2 %<span class="note"> / 1</span></td><td class="n">14 %<span class="note"> / 27</span></td><td class="n">11 %<span class="note"> / 13</span></td><td class="n">5 %<span class="note"> / 8</span></td></tr></table>
+<table style="margin-top:14px"><tr><th>device</th><th class="n">Gap Run p40 → p100</th><th class="n">bird beaten</th><th class="n">GY climb r1 → r2</th><th class="n">GY → Conductor</th><th class="n">Cond. summit → out</th><th class="n">Gunner → stage 6</th></tr>
+<tr><td>Desktop</td>
+<td class="n">30/54<span class="note"> / 49/60</span></td>
+<td class="n">26/34<span class="note"> / 45/49</span></td>
+<td class="n">22/24<span class="note"> / 28/33</span></td>
+<td class="n">19/30<span class="note"> / 23/45</span></td>
+<td class="n">9/13<span class="note"> / 11/17</span></td>
+<td class="n">0/6<span class="note"> / 8/14</span></td></tr><tr><td>Phone</td>
+<td class="n">97/143<span class="note"> / 117/162</span></td>
+<td class="n">83/101<span class="note"> / 95/120</span></td>
+<td class="n">58/78<span class="note"> / 52/84</span></td>
+<td class="n">49/96<span class="note"> / 35/102</span></td>
+<td class="n">15/29<span class="note"> / 11/19</span></td>
+<td class="n">5/17<span class="note"> / 4/7</span></td></tr><tr><td>Tablet</td>
+<td class="n">10/17<span class="note"> / 24/29</span></td>
+<td class="n">10/10<span class="note"> / 14/25</span></td>
+<td class="n">5/5<span class="note"> / 10/11</span></td>
+<td class="n">3/10<span class="note"> / 8/15</span></td>
+<td class="n">1/2<span class="note"> / 3/4</span></td>
+<td class="n">0/1<span class="note"> / 1/1</span></td></tr></table>
+<p class="note">0.9.1 after the slash. Phones gained the most from Generator Yard (49 reached Conductor, was 35). Desktop lost the most on Gap Run. Tablet samples are too small to read.</p>
+</div>
+
+<h2 id="errors">Errors</h2>
+<div class="card">
+<p class="ev">No game errors in 0.9.2. The Errors table for this version has 25 “Failed to fetch” (network; 24 on phones), 6 <code>contextlost</code> rows (Poki’s SDK, not the game) and 0 others. The new render code (cable, switch rings, flaring icon) threw nothing.</p>
+</div>
+
+<h2 id="eight">What 8 minutes takes</h2>
+<div class="card scroll">
+<p>The rank model: sort the 500 durations, give the shortest to the sessions that ended in Spark, the next to Gap Run and so on (the share that ended in each stage comes from the events). A stage end that keeps more players moves them into a longer group.</p>
+<table><tr><th>scenario</th><th class="n">Spark</th><th class="n">Gap Run</th><th class="n">Gen. Yard</th><th class="n">Conductor</th><th class="n">average</th><th class="n">capped at 30 min</th></tr><tr><td>Today (0.9.2)</td><td class="n">56 %</td><td class="n">47 %</td><td class="n">52 %</td><td class="n">34 %</td><td class="n">4:42</td><td class="n">4:22</td></tr><tr><td>A · the summits let 85 % out, and nobody loops (Gen. Yard 52 % → 68 %, Conductor 34 % → 51 %)</td><td class="n">56 %</td><td class="n">47 %</td><td class="n">68 %</td><td class="n">51 %</td><td class="n">5:44</td><td class="n">5:05</td></tr><tr><td>B · Gap Run back to its 0.9.1 rate (today 47 %)</td><td class="n">56 %</td><td class="n">52 %</td><td class="n">52 %</td><td class="n">34 %</td><td class="n">4:57</td><td class="n">4:35</td></tr><tr><td>C · Spark keeps 64 % (today 56 %)</td><td class="n">64 %</td><td class="n">47 %</td><td class="n">52 %</td><td class="n">34 %</td><td class="n">5:17</td><td class="n">4:54</td></tr><tr style="font-weight:600"><td>A–C together</td><td class="n">64 %</td><td class="n">52 %</td><td class="n">68 %</td><td class="n">51 %</td><td class="n">6:50</td><td class="n">6:02</td></tr><tr><td>Every stage keeps 70 % of its players</td><td class="n">70 %</td><td class="n">70 %</td><td class="n">70 %</td><td class="n">70 %</td><td class="n">10:31</td><td class="n">8:49</td></tr></table>
+<p class="note">Model check: “today” gives 4:42 against the measured 4:41. Groups: ended in Spark 221 (0:46), ended in Gap Run 147 (3:00), ended in Generator Yard 63 (6:55), ended in Conductor 46 (13:00), reached the Gunner or further 23 (30:24). The “reached the Gunner or further” group holds the 108-minute session, which is why every scenario that sends more players deep moves the average a lot. The last column caps every duration at 30 minutes; use it as the cautious figure.</p>
+<div class="callout"><b>Fixing both summits is worth about 43–62 s on its own</b> (capped / uncapped), more than any other single change. Together with Gap Run back at its 0.9.1 rate and Spark at 64 %, the model reaches 6:02–6:50. The rest of the way to 8:00 has to come from what is past Conductor being worth going on to.</div>
+</div>
+
+<h2 id="actions">Actions, ranked</h2>
+<div class="card act p1"><div class="head"><h3>A · Rebuild the summit’s way out, once, for every climb</h3><span><span class="tag open">biggest lever</span></span></div>
+<p class="ev">The summits stop the players who would otherwise reach 8 minutes. Generator Yard: 67 stood 30 s at the top, 25 never went on. Conductor: 25 of 44 got out. Every later climb uses the same room. A structure, not a hint:</p>
+<ul>
+<li><b>The hatch shuts behind you.</b> Once the ball is up in the summit, a shutter slides over the hatch with a clang. No falling back into the fan and no loop, and the corner by the exit wall becomes floor in both kinds of summit.</li>
+<li><b>A doorway in the exit wall, at floor height, lit.</b> Lowering the lip to one jump is the cheap version. The doorway shows the way, which the block did not.</li>
+<li><b>The ride down is the payoff.</b> Spark’s power line runs from the doorway, outside the tower, down to the ground past the drop. The climb ends with a speed ride the player already knows from minute one. It is the same move with a new view, and it carries the ball over Conductor’s crumble trench.</li>
+<li><b>The B-side door moves off the path:</b> up on the high step, or lit only after the exit is open, so it is a secret again and not the first door in sight.</li>
+<li>Targets: Generator Yard’s summit tenth loses nobody, as in 0.9.1. 85 % of Conductor’s summit players get out (today 57 %). Check: a hold-right player gets out of every summit in a simulation, both frames.</li>
+</ul></div>
+<div class="card act p2"><div class="head"><h3>B · Gap Run’s middle: one platforming beat between the lessons</h3><span><span class="tag open">variety</span></span></div>
+<p class="ev">From the vault to the bird’s yard is four lessons in a row with two plain ledges between them, and it lost 27 % of its players (0.9.1: 18 %). One structure there that is not a lesson:</p>
+<ul>
+<li>Replace the two ledges after the vault door (p50–52) with <b>a fan from Generator Yard’s shaft</b>, carrying the ball up and over the armor yard’s wall to a high capsule arc. The armor yard is then seen from above before it is fought.</li>
+<li>Or <b>crumble slabs over the armor yard’s pit</b> (Conductor’s trench pieces): a short run where the floor falls away behind the ball.</li>
+<li>Find why Gap Run got slower first (see the analytics gaps): clears in 1–2 minutes fell from 40 to 15.</li>
+</ul></div>
+<div class="card act p2"><div class="head"><h3>C · Spark’s first screen: show the cable from the spawn</h3><span><span class="tag watch">cheap</span></span></div>
+<p class="ev">12 % leave before p10, before the power line is on screen. Start the cable on the first screen: its first pylon by the spawn, sparks running along it toward the slab. It is a promise in the first second, and it costs no stage length. Measure: p10 above 88 %.</p></div>
+<div class="card act p3"><div class="head"><h3>D · The Gunner on a phone</h3><span><span class="tag watch">check</span></span></div>
+<p class="ev">17 phone players reached it and 5 beat it. Play it on a phone, and check the dodge windows and the touch buttons’ reach during the fight, before changing anything.</p></div>
+
+<h2 id="analytics">Analytics gaps to close before the next test</h2>
+<div class="card">
+<ul>
+<li><b>Leaving a tower:</b> <code>room / Sxx / out</code> when the ball crosses the exit wall. Today the summit’s exit is read off tenths that straddle the tower’s edge.</li>
+<li><b>The summit loop:</b> <code>room / Sxx / fallback</code> the first time a ball drops back down the summit’s hatch. It proves action A’s shutter directly.</li>
+<li><b>Gap Run’s middle:</b> markers at the vault door, the armor yard’s turret and the walker’s door (<code>room / S02 / y1–y3</code>) with the seconds from the stage start. That shows where the slower clears spend their time.</li>
+<li><b>The B-side’s cost:</b> <code>bside / Sxx / quit</code> when a session ends inside a B-side room. Those sessions send no <code>prog</code>, so today they look like summit losses.</li>
+</ul>
+</div>
+
+<p class="note">Method: counts are P4D <code>gameplays</code> per (category, action, label) from <code>dbt_p4d_game_events_v2</code>, version b107c11a, dates 9–10 Dec 2026 (the test ran from 9 Dec about 22:00 UTC; the version’s other loads on 9 Dec were the deploy’s own QA pass, a handful of sessions), so each count is the number of sessions that sent that event at least once. 0.9.1 numbers come from its report’s data (version 39cbd5a9, 8–9 Dec). Progress bands are the hero’s x between the spawn and the exit centre, rounded to the nearest tenth, so p50 means 45–55 %. Stage positions were read from the 0.9.2 levels built the way the game builds them (data/stage-map-genyard.txt). The summit simulations run the real engine (data/summit-sim.txt). Fit-test durations come from <code>/player_fit_tests</code>; errors from <code>dbt_p4d_game_errors_per_gameplay</code>.</p>
+</main>
+</body>
+</html>
