@@ -1,8 +1,8 @@
 {
-  "version": "Volt Ball 0.9.3",
-  "versionId": "9d592cd3-e505-484f-b5c7-6c5579edf6e0",
-  "when": "2026-12-10T12:07:22.565Z",
-  "inspector": "https://inspector.poki.dev/?game=poki-9d592cd3-e505-484f-b5c7-6c5579edf6e0",
+  "version": "Volt Ball 0.10.0",
+  "versionId": "2cccce43-322b-4000-8669-efd5cf3a1eee",
+  "when": "2026-12-12T19:13:49.921Z",
+  "inspector": "https://inspector.poki.dev/?game=poki-2cccce43-322b-4000-8669-efd5cf3a1eee",
   "evidence": {
     "sdkInit": {
       "verdict": "pass",
@@ -22,7 +22,7 @@
     },
     "commercialBreak": {
       "verdict": "unproven",
-      "evidence": "no commercial break within 60 s of play, even with \"Force show ads\" on"
+      "evidence": "no commercial break within 180 s of play, even with \"Force show ads\" on"
     },
     "adAudioMuted": {
       "verdict": "unproven",
@@ -66,7 +66,7 @@
     },
     "cookieLabels": {
       "verdict": "unproven",
-      "evidence": "8 cookie(s) set — label them in-game"
+      "evidence": "7 cookie(s) set — label them in-game"
     },
     "usernameFilter": {
       "verdict": "na",
@@ -311,7 +311,7 @@
   "hosts": [
     [
       "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f.gdn.poki.com",
-      866
+      1059
     ],
     [
       "api.poki.io",
