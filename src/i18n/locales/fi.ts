@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Verkko palautettu",
       'finaleStages': "Kaikki {n} kenttää läpäisty",
       'finaleMedals': "Mitalit {got} / {total}",
-      'secrets': "Salaisuudet {got}/{total}",
       'stages': "Tasot"
     },
     'select': {

@@ -12,30 +12,30 @@ import { flybyFor, tauntsAt } from '@/game/volt/game.js'
 const step = (g, secs) => { for (let t = 0; t < secs; t += DT) g._step(DT) }
 
 describe('the split of stage 1', () => {
-  it('stage 1 became three gentle stages, Conductor forgives too; the run has fifteen', () => {
-    expect(LEVELS.slice(0, 3).map((l) => l.id)).toEqual([1, 14, 15])
-    // (Conductor, fourth, is gentle since playtest-flaws: none of five runs cleared it while a second death restarted it)
-    expect(LEVELS.slice(0, 4).every((l) => l.gentle)).toBe(true)
-    expect(LEVELS.slice(4).some((l) => l.gentle)).toBe(false)
-    expect(LEVELS).toHaveLength(15)
+  it('three gentle stages, then the Gunner; the run has fourteen', () => {
+    expect(LEVELS.slice(0, 4).map((l) => l.id)).toEqual([1, 14, 15, 3])
+    expect(LEVELS.slice(0, 3).every((l) => l.gentle)).toBe(true)
+    expect(LEVELS[3].boss).toBeTruthy()
+    expect(LEVELS.slice(3).some((l) => l.gentle)).toBe(false)
+    expect(LEVELS).toHaveLength(14)
   })
-  it('the new stage 1 is short, with two foes and nothing tougher than a tap or two', () => {
+  it('stage 1 has a handful of foes and nothing tougher than a tap or two', () => {
     const g = makeGame(0)
-    // (roadmap #12 put a SPARK_OPEN-wide opening of plain hops and one slow walker in front of the old stage)
-    expect(g.world.w).toBeLessThan(3000 + SPARK_OPEN)
-    expect(g.world.enemies.length).toBeLessThanOrEqual(4)
+    expect(g.world.w).toBeLessThan(6000)
+    expect(g.world.enemies.length).toBeLessThanOrEqual(6)
     expect(Math.max(...g.world.enemies.map((e) => e.hp))).toBeLessThanOrEqual(TUNING.beamTapDmg * 2)
+    expect(g.world.enemies.every((e) => ['patrol', 'tank'].includes(e.type))).toBe(true) // walkers and one tank at the gate: nothing that flies or shields
     expect(g.world.tanks.some((t) => t.id === 'p1')).toBe(true) // the tank on the path nobody can miss
   })
   it('the progress strip shows only the stretch to the next boss (a phone badge has no room for the whole run)', () => {
-    expect(stretchOf(0)).toEqual({ from: 0, to: 4 }) // four stages and the Gunner
-    expect(stretchOf(4)).toEqual({ from: 0, to: 4 }) // on the Gunner itself
-    expect(stretchOf(5)).toEqual({ from: 5, to: 8 }) // after it: the next stretch, to the Storm Flutter
-    expect(stretchOf(14)).toEqual({ from: 12, to: 14 }) // the finale
+    expect(stretchOf(0)).toEqual({ from: 0, to: 3 }) // three stages and the Gunner
+    expect(stretchOf(3)).toEqual({ from: 0, to: 3 }) // on the Gunner itself
+    expect(stretchOf(4)).toEqual({ from: 4, to: 7 }) // after it: the next stretch, to the Storm Flutter
+    expect(stretchOf(13)).toEqual({ from: 11, to: 13 }) // the finale
     for (let i = 0; i < LEVELS.length; i++) { const { from, to } = stretchOf(i); expect(to - from + 1).toBeLessThanOrEqual(5) }
   })
-  it('the bosses still open in the same order, two places further on', () => {
-    expect(LEVELS.map((l, i) => (l.boss ? i : -1)).filter((i) => i >= 0)).toEqual([4, 8, 11, 14])
+  it('the bosses still open in the same order: every fourth place, then the finale', () => {
+    expect(LEVELS.map((l, i) => (l.boss ? i : -1)).filter((i) => i >= 0)).toEqual([3, 7, 10, 13])
   })
 })
 
@@ -80,7 +80,7 @@ describe('the first stages forgive', () => {
     expect(g.player.volt).toBe(TUNING.gentleVolt)
   })
   it('later stages keep the one checkpoint and the restart', () => {
-    const g = makeGame(5); g.introT = 0
+    const g = makeGame(4); g.introT = 0
     let loads = 0; const load = g.loadLevel.bind(g); g.loadLevel = (...a) => { loads++; return load(...a) }
     g.player.alive = false; g._die(); g.player.alive = false; g._die()
     expect(loads).toBe(1)
@@ -115,8 +115,8 @@ describe('the energy tank', () => {
     expect(seen(1, 1, 20)).toBe(true)
     expect(seen(0, 1, 50)).toBe(false)
     expect(seen(0, 0, 20)).toBe(false)
-    expect(seen(3, 1, 20)).toBe(true)  // Conductor is a gentle stage too
-    expect(seen(5, 1, 20)).toBe(false)
+    expect(seen(2, 1, 20)).toBe(true)
+    expect(seen(4, 1, 20)).toBe(false) // Threshold: not a gentle stage
   })
 })
 

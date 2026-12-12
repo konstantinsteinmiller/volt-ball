@@ -7,6 +7,7 @@ import { TUNING } from '@/game/volt/tuning.js'
 import { ZAP_W } from '@/game/volt/mechPassages.js'
 import { NET_AFTER } from '@/game/volt/game.js'
 import { CRITTER_PATH, HOOK } from '@/game/volt/hooks.js'
+import { SPARK } from '@/game/volt/firstHour.js'
 import { DT, makeGame } from './bossBot'
 
 describe('checkpoints and the charged field', () => {
@@ -37,32 +38,50 @@ describe('the wall-jump safety net', () => {
     g.player.reset(x, y - g.player.h, 1); g.player.onGround = true
     return g
   }
-  it(`Spark: ${NET_AFTER} s at the chimney's foot without topping it, and a spring rises that carries the ball to the block`, () => {
-    const g = atFoot(0, SO + 1440, 720), p = g.player
-    for (let t = 0; t < NET_AFTER - 1; t += DT) { p.volt = 100; g._step(DT) }
+  // (Spark's nets stand at its two double-jump walls since the first-hour redesign: the ledge's foot and the valley's far wall)
+  it("Spark: 8 s at the foot of the double-jump ledge without topping it, and a spring rises that carries the ball onto it", () => {
+    const n0 = LEVELS[0].nets[0]
+    expect(n0.after).toBe(8)
+    const g = atFoot(0, SPARK.ledge - 90, 720), p = g.player
+    for (let t = 0; t < n0.after - 1; t += DT) { p.volt = 100; g._step(DT) }
     expect(g.world.nets[0].pad).toBeNull()
     for (let t = 0; t < 1.5; t += DT) { p.volt = 100; g._step(DT) }
     const pad = g.world.nets[0].pad
-    expect(pad?.spring).toBeGreaterThan(1300)
-    // walk onto it, ride it up, and steer onto the block
+    expect(pad?.spring).toBeGreaterThan(0)
+    // walk onto it, ride it up, and steer onto the ledge: no jump pressed at all
     let top = false
     for (let t = 0; t < 4 && !top; t += DT) {
-      g.uiMove = p.y + p.h < 400 ? 1 : (pad.x + pad.w / 2 - p.cx > 4 ? 1 : pad.x + pad.w / 2 - p.cx < -4 ? -1 : 0)
+      g.uiMove = p.y + p.h < 720 - SPARK.ledgeV + 4 ? 1 : (pad.x + pad.w / 2 - p.cx > 4 ? 1 : pad.x + pad.w / 2 - p.cx < -4 ? -1 : 0)
       p.volt = 100; g._step(DT)
-      top = p.onGround && p.y + p.h <= 382 && p.x > SO + 1500
+      top = p.onGround && p.y + p.h <= 720 - SPARK.ledgeV + 2 && p.x > SPARK.ledge
     }
     expect(top).toBe(true)
   })
-  it('a player who tops the climb never gets one', () => {
-    const g = atFoot(0, SO + 1440, 720), n = g.world.nets[0]
-    g.player.reset(SO + 1600, 380 - g.player.h, 1)
+  it("Spark: the valley's far wall has one too, for a ball that fell off the cables and only ever jumps once", () => {
+    const n1 = LEVELS[0].nets[1], floor = n1.y
+    const g = atFoot(0, SPARK.far - 80, floor), p = g.player
+    for (let t = 0; t < n1.after + 1.5; t += DT) { p.volt = 100; g._step(DT) }
+    const pad = g.world.nets[1].pad
+    expect(pad).toBeTruthy()
+    let top = false
+    for (let t = 0; t < 4 && !top; t += DT) {
+      g.uiMove = p.y + p.h < n1.top + 4 ? 1 : (pad.x + pad.w / 2 - p.cx > 4 ? 1 : pad.x + pad.w / 2 - p.cx < -4 ? -1 : 0)
+      p.volt = 100; g._step(DT)
+      top = p.onGround && p.y + p.h <= n1.top + 2 && p.x > SPARK.far
+    }
+    expect(top).toBe(true)
+  })
+  it('a player who tops the ledge never gets one', () => {
+    const g = atFoot(0, SPARK.ledge - 90, 720), n = g.world.nets[0]
+    g.player.reset(SPARK.ledge + 60, 720 - SPARK.ledgeV - g.player.h, 1)
     g._step(DT)
     expect(n.done).toBe(true)
     expect(n.pad).toBeNull()
   })
-  it('Generator Yard\'s tower chimney has one too; a stage that is not gentle has none that rise', () => {
-    const i = LEVELS.findIndex((l) => l.name === 'Generator Yard')
-    expect(LEVELS[i].nets?.length).toBeGreaterThan(0)
+  it('every tower chimney has one; a stage that is not gentle has none that rise', () => {
+    // (Generator Yard's climb opens with a fan shaft since 0.9.1 — no wall to kick, so no net; every chimney still has its net)
+    for (const l of LEVELS.filter((q) => q.towers?.some((t) => t.rooms.some((r) => r.key === 'chimney'))))
+      expect(l.nets?.length, l.name).toBeGreaterThan(0)
     const hard = LEVELS.findIndex((l) => !l.gentle && l.nets?.length)
     if (hard >= 0) {
       const n0 = LEVELS[hard].nets[0], g = atFoot(hard, n0.x + 20, n0.y)

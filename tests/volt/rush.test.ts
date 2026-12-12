@@ -34,7 +34,7 @@ describe('boss rush', () => {
 
 describe('chain kills pay', () => {
   it('a second kill inside the window shows its count and sends a capsule', () => {
-    const g = makeGame(5); g.introT = 0
+    const g = makeGame(4); g.introT = 0
     const [a, b] = g.world.enemies
     const n = g.world.capsules.length
     a.alive = false; g._step(1 / 120)
@@ -49,10 +49,10 @@ describe('every platforming stage hides an energy tank', () => {
   it('has its own, plus one at the top of its climb where it has one, each with a unique id', () => {
     const ids = []
     for (const l of LEVELS) if (!l.boss && !l.gentle) { expect((l.tanks || []).filter((t) => !t.bolt).length, `stage ${l.id}`).toBe(1 + (l.towers || []).length); ids.push(...l.tanks.map((t) => t.id)) }
-    // the three stages the old stage 1 became share its tanks: the secret one, the one atop the climb, and one on the path;
-    // Conductor (gentle since playtest-flaws) keeps its own secret and the one atop its climb
+    // the three stages before the Gunner (firstHour.js): Spark's on the path and its secret in the valley, Gap Run's on the
+    // crystal ledge, Generator Yard's in the shed a burst opens
     const gentle = LEVELS.filter((l) => l.gentle).flatMap((l) => (l.tanks || []).filter((t) => !t.bolt))
-    expect(gentle.map((t) => t.id).sort()).toEqual(['p1', 's1', 't1-1-tank', 's2', 't2-4-tank'].sort())
+    expect(gentle.map((t) => t.id).sort()).toEqual(['p1', 's1', 's14', 's15'].sort())
     ids.push(...gentle.map((t) => t.id))
     expect(new Set(ids).size).toBe(ids.length)
   })

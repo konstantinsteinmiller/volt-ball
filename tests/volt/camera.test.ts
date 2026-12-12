@@ -1,6 +1,7 @@
 // @ts-nocheck
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeGame, DT } from './bossBot'
+import { CAM_LANE_TOUCH_L, CAM_LANE_TOUCH_R } from '@/game/volt/game.js'
 import { LEVELS } from '@/game/volt/levels.js'
 
 // desktop: the hero rides in the 2nd of 6 columns heading right and the 5th heading left, and a turn swings the frame slowly
@@ -11,7 +12,7 @@ describe('camera', () => {
   }
   const frac = (g, v) => (g.player.cx - v.camX) / v.w
   const setup = () => {
-    const g = makeGame(5)
+    const g = makeGame(4)
     delete g.computeView
     g.cssW = 1280; g.cssH = 720
     g.introT = 0; g.world.enemies = []; g.tut.retire()
@@ -51,6 +52,40 @@ describe('camera', () => {
   })
 })
 
+// bot playtest, 12 Dec 2026: on a phone held sideways the hero rode at 61 % of the width, and the shot button (on the floor line,
+// at the right) covered what came next: a signpost, a field, the gate's tank.
+describe('a phone held sideways', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+  const touch = (coarse) => vi.stubGlobal('matchMedia', (q) => ({ matches: coarse && q.includes('coarse'), addEventListener() {}, removeEventListener() {} }))
+  const setup = (w, h) => {
+    const g = makeGame(1)
+    delete g.computeView
+    g.cssW = w; g.cssH = h
+    g.introT = 0; g.world.enemies = []; g.tut.retire()
+    g.player.reset(2400, g.world.h - 40 - g.player.h, 1)
+    return g
+  }
+  const settle = (g, dir, secs = 3) => { g._moveDir = () => dir; let v; for (let t = 0; t < secs; t += DT) { g._step(DT); v = g.computeView() } return (g.player.cx - v.camX) / v.w }
+  it('the hero rides left of the middle heading right, with the way ahead clear of the shot button, and right of the stick', () => {
+    touch(true)
+    const g = setup(844, 390)
+    const r = settle(g, 1)
+    expect(r).toBeGreaterThan(0.24)                   // right of the stick's zone
+    expect(r).toBeLessThan(0.4)
+    expect(Math.abs(g._cam.anchor - CAM_LANE_TOUCH_R)).toBeLessThan(0.02)
+    // ...and heading left it stays clear of the buttons on the right
+    const l = settle(g, -1, 4)
+    expect(Math.abs(g._cam.anchor - CAM_LANE_TOUCH_L)).toBeLessThan(0.03)
+    expect(l).toBeLessThan(0.7)
+  })
+  it('a narrow window with a mouse keeps the calm centred camera', () => {
+    touch(false)
+    const g = setup(844, 390)
+    settle(g, 1)
+    expect(g._cam?.dir ?? null).toBe(null)
+  })
+})
+
 describe('tall screens', () => {
   it('ground play stays above the touch buttons on every stage, and a wide screen is as before', () => {
     // the buttons own about the bottom 140 of 844 css px on a phone held upright
@@ -87,7 +122,7 @@ describe('switch wires', () => {
 // window: the scale went NaN, the camera's eases kept the NaN, and the throw ended the frame loop (the game froze for good)
 describe('a window that measures 0x0 for a moment', () => {
   const setup = () => {
-    const g = makeGame(5)
+    const g = makeGame(4)
     delete g.computeView
     g.cssW = 1280; g.cssH = 720
     g.introT = 0; g.world.enemies = []; g.tut.retire()

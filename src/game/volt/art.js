@@ -117,6 +117,48 @@ export const loadArt = async (keys, onProgress, width = 8, priority) => {
 };
 
 /**
+ * A copy of sprite `e` that TILES VERTICALLY without a seam (a painting's top and bottom rows never match: stacked, every
+ * join was a hard cut through the ribbons). The tile is cut at row L, and the rows past the cut are cross-faded into the
+ * painting's first rows, so the tile's bottom row runs straight on into its top row. L is the row where the painting comes
+ * closest to repeating itself (searched between 60 % and 90 % of its height, scored over the fade zone), so the fade blends
+ * strands that already nearly line up instead of ghosting two different ones. The fade is exact for a painting with alpha:
+ * both parts are masked by complementary ramps and ADDED ('lighter' sums premultiplied pixels). Built once per sprite.
+ * Returns { img, ratio } (ratio = the tile's height over the painting's), or null without a canvas (tests).
+ */
+export const seamlessV = (e) => {
+  if (e._seamV !== undefined) return e._seamV;
+  const W = e.img.naturalWidth || e.img.width, H = e.img.naturalHeight || e.img.height;
+  const mk = (w, h) => { if (typeof document === 'undefined' || !w || !h) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const src = mk(W, H);
+  if (!src || H < 16) return (e._seamV = null);
+  const sx = src.getContext('2d', { willReadFrequently: true });
+  sx.drawImage(e.img, 0, 0);
+  let L = Math.round(H * 0.7);
+  try { // the best cut: the smallest mean difference between the rows past the cut and the painting's first rows
+    const d = sx.getImageData(0, 0, W, H).data;
+    let best = Infinity;
+    for (let l = Math.round(H * 0.6); l <= Math.round(H * 0.9); l++) {
+      let sum = 0;
+      for (let y = 0; y < H - l; y++) for (let i = (y * W) * 4, j = ((y + l) * W) * 4, n = i + W * 4; i < n; i++, j++) sum += Math.abs(d[i] - d[j]);
+      const score = sum / ((H - l) * W);
+      if (score < best) { best = score; L = l; }
+    }
+  } catch { /* a tainted canvas: keep the default cut */ }
+  const O = H - L, out = mk(W, L), part = mk(W, O);
+  const x = out.getContext('2d'), px = part.getContext('2d');
+  x.drawImage(src, 0, O, W, L - O, 0, O, W, L - O); // the painting between the fade zone and the cut
+  const ramp = (from, to) => { const g = px.createLinearGradient(0, 0, 0, O); g.addColorStop(0, `rgba(0,0,0,${from})`); g.addColorStop(1, `rgba(0,0,0,${to})`); return g; };
+  for (const [sy, a0, a1] of [[L, 1, 0], [0, 0, 1]]) { // the rows past the cut fade out as the painting's own first rows fade in
+    px.globalCompositeOperation = 'source-over'; px.clearRect(0, 0, W, O);
+    px.drawImage(src, 0, sy, W, O, 0, 0, W, O);
+    px.globalCompositeOperation = 'destination-in'; px.fillStyle = ramp(a0, a1); px.fillRect(0, 0, W, O);
+    x.globalCompositeOperation = 'lighter'; x.drawImage(part, 0, 0);
+  }
+  x.globalCompositeOperation = 'source-over';
+  return (e._seamV = { img: out, ratio: L / H });
+};
+
+/**
  * Draw sprite `e` centred on (x, y) at `scale` (world units per sprite pixel),
  * flipped when it faces the other way than `facing` (+1 right, -1 left).
  * anchor 'centre' | 'feet' (y is then the ground line under it).

@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Jaringan pulih",
       'finaleStages': "Semua {n} level selesai",
       'finaleMedals': "Medali {got} / {total}",
-      'secrets': "Rahasia {got}/{total}",
       'stages': "Tahap"
     },
     'select': {

@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Sieć przywrócona",
       'finaleStages': "Wszystkie etapy ukończone: {n}",
       'finaleMedals': "Medale {got} / {total}",
-      'secrets': "Sekrety {got}/{total}",
       'stages': "Etapy"
     },
     'select': {

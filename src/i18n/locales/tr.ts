@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Şebeke onarıldı",
       'finaleStages': "{n} bölümün tamamı geçildi",
       'finaleMedals': "Madalyalar {got} / {total}",
-      'secrets': "Sırlar {got}/{total}",
       'stages': "Bölümler"
     },
     'select': {

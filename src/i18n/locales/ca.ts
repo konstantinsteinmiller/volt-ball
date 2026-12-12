@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Xarxa restaurada",
       'finaleStages': "Els {n} nivells superats",
       'finaleMedals': "Medalles {got} / {total}",
-      'secrets': "Secrets: {got}/{total}",
       'stages': "Nivells"
     },
     'select': {

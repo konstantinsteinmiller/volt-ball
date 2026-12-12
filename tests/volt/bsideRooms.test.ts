@@ -20,17 +20,6 @@ const leg = (id, a, b, extra = {}) => {
 const door = (id, name) => `${frame(id).r.id}-${name}`
 
 const LEGS = {
-  15: [ // (the old stage 1's room: the generator yard's since the split)
-    ['to the switch ledge', { u: 90 }, { v: 190, u0: 60, u1: 180 }],
-    ['through the door, the phase wall and over the crumbling slabs', { u: 90 }, { u0: 1380, u1: 1700 }, { open: [door(15, 'a')] }],
-    ['on the lift to the last ledge', { u: 1640 }, { v: 300, u0: 1960, u1: 2180 }],
-    ['to the core', { u: 2000, v: 300 }, { v: 300, u0: 2300, u1: 2520 }]
-  ],
-  2: [
-    ['the first island', { u: 90 }, { u0: 760, u1: 930 }],
-    ['up and across, high', { u: 800 }, { v: 220, u0: 1650, u1: 1790 }],
-    ['to the core', { u: 1700, v: 220 }, { v: 390, u0: 2340, u1: 2640 }]
-  ],
   4: [
     ['over the pit on crystals', { u: 90 }, { u0: 1900, u1: 2120 }],
     ['the last climb', { u: 2000 }, { v: 330, u0: 2340, u1: 2600 }]
@@ -65,7 +54,7 @@ const LEGS = {
 }
 
 describe('every B-side room can be finished', () => {
-  it('there is a room for each summit, and a plan for each', () => { expect(Object.keys(LEGS).map(Number).map((id) => LEVELS[index(id)].bsideKey ?? id).sort((x, y) => x - y)).toEqual(Object.keys(BSIDE_OF).map(Number)) }) // (the generator yard, id 15, keeps the old stage 1 room)
+  it('there is a room for each summit, and a plan for each', () => { expect(Object.keys(LEGS).map(Number).map((id) => LEVELS[index(id)].bsideKey ?? id).sort((x, y) => x - y)).toEqual(Object.keys(BSIDE_OF).map(Number)) })
   for (const [id, legs] of Object.entries(LEGS)) for (const [name, a, b, extra] of legs) {
     it(`stage ${id}: ${name}`, () => {
       const r = leg(Number(id), a, b, extra)
@@ -77,8 +66,6 @@ describe('every B-side room can be finished', () => {
 // (a dash refunds the air jump, so a skilled player can chain dashes over a pit without its crystals: only the locks are tested shut)
 describe('and not without what each room is built around', () => {
   const NO = [
-    ['stage 1 (now the generator yard): the first door shuts the way', 15, 1, { open: [] }],
-    ['stage 1 (now the generator yard): the phase wall needs a dash', 15, 1, { open: [door(15, 'a')], dash: false }],
     ['stage 4: the pit needs its crystals', 4, 0, { crystals: false }],
     ['stage 5: the pocket needs a dash through its phase wall', 5, 2, { dash: false }],
     ['stage 5: the locked door shuts the way to the core', 5, 3, { open: [] }],

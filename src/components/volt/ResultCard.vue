@@ -41,22 +41,6 @@ const medals = computed(() => {
   const target = { speed: `≤ ${clock(par)}`, power: '≥ 60%', untouched: '= 0' }
   return MEDALS.map((k) => ({ k, lit: best[k], fresh: now[k], target: target[k] }))
 })
-// the hidden tanks of the stage on a little map: found ones lit, missed ones marked where they hide (the hint)
-const secrets = computed(() => {
-  const list = r.value && !r.value.rush ? r.value.secrets ?? [] : []
-  if (!list.length) return null
-  const X = (x: number): number => 8 + x * 184, Y = (y: number): number => 52 - y * 42
-  return {
-    got: list.filter((s) => s.found).length,
-    total: list.length,
-    marks: list.map((s) => ({ found: s.found, x: X(s.x), y: Y(s.y) })),
-    climbs: (r.value!.climbs ?? []).map((k) => ({ x: X(k.x), y: Y(k.h), w: Math.max(6, k.w * 184), h: k.h * 42 }))
-  }
-})
-const art = {
-  tank: artUrl('pickup/tank'), found: artUrl('ui/map-found'), missed: artUrl('ui/map-missed'), hero: artUrl('ui/map-hero'),
-  dynamo: artUrl('prop/extractor-on'), girder: artUrl('prop/girder'), stone: artUrl('tile/stone')
-}
 const newBest = computed(() => { const i = r.value?.best?.improved; return !!i && (i.time || i.volt || i.hits) })
 
 // the last stage has no Next: its card is the campaign's ending, with the medal tally to come back for
@@ -116,22 +100,6 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
           span.gem
           span.ml {{ t(`volt.medal.${m.k}`) }}
           span.mt {{ m.target }}
-      .secrets(v-if="secrets")
-        .s-title {{ t('volt.result.secrets', { got: secrets.got, total: secrets.total }) }}
-        svg.s-map(viewBox="-6 -10 212 70" aria-hidden="true")
-          //- the stage as a painted miniature: its girder floor, its towers in masonry, Volt at the start, the dynamo at the end
-          svg(v-for="(k, i) in secrets.climbs" :key="`c${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h" overflow="hidden")
-            image(:href="art.stone" x="0" y="0" width="60" height="20.4" preserveAspectRatio="none")
-            image(:href="art.stone" x="0" y="20.4" width="60" height="20.4" preserveAspectRatio="none")
-            image(:href="art.stone" x="0" y="40.8" width="60" height="20.4" preserveAspectRatio="none")
-          rect.s-climb(v-for="(k, i) in secrets.climbs" :key="`r${i}`" :x="k.x" :y="k.y" :width="k.w" :height="k.h")
-          image(v-for="i in 4" :key="`g${i}`" :href="art.girder" :x="4 + (i - 1) * 48" y="51" width="48" height="6.5" preserveAspectRatio="none")
-          image(:href="art.hero" x="-6" y="30" width="26" height="22")
-          image(:href="art.dynamo" x="174" y="25" width="32" height="28")
-          g(v-for="(m, i) in secrets.marks" :key="`m${i}`" :transform="`translate(${m.x} ${m.y - 3})`")
-            g(:class="{ 's-missed': !m.found }")
-              image(:href="m.found ? art.found : art.missed" x="-12" y="-12" width="24" height="24")
-            image(v-if="m.found" :href="art.tank" x="-6" y="-7.5" width="12" height="15")
       .new-best(v-if="newBest" role="status") {{ t('volt.result.newBest') }}
       .new-weapon(v-if="r.newWeapon" role="status")
         .nw-title {{ t('volt.result.newWeapon') }}
@@ -240,35 +208,6 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
   &.is-lit.is-fresh
     animation: best-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both
 
-.secrets
-  width: 100%
-  display: flex
-  flex-direction: column
-  align-items: center
-  gap: 0.3vmin
-  .s-title
-    font-size: clamp(0.6rem, 1.8vmin, 0.8rem)
-    letter-spacing: 0.14em
-    text-transform: uppercase
-    color: var(--ui-cyan-hi)
-  .s-map
-    width: min(100%, 28rem)
-    height: clamp(4.2rem, 18vmin, 9.5rem)
-    overflow: visible
-  .s-climb
-    fill: none
-    stroke: #0a0812
-    stroke-width: 1.2
-  // a missed tank calls: its socket breathes
-  .s-missed
-    transform-box: fill-box
-    transform-origin: center
-    animation: s-ping 0.8s ease-in-out infinite alternate
-
-@keyframes s-ping
-  to
-    transform: scale(1.22)
-
 .new-weapon
   +tech-plate(#ffb23a, tech-fill(#ffb23a, 22%), 0.5rem)
   display: grid
@@ -318,7 +257,7 @@ const stages = (): void => { void leave(() => voltGame.value?.openLevels()) }
     opacity: 0
 
 @media (prefers-reduced-motion: reduce)
-  .new-best, .new-weapon, .medal, .secrets .s-missed
+  .new-best, .new-weapon, .medal
     animation: none
 
 .acts

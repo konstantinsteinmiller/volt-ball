@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Lưới điện đã khôi phục",
       'finaleStages': "Đã qua cả {n} màn",
       'finaleMedals': "Huy chương {got} / {total}",
-      'secrets': "Bí mật {got}/{total}",
       'stages': "Màn"
     },
     'select': {

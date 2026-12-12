@@ -16,11 +16,18 @@ import { recordRushBest, recordVoltBest, type BestResult } from './progress'
 import { playResultInterstitial } from '@/use/useBreakInterstitial'
 
 /** How long the "Stage clear" banner holds before the next of the first stages loads (no result card there: game.js SEAMLESS_UNTIL). */
-export const STAGE_CLEAR_HOLD_MS = 2600 // (0.8.6: the banner carries the road to the boss and the next skill now: 1.9 s was too short to read it)
+// A CLEAR IS A LAUNCH, NOT A STOP (0.9.0 fit test, report action 2: about 1 in 10 of the players who cleared a stage never pressed a
+// key on the next one — the 2.6 s banner over the cleared stage was a full stop). The dynamo's launch carries on into the next
+// stage after a beat; the banner rides over its first seconds as a strip (StageClearBanner.vue) while the ball is already rolling.
+export const STAGE_CLEAR_HOLD_MS = 450
+/** How long the clear's strip (stage clear, the road to the boss, the next skill) stays over the new stage. */
+export const CLEAR_STRIP_MS = 3400
+/** Does the clear's strip ride on over stage `next` (its index)? Over any stage but a boss's arena. */
+export const clearStripRides = (next: number): boolean => !(LEVELS as { boss?: unknown }[])[next]?.boss
 
 export interface CostPreview { amount: number; debt: boolean }
 export interface BossHud { armor: number; maxArmor: number; bar?: number; shielded: boolean; alive: boolean }
-export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; secrets?: { found: boolean; x: number; y: number }[]; climbs?: { x: number; w: number; h: number }[]; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
+export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
 export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial' | 'punch' | 'eject'
 export type ActiveMap = Record<'left' | 'right' | 'jump' | 'dash' | 'beam' | 'radial', boolean>
@@ -109,7 +116,7 @@ export const flyingShip = ref(false)
 export const skillsUi = reactive({ dash: true, radial: true, fresh: null as null | 'dash' | 'radial', freshTick: 0 })
 
 /** The one-time mechanic tip on screen (tips.js), or null. */
-export const tipState = reactive({ id: null as string | null, frozen: false })
+export const tipState = reactive({ id: null as string | null, frozen: false, words: true })
 
 /** The running engine, for components that send input or commands. */
 export const voltGame = shallowRef<Game | null>(null)
@@ -180,15 +187,27 @@ export const createUiBridge = () => ({
     const id = (LEVELS as { id: number }[])[r.level]?.id ?? r.level + 1
     recordVoltBest(id, { time: r.time, volt: r.volt, hits: r.hits })
     const next = r.level + 1
-    screens.clear = { level: r.level, next }
+    const strip = { level: r.level, next }
+    screens.clear = strip
     screens.legend = null
     const token = ++clearToken
     setTimeout(() => {
       if (token !== clearToken || !screens.clear) return
       void (async () => {
         try { await playResultInterstitial() } finally {
-          // still the same hand-over (no stage select, no new stage loaded meanwhile): go on
-          if (token === clearToken && screens.clear) { screens.clear = null; voltGame.value?.loadLevel(next) }
+          // still the same hand-over (no stage select, no new stage loaded meanwhile): go on, the ball arriving mid-roll
+          if (token === clearToken && screens.clear) {
+            const g = voltGame.value as unknown as { loadLevel: (i: number) => void, launchIn?: () => void } | null
+            g?.loadLevel(next); g?.launchIn?.()
+            // (loadLevel hides every message: the strip goes back up over the new stage, and down by itself)
+            // ...but not over a BOSS: its arena opens on its own name plate, and the strip on top of that hid the boss and the
+            // lesson that points at it (bot playtest, 12 Dec 2026: the first boss's armor lesson ran behind "Stage clear")
+            if (clearStripRides(next)) {
+              screens.clear = strip
+              const shown = ++clearToken
+              setTimeout(() => { if (shown === clearToken) screens.clear = null }, CLEAR_STRIP_MS)
+            }
+          }
         }
       })()
     }, STAGE_CLEAR_HOLD_MS)
@@ -212,7 +231,7 @@ export const createUiBridge = () => ({
     if (skillsUi.radial !== v.radial) skillsUi.radial = v.radial
     if (v.fresh) { skillsUi.fresh = v.fresh; skillsUi.freshTick++ }
   },
-  tip(v: { id: string, frozen: boolean } | null): void { tipState.id = v?.id ?? null; tipState.frozen = !!v?.frozen },
+  tip(v: { id: string, frozen: boolean, words?: boolean } | null): void { tipState.id = v?.id ?? null; tipState.frozen = !!v?.frozen; tipState.words = v?.words !== false },
   tutor(patch: TutorPatch): void {
     const t = tutor as Record<string, unknown>
     for (const [k, v] of Object.entries(patch)) {
@@ -231,7 +250,7 @@ let clearToken = 0
 export const resetScreens = (): void => {
   screens.bossIntro = null; screens.bossBar = false; screens.legend = null; screens.result = null; screens.clear = null; clearToken++; screens.stageSelect = false; screens.hint = null; screens.banner = null; screens.down = false
   hud.cost = null; hud.boss = null
-  tipState.id = null; tipState.frozen = false
+  tipState.id = null; tipState.frozen = false; tipState.words = true
   tutor.active = false; tutor.lesson = null; tutor.coach = null; tutor.bar = 'shown'; tutor.badge = null
   skillsUi.dash = true; skillsUi.radial = true; skillsUi.fresh = null
 }

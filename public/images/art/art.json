@@ -1624,5 +1624,41 @@
   "h": 260,
   "faces": "front",
   "from": "sign-burst"
+ },
+ "ui/sign-charge": {
+  "w": 219,
+  "h": 260,
+  "faces": "front",
+  "from": "sign-charge"
+ },
+ "air/jet-a": {
+  "w": 232,
+  "h": 96,
+  "faces": "right",
+  "from": "air-escort"
+ },
+ "air/jet-b": {
+  "w": 225,
+  "h": 96,
+  "faces": "right",
+  "from": "air-escort"
+ },
+ "air/jet-c": {
+  "w": 225,
+  "h": 96,
+  "faces": "right",
+  "from": "air-escort"
+ },
+ "air/bolt": {
+  "w": 276,
+  "h": 96,
+  "faces": "right",
+  "from": "air-escort"
+ },
+ "fx/snooze-z": {
+  "w": 87,
+  "h": 96,
+  "faces": "front",
+  "from": "fx-snooze"
  }
 }

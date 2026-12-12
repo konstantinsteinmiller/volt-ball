@@ -38,6 +38,12 @@ const CAM_ZOOM = 0.8;
 /** Portrait phones (owner, 2026-12-02): the view pulls back another 30 % so what is coming from the side shows in time. */
 const PORTRAIT_ZOOM = 0.7;
 const CAM_LANE_R = 0.25, CAM_LANE_L = 0.75;
+/** The FIRST boss keeps its wounds from this death in its arena on, and never comes back with fewer plates than the floor. */
+export const FIRST_BOSS_KEEPS = 2, FIRST_BOSS_FLOOR = 2;
+/** Energy tanks a retry of the FIRST boss starts with at the least, by the deaths in its arena so far. */
+export const firstBossTanks = (deaths) => (deaths >= 4 ? 2 : deaths >= 2 ? 1 : 0);
+/** A touch screen held sideways: the hero's lanes there. Right of the stick heading right; left of the shot button heading left. */
+export const CAM_LANE_TOUCH_R = 0.3, CAM_LANE_TOUCH_L = 0.62;
 const CAM_TURN_HOLD = 0.18;   // s a new heading must hold before the frame starts to swing
 const CAM_SWING_START = 0.05; // screen widths / s at the start of the swing...
 const CAM_SWING_ACCEL = 0.5;  // ...speeding up by this per second...
@@ -54,9 +60,11 @@ import { observeKey } from './keyLabels';
 import { Analytics } from './analytics.js';
 import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
-import { Tutorial } from './tutorial.js';
+import { Tutorial, FIRST_BOSS_AT } from './tutorial.js';
 import { Tips } from './tips.js';
 import { stepGrind, catchRail, RAIL } from './rails.js';
+import { flutterHint } from './flutter.js';
+import { ROOM_HELP } from './towers.js';
 import { callBolt, updateBolt, BOLT } from './bolt.js';
 
 const FIXED = 1 / 120;
@@ -78,10 +86,21 @@ const COARSE = () =>!!window.matchMedia?.('(pointer: coarse)').matches; // a tou
 const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
 /** Spark's Storm Flutter crosses this soon after the hero's lightning arrival (owner, 5 Dec 2026: 5 s came too late). */
 export const SPARK_FLYBY_DELAY = 2;
+/**
+ * THE DESKTOP ATTRACT LOOP (0.9.0 report, action 7: 44 players never moved from Spark's spawn): on Spark, with no touch pad, `after`
+ * seconds of play since the arrival without a single press and a ghost of the ball rolls `reach` units ahead and back, every
+ * `period` seconds, while the move and jump keycaps pulse over the real ball (render.js drawAttract). The first press ends it.
+ */
+export const ATTRACT = { after: 3, period: 2.8, reach: 300 };
+/** Seconds the ball rolls on by itself after arriving from a stage clear (game.launchIn). */
+export const LAUNCH_ROLL = 0.55;
+/** Spark's guardian after the ball has bounced off its curtain on `bumps` tries (`gap` s apart at least): it rolls `step` toward
+ *  the ball at `speed`, and the charged-shot icon over it flares for `flare` s (0.9.1 report, action F). */
+export const GATE_ROLL = { bumps: 2, gap: 1.5, step: 60, speed: 90, flare: 4 };
 /** Seconds the focusing click rolls the ball forward (a step, not a run). */
 export const NUDGE_S = 0.3;
 /** Stages (1-based play order) whose clear hands over to the next one without a result card (0.6.1 fit test: 19 % of the players
- *  who cleared Spark quit on its card). From stage 4 on, the card with its medals and secrets map comes back. */
+ *  who cleared Spark quit on its card). From stage 4 on, the card with its medals comes back. */
 export const SEAMLESS_UNTIL = 3;
 /** The minimum tier's frame interval: a frame is drawn only this long after the last (~30 a second on a 60 Hz screen). */
 const MIN_TIER_FRAME_MS = 28;
@@ -105,27 +124,35 @@ export const tauntsAt = (i) => i > 0 && i === LEVELS.findIndex((l) => l.boss) + 
  * once more, mocking the hero as on the stage after the first boss (bubble + cackle), then gone off to the right. Once a session.
  */
 export const SPARK_TAUNT_AT = 900;
-/** From this stage on (Conductor, in play order) a B-side door is open on the first visit; before it, only once the stage is cleared. */
-export const BSIDE_OPEN_AT = LEVELS.findIndex((l) => l.id === 2);
+/** From this stage on (the one after the first boss, in play order) a B-side door is open on the first visit; before it, only once
+ *  the stage is cleared. (The three stages before the Gunner have no B-side: firstHour.js.) */
+export const BSIDE_OPEN_AT = LEVELS.findIndex((l) => l.boss) + 1;
 /** The key legend stays on Spark until the ball is this far along it (owner, 5 Dec 2026), whatever has been pressed. */
 export const LEGEND_HOLD = 0.5;
-/** Gap Run's place in play order: the stage that introduces the dash (its charged field) and the burst (its vault). */
+/** Gap Run's place in play order: the stage that introduces the dash (its first charged field). */
 export const GAP_RUN_AT = LEVELS.findIndex((l) => l.id === 14);
+/** A nibbling bug (firstHour.js: `bite` under a full swarmDrain) never drains the ball below this much Volt. */
+export const NIBBLE_FLOOR = 25;
+/** Generator Yard's: the stage that introduces the burst (its nest of sleeping bugs). */
+export const BURST_AT = LEVELS.findIndex((l) => l.id === 15);
 /** How near a charged field or a burst-only switch the ball comes before its button appears (the tips arm from about here). */
 export const SKILL_INTRO_REACH = 430;
 /**
  * THE SKILL BUTTONS ARRIVE WITH THEIR LESSON (owner, 5 Dec 2026: "hide the dash button until it is introduced in the charged field
- * tutorial, then the button appears and takes the player's interest; the burst the same way, at the switch behind the bars"). Which
- * of the dash and the burst are on screen: both from the first stage past Gap Run on (and on any stage once Gap Run was cleared),
- * neither before it; on Gap Run itself each from the moment the ball comes up to the thing that needs it. `shown` is the session's
- * record (a retry of Gap Run keeps what it was shown). Pure: tested.
+ * tutorial, then the button appears and takes the player's interest; the burst the same way"). Each has its own stage now
+ * (firstHour.js): the DASH arrives on Gap Run, at its first charged field; the BURST on Generator Yard, at its nest of sleeping bugs.
+ * A skill is on screen from the stage after its own on (and on any stage once its own was cleared), not before it; on its own
+ * stage from the moment the ball comes up to the thing that needs it (a field, a dash gap, a burst-only switch, or the stage's
+ * `skillAt` mark). `shown` is the session's record (a retry keeps what it was shown). Pure: tested.
  */
 export const skillsShown = (stage, unlocked, ball, world, shown = { dash: false, radial: false }) => {
-  if (stage > GAP_RUN_AT || unlocked > GAP_RUN_AT + 1 || stage < 0) return { dash: true, radial: true };
-  if (stage < GAP_RUN_AT) return { dash: shown.dash, radial: shown.radial };
+  if (stage < 0) return { dash: true, radial: true };
   const near = (x, y) => x - ball.cx < SKILL_INTRO_REACH && Math.abs(y - ball.cy) < 260;
-  const dash = shown.dash || (world.zaps || []).some((z) => near(z.x, z.y + z.h - 40)) || (world.dashGaps || []).some((d) => ball.cx > d.x - 300);
-  const radial = shown.radial || (world.switches || []).some((q) => q.burst && near(q.x, q.y));
+  const at = world.level?.skillAt || {};
+  const dash = shown.dash || stage > GAP_RUN_AT || unlocked > GAP_RUN_AT + 1 || (stage === GAP_RUN_AT
+    && ((at.dash != null && at.dash - ball.cx < SKILL_INTRO_REACH) || (world.zaps || []).some((z) => near(z.x, z.y + z.h - 40)) || (world.dashGaps || []).some((d) => ball.cx > d.x - 300)));
+  const radial = shown.radial || stage > BURST_AT || unlocked > BURST_AT + 1 || (stage === BURST_AT
+    && ((at.radial != null && at.radial - ball.cx < SKILL_INTRO_REACH) || (world.switches || []).some((q) => q.burst && near(q.x, q.y))));
   return { dash, radial };
 };
 
@@ -476,7 +503,7 @@ export class Game {
   }
 
   _jumpInput() {
-    this.audio.resume();
+    this.audio.resume(); this._everPressed = true;
     if (this.phase !== 'playing') return;
     if (this.extraction) return; // the dynamo has the ball
     this.player.tryJump(); this.an?.input();
@@ -589,6 +616,12 @@ export class Game {
     this.ui.banner?.(null); // (a room's banner never follows the ball into another stage)
     this.bside = null; this.stats = { hits: 0 }; this._openedAt = undefined; this.lookX = null; this.bossW = null; this.bossCam = null; this._cam = null; this.extraction = null; this._nearT = 0; this._exZoom = 0;
     this.bossDeathT = 0;
+    // the Storm Flutter's fight (flutter.js): its charged-shot icon rides with it while it rests
+    this._flutter = this.world.enemies.find((e) => e.type === 'flutter') || null;
+    this._flutterHint = null;
+    if (this._flutter) this.world.chargeHints.push(this._flutterHint = { x: 0, y: 0, bounce: true, hidden: true });
+    this._idleT = 0;
+    this._room = null; this._helped = new Set(); this._sumSt = {}; this._hitFoe = null; this._lastCurtain = -9; this._curtainBumps = 0; this._lastBump = -9; this._roll = null;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
     this.killCombo = 0; this.lastKillAt = -9; this.capCombo = 0; this.lastCapAt = -9;
     this.audio.quietLoops();
@@ -599,6 +632,23 @@ export class Game {
     this.introT = this.world.boss ? (retry ? 0.4 : GT.bossIntroTime) : 0;
     this.ui.hideMessage(); this.ui.closeModal(); this.ui.hideHint?.(); this.hintT = 0;
     if (i !== this.deathLevel) { this.deathLevel = i; this.deathsHere = 0; } // a fresh stage starts the count again
+    // THE FIRST BOSS, AGAIN (bot playtest, 12 Dec 2026: a first-timer's tanks are gone after the first try, so every retry was
+    // harder than the one before, and one run gave up after seven). The second death there brings the coaching hint, the arrow
+    // to the perch AND an energy tank for the retry; from the fourth, two. A tank is a second bar, and the save it makes says
+    // what it is for. The first two lives are the fight as it is; later bosses, and the boss rush, give nothing.
+    // ...AND IT KEEPS ITS WOUNDS from then on: the plates torn off stay off for the retry (never fewer than FIRST_BOSS_FLOOR left,
+    // so there is a fight). The same playtest, with the tanks alone: a first-timer tore off two or three of six plates a life and
+    // was still at it after five lives and ten minutes. Every try now counts, so the fight always ends.
+    // The plates left are its WHOLE bar on the retry (maxArmor too): its pattern goes by the share of plates gone, so it opens
+    // calm again and is at its angriest on its last plate — the whole fight, shorter. (Kept as "3 of 6 gone" it opened at full
+    // anger, and the same first-timer lost a whole life to it without tearing one plate off.)
+    if (retry && i === FIRST_BOSS_AT && !this.rush) {
+      const s = this.prism_state, want = Math.min(GT.tankMax, firstBossTanks(this.deathsHere));
+      if ((s.tanks | 0) < want) { s.tanks = want; this._save?.(); }
+      const b = this.world.boss, left = this._bossLeft;
+      if (b && left != null && this.deathsHere >= FIRST_BOSS_KEEPS) { b.armor = b.maxArmor = Math.min(b.maxArmor, Math.max(FIRST_BOSS_FLOOR, left)); b.bar = 1; }
+    }
+    this._bossLeft = null;
     this._legendKey = null; this._skillSent = false; this._legendFree = false; this._skills(); this._showLegend();
     if (this.world.boss && !retry) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else if (this.world.boss) this.ui.showBossBar?.();
@@ -616,6 +666,17 @@ export class Game {
     }
     this.flightResume = null;
     this._save(); this._hud();
+  }
+
+  /**
+   * ARRIVING MID-ROLL (0.9.0 report, action 2: a clear is a launch, not a stop): after a stage clear hands over (host.stageClear), the
+   * ball comes down out of its lightning already rolling the way the stage goes, with a little hop — in motion from the first frame.
+   */
+  launchIn() {
+    const p = this.player;
+    if (this.phase !== 'playing' || this.world.boss || this.world.flight) return;
+    p.vx = p.facing * GT.runSpeed * 1.15; p.vy = -520; p.onGround = false; p.squash = 0.6; p.launchT = LAUNCH_ROLL;
+    this.juice.dash?.(p.cx, p.cy);
   }
 
   /** The hero's entrance: a lightning strike to the spot, a squash, a crack of thunder. */
@@ -747,6 +808,7 @@ export class Game {
     if (j.freezeT > 0) gdt = 0;
     else if (j.slowmoT > 0) { j.slowmoT -= dt; gdt = dt * j.slowmoScale; }
     // analytics: ACTIVE play seconds (not paused, not frozen by a lesson, not behind the loader) and the first press of the attempt
+    if (active && this.phase === 'playing' && !this.held && !this.heroHidden) { if (this._anyInput()) this._everPressed = true; else this._idleT = (this._idleT || 0) + dt; } // (the attract loop's clock)
     if (this.an && active && this.phase === 'playing' && !this.held) { const on = this._anyInput(); this.an.play(dt, gdt > 0, this._anWhere().progress, on); if (!this.an.sawInput && on) this.an.input(); }
     // (real time, not the world's: it also crosses while a first lesson holds the world still — the player who has not pressed
     // anything yet is the one it is for)
@@ -796,17 +858,35 @@ export class Game {
     }
   }
 
+  /** Where the attract loop's ghost rolls now (feet), or null while it is not showing (ATTRACT). */
+  _attractState() {
+    if (this.prism_state.currentLevel !== 0 || this.touchPlay || this._everPressed || this.phase !== 'playing' || this.heroHidden || this.rush) return null;
+    const t = (this._idleT || 0) - ATTRACT.after;
+    if (t < 0) return null;
+    const u = (t / ATTRACT.period) % 1, k0 = u < 0.5 ? u * 2 : (1 - u) * 2, k = k0 * k0 * (3 - 2 * k0);
+    const x = this.world.spawn.x + this.player.w / 2 + ATTRACT.reach * k;
+    let y = Infinity; // the top of the ground under it (a step up is a hop)
+    for (const p of this.world.platforms) if (!p.wall && p.x <= x && p.x + p.w >= x && p.y >= this.world.spawn.y - 80 && p.y < y) y = p.y;
+    return { x, y: Number.isFinite(y) ? y : this.player.y + this.player.h, face: u < 0.5 ? 1 : -1, a: Math.min(1, t / 0.4) };
+  }
+
   _anyInput() {
     const k = this.keys, P = this.pad;
     return !!(this._moveDir() || k.up || k.beam || k.radial || this.uiHold.beam || this.uiHold.radial || this.mouse.beam || this.mouse.radial || this.uiRise || P.move || P.beam || P.radial);
   }
 
-  /** Spark's second crossing: the Storm Flutter mocks the hero as the exit gate comes into view (SPARK_TAUNT_AT), once a session. */
+  /** Spark's second crossing: the Storm Flutter mocks the hero as the exit gate comes into view (SPARK_TAUNT_AT), once a session.
+   *  A stage's own `taunts` (firstHour.js: Gap Run, whose gate the bird guards) are crossings of the same kind, at the marks given. */
   _sparkTaunt() {
-    if (this._sparkTaunted || this.flyby || this.rush || this.editor?.enabled) return;
+    if (this.flyby || this.rush || this.editor?.enabled) return;
     const lv = LEVELS[this.prism_state.currentLevel], e = this.world.exit, p = this.player;
-    if (!lv || lv.id !== 1 || !e || !p.alive || p.cx < e.x - SPARK_TAUNT_AT) return;
-    this._sparkTaunted = true;
+    if (!lv || !p.alive) return;
+    const done = this._taunted ||= new Set();
+    let key = null;
+    if (lv.id === 1 && e && p.cx >= e.x - SPARK_TAUNT_AT && !this._sparkTaunted) { this._sparkTaunted = true; key = 'spark'; }
+    else for (const x of lv.taunts || []) if (p.cx >= x && p.cx < x + 700 && !done.has(`${lv.id}:${x}`) && !this.world.drops?.some((d) => d.ship)) { key = `${lv.id}:${x}`; break; }
+    if (!key) return;
+    done.add(key);
     this.flyby = { archetype: 'diver', taunt: true, laughed: false, t: 0, dur: FLYBY.dur, bolt: 0, struck: false, seed: 41, boltX0: 0, boltY0: 0, boltX: 0 };
     void loadArt(flybyArt('diver')).catch(() => {});
   }
@@ -903,12 +983,17 @@ export class Game {
     // the framing: the hero rides in the 2nd of 6 columns while heading right and the 5th while heading left, so most of the
     // screen shows what is ahead. The frame only swings across after a turn has held for a moment, slowly at first and speeding
     // up (no whiplash). Desktop, and portrait phones too (owner, 2026-12-02: the hero drifted to the right edge there).
-    const lane = (desk || (portrait && !b)) && !ex;
+    // ...and a phone held sideways (two thirds of the fit tests' players): its camera kept the hero just right of the middle, and
+    // the shot button, which sits on the floor line at the right, covered what came next — a signpost, a field, the gate's tank
+    // (bot playtest, 12 Dec 2026). Its lanes keep clear of the stick on the left and of that button on the right.
+    const touchWide = !portrait && !b && COARSE();
+    const lane = (desk || touchWide || (portrait && !b)) && !ex;
+    const laneR = touchWide ? CAM_LANE_TOUCH_R : CAM_LANE_R, laneL = touchWide ? CAM_LANE_TOUCH_L : CAM_LANE_L;
     let wantX = ex ? ex.dynamo.x : cam.fx + this.lookX;
     if (lane) {
-      if (cam.dir == null) { cam.dir = p.facing >= 0 ? 1 : -1; cam.anchor = cam.dir > 0 ? CAM_LANE_R : CAM_LANE_L; cam.av = 0; cam.flipT = 0; }
+      if (cam.dir == null) { cam.dir = p.facing >= 0 ? 1 : -1; cam.anchor = cam.dir > 0 ? laneR : laneL; cam.av = 0; cam.flipT = 0; }
       if (going && going !== cam.dir) { cam.flipT += dtc; if (cam.flipT > CAM_TURN_HOLD) { cam.dir = going; cam.flipT = 0; cam.av = 0; } } else cam.flipT = 0;
-      const to = cam.dir > 0 ? CAM_LANE_R : CAM_LANE_L, gap = to - cam.anchor;
+      const to = cam.dir > 0 ? laneR : laneL, gap = to - cam.anchor;
       if (Math.abs(gap) > 1e-4) {
         cam.av = Math.min(CAM_SWING_MAX, (cam.av || 0) + CAM_SWING_ACCEL * dtc);
         const sp = (CAM_SWING_START + cam.av) * Math.min(1, 0.3 + Math.abs(gap) / 0.12); // eases out into the lane
@@ -964,7 +1049,7 @@ export class Game {
     if (lh !== this._legendHold) { this._legendHold = lh; this.ui.legendHold?.(lh); }
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
       heroHidden: this.heroHidden, flyby: this.flyby, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
-      ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null };
+      ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null, attract: this._attractState() };
   }
 
   _step(dt) {
@@ -1017,7 +1102,7 @@ export class Game {
     if (flying(fl)) {
       this.arsenal.current = 'buster'; // the ship fires the buster's shot, nothing else
       if (fl.stage !== 'takeoff') stepShip(this.world, this.player, fl, this.input, dt, fl.stage === 'cruise' ? fl.cfg.speed : 0);
-    } else if (!stepGrind(this, dt)) { this.player.update(dt, this.input, this.world); catchRail(this); }
+    } else if (!stepGrind(this, dt)) { this.player.update(dt, this.input, this.world); catchRail(this); this._curtainBounce(); }
     updateBolt(this, dt);
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
@@ -1074,6 +1159,8 @@ export class Game {
     this.burstLocked = burstFull;
     // charged beam band → trigger switches it reaches (LOS, blocked by walls)
     if (this.world.beamBlast) this._beamSwitches();
+    // the session's first shot, and where (analytics: first_shot / S01 / p30)
+    if (!this._firstShot && (this.world.beamBlast || this.world.projectiles.some((q) => q.from === 'player'))) { this._firstShot = true; this.an?.firstShot(this._anWhere().progress); }
 
     // a lesson may hold the WORLD while the hero stays free (the first charge, the first steps):
     // foes, shots, movers and the drain wait; nothing can touch the ball meanwhile
@@ -1092,7 +1179,7 @@ export class Game {
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       updateMines(this.world, dt);
       if (this.world.flight) { updateFlight(this.world, this.player, this.world.flight, dt, view.w); this._flightEvents(); }
-      this._foeEvents(); this._bossDoors();
+      this._foeEvents(); this._bossDoors(); this._flutterEvents();
       this._foePhysics(dt);
       // the Diver's gust shoves a ball that is not dashing
       if (this.world.wind && !this.player.dashing && this.player.alive) this.player.x = clamp(this.player.x + this.world.wind.vx * dt, 24, this.world.w - 24 - this.player.w);
@@ -1151,7 +1238,7 @@ export class Game {
     if (p.alive && vf < 0.25 && !this._wasLow) this.juice.say('low');
     this._wasLow = vf < 0.25;
     // the guardian just fell: the way out is open
-    if (this._wasLocked && this.world.exit && !this.world.exitLocked) { this.juice.say('open'); this._openedAt = this.time; }
+    if (this._wasLocked && this.world.exit && !this.world.exitLocked) { this.juice.say('open'); this._openedAt = this.time; this.an?.gate('open'); }
     this._wasLocked = !!(this.world.exit && this.world.exitLocked);
 
     // OVERPOWERED (roadmap #20): overcharge >110% → a little faster, one-shot contact for TWO foes, no damage;
@@ -1185,12 +1272,251 @@ export class Game {
     this._nearT = near ? (this._nearT || 0) + dt : 0;
     const settled = this.time - (this._openedAt ?? -99) >= EXTRACT.afterKill; // the kill shot has played out
     if (near && settled && (this._nearT >= EXTRACT.delay || aabbOverlap(this.player.box, this.world.exit))) { this._beginExtraction(); return; }
-    if (this.world.exit && aabbOverlap(this.player.box, this.world.exit)) {
-      // sealed by its guardian: the gate answers (a knock and a spark), once in a while
-      if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); }
+    // sealed by its guardian, the gate is a shut door (world.sealedGate): bumped, it answers (a knock and a spark), once in a while
+    const gate = this.world.sealedGate(), pb = this.player;
+    if (gate && aabbOverlap({ x: pb.x - 3, y: pb.y, w: pb.w + 6, h: pb.h }, gate)) {
+      if (this.time - (this._lockKnock ?? -9) > 1.2) { this._lockKnock = this.time; this.juice.kick(2); this.audio.fizz?.(); this.juice.switchSpark?.(pb.cx > gate.x ? gate.x + gate.w : gate.x, pb.cy); }
+      this.an?.gate('knock');
     }
+    // the ball beyond a live guardian (between it and its gate): the curtain should make this impossible — measured, not assumed
+    if (gate && this.world.enemies.some((e) => e.guardian && e.alive && e.type !== 'flutter' && pb.x > e.x + e.w + 8 && Math.abs(pb.cy - (e.y + e.h / 2)) < 300)) this.an?.gate('past');
+    if (this.world.level?.towers) { this._climbRooms(dt); this._summits(); }
+    if (this.world.level?.marks) this._marks();
+    this._switchHelp(dt);
+    this._fieldFuses(dt);
+    this._plugHelp(dt);
+    this._gateRoll(dt);
     this._hud();
     this._skills();
+  }
+
+  /**
+   * THE CURTAIN'S SOFT BOUNCE (0.9.0 report, action 1): a ball pressed against a guardian's lightning curtain is pushed back off
+   * it with a crackle — no damage — so it stands facing the guardian, a shot away.
+   */
+  _curtainBounce() {
+    const p = this.player, w = this.world;
+    if (!p.alive || p.ride) return;
+    for (const c of w.curtains()) {
+      if (p.y + p.h <= c.y || p.y >= c.y + c.h) continue;
+      if (p.x + p.w < c.x - 2 || p.x > c.x + c.w + 2) continue;
+      const side = p.cx < c.x + c.w / 2 ? -1 : 1;
+      p.vx = side * 300; if (!p.onGround) p.vy = Math.min(p.vy, -120); p.dashing = false;
+      p.facing = -side; // (turned to the guardian behind it)
+      if (this.time - this._lastCurtain > 0.5) {
+        this._lastCurtain = this.time;
+        this.juice.switchSpark?.(c.x + c.w / 2, p.cy); this.juice.kick(2); this.audio.fizz?.();
+        this.an?.gate('curtain');
+        // (a bump counts once per try: holding into the curtain bounces the ball off it every half second)
+        if (this.time - this._lastBump > GATE_ROLL.gap) { this._lastBump = this.time; if (++this._curtainBumps === GATE_ROLL.bumps) this._rollGuardian(c, side); }
+      }
+    }
+  }
+
+  /**
+   * THE GUARDIAN STEPS UP (0.9.1 report, action F: 59 players still ended on Spark's gate floor). A ball that has bounced off the
+   * curtain GATE_ROLL.bumps times has not found the shot: the tank rolls one step toward it, the curtain with it, and the
+   * charged-shot icon over it flares, so the tank fills the view right where the shot goes.
+   */
+  _rollGuardian(c, side) {
+    const w = this.world, e = w.enemies.find((q) => q.alive && q.curtain);
+    if (!e || this._roll) return;
+    this._roll = { e, to: e.x + side * GATE_ROLL.step, hint: w.chargeHints?.find((h) => h.bounce) };
+    if (this._roll.hint) this._roll.hint.flareT = GATE_ROLL.flare;
+    this.juice.kick(3);
+  }
+
+  _gateRoll(dt) {
+    const r = this._roll;
+    if (!r) return;
+    if (r.hint && r.hint.flareT > 0) r.hint.flareT = Math.max(0, r.hint.flareT - dt);
+    if (!r.e.alive || r.done) return;
+    const d = r.to - r.e.x, s = Math.sign(d) * Math.min(Math.abs(d), GATE_ROLL.speed * dt);
+    r.e.x += s; if (r.hint) r.hint.x += s;
+    if (Math.abs(r.to - r.e.x) < 0.5) { r.e.x = r.to; r.done = true; }
+  }
+
+  /**
+   * A SEALED SWITCH'S HELP (0.9.1 report, action E: a third of the players who reached Gap Run's vault stood 30 s at it). On the first
+   * stages a burst switch the ball has spent ROOM_HELP seconds near without lighting starts to beat through its wall: a wide ring and
+   * the discharge's own button over it (render.js drawSwitches), so the idea — the discharge goes through walls — is shown, not guessed.
+   */
+  _switchHelp(dt) {
+    const w = this.world, p = this.player;
+    if (!w.level?.gentle || !p.alive) return;
+    for (const sw of w.switches) {
+      if (!sw.burst || sw.on || sw.help) continue;
+      if (Math.abs(p.cx - sw.x) < 380 && Math.abs(p.cy - sw.y) < 280) sw.nearT = (sw.nearT || 0) + dt;
+      if (sw.nearT >= (sw.helpAfter ?? ROOM_HELP)) { sw.help = true; this.juice.switchSpark(sw.x, sw.y); this.audio.switchOn?.(); }
+    }
+    // ...and a switch with `auto` (firstHour.js: Generator Yard's door) is thrown by the storm itself that many seconds after its
+    // help came, for a ball that is still standing there: a bolt out of the sky into the switch. Nobody is left at a door for good.
+    for (const sw of w.switches) {
+      if (!sw.auto || sw.on || !sw.help) continue;
+      if (Math.abs(p.cx - sw.x) < 380 && Math.abs(p.cy - sw.y) < 280) sw.nearT += dt;
+      if (sw.nearT < (sw.helpAfter ?? ROOM_HELP) + sw.auto) continue;
+      w.triggerSwitch(sw);
+      this.juice.strike?.(sw.x, sw.y); this.juice.switchSpark(sw.x, sw.y); this.juice.kick(4); this.audio.strike?.();
+      this.an?.stuckWall?.(this._anWhere().progress);
+    }
+  }
+
+  /**
+   * A CHARGED FIELD SHORTS OUT (firstHour.js: no obstacle is a wall): a field with `fuse` counts the seconds the ball stands before
+   * it, on its near side and within a short run of it, without having crossed. At `fuse` it dies with a crackle and is gone for the
+   * attempt. A dash through it at any time is still the way everyone else takes.
+   */
+  _fieldFuses(dt) {
+    const w = this.world, p = this.player;
+    if (!w.zaps?.length || !p.alive) return;
+    if (!w.zaps.some((z) => z.fuse)) return;
+    for (const z of w.zaps) {
+      if (!z.fuse || z.dead) continue;
+      if (p.cx > z.x + z.w) { z.fuse = 0; continue; } // crossed: it stays for good
+      if (z.x - (p.x + p.w) < 420 && Math.abs(z.y + z.h - (p.y + p.h)) < 200) z.waitT = (z.waitT || 0) + dt;
+      if ((z.waitT || 0) < z.fuse) continue;
+      z.dead = true;
+      this.juice.switchSpark(z.x + z.w / 2, z.y + z.h / 2); this.juice.kick(3); this.audio.fizz?.();
+      this.an?.stuckWall?.(this._anWhere().progress);
+    }
+    if (w.zaps.some((z) => z.dead)) w.zaps = w.zaps.filter((z) => !z.dead);
+  }
+
+  /** A CRYSTAL ACROSS THE WAY GIVES (the same rule: firstHour.js, Spark's first shot): a plug with `auto` counts the seconds the
+   *  ball stands before it; at `auto` a bolt out of the sky shatters it. A shot at any time is the way everyone else takes. */
+  _plugHelp(dt) {
+    const w = this.world, p = this.player;
+    if (!p.alive) return;
+    for (const b of w.breakables) {
+      if (!b.auto || !b.alive) continue;
+      if (b.x - (p.x + p.w) < 360 && b.x > p.x && Math.abs(b.y + b.h - (p.y + p.h)) < 220) b.waitT = (b.waitT || 0) + dt;
+      if ((b.waitT || 0) < b.auto) continue;
+      w.damageBreakable(b, 1e6, 'storm');
+      this.juice.strike?.(b.x + b.w / 2, b.y + b.h / 2); this.juice.flashScreen?.('#cfe6ff', 0.14); this.juice.kick(5); this.audio.strike?.();
+      this.an?.stuckWall?.(this._anWhere().progress);
+    }
+    // ...and a gate's guardian with `patience` (Spark's tank, Generator Yard's turret): the seconds the ball stands before it
+    // without having hurt it. Every hit that lands starts the count again: the bolt is only for a player who never found the shot
+    for (const e of w.enemies) {
+      if (!e.patience || !e.alive) continue;
+      if (e.hp < (e.seenHp ?? e.maxHp)) { e.waitT = 0; e.seenHp = e.hp; }
+      if (Math.abs(e.x + e.w / 2 - p.cx) < 560 && Math.abs(e.y + e.h - (p.y + p.h)) < 220) e.waitT = (e.waitT || 0) + dt;
+      if ((e.waitT || 0) < e.patience) continue;
+      e.patience = 0;
+      w.damageEnemy(e, 1e6, 'max');
+      this.juice.strike?.(e.x + e.w / 2, e.y + e.h / 2); this.juice.flashScreen?.('#cfe6ff', 0.14); this.juice.kick(5); this.audio.strike?.();
+      this.an?.stuckWall?.(this._anWhere().progress);
+    }
+  }
+
+  /** The Storm Flutter's news this step (flutter.js queues it on world.flutterEv): the fight's beats, its hits, its strikes. */
+  _flutterEvents() {
+    const w = this.world, f = this._flutter;
+    if (!f) return;
+    const h = this._flutterHint;
+    if (h) { const at = flutterHint(f); h.hidden = !at; if (at) { h.x = at.x; h.y = at.y; } }
+    if (!w.flutterEv?.length) return;
+    const p = this.player;
+    for (const ev of w.flutterEv.splice(0)) {
+      if (ev.kind === 'enter') {
+        // it comes down out of the storm: its name across the field, the fight's music
+        this.ui.banner?.('volt.boss.6.name', 2600);
+        this.audio.bossIntro?.(); this.juice.kick(5); this.audio.music('boss');
+        this.an?.mini('enter');
+      } else if (ev.kind === 'point') {
+        this.juice.flashScreen('#bdf1ff', 0.4); this.juice.kick(7); this.juice.hitstop(0.1); this.audio.chargeLock?.();
+        this.juice.puff(HIT_FX, ev.x, ev.y, 110, 0.4);
+        // the point knocks two capsules out of it, and they fly to the ball (0.9.1 report, action D: the fight drained the bar)
+        for (let i = 0; i < 2; i++) w.dropCapsule(ev.x + (i ? 24 : -24), ev.y - 20, false).homeT = 0.45 + i * 0.12;
+        this.an?.mini(`p${ev.left}`);
+      } else if (ev.kind === 'won') {
+        // beaten: a burst of capsules flies to the ball, and it is off over the gate
+        this.juice.flashScreen('#fff2a0', 0.6); this.juice.kick(9); this.juice.hitstop(0.14);
+        for (let i = 0; i < 6; i++) w.dropCapsule(ev.x + (i - 2.5) * 30, ev.y - 30 - (i % 2) * 24, false).homeT = 0.35 + i * 0.07;
+        w.dropCapsule(ev.x, ev.y - 70, true).homeT = 0.9;
+        this.audio.capsule(true, 6); this.audio.music('run'); this.host.onHappy?.();
+        this.an?.mini('won');
+      } else if (ev.kind === 'strike') {
+        if (p.hit(ev.dmg, 'enemy')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); }
+      } else if (ev.kind === 'bolt') { this.juice.kick(3); this.audio.strike?.(); }
+      else if (ev.kind === 'feathers') this.audio.turretFire?.();
+      else if (ev.kind === 'rest' && ev.x != null) { w.dropCapsule(ev.x, ev.y - 26, false).homeT = 0.7; this.juice.kick(2); } // its landing shakes one loose
+      else if (ev.kind === 'dive') this.audio.dash?.();
+    }
+  }
+
+  /**
+   * A CLIMB'S ROOMS (towers.js): which room the ball is in (analytics: room / S04 / r2), and each room's HELP once the ball has spent
+   * ROOM_HELP seconds of play in it without getting out (0.9.0 report, action 4): a conduit's lift powers itself, a ferry's spikes go dark.
+   */
+  _climbRooms(dt) {
+    const w = this.world, p = this.player;
+    let at = null;
+    for (const t of w.level.towers) {
+      if (!t.rooms || p.cx < t.x + 120 || p.cx > t.x + t.w - 160) continue;
+      const v = t.floorY - (p.y + p.h);
+      const i = t.rooms.findIndex((r) => v >= r.v0 - 4 && v < r.v1 - 4);
+      if (i >= 0) { at = { t, i, r: t.rooms[i] }; break; }
+    }
+    if (!at) { this._room = null; return; }
+    if (!this._room || this._room.r !== at.r) { this._room = { r: at.r, t: 0 }; this.an?.room(at.i + 1); }
+    if (!p.alive || this._helped.has(at.r.rid) || !at.r.help) return;
+    this._room.t += dt;
+    if (this._room.t < ROOM_HELP) return;
+    this._helped.add(at.r.rid);
+    const hp = at.r.help;
+    if (hp.power) {
+      w.powered[hp.power] = true;
+      for (const s of w.switches) if (s.power === hp.power && !s.on) { s.on = true; s.onAt = w.time; this.juice.switchSpark(s.x, s.y); }
+    }
+    if (hp.traps) for (const tr of w.traps) if (tr.room === at.r.rid) { tr.period = 0; tr.armed = false; tr.dark = true; }
+    this.audio.switchOn?.(); this.juice.kick(3);
+  }
+
+  /**
+   * THE SUMMIT'S WAY OUT (towers.js SUMMIT_DOOR; 0.9.2 report, action A). Once the ball stands in a summit, the shutter slides over
+   * the hatch it came up through (and the fan's column under it stops at the shutter), so holding right can no longer drop it back
+   * into the room below; a ball back below the summit (a life respawned lower down) finds it open again. The B-side door lights up
+   * when the ball comes near it. Analytics: `room / S04 / out` when the ball leaves the tower by the summit (the doorway or the
+   * lip), `round` by the way round, `fallback` the first time a ball drops back down the summit's hatch (the shutter should make
+   * that impossible: it is the proof).
+   */
+  _summits() {
+    const w = this.world, p = this.player, st = this._sumSt || (this._sumSt = {});
+    if (w.bsideOn) return;
+    for (const t of w.level.towers) {
+      const farX = t.x + 160 + 600, sy = t.summitY, s = st[t.id] || (st[t.id] = { up: false, side: 0 });
+      if (sy == null) continue;
+      const inRooms = p.cx > t.x + 160 && p.cx < farX, feet = p.y + p.h;
+      const d = t.shutter && w.doors.find((q) => q.id === t.shutter);
+      if (p.alive && inRooms && feet <= sy - 2) {
+        s.up = true;
+        if (d && d.open) {
+          d.open = false; d._openAt = undefined;
+          for (const u of w.updrafts || []) if (u._y == null && u.x < d.x + d.w && u.x + u.w > d.x && u.y < d.y && u.y + u.h > d.y) { u._y = u.y; u._h = u.h; u.h = u.y + u.h - (d.y + d.h); u.y = d.y + d.h; }
+          this.juice.kick(3); this.audio.blast?.();
+        }
+      } else if (p.cx > t.x && p.cx < farX && p.y > sy + 24) {
+        if (s.up && p.alive && inRooms) this.an?.room('fallback');
+        s.up = false;
+        if (d && !d.open) {
+          d.open = true;
+          for (const u of w.updrafts || []) if (u._y != null) { u.y = u._y; u.h = u._h; u._y = u._h = null; }
+        }
+      }
+      // leaving the tower: inside its rooms one step, outside its far wall the next
+      const side = inRooms ? 1 : p.cx > farX + 40 && p.cx < t.x + t.w + 240 ? 2 : 0;
+      if (s.side === 1 && side === 2) this.an?.room(feet <= sy + 30 ? 'out' : 'round');
+      if (side) s.side = side;
+      for (const wp of w.warps || []) if (wp.secret && !wp.lit && wp.tower === t.id && Math.hypot(p.cx - (wp.x + wp.w / 2), p.cy - (wp.y - wp.h / 2)) < 280) { wp.lit = w.time; this.audio.switchOn?.(); }
+    }
+  }
+
+  /** Markers along a stage (level.marks: the beats of the three stages before the Gunner): the first time the ball passes one,
+   *  `room / S02 / y1` and its time. */
+  _marks() {
+    const p = this.player;
+    for (const m of this.world.level.marks) if (p.alive && p.cx >= m.x && !this.world.bsideOn) this.an?.mark(m.id);
   }
 
   _beamSwitches() {
@@ -1252,7 +1578,7 @@ export class Game {
       const by = p.cx > n.x - 140 && p.cx < n.x + n.w + 160;
       if (by && feet < n.top + 6) { n.done = true; continue; } // they topped it: no net here this attempt
       if (p.alive && !p.ride && by && feet > n.top + 40 && feet <= n.y + 4) n.t += dt;
-      if (n.t >= NET_AFTER) this._raiseNet(n);
+      if (n.t >= (n.after ?? NET_AFTER)) this._raiseNet(n); // (a climb's chimney: ROOM_HELP)
     }
   }
 
@@ -1322,9 +1648,11 @@ export class Game {
   /** What the later foes ask of the engine: swarm bites, bombs bursting, the foreman waking, a door giving way. */
   _foeEvents() {
     const w = this.world, p = this.player;
-    for (; w.swarmBites > 0; w.swarmBites--) { // a tick of drain, not a knock: a dash or the robot's shell shrugs it off
+    // (a bite is a share of swarmDrain: the first hour's bugs nibble — enemies.js updateSwarm, firstHour.js)
+    for (; w.swarmBites > 1e-6; w.swarmBites -= Math.min(1, w.swarmBites)) { // a tick of drain, not a knock: a dash or the robot's shell shrugs it off
       if (!p.alive || p.ride || p.over || p.dashing) continue;
-      p.volt = Math.max(-GT.voltMax, p.volt - GT.swarmDrain); p.hitFlash = 0.7;
+      if (w.swarmBites < 1 && p.volt <= NIBBLE_FLOOR) continue; // a nibble never takes the last of the bar: those bugs are a lesson, not a death
+      p.volt = Math.max(-GT.voltMax, p.volt - GT.swarmDrain * Math.min(1, w.swarmBites)); p.hitFlash = 0.7;
       this.stats.hits++; this.ui.hurt(); this.juice.wallSpark(p.cx, p.cy, 6); this.audio.hit();
     }
     for (const b of w.bombs.splice(0)) {
@@ -1467,7 +1795,9 @@ export class Game {
       const back = p.cx < inZap.x + inZap.w / 2 ? -1 : 1;
       // (run 2: bites ~26 % each, again almost at once — the tablet kid died 5 times in 37 s here. Now the first bite of a field
       // is half as hard, and a bite is followed by 1.2 s in which the field only throws the ball back)
-      if (p.hit(inZap.bitten ? GT.zapDrain : GT.zapDrain * 0.5, 'zap')) {
+      // (a `soft` field does no harm at all: Gap Run's first one is the dash's safe place to be tried, firstHour.js; `drain`: its own bite)
+      const bite = inZap.drain ?? GT.zapDrain;
+      if (!inZap.soft && p.hit(inZap.bitten ? bite : bite * 0.5, 'zap')) {
         inZap.bitten = true; p.invuln = Math.max(p.invuln, 1.2);
         this.juice.hit(p.cx, p.cy); this.audio.hit(); this.stats.hits++; this.ui.hurt(); this.juice.kick(5);
       }
@@ -1489,7 +1819,7 @@ export class Game {
             if (++p.overKills >= GT.overKills) { p.over = false; p.volt = GT.voltMax; this.juice.flashScreen('#fff2a0', 0.35); this.audio.fizz?.(); }
           }
         } else if (p.hit(e.contact ?? GT.enemyContactDrain, 'enemy')) {
-          this.stats.hits++; this.ui.hurt();
+          this.stats.hits++; this.ui.hurt(); this._hitFoe = e; this._hitFoeAt = this.time;
           this.juice.hit(p.cx, p.cy); this.audio.hit(); const kn = Math.sign(p.cx - (e.x + e.w / 2)) || 1; p.vx = kn * GT.enemyContactKnock; p.vy = -260;
         }
       }
@@ -1593,6 +1923,7 @@ export class Game {
     const p = this.player;
     const cause = this._deathCause();
     this.an?.death(cause, this._anWhere().progress);
+    if (cause === 'enemy' && this._hitFoe?.dropped && this.time - (this._hitFoeAt ?? -99) < 4) this.an?.hook('dropdeath'); // a foe the airship dropped
     const dx = p.cx, dy = p.cy;
     // a bar that ran dry with no hit says nothing by itself: say it (playtest-flaws: 16 empty-bar deaths in a row, no word why)
     if (cause === 'volt') { this.juice.spawnLabel('volt.fx.emptyBar', dx, dy - 50, '#ff8a5c', 30); this.ui.hurt(); }
@@ -1634,6 +1965,7 @@ export class Game {
     if (this.world.boss || this.cpUsed) {
       this.deathsHere = (this.deathsHere | 0) + 1;
       if (this.rush) { this.rush.time += this.time; this.rush.hits += this.stats.hits; }
+      this._bossLeft = this.world.boss ? this.world.boss.armor : null; // (what the boss had left: the first boss keeps its wounds, loadLevel)
       this.loadLevel(this.prism_state.currentLevel, !!this.rush);
       // coaching after the second death in the same boss arena: what actually works
       if (this.world.boss && this.deathsHere >= GT.bossHintDeaths) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
@@ -1710,12 +2042,9 @@ export class Game {
     const hasNext = i + 1 < LEVELS.length;
     // the Vue result card owns its copy + buttons; the engine reports facts only
     // the charge-up is not part of the stage time
-    const found = this.prism_state.found || [], lv = this.world.level, top = this.world.top || 0;
-    const secrets = (lv.tanks || []).map((k) => ({ found: found.includes(k.id), x: k.x / lv.w, y: (lv.h - k.y) / (lv.h - top) }));
-    const climbs = (lv.towers || []).map((k) => ({ x: k.x / lv.w, w: k.w / lv.w, h: k.lip / (lv.h - top) }));
-    const info = { boss, level: i, hasNext, time: (this.extraction?.stageTime ?? this.time) | 0, volt: Math.max(0, Math.min(100, Math.round(this.player.volt))), hits: this.stats.hits, newWeapon, secrets, climbs };
+    const info = { boss, level: i, hasNext, time: (this.extraction?.stageTime ?? this.time) | 0, volt: Math.max(0, Math.min(100, Math.round(this.player.volt))), hits: this.stats.hits, newWeapon };
     // the first stages hand over without a result card (host.stageClear: a banner, then the next stage by itself)
-    if (!boss && hasNext && i + 1 <= SEAMLESS_UNTIL && this.ui.stageClear) this.ui.stageClear(info);
+    if (!boss && hasNext && i + 1 <= SEAMLESS_UNTIL && this.ui.stageClear) { this.an?.clear(i + 2); this.ui.stageClear(info); }
     else this.ui.showResult(info);
   }
 

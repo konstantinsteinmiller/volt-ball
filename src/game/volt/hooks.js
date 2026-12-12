@@ -39,11 +39,13 @@ export const HOOK = {
   critterHop: 0.55
 };
 
-/** Where the critter waits, in order (feet positions): the opening's slabs, the run-in, the gate's top, past the pit, the chimney,
- *  its top. The last one is where it is caught. */
+/** Where the critter waits, in order (feet positions): the opening's slabs, the run-in, the gate's top, past the pit, past the
+ *  crystal, the double-jump ledge and its end, the first cable's end, the far plateau, the first pillar (firstHour.js SPARK). The
+ *  last one is where it is caught. */
 export const CRITTER_PATH = [
   { x: 420, y: 664 }, { x: 640, y: 612 }, { x: 870, y: 580 }, { x: 1070, y: 630 }, { x: SO + 160, y: 720 },
-  { x: SO + 645, y: 610 }, { x: SO + 900, y: 720 }, { x: SO + 1200, y: 720 }, { x: SO + 1452, y: 560 }, { x: SO + 1600, y: 380 }
+  { x: SO + 645, y: 610 }, { x: SO + 900, y: 720 }, { x: SO + 1330, y: 720 }, { x: 3080, y: 520 }, { x: 3440, y: 520 },
+  { x: 3896, y: 580 }, { x: 4660, y: 600 }, { x: 4980, y: 600 }
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -54,8 +56,21 @@ export const DROP_KINDS = {
   float: { type: 'float', hover: 150 },
   jelly: { type: 'jelly', hover: 130 },
   patrol: { type: 'patrol', hover: 0 },
-  snail: { type: 'snail', hover: 0 }
+  snail: { type: 'snail', hover: 0 },
+  // a PACK of three red bugs that follow and nibble (Generator Yard's ambush, firstHour.js): one burst pops them all
+  swarm: { type: 'swarm', hover: 150, pack: [[0, 60], [-90, 0], [90, 0]], foe: { w: 56, h: 44, hp: 12, bite: 1.5 } }
 };
+/**
+ * THE HERO'S OWN AIRSHIP (owner, 12 Dec 2026: "show another hook feature like the player airship in the background at a fitting
+ * point"): on a stage with `escorts` (firstHour.js) the skimmer the ball flies later in the run comes up from behind as the ball
+ * reaches a mark, crosses the sky slowly enough to be looked at (it lingers mid-view and rocks its wings at the ball) and climbs
+ * away. One with `chase` comes in on the tail of the airship's drop instead, guns flashing: the two are at war. Never with the
+ * stage's fly-by; a drawing with a clock, nothing to touch.
+ */
+export const ESCORT = { cross: 5.2, y: 0.26, w: 150, chaseGap: 330, late: 900, far: 1600 };
+/** A taunting bird holds the sky for this part of its crossing: after it (the mock said, the bird on its way out) a drop may
+ *  come. Held for the whole crossing, a ball that ran on lost the drop behind it (bot playtest, 12 Dec 2026: 6 of 7 runs). */
+export const TAUNT_CLEAR = 0.6;
 const DROP_ORDER = ['float', 'patrol', 'jelly', 'snail', 'carrier'];
 /** The drop: the ship sets off when the ball is this far before the spot (so it lands ahead, in view)... */
 export const DROP_AT = { from: 620, to: 140, fall: 560 };
@@ -148,6 +163,7 @@ export const loadHooks = (g, levelId, seen) => {
   w.hook = null; w.critter = null;
   const lv = w.level && w.level.id === levelId ? w.level : null;
   w.drops = dropSpots(lv).map((s) => ({ ...s, state: 'wait', ship: null, foe: null }));
+  w.escorts = (lv?.escorts || []).filter((s) => !seen.has(`escort${levelId}:${s.x}`)).map((s) => ({ ...s, state: 'wait', ship: null }));
   const open = !seen.has(`open${levelId}`) && openingDrop(lv);
   if (open) { seen.add(`open${levelId}`); w.drops.unshift({ ...open, state: 'wait', ship: null, foe: null, t: 0 }); }
   if (levelId !== 1) return;
@@ -163,12 +179,54 @@ export const stepHooks = (g, dt, seen) => {
   stepShip(g, dt, seen);
   stepCritter(g, dt, seen);
   if (g.world.drops?.length) stepDrops(g, dt);
+  if (g.world.escorts?.length) stepEscorts(g, dt, seen);
+};
+
+/** The hero's airship crosses (ESCORT): placed against the VIEW, so it crosses whatever the ball does meanwhile. */
+const stepEscorts = (g, dt, seen) => {
+  const w = g.world, p = g.player, v = g._view;
+  if (!v) return;
+  for (const s of w.escorts) {
+    if (s.state === 'done') continue;
+    if (s.state === 'wait') {
+      if (!p.alive || g.flyby) continue;
+      const lead = s.chase ? w.drops.find((d) => d.ship && d.foe && !d.opening) : null;
+      if (s.chase && !lead && p.cx < s.x + ESCORT.late) continue; // (the drop was run past: it comes alone, a little later)
+      // (a ball long past its place, the sky busy all the way — a speedrun: it stays away rather than cross over the gate's fight)
+      if (!s.chase && p.cx > s.x + ESCORT.far) { s.state = 'done'; continue; }
+      if (!lead && (p.cx < s.x || w.drops.some((d) => d.ship) || w.hook?.ship)) continue;
+      s.state = 'cross'; s.lead = lead?.ship || null;
+      s.ship = { x: v.camX - 220, y: v.camY + v.h * ESCORT.y, t: 0, tilt: 0, guns: !!lead };
+      seen.add(`escort${w.level.id}:${s.x}`);
+      g.an?.hook('escort'); g.audio.dash?.();
+      continue;
+    }
+    const k = s.ship;
+    k.t += dt;
+    if (s.lead) { // on the airship's tail until it is out of the view, then on after it
+      k.x = s.lead.x - ESCORT.chaseGap; k.y = s.lead.y + 34 + Math.sin(k.t * 3.1) * 14; k.tilt = Math.sin(k.t * 3.1 + 1.2) * 0.1;
+      if (!w.drops.some((d) => d.ship === s.lead)) { s.lead = null; k.from = k.x - v.camX; k.t0 = k.t; }
+    } else if (k.from != null) { // ...and out of the view on its own
+      k.x = v.camX + k.from + (k.t - k.t0) * 620; k.tilt = -0.12;
+      k.y -= 60 * dt;
+    } else {
+      // across the view: quick in, a slow middle (0.35–0.65 of the way) where it rocks its wings, quick out and up
+      const u = Math.min(1, k.t / ESCORT.cross), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), f = 0.5 * u + 0.5 * e;
+      const mid = Math.max(0, 1 - Math.abs(u - 0.5) / 0.22);
+      k.x = v.camX - 220 + (v.w + 440) * f;
+      k.y = v.camY + v.h * (ESCORT.y + 0.05 * mid - 0.2 * Math.max(0, u - 0.7));
+      k.tilt = Math.sin(k.t * 9) * 0.2 * mid - 0.3 * Math.max(0, u - 0.7);
+    }
+    // (gone: out of the view on the right — or, on its own crossing, its time up: at the end of it the ship stands exactly on that line)
+    if (k.x > v.camX + v.w + 220 || (!s.lead && k.from == null && k.t >= ESCORT.cross)) { s.ship = null; s.state = 'done'; }
+  }
 };
 
 /** The other stages' drops: one ship in the sky at a time, never with the stage's own fly-by. */
 const stepDrops = (g, dt) => {
   const w = g.world, p = g.player, v = g._view;
-  const busy = w.drops.some((d) => d.ship) || !!w.hook?.ship || !!g.flyby;
+  const f = g.flyby;
+  const busy = w.drops.some((d) => d.ship) || !!w.hook?.ship || (!!f && !(f.taunt && f.t > f.dur * TAUNT_CLEAR));
   for (const d of w.drops) {
     if (d.state === 'wait' && d.opening) { // (the opening drop goes on the clock, not on the ball's place: OPEN_DROP)
       d.t += dt;
@@ -197,25 +255,31 @@ const stepDrops = (g, dt) => {
       if (v && s.x > v.camX + v.w + 400) d.ship = null;
     }
     const e = d.foe;
-    if (e && e.drop) { // falling out of the sky, harmless, until it lands
-      e.y = Math.min(e.drop.to, e.y + DROP_AT.fall * dt); e.baseY = e.y;
-      if (e.y >= e.drop.to) { e.noContact = e.drop.nc; e.drop = null; g.juice.kick?.(2); g.audio.land?.(900); }
+    for (const q of d.pack || (e ? [e] : [])) {
+      if (!q.drop) continue; // falling out of the sky, harmless, until it lands
+      q.y = Math.min(q.drop.to, q.y + DROP_AT.fall * dt); q.baseY = q.y;
+      if (q.y >= q.drop.to) { q.noContact = q.drop.nc; q.drop = null; g.juice.kick?.(2); g.audio.land?.(900); }
     }
     if (e && DROP_KINDS[d.kind].prize && !e.alive && !d.popped) { d.popped = true; popDrone(g, e); }
-    if (d.state === 'cross' && !d.ship && d.foe && !d.foe.drop) d.state = 'done';
+    if (e && !DROP_KINDS[d.kind].prize && !(d.pack || [e]).some((q) => q.alive) && !d.shot) { d.shot = true; g.an?.hook('dropshot'); } // (analytics: the dropped foe was shot down)
+    if (d.state === 'cross' && !d.ship && d.foe && !(d.pack || [d.foe]).some((q) => q.drop)) d.state = 'done';
   }
 };
 
 /** The ship lets its foe go over the spot: it falls from the ship to its place over (or on) the floor. */
 const dropFoe = (g, d, s) => {
   const w = g.world, k = DROP_KINDS[d.kind];
-  const e = w._foe({ type: k.type, x: d.x - 22, y: s.y + 40, hp: k.prize ? 12 : undefined, x1: Math.max(d.x1, d.x - 170), x2: Math.min(d.x2, d.x + 170) });
-  e.x = d.x - e.w / 2; e.x1 = Math.max(d.x1, d.x - 170); e.x2 = Math.min(d.x2 - e.w, d.x + 170);
-  e.drop = { to: d.y - e.h - k.hover, nc: e.noContact }; e.noContact = true; e.dropped = true;
-  if (k.prize) { e.carrier = true; e.drop.nc = true; } // a prize, not a threat: it never bumps the ball
-  w.enemies.push(e);
+  const one = (dx, dv) => {
+    const e = w._foe({ type: k.type, x: d.x + dx - 22, y: s.y + 40, hp: k.prize ? 12 : undefined, ...k.foe, x1: Math.max(d.x1, d.x - 170), x2: Math.min(d.x2, d.x + 170) });
+    e.x = d.x + dx - e.w / 2; e.x1 = Math.max(d.x1, d.x - 170); e.x2 = Math.min(d.x2 - e.w, d.x + 170);
+    e.drop = { to: d.y - e.h - k.hover - dv, nc: e.noContact }; e.noContact = true; e.dropped = true; // (dv: a pack hangs at two heights)
+    if (k.prize) { e.carrier = true; e.drop.nc = true; } // a prize, not a threat: it never bumps the ball
+    w.enemies.push(e);
+    return e;
+  };
+  if (k.pack) d.pack = k.pack.map(([dx, dv]) => one(dx, dv));
   g.audio.dash?.();
-  return e;
+  return k.pack ? d.pack[0] : one(0, 0);
 };
 
 const stepShip = (g, dt, seen) => {

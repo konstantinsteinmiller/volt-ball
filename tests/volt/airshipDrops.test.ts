@@ -17,11 +17,13 @@ describe('where the airship drops', () => {
     }
     for (const l of LEVELS.filter((q) => q.boss || q.flight)) expect(dropSpots(l), l.name).toEqual([])
   })
-  it('more than one kind across the stages, and the gentle stages drop only the prize or the plain drone', () => {
+  it('more than one kind across the stages, and the gentle stages drop only the prize, the plain drone or the pack of nibbling bugs', () => {
     const kinds = new Set(normal.flatMap(({ l }) => dropSpots(l).map((d) => d.kind)))
     expect(kinds.size).toBeGreaterThanOrEqual(4)
-    // (a stage's own mid-stage foe aside: Gap Run's walker)
-    for (const { l } of normal.filter(({ l }) => l.gentle)) for (const d of dropSpots(l)) expect(['carrier', 'float', l.midDrop]).toContain(d.kind)
+    // (Generator Yard's ambush is the first hour's own red bugs: hp 12, a nibble each — firstHour.js)
+    for (const { l } of normal.filter(({ l }) => l.gentle)) for (const d of dropSpots(l)) expect(['carrier', 'float', 'swarm']).toContain(d.kind)
+    expect(DROP_KINDS.swarm.foe).toMatchObject({ hp: 12 })
+    expect(DROP_KINDS.swarm.foe.bite).toBeLessThan(3)
   })
 })
 
@@ -50,7 +52,7 @@ describe('a drop, played', () => {
       const e = d.foe
       expect(e.alive).toBe(true)
       expect(e.type).toBe(DROP_KINDS[d.kind].type)
-      expect(landed.bottom + DROP_KINDS[d.kind].hover).toBeCloseTo(s.y, 0)
+      expect(landed.bottom + DROP_KINDS[d.kind].hover + (DROP_KINDS[d.kind].pack?.[0][1] ?? 0)).toBeCloseTo(s.y, 0)
       expect(landed.x).toBeCloseTo(s.x, 0)
       expect(d.state).toBe('done')
     })
@@ -79,7 +81,7 @@ describe('where a drop lands', () => {
 describe('the opening drop', () => {
   const gentle = normal.filter(({ l }) => l.gentle)
   it('every gentle stage past Spark has one, on the spawn floor a short roll ahead; Spark, bosses and the others have none', () => {
-    expect(gentle.map(({ l }) => l.id)).toEqual(expect.arrayContaining([14, 15, 2]))
+    expect(gentle.map(({ l }) => l.id)).toEqual(expect.arrayContaining([14, 15]))
     for (const { l } of gentle) {
       const o = openingDrop(l)
       expect(o, l.name).toBeTruthy()

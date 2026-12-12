@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "عادت الشبكة للعمل",
       'finaleStages': "اكتملت كل المراحل: {n}",
       'finaleMedals': "الأوسمة {got} / {total}",
-      'secrets': "الأسرار {got}/{total}",
       'stages': "المراحل"
     },
     'select': {

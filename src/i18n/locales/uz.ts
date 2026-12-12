@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Tarmoq tiklandi",
       'finaleStages': "Barcha {n} bosqich o‘tildi",
       'finaleMedals': "Medallar {got} / {total}",
-      'secrets': "Sirlar {got}/{total}",
       'stages': "Bosqichlar"
     },
     'select': {

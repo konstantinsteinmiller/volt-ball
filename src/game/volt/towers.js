@@ -10,6 +10,7 @@
 export const TOWER_W = 960;   // the whole cut: doorway lane 120 · wall 40 · rooms 600 · wall 40 · chute 160
 export const ROOM_W = 600;
 const IN = 160;               // where the rooms start, from atX
+export const IN_ROOMS_X = IN;
 const HOLE = 140;             // the hatch in a ceiling
 const SLAB = 24;
 /**
@@ -18,6 +19,17 @@ const SLAB = 24;
  * tower's far wall — from this sill to this lintel above the ground. One jump (149) clears the sill; it lets out into the chute.
  */
 export const BYPASS = [60, 160];
+/** Seconds in a climb's room without getting out of it before its help comes (a chimney's net, a lift that powers itself...). */
+export const ROOM_HELP = 10;
+/**
+ * THE SUMMIT'S WAY OUT (0.9.2 report, action A: Generator Yard's summit held 67 sessions for 30 s and 25 never went on — its exit
+ * corner was the hatch, so a ball that held right fell back into the fan, 21 times in a simulation; Conductor's let 25 of 44 out,
+ * the same as before its block): a DOORWAY through the far wall at the summit's floor, this tall and lit (render.js
+ * drawSummitDoors), and a SHUTTER that slides over the hatch once the ball stands in the summit (game.js _summits). No loop, and
+ * the corner by the far wall is floor in both frames. Where the stage outside leaves room, a storm cable runs from the sill down
+ * past the drop (levels.js summitRides): the climb ends with Spark's ride.
+ */
+export const SUMMIT_DOOR = 150;
 
 /**
  * The room kit. Each gets `k`, the builder for its own frame, and returns nothing; `h` is its height. `mid` rooms get a ceiling
@@ -25,7 +37,7 @@ export const BYPASS = [60, 160];
  */
 export const ROOMS = {
   // WALL KICK: a narrow shaft between a panel and a pillar; walk under the pillar, kick up
-  chimney: { h: 380, build: (k) => {
+  chimney: { h: 380, bypass: true, build: (k) => {
     if (k.bypass) { k.wall(0, 0, BYPASS[0], 18); k.wall(0, BYPASS[1], 380, 18); } // (the way round goes through this panel)
     else k.wall(0, 0, 380, 18);
     k.wall(HOLE, 100, 380, 24);
@@ -168,16 +180,62 @@ export const ROOMS = {
     k.slab(20, 800, 110);
     k.capsule(525, 520);
   } },
-  // THE SUMMIT (always last): a spring, a refill, a secret above it, and the lip of the far wall
+  // THE FAN SHAFT (0.9.1 report, action A: Generator Yard's climb opened with the same wall-kick shaft Spark teaches in minute
+  // one, and 38 of 128 who went in never came out of it). Two storm fans and no wall to kick: the first stands on a table by the
+  // doorway — hop onto it and it throws the ball up to the ceiling; drift off it onto a ledge, step off the ledge's far end onto
+  // the second fan's shelf, and it carries the ball up through the hatch into the summit. Nothing hurts in it. A ball that keeps
+  // to the floor rolls under the table and the shelf to the way round (BYPASS).
+  fans: { h: 440, bypass: true, build: (k) => {
+    k.slab(400, 66, 100, 10);      // fan 1's table: 56 clear under it, more than the ball's 42
+    k.updraft(400, 66, 100, 300);  // fan 1
+    k.slab(170, 240, 130);         // the ledge between them (a drift left off fan 1's top lands on it)
+    k.slab(20, 190, 110, 10);      // fan 2's shelf, over the way round's lintel: off the ledge's end the ball drops onto it...
+    k.updraft(20, 200, 110, 320);  // ...and fan 2 carries it up through the hatch, 80 into the summit
+    k.capsule(450, 160); k.capsule(450, 260);
+    k.capsule(235, 280);
+    k.capsule(75, 330, true);
+  } },
+  // ── Conductor's climb (0.9.0 report, action 4; owner, 8 Dec 2026: "the level architecture is repeating — the stage 4 tower climb
+  // feels pretty much the same as the one before it"). Two rooms built on what Conductor teaches, nothing of the chimney climbs:
+  // power through a wall, and a ride. Each has a HELP for a player who stands in it ROOM_HELP seconds without getting out of it.
+  // THE CONDUIT: a lift with no switch in reach. Its switch sits in a sealed box across the room: the burst goes through the box
+  // and powers it (Conductor's own lesson, one more time). Ride it up, hop to the ledge under the hatch.
+  // (help: the lift powers itself)
+  conduit: { h: 420, build: (k, id) => {
+    k.box(0, 0, 76, 80, 'right'); // (against the far wall, under the ledge: the near side is the way in)
+    k.switch({ power: `${id}-lift`, burst: true }, 38, 40);
+    k.mover(180, 24, 110, { top2: 320, period: 3.6, power: `${id}-lift` });
+    k.slab(20, 330, 100);
+    k.capsule(235, 150); k.capsule(235, 250);
+    k.capsule(70, 370, true);
+    k.help({ power: `${id}-lift` });
+  } },
+  // THE FERRY: a step, then a shuttle that crosses a strip of spikes to the ledge under the hatch. Hop on as it comes, ride it over,
+  // hop off. (help: the spikes go dark)
+  ferry: { h: 420, build: (k) => {
+    k.trap(110, 14, 240, 14, 0, 0);
+    k.slab(370, 120, 90);
+    k.shuttle(250, 200, 110, 50, 4.2);
+    k.slab(10, 320, 100);
+    k.capsule(300, 250); k.capsule(160, 250);
+    k.capsule(60, 360);
+    k.enemy({ type: 'float', x1: 160, x2: 440 }, 260, 400); // (high: out of the hop from the shuttle to the ledge)
+    k.help({ traps: true });
+  } },
+  // THE SUMMIT (always last): a spring, a refill, a secret above it, and the way out: the lit DOORWAY through the far wall at
+  // floor height (SUMMIT_DOOR, built by addTower). The hatch it is entered by (always under u 460–600) shuts behind the ball.
+  // (0.9.1 and 0.9.2 tried a block, a low step and a lift by the far wall to hop its lip: none of them read as the way out)
   summit: { h: 360, summit: true, build: (k) => {
     k.beacon(150);
-    k.slab(220, 6, 70, 6, { spring: 1250 });
+    k.slab(220, 0, 70, 6, { spring: 1250 }); // (a pad flush with the floor: its 6-high lip stopped a rolling ball dead, on the way out)
     k.slab(430, 270, 140);
     k.slab(40, 440, 100);
     k.tank(90, 480); // the climb's secret: off the spring, a double jump up and back
     k.capsule(500, 320);
-    k.slab(470, 440, 110); // ...and, up on the right, the door to the B-side room: a ledge a double jump above the slab below it
-    k.warp(525, 440);
+    // ...and, up on the right, the door to the B-side room: a ledge a double jump above the slab below it. It is a SECRET again:
+    // dark until the ball comes near it (0.9.2: 32 of the 44 in Conductor's summit went in first, the brightest door in sight)
+    k.slab(470, 440, 110);
+    k.warp(525, 440, { secret: true });
   } }
 };
 
@@ -224,22 +282,30 @@ export const openStage = (level, atX, W = TOWER_W, calm = 0) => {
  * 'summit'. Returns the level.
  */
 export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summitTank = null }) => {
-  if (bypass && (rooms[0] !== 'chimney')) throw new Error(`${id}: a way round needs a chimney first`);
+  if (bypass && !ROOMS[rooms[0]].bypass) throw new Error(`${id}: a way round needs a first room built for one (chimney, fans)`);
   openStage(level, atX);
   const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
   const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
 
   let base = 0; // height of the current room's floor above the ground
+  let hatch = null; // the last ceiling's hatch: the summit's way in, shuttered behind the ball
+  const spans = []; // each room's floor and ceiling over the ground (analytics' room / S04 / r2, and the rooms' help)
   rooms.forEach((key, i) => {
     const room = ROOMS[key], mirrored = i % 2 === 0; // the first room climbs on the right
     const rid = `${id}-${i}`, b = base;
+    spans.push({ key, v0: b, v1: b + room.h });
     const X = (u, w = 0) => atX + IN + (mirrored ? ROOM_W - u - w : u);
     const Y = (v) => floorY - (b + v);
     const k = {
       bypass: bypass && i === 0,
+      mirrored, // (the summit builds its way out by the far wall's side)
       slab: (u, top, w, h = 16, extra) => plat({ x: X(u, w), y: Y(top), w, h, ...extra }),
       wall: (u, v0, v1, w) => plat({ x: X(u, w), y: Y(v1), w, h: v1 - v0, wall: true }),
       mover: (u, top, w, m) => plat({ x: X(u, w), y: Y(top), w, h: 18, move: { x2: X(u, w), y2: Y(m.top2), period: m.period }, power: m.power }),
+      // a platform that rides back and forth at one height, between u and u2 (its left edge, in the room's frame)
+      shuttle: (u, top, w, u2, period) => plat({ x: X(u, w), y: Y(top), w, h: 18, move: { x2: X(u2, w), y2: Y(top), period } }),
+      // what comes for a player stuck in this room (game.js _roomHelp): { power } starts a lift, { traps } darkens its spikes
+      help: (h) => { spans[spans.length - 1].help = h; },
       // a sealed switch box against one side wall: lid, sill and the one open face walled up
       box: (u, v0, w, h, face = 'left') => {
         plat({ x: X(u, w), y: Y(v0 + h), w, h: 14 });
@@ -249,11 +315,11 @@ export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summit
       thinWall: (u, v0, v1) => add('blockers', { x: X(u, 30), y: Y(v1), w: 30, h: v1 - v0, bound: false }),
       door: (did, u, top, w, h) => add('doors', { id: did, x: X(u, w), y: Y(top), w, h, open: false }),
       switch: (o, u, v) => add('switches', { on: false, ...o, x: X(u), y: Y(v) }),
-      trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase }),
+      trap: (u, top, w, h, period, phase) => add('traps', { x: X(u, w), y: Y(top), w, h, period, phase, room: rid }),
       capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
       crystal: (u, v) => add('crystals', { x: X(u), y: Y(v) }),
       // the door to this climb's B-side room (bsides.js): its base stands at (u, v)
-      warp: (u, v) => add('warps', { id: `${rid}-door`, x: X(u), y: Y(v), w: 44, h: 72, tower: id }),
+      warp: (u, v, o = {}) => add('warps', { id: `${rid}-door`, x: X(u), y: Y(v), w: 44, h: 72, tower: id, ...o }),
       beacon: (u) => add('grids', { x: X(u), y: Y(0) }),
       // (`summitTank`: a climb that lost rooms keeps its summit tank's old id — saves list the tanks found by id)
       tank: (u, v) => add('tanks', { id: room.summit && summitTank ? summitTank : `${rid}-tank`, x: X(u), y: Y(v) }),
@@ -268,10 +334,12 @@ export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summit
     };
     room.build(k, rid);
     // the wall-jump room's SAFETY NET (0.7.5 report, action 3): its shaft, floor and the height it must be climbed to
-    if (key === 'chimney') add('nets', { x: X(18, HOLE - 18), y: Y(0), w: HOLE - 18, top: Y(room.h) });
+    // (in a climb it rises after ROOM_HELP, as every room's help does: 0.9.0 report, action 4)
+    if (key === 'chimney') add('nets', { x: X(18, HOLE - 18), y: Y(0), w: HOLE - 18, top: Y(room.h), after: ROOM_HELP });
     if (!room.summit) {
       // the ceiling (the next room's floor) with the hatch on the exit side
       plat({ x: X(HOLE, ROOM_W - HOLE), y: Y(room.h), w: ROOM_W - HOLE, h: SLAB });
+      hatch = { x: X(0, HOLE), y: Y(room.h), w: HOLE, h: SLAB };
       base += room.h;
     }
   });
@@ -282,10 +350,13 @@ export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summit
   // the ground under the whole cut, and the two outer walls
   plat({ x: atX, y: floorY, w: TOWER_W, h: level.h - floorY });
   plat({ x: atX + IN - 40, y: floorY - roof, w: 40, h: roof - 110, wall: true, slick: true });
-  if (bypass) { // the far wall with the way round through it (BYPASS): the sill is stone, the rest slick as ever
-    plat({ x: atX + IN + ROOM_W, y: floorY - BYPASS[0], w: 40, h: BYPASS[0], wall: true });
-    plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip - BYPASS[1], wall: true, slick: true });
-  } else plat({ x: atX + IN + ROOM_W, y: floorY - lip, w: 40, h: lip, wall: true, slick: true });
+  // the far wall, slick, from the ground to the lip, with the SUMMIT'S DOORWAY through it at the summit's floor (SUMMIT_DOOR)
+  // and, where the climb has one, the way round through it at the ground (BYPASS: its sill is stone)
+  const farX = atX + IN + ROOM_W, far = (v0, v1, slick = true) => plat({ x: farX, y: floorY - v1, w: 40, h: v1 - v0, wall: true, ...(slick ? { slick } : {}) });
+  if (bypass) { far(0, BYPASS[0], false); far(BYPASS[1], summit); } else far(0, summit);
+  far(summit + SUMMIT_DOOR, lip);
+  // the shutter over the summit's hatch: open until the ball stands in the summit (game.js _summits)
+  if (hatch) add('doors', { id: `${id}-shutter`, ...hatch, shutter: id });
   // the reward on the way down the chute, and the beacon at the door
   const chuteX = atX + IN + ROOM_W + 40 + 80;
   add('capsules', { x: chuteX, y: floorY - lip * 0.4, big: false });
@@ -294,6 +365,72 @@ export const addTower = (level, { id, atX, floorY, rooms, bypass = false, summit
   add('signs', { x: atX + 62, y: floorY, kind: 'climb' });
 
   level.top = Math.min(level.top || 0, floorY - roof - 80);
-  (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof, bypass });
+  (level.towers || (level.towers = [])).push({ id, x: atX, w: TOWER_W, floorY, lip, top: floorY - roof, bypass, summitY: floorY - summit, shutter: hatch ? `${id}-shutter` : null, rooms: spans.map((r, i) => ({ ...r, rid: `${id}-${i}` })) });
+  return level;
+};
+
+/** The summit's ride down (levels.js, after every cut): its longest and shortest run from the sill, and its steepest slope. */
+export const SUMMIT_RIDE = { maxRun: 1000, minRun: 360, maxSlope: 0.6, minSlope: 0.18, clear: 60, speed: 520 };
+/**
+ * THE RIDE DOWN (0.9.2 report, action A): a storm cable from each summit's doorway, outside the tower, down past the drop — the
+ * climb ends with the ride the player knows from Spark's first minute. It is laid AFTER every cut (passages, foe yards, B-sides),
+ * so what it passes over is the stage as played. The longest cable that passes three checks: the cable and the ball on it stay
+ * clear of every solid and trap (SUMMIT_RIDE.clear above the line); it ends just over the ground, or at maxSlope when the ground
+ * is far below (a tall tower: the ball flies off its end); and the ball flying off its end — held on toward the stage, or let
+ * go (air control: TUNING runSpeed / airAccel) — lands on plain floor at the tower's
+ * own ground level, well inside its edges — no pit, no crumbling slab, no spikes, never up on a high route it would skip the
+ * climb to, and short of the stage's guardian and its exit. Where none passes (a wall over Generator Yard's plug stands right past the chute), there is no cable
+ * and the doorway lets out into the chute. Three capsules ride on it.
+ */
+export const addSummitRides = (level, { gravity = 2600, maxFall = 1500, runSpeed = 360, airAccel = 2600 } = {}) => {
+  const solids = level.platforms.filter((p) => !p.move);
+  const groundAt = (x, y) => Math.min(level.h, ...solids.filter((p) => !p.wall && x >= p.x && x < p.x + p.w && p.y > y).map((p) => p.y));
+  const hits = (x, y, x0) => solids.find((p) => x > p.x - 24 && x < p.x + p.w && p.x + p.w > x0 && y + 6 > p.y && y - SUMMIT_RIDE.clear < p.y + p.h)
+    || (level.traps || []).find((t) => x > t.x - 24 && x < t.x + t.w + 24 && y + 6 > t.y && y - SUMMIT_RIDE.clear < t.y + t.h);
+  const clearLine = (x0, y0, x1, y1) => {
+    for (let x = x0; x <= x1; x += 10) if (hits(x, y0 + ((y1 - y0) * (x - x0)) / (x1 - x0), x0)) return false; // (the tower's own wall is behind it)
+    return true;
+  };
+  // the ball off the cable's end: where it comes down, and on what (null: a pit, a crumbling slab, spikes)
+  const landing = (x, y, slope, t, stop, target) => {
+    let vx = SUMMIT_RIDE.speed, vy = slope * SUMMIT_RIDE.speed;
+    for (let k = 0; k < 600; k++) {
+      const dt = 1 / 120;
+      vx = vx > target ? Math.max(target, vx - airAccel * dt) : vx;
+      const nx = x + vx * dt, ny = y + vy * dt;
+      vy = Math.min(maxFall, vy + gravity * dt);
+      if (solids.some((p) => p.wall && nx + 20 > p.x && nx - 20 < p.x + p.w && ny > p.y && ny - 42 < p.y + p.h)) vx = 0; // against a wall: straight down
+      const floor = solids.find((p) => !p.wall && x + vx * dt + 21 > p.x && x + vx * dt - 21 < p.x + p.w && y <= p.y && ny >= p.y); // (the ball is 42 across)
+      if (floor) {
+        const lx = x + vx * dt, spikes = (level.traps || []).some((t) => lx + 30 > t.x && lx - 30 < t.x + t.w && Math.abs(t.y + t.h - floor.y) < 30);
+        const fx = floor.x + floor.w, stepUp = solids.some((p) => p.x <= fx + 5 && p.x + p.w > fx + 5 && p.y < floor.y && p.y + p.h >= floor.y); // (a trench's far side: no edge to roll off)
+        const plain = !floor.crumble && !floor.spring && !spikes && lx > floor.x + 60 && lx < fx - (stepUp ? 30 : 140);
+        return plain && Math.abs(floor.y - t.floorY) <= 160 && lx < stop ? { x: lx, y: floor.y } : null;
+      }
+      x += vx * dt; y = ny;
+      if (y > level.h) return null;
+    }
+    return null;
+  };
+  for (const t of level.towers || []) {
+    if (t.summitY == null) continue;
+    const x0 = t.x + IN + ROOM_W + 40, y0 = t.summitY + 4;
+    const guard = (level.enemies || []).filter((e) => e.guardian && e.x > x0).map((e) => e.x - 200);
+    const stop = Math.min(level.exit ? level.exit.x - 250 : Infinity, ...guard);
+    let ride = null;
+    for (let run = SUMMIT_RIDE.maxRun; run >= SUMMIT_RIDE.minRun && !ride; run -= 20) {
+      const x1 = x0 + run, g = groundAt(x1, y0);
+      const slope = Math.min(SUMMIT_RIDE.maxSlope, Math.max(SUMMIT_RIDE.minSlope, (g - 50 - y0) / run)), y1 = y0 + run * slope;
+      if (y1 < g - 20 && clearLine(x0, y0, x1, y1)) { const land = x1 < stop && landing(x1, y1, slope, t, stop, 0) && landing(x1, y1, slope, t, stop, runSpeed); if (land) ride = { x0, y0, x1, y1, land }; }
+    }
+    if (!ride) continue;
+    const { land, ...cable } = ride;
+    (level.rails || (level.rails = [])).push({ ...cable, summit: t.id });
+    for (const f of [0.3, 0.55, 0.8]) {
+      const x = cable.x0 + (cable.x1 - cable.x0) * f;
+      (level.capsules || (level.capsules = [])).push({ x, y: cable.y0 + (cable.y1 - cable.y0) * f - 24, big: false });
+    }
+    t.ride = ride;
+  }
   return level;
 };

@@ -12,10 +12,12 @@ export const PROGRESS_KEY = 'volt_progress'
 export interface VoltProgress { version: 1; currentLevel: number; unlockedCount: number; tanks?: number; found?: string[]; layout?: number }
 
 /** Which stage order the saved positions refer to. 2: the airship stage went in at position 5 (index 4).
- *  3: stage 1 was split in three (fit test 0.5.1): two stages went in right after it, at indexes 1 and 2. */
-export const LAYOUT = 3
+ *  3: stage 1 was split in three (fit test 0.5.1): two stages went in right after it, at indexes 1 and 2.
+ *  4: three stages before the first boss (0.9.3 fit test): the fourth, Conductor at index 3, left the run. */
+export const LAYOUT = 4
 const ADDED_AT = 4
 const SPLIT_AFTER = 0, SPLIT_ADDED = 2
+const REMOVED_AT = 3
 
 const isProgress = (v: unknown): v is Partial<VoltProgress> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -39,6 +41,12 @@ export const loadVoltProgress = (): Partial<VoltProgress> | null => {
   if (layout < 3) {
     if ((out.currentLevel ?? 0) > SPLIT_AFTER) out.currentLevel! += SPLIT_ADDED
     if ((out.unlockedCount ?? 1) > SPLIT_AFTER + 1) out.unlockedCount! += SPLIT_ADDED
+  }
+  // a save from before the first hour was cut to three stages: every position past the stage that left moves one back. A player
+  // who stood ON it (or had it open) finds the Gunner there, which is where that stage led
+  if (layout < 4) {
+    if ((out.currentLevel ?? 0) > REMOVED_AT) out.currentLevel! -= 1
+    if ((out.unlockedCount ?? 1) > REMOVED_AT + 1) out.unlockedCount! -= 1
   }
   return out
 }

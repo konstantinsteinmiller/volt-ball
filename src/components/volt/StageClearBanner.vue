@@ -7,6 +7,10 @@
  * A PULL ACROSS THE CLEAR (0.8.6 fit test, report action 2: 22 % of the players who cleared Spark were gone before Gap Run's first
  * fifth): the road to the next boss — a node per stage, the cleared ones lit, the next one glowing, the boss's own portrait at the
  * end, "Stages to the boss: N" — and the skill the next stage brings, with its painted icon.
+ *
+ * A STRIP OVER PLAY (0.9.0 fit test, report action 2: about 1 in 10 of the players who cleared a stage never pressed on the next one):
+ * the clear no longer holds the screen. The next stage loads after a beat with the ball already rolling (game.launchIn), and this
+ * rides over its first seconds as a compact strip high on the screen, then slides away (host.CLEAR_STRIP_MS).
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -60,16 +64,16 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
   position: absolute
   left: 0
   right: 0
-  top: 28%
+  top: 15%
   display: flex
   flex-direction: column
   align-items: center
-  gap: 1.2vmin
+  gap: 0.6vmin
   padding: 0 16px
   .title
-    +tech-plate(var(--ui-cyan), tech-fill(var(--ui-cyan), 24%), 0.9rem)
-    padding: 1.2vmin 6vmin
-    font-size: clamp(1.5rem, 6.4vmin, 3.4rem)
+    +tech-plate(var(--ui-cyan), tech-fill(var(--ui-cyan), 24%), 0.7rem)
+    padding: 0.5vmin 3vmin
+    font-size: clamp(1rem, 3.4vmin, 1.8rem)
     letter-spacing: 0.08em
     text-transform: uppercase
     text-align: center
@@ -79,7 +83,7 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
     display: flex
     align-items: center
     gap: 0.8vmin
-    font-size: clamp(0.85rem, 2.8vmin, 1.3rem)
+    font-size: clamp(0.75rem, 2.3vmin, 1.1rem)
     letter-spacing: 0.16em
     text-transform: uppercase
     color: var(--ui-gold-hi)
@@ -117,7 +121,7 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
       box-shadow: 0 0 0 2px #120e1a, 0 0 14px 4px rgba(255, 210, 58, 0.9)
       animation: road-glow 0.9s ease-in-out infinite
     &.is-boss
-      width: clamp(40px, 10vmin, 76px)
+      width: clamp(30px, 7vmin, 54px)
       border-radius: 18%
       border-width: 3px
       background: radial-gradient(circle, #6a1b2a 0%, #2a0c16 75%)
@@ -130,7 +134,7 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
     height: 92%
     object-fit: contain
   .count
-    font-size: clamp(0.85rem, 2.8vmin, 1.3rem)
+    font-size: clamp(0.75rem, 2.3vmin, 1.1rem)
     letter-spacing: 0.08em
     text-transform: uppercase
     color: #ffb59a
@@ -141,13 +145,13 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
   align-items: center
   gap: 1vmin
   margin-top: 0.8vmin
-  font-size: clamp(0.85rem, 2.8vmin, 1.3rem)
+  font-size: clamp(0.75rem, 2.3vmin, 1.1rem)
   letter-spacing: 0.08em
   text-transform: uppercase
   color: #fff3c4
   text-shadow: var(--ui-text-outline), 0 0 12px rgba(255, 210, 58, 0.7)
   img
-    height: clamp(30px, 7.5vmin, 58px)
+    height: clamp(24px, 5.5vmin, 44px)
     filter: drop-shadow(0 0 0.4rem rgba(255, 210, 58, 0.85))
     animation: skill-hop 0.9s ease-in-out infinite
     &:nth-child(2)
@@ -186,11 +190,12 @@ const skillArt = computed(() => (road.value?.skills || []).map((k: string) => ({
 .clear-enter-active
   transition: transform 0.4s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s
 .clear-leave-active
-  transition: opacity 0.25s
+  transition: transform 0.35s ease-in, opacity 0.35s
 .clear-enter-from
   transform: scale(0.7)
   opacity: 0
 .clear-leave-to
+  transform: translateY(-3vmin)
   opacity: 0
 
 @keyframes nudge

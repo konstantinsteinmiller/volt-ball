@@ -2,6 +2,7 @@
 // + the 3-Max-Power-shot armor loop that refuels the player with Big capsules.
 // All functions operate on the World passed in (no engine state of their own).
 
+import { updateFlutter } from './flutter.js';
 import { TUNING } from './tuning.js';
 import { isNewFoe, updateNewFoe, resetNewFoe, floorBelow } from './newFoes.js';
 import { TAU, rrange, clamp, rng, approach, aabbOverlap, rayRect } from './core.js';
@@ -106,10 +107,11 @@ const updateBomber = (world, e, dt, player) => {
  * level shot finds it) and biting once a second for as long as it is there. Kill it, or be drained.
  */
 const updateSwarm = (world, e, dt, player) => {
-  if (!player?.alive) return;
+  if (!player?.alive || e.drop) return; // (still falling from the airship: hooks.js)
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   if (!e.awake) {
     e.y = e.baseY + Math.sin(e.phase * 2) * 10;
+    if (e.dozy) { e.dir = player.cx > cx ? 1 : -1; return; } // asleep for good: a target, never a threat (Generator Yard's nest)
     if (Math.hypot(player.cx - cx, player.cy - cy) > ET.swarmWake) return;
     e.awake = true; e.side = cx < player.cx ? -1 : 1; e.biteT = ET.swarmEvery; e.cvx = 0; e.cvy = 0;
   }
@@ -121,7 +123,7 @@ const updateSwarm = (world, e, dt, player) => {
   // the bite clock only runs while it is on the ball, so a swarm just arriving gives a beat of warning
   if (Math.hypot(player.cx - cx, player.cy - cy) < 66) {
     e.biteT -= dt;
-    if (e.biteT <= 0) { e.biteT = ET.swarmEvery; world.swarmBites = (world.swarmBites || 0) + 1; }
+    if (e.biteT <= 0) { e.biteT = ET.swarmEvery; world.swarmBites = (world.swarmBites || 0) + (e.bite != null ? e.bite / ET.swarmDrain : 1); }
   } else e.biteT = Math.max(e.biteT ?? 0, ET.swarmEvery * 0.6);
 };
 /** The Diver's helper: bumbles after the ball, springs back off it. */
@@ -270,6 +272,7 @@ export const updateEnemies = (world, dt, player) => {
     else if (e.type === 'chick') updateChick(world, e, dt, player);
     else if (e.type === 'brute') updateBrute(world, e, dt, player);
     else if (isNewFoe(e.type)) updateNewFoe(world, e, dt, player);
+    else if (e.type === 'flutter') updateFlutter(world, e, dt, player);
     // tank: a stationary blocker whose cannon lobs a shell when the player is in range
     if (e.type === 'tank' && player && player.alive) {
       const tx = e.x + e.w / 2, ty = e.y + e.h * 0.25, dx = player.cx - tx;

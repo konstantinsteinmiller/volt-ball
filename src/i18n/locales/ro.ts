@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Rețea restabilită",
       'finaleStages': "Toate cele {n} niveluri terminate",
       'finaleMedals': "Medalii {got} / {total}",
-      'secrets': "Secrete {got}/{total}",
       'stages': "Niveluri"
     },
     'select': {

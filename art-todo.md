@@ -121,6 +121,19 @@ hero does), the robot's glue pieces (`drawMechBlock` is only the fallback before
 - The airship drops (roadmap #14) reuse painted foes and the painted ship; the far walker (#13) is a silhouette drawn in code on purpose
   (an inked IK rig whose feet stay planted; a painting could not walk).
 
+### 4b++. Painted on 2026-12-12 (Art Desk)
+
+- **Charge sign** (`ui/sign-charge`, sheet `sign-charge`), the board before Generator Yard's armored turret: a charged ball, the thick
+  beam, an armor plate cracking. `drawSigns` draws it and hangs the hero's own charge ring on its corner (`drawChargeTag`: the shot
+  button's icon in a socket, the six cells filling) — the painting says what, the tag says hold. `drawChargeSignFace` stays as the
+  fallback.
+- **The hero's airship in the sky** (`drawEscort`, hooks.js ESCORT): its engine jet in three flicker frames (`air/jet-a`, `-b`, `-c`)
+  and its cannon bolt (`air/bolt`), sheet `air-escort` (2 x 2). The hull is `air/ship-fly`, the ship of the airship stage, on purpose:
+  the ship the player sees here is the one they fly later. The gradient jets and line tracers stay as the fallback.
+- **The sleep mark** (`fx/snooze-z`, sheet `fx-snooze`, 1 x 1): the Z that rises off a sleeping foe (`drawSnooze`: Generator Yard's
+  nest of five sleepers). One painting drawn three times, small to big, fading as it rises (`snoozeMark`). The inked strokes stay
+  as the fallback while it loads.
+
 ### 4c. Interface pieces that are CSS, not painted
 
 The painted UI kit covers plates, buttons, sockets and the energy and progress bars. Still plain CSS or tech plates, so a little off the

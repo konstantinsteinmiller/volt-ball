@@ -7,6 +7,7 @@ import { TUNING } from './tuning.js';
 import { mortarBlast } from './weapons.js';
 import { loadHazards } from './hazards.js';
 import { NEW_FOE_SPEC, initNewFoe, isNewFoe, takeHit, boom } from './newFoes.js';
+import { initFlutter, flutterHit } from './flutter.js';
 import { loadMechs } from './mech.js';
 import { createFlight } from './flight.js';
 import { loadRails } from './rails.js';
@@ -16,6 +17,9 @@ import { aabbOverlap, TAU, clamp, rng } from './core.js';
  *  Max-Power-only any more. Steel (fists only), the foreman and the siege tank keep their own mechanics. */
 export const softHp = (hp, def = {}) =>
   hp > TUNING.softenAbove && !def.steel && !def.siege && def.type !== 'brute' ? Math.round(hp * TUNING.softenMul) : hp;
+
+/** A guardian's lightning curtain: its width, and the gap between it and the guardian's front face (world.curtains). */
+export const CURTAIN = { w: 24, gap: 10 };
 
 export class World {
   constructor() { this.reset(); }
@@ -69,9 +73,10 @@ export class World {
     this.blockers = (level.blockers || []).map((b) => ({ phase: true, ...b }));
     this.tanks = (level.tanks || []).map((t) => ({ ...t, w: 26, h: 34, taken: false, bob: Math.random() * 6 }));
     this.breakables = (level.breakables || []).map((b) => ({
-      x: b.x, y: b.y, w: b.w, h: b.h, hp: softHp(b.hp || TUNING.breakableHp, b), maxHp: softHp(b.hp || TUNING.breakableHp, b), alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel, cage: !!b.cage
+      x: b.x, y: b.y, w: b.w, h: b.h, hp: softHp(b.hp || TUNING.breakableHp, b), maxHp: softHp(b.hp || TUNING.breakableHp, b), alive: true, hitFlash: 0, steel: !!b.steel, machine: !!b.machine, power: b.power, barrel: !!b.barrel, cage: !!b.cage,
+      auto: b.auto // (seconds a ball may stand before it until the storm shatters it: game.js _fieldFuses)
     }));
-    this.doors = level.doors.map((d) => ({ ...d, open: false }));
+    this.doors = level.doors.map((d) => ({ ...d, open: !!d.shutter })); // (a summit's shutter stands open until the ball is up: game.js _summits)
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
     this.traps = level.traps.map((t) => ({ ...t, armed: true }));
     // charged fields (the dash lesson): floor and ceiling arc into each other; only a dash crosses (game.js _hazards)
@@ -144,9 +149,13 @@ export class World {
         x1: e.x1 ?? e.x, x2: e.x2 ?? e.x, baseY: e.y, baseX: e.x, phase: rng() * 6, // seeded: a sim replays exactly
         hp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), maxHp: softHp(Math.round(defHp * TUNING.enemyHpScale), e), shield: e.type === 'shielded' || !!e.shield,
         dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst, firstDelay: e.firstDelay,
-        noContact: e.type === 'swarm' || e.type === 'runner' // a swarm bites on its own clock, a runner by going off
+        noContact: e.type === 'swarm' || e.type === 'runner', // a swarm bites on its own clock, a runner by going off
+        dozy: !!e.dozy, bite: e.bite, // (a bug that never wakes, and one that only nibbles: firstHour.js)
+        patience: e.patience // (a gate's guardian the storm fells for a ball that has stood before it this long unharmed: game.js _plugHelp)
       };
       if (isNewFoe(e.type)) initNewFoe(foe, e);
+      if (e.type === 'flutter') { initFlutter(foe, e); foe.turnTo = true; }
+      foe.curtain = !!e.curtain; foe.turnTo ||= !!e.curtain;
       return foe;
   }
 
@@ -172,6 +181,59 @@ export class World {
     return s;
   }
 
+  /**
+   * What stops the BALL (and nothing else: shots, foes and the camera use solids()). Two walls only the ball meets
+   * (0.9.0 fit test, report action 1: 70 of 347 players stood at Spark's guardian and never got past it — a running jump carried the
+   * ball over the 72-tall tank, past the gate, against the stage's end with the tank behind it, where every shot went the wrong way):
+   *  · A GUARDIAN'S CURTAIN: over a guardian with `curtain`, from its top to the top of the stage, a sheet of lightning while it
+   *    lives (render.js drawCurtains). The ball cannot jump the guardian: it always faces it.
+   *  · THE SEALED GATE: while any guardian stands, the exit is a closed door from the floor to the top of the stage (it knocks,
+   *    game.js). Nothing past it but the stage's end.
+   */
+  ballSolids() {
+    const s = this.solids();
+    for (const c of this.curtains()) s.push(c);
+    const g = this.sealedGate();
+    if (g) s.push(g);
+    return s;
+  }
+
+  /** The lightning curtain over every live guardian that has one (see ballSolids). */
+  curtains() {
+    const out = [];
+    // (in front of it, floor to sky: the ball meets the curtain, never the guardian's body — no bumps, only the soft bounce)
+    for (const e of this.enemies) if (e.curtain && e.alive) out.push({ x: e.x - CURTAIN.gap - CURTAIN.w, y: this.top - 400, w: CURTAIN.w, h: e.y + e.h - (this.top - 400), curtain: e, wall: true, slick: true });
+    return out;
+  }
+
+  /** The exit as a closed door while a guardian holds it (not on a flight stage, whose exit waits for the fortress), else null. */
+  sealedGate() {
+    const x = this.exit;
+    if (!x || this.flight || !this.enemies.some((e) => e.guardian && e.alive)) return null;
+    return { x: x.x, y: this.top - 400, w: x.w, h: x.y + x.h - (this.top - 400), gate: true, wall: true, slick: true };
+  }
+
+  /**
+   * FIRE TURNS TOWARD THE GUARDIAN (report action 1, belt and braces): a shot let go with a live `turnTo` foe BEHIND the ball, within
+   * a screen and about level with it, while nothing else live is in front of it, is fired at that foe. Spark's tank (while the ball
+   * stands between it and its gate) and the resting Storm Flutter. Returns true if the ball turned.
+   */
+  turnToward(player) {
+    let best = null, bd = 900;
+    for (const e of this.enemies) {
+      if (!e.alive || !e.turnTo || !e.guardian) continue;
+      if (e.type === 'flutter' && e.state !== 'rest' && e.state !== 'glide') continue;
+      const dx = e.x + e.w / 2 - player.cx;
+      if (Math.sign(dx) === player.facing || Math.abs(dx) > bd || Math.abs(e.y + e.h / 2 - player.cy) > 220) continue;
+      best = e; bd = Math.abs(dx);
+    }
+    if (!best) return false;
+    const ahead = this.enemies.some((o) => o !== best && o.alive && !o.noContact && Math.sign(o.x + o.w / 2 - player.cx) === player.facing && Math.abs(o.x + o.w / 2 - player.cx) < 500 && Math.abs(o.y + o.h / 2 - player.cy) < 200);
+    if (ahead) return false;
+    player.facing = -player.facing;
+    return true;
+  }
+
   damageBreakable(b, dmg, kind) {
     if (!b.alive) return false;
     if (b.steel && kind !== 'fist') { b.hitFlash = 0.08; return false; } // steel: only the robot's fists
@@ -192,7 +254,7 @@ export class World {
     if (!sw.door) return;
     // A door opens only when ALL switches targeting it are on (multi-switch gates).
     const allOn = this.switches.filter((s) => s.door === sw.door).every((s) => s.on);
-    if (allOn) { const door = this.doors.find((d) => d.id === sw.door); if (door) door.open = true; }
+    if (allOn) for (const door of this.doors) if (door.id === sw.door) door.open = true; // (a shed's two ends share an id: firstHour.js)
   }
 
   spawnProjectile(p) { this.projectiles.push({ r: 6, life: 1.5, alive: true, from: 'player', ...p }); }
@@ -242,7 +304,7 @@ export class World {
       }
     }
     // a door that waits for a foe to fall (the stage 7 foreman)
-    for (const d of this.doors) if (d.openOnKill && !d.open && !this.enemies.some((e) => e.id === d.openOnKill && e.alive)) { d.open = true; this.opened = d; }
+    for (const d of this.doors) if (d.openOnKill && !d.open && [].concat(d.openOnKill).some((id) => !this.enemies.some((e) => e.id === id && e.alive))) { d.open = true; this.opened = d; } // (a list: any one of them falling opens it)
     // capsules bob
     for (const c of this.capsules) c.bob += dt;
     for (const t of this.tanks) t.bob += dt;
@@ -301,6 +363,7 @@ export class World {
   /** `kind`: 'beam' | 'max' (a full charge) | 'radial' | 'shot' | 'fist' | 'strike'; `fromX`: where the hit came from. */
   damageEnemy(e, dmg, kind = 'beam', fromX = null) {
     if (!e.alive) return false;
+    if (e.type === 'flutter') { flutterHit(this, e, dmg, kind); return false; } // (points, not health: flutter.js)
     if (isNewFoe(e.type)) {
       dmg = takeHit(this, e, dmg, kind, fromX);
       if (dmg <= 0) { e.hitFlash = 0.1; return false; }

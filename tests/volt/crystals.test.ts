@@ -53,8 +53,8 @@ describe('the crystal itself', () => {
 
 describe('the crystal rooms', () => {
   const spires = LEVELS.filter((l) => l.crystals?.some((c) => !c.bside)) // (the B-side rooms carry crystals too)
-  it('one teaching room on stage 8, a spire each on 11 and 12, higher than any climb before them', () => {
-    expect(spires.map((l) => l.id)).toEqual([7, 10, 11])
+  it('one teaching room on stage 8, a spire each on 11 and 12, higher than any climb before them (Gap Run has its canyon: firstHour.js)', () => {
+    expect(spires.map((l) => l.id)).toEqual([14, 7, 10, 11])
     const lip = (id) => LEVELS.find((l) => l.id === id).towers[0].lip
     expect(lip(10)).toBeGreaterThan(lip(8) - 400)
     expect(Math.max(lip(10), lip(11))).toBeGreaterThan(lip(8))

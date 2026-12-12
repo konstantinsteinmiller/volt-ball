@@ -16,7 +16,8 @@ export const GATE_HOLE = [330, 430];
 /** Gap Run's charged field: how wide it is (tips.js shows a ghost dashing through it). */
 export const ZAP_W = 70;
 
-const kit = (level, atX, floorY) => {
+/** The kit a passage (and a first-hour stage, firstHour.js) is written with: u from its left edge, v above its floor. */
+export const kit = (level, atX, floorY) => {
   const add = (list, o) => { (level[list] || (level[list] = [])).push(o); };
   const plat = (o) => add('platforms', { wall: false, bound: false, ...o });
   const X = (u) => atX + u;
@@ -61,7 +62,7 @@ const kit = (level, atX, floorY) => {
     boltTank: (u, v) => add('tanks', { id: `bolt-${atX}-${u}`, x: X(u), y: Y(v), bolt: true }),
     boltCapsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big, bolt: true }),
     gateDoor: (u, id) => add('doors', { id, x: X(u), y: Y(720), w: 40, h: 720, open: false }),
-    hint: (u, v, skill) => add('tutorial', { x: X(u), y: Y(v), skill }),
+    hint: (u, v, skill, extra) => add('tutorial', { x: X(u), y: Y(v), skill, ...extra }),
     sign: (u, kind = 'mech') => add('signs', { x: X(u), y: floorY, kind }),
     suit: (u, dockU, extra = {}) => add('mechs', { x: X(u), y: floorY, min: X(extra.minU ?? 20), dock: X(dockU), noReboot: !!extra.noReboot }),
     gate: (u, steel = true) => {
@@ -84,12 +85,14 @@ const kit = (level, atX, floorY) => {
     crag: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: v, wall: true, slick: true }),
     spring: (u, w, vy) => plat({ x: X(u), y: Y(6), w, h: 6, spring: vy }),
     ledge: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18 }),
+    // a storm fan's column of wind, from v0 up to v0 + h (hazards.js): it carries the ball up while it is inside
+    updraft: (u, v0, w, h) => add('updrafts', { x: X(u), y: Y(v0 + h), w, h }),
     capsule: (u, v, big = false) => add('capsules', { x: X(u), y: Y(v), big }),
     trap: (u, w) => add('traps', { x: X(u), y: Y(20), w, h: 20, period: 0, phase: 0 }),
     // (u, top): the foe's left edge and the height of its TOP
     beacon: (u) => add('grids', { x: X(u), y: floorY }),
     // a full-height door that gives way when the foe named `id` falls
-    door: (u, id) => add('doors', { id: `gate-${id}`, x: X(u), y: Y(720), w: 40, h: 720, openOnKill: id }),
+    door: (u, id, alt) => add('doors', { id: `gate-${id}`, x: X(u), y: Y(720), w: 40, h: 720, openOnKill: alt ? [id, alt] : id }), // (alt: a second foe whose fall opens it too)
     foe: (type, u, top, extra = {}) => {
       const w = extra.w || 40;
       const o = { type, ...extra, x: X(u), y: Y(top) };
@@ -130,34 +133,8 @@ const staticYard = (atX, floorY, variant) => ({
   }
 });
 
-/**
- * THE SIEGE ROOM (stage 2, a mini-boss in the middle of the stage): a low corridor with a fresh suit, a boss door that opens as
- * the hero walks up to it, an isolated room with a siege tank whose plating shrugs shots off (fists chip it; the four explosive
- * barrels beside it are what it fears), a door that slams shut behind him, and a second door and corridor that open when the
- * tank falls. Wreck the suit and it breaks apart and the ball climbs out to fight on alone.
- */
-const siegeRoom = (atX, floorY) => ({
-  atX, floorY, w: 2900, kind: 'siege', build: (k) => {
-    k.beacon(80);
-    k.sign(170);
-    k.suit(230, 2780, { minU: 150, noReboot: true });
-    k.capsule(420, 60, true);
-    k.ceiling(0, 680, 330);                                   // the entry corridor
-    k.bossDoor(660, 330, { id: 'siege-in', auto: true, lockOn: 'siege', boss: true });
-    k.wallOver(660, 40, 330, 700);                            // the wall over the door
-    k.ceiling(700, 1380, 700);                                // the room's ceiling
-    k.ledge(840, 170, 150); k.capsule(910, 215);
-    k.barrel(1300); k.barrel(1356);
-    k.foe('tank', 1470, 170, { id: 'siege', siege: true, hp: 3000, w: 200, h: 170, fireMul: 0.7 });
-    k.barrel(1780); k.barrel(1836);
-    k.ledge(1900, 170, 150); k.capsule(1970, 215, true);
-    k.capsule(1100, 60);
-    k.bossDoor(2060, 330, { id: 'gate-siege', openOnKill: 'siege', boss: true });
-    k.wallOver(2060, 40, 330, 700);
-    k.ceiling(2100, 700, 330);                                // the way out
-    k.capsule(2300, 60); k.capsule(2500, 60, true);
-  }
-});
+// (THE SIEGE ROOM, stage 2's mini-boss behind a boss door, left the run with that stage: firstHour.js. Its builder is in the
+// history of this file; the siege tank's own rules — world.js damageEnemy, enemies.js — are untouched.)
 
 /**
  * THE ZIP LINE: a short stair up to a pylon, then one long cable down the whole passage. Ride it (the camera pulls back 20 %),
@@ -255,113 +232,7 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
 });
 
 const PASSAGES = {
-  // stage 2, mid-level: THE SIEGE ROOM (a mini-boss behind a boss door), cut in at the long floor after the lift
-  2: [siegeRoom(1960, 1000)],
-  // stage 15 (the generator yard, third in play order): THE GENERATOR YARD. Two machines, each locking a way up: smash it and its lift starts. Walkers and a charger
-  // first (the fists answer them), a steel barricade, then the yard: a wall too high to climb, a lift that is dead until the
-  // generator beside it falls, a gun deck, a second generator on it, a second lift up to a bridge high over the last wall.
-  // (4970 in the old stage 1's frame, after its climb: that stage moved 1520 left when it was split, fit test 0.5.1)
-  15: [{ atX: 3450, floorY: 720, w: 3300, build: (k) => {
-    k.sign(80);
-    k.suit(230, 3150);
-    k.foe('patrol', 560, 40, { x1: 500, x2: 640 });
-    k.foe('patrol', 720, 40, { x1: 680, x2: 800 });
-    k.capsule(835, 40);                              // a refill before the barricade, for a ball that walked up to it on foot (run 2)
-    k.gate(860);
-    // the yard: the charger runs at the ball while it swings at generator A
-    k.foe('charger', 960, 40, { x1: 940, x2: 1160 });
-    k.machine(1030, 'm1');
-    k.capsule(980, 40, true);                        // BIG: through the barricade, a refill (the yard ran a first robot dry — playtest-flaws)
-    k.lift(1190, 14, 120, 560, 'm1');                // dead until A falls; then it rides to the deck
-    k.crag(1330, 500, 110);                          // the wall under the deck: no way on at ground level
-    // the deck (560 up): two turrets, a drone, a charger; generator B at its far end
-    k.ledge(1310, 560, 1000);
-    k.foe('shooter', 1540, 624, { hp: 900, w: 50, h: 64 });
-    k.foe('shooter', 1950, 624, { hp: 900, w: 50, h: 64 });
-    k.foe('charger', 1650, 600, { x1: 1600, x2: 1880 });
-    k.foe('float', 1700, 830, { x1: 1450, x2: 1950 });
-    k.capsule(1480, 620);
-    k.capsule(1790, 625, true);
-    k.machine(2150, 'm2', 560);
-    // the way back down for a ball that dropped off the deck (every step within a double jump)
-    k.ledge(1450, 150, 110);
-    k.ledge(1500, 300, 110);
-    k.ledge(1450, 440, 110);
-    // the bridge (980 up): lift B carries the suit up; the last wall (640) is beneath it
-    k.lift(2330, 560, 120, 980, 'm2');
-    k.ledge(2450, 980, 380);
-    k.foe('shooter', 2700, 1044, { hp: 900, w: 50, h: 64 });
-    k.capsule(2520, 1040);
-    k.capsule(2640, 1040, true);
-    k.crag(2570, 640, 110);
-    k.ledge(2440, 400, 110);                         // the ball's way back up from the pocket under the bridge
-    k.ledge(2500, 250, 100);
-    k.beacon(2900);
-    k.foe('tank', 2970, 96, { hp: 600, w: 96, h: 96 });
-    k.gate(3040);
-  } }],
-  // stage 14 (GAP RUN, second in play order): the three lesson yards that sat in the old stage 1 after its chimney.
-  // THE GAP RUN. Two pits wider than a double jump: the dash closes the last stretch.
-  // (3 Dec 2026, the owner: the dash is taught FIRST on its own, in a charged field whose floor and ceiling bite anyone who walks
-  // or jumps in, while a dash crosses untouched; then the two gaps ask for it after two jumps)
-  14: [{ atX: 400, floorY: 720, w: 2280, kind: 'dash', noFloor: true, build: (k) => {
-    k.ground(0, 660);
-    k.crag(60, 70, 110);                            // a step up and down on the way in (owner: the yards were flat floor)
-    k.capsule(115, 110);                            // ...with its capsule on top
-    // THE FIELD: 70 across (owner, 4 Dec 2026: 150 was too wide to cross easily with one dash — 87; 5 Dec 2026: 20 % less again,
-    // same centre), under a ceiling 130 up, with a hatch in it at the steel door's heights (the way over for a ball that cannot dash it)
-    k.zap(371, ZAP_W, 130, true);
-    k.sign(250, 'dash');                            // ...and before it a sign with the dash button (roadmap #13: a reminder that outlasts the tip)
-    k.capsule(560, 40);                             // ...and a capsule for having crossed it
-    k.pit(660, 540); k.dashgap(660, 540);           // a jump and a double jump carry less than this: the dash adds the rest
-    k.ground(1200, 260);
-    k.capsule(1330, 40, true);                      // the dash costs energy: a refill before the second gap
-    k.pit(1460, 480); k.dashgap(1460, 480, 80);
-    k.ground(1940, 240, 80);                        // the far side is a step higher: reach it, not only cross
-    k.capsule(2060, 130);
-    k.ground(2180, 100);
-  } },
-  // ...and right behind it THE STATIC YARD: a shielded walker and a door whose switch sits sealed in a vault. Hold the burst:
-  // the discharge goes through the walls, pops the shield and flips the switch.
-  { atX: 2680, floorY: 720, w: 1500, kind: 'discharge', build: (k) => {
-    k.beacon(120);                                   // a checkpoint at each yard's door (the first stages never restart)
-    k.hint(300, 200, 'radial');
-    k.capsule(210, 40);                              // a refill before the vault (0.6.1: Gap Run's lives ran dry here — 50 % along)
-    // a painted sign before the vault: the burst button and a switch lit through a wall (0.8.6 fit test: the vault was where Gap
-    // Run's players stood longest; owner, 5 Dec 2026: "a painted sign that tells the player to use the burst on the switch")
-    k.sign(520, 'burst');
-    k.vault(640, 130, 120, 735, 50, 'static-door');
-    k.crag(850, 90, 70);                             // a block to hop between the vault and its door
-    k.gateDoor(1000, 'static-door');
-    // (no shielded walker in this yard any more: it stood before the vault, and the burst button appears AT the vault, where it is
-    // first needed — game.js skillsShown. Past the door there is no room for its patrol before the armor yard's cut, and the armor
-    // yard's own shielded walker teaches popping a shield with the burst right after.)
-    k.capsule(1120, 40);
-    // through the door: two ledges up to the yard's big capsule
-    k.ledge(1170, 130, 120);
-    k.ledge(1320, 250, 110);
-    k.capsule(1375, 290, true);
-  } },
-  // ...and then THE ARMOR YARD: a turret in armor that small shots cannot dent (hold the shot to full, release: the full charge
-  // cracks it), then a shielded walker with real hp: pop the shield with the discharge, finish it with a full charge. A door
-  // waits for the walker.
-  { atX: 4180, floorY: 720, w: 1700, kind: 'charge', build: (k) => {
-    // (no beacon at this door: on a gentle stage every life comes back where it last stood — three beacons in a row read as
-    // filler, owner 3 Dec 2026)
-    k.hint(240, 200, 'beam');
-    k.capsule(140, 40, true); k.capsule(300, 40);
-    // (0.6.1 fit test: 70–80 % along Gap Run was a death peak — the turret wakes 2.5 s after the hero comes in range, then fires its
-    // bursts 40 % slower: one threat at a time on a teaching stage)
-    k.foe('shooter', 800, 64, { id: 'armor-turret', hp: 900, w: 50, h: 64, firstDelay: 2.5, fireMul: 1.4 });
-    // a high route in front of the turret: two ledges up to a capsule, in its line of fire
-    k.ledge(380, 130, 120);
-    k.ledge(560, 250, 120);
-    k.capsule(620, 290); k.capsule(1000, 40, true);
-    k.foe('shielded', 1180, 40, { id: 'armor-walker', x1: 1100, x2: 1330, hp: 250 }); // (500 → 250, playtest-flaws: 60–81 s and 2–3 deaths at its door on every device)
-    k.door(1560, 'armor-walker');
-    k.capsule(1640, 40, true);
-  } }
-  ],
+  // (the three stages before the Gunner are written whole, with this kit: firstHour.js)
   // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
   4: [{ atX: 5560, floorY: 760, w: 2700, build: (k) => {
     k.sign(80);

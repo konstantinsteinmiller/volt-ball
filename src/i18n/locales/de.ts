@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Netz wiederhergestellt",
       'finaleStages': "Alle {n} Stufen geschafft",
       'finaleMedals': "Medaillen {got} / {total}",
-      'secrets': "Geheimnisse {got}/{total}",
       'stages': "Level"
     },
     'select': {

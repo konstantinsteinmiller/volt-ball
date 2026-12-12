@@ -14,10 +14,10 @@ const step = (g, n, input = {}) => { for (let i = 0; i < n; i++) { g.dbgHold.bea
 describe('arsenal', () => {
   it('only the Volt Buster until the Gunner falls', () => {
     expect(unlockedWeapons(1).map((w) => w.id)).toEqual(['buster'])
-    expect(unlockedWeapons(5).map((w) => w.id)).toEqual(['buster'])
-    expect(unlockedWeapons(6).map((w) => w.id)).toEqual(['buster', 'mortar'])
-    expect(unlockedWeapons(10).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
-    expect(unlockedWeapons(13).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
+    expect(unlockedWeapons(4).map((w) => w.id)).toEqual(['buster'])
+    expect(unlockedWeapons(5).map((w) => w.id)).toEqual(['buster', 'mortar'])
+    expect(unlockedWeapons(9).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather'])
+    expect(unlockedWeapons(12).map((w) => w.id)).toEqual(['buster', 'mortar', 'feather', 'coil'])
   })
 
   it('Storm Feather: three piercing darts, each enemy hit once per dart', () => {
@@ -89,9 +89,9 @@ describe('arsenal', () => {
   })
 
   it('beating the Gunner reports the mortar as a new weapon', () => {
-    const g = makeGame(4)
+    const g = makeGame(3)
     let res = null; g.ui.showResult = (r) => { res = r }
-    g.prism_state.unlockedCount = 5
+    g.prism_state.unlockedCount = 4
     g._win(true)
     expect(res.newWeapon).toBe('mortar')
   })

@@ -51,8 +51,8 @@ const climb = (i, b, side) => {
 
 describe('the opening over every steel barricade', () => {
   const all = gates()
-  it('there are six, and each has its opening: a stone sill past a double jump, a gap the ball fits and the suit does not', () => {
-    expect(all.length).toBe(6)
+  it('there are five, and each has its opening: a stone sill past a double jump, a gap the ball fits and the suit does not', () => {
+    expect(all.length).toBe(5)
     for (const { name, b, sill, lintel } of all) {
       expect(sill, name).toBeTruthy(); expect(lintel, name).toBeTruthy()
       const floor = b.y + b.h

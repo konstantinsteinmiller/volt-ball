@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "ग्रिड बहाल",
       'finaleStages': "सभी {n} स्तर पूरे",
       'finaleMedals': "पदक {got} / {total}",
-      'secrets': "रहस्य {got}/{total}",
       'stages': "स्टेज"
     },
     'select': {

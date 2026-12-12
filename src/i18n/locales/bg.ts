@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Мрежата е възстановена",
       'finaleStages': "Всички нива преминати: {n}",
       'finaleMedals': "Медали {got} / {total}",
-      'secrets': "Тайни {got}/{total}",
       'stages': "Нива"
     },
     'select': {

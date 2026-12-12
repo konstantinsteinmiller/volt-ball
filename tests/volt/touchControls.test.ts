@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest'
 import { TUNING as T } from '@/game/volt/tuning.js'
 import { LOCK_AFTER, TouchCharge } from '@/game/volt/touchCharge.js'
-import { LEVELS, SPARK_OPEN as SO } from '@/game/volt/levels.js'
+import { LEVELS } from '@/game/volt/levels.js'
+import { SPARK, YARD } from '@/game/volt/firstHour.js'
 import { DT, makeGame } from './bossBot'
 
 describe('the locked charge (touchCharge.js)', () => {
@@ -108,32 +109,37 @@ describe('the locked charge in play', () => {
 })
 
 /**
- * Spark's chimney (stone wall 1380–1404, the block from 1500, its top at 380) with the jump button: a tap every `every` seconds.
- * The stick pushes toward the block; with `letGo` the thumb leaves it once the ball is at the block's face (jump taps alone from
- * there). Returns whether the ball stands on the block.
+ * Generator Yard's side shaft (firstHour.js: two stone walls that hang over the path, a channel 96 wide between them, a ledge behind
+ * the right one 340 up) with the jump button: a tap every `every` seconds. The ball jumps up into the channel with the stick
+ * toward the ledge; with `letGo` the thumb leaves the stick once the ball is at the wall's face (jump taps alone from there).
+ * Returns whether the ball stands on the ledge.
  */
-const chimney = (touch: boolean, letGo: boolean, every = 0.22) => {
-  const g = makeGame(0); g.introT = 0; g.tut.retire?.(); g.tips.retire?.(); g.world.enemies = []
-  const p = g.player
-  p.reset(SO + 1435, 678, 1); p.volt = 100
+// (in a channel this narrow a kick carries the ball into the far wall, so keys climb it too once the first jump was steered into
+// a wall: only a ball that starts at rest shows the assist alone)
+const YARD_AT = LEVELS.findIndex((l) => l.id === 15)
+const chimney = (touch: boolean, letGo: boolean, every = 0.22, rest = false) => {
+  const g = makeGame(YARD_AT); g.introT = 0; g.tut.retire?.(); g.tips.retire?.(); g.world.enemies = []
+  const p = g.player, [x0, x1] = YARD.chimney, top = 720 - YARD.chimneyTop
+  // (`rest`: the ball stands under the wall's face with the stick never touched — nothing carries it into a wall)
+  p.reset(rest ? x1 - p.w - 2 : x0 + 26, 678, 1); p.volt = 100
   g.touchPlay = touch
-  g.uiMove = 1
-  let next = 0, at = false
+  g.uiMove = rest ? 0 : 1
+  let next = 0, at = false, over = false
   for (let t = 0; t < 8; t += DT) {
-    if (!at && p.x + p.w >= SO + 1499) { at = true; if (letGo) g.uiMove = 0 }
-    if (at && t >= next) { g.touchJump(); g.touchPlay = touch; next = t + every }
-    if (p.y + p.h < 375) g.uiMove = 1 // over the top: onto the block
+    if (!at && p.x + p.w >= x1 - 1) { at = true; if (letGo) g.uiMove = 0 }
+    if (p.y + p.h < top - 26) { over = true; g.uiMove = 1 } // over the wall's top: no more taps, onto the ledge
+    if (!over && t >= next) { g.touchJump(); g.touchPlay = touch; next = t + every }
     g._step(DT)
-    if (p.onGround && p.y + p.h <= 382 && p.x > SO + 1500) return true
+    if (p.onGround && p.y + p.h <= top + 2 && p.x > x1 + 20) return true
   }
   return false
 }
 
 describe('touch wall jumps: the jump button alone climbs', () => {
-  it('Spark\'s chimney: at the wall, the stick let go, tapping jump climbs it', () => {
+  it('Generator Yard\'s shaft: at the wall, the stick let go, tapping jump climbs it', () => {
     expect(chimney(true, true)).toBe(true)
   })
-  it('...and with the thumb still resting toward the block', () => {
+  it('...and with the thumb still resting toward the ledge', () => {
     expect(chimney(true, false)).toBe(true)
   })
   it('...at a slower, calmer tap too', () => {
@@ -141,13 +147,14 @@ describe('touch wall jumps: the jump button alone climbs', () => {
     expect(chimney(true, false, 0.3)).toBe(true)
   })
   it('the assists are touch-only: keys tapping jump with nothing held do not climb it (they steer, as before)', () => {
-    expect(chimney(false, true)).toBe(false)
+    expect(chimney(true, true, 0.22, true)).toBe(true)
+    expect(chimney(false, true, 0.22, true)).toBe(false)
   })
   it('a steel face is never a wall, even in reach', () => {
     const g = makeGame(0); g.introT = 0; g.tut.retire?.(); g.tips.retire?.(); g.world.enemies = []
     const p = g.player
-    // beside Spark's double-jump gate (steel, 600–690), in the air, the air jump spent
-    p.reset(SO + 600 - p.w - 4, 520, 1); p.onGround = false; p.vy = 0; p.airJumps = 0
+    // beside Spark's low gate (steel, 1600–1690, its top at 610), in the air, the air jump spent
+    p.reset(1600 - p.w - 4, 640, 1); p.onGround = false; p.vy = 0; p.airJumps = 0
     g.touchPlay = true; g.touchJump(); g._step(DT)
     expect(p.vy).toBeGreaterThanOrEqual(0) // no wall jump off steel
   })
@@ -158,7 +165,8 @@ describe('touch wall jumps: every tower\'s chimney room, jump taps and the stick
   for (const { i, l } of towers) {
     const t = l.towers[0]
     // (only the climbs that open with the chimney room: its walls are 0–18 and 140–164 of the room, mirrored — towers.js)
-    if (!['t1', 't2', 't4', 't5', 't7', 't8'].includes(t.id)) continue
+    // (Conductor's t2 opens with the conduit since 0.9.0, report action 4: no chimney in it)
+    if (!['t1', 't4', 't5', 't7', 't8'].includes(t.id) || t.rooms?.[0]?.key !== 'chimney') continue
     it(`${l.name}: up the chimney with taps`, () => {
       const g = makeGame(i); g.introT = 0; g.tut.retire?.(); g.tips.retire?.(); g.world.enemies = []
       const p = g.player
@@ -173,4 +181,38 @@ describe('touch wall jumps: every tower\'s chimney room, jump taps and the stick
       expect(out).toBe(true)
     })
   }
+})
+
+// The bot playtest of 12 Dec 2026: on touch, the second jump at Spark's double-jump ledge was taken for a wall jump (the ledge's
+// face is stone within reach) and its kick threw the ball back off — 13 of 14 timings failed, 14 of 14 worked on keys.
+describe("a ledge is not a wall to kick off (Spark's double-jump ledge, on touch)", () => {
+  const SPARK_AT = LEVELS.findIndex((l) => l.id === 1)
+  /** Run at the ledge from `back` units before its face, jump there, and jump again `gap` s later. Did the ball land on top? */
+  const tryLedge = (touch, back, gap) => {
+    const g = makeGame(SPARK_AT), p = g.player, top = 720 - SPARK.ledgeV
+    g.introT = 0; g.tut.retire(); g.tips.retire(); g.world.enemies = []
+    g.touchPlay = touch
+    p.reset(SPARK.ledge - 320, 678, 1)
+    let t1 = null, second = false, up = false
+    for (let t = 0; t < 4 && !up; t += DT) {
+      g.uiMove = 1
+      if (t1 == null && p.onGround && p.x + p.w >= SPARK.ledge - back) { g._jumpInput(); t1 = t }
+      else if (t1 != null && !second && t - t1 >= gap) { g._jumpInput(); second = true }
+      if (touch) g.touchPlay = true
+      g._step(DT)
+      if (p.onGround && Math.abs(p.y + p.h - top) < 2 && p.x > SPARK.ledge) up = true
+    }
+    return up
+  }
+  const TAKEOFFS = [150, 110, 70, 40, 16, 4], GAPS = [0.16, 0.22, 0.28, 0.34, 0.4]
+  it('on touch the second jump tops the ledge from every take-off a player tries, pressed anywhere near the top of the first', () => {
+    const fails = []
+    for (const back of TAKEOFFS) for (const gap of GAPS) if (!tryLedge(true, back, gap)) fails.push(`${back}/${gap}`)
+    expect(fails, `failed take-off/gap: ${fails.join(' ')}`).toHaveLength(0)
+  })
+  it('...as it always did on keys', () => {
+    const fails = []
+    for (const back of TAKEOFFS) for (const gap of GAPS) if (!tryLedge(false, back, gap)) fails.push(`${back}/${gap}`)
+    expect(fails, `failed take-off/gap: ${fails.join(' ')}`).toHaveLength(0)
+  })
 })

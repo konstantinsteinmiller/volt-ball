@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeGame, DT } from './bossBot'
 import { EXTRACT, dynamoAt } from '@/game/volt/extract.js'
-import { LEVELS } from '@/game/volt/levels.js'
 
 const at = (guardDown = true) => {
   const results = []
@@ -38,7 +37,6 @@ describe('the extraction', () => {
     expect(g.phase).toBe('won')
     expect(results).toHaveLength(1)
     expect(results[0].time).toBeLessThanOrEqual(1) // the charge-up is not stage time
-    expect(results[0].secrets.length).toBe(LEVELS[0].tanks.length)
   })
   it('shot and burst presses pump it much faster; movement keys a third as much', () => {
     const full = (kind) => {

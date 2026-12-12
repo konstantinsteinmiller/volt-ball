@@ -11,11 +11,11 @@ const DT = 1 / 120
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers)
 
 describe('the climbs', () => {
-  it('the generator yard (id 15, the old stage 1 climb), stages 2, 4, 5, 7, 8, 10 and 11 have one; 5 climbs higher than 2, 8 than 5', () => {
-    expect(towered.map(([, l]) => l.id)).toEqual([15, 2, 4, 5, 7, 8, 10, 11])
+  it('stages 4, 5, 7, 8, 10 and 11 have one (none before the first boss: firstHour.js); 5 climbs higher than 4, 8 than 5', () => {
+    expect(towered.map(([, l]) => l.id)).toEqual([4, 5, 7, 8, 10, 11])
     const h = (id) => LEVELS.find((l) => l.id === id).towers[0].lip
-    expect(h(2)).toBeGreaterThan(1100) // (three rooms since 0.8.6: "the five-room tower stops the best players")
-    expect(h(5)).toBeGreaterThan(h(2) + 500)
+    expect(h(4)).toBeGreaterThan(1100)
+    expect(h(5)).toBeGreaterThan(h(4) + 500)
     expect(h(8)).toBeGreaterThan(h(5) + 500)
   })
   it('each cut keeps the stage whole: only the width grows, by the tower (and a robot passage)', () => {
@@ -31,29 +31,16 @@ describe('the climbs', () => {
     for (const [i, l] of towered) {
       const g = makeGame(i), t = l.towers[0]
       g.introT = 0; g.world.enemies = []; g.tut?.retire?.(); g.tips?.retire?.()
+      // (the tower with a way round is checked on its own below: hops would land on its fan's table, which is the climb)
+      if (t.bypass) continue
       g.player.reset(t.x + 60, t.floorY - 42, 1)
       g._moveDir = () => 1
       for (let s = 0; s < 6; s += DT) { if (g.player.onGround) g._jumpInput(); g._step(DT); g.player.volt = 100 }
-      if (t.bypass) expect(g.player.x, `stage ${i + 1}: out through its way round`).toBeGreaterThan(t.x + 800)
-      else expect(g.player.x, `stage ${i + 1}`).toBeLessThan(t.x + 760)
+      expect(g.player.x, `stage ${i + 1}`).toBeLessThan(t.x + 760)
     }
   })
-  // owner, 5 Dec 2026: "make the tower climb optional (for the B-side gate), an escape route reachable with one jump"
-  it('the generator yard climb has a way round one jump reaches; no other tower has one; the climb itself still stands', () => {
-    expect(towered.filter(([, l]) => l.towers[0].bypass).map(([, l]) => l.id)).toEqual([15])
-    const [i, l] = towered.find(([, q]) => q.id === 15), t = l.towers[0]
-    // a single jump, never a second: still out
-    const g = makeGame(i); g.introT = 0; g.world.enemies = []; g.tut?.retire?.(); g.tips?.retire?.()
-    g.player.reset(t.x + 60, t.floorY - 42, 1); g._moveDir = () => 1
-    let jumps = 0
-    for (let s = 0; s < 6; s += DT) { if (g.player.onGround && jumps < 1 && g.player.x > t.x + 640) { g._jumpInput(); jumps++ } else if (g.player.onGround) jumps = 0; g._step(DT); g.player.volt = 100 }
-    expect(g.player.x).toBeGreaterThan(t.x + 800)
-    expect(g.player.y + g.player.h).toBeGreaterThan(t.floorY - t.lip * 0.5) // down out of the chute, back on the route
-    // the opening is lower than the summit's lip by far, and the tower's top room is still there (the climb is for the B-side door)
-    const opening = l.platforms.filter((p) => p.x >= t.x + 760 && p.x < t.x + 800 && p.wall)
-    expect(opening.length).toBe(2)
-    expect(l.warps.some((w) => w.x > t.x && w.x < t.x + t.w)).toBe(true)
-  })
+  // (the one climb with a way round was Generator Yard's: that stage has no climb any more)
+  it('no tower has a way round', () => { expect(towered.filter(([, l]) => l.towers[0].bypass)).toEqual([]) })
   it('every switch box in a tower is within a tap-burst of a place to stand, and a shot-only switch ignores the burst', () => {
     for (const [i, l] of towered) {
       const t = l.towers[0], inside = (o) => o.x > t.x && o.x < t.x + t.w
@@ -76,7 +63,7 @@ describe('the climbs', () => {
     }
   })
   it('the camera follows up into a tower', () => {
-    const g = makeGame(3), t = LEVELS[3].towers[0]
+    const TH = LEVELS.findIndex((l) => l.id === 4), g = makeGame(TH), t = LEVELS[TH].towers[0]
     delete g.computeView
     g.cssW = 1280; g.cssH = 720; g.introT = 0; g._cam = null
     g.player.reset(t.x + 400, t.floorY - t.lip, 1)

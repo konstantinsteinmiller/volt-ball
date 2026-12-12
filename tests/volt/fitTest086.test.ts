@@ -1,15 +1,16 @@
 // @ts-nocheck — drives engine internals the JS modules do not type
 // The 0.8.6 fit test follow-ups (reports/p4d-events-0.8.6, actions 1–4, and the owner's notes of 5 Dec 2026):
 //  - Spark's guardian is a small tank parked against the gate, tied to it by a live tether, a bouncing charged-shot icon over it;
-//  - Gap Run's charged field is 70 across, with a hatch in its ceiling a wall-jumper gets through, and its dash ghost stays up;
+//  - Gap Run's charged fields are 70 across; a ball that stands before one long enough has it short out (its fuse: the
+//    hatch in the ceiling went with the first-hour redesign, firstHour.js), and the dash ghost stays up meanwhile;
 //  - the dash and the burst buttons arrive with the lesson that needs them;
 //  - the stage-clear banner draws the road to the boss and promises the next skill;
 //  - the Storm Flutter mocks the hero near Spark's exit;
 //  - analytics: blocked / S01 / p10, jump / first / S01, focus / never / S01.
 import { describe, expect, it } from 'vitest'
 import { LEVELS, SPARK_OPEN as SO } from '@/game/volt/levels.js'
-import { GATE_HOLE, ZAP_W } from '@/game/volt/mechPassages.js'
-import { GAP_RUN_AT, NUDGE_S, SKILL_INTRO_REACH, SPARK_TAUNT_AT, skillsShown } from '@/game/volt/game.js'
+import { ZAP_W } from '@/game/volt/mechPassages.js'
+import { BURST_AT, GAP_RUN_AT, NUDGE_S, SKILL_INTRO_REACH, SPARK_TAUNT_AT, skillsShown } from '@/game/volt/game.js'
 import { clearRoad, STAGE_SKILLS } from '@/game/volt/clearRoad.js'
 import { chargeHop } from '@/game/volt/render.js'
 import { Analytics } from '@/game/volt/analytics.js'
@@ -18,6 +19,7 @@ import { DT, makeGame } from './bossBot'
 
 const SPARK = LEVELS.findIndex((l) => l.id === 1)
 const GAP = LEVELS.findIndex((l) => l.id === 14)
+const YARD = LEVELS.findIndex((l) => l.id === 15)
 
 describe("Spark's guardian (report action 1)", () => {
   it('is one small tank, parked just before the sealed gate, two plain taps from gone', () => {
@@ -57,54 +59,58 @@ describe("Spark's guardian (report action 1)", () => {
   })
 })
 
-describe("Gap Run's charged field (owner, 5 Dec 2026)", () => {
-  const field = () => {
-    const g = makeGame(GAP)
-    const z = g.world.zaps[0]
-    const sill = g.world.platforms.find((q) => q.gateHole && q.x < z.x && q.x + q.w > z.x + z.w)
-    const lintel = g.world.platforms.find((q) => q.wall && q.slick && q.x === sill?.x && q.y + q.h <= sill.y)
-    return { g, z, sill, lintel }
-  }
-  it('is 70 across, 20 % narrower than 87, on the same centre', () => {
-    const { z } = field()
+describe("Gap Run's charged fields (owner, 5 Dec 2026; the first-hour redesign)", () => {
+  const before = (g, z, back = 200) => { const p = g.player; p.x = z.x - back; p.y = z.y + z.h - p.h; p.vx = 0; p.vy = 0; p.onGround = true }
+  const fresh = () => { const g = makeGame(GAP); g.introT = 0; g.tut.retire?.(); g.tips.retire?.(); g.world.enemies = []; g.world.projectiles = []; return g }
+  it('are 70 across, each under a block to the sky, each with the dash on a post before it', () => {
+    const l = LEVELS[GAP]
     expect(ZAP_W).toBe(70)
-    expect(z.w).toBe(70)
-    expect(Math.abs(z.x + z.w / 2 - (400 + 362 + 87 / 2))).toBeLessThanOrEqual(1)
-  })
-  it('has a hatch in its ceiling at the steel doors\' heights: stone under it, slick over it', () => {
-    const { z, sill, lintel } = field()
-    expect(sill).toBeTruthy(); expect(lintel).toBeTruthy()
-    const floor = z.y + z.h
-    expect(floor - sill.y).toBe(GATE_HOLE[0])
-    expect(floor - (lintel.y + lintel.h)).toBe(GATE_HOLE[1])
-    expect(sill.slick).toBeFalsy()
-    expect(sill.y + sill.h).toBe(z.y) // the field's own ceiling: nothing between it and the stone
-  })
-  it('a ball that never dashes wall-jumps up the stone and through the hatch, unhurt by the field', () => {
-    const { g, z, sill } = field()
-    g.introT = 0; g.tut.retire?.(); g.tips.retire?.()
-    const w = g.world, p = g.player
-    w.enemies = []; w.projectiles = []
-    const floor = z.y + z.h
-    p.x = sill.x - p.w - 30; p.y = floor - p.h; p.vx = p.vy = 0; p.onGround = true; p.volt = 100
-    let prev = false, through = false, bitten = false
-    for (let t = 0; t < 10 && !through; t += DT) {
-      const jump = p.onGround || p.wallDir !== 0 || (p.vy > -60 && p.airJumps > 0)
-      g.uiMove = 1
-      if (jump && !prev) g._jumpInput()
-      prev = jump
-      g._step(DT)
-      if (z.flash > 0) bitten = true
-      p.volt = 100
-      if (p.x > sill.x + sill.w + 4) through = true
+    expect(l.zaps.length).toBe(4)
+    for (const z of l.zaps) {
+      expect(z.w).toBe(70)
+      expect(l.platforms.some((q) => q.x <= z.x && q.x + q.w >= z.x + z.w && q.y + q.h === z.y)).toBe(true)
+      expect(l.signs.some((q) => q.kind === 'dash' && z.x - q.x > 0 && z.x - q.x < 260)).toBe(true)
     }
-    expect(through, `stuck at x=${p.x.toFixed(0)} y=${p.y.toFixed(0)}`).toBe(true)
-    expect(bitten).toBe(false)
-    expect(p.alive).toBe(true)
   })
-  it('a plain double jump does not reach the hatch (it is the way for a ball that climbs, not a skip)', () => {
-    const { z, sill } = field()
-    expect(z.y + z.h - sill.y).toBeGreaterThan(298)
+  it('the first is SOFT: walking into it pushes the ball back and takes no Volt at all', () => {
+    const g = fresh(), z = g.world.zaps[0], p = g.player
+    expect(z.soft).toBe(true)
+    before(g, z, 60); p.volt = 80
+    let pushed = false
+    for (let t = 0; t < 3; t += DT) { g.uiMove = 1; g._step(DT); if (p.vx < -100) pushed = true }
+    expect(pushed).toBe(true)
+    expect(p.volt).toBeGreaterThanOrEqual(80 - 3 * TUNING.voltDecayPerSec - 0.01) // (nothing but the passive trickle of 3 s)
+    expect(p.x + p.w).toBeLessThanOrEqual(z.x + 2)
+  })
+  it('one dash crosses it', () => {
+    const g = fresh(), z = g.world.zaps[0], p = g.player
+    before(g, z, 60); p.volt = 100; p.dashCd = 0; p.facing = 1
+    g.uiMove = 1; g._dashInput()
+    for (let t = 0; t < 0.6; t += DT) g._step(DT)
+    expect(p.x).toBeGreaterThan(z.x + z.w)
+  })
+  it('each has a fuse: it shorts out for a ball that stands before it that long (8 s the soft one, 10 s the others: 18 s was the longest wait of the bot playtest), and never while the ball is elsewhere', () => {
+    expect(LEVELS[GAP].zaps.map((z) => z.fuse)).toEqual([8, 10, 10, 10])
+    const g = fresh(), z = g.world.zaps[0]
+    const n = g.world.zaps.length
+    for (let t = 0; t < 30; t += DT) { g.player.x = 200; g.player.volt = 100; g._step(DT) } // back at the spawn: no fuse burns
+    expect(g.world.zaps.length).toBe(n)
+    for (let t = 0; t < z.fuse - 1; t += DT) { before(g, z); g._step(DT) }
+    expect(g.world.zaps.includes(z)).toBe(true)
+    for (let t = 0; t < 1.5; t += DT) { before(g, z); g._step(DT) }
+    expect(g.world.zaps.includes(z)).toBe(false)
+    // ...and the way is open on foot
+    g.uiMove = 1
+    for (let t = 0; t < 2; t += DT) g._step(DT)
+    expect(g.player.x).toBeGreaterThan(z.x + z.w)
+  })
+  it('a biting field takes 10 % at most a touch (half that the first time), not the 20 the later stages take', () => {
+    const g = fresh(), z = g.world.zaps[1], p = g.player
+    expect(z.soft).toBeFalsy(); expect(z.drain).toBe(10)
+    before(g, z, 60); p.volt = 80
+    for (let t = 0; t < 0.6; t += DT) { g.uiMove = 1; g._step(DT) }
+    expect(80 - p.volt).toBeGreaterThan(0)
+    expect(80 - p.volt).toBeLessThanOrEqual(10)
   })
   it('its dash ghost stays on a loop until the ball is through, and comes back at a field not crossed yet', async () => {
     const { TIP_IDS } = await import('@/game/volt/tips.js')
@@ -119,12 +125,13 @@ describe("Gap Run's charged field (owner, 5 Dec 2026)", () => {
     expect(g.tips.cur?.id).toBe('zap')
     expect(g.tips.cur?.frozen).toBe(false)
     expect(g.tips.cur?.ghost?.frames?.length).toBeGreaterThan(0)
-    step(14) // long past a live tip's cap, still up while the ball waits before the field
+    step(z.fuse - 3) // long past a live tip's cap, still up while the ball waits before the field (until its fuse blows)
     expect(g.tips.cur?.id).toBe('zap')
     // through it: gone, and not offered again
     p.x = z.x + z.w + 40
     for (let t = 0; t < 1; t += 1 / 60) { g.tips.frame(1 / 60); g._step(DT); g._step(DT) }
     expect(z.crossed).toBe(true)
+    expect(g.world.zaps.includes(z)).toBe(true) // crossed with it still live: it stays for good
     expect(g.tips.cur?.id).not.toBe('zap')
   })
 })
@@ -132,19 +139,26 @@ describe("Gap Run's charged field (owner, 5 Dec 2026)", () => {
 describe('the dash and burst buttons arrive with their lessons (owner, 5 Dec 2026)', () => {
   const world = (zx, sx) => ({ zaps: [{ x: zx, y: 590, w: 70, h: 130 }], switches: [{ x: sx, y: 670, burst: true }], dashGaps: [] })
   const ball = (cx) => ({ cx, cy: 700 })
-  it('neither on Spark; both from past Gap Run on, and on any stage once Gap Run was cleared', () => {
-    expect(GAP_RUN_AT).toBe(1)
+  it('neither on Spark; the dash from past Gap Run on, the burst from past Generator Yard on, and each on any stage once its own was cleared', () => {
+    expect(GAP_RUN_AT).toBe(1); expect(BURST_AT).toBe(2)
     expect(skillsShown(0, 1, ball(100), world(5000, 9000))).toEqual({ dash: false, radial: false })
-    expect(skillsShown(2, 3, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: true })
-    expect(skillsShown(0, 3, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: true })
+    expect(skillsShown(2, 3, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: false })
+    expect(skillsShown(3, 4, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: true })
+    expect(skillsShown(0, 3, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: false })
+    expect(skillsShown(0, 4, ball(100), world(5000, 9000))).toEqual({ dash: true, radial: true })
   })
-  it('on Gap Run: the dash at the charged field, the burst at the vault, and a shown one stays', () => {
+  it('on Gap Run: the dash at the charged field and no burst; on Generator Yard: the burst at its first burst switch (or its nest), and a shown one stays', () => {
     const w = world(800, 3400)
     expect(skillsShown(GAP_RUN_AT, 2, ball(100), w)).toEqual({ dash: false, radial: false })
     const atField = skillsShown(GAP_RUN_AT, 2, ball(800 - SKILL_INTRO_REACH + 20), w)
     expect(atField).toEqual({ dash: true, radial: false })
     expect(skillsShown(GAP_RUN_AT, 2, ball(100), w, atField)).toEqual({ dash: true, radial: false }) // a retry keeps it
-    expect(skillsShown(GAP_RUN_AT, 2, ball(3400 - SKILL_INTRO_REACH + 20), w, atField)).toEqual({ dash: true, radial: true })
+    expect(skillsShown(GAP_RUN_AT, 2, ball(3400 - SKILL_INTRO_REACH + 20), w, atField)).toEqual({ dash: true, radial: false })
+    expect(skillsShown(BURST_AT, 3, ball(100), w)).toEqual({ dash: true, radial: false })
+    expect(skillsShown(BURST_AT, 3, ball(3400 - SKILL_INTRO_REACH + 20), w)).toEqual({ dash: true, radial: true })
+    // the stage's own mark (the nest of sleeping bugs) comes before any switch
+    const nest = { ...w, level: { skillAt: { radial: 1180 } } }
+    expect(skillsShown(BURST_AT, 3, ball(1180 - SKILL_INTRO_REACH + 20), nest)).toEqual({ dash: true, radial: true })
   })
   it('in the game: a new player on Gap Run gets the dash button as the field comes near, and the shell hears it once as fresh', () => {
     const g = makeGame(GAP); g.introT = 0; g.tut.retire?.(); g.tips.retire?.()
@@ -161,21 +175,24 @@ describe('the dash and burst buttons arrive with their lessons (owner, 5 Dec 202
     for (let i = 0; i < 20; i++) g._step(DT)
     expect(calls.length).toBe(n) // change-only
   })
-  it('the static yard\'s first demand is the vault: no shield before its door, a burst sign before the vault', () => {
-    const g = makeGame(GAP)
-    const sw = g.world.switches.find((q) => q.burst)
-    const door = g.world.doors.find((d) => d.id === sw.door)
-    const shields = g.world.enemies.filter((e) => e.type === 'shielded' && !e.guardian)
-    expect(shields.length).toBeGreaterThan(0)
-    for (const e of shields) expect(Math.min(e.x, e.x1 ?? e.x)).toBeGreaterThan(door.x)
-    const sign = g.world.signs.find((q) => q.kind === 'burst')
-    expect(sign.x).toBeLessThan(sw.x)
-    expect(sw.x - sign.x).toBeLessThan(400)
+  it('in the game: on Generator Yard the burst button arrives as the nest of sleeping bugs comes near', () => {
+    const g = makeGame(YARD); g.introT = 0; g.tut.retire?.(); g.tips.retire?.()
+    const calls = []
+    g.ui.skills = (v) => calls.push(v)
+    g.prism_state.unlockedCount = 3
+    g.loadLevel(YARD)
+    expect(calls.at(-1)).toMatchObject({ dash: true, radial: false })
+    const at = LEVELS[YARD].skillAt.radial, p = g.player
+    p.reset(at - 300, 720 - p.h, 1)
+    g._step(DT)
+    expect(calls.at(-1)).toMatchObject({ dash: true, radial: true, fresh: 'radial' })
   })
-  it('Conductor\'s lift switch has a burst sign too', () => {
-    const l = LEVELS.find((q) => q.id === 2)
-    const sw = l.switches.find((q) => q.burst)
-    expect(l.signs.some((q) => q.kind === 'burst' && sw.x - q.x > 0 && sw.x - q.x < 400)).toBe(true)
+  it('every burst switch before the Gunner has the burst on a post before it, and no shielded foe stands anywhere on those stages', () => {
+    for (const l of LEVELS.slice(0, 3)) {
+      for (const sw of (l.switches || []).filter((q) => q.burst)) expect(l.signs.some((q) => q.kind === 'burst' && sw.x - q.x > 0 && sw.x - q.x < 420), `${l.name} switch at ${sw.x}`).toBe(true)
+      expect((l.enemies || []).some((e) => e.type === 'shielded'), l.name).toBe(false)
+    }
+    expect(LEVELS[YARD].switches.filter((q) => q.burst).length).toBe(2)
   })
 })
 
@@ -256,15 +273,14 @@ describe('owner, 5 Dec 2026 (second round)', () => {
     const h = makeGame(GAP); const s2 = []; h.ui.legendHold = (v) => s2.push(v); h._rs()
     expect(s2.includes(true)).toBe(false)
   })
-  it("Conductor's B-side door is open on a first visit; Generator Yard's stays locked until that stage is cleared", async () => {
+  it("the first B-side door (Threshold's, the stage after the Gunner) is open on a first visit; no stage before the Gunner has one", async () => {
     const { BSIDE_OPEN_AT } = await import('@/game/volt/game.js')
-    expect(LEVELS[BSIDE_OPEN_AT].id).toBe(2)
+    expect(LEVELS[BSIDE_OPEN_AT].id).toBe(4)
     const c = makeGame(BSIDE_OPEN_AT)
     expect(c.prism_state.unlockedCount).toBeLessThanOrEqual(BSIDE_OPEN_AT + 1)
     expect(c.world.warps.length).toBeGreaterThan(0)
     for (const d of c.world.warps) expect(d.locked).toBe(false)
-    const y = makeGame(LEVELS.findIndex((l) => l.id === 15))
-    for (const d of y.world.warps) expect(d.locked).toBe(true)
+    for (const i of [SPARK, GAP, YARD]) expect(makeGame(i).world.warps.length, LEVELS[i].name).toBe(0)
   })
 })
 
@@ -276,7 +292,8 @@ describe('owner, 5 Dec 2026 (third round)', () => {
       const mid = dropSpots(l).find((d) => d.kind !== 'carrier')
       expect(mid, l.name).toBeTruthy()
       const f = (mid.x - x0) / (x1 - x0)
-      expect(f, l.name).toBeGreaterThan(0.35); expect(f, l.name).toBeLessThan(0.65)
+      // (Gap Run's comes after the tunnel and before the gap, ~37 %; Spark's over the walker past the crystal, ~45 %)
+      expect(f, l.name).toBeGreaterThan(0.3); expect(f, l.name).toBeLessThan(0.65)
       expect(g.world.drops.some((d) => d.x === mid.x && !d.opening), l.name).toBe(true)
     }
   })

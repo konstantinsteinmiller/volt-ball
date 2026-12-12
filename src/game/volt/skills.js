@@ -90,6 +90,7 @@ export class Skills {
     if (!player.canSpend(Math.min(cost, 0.0001))) { audio?.fizz(); return; } // a refused shot answers
     const thick = isMax ? view.h * ST.beamMaxThick : lerp(ST.beamChargeThickMin, ST.beamChargeThickMax, frac);
     const dmg = isMax ? ST.beamMaxDmg : lerp(ST.beamTapDmg, ST.beamChargeDmgMax, frac);
+    world.turnToward?.(player); // (a guardian behind the ball: the shot goes at it — world.turnToward)
     const dir = player.facing;
     const x0 = player.cx, yC = player.cy;
     const reach = isMax ? view.w : lerp(player.fly ? 640 : 300, view.w, frac); // aboard the airship even a tap carries across the sky

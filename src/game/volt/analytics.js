@@ -78,6 +78,30 @@
 //                                         read together
 //   hook    / S01 / seen|shot             the opening's attention hook (the airship's drone): it came into view; it was shot
 //   session / first / yes|no              now really sent (it never was): from whether a save existed when the game started
+//
+// ADDED AFTER THE 0.9.0 FIT TEST (report: reports/p4d-events-0.9.0, "Analytics gaps to close before the next fit test"):
+//   gate    / S01 / knock|past|curtain|open   a guardian's sealed gate: the ball bumped the shut gate; the ball stood beyond a live
+//                                         guardian (it should not happen any more); the ball met the guardian's lightning curtain;
+//                                         the guardian fell and the gate opened (each once per session and stage)
+//   first_shot / S01 / p30                the session's first shot (any weapon), on which stage and how far along it
+//   clear   / S02 / banner                a stage clear was shown (the hand-over strip), sent for the stage it hands over TO: a session
+//                                         that has it and no `reach / S02` closed the tab in the hand-over itself
+//   room    / S04 / r1 … r3               the ball came into that room of a climb (towers.js), once per session: a climb reads as
+//                                         "stuck" in x-only progress, the room says where in it
+//   hook    / S02 / dropshot|dropdeath    a foe the airship dropped was shot down; a life ended by one
+//   mini    / S02 / enter|p2|p1|won       the Storm Flutter at Gap Run's gate (flutter.js): it came down to fight; it has two points
+//                                         left, one; it was beaten and fled
+//
+// ADDED AFTER THE 0.9.2 FIT TEST (report: reports/p4d-events-0.9.2, "Analytics gaps to close before the next test"):
+//   room    / S04 / out|round             the ball left the tower: by the summit (its doorway, or over the lip) | by the way round
+//                                         (game.js _summits; once per session) — the summit's exit, no longer read off tenths
+//   room    / S04 / fallback              the first time a ball that stood in the summit dropped back down its hatch (the shutter
+//                                         should make it impossible: this proves it)
+//   room    / S01 / y1|y2|y3              a beat of the stage was reached (level.marks, on each of the three stages before the
+//                                         Gunner — firstHour.js: y1 its development, y2 its twist, y3 its conclusion), with
+//                                         ymark / y1 / s0…s480: the attempt's active seconds there
+//   bside   / S03 / leave|quit            the tab hid / the page closed while the hero was inside a B-side room (those sessions send
+//                                         no prog, so they read as summit losses)
 
 export const lv = (pos) => `S${String(pos | 0).padStart(2, '0')}`;
 const bucket = (v, edges, labels) => { for (let i = 0; i < edges.length; i++) if (v < edges[i]) return labels[i]; return labels[labels.length - 1]; };
@@ -215,6 +239,28 @@ export class Analytics {
   /** The opening's attention hook (game.js _hook): `seen` (it came into view), `shot` (the drone was shot down). */
   hook(kind) { if (this.att) this._onceTo('hook', lv(this.att.id), kind); }
 
+  /** A guardian's gate (game.js): `knock` | `past` | `curtain` | `open`, once per session and stage. */
+  gate(kind) { if (this.att) this._onceTo('gate', lv(this.att.id), kind); }
+
+  /** The session's first shot: `first_shot / S01 / p30` (where along the stage), once. */
+  firstShot(progress) { if (this.att && !this.shot) { this.shot = true; this.send('first_shot', lv(this.att.id), `p${tens(progress ?? 0)}`); } }
+
+  /** A stage clear handed over to stage `id` (1-based play order): `clear / S02 / banner`. */
+  clear(id) { this._onceTo('clear', lv(id), 'banner'); }
+
+  /** The ball came into room `r` (1-based) of a climb on this stage: `room / S04 / r2`, once per session. With a word (`out`,
+   *  `round`, `fallback`: game.js _summits) the event is that word. */
+  room(r) { if (this.att) this._onceTo('room', lv(this.att.id), typeof r === 'string' ? r : `r${r | 0}`); }
+
+  /** A marker along the stage (level.marks): `room / S02 / y1`, and `ymark / y1 / s60` the attempt's active seconds there. Once. */
+  mark(id) {
+    const a = this.att;
+    if (a && this._onceTo('room', lv(a.id), id)) this.send('ymark', id, timeBucket(a.t));
+  }
+
+  /** The Storm Flutter's fight (flutter.js): `enter`, `p2` / `p1` (points left), `won`. */
+  mini(kind) { if (this.att) this._onceTo('mini', lv(this.att.id), kind); }
+
   /** The ball stood pushed against a step one jump clears, never having jumped (tutorial.js JUMP_WAIT): `blocked / S01 / p10`. */
   blocked(progress) { if (this.att) this._onceTo('blocked', lv(this.att.id), `p${tens(progress)}`); }
 
@@ -337,6 +383,7 @@ export class Analytics {
   /** The tab went to the background. Not the end: the player may come back. */
   leave(progress) {
     if (!this.att) return;
+    if (this.inBside) this.send('bside', lv(this.att.id), 'leave'); // (sent while the tab hides, live: a quit's own event is best effort)
     this.send('leave', lv(this.att.id), `p${tens(progress)}`);
     this.send('leave_as', this.mood(), lv(this.att.id));
     const f = this.fps();
@@ -349,6 +396,7 @@ export class Analytics {
     this.closed = true;
     const id = this.att?.id ?? this.lastId;
     if (id) {
+      if (this.inBside && this.att) this.send('bside', lv(id), 'quit');
       this.send('quit', lv(id), `p${tens(progress)}`);
       this.send('quit_in', phase, lv(id));
       this.send('quit_as', this.mood(), lv(id));

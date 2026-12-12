@@ -20,7 +20,9 @@ export const lint = (lv) => {
   }
   for (const t of lv.traps || []) if (Math.abs(t.x - sx) < SAFE_RADIUS && Math.abs(t.y - sy) < 300) out.push(`trap ${Math.round(Math.abs(t.x - sx))} from spawn`)
   const climb = (lv.towers || []).reduce((a, t) => a + t.lip, 0) // a tower is travel too
-  const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / 400)) + Math.round(climb / 400) // a longer stage earns more (one per ~400 units)
+  // a longer stage earns more (one per ~400 units). The three stages before the Gunner (gentle, firstHour.js) earn one per ~200:
+  // there a capsule is a signpost too — a trail along a double jump's arc, along a cable, into a pit that is safe to fall in
+  const budget = Math.max(CAPSULE_BUDGET, Math.round(lv.w / (lv.gentle ? 200 : 400))) + Math.round(climb / 400)
   if (!lv.boss && (lv.capsules || []).length > budget) out.push(`${lv.capsules.length} capsules (budget ${budget})`)
   if (!lv.boss && !lv.exit) out.push('no extraction gate')
   // no pickup may sit inside a wall or a slab (a capsule half-buried in a pillar reads as a bug)
@@ -50,7 +52,7 @@ describe('level rules', () => {
 describe('OVERPOWERED is taught on stage 4, not before', () => {
   it('the stages before Threshold refuel to 100 % and no further', async () => {
     const { makeGame } = await import('./bossBot')
-    for (const lvl of [0, 1, 2, 3, 4]) { // (stage 1 became three: the gentle three, Conductor and the Gunner)
+    for (const lvl of [0, 1, 2, 3]) { // (the gentle three and the Gunner)
       const g = makeGame(lvl); g.introT = 0; g.world.enemies = []
       g.player.volt = 95
       const c = g.world.capsules.find((q) => q.big) || g.world.capsules[0]
@@ -62,7 +64,7 @@ describe('OVERPOWERED is taught on stage 4, not before', () => {
   })
   it('stage 4 still lets the overcharge cache tip you OVERPOWERED', async () => {
     const { makeGame } = await import('./bossBot')
-    const g = makeGame(5)
+    const g = makeGame(4)
     expect(g.world.level.noOvercharge).toBeFalsy()
   })
 })

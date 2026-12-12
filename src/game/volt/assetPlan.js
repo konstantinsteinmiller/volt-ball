@@ -13,6 +13,7 @@ import { DROP_KINDS, dropSpots } from './hooks.js';
 
 /** Painted rig parts per enemy type (render.js RIGS), plus what that foe fires or wears. */
 const FOE_ART = {
+  flutter: ['rig/diver-body', 'rig/diver-wing', 'boss/diver', 'pickup/feather', 'ui/ctl-beam'], // the Storm Flutter at Gap Run's gate (flutter.js)
   patrol: ['rig/walker-body', 'rig/walker-leg', 'enemy/patrol'],
   float: ['rig/drone-body', 'rig/drone-rotor', 'enemy/float'],
   shooter: ['rig/turret-base', 'rig/turret-gun', 'rig/shell', 'enemy/shooter', 'pickup/bullet'],
@@ -76,6 +77,9 @@ export const stageArt = (level, ctx = {}) => {
   add(level.signs?.some((s) => s.kind === 'dash'), 'ui/ctl-dash', 'ui/sign-dash');
   add(level.signs?.some((s) => s.kind === 'burst'), 'ui/ctl-burst', 'ui/sign-burst');
   add(level.chargeHints?.length, 'ui/ctl-beam');
+  add(level.signs?.some((s) => s.kind === 'charge'), 'ui/ctl-beam', 'ui/sign-charge');
+  add(level.escorts?.length, 'air/ship-fly', 'air/jet-a', 'air/jet-b', 'air/jet-c', 'air/bolt'); // the hero's own airship crosses the sky (hooks.js ESCORT)
+  add(level.enemies?.some((e) => e.dozy), 'fx/snooze-z'); // the sleep mark over a sleeper (render.js drawSnooze)
   add(level.flight, ...AIR_ART);
   add(level.mechs?.length, ...MECH_ART);
   add(level.mechs?.some((m) => m.noReboot), 'prop/mech-wrecked');

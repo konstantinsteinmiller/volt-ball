@@ -17,7 +17,7 @@
 const PIT = 120;          // a pit's depth: a miss is a climb back, and with the no-hit rule only the time is lost
 
 /** Which room, by the stage id its tower stands in. */
-export const BSIDE_OF = { 1: ['switchyard', 1], 2: ['conductor', 1], 4: ['garden', 1], 5: ['locksmith', 1], 7: ['wind', 1], 8: ['cathedral', 1], 10: ['vaults', 1], 11: ['exam', 1] };
+export const BSIDE_OF = { 4: ['garden', 1], 5: ['locksmith', 1], 7: ['wind', 1], 8: ['cathedral', 1], 10: ['vaults', 1], 11: ['exam', 1] };
 
 /** The kit a room is written with, in its own frame: u from the room's left, v above its floor. */
 const kitOf = (level, x0, floorY, id) => {
@@ -61,38 +61,8 @@ const kitOf = (level, x0, floorY, id) => {
   return k;
 };
 
-/** SWITCHYARD: the first of them, and gentle: every lesson once. */
-const switchyard = (k) => {
-  k.ground(0, 420); k.capsule(150, 40);
-  k.slab(60, 190, 120); k.sw('a', 170, 212);              // a ledge a double jump up; the switch on its end, shot from the ledge
-  k.door('a', 420, 0, 460);                                // the door that switch opens
-  k.ground(460, 420); k.capsule(560, 40);
-  k.thin(640, 0, 330);                                     // a phase wall: dash through it
-  k.pit(880, 480);
-  k.crumble(930, 0, 120); k.crumble(1090, 0, 120); k.crumble(1250, 0, 100);
-  k.ground(1360, 400); k.trap(1480, 14, 90, 14, 2.4, 0); k.capsule(1420, 40);
-  k.pit(1760, 460);
-  k.mover(1790, 0, 120, 0, 300, 4.4);                      // the lift to the last ledge
-  k.slab(1960, 300, 220); k.slab(2240, 300, 300); k.capsule(2300, 350, true);
-  return { w: 2560, core: { u: 2420, v: 340 }, enter: { u: 90 } };
-};
-
-/** CONDUCTOR'S RUN: lifts on a clock over a spiked pit; the islands are where to wait. */
-const conductor = (k) => {
-  k.ground(0, 300); k.capsule(120, 40);
-  k.pit(300, 1900); k.spikes(300, 1900);
-  k.mover(330, 0, 120, 300, 0, 3.8, 0);                    // across to the first island
-  k.slab(760, 0, 170); k.capsule(830, 50);
-  k.mover(960, 0, 110, 0, 220, 3.2, 1.0);                  // up
-  k.slab(1120, 220, 140);
-  k.mover(1290, 220, 110, 260, 0, 3.6, 2.0);               // across again, high
-  k.slab(1650, 220, 140); k.capsule(1720, 270);
-  k.mover(1830, 220, 110, 0, 170, 3.0, 0.5);               // and up
-  k.slab(1990, 390, 150);
-  k.crumble(2190, 390, 100);                               // the last gap crumbles under the feet
-  k.slab(2340, 390, 300); k.capsule(2420, 440, true);
-  return { w: 2660, core: { u: 2520, v: 430 }, enter: { u: 90 } };
-};
+// (The first two rooms, SWITCHYARD and CONDUCTOR'S RUN, went with their climbs: the three stages before the Gunner have no tower
+// and no B-side — firstHour.js. The first room is Threshold's garden.)
 
 /** SPARK GARDEN: no ground for 1700 units; every crystal gives the jump and the dash back, and regrows too slowly to use twice. */
 const garden = (k) => {
@@ -182,7 +152,7 @@ const exam = (k) => {
   return { w: 3500, core: { u: 3340, v: 640 }, enter: { u: 90 }, height: 820 };
 };
 
-const BUILDERS = { switchyard, conductor, garden, locksmith, wind, cathedral, vaults, exam };
+const BUILDERS = { garden, locksmith, wind, cathedral, vaults, exam };
 
 /**
  * Append the B-side room(s) of `level` (one per summit door) to its right. Call after every cut: it only extends the level.
@@ -192,7 +162,7 @@ export const addBSides = (level) => {
   const doors = level.warps || [];
   const tower = (level.towers || [])[0];
   if (!doors.length || !tower) return level;
-  const key = level.bsideKey ?? level.id; // the generator yard (id 15) keeps the old stage 1's room and core ids
+  const key = level.bsideKey ?? level.id;
   const [kind, n] = BSIDE_OF[key] || ['needle', 1];
   const floorY = tower.floorY;
   const x0 = level.w + 60;

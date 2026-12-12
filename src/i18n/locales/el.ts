@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Το δίκτυο αποκαταστάθηκε",
       'finaleStages': "Ολοκληρώθηκαν και οι {n} πίστες",
       'finaleMedals': "Μετάλλια {got} / {total}",
-      'secrets': "Μυστικά {got}/{total}",
       'stages': "Πίστες"
     },
     'select': {

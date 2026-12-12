@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Мережу відновлено",
       'finaleStages': "Пройдено всі рівні: {n}",
       'finaleMedals': "Медалі {got} / {total}",
-      'secrets': "Секрети {got}/{total}",
       'stages': "Рівні"
     },
     'select': {

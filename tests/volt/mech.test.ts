@@ -5,12 +5,15 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS } from '@/game/volt/levels.js'
 import { MECH } from '@/game/volt/mech.js'
 import { TUNING } from '@/game/volt/tuning.js'
+import { YARD } from '@/game/volt/firstHour.js'
 import { DT, makeGame } from './bossBot'
 
-const STAGES = [5, 9] // stages 4 and 7 in play order (the generator yard, the old stage 1, has its own tests below)
+const STAGES = [LEVELS.findIndex((l) => l.id === 4), LEVELS.findIndex((l) => l.id === 7)] // Threshold and Capacitor Run (Generator Yard's robot has its own tests below)
+const YARD_AT = LEVELS.findIndex((l) => l.id === 15)
 
 const enter = (i) => {
-  const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages[0]
+  // (Generator Yard is built whole, with no passage cut in: its robot stands on the stage floor — firstHour.js)
+  const g = makeGame(i); const lv = LEVELS[i], pas = lv.passages?.[0] || { x: 0, w: lv.w, floorY: 720 }
   const m = g.world.mechs[0], p = g.player
   p.x = m.x - 120; p.y = pas.floorY - p.h; p.vx = p.vy = 0
   g.introT = 0
@@ -47,8 +50,8 @@ const ride = (i) => {
 }
 
 describe('the passages', () => {
-  it('the generator yard (out of the old stage 1), stages 2, 4 and 7 each have one', () => {
-    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([15, 2, 4, 7].includes(l.id))
+  it('the generator yard, stages 4 and 7 each have one', () => {
+    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([15, 4, 7].includes(l.id))
   })
   for (const i of STAGES) {
     it(`stage ${i + 1}: walking in boards it, and it can be ridden to the dock`, () => {
@@ -75,75 +78,56 @@ describe('the passages', () => {
   }
 })
 
-// the generator yard (id 15, third in play order since stage 1 was split): two machines, each starting the lift that carries the suit up
-describe('the generator yard (stage 3, id 15)', () => {
+// Generator Yard's twist (firstHour.js): the robot is the stage's power trip. Nothing in its run waits or moves: two walkers, a
+// steel gate, a charger, the yard's generator, a gun deck one robot jump up with an armored turret on it, and the dock at its end.
+describe("Generator Yard's robot run (stage 3, id 15)", () => {
   const yard = () => {
-    const e = enter(2)
-    e.g.world.enemies = []; e.g.world.traps = []
+    const e = enter(YARD_AT)
+    e.g.world.traps = []
     return e
   }
-  it('has two generators that only fists smash, each wired to a lift that rests until it falls', () => {
-    const { g, pas } = yard()
-    const ms = g.world.breakables.filter((b) => b.machine)
-    expect(ms.map((m) => m.power).sort()).toEqual(['m1', 'm2'])
-    for (const m of ms) {
-      expect(m.steel).toBe(true)
-      const lift = g.world.platforms.find((q) => q.power === m.power)
-      expect(lift, m.power).toBeTruthy()
-      expect(lift.x).toBeGreaterThan(pas.x)
-      // the lift is still at its base while the generator stands...
-      for (let i = 0; i < 240; i++) g.world.update(DT)
-      expect(lift.y).toBe(lift._y0)
-      // ...and a shot (not a fist) cannot smash it
-      g.world.damageBreakable(m, 5000)
-      expect(m.alive).toBe(true)
-    }
-  })
-  it('a smashed generator starts its lift, which rides up past what the suit can jump', () => {
+  it('has one generator that only fists smash; nothing waits on it (no lift, nothing that moves)', () => {
     const { g } = yard()
-    const m = g.world.breakables.find((b) => b.power === 'm1'), lift = g.world.platforms.find((q) => q.power === 'm1')
-    g.world.damageBreakable(m, 5000, 'fist')
-    expect(m.alive).toBe(false)
-    expect(g.world.powered.m1).toBe(true)
-    let top = lift.y
-    for (let i = 0; i < 60 * 8; i++) { g.world.update(DT); top = Math.min(top, lift.y) }
-    expect(lift._y0 - top).toBeGreaterThan(388) // higher than the suit's own jump
-    expect(g.world.powered.m2).toBeFalsy()
+    const ms = g.world.breakables.filter((b) => b.machine)
+    expect(ms.map((m) => m.power)).toEqual(['m1'])
+    expect(ms[0].steel).toBe(true)
+    g.world.damageBreakable(ms[0], 5000) // a shot (not a fist) cannot smash it
+    expect(ms[0].alive).toBe(true)
+    g.world.damageBreakable(ms[0], 5000, 'fist')
+    expect(ms[0].alive).toBe(false)
+    expect(g.world.platforms.some((q) => q.power || q.move)).toBe(false)
   })
-  // each lift carries a rider to the ledge it is built for: stand on it, wait for the top, step across
-  for (const [power, ledgeV] of [['m1', 560], ['m2', 980]]) {
-    it(`lift ${power}: a rider reaches the ledge at ${ledgeV} up`, () => {
-      const { g, p, pas } = yard()
-      g.world.mechs = []
-      const lift = g.world.platforms.find((q) => q.power === power)
-      g.world.powered[power] = true
-      const goalY = pas.floorY - ledgeV
-      const ledge = g.world.platforms.filter((q) => !q.move && !q.wall && q.h === 18 && q.y === goalY && q.x >= lift.x + lift.w - 6 && q.x < lift.x + lift.w + 40)[0]
-      expect(ledge, 'a ledge flush with the lift top, next to it').toBeTruthy()
-      expect(g.world.platforms.some((q) => q === ledge)).toBe(true)
-      p.x = lift.x + lift.w / 2 - p.w / 2; p.y = lift.y - p.h; p.vx = p.vy = 0
-      const st = { prevJump: false }
-      let reached = false
-      for (let t = 0; t < 30 && !reached; t += DT) {
-        p.volt = 100
-        const near = p.onGround && p._ground === lift && lift.y <= goalY + 30
-        step(g, st, { move: near || !p.onGround ? 1 : 0, jump: near })
-        if (p.onGround && Math.abs(p.y + p.h - goalY) < 2 && p.x > lift.x + lift.w) reached = true
-      }
-      expect(reached).toBe(true)
-    })
-  }
-  it('the way on is walled at ground level: the first wall is higher than the suit can climb', () => {
-    const { g, pas } = yard()
-    const walls = g.world.platforms.filter((q) => q.slick && q.x > pas.x && q.x < pas.x + pas.w && q.h >= 500)
-    expect(walls.length).toBeGreaterThanOrEqual(1)
-    for (const w of walls) expect(w.h).toBeGreaterThan(388)
+  it('walking in boards it; driven right, swinging, it fells everything in its way, takes the gun deck in one jump and sets the ball down at the dock — no death, armor to spare', () => {
+    const r = ride(YARD_AT)
+    expect(r.boarded, 'boarded').not.toBeNull()
+    expect(r.deaths).toBe(0)
+    expect(r.m.state, `x=${r.p.x.toFixed(0)} y=${r.p.y.toFixed(0)} dock=${r.m.dock} armor=${r.m.armor}`).toBe('spent')
+    expect(r.p.ride).toBeNull()
+    expect([r.p.w, r.p.h]).toEqual([34, 42])
+    expect(r.seconds).toBeLessThan(25)
+    expect(r.m.armor).toBeGreaterThanOrEqual(2)
+    // the steel gate and the generator are down, and so is everything that stood between the suit and its dock
+    expect(r.g.world.breakables.filter((b) => b.alive && b.x > r.m.home.x && b.x < r.m.dock)).toHaveLength(0)
+    expect(r.g.world.enemies.filter((e) => e.alive && !e.drop && e.x > r.m.home.x && e.x < r.m.dock - 60 && e.type !== 'float')).toHaveLength(0)
+    // the ball stands on the gun deck's far end
+    expect(r.p.y + r.p.h).toBeLessThanOrEqual(720 - YARD.deckV + 2)
+    console.log(`Generator Yard: ${r.seconds.toFixed(1)} s aboard, armor left ${r.m.armor}/${MECH.armor}`)
   })
-  it('a ball that dropped off the deck can step back up (every ledge within a double jump)', () => {
-    const { g, pas } = yard()
-    const rungs = g.world.platforms.filter((q) => !q.wall && q.h === 18 && q.x > pas.x && q.x < pas.x + pas.w && !q.move).map((q) => pas.floorY - q.y).sort((a, b) => a - b)
-    let prev = 0
-    for (const r of rungs.filter((r) => r <= 560)) { expect(r - prev, `rung ${r}`).toBeLessThanOrEqual(298); prev = r }
+  it('the gun deck is one jump for the suit and two for the ball', () => {
+    const suitJump = MECH.jumpVel ** 2 / (2 * TUNING.gravity), ballJump = TUNING.jumpVel ** 2 / (2 * TUNING.gravity)
+    expect(YARD.deckV).toBeLessThan(suitJump - 15)
+    expect(YARD.deckV).toBeGreaterThan(ballJump)
+    expect(YARD.deckV).toBeLessThan(ballJump * 2 - 60)
+  })
+  it('on foot the steel gate does not give, not even to a full charge (the opening over it is the ball\'s way: gateHole.test)', () => {
+    const { g, p } = yard()
+    g.world.mechs = []; g.world.enemies = []
+    const gate = g.world.breakables.find((b) => b.steel && !b.machine)
+    p.x = gate.x - 200; p.y = 720 - p.h
+    const st = { prevJump: false }
+    for (let t = 0; t < 8; t += DT) { p.volt = 100; step(g, st, { move: 1, jump: t % 0.5 < 0.05, beam: t % 3 < 2.7 }) }
+    expect(gate.alive).toBe(true)
+    expect(gate.hp).toBe(gate.maxHp)
   })
 })
 
@@ -193,7 +177,7 @@ describe('the crags need the robot, and never strand the ball', () => {
 
 describe('riding', () => {
   const aboard = () => {
-    const e = enter(2), st = { prevJump: false }
+    const e = enter(YARD_AT), st = { prevJump: false }
     for (let t = 0; t < 3 && !e.p.ride; t += DT) step(e.g, st, { move: 1 })
     expect(e.p.ride).toBe(e.m)
     e.g.world.enemies = []
@@ -305,9 +289,10 @@ describe('a lost suit never strands the ball at a steel barricade', () => {
 })
 
 describe('a shot that bounces off a shield', () => {
-  it('shows the painted ✗ over the foe (the static yard shielded walker): a shot only grazes it, a burst gets through', () => {
-    const g = makeGame(1), w = g.world
-    const e = w.enemies.find((q) => q.type === 'shielded' && q.maxHp > 20)
+  it('shows the painted ✗ over the foe (a static yard\'s shielded walker — none stands before the Gunner): a shot only grazes it, a burst gets through', () => {
+    const at = LEVELS.findIndex((l) => (l.enemies || []).some((q) => q.type === 'shielded' && !q.guardian && !q.bside))
+    const g = makeGame(at), w = g.world
+    const e = w.enemies.find((q) => q.type === 'shielded' && q.maxHp > 20 && !q.guardian)
     expect(e.shield).toBe(true)
     const hp0 = e.hp
     w.damageEnemy(e, 10, 'beam')
@@ -323,7 +308,7 @@ describe('a shot that bounces off a shield', () => {
 
 describe('the robot takes the hit, the hero does not say OUCH', () => {
   it('a hit on the suit shakes and flashes but sends no OUCH callout; a hit on the ball does', () => {
-    const { g, p, m } = enter(2)
+    const { g, p, m } = enter(YARD_AT)
     const said: string[] = []
     g.juice.say = (k: string) => said.push(k)
     g.juice.hit(p.cx, p.cy, true)

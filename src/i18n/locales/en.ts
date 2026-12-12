@@ -91,7 +91,6 @@ export default {
       'finaleTitle': "Grid restored",
       'finaleStages': "All {n} stages cleared",
       'finaleMedals': "Medals {got} / {total}",
-      'secrets': "Secrets {got}/{total}",
       'stages': "Stages"
     },
     'select': {

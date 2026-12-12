@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Tīkls atjaunots",
       'finaleStages': "Pabeigti visi līmeņi: {n}",
       'finaleMedals': "Medaļas {got} / {total}",
-      'secrets': "Noslēpumi {got}/{total}",
       'stages': "Līmeņi"
     },
     'select': {

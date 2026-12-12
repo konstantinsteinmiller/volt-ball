@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "กู้โครงข่ายสำเร็จ",
       'finaleStages': "ผ่านครบทั้ง {n} ด่าน",
       'finaleMedals': "เหรียญ {got} / {total}",
-      'secrets': "ความลับ {got}/{total}",
       'stages': "ด่าน"
     },
     'select': {

@@ -127,7 +127,7 @@ describe('nothing walks into a cut', () => {
 })
 
 describe('a boss on a portrait phone', () => {
-  for (const lv of [4, 8, 11, 14]) {
+  for (const lv of [3, 7, 10, 13]) {
     it(`stage ${lv + 1}: hero and boss are both wholly on screen as the room opens, and from far corners`, () => {
       const g = makeGame(lv)
       delete g.computeView
@@ -151,7 +151,7 @@ describe('a boss on a portrait phone', () => {
 describe('a boss on a desktop screen', () => {
   // playtest-2: at 1280x720 the room is a little wider than the screen, and a camera on the hero cut the finale's boss (clinging to
   // the far wall) and its armour pips off at the right. The painting reaches a fifth of the box past each side.
-  for (const lv of [4, 8, 11, 14]) {
+  for (const lv of [3, 7, 10, 13]) {
     it(`stage ${lv + 1}: the painted boss stays on screen with the hero at the far wall`, () => {
       const g = makeGame(lv)
       delete g.computeView

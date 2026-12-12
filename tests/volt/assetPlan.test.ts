@@ -32,12 +32,12 @@ describe('stage art', () => {
     expect(first.some((k) => k.includes('overlord'))).toBe(false)
   })
   it('queues the rest in play order, once each, and ends with everything', () => {
-    const crit = stageArt(LEVELS[5]), rest = backgroundArt(LEVELS, 5, KEYS)
+    const crit = stageArt(LEVELS[4]), rest = backgroundArt(LEVELS, 4, KEYS)
     expect(new Set(rest).size).toBe(rest.length)
     expect(rest.some((k) => crit.includes(k))).toBe(false)
     expect(new Set([...crit, ...rest])).toEqual(new Set([...KEYS, ...crit]))
     // the next stage's backdrop comes before an earlier stage's
-    expect(rest.indexOf(`bg/${LEVELS[7].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
+    expect(rest.indexOf(`bg/${LEVELS[6].backdrop}`)).toBeLessThan(rest.indexOf(`bg/${LEVELS[0].backdrop}`))
   })
   it('only the entered stage’s backdrops are part of its start; the others wait for the sound', async () => {
     const first = stageArt(LEVELS[0]).filter(isBackdrop)

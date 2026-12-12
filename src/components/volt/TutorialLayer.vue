@@ -118,7 +118,7 @@ const frame = (now: number): void => {
     if (touchShown && mode === 'keys' && !keysSeen) mode = 'touch'
   }
   HINT_MODE.touch = mode === 'touch' && touchShown
-  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K"; HINT_MODE.keys.dash = keyText.dash ?? "E" } // the world's keycaps
+  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K"; HINT_MODE.keys.dash = keyText.dash ?? "E"; HINT_MODE.keys.right = keyText.right ?? "D"; HINT_MODE.keys.jump = keyText.jump ?? "" } // the world's keycaps
   placeDom()
   const tip = g?.tips?.render
   const R = T?.render
@@ -504,7 +504,8 @@ onBeforeUnmount(() => {
         svg(viewBox="0 0 24 24" aria-hidden="true")
           path(d="M13.5 1.5 4 13.5h6.2L9 22.5l10-12.6h-6.4z")
         span.word {{ t('volt.tut.ammo') }}
-    .tip-card(v-if="tipState.id" ref="cardBox" :key="tipState.id" role="status") {{ t(`volt.tip.${tipText(tipState.id)}`) }}
+    //- (a tip that a signpost in the stage already says is a pointer and nothing to read: tips.js WORDLESS)
+    .tip-card(v-if="tipState.id && tipState.words" ref="cardBox" :key="tipState.id" role="status") {{ t(`volt.tip.${tipText(tipState.id)}`) }}
     button.tut-skip(
       v-if="(tutor.active && tutor.lesson) || (tipState.id && tipState.frozen)"
       ref="skipBox"

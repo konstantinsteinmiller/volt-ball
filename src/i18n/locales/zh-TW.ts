@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "電網恢復",
       'finaleStages': "全部 {n} 關已通過",
       'finaleMedals': "獎章 {got} / {total}",
-      'secrets': "祕密 {got}/{total}",
       'stages': "關卡"
     },
     'select': {

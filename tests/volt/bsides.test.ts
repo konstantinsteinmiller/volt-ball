@@ -8,10 +8,12 @@ import { DT, makeGame } from './bossBot'
 import { climbable } from './crystalBot'
 
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers?.length)
+/** The first stage with a climb and a room behind it: Threshold (the three stages before the Gunner have none: firstHour.js). */
+const TH = LEVELS.findIndex((l) => l.id === 4)
 
 describe('the B-side rooms', () => {
   it('every climb has a door at its summit and a room behind it, to the right of the stage', () => {
-    expect(towered.map(([, l]) => l.bsideKey ?? l.id)).toEqual(Object.keys(BSIDE_OF).map(Number)) // (the generator yard keeps the old stage 1's room)
+    expect(towered.map(([, l]) => l.bsideKey ?? l.id)).toEqual(Object.keys(BSIDE_OF).map(Number))
     for (const [, l] of towered) {
       const r = l.bsides[0], d = l.warps[0], c = l.cores[0]
       expect(d.to, `stage ${l.id}`).toBe(r.id)
@@ -28,13 +30,11 @@ describe('the B-side rooms', () => {
       expect(l.top, `stage ${l.id}`).toBeLessThan(0)
       for (const list of ['platforms', 'blockers', 'doors', 'breakables']) for (const o of l[list] || []) if (!o.bside) expect(o.y === 0 && !o.move, `stage ${l.id} ${list} at ${o.x}`).toBe(false)
     }
-    const l = towered[0][1], plug = l.platforms.find((p) => p.wall && p.w === 300 && p.y + p.h === 640)
-    expect(plug.y).toBe(l.top)
   })
   // (a stage already cleared once: its B-side door is open — on a first visit it is locked, see below)
   const CLEARED = { load: () => ({ unlockedCount: 15 }) }
   const play = () => {
-    const g = makeGame(2, 1, undefined, CLEARED)
+    const g = makeGame(TH, 1, undefined, CLEARED)
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], r = g.world.bsides[0]
     return { g, d, r, p: g.player }
@@ -61,7 +61,7 @@ describe('the B-side rooms', () => {
   })
   it('the golden core is kept for good, saved, and sends the hero back with it', () => {
     const saved = []
-    const g = makeGame(2, 1, undefined, { ...CLEARED, cores: { load: () => [], save: (s) => saved.push(s) } })
+    const g = makeGame(TH, 1, undefined, { ...CLEARED, cores: { load: () => [], save: (s) => saved.push(s) } })
     g.introT = 0; g.tut.retire(); g.world.enemies = []
     const d = g.world.warps[0], c = g.world.cores[0], p = g.player
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
@@ -69,8 +69,8 @@ describe('the B-side rooms', () => {
     expect(g.bside).toBeTruthy()
     p.x = c.x - p.w / 2; p.y = c.y - p.h / 2; p.vx = p.vy = 0
     for (let t = 0; t < 0.3; t += DT) g._step(DT)
-    expect(saved).toEqual([1])
-    expect(g.cores.has(1)).toBe(true)
+    expect(saved).toEqual([4])
+    expect(g.cores.has(4)).toBe(true)
     expect(g.bside).toBeNull()
     expect(Math.abs(p.x - d.x)).toBeLessThan(120)
     // cleared: the door is shut for good — walking back into it does nothing, now or on a later visit (owner, 3 Dec 2026)
@@ -79,23 +79,16 @@ describe('the B-side rooms', () => {
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
     for (let t = 0; t < 0.4; t += DT) g._step(DT)
     expect(g.bside).toBeNull()
-    const again = makeGame(2, 1, undefined, { ...CLEARED, cores: { load: () => [1], save: () => {} } })
+    const again = makeGame(TH, 1, undefined, { ...CLEARED, cores: { load: () => [4], save: () => {} } })
     expect(again.world.warps[0].sealed).toBe(true)
   })
-  // 0.7.5 mobile fit test (report action 3): first-time players walked into Generator Yard's no-hit room past the exit
-  it('on a stage not yet cleared the door is locked: walking into it does nothing, and says "clear this stage to open"', () => {
-    const banners = []
-    const g = makeGame(2)
-    g.ui.banner = (k) => banners.push(k)
-    g.introT = 0; g.tut.retire(); g.world.enemies = []
-    const d = g.world.warps[0], p = g.player
-    expect(d.locked).toBe(true)
-    p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
-    for (let t = 0; t < 0.5; t += DT) g._step(DT)
-    expect(g.bside).toBeNull()
-    expect(banners).toContain('volt.bside.locked')
-    // cleared once (the save's unlockedCount is past it): open on the next visit
-    expect(makeGame(2, 1, undefined, CLEARED).world.warps[0].locked).toBe(false)
+  // 0.7.5 mobile fit test (report action 3): first-time players walked into the first stages' no-hit room past the exit. Those
+  // stages have no climb and no door now; from the stage after the first boss on, a door is open on the first visit
+  it('no stage before the first boss has a B-side door; Threshold\'s is open on a first visit', () => {
+    const boss = LEVELS.findIndex((l) => l.boss)
+    for (const l of LEVELS.slice(0, boss)) { expect(l.warps || [], l.name).toEqual([]); expect(l.towers || [], l.name).toEqual([]) }
+    const g = makeGame(TH)
+    expect(g.world.warps[0].locked).toBeFalsy()
   })
   it('every entry shows "No-hit challenge!" and the door at the entry walks you back out, no hit needed', () => {
     const banners = []

@@ -22,7 +22,7 @@ import { railY } from './rails.js';
 // (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
 export const TIP_IDS = ['walljump', 'airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
-const COACH = { walljump: 'jump', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial', guardian: 'beam' };
+const COACH = { walljump: 'jump', swarm: 'radial', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial', guardian: 'beam' };
 /**
  * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). A tank is a chip to
  * tap, a beacon is walked past: a pointer and a few words are enough, and the run goes on. (The guardian left this set after the
@@ -30,6 +30,16 @@ const COACH = { walljump: 'jump', zap: 'dash', charge: 'beam', dash: 'dash', wea
  * other — still not inside FREEZE_GAP — and points at the shot.)
  */
 export const NO_FREEZE = new Set(['tank', 'beacon', 'hop']);
+/**
+ * WORDLESS ON THE FIRST STAGES (owner, 12 Dec 2026: help should come from the signposts, "very unintrusive and helpful wordless
+ * helpers", not from text; the bot playtest counted thirteen text cards before the first boss). On a `liveTips` stage these tips
+ * are a pointer, a ghost or a lit input and nothing to read: each has a signpost standing in the stage (the dash before every
+ * field and gap, the burst at the nest and the doors, the charge before the armored turret) or shows itself (a cable, a spring,
+ * a beacon, a crystal, a fan). Later stages, which have no such posts, keep the words.
+ */
+export const WORDLESS = new Set(['rail', 'spring', 'beacon', 'zap', 'dash', 'crystal', 'updraft', 'swarm', 'burst', 'burst2', 'charge']);
+/** A live pointer whose thing is no longer there (the gap crossed, the swarm gone) ends after this long on a `liveTips` stage. */
+const LOST_AFTER = 1.2;
 /** A live charged-field tip (its dash ghost on a loop) stays up until the ball is past the field or this far from it. */
 const ZAP_FAR = 900;
 /** In a boss arena only the boss's own tip may show in the first seconds: the fight's opening is the armor lesson's. */
@@ -149,9 +159,10 @@ export const FIND = {
   bolt: (g) => (g.boltJoin != null && g.time - g.boltJoin < 4 && g.player.alive ? { spots: [ball(g.player)], marks: [] } : null),
   // a storm cable ahead: land on it from above and it carries you (rails.js)
   rail: (g) => {
-    const p = g.player, r = !p.grind && g.world.rails?.find((q) => p.cx > q.x0 - 420 && p.cx < q.x0 + 40 && Math.abs(p.cy - railY(q, q.x0)) < 460);
+    // (`tipX`: where a cable that starts out of reach is first caught — Spark's runs in from a pylon by the spawn)
+    const p = g.player, at = (q) => q.tipX ?? q.x0, r = !p.grind && g.world.rails?.find((q) => p.cx > at(q) - 420 && p.cx < at(q) + 40 && Math.abs(p.cy - railY(q, at(q))) < 460);
     if (!r) return null;
-    const x = r.x0 + 70, y = railY(r, x);
+    const x = at(r) + 70, y = railY(r, x);
     return { spots: [ball(p), { x, y, r: 110 }], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: y - 14, lift: 150 }] };
   },
   // a gap wider than the jumps carry (the gap run, mechPassages.js): jump, jump again, dash. Also once the ball has dropped INTO
@@ -251,7 +262,8 @@ export const FIND = {
   burst2: (g) => burstTip(g, true),
   // the gate is sealed: its guardian is the way through
   guardian: (g) => {
-    const e = g.world.exit, p = g.player, gd = g.world.enemies.find((o) => o.guardian && o.alive);
+    // (not the Storm Flutter's fight: a slowed world and an arrow at a bird in flight; it has its own hint over its rests)
+    const e = g.world.exit, p = g.player, gd = g.world.enemies.find((o) => o.guardian && o.alive && o.type !== 'flutter');
     if (!e || !gd || !g.world.exitLocked || Math.abs(e.x - p.cx) > 560 || Math.abs(e.y - p.cy) > 300) return null;
     return { spots: [{ x: e.x + e.w / 2, y: e.y + e.h / 2, r: 90 }, { x: gd.x + gd.w / 2, y: gd.y + gd.h / 2, r: Math.max(gd.w, gd.h) * 0.9 }, ball(p)], marks: [{ k: 'arrow', x: p.cx, y: p.cy - 50, x2: gd.x + gd.w / 2, y2: gd.y - 20 }], subject: gd, seq: ['beam'] };
   },
@@ -261,7 +273,9 @@ export const FIND = {
   walljump: (g) => {
     const p = g.player, w = g.world;
     if (p.ride || !p.onGround || w.flight || w.boss || g.tips.wallJumped) return null;
-    if (g.tut.on && g.prism_state.currentLevel === 0) return null; // Spark's own lesson teaches it there
+    // (no stage before the first boss has a wall that needs it: the one place a wall jump pays there, Generator Yard's side shaft,
+    // has its own live coach — tutorial.js — and a lone tall wall, like the valley's near side on Spark, cannot be climbed by it)
+    if (w.level?.liveTips || g.tut.cur?.id === 'walljump') return null;
     const dir = Math.sign(g._moveDir?.() || 0);
     if (!dir || Math.abs(p.vx) > 20) return null; // pushing at it, and it holds the ball back
     const feet = p.y + p.h;
@@ -307,7 +321,9 @@ export class Tips {
   get render() { return this.cur; }
 
   _save() { this.store?.save?.([...this.seen]); }
-  _ui() { this.g.ui.tip?.(this.cur ? { id: this.cur.id, frozen: this.cur.frozen } : null); }
+  /** Does tip `id` carry its words here? */
+  words(id) { return !(this.g.world.level?.liveTips && WORDLESS.has(id)); }
+  _ui() { this.g.ui.tip?.(this.cur ? { id: this.cur.id, frozen: this.cur.frozen, words: this.words(this.cur.id) } : null); }
 
   onLevel() { this._end(); this.wait = 0.6; }
   press(kind) { if (this.cur) this._q.push(kind); }
@@ -345,8 +361,20 @@ export class Tips {
     this._ui();
   }
 
-  /** Would tip `id` stop the world now? */
-  _freezes(id) { return !NO_FREEZE.has(id) && (ALWAYS_FREEZE.has(id) || !(this.g.sinceFreeze?.() < FREEZE_GAP)); }
+  /** Would tip `id` stop the world now? (On a stage with `liveTips` — the three before the first boss, firstHour.js — only the
+   *  gate's guardian does: every other tip there is a live pointer, the world running, beside the stage's own post signs.) */
+  _freezes(id) {
+    if (this.g.world.level?.liveTips && id !== 'guardian') return false;
+    return !NO_FREEZE.has(id) && (ALWAYS_FREEZE.has(id) || !(this.g.sinceFreeze?.() < FREEZE_GAP));
+  }
+
+  /** Does the live pointer `cur` give way to tip `id`? To one that stops the world; and on a `liveTips` stage, where none does, a
+   *  background pointer (the tank, a beacon, "hop out": NO_FREEZE) gives way to any lesson's tip — or a low bar with a tank
+   *  carried would keep the field's ghost, the bugs' burst and the turret's charge off the screen for the whole stage. */
+  _outranks(id, cur) {
+    if (this._freezes(id)) return true;
+    return !!this.g.world.level?.liveTips && NO_FREEZE.has(cur.id) && !NO_FREEZE.has(id);
+  }
 
   /** After every fixed step: the first unseen thing the player has just reached. */
   postStep() {
@@ -366,7 +394,12 @@ export class Tips {
     // the field's live pointer ends once the ball is through it, or has walked far off
     if (c && c.id === 'zap' && !c.frozen && c.field && (c.field.crossed || Math.abs(c.field.x - p.cx) > ZAP_FAR)) { this._end(); this.wait = 0.4; return; }
     // while the world slows in, and while a tip is a live pointer, its marks follow what they point at
-    if (c && (c.t < RAMP || !c.frozen)) { const f = FIND[c.id]?.(g); if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; } }
+    if (c && (c.t < RAMP || !c.frozen)) {
+      const f = FIND[c.id]?.(g);
+      if (f) { c.spots = f.spots; c.marks = f.marks; c.tag = f.tag || c.tag; c.lost = 0; }
+      // ...and on the first stages a pointer at nothing goes ("Dash to close the gap" stood 8–23 s, long after the gap)
+      else if (!c.frozen && !c.again && g.world.level?.liveTips && FIND[c.id] && (c.lost = (c.lost || 0) + 1 / 120) > LOST_AFTER) { this._end(); this.wait = 0.4; return; }
+    }
     // what it points at is gone (the foe killed, the switch or beacon lit): no arrow at an empty spot (owner, 3 Dec 2026)
     if (c && c.subject && (c.subject.alive === false || c.subject.on === true)) { if (c.frozen) g.audio.tutRelease?.(); this._end(); this.wait = 0.4; return; }
     // a live pointer holds the one tip slot, but gives way to a tip that stops the world (run 2: the beacon tip held it ~9.5 s,
@@ -384,7 +417,7 @@ export class Tips {
       // the dash tip skips the gap between tips: a beacon tip at the stage start used to eat its only chance (playtest-flaws)
       if (this.wait > 0 && id !== 'dash' && !yielding) continue;
       if (bossQuiet && !BOSS_TIPS.has(id)) continue;
-      if (yielding && !this._freezes(id)) continue;
+      if (yielding && !this._outranks(id, c)) continue;
       const found = FIND[id](g);
       if (found) { if (yielding) this._end(); this._show(id, found); return; }
     }

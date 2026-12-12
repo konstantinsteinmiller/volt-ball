@@ -107,6 +107,9 @@ describe('the host hands over by itself', () => {
     await vi.advanceTimersByTimeAsync(host.STAGE_CLEAR_HOLD_MS + 10)
     expect(ad).toHaveBeenCalledTimes(1)
     expect(loadLevel).toHaveBeenCalledWith(1)
+    // (0.9.0, report action 2: the strip rides over the new stage's first seconds, then goes by itself)
+    expect(host.screens.clear).toEqual({ level: 0, next: 1 })
+    await vi.advanceTimersByTimeAsync(host.CLEAR_STRIP_MS + 10)
     expect(host.screens.clear).toBeNull()
     // the player opened the stage select meanwhile (any loadLevel hides the message): no hand-over
     loadLevel.mockClear()
@@ -116,18 +119,40 @@ describe('the host hands over by itself', () => {
     expect(loadLevel).not.toHaveBeenCalled()
     host.voltGame.value = null
   })
+  // bot playtest, 12 Dec 2026: the first boss's armor lesson ran behind "Stage clear" and the boss's own name plate
+  it("the strip does not ride on over a boss's arena: its name plate, and the lesson that points at it, stand alone", async () => {
+    vi.resetModules()
+    vi.doMock('@/use/useBreakInterstitial', () => ({ playResultInterstitial: vi.fn(async () => {}) }))
+    vi.useFakeTimers()
+    const host = await import('@/game/volt/host')
+    const { LEVELS } = await import('@/game/volt/levels.js')
+    const boss = LEVELS.findIndex((l) => l.boss)
+    expect(boss).toBe(3)
+    expect([1, 2, boss].map(host.clearStripRides)).toEqual([true, true, false])
+    const loadLevel = vi.fn()
+    host.voltGame.value = { loadLevel }
+    const ui = host.createUiBridge()
+    ui.stageClear({ boss: false, level: boss - 1, hasNext: true, time: 40, volt: 80, hits: 1 })
+    expect(host.screens.clear).toEqual({ level: boss - 1, next: boss }) // (the clear itself is still said)
+    await vi.advanceTimersByTimeAsync(host.STAGE_CLEAR_HOLD_MS + 10)
+    expect(loadLevel).toHaveBeenCalledWith(boss)
+    ui.hideMessage() // (what the real loadLevel does first)
+    expect(host.screens.clear).toBeNull()
+    host.voltGame.value = null
+  })
 })
 
-describe('the two turrets at the death peaks wake slowly and fire slower', () => {
-  const turret = (i, pred) => makeGame(i).world.enemies.find(pred)
-  it('Gap Run\'s armor turret and Generator Yard\'s pillar turret', () => {
-    const a = turret(1, (e) => e.id === 'armor-turret')
-    const b = turret(2, (e) => e.type === 'shooter' && !e.guardian && Math.abs(e.x - 1665) < 5)
-    for (const e of [a, b]) { expect(e.firstDelay).toBe(2.5); expect(e.fireMul).toBe(1.4) }
+describe('the turrets before the Gunner wake slowly, and the one at the gate fires slower', () => {
+  it('every turret of the first three stages waits 2 s or more before its first burst; the gate\'s turret 2.5 s, at 1.4× the pause', () => {
+    const all = [0, 1, 2].flatMap((i) => makeGame(i).world.enemies.filter((e) => e.type === 'shooter'))
+    expect(all.length).toBeGreaterThanOrEqual(2)
+    for (const e of all) expect(e.firstDelay, `turret at ${e.x}`).toBeGreaterThanOrEqual(2)
+    const gate = all.find((e) => e.guardian)
+    expect(gate.firstDelay).toBe(2.5); expect(gate.fireMul).toBe(1.4)
   })
   it('no burst before firstDelay once the hero comes in range', () => {
-    const g = makeGame(1)
-    const e = g.world.enemies.find((q) => q.id === 'armor-turret')
+    const g = makeGame(2)
+    const e = g.world.enemies.find((q) => q.type === 'shooter' && q.guardian)
     g.world.enemies = [e]
     g.player.x = e.x - 300; g.player.y = e.y
     e.shootT = 0.01
@@ -142,15 +167,11 @@ describe('the stages around the death peaks', () => {
     const g = makeGame(0)
     expect(g.world.capsules.filter((c) => !c.bside && c.x > g.world.spawn.x && c.x < g.world.spawn.x + 250).length).toBeGreaterThanOrEqual(4)
   })
-  // (the static yard's walker stands past its door since 0.8.6: the yard's first demand is the vault's burst switch now)
-  it('Generator Yard keeps a beacon at the foot of the perch; Gap Run has a refill before the static yard\'s vault', () => {
-    expect(makeGame(2).world.grids.some((q) => q.x === 1010)).toBe(true)
-    const g = makeGame(1)
-    const sw = g.world.switches.find((q) => q.burst && q.x < 4000)
-    const door = g.world.grids.find((q) => q.x < sw.x && q.x > sw.x - 700)
-    expect(door).toBeTruthy()
-    expect(g.world.capsules.some((c) => c.x > door.x && c.x < sw.x)).toBe(true)
-    // ...and no shield stands between the yard's door and its vault
-    expect(g.world.enemies.some((e) => e.type === 'shielded' && e.x > door.x && e.x < sw.x)).toBe(false)
+  it('Generator Yard has a beacon after its nest and one behind the yard door; no shield stands anywhere before the Gunner', () => {
+    const g = makeGame(2)
+    const door = g.world.switches.find((q) => q.burst && q.door === 'yard')
+    expect(g.world.grids.some((q) => q.x < door.x && q.x > door.x - 2100)).toBe(true)
+    expect(g.world.grids.some((q) => q.x > door.x && q.x < door.x + 400)).toBe(true)
+    for (const i of [0, 1, 2]) expect(makeGame(i).world.enemies.some((e) => e.type === 'shielded' || e.shield), LEVELS[i].name).toBe(false)
   })
 })

@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Síť obnovena",
       'finaleStages': "Všechny úrovně dokončeny: {n}",
       'finaleMedals': "Medaile {got} / {total}",
-      'secrets': "Tajemství {got}/{total}",
       'stages': "Úrovně"
     },
     'select': {

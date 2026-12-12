@@ -87,7 +87,6 @@ export default {
       'finaleTitle': "Elnettet genoprettet",
       'finaleStages': "Alle {n} baner klaret",
       'finaleMedals': "Medaljer {got} / {total}",
-      'secrets': "Hemmeligheder {got}/{total}",
       'stages': "Baner"
     },
     'select': {

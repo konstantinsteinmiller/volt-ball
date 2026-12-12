@@ -7,13 +7,17 @@ import { MECH } from './mech.js';
 import { clamp, approach, aabbOverlap } from './core.js';
 
 const PT = TUNING;
+// how high a jump carries the feet: the air jump (jumpVel) and the wall jump (wallJumpVY)
+const AIR_RISE = PT.jumpVel ** 2 / (2 * PT.gravity), WALL_RISE = PT.wallJumpVY ** 2 / (2 * PT.gravity);
+/** A wall this close across from a stone face makes the two a shaft (a wall kick carries the ball about 100 in its hold). */
+const SHAFT_W = 240;
 
 export class Player {
   constructor() { this.w = 34; this.h = 42; this.costMul = 1; this.reset(0, 0, 1); }
 
   reset(x, y, facing = 1) {
     this.ride = null; this.mechHit = false; this.w = 34; this.h = 42; // out of any robot (mech.js)
-    this.x = x; this.y = y; this.vx = 0; this.vy = 0;
+    this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.launchT = 0;
     this.facing = facing; this.lastStand = true; // armed on every (re)spawn
     this.onGround = false; this.wallDir = 0; this.sliding = false;
     this.airJumps = 0; this.coyote = 0; this.jumpBuffer = 0;
@@ -80,10 +84,12 @@ export class Player {
     const assist = !!input.wallAssist && !this.ride; // the touch pad: the wall assists (tuning.js wallReach…)
     if (!assist || this.onGround) this.kickT = 0;
     // a wall kick carrying the ball across (touch): the stick has no say until it is spent
-    const dir = this.kickT > 0 ? this.kickDir : input.moveDir | 0;
+    let dir = this.kickT > 0 ? this.kickDir : input.moveDir | 0;
+    // arriving mid-roll after a stage clear (game.launchIn): a moment of rolling on by itself, unless the player steers
+    if (this.launchT > 0) { this.launchT -= dt; if (!dir) dir = this.facing; }
     if (dir !== 0 && !this.dashing) this.facing = dir;
 
-    const solids = world.solids();
+    const solids = world.ballSolids ? world.ballSolids() : world.solids(); // (a guardian's curtain and a sealed gate stop the ball only)
     const M = this.ride ? MECH : PT; // the robot has its own legs
 
     // ── dash ────────────────────────────────────────────────────────────
@@ -117,14 +123,17 @@ export class Player {
       if (this.jumpBuffer > 0) {
         if (this.onGround || this.coyote > 0) {
           this.vy = -M.jumpVel; this.jumpBuffer = 0; this.coyote = 0; this.airJumps = M.maxAirJumps; this.justJumped = true;
-        } else if ((this.wallDir !== 0 || this.wallGrace > 0 || (assist && this._wallNear(solids))) && !this.ride) {
+        } else if ((this.wallDir !== 0 || this.wallGrace > 0 || (assist && this._wallNear(solids))) && !this.ride && !(assist && this.airJumps > 0 && this._ledge(solids) <= AIR_RISE - 12)) {
           // the wall's GRACE (owner, 3 Dec 2026: walls felt like they would not hold): a jump up to wallStickTime after the ball
           // left a wall — let go of it, or pushed away from it first, as other platformers allow — is still the wall jump.
           // On touch a stone face within wallReach is the wall too, pushed into or not (_wallNear)
+          // (...but a LEDGE the second jump tops is not a wall to kick off: the condition above leaves that press to the air jump
+          // below — the bot playtest of 12 Dec 2026: at Spark's double-jump ledge 13 of 14 touch timings were kicked back off its face)
           const near = !this.wallDir && !(this.wallGrace > 0) ? this._near : null;
           const side = this.wallDir || (near ? near.side : this.lastWallDir);
           this.wallJumpX = this.wallDir ? (side > 0 ? this.x + this.w : this.x) : near ? near.x : this.lastWallX;
-          if (assist) { this.kickT = PT.wallKickHold; this.kickDir = -side; }
+          // the kick carries the ball across a SHAFT; off a lone ledge this jump tops, the stick keeps its say, as on a keyboard
+          if (assist && !(this._ledge(solids) <= WALL_RISE)) { this.kickT = PT.wallKickHold; this.kickDir = -side; }
           this.vy = -PT.wallJumpVY; this.vx = -side * PT.wallJumpVX;
           this.facing = -side; this.jumpBuffer = 0; this.airJumps = PT.maxAirJumps;
           this.justWallJumped = true; this.wallDir = 0; this.wallGrace = 0;
@@ -163,6 +172,30 @@ export class Player {
    * A stone face within wallReach of the ball's side (touch: no push into it needed), or null. One the ball is moving toward wins;
    * else the nearer one. A slick (steel) face is never a wall. Kept in `_near` for the jump that asked.
    */
+  /**
+   * TOUCH: how far above the ball's feet the stone face beside it ends, when that face is a lone LEDGE — nothing stands across
+   * from it within a shaft's width, so a kick off it would only throw the ball back where it came from. Infinity for a shaft's
+   * wall (the kick is the way up there), for a face too far to count, and for no face at all. Stacked blocks are one face.
+   */
+  _ledge(solids) {
+    const side = this.wallDir || this._near?.side || this.lastWallDir;
+    if (!side) return Infinity;
+    const edge = side > 0 ? this.x + this.w : this.x, feet = this.y + this.h, reach = PT.wallReach + 2;
+    const beside = (s) => !s.off && Math.abs((side > 0 ? s.x : s.x + s.w) - edge) <= reach;
+    let top = null;
+    for (const s of solids) if (beside(s) && s.y < feet - 4 && s.y + s.h > this.y + 4) top = top == null ? s.y : Math.min(top, s.y);
+    if (top == null) return Infinity;
+    for (let grew = true; grew;) { grew = false; for (const s of solids) if (beside(s) && s.y < top && s.y + s.h >= top - 2) { top = s.y; grew = true; } }
+    // a wall across from it, at the ball's height: a shaft
+    const back = side > 0 ? this.x : this.x + this.w;
+    for (const s of solids) {
+      if (s.off || s.y >= feet - 4 || s.y + s.h <= this.y + 4) continue;
+      const gap = side > 0 ? back - (s.x + s.w) : s.x - back;
+      if (gap >= -2 && gap <= SHAFT_W) return Infinity;
+    }
+    return feet - top;
+  }
+
   _wallNear(solids) {
     let best = null, bd = Infinity;
     for (const s of solids) {

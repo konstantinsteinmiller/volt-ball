@@ -19,10 +19,10 @@ import { TUNING } from './tuning.js';
  */
 export const WEAPONS = [
   { id: 'buster', unlockLevel: -1 },
-  // the three bosses' arenas in play order (stage 1 split in three moved every index after it two along: fit test 0.5.1)
-  { id: 'mortar', unlockLevel: 4, cost: TUNING.mortarCost, color: '#ffb23a' },
-  { id: 'feather', unlockLevel: 8, cost: TUNING.featherCost, color: '#7fe9ff' },
-  { id: 'coil', unlockLevel: 11, cost: TUNING.coilCost, color: '#c9a0ff' }
+  // the three bosses' arenas in play order (three stages, then the Gunner: firstHour.js)
+  { id: 'mortar', unlockLevel: 3, cost: TUNING.mortarCost, color: '#ffb23a' },
+  { id: 'feather', unlockLevel: 7, cost: TUNING.featherCost, color: '#7fe9ff' },
+  { id: 'coil', unlockLevel: 10, cost: TUNING.coilCost, color: '#c9a0ff' }
 ];
 
 export const weaponById = (id) => WEAPONS.find((w) => w.id === id) || WEAPONS[0];

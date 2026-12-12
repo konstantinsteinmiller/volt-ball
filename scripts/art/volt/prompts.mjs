@@ -185,6 +185,37 @@ export const JOBS = [
     consistency: 'One drawing only, centred. Same style as the other signposts: thick black ink outline, a little halftone shading.',
     scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
   }) },
+  // the charged shot's reminder before an armored foe (firstHour.js: Generator Yard's armored turret), matching sign-dash and sign-burst
+  { id: 'sign-charge', prompt: sheet({
+    intro: 'ONE in-world hint drawing for a platformer: an instruction signpost', cols: 1, rows: 1,
+    cells: [
+      'A SIGNPOST: a short riveted slate-steel post carrying a squared board with a thick cream rim and a dark navy face. Painted on the face, large and simple: at the left a small cream ball wrapped in one thick bright sulfur-yellow ring of gathered energy, with a few short sparks crackling round the ring; out of the ball one VERY THICK blazing beam (white-yellow core, sulfur-yellow edge) shoots straight to the right across the board and smashes into an upright rust-orange armor plate at the right, which cracks in two with three chips flying off. It means: charge the shot up, and the big beam breaks armor. No letters or numbers. The post stands upright, its foot at the very bottom of the drawing.'
+    ],
+    consistency: 'One drawing only, centred. Same style as the other signposts: thick black ink outline, a little halftone shading.',
+    scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
+  }) },
+  // the hero's own airship crossing the sky (hooks.js ESCORT): its two engine jets and its cannon bolts, which the code drew as gradients and lines
+  { id: 'air-escort', prompt: sheet({
+    // (2 x 2: asked for three in one row, the painter laid these long shapes out two by two anyway — the sheet now asks for what a 16:9 canvas gives)
+    intro: 'a sheet of four small EFFECT drawings for a fast little airship in a platformer: its engine jet flame in three flicker frames, and one cannon bolt', cols: 2, rows: 2,
+    cells: [
+      'JET FLAME, frame A: one long engine exhaust flame lying flat and horizontal. Its wide blunt root is at the RIGHT end (where it leaves an engine nozzle that is NOT drawn) and it streams to the LEFT, narrowing into three ragged pointed tongues. Layers from outside in: deep squall teal, bright cyan, a cream-white heart running along its middle. No engine, no ship, no smoke.',
+      'JET FLAME, frame B: the SAME flame as cell 1 a moment later: the same length, thickness and colours, its root at the right, but the tongues have flickered into different lengths and one small teal ember has torn off just beyond the tip.',
+      'JET FLAME, frame C: the SAME flame once more, a moment later again: the same length, thickness and colours, its root at the right, the tongues in a third arrangement. No ember.',
+      'CANNON BOLT: one short fat bolt of energy flying to the RIGHT like a little comet: a pointed blazing white-yellow head at the right, a sulfur-yellow body, and a short ragged tail of two or three tongues at the left. No gun, no ship.'
+    ],
+    consistency: 'All four drawings share one hand: the same thick black ink outline and the same painted, solid, opaque colour (nothing see-through, no soft glow). Cells 1, 2 and 3 are the same flame in three flicker frames, the same size and in the same place in their cells.',
+    scale: 'Every drawing lies horizontal and is about three times as wide as it is tall. The three flames fill about three quarters of the width of their cells; the bolt is about two thirds as long as a flame.'
+  }) },
+  // the sleep mark over a sleeping foe (render.js drawSnooze: Generator Yard's nest of sleepers), which the code drew as inked strokes
+  { id: 'fx-snooze', prompt: sheet({
+    intro: 'ONE small comic EFFECT drawing for a platformer: the sleep mark that floats up from a sleeping creature', cols: 1, rows: 1,
+    cells: [
+      'A single big comic-book sleep mark: ONE bold capital letter Z, drawn by hand as a chunky solid shape (a thick top bar, a thick diagonal, a thick bottom bar), leaning a little to the right as if drifting upward. Filled with warm cream-yellow, a slightly paler highlight along its top edges, a little halftone shading in its lower corner. Nothing else: no creature, no bubble, no second letter, no stars.'
+    ],
+    consistency: 'One drawing only, centred. Thick black ink outline all round, solid opaque painted colour, nothing see-through, no glow.',
+    scale: 'The letter is about as wide as it is tall and fills about two thirds of the image height.'
+  }) },
   { id: 'hint-arrows', prompt: sheet({
     intro: 'a sheet of three in-world hint drawings for a platformer: one instruction signpost and two jump arrows', cols: 3, rows: 1,
     cells: [

@@ -8,10 +8,11 @@
 //   energy    THE ONE BAR: the Volt bar is born out of the ball (it was hidden until now),
 //             stamps ♥ LIFE = ⚡ AMMO, and the first charge visibly pours out of that bar
 //             into the ball; the kill's capsules fly back into it
-//   walljump  a freeze-frame in the chimney; the ghost wall-jumps to the top on a loop
+//   walljump  (Generator Yard's side shaft, off the way on: firstHour.js) a live coach while the ball stands in it; the ghost
+//             wall-jumps to the top on a loop. Never a freeze: no stage before the first boss needs the move
 //   hurt      the first hit: a freeze-frame, the hit bites the same bar (♥ side lights)
 //   low       the first time under 30 %: the bar, the pale ball and the nearest capsule
-//   dash      (stage 2) a freeze-frame at the low-ceiling gap; the ghost dashes it
+//   dash      learned by dashing anywhere past Spark (Gap Run's signs and its harmless first field teach it: no lesson shows)
 //
 // Rules every lesson keeps (playbook: wordless lessons · no lesson dead-locks):
 //   • it completes the instant the player performs the move, never on a "next" button;
@@ -39,7 +40,7 @@ import { SPARK_OPEN as SO } from './levels.js';
 const T = TUNING;
 export const TUT_LESSONS = ['move', 'jump', 'energy', 'walljump', 'hurt', 'low', 'dash', 'armor'];
 /** The run is over once these are learned (the others are opportunistic beats). */
-export const TUT_CORE = ['move', 'energy', 'walljump', 'dash', 'armor'];
+export const TUT_CORE = ['move', 'energy', 'armor'];
 
 const STEP = 1 / 120;
 /** Seconds on Spark without moving before the ▶ coach shows (roadmap #12: the player finds the controls first). */
@@ -121,23 +122,26 @@ export const recordGhost = (world, start, policy, goal, maxT = 3) => {
   return { frames, ok, dt: 1 / 60 };
 };
 
-// ── the demos (stage 1 = level index 0, stage 2 = index 1) ──────────────────
+// ── the demos ───────────────────────────────────────────────────────────────
 const once = (st, k) => (st[k] ? false : (st[k] = true));
+/** The wall-jump shaft of a stage (`level.chimney`: its inner faces x0..x1, its floor and the height of its top), or null. */
+const chimneyOf = (w) => w?.level?.chimney || null;
 export const DEMOS = {
   move: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true }, () => ({ move: 1 }), (q) => q.x > p.x + 230, 1.4),
-  // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the block
-  walljump: (w) => recordGhost(w, { x: SO + 1435, y: 678, onGround: true }, (q, st) => {
-    st.dir ??= 1;
-    if (q.y + q.h < 375) return { move: 1 };
-    if (q.onGround) return { move: st.dir, jump: once(st, 'j0') };
-    // hold into the wall for a beat (the slide shows), then kick off it toward the other one
-    if (q.sliding) { st.slide = (st.slide || 0) + STEP; if (st.slide > 0.09) { st.slide = 0; st.dir = -q.wallDir; return { move: st.dir, jump: true }; } return { move: q.wallDir }; }
-    if (q.wallDir !== 0 && q.vy > -100) return { move: q.wallDir };
-    return { move: st.dir };
-  }, (q) => q.onGround && q.y + q.h <= 381 && q.x > SO + 1500, 3),
-  // stage 2: a jump would hit the low ceiling; a dash at the lip crosses
-  dash: (w, p) => recordGhost(w, { x: Math.min(p.x, 760), y: p.y, vx: 360, onGround: true },
-    (q, st) => ({ move: 1, dash: q.x + q.w >= 882 && once(st, 'd') }), (q) => q.onGround && q.x > 1120, 2)
+  // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the ledge
+  walljump: (w) => {
+    const c = chimneyOf(w);
+    if (!c) return { frames: [], ok: false, dt: 1 / 60 };
+    return recordGhost(w, { x: c.x0 + 31, y: c.floor - 42, onGround: true }, (q, st) => {
+      st.dir ??= 1;
+      if (q.y + q.h < c.top - 5) return { move: 1 };
+      if (q.onGround) return { move: st.dir, jump: once(st, 'j0') };
+      // hold into the wall for a beat (the slide shows), then kick off it toward the other one
+      if (q.sliding) { st.slide = (st.slide || 0) + STEP; if (st.slide > 0.09) { st.slide = 0; st.dir = -q.wallDir; return { move: st.dir, jump: true }; } return { move: q.wallDir }; }
+      if (q.wallDir !== 0 && q.vy > -100) return { move: q.wallDir };
+      return { move: st.dir };
+    }, (q) => q.onGround && q.y + q.h <= c.top + 22 && q.x > c.x1, 4);
+  }
 };
 
 // where each lesson arms (pure: tested) — p = player, s = run state
@@ -147,25 +151,30 @@ export const ARM = {
   move: (p, s) => s.time > (s.touch ? MOVE_WAIT : MOVE_WAIT_KEYS),
   // pushed against a step one jump clears for a moment, never having jumped (s.pushT: tutorial.postStep)
   jump: (p, s) => s.pushT >= JUMP_WAIT,
-  energy: (p, s) => (p.onGround && p.x > SO + 875) || s.beam || s.hit || p.volt < 70,
-  walljump: (p) => p.x > SO + 1404 && p.x + p.w < SO + 1500 && p.y > 560,
+  // (past Spark's pit, a short roll before the crystal that plugs the way: the bar is born where the first shot is asked for)
+  energy: (p, s) => (p.onGround && p.x > SO + 880) || s.beam || s.hit || p.volt < 70,
+  // standing in the stage's wall-jump shaft, low in it (s.chimney: the level's own)
+  // (the shaft stands over the path: its coach is for a ball that JUMPS in it, after the capsules up there — walking through
+  // under it used to raise the ghost, the keys and "wall jump" over a screen that already held a field, a crystal and two posts)
+  walljump: (p, s) => !!s.chimney && !p.onGround && p.x > s.chimney.x0 - 6 && p.x + p.w < s.chimney.x1 + 6 && p.y > s.chimney.top + 120,
   // the first boss, the moment its name plate is gone (the intro's control lock is over)
   armor: (p, s) => !!s.boss && s.boss.alive && !s.boss.shielded && s.intro <= 0,
   hurt: (p, s) => s.hit && s.done.has('energy'),
   low: (p, s) => p.alive && p.volt < 30 && s.done.has('energy'),
-  // at the lip (the dash only lands from its last ~20 units): the world slows with the hero held ON the lip (frame()), and the
-  // taught press dashes from right there
-  dash: (p) => p.onGround && p.x + p.w >= 880 && p.x + p.w < 900
+  // (no lesson shows for the dash: Gap Run's signs and its harmless first field teach it, and any dash there counts as learned)
+  dash: () => false
 };
 /** The stage (level index) each lesson belongs to. */
-// (stage 1 was split in three: Conductor, the dash lesson's stage, is index 3 now and the first boss index 4)
-export const STAGE_OF = { move: 0, jump: 0, energy: 0, walljump: 0, hurt: [0, 1, 2, 3], low: [0, 1, 2, 3], dash: 3, armor: 4 };
+// (three stages, then the first boss: firstHour.js. The dash is Gap Run's, the wall-jump shaft Generator Yard's)
+export const STAGE_OF = { move: 0, jump: 0, energy: 0, walljump: 2, hurt: [0, 1, 2], low: [0, 1, 2], dash: 1, armor: 3 };
 /** The first boss's arena: its fall ends the tutorial run. */
-export const FIRST_BOSS_AT = 4;
+export const FIRST_BOSS_AT = 3;
 const inStage = (id, i) => { const s = STAGE_OF[id]; return Array.isArray(s) ? s.includes(i) : s === i; };
 
-const BLOCK_TOP = 380; // stage 1: the chimney's right block
-const onBlock = (p) => (p.onGround && p.y + p.h <= BLOCK_TOP + 2 && p.x > SO + 1480) || p.x > SO + 1920;
+/** On the ledge the shaft `c` leads to. */
+const onBlock = (p, c) => !!c && p.onGround && p.y + p.h <= c.top + 22 && p.x > c.x1 - 12 && p.x < c.x1 + 260;
+/** Where the coach's second light sits: half way up the shaft. */
+const shaftSpot = (c) => ({ x: (c.x0 + c.x1) / 2, y: (c.floor + c.top) / 2, r: 190 });
 
 export class Tutorial {
   /** @param {any} g the Game · @param {{ load: () => any, save: (r: any) => void } | undefined} store */
@@ -214,7 +223,7 @@ export class Tutorial {
 
   onLevel(i) {
     this.level = i; this._end(); this.ev = this._blankEv(); this._armor = null; this.tries = 0; this.nextTry = 0; this.payback = 0; this.arrowT = 0;
-    this.guideT = 0; this._climbBest = null; this._climbT = 0;
+    this.guideT = 0; this._climbBest = null; this._climbT = 0; this._kicks = 0;
     this._ui();
   }
   /** The run ends at the first boss's fall (its armor lesson is the last beat). */
@@ -298,8 +307,8 @@ export class Tutorial {
         this.g.audio.tutBirth?.(); this.barBorn = true;
         // (playtest-flaws: the birth + charge held the world 10.4 s, wordless: now the birth is ≤ 3 s and the charge hold ≤ 3 s)
         return this._show('energy', 'birth', { hold: 'full', dim: 0.62, ghost: false, exact: true, max: 2.4, min: 0.9, spots: () => [ball()], bar: true });
-      case 'walljump': if (!this._calm()) return this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: SO + 1452, y: 500, r: 190 }] });
-        return this._show('walljump', 'freeze', { hold: 'full', dim: 0.55, coach: 'jump', spots: () => [ball(), { x: SO + 1452, y: 500, r: 190 }] });
+      // (a live coach, the world running: the shaft is a side way with a prize, nothing the stage needs)
+      case 'walljump': { const c = chimneyOf(this.g.world); return this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', max: 99, spots: () => (c ? [ball(), shaftSpot(c)] : [ball()]) }); }
       // the two panels that only SAY something stop the world only when nothing else has lately (FREEZE_GAP): a hit in the
       // middle of the first fight, right after the guardian's own beat, gets the badge and the bar's light without a stop
       case 'hurt': {
@@ -314,7 +323,6 @@ export class Tutorial {
         const calm = this.g.sinceFreeze?.() >= FREEZE_GAP;
         return this._show('low', calm ? 'freeze' : 'live', { hold: calm ? 'full' : 'none', dim: calm ? 0.55 : 0, ghost: false, exact: true, max: calm ? 3.6 : 2.6, min: 0.35, bar: true, spots: () => { const c = this._nearestCap(); return c ? [ball(), { x: c.x, y: c.y, r: 50 }] : [ball()]; } });
       }
-      case 'dash': return this._show('dash', 'freeze', { hold: 'full', dim: 0.58, coach: 'dash', spots: () => [ball(), { x: 1005, y: 990, r: 140 }] });
       case 'armor': {
         // the first boss: a ghost on a high perch shows a partial shot bouncing off (✗), then a FULL
         // charge cracking exactly one plate (−1). Frozen once per session; after a reload it is a live coach.
@@ -389,7 +397,6 @@ export class Tutorial {
         this.pushT = was + STEP; this._step = st;
         if (was < JUMP_WAIT && this.pushT >= JUMP_WAIT) g.an?.blocked?.(g._anWhere?.().progress ?? 0);
       } else this.pushT = 0;
-      if (!has('walljump') && onBlock(p)) this._finish('walljump', !this.cur || this.cur.id !== 'walljump');
       // (a shot during the bar's birth — the world still slowing in — is not the answer: "hold to charge" is shown first. Run 2:
       // a stray shot ended the lesson at once, and that player never learned to charge)
       if (!has('energy') && E.fired && this.cur && this.cur.id === 'energy' && this.cur.phase !== 'birth') {
@@ -398,9 +405,14 @@ export class Tutorial {
         this.badgeKind = 'both'; this.badgeT = 3.5; this.payback = 8;
       }
     }
-    // a dash anywhere past Spark is the dash learned (Gap Run's charged field teaches it now: Conductor's freeze is only for a
-    // player who never dashed there)
-    if (lv >= 1 && !has('dash') && E.dashed) this._finish('dash', !this.cur || this.cur.id !== 'dash');
+    // a dash anywhere past Spark is the dash learned (Gap Run's signs and its first field teach it)
+    if (lv >= 1 && !has('dash') && E.dashed) this._finish('dash', true);
+    // the shaft's top reached (or two kicks off its walls): the wall jump is learned
+    const ch = chimneyOf(w);
+    if (ch && !has('walljump')) {
+      if (p.justWallJumped && p.x > ch.x0 - 30 && p.x < ch.x1 + 30) this._kicks = (this._kicks || 0) + 1;
+      if (onBlock(p, ch) || this._kicks >= 2) this._finish('walljump', !this.cur || this.cur.id !== 'walljump');
+    }
     if (lv === FIRST_BOSS_AT && !has('armor')) {
       const b = w.boss;
       if (b && this._armor != null && b.armor < this._armor) { this._finish('armor'); this.fx.push({ kind: 'crack' }); }
@@ -413,13 +425,12 @@ export class Tutorial {
     const c = this.cur;
     if (c) {
       if (c.id === 'jump' && c.phase === 'live' && c.t > 0.6 && !stepAhead(p, w, Math.sign(g._moveDir?.() || 0)) && p.onGround && Math.abs(p.vx) > 60) this._end(); // walked away from the step: the coach rests
-      else if (c.id === 'walljump' && c.phase === 'live' && (p.x < SO + 1340 || p.x > SO + 1560)) this._end(); // left the chimney: the coach rests until they come back
-      else if (c.id === 'dash' && c.phase === 'live' && p.x > 1200) this._end();
+      else if (c.id === 'walljump' && c.phase === 'live' && (!ch || p.x < ch.x0 - 70 || p.x > ch.x1 + 70)) this._end(); // left the shaft: the coach rests until they come back
     }
 
     // arm the next lesson (one at a time; the run state is what ARM reads)
     if (!this.cur && p.alive) {
-      const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT, touch: !!g.touchPlay, pushT: this.pushT || 0 };
+      const s = { time: g.time, done: this.done, beam: g.input.beamHeld, hit: E.hit, boss: w.boss, intro: g.introT, touch: !!g.touchPlay, pushT: this.pushT || 0, chimney: ch };
       for (const id of this.pending()) {
         if (id === 'energy' && !this.done.has('move')) continue;
         if (id === 'energy' && !this._calm()) continue; // the bar's birth waits out the gap (it has no place it must happen)
@@ -431,10 +442,8 @@ export class Tutorial {
           break;
         }
       }
-      // the chimney coach comes back (live, no freeze) whenever they stand in it again
-      if (!this.cur && lv === 0 && !this.done.has('walljump') && this.ev._wjSeen && ARM.walljump(p)) {
-        this._show('walljump', 'live', { hold: 'none', dim: 0.12, coach: 'jump', spots: () => [{ x: p.cx, y: p.cy, r: 78 }, { x: SO + 1452, y: 500, r: 190 }] });
-      }
+      // the shaft's coach comes back whenever they stand in it again
+      if (!this.cur && ch && inStage('walljump', lv) && !this.done.has('walljump') && this.ev._wjSeen && ARM.walljump(p, s)) this._start('walljump');
     }
     E.jumped = E.air = E.dashed = E.fired = E.hit = false;
   }

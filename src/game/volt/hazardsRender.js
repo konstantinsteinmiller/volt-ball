@@ -4,7 +4,7 @@
 import { strokeBolt, zapArc, frameSeed, INK_LINE, RC_REF } from './render.js';
 import { strikePhase } from './hazards.js';
 import { TUNING } from './tuning.js';
-import { sprite, drawSprite } from './art.js';
+import { sprite, drawSprite, seamlessV } from './art.js';
 
 const TAU = Math.PI * 2;
 
@@ -127,13 +127,14 @@ export const drawHazardsBack = (ctx, world, time, player) => {
     // the painted wind (world-pieces): ribbons tiled up the column and rising through it; the inked chevrons until it is in
     const wind = sprite('prop/wind');
     if (wind) {
-      const tw = Math.min(u.w, 160), th = tw * (wind.meta.h / wind.meta.w), cols = Math.max(1, Math.round(u.w / tw)), cw = u.w / cols;
+      const seam = seamlessV(wind), img = seam ? seam.img : wind.img; // (the seamless copy: stacked, the raw painting showed a cut at every join)
+      const tw = Math.min(u.w, 160), th = tw * (wind.meta.h / wind.meta.w) * (seam ? seam.ratio : 1), cols = Math.max(1, Math.round(u.w / tw)), cw = u.w / cols;
       const rise = (time * 170) % th;
       ctx.beginPath(); ctx.rect(u.x, u.y, u.w, u.h); ctx.clip();
       ctx.globalAlpha = 0.78;
       for (let c = 0; c < cols; c++) {
         const x = u.x + c * cw + (cw - tw) / 2, lag = (c * th * 0.37) % th; // neighbouring ribbons out of step
-        for (let y = u.y + u.h - ((rise + lag) % th); y > u.y - th; y -= th) ctx.drawImage(wind.img, x, y, tw, th + 0.5); // (tiles move UP as time runs)
+        for (let y = u.y + u.h - ((rise + lag) % th); y > u.y - th; y -= th) ctx.drawImage(img, x, y, tw, th + 0.5); // (tiles move UP as time runs)
       }
       ctx.restore();
       continue;

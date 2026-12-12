@@ -10,6 +10,9 @@
  * (0.8.6 fit test, report action 4: still 24 % of the desktop players never moved 170 units from the spawn. The small plate low on the
  * screen was missed: it is now big, in the middle, pulsing, with the mouse and the arrow keys drawn, and the click that answers it
  * also rolls the ball a step — game.js NUDGE_S.)
+ *
+ * (0.9.0 fit test, report action 7: 44 players still never moved off Spark's spawn. The prompt now covers the whole game — a dim
+ * layer over everything, the plate in its middle — while the frame has no focus; the attract loop in the world does the rest.)
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -75,27 +78,34 @@ onBeforeUnmount(() => {
 
 <template lang="pug">
   Transition(name="focus")
-    .focus-prompt(v-if="show" role="status")
-      .row
-        span.mouse(aria-hidden="true")
-        span.label {{ t('clickToContinue') }}
-      //- the arrow keys, drawn (the keys the game is waiting for)
-      .keys(aria-hidden="true")
-        span.key.up ▲
-        span.key.left ◀
-        span.key.down ▼
-        span.key.right ▶
+    .focus-cover(v-if="show")
+      .focus-prompt(role="status")
+        .row
+          span.mouse(aria-hidden="true")
+          span.label {{ t('clickToContinue') }}
+        //- the arrow keys, drawn (the keys the game is waiting for)
+        .keys(aria-hidden="true")
+          span.key.up ▲
+          span.key.left ◀
+          span.key.down ▼
+          span.key.right ▶
 </template>
 
 <style scoped lang="sass">
 @use '@/assets/css/tech' as *
+
+.focus-cover
+  position: absolute
+  inset: 0
+  z-index: 17
+  pointer-events: none // (the click that answers it goes through to the game)
+  background: radial-gradient(ellipse at 50% 46%, rgba(8, 6, 16, 0.35) 0%, rgba(8, 6, 16, 0.72) 70%)
 
 .focus-prompt
   position: absolute
   left: 50%
   top: 46%
   transform: translate(-50%, -50%)
-  z-index: 17
   pointer-events: none
   display: flex
   flex-direction: column
