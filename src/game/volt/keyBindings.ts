@@ -10,8 +10,15 @@ const KEY_BINDINGS_KEY = 'user_key_bindings'
  * the defaults sit under the same fingers on every layout: the WASD block is
  * ZQSD on AZERTY and ,AOE on Dvorak without any remapping, which is how most
  * PC games handle it. The player can rebind each action's main key in Options
- * → Controls; the other defaults (arrows, W, the second dash keys) stay
- * as alternates unless a rebinding takes them.
+ * → Controls; the other defaults (arrows, W, J K L) stay as alternates unless
+ * a rebinding takes them.
+ *
+ * A LAPTOP WITHOUT A MOUSE (owner, 13 Dec 2026: school Chromebooks play on a
+ * track-pad): the shot and the burst were the two mouse buttons, with J and K
+ * as their keys, a hand away from WASD. They are now E (tap: the shot, hold:
+ * the charged shot) and Shift (the burst), under the hand that moves; the
+ * dash went from E to R. J, K and L stay as the right hand's alternates, and
+ * both mouse buttons work as before.
  *
  * What a key is CALLED on this keyboard is `keyLabels.ts`'s job.
  *
@@ -22,15 +29,15 @@ const KEY_BINDINGS_KEY = 'user_key_bindings'
 export type Action =
   | 'left' | 'right' | 'jump' | 'down' | 'dash' | 'beam' | 'radial' | 'weapon' | 'tank' | 'bolt' | 'levels'
 
-/** Defaults: the first code is the action's main key, the rest alternates (arrows, W, the second dash keys). */
+/** Defaults: the first code is the action's main key, the rest alternates (arrows, W, the right hand's J K L). */
 export const DEFAULT_BINDINGS: Readonly<Record<Action, readonly string[]>> = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   jump: ['Space', 'ArrowUp', 'KeyW'],
   down: ['KeyS', 'ArrowDown'],
-  dash: ['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'],
-  beam: ['KeyJ'],
-  radial: ['KeyK'],
+  dash: ['KeyR', 'KeyL'],
+  beam: ['KeyE', 'KeyJ'],
+  radial: ['ShiftLeft', 'ShiftRight', 'KeyK'],
   weapon: ['KeyQ'],
   tank: ['KeyT'],
   bolt: ['KeyB'],
@@ -59,8 +66,16 @@ const read = (): void => {
   rebuild()
 }
 
-/** The main key of an action. */
-export const primaryCode = (a: Action): string => overrides[a] ?? DEFAULT_BINDINGS[a][0]!
+/** Is `code` the key a player CHOSE for some other action? */
+const chosenElsewhere = (a: Action, code: string): boolean => ACTIONS.some(o => o !== a && overrides[o] === code)
+
+/**
+ * The main key of an action: the player's choice, else its default. A default that a player's own choice for ANOTHER action
+ * already holds steps aside to the action's next default (a save from before the defaults moved: a burst rebound to R keeps R,
+ * and the dash, whose default R became, takes L).
+ */
+export const primaryCode = (a: Action): string =>
+  overrides[a] ?? DEFAULT_BINDINGS[a].find(c => !chosenElsewhere(a, c)) ?? DEFAULT_BINDINGS[a][0]!
 
 /** Every key that works an action: its main key, then the default alternates
  *  no other action's main key has taken. */
@@ -111,7 +126,7 @@ export const bindingsChanged = (): boolean => ACTIONS.some(a => overrides[a] !==
 
 /**
  * The key the HUD should draw where it was written for a DEFAULT key: a
- * prompt made with `KeyE` shows the interact key as bound now. Codes that are
+ * prompt made with `KeyB` shows the Bolt key as bound now. Codes that are
  * no action's default main key come back unchanged.
  */
 export const boundCode = (defaultCode: string): string => {
@@ -131,5 +146,11 @@ watch(saveDataVersion, read)
 /** Test seam. */
 export const __resetBindingsForTests = (): void => {
   for (const a of ACTIONS) delete overrides[a]
+  rebuild()
+}
+/** Test seam: the main-key choices as a save holds them. */
+export const __loadBindingsForTests = (saved: Partial<Record<Action, string>>): void => {
+  for (const a of ACTIONS) delete overrides[a]
+  for (const a of ACTIONS) { const c = saved[a]; if (typeof c === 'string' && isBindable(c)) overrides[a] = c }
   rebuild()
 }

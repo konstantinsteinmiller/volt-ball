@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "마우스 왼쪽 버튼",
+      'mouseRight': "마우스 오른쪽 버튼"
     },
     'weapon': {
       'buster': "볼트 버스터",

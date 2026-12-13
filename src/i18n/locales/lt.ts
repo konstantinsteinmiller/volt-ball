@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Kairysis pelės mygtukas",
+      'mouseRight': "Dešinysis pelės mygtukas"
     },
     'weapon': {
       'buster': "Volt blasteris",

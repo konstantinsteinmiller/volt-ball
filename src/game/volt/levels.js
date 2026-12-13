@@ -21,7 +21,7 @@ import { SKY_LEVEL } from './skyLevel.js';
 import { TUNING } from './tuning.js';
 import { addBSides } from './bsides.js';
 import { clearWalls } from './clearance.js';
-import { spark, gapRun, generatorYard, SPARK_OPEN } from './firstHour.js';
+import { spark, gapRun, generatorYard, SPARK_OPEN, SPARK_RIDE, sparkX } from './firstHour.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
@@ -65,7 +65,7 @@ const bossArena = (id, name, tier, archetype) => mk({
   boss: { x: 540, y: 70, w: 240, h: 160, tier, archetype }
 });
 
-export { SPARK_OPEN };
+export { SPARK_OPEN, SPARK_RIDE, sparkX };
 
 export const LEVELS = [
   // ══ THE FIRST HOUR: THREE STAGES, THEN THE GUNNER (firstHour.js) ══

@@ -49,7 +49,7 @@ let raf = 0, last = 0, clock = 0, dpr = 1, W = 0, H = 0
 let mode: InputMode = 'keys'
 let touchShown = false, touchCheckT = 0, keysSeen = false
 // the caps carry the player's own keys, in the letters of this keyboard (refreshed every frame: a rebinding shows at once)
-const keyText: Record<string, string> = { left: 'A', right: 'D', beam: 'J', radial: 'K', dash: 'E', weapon: 'Q', tank: 'T', jump: '' }
+const keyText: Record<string, string> = { left: 'A', right: 'D', beam: 'E', radial: 'Shift', dash: 'R', weapon: 'Q', tank: 'T', jump: '' }
 const refreshKeys = (): void => {
   const kt = (a: Action): string => keyLabel(primaryCode(a), t as KeyWords)
   keyText.left = kt('left'); keyText.right = kt('right'); keyText.beam = kt('beam'); keyText.radial = kt('radial'); keyText.dash = kt('dash'); keyText.weapon = kt('weapon'); keyText.tank = kt('tank')
@@ -118,7 +118,7 @@ const frame = (now: number): void => {
     if (touchShown && mode === 'keys' && !keysSeen) mode = 'touch'
   }
   HINT_MODE.touch = mode === 'touch' && touchShown
-  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "J"; HINT_MODE.keys.radial = keyText.radial ?? "K"; HINT_MODE.keys.dash = keyText.dash ?? "E"; HINT_MODE.keys.right = keyText.right ?? "D"; HINT_MODE.keys.jump = keyText.jump ?? "" } // the world's keycaps
+  if (touchCheckT === 1) { refreshKeys(); HINT_MODE.keys.beam = keyText.beam ?? "E"; HINT_MODE.keys.radial = keyText.radial ?? "Shift"; HINT_MODE.keys.dash = keyText.dash ?? "R"; HINT_MODE.keys.right = keyText.right ?? "D"; HINT_MODE.keys.jump = keyText.jump ?? "" } // the world's keycaps
   placeDom()
   const tip = g?.tips?.render
   const R = T?.render
@@ -440,6 +440,10 @@ const drawArmorDemo = (ctx: CanvasRenderingContext2D, d: { t: number; perch: { x
   // its charge ring: a sliver for the short shot, all the way round for the full one
   const ring = t < 0.4 ? t / 0.4 * 0.18 : t < 0.6 ? 0.18 : t > 1.5 && t < 2.8 ? Math.min(1, (t - 1.5) / 1.2) : t >= 2.8 && t < 2.9 ? 1 : 0
   if (ring > 0) drawChargeGauge(ctx, gc.x, gc.y, R * 1.55, ring, calm ? 0 : d.t) // (the hero's own ring: six cells, light blue when full)
+  // WHAT IT HOLDS, over its head (owner, 13 Dec 2026: "display it above the hologram's head"): the shot's input as this device
+  // shows it — on a keyboard the key (E) beside the mouse button — sunk while the ghost is charging, up while it is not
+  const gs = 22, held = t < 0.4 || (t > 1.5 && t < 2.8)
+  drawGlyph(ctx, mode, 'beam', gc.x, Math.max(gs * 1.6, gc.y - R * 1.55 - gs * 1.5), gs, held, glyphText(), font)
   // the short shot and its ✗
   if (t >= 0.4 && t < 0.6) inkBolt(ctx, gc.x + dir * R, gc.y, edge, gc.y, ((d.t * 30) | 0), COL.SULFUR, 3)
   if (t >= 0.55 && t < 1.35) { const k = (t - 0.55) / 0.8; drawCross(ctx, bc.x, bc.y, 24 * easeOutBack(Math.min(1, k * 4)), k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25) }

@@ -2,11 +2,13 @@
 // THE THREE STAGES BEFORE THE GUNNER (firstHour.js), walked by a bot on the real engine (stageBot.ts).
 import { describe, it, expect } from 'vitest'
 import { LEVELS } from '@/game/volt/levels.js'
-import { GAP, SPARK, YARD } from '@/game/volt/firstHour.js'
+import { GAP, SPARK, SPARK_RIDE, YARD, sparkX } from '@/game/volt/firstHour.js'
 import { stageArt } from '@/game/volt/assetPlan.js'
 import { ESCORT_ART, escortJetFrame, SNOOZE, snoozeMark } from '@/game/volt/render.js'
 import ART_INDEX from '@/game/volt/art-index.json'
-import { NIBBLE_FLOOR } from '@/game/volt/game.js'
+import { ATTRACT, NIBBLE_FLOOR } from '@/game/volt/game.js'
+import { railY } from '@/game/volt/rails.js'
+import { DEMOS } from '@/game/volt/tutorial.js'
 import { DROP_AT, TAUNT_CLEAR } from '@/game/volt/hooks.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { makeGame } from './bossBot'
@@ -71,13 +73,179 @@ describe('the bots: how the stages play', () => {
   })
 })
 
+// owner, 12 Dec 2026: "there is now a slide right at the beginning of the game, but most players walk below it as they don't
+// understand the mechanic yet. Instead of using a lightbox, let the player start on an elevated platform in level 1 and force the
+// player to use the first slide by walking onto it, so he learns."
+describe("Spark's first ride: the ball arrives on a cliff, and the only way off it is the cable", () => {
+  const SPARK_AT = at(1), R = SPARK_RIDE, FLOOR = 720
+  const fresh = (host = {}) => { const g = makeGame(SPARK_AT, 1, undefined, host); g.introT = 0; g.flyby = null; g.world.enemies = []; return g }
+  /** ...and with the stage's foes left in (the walker on the wire). */
+  const live = () => { const g = makeGame(SPARK_AT, 1, undefined, {}); g.introT = 0; g.flyby = null; return g }
+  const first = (g) => g.world.rails.find((q) => q.walkOn)
+
+  it('the spawn stands on a cliff flush with the left wall; one cable leaves its lip and lets go before the stage’s old start', () => {
+    const l = LEVELS[SPARK_AT], top = FLOOR - R.top
+    const cliff = l.platforms.find((p) => !p.wall && p.x === 0 && p.y === top)
+    expect(cliff.w).toBe(R.deck)
+    expect(cliff.y + cliff.h).toBe(l.h) // (a cliff down to the stage's bottom, not a slab: there is no way under it)
+    expect(l.spawn.x).toBeGreaterThan(24); expect(l.spawn.x + 34).toBeLessThan(R.deck)
+    expect(l.spawn.y + 42).toBeLessThanOrEqual(top)
+    const c = l.rails.filter((q) => q.walkOn)
+    expect(c).toHaveLength(1)
+    expect(c[0].x0).toBeLessThan(R.deck); expect(c[0].x0).toBeGreaterThan(R.deck - 30) // it is anchored just inside the lip...
+    expect(Math.abs(c[0].y0 - top)).toBeLessThanOrEqual(2) // ...on the cliff's top: the walk runs onto it, the ball never drops to it
+    expect(c[0].x1).toBe(R.x1); expect(FLOOR - c[0].y1).toBe(R.end)
+    expect(R.x1).toBeLessThan(R.lead)
+    // the floor under it is whole: a ball that jumps off the ride falls onto flat ground, and walks on
+    expect(l.platforms.some((p) => !p.wall && p.y === FLOOR && p.x <= R.deck && p.x + p.w >= R.lead)).toBe(true)
+  })
+
+  it('holding right and nothing else, the ball is on the cable in well under a second without ever leaving the ground, rides it to its end and lands where the stage used to begin, with every capsule of the cliff and the ride', () => {
+    const g = fresh(), p = g.player, c = first(g)
+    const mine = g.world.capsules.filter((q) => q.x < R.lead)
+    expect(mine).toHaveLength(7) // (three on the cliff, three along the ride, the big one where it lets go; the walker stands between)
+    let onAt = null, floorFirst = false, landed = null, air = 0
+    run(g, 4, (gg, t) => {
+      if (onAt == null && t > 0.1 && !p.onGround) air++ // (after the arrival's own little drop)
+      if (p.grind && onAt == null) { onAt = t; expect(p.grind.rail).toBe(c) }
+      if (!p.grind && p.onGround && p.y + p.h >= FLOOR - 1) { if (onAt == null) floorFirst = true; else if (landed == null) landed = p.cx }
+      return landed == null ? { move: 1 } : {}
+    })
+    expect(onAt).not.toBe(null); expect(onAt).toBeLessThan(0.8)
+    expect(air).toBe(0)
+    expect(floorFirst).toBe(false)
+    expect(landed).toBeGreaterThan(R.x1); expect(landed).toBeLessThan(sparkX(300)) // (before the knee-high block)
+    expect(mine.every((q) => q.taken)).toBe(true)
+    expect(p.alive).toBe(true)
+  })
+
+  it('a walker paces the lower half of that cable, in plain sight of the cliff, its feet on the wire', () => {
+    const l = LEVELS[SPARK_AT], on = l.enemies.filter((e) => e.onRail)
+    expect(on).toHaveLength(1)
+    expect(on[0].type).toBe('patrol') // (the plain walker: high contrast, reads as a foe at once — nothing that flies or shields)
+    const c0 = l.rails.find((q) => q.walkOn)
+    expect(on[0].x1).toBeGreaterThan((c0.x0 + c0.x1) / 2 - 20); expect(on[0].x2 + 40).toBeLessThan(c0.x1 - 100) // (the big capsule hangs past it)
+    expect(on[0].x1 - l.spawn.x).toBeLessThan(700) // on the first screen (a phone held sideways shows ~900 units)
+    // no capsule hangs inside its pace
+    expect(l.capsules.filter((q) => q.x > on[0].x1 - 20 && q.x < on[0].x2 + 60 && q.y < FLOOR - 40)).toEqual([])
+    const g = live(), e = g.world.enemies.find((q) => q.onRail), c = first(g)
+    let off = 0, lo = Infinity, hi = -Infinity
+    run(g, 6, () => { off = Math.max(off, Math.abs(e.y + e.h - railY(c, e.x + e.w / 2))); lo = Math.min(lo, e.x); hi = Math.max(hi, e.x); return {} })
+    expect(e.alive).toBe(true)
+    expect(off).toBeLessThan(1)
+    expect(hi - lo).toBeGreaterThan(100) // (it moves: the one thing on the first screen that does)
+    expect(g.stats.hits).toBe(0) // (and it never comes to the cliff)
+  })
+
+  it('the ride knocks it off the wire: the first kill costs the ball nothing, whichever way it left the cliff', () => {
+    for (const how of ['walk', 'jump', 'double', 'dash']) {
+      const g = live(), p = g.player, e = g.world.enemies.find((q) => q.onRail)
+      const caps0 = g.world.capsules.length
+      let again = false, low = p.volt, rode = false, diedAt = null
+      const v0 = p.volt
+      run(g, 4, (gg, t) => {
+        low = Math.min(low, p.volt)
+        if (p.grind) rode = true
+        if (!e.alive && diedAt == null) diedAt = t
+        if (rode || how === 'walk') return { move: 1 }
+        const lip = p.x + p.w > R.deck - 30
+        if (how === 'dash') return { move: 1, dash: lip && p.onGround }
+        if (p.onGround) return { move: 1, jump: lip }
+        const second = how === 'double' && !again && p.vy > -60
+        if (second) again = true
+        return { move: 1, jump: second }
+      })
+      expect(e.alive, how).toBe(false)
+      expect(diedAt, how).toBeLessThan(2.5)
+      expect(g.stats.hits, how).toBe(0)
+      expect(p.alive, how).toBe(true)
+      if (how !== 'dash') expect(low, how).toBeGreaterThan(v0 - TUNING.enemyContactDrain / 2) // (a dash has its own price; a hit would have cost the whole drain)
+      expect(g.world.capsules.length, how).toBeGreaterThan(caps0) // (it pays as every kill does: its capsule drops)
+    }
+  })
+
+  it('...and a ball that drops onto it from above, off the cable, knocks it off as well (it never hurts)', () => {
+    const g = live(), p = g.player, e = g.world.enemies.find((q) => q.onRail)
+    e.x1 = e.x2 = e.x // (held still for the drop)
+    p.x = e.x + e.w / 2 - p.w / 2; p.y = e.y - p.h - 60; p.vx = 0; p.vy = 0; p.onGround = false
+    run(g, 0.6)
+    expect(e.alive).toBe(false)
+    expect(g.stats.hits).toBe(0)
+    expect(p.volt).toBeGreaterThanOrEqual(TUNING.voltMax - 0.01)
+  })
+
+  it('it is the first press that pays, not the arrival: a ball that only stands on the cliff pulls no capsule in', () => {
+    const g = fresh(), p = g.player
+    run(g, 5)
+    expect(g.world.capsules.filter((q) => q.taken)).toEqual([])
+    const near = g.world.capsules.map((q) => Math.hypot(q.x - p.cx, q.y - p.cy)).sort((a, b) => a - b)
+    expect(near[0]).toBeGreaterThan(TUNING.capsuleMagnetR)
+    expect(near[2]).toBeLessThan(TUNING.capsuleMagnetR + 80) // (and the row is right there: three within a short walk)
+  })
+
+  it('every way off the cliff comes down on the cable: a walk, a jump, a double jump, a dash', () => {
+    for (const how of ['walk', 'jump', 'double', 'dash']) {
+      const g = fresh(), p = g.player
+      let rode = false, floorFirst = false, again = false
+      run(g, 3, () => {
+        p.volt = 100
+        if (p.grind) rode = true
+        if (!rode && !p.grind && p.onGround && p.y + p.h >= FLOOR - 1) floorFirst = true
+        if (rode || how === 'walk') return { move: 1 }
+        const lip = p.x + p.w > R.deck - 30
+        if (how === 'dash') return { move: 1, dash: lip && p.onGround }
+        if (p.onGround) return { move: 1, jump: lip }
+        const second = how === 'double' && !again && p.vy > -60
+        if (second) again = true
+        return { move: 1, jump: second }
+      })
+      expect(rode, how).toBe(true)
+      expect(floorFirst, how).toBe(false)
+    }
+  })
+
+  it('no lightbox: nothing points at the cable on the cliff, and one ride is the cable lesson learned (the cable over the slabs raises no tip either)', () => {
+    const box = { seen: [] }
+    const g = fresh({ tips: { load: () => box.seen, save: (r) => { box.seen = r } } })
+    g.tut?.retire?.() // (the coach aside: it holds every tip back while it shows)
+    let shown = false
+    const watch = (ctl) => () => { if (g.tips.render?.id === 'rail') shown = true; return ctl }
+    run(g, 3, watch({})) // standing on the cliff
+    expect(shown).toBe(false); expect(box.seen).not.toContain('rail')
+    run(g, 6, watch({ move: 1 })) // the ride, the landing, and on to the block under the second cable
+    expect(shown).toBe(false)
+    expect(box.seen).toContain('rail')
+    expect(g.player.cx).toBeGreaterThan(sparkX(200))
+  })
+
+  it('the idle ghosts ride it too: the attract loop’s and the move coach’s roll onto the cable, not off the cliff', () => {
+    const g = fresh(), c = first(g); g.touchPlay = false
+    g._idleT = ATTRACT.after + ATTRACT.period * 0.5
+    const far = g._attractState()
+    expect(far.x).toBeGreaterThan(R.deck + 60)
+    expect(far.y).toBeCloseTo(railY(c, far.x), 0)
+    g._idleT = ATTRACT.after + ATTRACT.period * 0.1
+    expect(g._attractState().y).toBe(FLOOR - R.top) // (still on the cliff)
+    // its keycaps and the coach's "move" keys are never over the ball together (they used to lie on top of each other)
+    expect(g._attractState().keys).toBe(true)
+    g.tut.cur = { id: 'move' }
+    expect(g._attractState().keys).toBe(false)
+    g.tut.cur = null
+    const demo = DEMOS.move(g.world, g.player)
+    expect(demo.ok).toBe(true)
+    expect(demo.frames[demo.frames.length - 1].x).toBeGreaterThan(R.x1 - 4) // (the whole ride: it ends where the cable lets go)
+    for (const f of demo.frames) if (f.x > R.deck + 12 && f.x < R.x1) expect(Math.abs(f.y - railY(c, f.x)), `x ${f.x | 0}`).toBeLessThan(3) // (its feet are on the cable)
+  })
+})
+
 describe('Spark: the jump and the shot', () => {
   const SPARK_AT = at(1)
   it('four beats: an opening with nothing that hurts, the first foe after the first 1000 units, the cables over the valley, the gate', () => {
-    const l = LEVELS[SPARK_AT], foes = l.enemies.map((e) => e.x).sort((a, b) => a - b)
-    expect(foes[0]).toBeGreaterThan(1000)
+    // (the walker on the first cable is no threat: the ball knocks it off — "Spark's first ride" above)
+    const l = LEVELS[SPARK_AT], foes = l.enemies.filter((e) => !e.onRail).map((e) => e.x).sort((a, b) => a - b)
+    expect(foes[0]).toBeGreaterThan(sparkX(1000)) // (the stage's own first 1000 units, behind its first ride)
     expect(l.marks.map((m) => m.id)).toEqual(['y1', 'y2', 'y3'])
-    expect(l.rails).toHaveLength(3)
+    expect(l.rails).toHaveLength(4) // (the first ride off the cliff, the cable over the slabs, the two over the valley)
     expect(l.signs.map((s) => s.kind)).toEqual(['double'])
     expect(l.zaps || []).toEqual([]); expect(l.switches || []).toEqual([])
   })

@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Maldekstra musbutono",
+      'mouseRight': "Dekstra musbutono"
     },
     'weapon': {
       'buster': "Volta Blastilo",

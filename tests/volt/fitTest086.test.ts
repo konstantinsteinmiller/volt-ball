@@ -259,20 +259,8 @@ describe('the first click and the new analytics (report actions 3 and 4)', () =>
 })
 
 describe('owner, 5 Dec 2026 (second round)', () => {
-  it('the key legend holds on Spark until the ball is half way along, then may go for the rest of the attempt', async () => {
-    const { LEGEND_HOLD } = await import('@/game/volt/game.js')
-    const g = makeGame(SPARK); g.introT = 0
-    const seen = []
-    g.ui.legendHold = (v) => seen.push(v)
-    const e = g.world.exit, x0 = g.world.spawn.x, at = (f) => { g.player.x = x0 + (e.x + e.w / 2 - x0) * f - g.player.w / 2; g._rs() }
-    at(0.1); expect(seen.at(-1)).toBe(true)
-    at(LEGEND_HOLD - 0.05); expect(seen.at(-1)).toBe(true)
-    at(LEGEND_HOLD + 0.02); expect(seen.at(-1)).toBe(false)
-    at(0.2); expect(seen.at(-1)).toBe(false) // walking back does not bring the hold back
-    // ...and no other stage holds it
-    const h = makeGame(GAP); const s2 = []; h.ui.legendHold = (v) => s2.push(v); h._rs()
-    expect(s2.includes(true)).toBe(false)
-  })
+  // (the key legend held on Spark until the ball was half way along: replaced on 13 Dec 2026 by the owner's "hide the helpers
+  // after the player pressed all buttons twice" — tests/volt/keyLegend.test.ts)
   it("the first B-side door (Threshold's, the stage after the Gunner) is open on a first visit; no stage before the Gunner has one", async () => {
     const { BSIDE_OPEN_AT } = await import('@/game/volt/game.js')
     expect(LEVELS[BSIDE_OPEN_AT].id).toBe(4)

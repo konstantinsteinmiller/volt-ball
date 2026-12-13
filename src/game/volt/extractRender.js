@@ -210,7 +210,7 @@ export const drawExtractFront = (ctx, player, x, time, reduced) => {
     ctx.globalAlpha = 1;
   }
   if (x.phase === 'launch') { // the column that takes it up
-    const k = Math.min(1, x.t / EXTRACT.launch), w = 36 + 90 * Math.sin(Math.min(1, k * 1.4) * Math.PI);
+    const k = Math.min(1, x.t / (x.launch || EXTRACT.launch)), w = 36 + 90 * Math.sin(Math.min(1, k * 1.4) * Math.PI);
     const column = sprite('fx/lift-column');
     if (column) {
       // tiled upwards, so the ripples keep their shape however tall the lift gets

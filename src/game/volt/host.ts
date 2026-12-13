@@ -30,7 +30,7 @@ export interface BossHud { armor: number; maxArmor: number; bar?: number; shield
 export interface ResultInfo { boss: boolean; level: number; hasNext: boolean; time: number; volt: number; hits: number; newWeapon?: string | null; best?: BestResult; rush?: boolean; rushBest?: { best: number, improved: boolean } }
 export interface WeaponHud { id: string; cost: number; count: number }
 export type LegendId = 'move' | 'jump' | 'dash' | 'beam' | 'radial' | 'punch' | 'eject'
-export type ActiveMap = Record<'left' | 'right' | 'jump' | 'dash' | 'beam' | 'radial', boolean>
+export type ActiveMap = Record<'left' | 'right' | 'jump' | 'down' | 'dash' | 'beam' | 'radial', boolean>
 
 /** The HUD: what the top bar and the boss bar draw. */
 export const hud = reactive({
@@ -67,9 +67,7 @@ export const screens = reactive({
   legend: null as LegendId[] | null,
   /** The hero is under the legend: it fades so it never hides the play. */
   legendDim: false,
-  /** The legend may not slide away yet (Spark's first half: game.js LEGEND_HOLD). */
-  legendHold: false,
-  active: { left: false, right: false, jump: false, dash: false, beam: false, radial: false } as ActiveMap,
+  active: { left: false, right: false, jump: false, down: false, dash: false, beam: false, radial: false } as ActiveMap,
   result: null as ResultInfo | null,
   /** The first stages hand over without a result card: the banner over the clear, and the stage that loads next (an index). */
   clear: null as { level: number; next: number } | null,
@@ -163,7 +161,6 @@ export const createUiBridge = () => ({
   hideBoss(): void { screens.bossIntro = null; screens.bossBar = false },
   showKeymap(legend: LegendId[] | null): void { screens.legend = legend && legend.length ? [...legend] : null },
   legendDim(v: boolean): void { screens.legendDim = v },
-  legendHold(v: boolean): void { screens.legendHold = v },
   setActive(map: ActiveMap): void {
     const a = screens.active
     for (const k in map) {

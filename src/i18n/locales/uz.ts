@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Sichqonchaning chap tugmasi",
+      'mouseRight': "Sichqonchaning oʻng tugmasi"
     },
     'weapon': {
       'buster': "Volt blaster",

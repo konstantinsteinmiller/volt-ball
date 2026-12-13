@@ -17,7 +17,7 @@
 // snail. The foe falls out of the sky harmless and becomes itself where it lands. The places are worked out from the stage
 // (dropSpots: a wide floor with open sky above it, clear of the stage's own foes, hazards and doors), so a new stage has them too.
 
-import { SPARK_OPEN as SO } from './levels.js';
+import { SPARK_OPEN as SO, sparkX } from './levels.js';
 
 export const HOOK = {
   /** The ship is set off when the ball gets this far (the end of the opening's slabs: ~15–25 s in). */
@@ -42,11 +42,12 @@ export const HOOK = {
 /** Where the critter waits, in order (feet positions): the opening's slabs, the run-in, the gate's top, past the pit, past the
  *  crystal, the double-jump ledge and its end, the first cable's end, the far plateau, the first pillar (firstHour.js SPARK). The
  *  last one is where it is caught. */
+// (written in Spark's own numbers, like the stage: `sparkX` adds the first ride's lead)
 export const CRITTER_PATH = [
-  { x: 420, y: 664 }, { x: 640, y: 612 }, { x: 870, y: 580 }, { x: 1070, y: 630 }, { x: SO + 160, y: 720 },
-  { x: SO + 645, y: 610 }, { x: SO + 900, y: 720 }, { x: SO + 1330, y: 720 }, { x: 3080, y: 520 }, { x: 3440, y: 520 },
+  { x: 420, y: 664 }, { x: 640, y: 612 }, { x: 870, y: 580 }, { x: 1070, y: 630 }, { x: 1160, y: 720 },
+  { x: 1645, y: 610 }, { x: 1900, y: 720 }, { x: 2330, y: 720 }, { x: 3080, y: 520 }, { x: 3440, y: 520 },
   { x: 3896, y: 580 }, { x: 4660, y: 600 }, { x: 4980, y: 600 }
-];
+].map((q) => ({ x: sparkX(q.x), y: q.y }));
 
 const lerp = (a, b, t) => a + (b - a) * t;
 

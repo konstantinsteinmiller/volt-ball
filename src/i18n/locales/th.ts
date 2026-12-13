@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "ปุ่มเมาส์ซ้าย",
+      'mouseRight': "ปุ่มเมาส์ขวา"
     },
     'weapon': {
       'buster': "วอลต์บลาสเตอร์",

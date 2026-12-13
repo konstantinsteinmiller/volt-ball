@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Retorn",
       'caps': "Bloq Maj",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Botó esquerre del ratolí",
+      'mouseRight': "Botó dret del ratolí"
     },
     'weapon': {
       'buster': "Blàster Volt",

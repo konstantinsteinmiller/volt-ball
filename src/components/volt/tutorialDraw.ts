@@ -143,6 +143,27 @@ const label = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number
   ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillStyle = col; ctx.fillText(text, x, y + 1)
 }
+/**
+ * How wide a keycap must be for its word: a letter sits in a square cap, a word ("Shift", "Umschalt") in one as wide as it
+ * needs, up to `CAP_MAX` caps (past that the word is drawn smaller: `keyCap`).
+ */
+const CAP_MAX = 3.3
+const capWidth = (ctx: CanvasRenderingContext2D, text: string, s: number, font: string): number => {
+  if (text.length < 2) return s * 1.15
+  ctx.font = `${s * 0.6}px ${font}`
+  return Math.min(s * CAP_MAX, Math.max(s * 1.15, ctx.measureText(text).width + s * 0.55))
+}
+/** A keycap with its word, centred on x, y; returns its width. */
+const keyCap = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, s: number, lit: boolean, font: string): number => {
+  const w = capWidth(ctx, text, s, font)
+  cap(ctx, x, y, w, s * 1.15, lit)
+  ctx.font = `${s * 0.6}px ${font}`
+  const tw = ctx.measureText(text).width, room = w - s * 0.4
+  label(ctx, text, x, y, s * 0.6 * Math.min(1, room / Math.max(1, tw)), font)
+  return w
+}
+/** The room a key + mouse pair takes (the shot, the burst): the cap, a gap, the painted mouse. */
+const MOUSE_ROOM = 1.325
 const arrow = (ctx: CanvasRenderingContext2D, x: number, y: number, s: number, col = INK, dir = 1): void => {
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + s * dir, y); ctx.lineTo(x - s * 0.6 * dir, y - s * 0.8); ctx.lineTo(x - s * 0.6 * dir, y + s * 0.8); ctx.closePath(); ctx.fill()
 }
@@ -248,10 +269,14 @@ export const drawGlyph = (ctx: CanvasRenderingContext2D, mode: InputMode, coach:
     cap(ctx, x - s * 0.7, y, s * 1.15, s * 1.15, lit); arrow(ctx, x - s * 0.72, y, s * 0.3, INK, -1)
     cap(ctx, x + s * 0.7, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys.left || 'A', x + s * 0.7, y, s * 0.6, font)
   } else if (coach === 'beam' || coach === 'radial') {
-    cap(ctx, x - s * 0.62, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || (coach === 'radial' ? 'K' : 'J'), x - s * 0.62, y, s * 0.6, font)
-    mouse(ctx, x + s * 0.68, y, s * 1.15, lit, coach === 'radial')
+    // THE KEY, THEN THE MOUSE BUTTON THAT DOES THE SAME (owner, 13 Dec 2026: E and Shift, for a laptop without a mouse): the pair
+    // is centred on x whatever the key's word is ("Shift" is five letters wide)
+    const key = txt.keys[coach] || (coach === 'radial' ? 'Shift' : 'E')
+    const cw = capWidth(ctx, key, s, font), left = x - (cw + s * MOUSE_ROOM) / 2
+    keyCap(ctx, key, left + cw / 2, y, s, lit, font)
+    mouse(ctx, left + cw + s * (MOUSE_ROOM - 0.6), y, s * 1.15, lit, coach === 'radial')
   } else {
-    cap(ctx, x, y, s * 1.15, s * 1.15, lit); label(ctx, txt.keys[coach] || coach.toUpperCase(), x, y, s * 0.6, font)
+    keyCap(ctx, txt.keys[coach] || coach.toUpperCase(), x, y, s, lit, font)
   }
   ctx.restore()
 }
@@ -559,7 +584,8 @@ export const drawPointer = (ctx: CanvasRenderingContext2D, tx: number, ty: numbe
  */
 export const drawSeq = (ctx: CanvasRenderingContext2D, mode: InputMode, seq: string[], x: number, y: number, s: number, time: number, txt: GlyphText, font: string): void => {
   // each glyph's own width (a keyboard's space bar and its key + arrow pair are wide), with room for a › between two
-  const wide = (k: string): number => mode === 'keys' ? (k === 'jump' && !txt.keys.jump ? 2.6 : k === 'right' || k === 'left' || k === 'beam' || k === 'radial' ? 2.6 : 1.3) * s
+  const pair = (k: string): number => capWidth(ctx, txt.keys[k] || (k === 'radial' ? 'Shift' : 'E'), s, font) + s * (MOUSE_ROOM + 0.1)
+  const wide = (k: string): number => mode === 'keys' ? (k === 'beam' || k === 'radial' ? pair(k) : (k === 'jump' && !txt.keys.jump ? 2.6 : k === 'right' || k === 'left' ? 2.6 : 1.3) * s)
     : mode === 'touch' ? 1.8 * s : 1.5 * s
   const ws = seq.map(wide), sep = s * 1.1
   const total = ws.reduce((a, w) => a + w, 0) + sep * (seq.length - 1)

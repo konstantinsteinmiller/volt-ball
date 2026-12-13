@@ -151,6 +151,7 @@ export class World {
         dir: 1, vx: 0, vy: 0, alive: true, hitFlash: 0, shootT: 0, guardian: !!e.guardian, siege: !!e.siege, bside: e.bside, homing: !!e.homing, range: e.range, homeSpeed: e.homeSpeed, id: e.id, fireMul: e.fireMul, extraBurst: e.extraBurst, firstDelay: e.firstDelay,
         noContact: e.type === 'swarm' || e.type === 'runner', // a swarm bites on its own clock, a runner by going off
         dozy: !!e.dozy, bite: e.bite, // (a bug that never wakes, and one that only nibbles: firstHour.js)
+        onRail: !!e.onRail, // (a walker pacing a storm cable: enemies.js keeps it on the wire, game.js lets the ball knock it off)
         patience: e.patience // (a gate's guardian the storm fells for a ball that has stood before it this long unharmed: game.js _plugHelp)
       };
       if (isNewFoe(e.type)) initNewFoe(foe, e);

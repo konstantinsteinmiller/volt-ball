@@ -159,8 +159,9 @@ export const FIND = {
   bolt: (g) => (g.boltJoin != null && g.time - g.boltJoin < 4 && g.player.alive ? { spots: [ball(g.player)], marks: [] } : null),
   // a storm cable ahead: land on it from above and it carries you (rails.js)
   rail: (g) => {
-    // (`tipX`: where a cable that starts out of reach is first caught — Spark's runs in from a pylon by the spawn)
-    const p = g.player, at = (q) => q.tipX ?? q.x0, r = !p.grind && g.world.rails?.find((q) => p.cx > at(q) - 420 && p.cx < at(q) + 40 && Math.abs(p.cy - railY(q, at(q))) < 460);
+    // (`tipX`: where a cable that starts out of reach is first caught. `walkOn`: the ground runs onto it — Spark's first, off the
+    // cliff the ball arrives on — so there is nothing to point at: the ride itself is the lesson)
+    const p = g.player, at = (q) => q.tipX ?? q.x0, r = !p.grind && g.world.rails?.find((q) => !q.walkOn && p.cx > at(q) - 420 && p.cx < at(q) + 40 && Math.abs(p.cy - railY(q, at(q))) < 460);
     if (!r) return null;
     const x = at(r) + 70, y = railY(r, x);
     return { spots: [ball(p), { x, y, r: 110 }], marks: [{ k: 'arc', x: p.cx, y: p.cy, x2: x, y2: y - 14, lift: 150 }] };
@@ -313,6 +314,7 @@ export class Tips {
     this.seen = new Set((store?.load?.() || []).filter((x) => TIP_IDS.includes(x)));
     this.cur = null; this.timeScale = 1; this.wait = 0; this._pm = 0; this._pb = false; this._pr = false; this.burstLevel = -1;
     this.wallJumped = this.seen.has('walljump'); // (a wall jump done once, ever: nothing more to teach)
+    this.rode = this.seen.has('rail'); // (and a cable ridden once)
     this._q = [];
   }
 
@@ -387,6 +389,13 @@ export class Tips {
       this.wallJumped = true;
       if (!this.seen.has('walljump')) { this.seen.add('walljump'); this._save(); }
       if (this.cur?.id === 'walljump') { if (this.cur.frozen) g.audio.tutRelease?.(); this._end(); return; }
+    }
+    // the first cable ridden, ever: the cable tip is learned by doing (owner, 12 Dec 2026: "instead of using a lightbox … force the
+    // player to use the first slide by walking onto it, so he learns"), never shown, or it ends if it is on screen
+    if (p.grind && !this.rode) {
+      this.rode = true;
+      if (this.store && !this.seen.has('rail')) { this.seen.add('rail'); this._save(); }
+      if (this.cur?.id === 'rail') { if (this.cur.frozen) g.audio.tutRelease?.(); this._end(); return; }
     }
     // a charged field the ball is past is crossed (its ghost is not offered again on this attempt)
     for (const z of g.world.zaps || []) if (!z.crossed && p.x > z.x + z.w && Math.abs(z.y + z.h - (p.y + p.h)) < 160) z.crossed = true;

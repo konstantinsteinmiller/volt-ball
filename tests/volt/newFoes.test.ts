@@ -2,7 +2,7 @@
 // The eight picked foes (newFoes.js): the one rule each of them adds, run in the real engine.
 import { describe, expect, it } from 'vitest'
 import { makeGame, DT } from './bossBot'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, sparkX } from '@/game/volt/levels.js'
 import { NEW_FOES, wheelAt } from '@/game/volt/newFoes.js'
 import { FOE_PASSAGES } from '@/game/volt/foePassages.js'
 
@@ -11,10 +11,11 @@ const setup = (type, dx = 220, extra = {}) => {
   const g = makeGame(0)
   g.introT = 0; g.tut.retire?.()
   const w = g.world, p = g.player
-  const floor = w.spawn.y + p.h
-  const spec = { type, x: w.spawn.x + 900 + dx, y: floor - 50, ...extra }
+  // (the open floor past Spark's slabs — 1010 in the stage's own numbers, where this always stood — and 8 above it, as a spawn is)
+  const floor = 712, x0 = sparkX(1010)
+  const spec = { type, x: x0 + dx, y: floor - 50, ...extra }
   w.load({ ...LEVELS[0], enemies: [spec], traps: [], strikes: [], chase: null, mechs: [] })
-  p.reset(w.spawn.x + 900, floor - p.h, 1); p.volt = 100; p.onGround = true
+  p.reset(x0, floor - p.h, 1); p.volt = 100; p.onGround = true
   const e = w.enemies[0]
   e.y = e.baseY = floor - e.h
   return { g, w, p, e, run: (s) => { for (let t = 0; t < s; t += DT) { g._step(DT); } } }

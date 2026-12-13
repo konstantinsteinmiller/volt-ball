@@ -25,6 +25,7 @@ import { requestTutorialReplay } from '@/game/volt/tutorialSave'
 import { loadCores } from '@/game/volt/cores'
 import { ACTIONS, bindKey, bindingsChanged, codesFor, isBindable, primaryCode, resetBindings, type Action } from '@/game/volt/keyBindings'
 import { keyboard, keyLabel, LAYOUTS, setAutoLayout, setManualLayout, type KeyWords, type Layout } from '@/game/volt/keyLabels'
+import { artUrl } from '@/game/volt/art.js'
 
 const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -73,8 +74,17 @@ const pickLayout = (v: string): void => { if ((LAYOUTS as string[]).includes(v))
 /** What a row is called: the three directions share the word "Move" and an arrow. */
 const ARROW: Partial<Record<Action, string>> = { left: '◀', right: '▶', down: '▼' }
 const actionName = (a: Action): string => (ARROW[a] ? `${t('volt.legend.move')} ${ARROW[a]}` : t(`volt.options.actions.${a}`))
-/** The other keys that still work an action (arrows, W, Shift …), dim beside its main key. */
-const alternates = (a: Action): string => [...new Set(codesFor(a).slice(1).map((c) => keyLabel(c, words)))].join(' · ')
+/** The other keys that still work an action (arrows, W, J …), dim beside its main key (never the main key's own word again: the
+ *  two Shift keys are one "Shift"). */
+const alternates = (a: Action): string => {
+  const main = keyLabel(primaryCode(a), words)
+  return [...new Set(codesFor(a).slice(1).map((c) => keyLabel(c, words)))].filter((l) => l !== main).join(' · ')
+}
+/** ...and the mouse button that does the same (the shot: left, the burst: right), as the painted mouse. Never rebound. */
+const MOUSE: Partial<Record<Action, { src: string | null; name: string }>> = {
+  beam: { src: artUrl('ui/mouse-left'), name: 'volt.keys.mouseLeft' },
+  radial: { src: artUrl('ui/mouse-right'), name: 'volt.keys.mouseRight' }
+}
 
 /** The action waiting for its new key, if any. */
 const capturing = ref<Action | null>(null)
@@ -121,6 +131,9 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
       li.bind-row(v-for="a in ACTIONS" :key="a" :class="{ 'is-waiting': capturing === a }")
         span.bind-name {{ actionName(a) }}
         span.bind-alt(v-if="alternates(a)") {{ alternates(a) }}
+        template(v-if="MOUSE[a]")
+          img.bind-mouse(v-if="MOUSE[a].src" :src="MOUSE[a].src" :alt="t(MOUSE[a].name)" :title="t(MOUSE[a].name)" draggable="false")
+          span.bind-alt(v-else) {{ t(MOUSE[a].name) }}
         button.bind-key(type="button" :class="{ waiting: capturing === a }" @click="startCapture(a)") {{ capturing === a ? '…' : keyLabel(primaryCode(a), words) }}
     .opt-actions
       FButton(type="primary" block :label="t('options.close')" @click="emit('close')")
@@ -238,6 +251,10 @@ FModal(:model-value="isOpen" :title="t('options.title')" @update:model-value="em
   opacity: 0.45
   font-size: clamp(0.6rem, 2vmin, 0.72rem)
   white-space: nowrap
+.bind-mouse
+  height: 2em
+  width: auto
+  flex: none
 .bind-key
   min-width: 2.6em
   height: 1.9em

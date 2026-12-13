@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "माउस का बायाँ बटन",
+      'mouseRight': "माउस का दायाँ बटन"
     },
     'weapon': {
       'buster': "वोल्ट ब्लास्टर",

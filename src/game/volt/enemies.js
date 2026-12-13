@@ -6,6 +6,7 @@ import { updateFlutter } from './flutter.js';
 import { TUNING } from './tuning.js';
 import { isNewFoe, updateNewFoe, resetNewFoe, floorBelow } from './newFoes.js';
 import { TAU, rrange, clamp, rng, approach, aabbOverlap, rayRect } from './core.js';
+import { railY } from './rails.js';
 
 const ET = TUNING;
 
@@ -208,6 +209,10 @@ export const updateEnemies = (world, dt, player) => {
       const t = (Math.sin(e.phase * 1.4) * 0.5 + 0.5);
       const nx = e.x1 + t * span;
       if (!enemyHitsWall(walls, e, nx)) { e.dir = nx > e.x ? 1 : -1; e.x = nx; }
+      if (e.onRail) { // a walker on a storm cable: its feet follow the wire's slope
+        if (e._rail === undefined) { const cx = e.x + e.w / 2; e._rail = (world.rails || []).find((r) => cx >= r.x0 && cx <= r.x1 && Math.abs(railY(r, cx) - (e.y + e.h)) < 80) || null; }
+        if (e._rail) e.y = railY(e._rail, clamp(e.x + e.w / 2, e._rail.x0, e._rail.x1)) - e.h;
+      }
     } else if (e.type === 'float' && e.homing) {
       // a ZIP-LINE drone (rails.js): hovers until the hero is close, then flies straight at him; shoot it down before it arrives
       const dx = player.cx - (e.x + e.w / 2), dy = player.cy - (e.y + e.h / 2), d = Math.hypot(dx, dy) || 1;

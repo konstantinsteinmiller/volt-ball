@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "滑鼠左鍵",
+      'mouseRight': "滑鼠右鍵"
     },
     'weapon': {
       'buster': "伏特爆破槍",

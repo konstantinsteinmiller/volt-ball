@@ -48,7 +48,7 @@ const CAM_TURN_HOLD = 0.18;   // s a new heading must hold before the frame star
 const CAM_SWING_START = 0.05; // screen widths / s at the start of the swing...
 const CAM_SWING_ACCEL = 0.5;  // ...speeding up by this per second...
 const CAM_SWING_MAX = 0.45;   // ...up to here
-import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt } from './extract.js';
+import { EXTRACT, inReach, createExtraction, stepExtraction, pump, dynamoAt, eventPace } from './extract.js';
 import { Juice, HIT_FX } from './juice.js';
 import { Audio2 } from './audio.js';
 import { LEVELS } from './levels.js';
@@ -62,7 +62,7 @@ import { Editor, loadLevelOverride } from './editor.js';
 import { Arsenal, unlockedWeapons } from './weapons.js';
 import { Tutorial, FIRST_BOSS_AT } from './tutorial.js';
 import { Tips } from './tips.js';
-import { stepGrind, catchRail, RAIL } from './rails.js';
+import { stepGrind, catchRail, RAIL, railY } from './rails.js';
 import { flutterHint } from './flutter.js';
 import { ROOM_HELP } from './towers.js';
 import { callBolt, updateBolt, BOLT } from './bolt.js';
@@ -127,8 +127,6 @@ export const SPARK_TAUNT_AT = 900;
 /** From this stage on (the one after the first boss, in play order) a B-side door is open on the first visit; before it, only once
  *  the stage is cleared. (The three stages before the Gunner have no B-side: firstHour.js.) */
 export const BSIDE_OPEN_AT = LEVELS.findIndex((l) => l.boss) + 1;
-/** The key legend stays on Spark until the ball is this far along it (owner, 5 Dec 2026), whatever has been pressed. */
-export const LEGEND_HOLD = 0.5;
 /** Gap Run's place in play order: the stage that introduces the dash (its first charged field). */
 export const GAP_RUN_AT = LEVELS.findIndex((l) => l.id === 14);
 /** A nibbling bug (firstHour.js: `bite` under a full swarmDrain) never drains the ball below this much Volt. */
@@ -397,8 +395,8 @@ export class Game {
       }
       // Keymap (smash-hit plan A2). NO Ctrl binding any more: holding Ctrl for the
       // radial while pressing W to jump fired the browser's Ctrl+W and closed the
-      // tab — a page cannot block that. Shift is now a dash alias (Shift+W/A/D
-      // has no browser meaning).
+      // tab — a page cannot block that. Shift is the burst (Shift+W/A/D has no
+      // browser meaning), E the shot and R the dash: keyBindings.ts.
       if (act === 'left') this.keys.left = true;
       else if (act === 'right') this.keys.right = true;
       else if (act === 'jump') { this.keys.up = true; if (!e.repeat) this._jumpInput(); }
@@ -468,7 +466,7 @@ export class Game {
   /** The guardian is down and the dynamo is in reach: control is taken and the charge-up begins. */
   _beginExtraction() {
     const w = this.world, p = this.player;
-    this.extraction = createExtraction(w, p, this.time);
+    this.extraction = createExtraction(w, p, this.time, this.rush ? 1 : eventPace(this.prism_state.currentLevel));
     this.extraction.held = { beam: this.uiHold.beam || this.pad.beam, radial: this.uiHold.radial || this.pad.radial, move: this._moveDir() };
     p.invuln = 99; p.dashing = false; p.sliding = false; p.trail.length = 0;
     this._resetSkills(); this.audio.quietLoops(); this.audio.musicDuck(0.6);
@@ -649,7 +647,7 @@ export class Game {
       if (b && left != null && this.deathsHere >= FIRST_BOSS_KEEPS) { b.armor = b.maxArmor = Math.min(b.maxArmor, Math.max(FIRST_BOSS_FLOOR, left)); b.bar = 1; }
     }
     this._bossLeft = null;
-    this._legendKey = null; this._skillSent = false; this._legendFree = false; this._skills(); this._showLegend();
+    this._legendKey = null; this._skillSent = false; this._skills(); this._showLegend();
     if (this.world.boss && !retry) { this.ui.showBossIntro(lv.id); this.audio.bossIntro(); }
     else if (this.world.boss) this.ui.showBossBar?.();
     else this.ui.hideBoss();
@@ -828,11 +826,13 @@ export class Game {
     // keymap green-highlight for currently-active inputs (Level 1 legend)
     const tt = this.time;
     const md = this._moveDir();
+    const flash = (at) => at != null && tt >= at && tt - at < 0.18; // (a press from before the stage clock was reset is no press now)
     this.ui.setActive({
       left: md < 0,
       right: md > 0,
-      jump: (tt - (this.jumpFlash ?? -1)) < 0.18,
-      dash: this.player.dashing || (tt - (this.dashFlash ?? -1)) < 0.18,
+      jump: flash(this.jumpFlash),
+      down: !!this.keys.down,
+      dash: this.player.dashing || flash(this.dashFlash),
       beam: this.input.beamHeld,
       radial: this.input.radialHeld
     });
@@ -867,7 +867,10 @@ export class Game {
     const x = this.world.spawn.x + this.player.w / 2 + ATTRACT.reach * k;
     let y = Infinity; // the top of the ground under it (a step up is a hop)
     for (const p of this.world.platforms) if (!p.wall && p.x <= x && p.x + p.w >= x && p.y >= this.world.spawn.y - 80 && p.y < y) y = p.y;
-    return { x, y: Number.isFinite(y) ? y : this.player.y + this.player.h, face: u < 0.5 ? 1 : -1, a: Math.min(1, t / 0.4) };
+    // (past the lip of Spark's cliff the ghost is on the cable the ground runs onto, not on the floor under it)
+    for (const r of this.world.rails || []) if (r.walkOn && x >= r.x0 && x <= r.x1) y = Math.min(y, railY(r, x));
+    // (`keys`: its keycaps stay away while the coach's "move" keys are over the ball — the two rows used to lie on top of each other)
+    return { x, y: Number.isFinite(y) ? y : this.player.y + this.player.h, face: u < 0.5 ? 1 : -1, a: Math.min(1, t / 0.4), keys: this.tut.cur?.id !== 'move' };
   }
 
   _anyInput() {
@@ -1043,10 +1046,7 @@ export class Game {
     const sx = (p.cx - view.camX) / view.w, sy = (p.cy - view.camY) / view.h;
     const dim = sy > 0.76 && Math.abs(sx - 0.5) < 0.3;
     if (dim !== this._legendDim) { this._legendDim = dim; this.ui.legendDim?.(dim); }
-    // ...and on Spark it stays up until the ball is half way along (LEGEND_HOLD), even with every key already pressed
-    const lh = this.prism_state.currentLevel === 0 && !this._legendFree && (this._progress() ?? 0) < LEGEND_HOLD;
-    if (!lh && this.prism_state.currentLevel === 0) this._legendFree = true; // (once past half way: for the rest of the attempt)
-    if (lh !== this._legendHold) { this._legendHold = lh; this.ui.legendHold?.(lh); }
+    // (when it leaves is the legend's own count of presses: legendRule.ts)
     return { world: this.world, player: p, skills: this.skills, juice: this.juice, view, time: this.time, dpr: this.dpr, extraction: this.extraction,
       heroHidden: this.heroHidden, flyby: this.flyby, golden: this.host.goldenOn?.() === true, bside: this.bside ? this.bside.id : null,
       ghost: this.best && !this.extraction && !GT.lite && this.host.ghostOn?.() !== false ? ghostAt(this.best, this.time) : null, attract: this._attractState() };
@@ -1810,6 +1810,9 @@ export class Game {
     for (const e of w.enemies) {
       if (!e.alive || (e.noContact && !p.over)) continue;
       if (aabbOverlap(p.box, e)) {
+        // A FOE ON A STORM CABLE has no footing (Spark's first ride, owner 13 Dec 2026): the ball that touches it — riding into
+        // it, or dropping onto it from a jump — knocks it off the wire and takes no harm. The kill pays as every kill does (below)
+        if (e.onRail) { e.alive = false; this.juice.kick(3); continue; }
         if (p.over) {
           // OVERPOWERED: one-shot enemies on contact, take no damage (roadmap #20)
           // (a guardian is not a pushover: the gate stays sealed). Two kills spend the charge: back to a normal 100 %.

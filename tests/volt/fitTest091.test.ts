@@ -8,7 +8,7 @@
 //  E. a burst switch left dark for ROOM_HELP seconds beats through its wall (Generator Yard's door since the first-hour redesign);
 //  F. Spark's guardian: after the second curtain bump it rolls a step toward the ball and the shot's icon flares.
 import { describe, expect, it } from 'vitest'
-import { LEVELS, SPARK_OPEN as SO } from '@/game/volt/levels.js'
+import { LEVELS, SPARK_OPEN as SO, sparkX as X } from '@/game/volt/levels.js'
 import { FLUTTER, flutterHit } from '@/game/volt/flutter.js'
 import { ROOM_HELP } from '@/game/volt/towers.js'
 import { GATE_ROLL } from '@/game/volt/game.js'
@@ -46,12 +46,13 @@ describe('A. Generator Yard: short, and nothing Spark or Gap Run has shown', () 
   })
 })
 
+// (the numbers are Spark's own; `X` adds the lead of the first ride that stands before the stage now: firstHour.js SPARK_RIDE)
 describe('C. Spark: the power line over the run-in', () => {
   it('rolling off the high slab, the cable catches the ball, carries it over the first walker and drops it on the hop step', () => {
     const g = makeGame(SPARK); quiet(g)
-    const r = g.world.rails[0], walker = g.world.enemies.find((e) => e.x > 1100 && e.x < 1400)
+    const r = g.world.rails[0], walker = g.world.enemies.find((e) => e.x > X(1100) && e.x < X(1400))
     expect(r).toBeTruthy(); expect(walker).toBeTruthy()
-    g.player.reset(800, 580 - 42, 1)
+    g.player.reset(X(800), 580 - 42, 1)
     const v0 = g.player.volt
     let rode = false, landed = null
     run(g, 3, (gg) => {
@@ -68,9 +69,9 @@ describe('C. Spark: the power line over the run-in', () => {
   it('the cable hangs clear of the walker and over the third slab', () => {
     const l = LEVELS[SPARK], r = l.rails[0]
     const y = (x) => r.y0 + ((x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0)
-    const w = l.enemies.find((e) => e.x > 1100 && e.x < 1400)
+    const w = l.enemies.find((e) => e.x > X(1100) && e.x < X(1400))
     for (const x of [w.x1 ?? w.x, w.x2 ?? w.x]) expect(y(x)).toBeLessThan(w.y - 20) // (the ball rides on top of it)
-    expect(y(1010)).toBeLessThan(630 - 20)
+    expect(y(X(1010))).toBeLessThan(630 - 20)
   })
 })
 

@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   ACTIONS, DEFAULT_BINDINGS, actionForCode, bindKey, bindingsChanged, boundCode, codesFor, isBindable,
-  primaryCode, resetBindings, __resetBindingsForTests
+  primaryCode, resetBindings, __loadBindingsForTests, __resetBindingsForTests
 } from '@/game/volt/keyBindings'
 import {
   activeLayout, actionKeyLabel, classify, guessFromLanguage, keyboard, keyLabel, observeKey,
@@ -27,20 +27,49 @@ describe('key bindings', () => {
     expect(primaryCode('left')).toBe('KeyA')
     expect(codesFor('left')).toEqual(['KeyA', 'ArrowLeft'])
     expect(codesFor('jump')).toEqual(['Space', 'ArrowUp', 'KeyW'])
-    expect(codesFor('dash')).toEqual(['KeyE', 'KeyL', 'ShiftLeft', 'ShiftRight'])
     for (const a of ACTIONS) expect(codesFor(a).length, a).toBeGreaterThan(0)
     expect(actionForCode('KeyJ')).toBe('beam')
     expect(actionForCode('Escape')).toBeNull()
     expect(bindingsChanged()).toBe(false)
   })
 
+  it('a laptop without a mouse plays from the left hand: E is the shot, Shift the burst, R the dash (13 Dec 2026); J K L stay for the right hand', () => {
+    expect(codesFor('beam')).toEqual(['KeyE', 'KeyJ'])
+    expect(codesFor('radial')).toEqual(['ShiftLeft', 'ShiftRight', 'KeyK'])
+    expect(codesFor('dash')).toEqual(['KeyR', 'KeyL'])
+    expect(actionForCode('KeyE')).toBe('beam')
+    expect(actionForCode('ShiftLeft')).toBe('radial'); expect(actionForCode('ShiftRight')).toBe('radial')
+    expect(actionForCode('KeyR')).toBe('dash')
+    // no key works two actions
+    const all = ACTIONS.flatMap((a) => codesFor(a))
+    expect(new Set(all).size).toBe(all.length)
+    // ...and the caps say so, in this keyboard's letters
+    expect(keyLabel(primaryCode('beam'))).toBe('E')
+    expect(keyLabel(primaryCode('dash'))).toBe('R')
+    expect(keyLabel(primaryCode('radial'))).toBe('Shift')
+  })
+
   it("rebinding onto another action's key swaps them: nothing is left unbound", () => {
-    expect(bindKey('beam', 'KeyK')).toBe(true)
-    expect(primaryCode('beam')).toBe('KeyK')
-    expect(primaryCode('radial')).toBe('KeyJ')
-    expect(actionForCode('KeyK')).toBe('beam')
-    expect(actionForCode('KeyJ')).toBe('radial')
+    expect(bindKey('beam', 'ShiftLeft')).toBe(true)
+    expect(primaryCode('beam')).toBe('ShiftLeft')
+    expect(primaryCode('radial')).toBe('KeyE')
+    expect(actionForCode('ShiftLeft')).toBe('beam')
+    expect(actionForCode('KeyE')).toBe('radial')
     for (const a of ACTIONS) expect(codesFor(a).length, a).toBeGreaterThan(0)
+  })
+
+  it("a save from before the keys moved keeps the player's own choice: a burst rebound to R keeps R, and the dash steps aside to L", () => {
+    // (written as the old build saved it: only the action the player touched)
+    __loadBindingsForTests({ radial: 'KeyR' })
+    expect(primaryCode('radial')).toBe('KeyR')
+    expect(primaryCode('dash')).toBe('KeyL')
+    expect(actionForCode('KeyR')).toBe('radial')
+    expect(actionForCode('KeyL')).toBe('dash')
+    const mains = ACTIONS.map((a) => primaryCode(a))
+    expect(new Set(mains).size).toBe(mains.length)
+    // an old dash on E, as it was by default, was never saved: the dash is R now and E shoots
+    __loadBindingsForTests({})
+    expect(primaryCode('dash')).toBe('KeyR'); expect(actionForCode('KeyE')).toBe('beam')
   })
 
   it('a rebinding that takes an alternate removes it from its old action', () => {
@@ -168,8 +197,25 @@ describe('the game follows the bindings', () => {
     expect(g.keys.beam).toBe(true)
     key('keyup', 'KeyG')
     expect(g.keys.beam).toBe(false)
-    key('keydown', 'KeyJ', 'j') // J is nobody's main key now: it is not the shot any more
+    key('keydown', 'KeyE', 'e') // E is nobody's main key now: it is not the shot any more
     expect(g.keys.beam).toBe(false)
+    key('keydown', 'KeyJ', 'j') // (J, the shot's second key, still is)
+    expect(g.keys.beam).toBe(true)
+    key('keyup', 'KeyJ')
+  }))
+
+  it('E held is the charged shot, Shift held the burst, R the dash: each key drives its action and lets go of it', () => withGame((g) => {
+    key('keydown', 'KeyE', 'e'); expect(g.keys.beam).toBe(true); expect(g.tapped.beam).toBe(true)
+    key('keyup', 'KeyE'); expect(g.keys.beam).toBe(false)
+    key('keydown', 'ShiftLeft', 'Shift'); expect(g.keys.radial).toBe(true)
+    key('keyup', 'ShiftLeft'); expect(g.keys.radial).toBe(false)
+    key('keydown', 'ShiftRight', 'Shift'); expect(g.keys.radial).toBe(true)
+    key('keyup', 'ShiftRight'); expect(g.keys.radial).toBe(false)
+    let dashes = 0; const was = g._dashInput.bind(g); g._dashInput = () => { dashes++; was() }
+    key('keydown', 'KeyR', 'r'); key('keyup', 'KeyR')
+    expect(dashes).toBe(1)
+    key('keydown', 'KeyE', 'e'); key('keyup', 'KeyE') // (E was the dash: it is not any more)
+    expect(dashes).toBe(1)
   }))
 
   it('rebound movement moves; the alternates still work until a rebinding takes them', () => withGame((g) => {

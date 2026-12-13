@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Eingabe",
       'caps': "Feststell",
-      'backspace': "Rück"
+      'backspace': "Rück",
+      'mouseLeft': "Linke Maustaste",
+      'mouseRight': "Rechte Maustaste"
     },
     'weapon': {
       'buster': "Volt-Blaster",

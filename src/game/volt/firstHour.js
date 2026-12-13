@@ -9,8 +9,9 @@
 // storm, a wrecked robot comes back). The stage's own lesson is drawn on a post sign standing before it.
 //
 //   1 SPARK            the JUMP and the SHOT
-//        intro        a flat run of capsules, a knee-high block, three slabs over one unbroken floor; the storm cable carries the
-//                     ball off the high slab over the first walker
+//        intro        THE FIRST RIDE: the ball arrives on a cliff, and the only way off it is the storm cable at its lip (walked
+//                     onto, never explained); it sets the ball down on a flat run of capsules, a knee-high block and three slabs
+//                     over one unbroken floor. A second cable carries a ball that climbs the slabs over the first walker
 //        development  the first foe, a step, the low gate, a shallow pit; a CRYSTAL plugs the way (the first shot: nothing fires
 //                     back); a ledge only a DOUBLE JUMP tops (a sign, a trail of capsules along its arc, a spring pad after 8 s)
 //        twist        the floor ends: two storm cables carry the ball over a valley at speed, the second one uphill; a fall into the
@@ -76,12 +77,26 @@ const stage = (id, name, w, extra = {}) => {
   };
 };
 
+/**
+ * THE FIRST RIDE (owner, 12 Dec 2026: "most players walk below it as they don't understand the mechanic yet … let the player start
+ * on an elevated platform and force the player to use the first slide by walking onto it, so he learns"). Spark opens on a cliff
+ * `top` high and `deck` wide; a storm cable leaves its lip (`walkOn`: the ground runs onto it, there is nothing to point at) and
+ * the only way off the cliff is along it. It lets go `end` over the floor at `x1`, and the ball lands where the stage used to
+ * begin. These `lead` units stand in FRONT of the stage: everything else in Spark is `lead` further right than its own numbers.
+ * (`deck`: wide enough for a row of capsules between the ball's magnet — tuning.js capsuleMagnetR, 120 round the spawn — and the
+ * lip, so it is the first PRESS that pays, not the arrival.)
+ */
+export const SPARK_RIDE = { lead: 980, deck: 330, top: 220, x1: 960, end: 80, walker: [320, 460] };
+/** Spark in the world's numbers: its own (the body of `spark()` below, and the comments in it) plus the ride's lead. */
+export const sparkX = (u) => u + SPARK_RIDE.lead;
+
 /** Spark's opening ends here; the stage's first foe walks past it (tutorial.js and hooks.js read it too). */
-export const SPARK_OPEN = 1000;
+const OPEN0 = 1000;
+export const SPARK_OPEN = sparkX(OPEN0);
 
 // ── 1 ── SPARK — the jump and the shot ─────────────────────────────────────────────────────────────────────────────────────────
-/** Where Spark's set pieces stand (the coach, the critter and the tests read them). */
-export const SPARK = {
+/** Where Spark's set pieces stand, in the stage's own numbers (the body below is written in them). */
+const SPARK0 = {
   plug: 2140,            // the crystal across the way: the first shot
   ledge: 2960, ledgeV: 200, ledgeEnd: 3480, // the double-jump ledge, and where it drops into the valley
   valley: [3480, 4470],
@@ -89,19 +104,37 @@ export const SPARK = {
   pillars: [4920, 5200], // the two hop stones of the conclusion (each 120 wide)
   gateFloor: 5320
 };
+/** ...and in the world's (the coach, the critter and the tests read these). */
+export const SPARK = {
+  ...SPARK0, plug: sparkX(SPARK0.plug), ledge: sparkX(SPARK0.ledge), ledgeEnd: sparkX(SPARK0.ledgeEnd), valley: SPARK0.valley.map(sparkX),
+  far: sparkX(SPARK0.far), pillars: SPARK0.pillars.map(sparkX), gateFloor: sparkX(SPARK0.gateFloor)
+};
+
+/** Every key of a stage's things that is a place along it. */
+const X_KEYS = ['x', 'x0', 'x1', 'x2', 'tipX'];
+/** Puts `d` units of new stage in FRONT of one written in its own numbers: everything in it moves `d` right, the left wall stays. */
+const leadIn = (l, d) => {
+  const move = (o) => { if (o && typeof o === 'object' && !(o.bound && o.x === 0)) for (const key of X_KEYS) if (typeof o[key] === 'number') o[key] += d; };
+  for (const v of Object.values(l)) if (Array.isArray(v)) v.forEach(move);
+  move(l.exit);
+  l.w += d;
+};
+
 export const spark = () => {
-  const S = SPARK, { l, k, add, plat, caps, plug, beacon } = stage(1, 'Spark', 5920, { legend: ['move', 'jump', 'beam'] });
-  // INTRODUCTION: one unbroken floor. A running jump carries ~220 units, so each piece sits a whole jump past the last
-  k.ground(0, 1700);
+  const S = SPARK0, R = SPARK_RIDE, { l, k, add, plat, caps, plug, beacon } = stage(1, 'Spark', 5920, { legend: ['move', 'jump', 'beam'] });
+  // INTRODUCTION: one unbroken floor (it runs back under the first ride to the cliff's foot: one piece, no seam). A running jump
+  // carries ~220 units, so each piece sits a whole jump past the last
+  k.ground(R.deck - R.lead, 1700 + R.lead - R.deck);
   plat({ x: 300, y: 664, w: 120, h: 56 });               // a low block, one small hop
   k.ledge(560, 108, 150);                                // a slab the ball walks under
   k.ledge(790, 140, 150);                                // a higher one, a short hop from the first
   k.ledge(1010, 90, 110);                                // and one on the way down
-  // THE FIRST PRESS PAYS AT ONCE: a row on the run-in, then one on each piece
-  caps(30, 175, 215, 255); k.capsule(345, 86); k.capsule(635, 138); k.capsule(865, 170);
-  // THE POWER LINE: from a pylon by the spawn (a promise in the first second) down over the first walker to the hop step. Roll off
-  // the high slab and it catches the ball; out of a plain jump's reach from the floor before the slabs (tipX)
-  add('rails', { x0: 40, y0: 582 - (900 * 50) / 460, x1: SPARK_OPEN + 400, y1: 632, tipX: 600 });
+  // one capsule on each piece (the row that paid the first press stands on the cliff now, and runs on along the first ride: below)
+  k.capsule(345, 86); k.capsule(635, 138); k.capsule(865, 170);
+  // THE SECOND CABLE (the ride, developed: the first one is walked onto, this one is earned by a jump): from a pylon before the
+  // first slab down over the first walker to the hop step. Roll off the high slab and it catches the ball, a jump off the block or
+  // the first slab goes up through it and is caught coming down; from the floor a plain jump never reaches it
+  add('rails', { x0: 480, y0: 532, x1: OPEN0 + 400, y1: 632 });
   // DEVELOPMENT: the first foe, alone on flat ground (one tap pops it); a step; the low gate (one plain jump clears its 110); a
   // shallow pit with a capsule in it
   k.foe('patrol', 1240, 40, { x1: 1160, x2: 1370 });
@@ -162,6 +195,29 @@ export const spark = () => {
   l.exit = { x: S.gateFloor + 490, y: 600, w: 56, h: 120 };
   // the stage's beats for the fit test's funnel (analytics.js mark: room / S01 / y1…y3 and the seconds there)
   l.marks = [{ id: 'y1', x: 1100 }, { id: 'y2', x: S.valley[0] }, { id: 'y3', x: S.far }];
+  // ── THE FIRST RIDE, in front of all of the above (from here on the numbers are the world's) ──
+  leadIn(l, R.lead);
+  // the cliff the ball arrives on, flush with the stage's left wall (the floor under the cable is the opening's own: above)
+  k.ground(0, R.deck, R.top);
+  l.spawn = { x: 110, y: F - R.top - 50 };
+  // the cable: anchored on the cliff's top just inside its lip, so the walk runs onto it without a drop (rails.js catches feet
+  // within 2 of it: the last 19 units of the cliff), and a ball that jumps or dashes off the cliff comes down on it
+  const c0 = { x0: R.deck - 10, y0: F - R.top - 2, x1: R.x1, y1: F - R.end, walkOn: true };
+  add('rails', c0);
+  // THE FIRST PRESS PAYS AT ONCE: a row on the cliff up to its lip (out of the standing ball's magnet: the walk collects it), then
+  // a string along the ride (the way on, drawn in capsules) and a big one where it lets go
+  caps(R.top + 30, R.deck - 75, R.deck - 45, R.deck - 15);
+  const along = (x) => c0.y0 + ((c0.y1 - c0.y0) * (x - c0.x0)) / (c0.x1 - c0.x0) - 26;
+  for (let i = 0; i < 3; i++) add('capsules', { x: c0.x0 + 35 + i * 100, y: along(c0.x0 + 35 + i * 100) });
+  add('capsules', { x: c0.x0 + 535, y: along(c0.x0 + 535), big: true });
+  // A WALKER ON THE WIRE (owner, 13 Dec 2026: "an enemy on the first slide line in the first entering screen as an interest peak
+  // to go right"): it paces the cable's lower half in plain sight of the cliff, the one thing on the first screen that moves and
+  // is plainly a foe. Up there it has no footing: the ball that rides into it knocks it off the wire and takes no harm
+  // (`onRail`: game.js), so the only move the opening asks for cannot cost anything, and the first ride ends in the first kill.
+  // It stands where two of the ride's capsules hung (its own capsule drops in their place), and it is the stage's LAST foe in
+  // the list: the walkers after it keep the paces they were tested with (world.js seeds each foe's pace in list order)
+  const W0 = R.walker;
+  add('enemies', { type: 'patrol', onRail: true, x: c0.x0 + W0[0], y: along(c0.x0 + W0[0] + 20) + 26 - 40, x1: c0.x0 + W0[0], x2: c0.x0 + W0[1] });
   return l;
 };
 

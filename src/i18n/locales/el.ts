@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Αριστερό κουμπί ποντικιού",
+      'mouseRight': "Δεξί κουμπί ποντικιού"
     },
     'weapon': {
       'buster': "Βολτ Μπλάστερ",

@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Hiiren vasen painike",
+      'mouseRight': "Hiiren oikea painike"
     },
     'weapon': {
       'buster': "Volttiblasteri",

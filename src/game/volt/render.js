@@ -57,7 +57,7 @@ export const RC_REF = RC; // the live palette, for hazardsRender.js
 export const TUT_TEXT = { hold: 'HOLD', tap: 'TAP', walljump: 'WALL JUMP' };
 /** The device the world's own hints are drawn for (TutorialLayer sets it): a touch pad on screen shows its button, not a mouse. */
 // (locked: a touch charge waiting for its tap — touchCharge.js: the world's HOLD hint for that skill says TAP then)
-export const HINT_MODE = { touch: false, keys: { beam: 'J', radial: 'K', dash: 'E', right: 'D', jump: '' }, locked: { beam: false, radial: false } };
+export const HINT_MODE = { touch: false, keys: { beam: 'E', radial: 'Shift', dash: 'R', right: 'D', jump: '' }, locked: { beam: false, radial: false } };
 // the canvas labels' font stack: the host sets it per language (i18n/localeDirection.fontStackFor), so a
 // language Russo One does not fully cover never mixes two fonts inside one word
 export const CANVAS_FONT = { stack: "'Russo One','Segoe UI',system-ui,sans-serif" };
@@ -1817,7 +1817,8 @@ const drawSigns = (ctx, world, time) => {
     const painted = sprite('ui/sign-' + sg.kind);
     if (painted) {
       drawSprite(ctx, painted, x, y, 128 / painted.meta.h, 1, 'feet');
-      if (sg.kind === 'dash' && !HINT_MODE.touch) drawDashKey(ctx, x + 34, y - 74, time); // the player's own dash key on its corner
+      // the player's own key on its corner: the dash's, and (13 Dec 2026, for a laptop without a mouse) the burst's and the shot's
+      if (!HINT_MODE.touch && SIGN_KEY[sg.kind]) drawSignKey(ctx, x + 34, y - 74, time, SIGN_KEY[sg.kind]);
       if (sg.kind === 'charge') drawChargeTag(ctx, x - 46, y - 36, time); // the HOLD: the hero's own charge ring filling, hung on its corner
       continue;
     }
@@ -1847,6 +1848,7 @@ const drawSigns = (ctx, world, time) => {
     if (sg.kind === 'dash') drawDashSignFace(ctx, x, by + bob, bw, bh, time);
     if (sg.kind === 'burst') drawBurstSignFace(ctx, x, by + bob, bw, bh, time);
     if (sg.kind === 'charge') drawChargeSignFace(ctx, x, by + bob, bw, bh, time);
+    if (!HINT_MODE.touch && SIGN_KEY[sg.kind] && sg.kind !== 'dash') drawSignKey(ctx, x + bw / 2 - 5, by + bob + bh - 3, time, SIGN_KEY[sg.kind]); // (the dash's face draws its own)
     ctx.restore();
   }
 };
@@ -1906,13 +1908,16 @@ const drawDashSignFace = (ctx, x, by, bw, bh, time) => {
     ctx.fillStyle = '#ffd23a'; ctx.fillRect(x - 28, by + bh / 2 - 4, 30, 8);
     ctx.beginPath(); ctx.arc(x + 12, by + bh / 2, 11, 0, TAU); ctx.fill();
   }
-  if (!HINT_MODE.touch) drawDashKey(ctx, x + bw / 2 - 5, by + bh - 3, time);
+  if (!HINT_MODE.touch) drawSignKey(ctx, x + bw / 2 - 5, by + bh - 3, time, 'dash');
 };
-/** The dash key as a keycap, centred on (cx, cy). */
-const drawDashKey = (ctx, cx, cy, time) => {
-  const key = String(HINT_MODE.keys.dash || 'E'), pulse = 0.5 + 0.5 * Math.sin(time * 4);
+/** The skill a post sign teaches, for the key on its corner. */
+const SIGN_KEY = { dash: 'dash', burst: 'radial', charge: 'beam' };
+/** A skill's key as a keycap (the player's own: rebinding and keyboard layout included), centred on (cx, cy). */
+const drawSignKey = (ctx, cx, cy, time, skill) => {
+  const key = String(HINT_MODE.keys[skill] || { dash: 'R', radial: 'Shift', beam: 'E' }[skill]), pulse = 0.5 + 0.5 * Math.sin(time * 4);
   ctx.save(); ctx.font = `bold 20px ${CANVAS_FONT.stack}`;
-  const kw = Math.max(34, ctx.measureText(key).width + 18), kx = cx - kw / 2, ky = cy - 17;
+  // (a word — "Shift" — grows to the right, off the sign's face: its left edge stays where a letter's cap begins)
+  const kw = Math.max(34, ctx.measureText(key).width + 18), kx = cx - 17, ky = cy - 17;
   roundRect(ctx, kx, ky + 4, kw, 34, 7); ctx.fillStyle = INK_LINE; ctx.fill();
   roundRect(ctx, kx, ky, kw, 34, 7); ctx.fillStyle = pulse > 0.6 ? '#ffd23a' : '#fffdf2'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK_LINE; ctx.stroke();
   ctx.fillStyle = INK_LINE; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(key, kx + kw / 2, ky + 18);
@@ -4027,6 +4032,7 @@ const drawBestGhost = (ctx, g, time, view, dpr, h) => {
 const drawAttract = (ctx, a, p, time, view, dpr) => {
   ctx.save(); ctx.globalAlpha = a.a;
   drawBestGhost(ctx, a, time, view, dpr, p.h);
+  if (a.keys === false) { ctx.restore(); return; } // (the coach's own keys are over the ball: game.js _attractState)
   const keys = [{ label: '▶', w: 40 }, { label: String(HINT_MODE.keys.right || 'D'), w: 40 }, { label: String(HINT_MODE.keys.jump || ''), w: HINT_MODE.keys.jump ? 40 : 96 }];
   const gap = 8, total = keys.reduce((s, k) => s + k.w, 0) + gap * (keys.length - 1) + 14;
   let x = p.cx - total / 2;
@@ -4268,7 +4274,8 @@ const drawTutorial = (ctx, world, time, view) => {
     // THE PAINTED INPUT (owner, 3 Dec 2026: the hint still drew its own line mouse): the painted mouse with the held button
     // lit on a keyboard, the painted touch button's icon on a touch pad; the line drawing only while neither is loaded
     // ...and beside it, painted too, WHAT it fires (the touch button's own icon: the beam, the discharge), and on a keyboard
-    // the key itself as a keycap (owner, 3 Dec 2026: "read it from images, not just the mouse key"; the J and the K were missing)
+    // the key itself as a keycap (owner, 3 Dec 2026: "read it from images, not just the mouse key"). Since 13 Dec 2026 those keys
+    // are E and Shift: a laptop without a mouse plays from the keycap alone
     const art = HINT_MODE.touch ? sprite(left ? 'ui/ctl-beam' : 'ui/ctl-burst') : sprite(left ? 'ui/mouse-left' : 'ui/mouse-right');
     if (art) {
       ctx.save(); ctx.translate(tut.x, tut.y);
@@ -4280,7 +4287,7 @@ const drawTutorial = (ctx, world, time, view) => {
         else if (!left) { ctx.strokeStyle = RC.radial; ctx.lineWidth = 3; ctx.stroke(); }
       } else {
         // the keycap, left of the mouse: the player's own key (rebinding and keyboard layout included: TutorialLayer sets it)
-        const key = String((left ? HINT_MODE.keys.beam : HINT_MODE.keys.radial) || (left ? 'J' : 'K'));
+        const key = String((left ? HINT_MODE.keys.beam : HINT_MODE.keys.radial) || (left ? 'E' : 'Shift'));
         ctx.font = `bold 22px ${CANVAS_FONT.stack}`;
         const kw = Math.max(40, ctx.measureText(key).width + 22), kx = -ww / 2 - 18 - kw, ky = -24;
         ctx.globalAlpha = 0.95 * clear;

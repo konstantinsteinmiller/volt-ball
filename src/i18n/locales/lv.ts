@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "Peles kreisā poga",
+      'mouseRight': "Peles labā poga"
     },
     'weapon': {
       'buster': "Volt blasteris",

@@ -248,7 +248,9 @@ export default {
       'tab': "Tab",
       'enter': "Enter",
       'caps': "Caps Lock",
-      'backspace': "Backspace"
+      'backspace': "Backspace",
+      'mouseLeft': "マウスの左ボタン",
+      'mouseRight': "マウスの右ボタン"
     },
     'weapon': {
       'buster': "ボルトバスター",

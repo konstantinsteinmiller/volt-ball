@@ -15,6 +15,7 @@ export const lint = (lv) => {
   const out = []
   const sx = lv.spawn.x, sy = lv.spawn.y
   for (const e of lv.enemies || []) {
+    if (e.onRail) continue // (a walker on a storm cable: any touch of the ball knocks it off and costs nothing — game.js; it is no threat)
     const ex = e.x1 != null ? Math.min(Math.abs(e.x1 - sx), Math.abs(e.x2 - sx), Math.abs(e.x - sx)) : Math.abs(e.x - sx)
     if (ex < SAFE_RADIUS && Math.abs(e.y - sy) < 300) out.push(`enemy ${e.type} ${Math.round(ex)} from spawn`)
   }

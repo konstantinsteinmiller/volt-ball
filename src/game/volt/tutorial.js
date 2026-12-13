@@ -35,6 +35,7 @@
 
 import { TUNING } from './tuning.js';
 import { Player } from './player.js';
+import { stepGrind, catchRail } from './rails.js';
 import { SPARK_OPEN as SO } from './levels.js';
 
 const T = TUNING;
@@ -102,6 +103,9 @@ export const recordGhost = (world, start, policy, goal, maxT = 3) => {
   p.onGround = !!start.onGround;
   if (start.airJumps != null) p.airJumps = start.airJumps;
   const input = { moveDir: 0, beamHeld: false, radialHeld: false };
+  // (the cables carry the ghost as they carry the ball: on Spark's cliff the "move" ghost rolls onto the first ride, it does not
+  // drop off the lip — rails.js needs no more of the game than this)
+  const sim = { player: p, world, input, juice: {}, audio: {} };
   const st = { t: 0 }, frames = [];
   let press = null, ok = false;
   for (let i = 0; i < maxT * 120; i++) {
@@ -109,7 +113,7 @@ export const recordGhost = (world, start, policy, goal, maxT = 3) => {
     input.moveDir = c.move | 0;
     if (c.jump) { p.tryJump(); press = 'jump'; }
     if (c.dash) { p.tryDash(); press = 'dash'; }
-    p.update(STEP, input, world);
+    if (!stepGrind(sim, STEP)) { p.update(STEP, input, world); catchRail(sim); }
     st.t += STEP;
     const end = goal(p);
     if (i % 2 === 0 || end) {
@@ -127,7 +131,8 @@ const once = (st, k) => (st[k] ? false : (st[k] = true));
 /** The wall-jump shaft of a stage (`level.chimney`: its inner faces x0..x1, its floor and the height of its top), or null. */
 const chimneyOf = (w) => w?.level?.chimney || null;
 export const DEMOS = {
-  move: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true }, () => ({ move: 1 }), (q) => q.x > p.x + 230, 1.4),
+  // (a ghost that has rolled onto a cable rides it to its end: on Spark's cliff the answer to "move" is the whole first ride)
+  move: (w, p) => recordGhost(w, { x: p.x, y: p.y, onGround: true }, () => ({ move: 1 }), (q) => q.x > p.x + 230 && !q.grind, 2.6),
   // the chimney: toward a wall, jump, kick off it to the other, and over the top onto the ledge
   walljump: (w) => {
     const c = chimneyOf(w);
