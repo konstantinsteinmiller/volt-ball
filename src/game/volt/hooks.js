@@ -25,8 +25,9 @@
 import { SPARK_OPEN as SO, SPARK_RIDE, sparkX } from './levels.js';
 
 export const HOOK = {
-  /** The ship is set off when the ball gets this far (the end of the opening's slabs: ~15–25 s in). */
-  shipAt: SO - 420,
+  /** The ship is set off when the ball gets this far: past the knee-high block, at the foot of the steps up to the lookout (Spark was
+   *  rebuilt on the jump after the 0.11.0 fit tests: the ball looks up from the steps). */
+  shipAt: SO - 680,
   /** Seconds the ship takes to cross the view. */
   shipCross: 4.2,
   /** The drone's hover: its top (Spark's floor is at 720, the drone 36 tall, the capsule under it 34 more, its bob ±26): the
@@ -44,14 +45,14 @@ export const HOOK = {
   critterHop: 0.55
 };
 
-/** Where the critter waits, in order (feet positions): the opening's slabs, the run-in, the gate's top, past the pit, past the
- *  crystal, the double-jump ledge and its end, the first cable's end, the far plateau, the first pillar (firstHour.js SPARK). The
- *  last one is where it is caught. */
+/** Where the critter waits, in order (feet positions): the block, the lookout, past the dip, the run-in, past the first pit, past the
+ *  crystal, the stepping stone, the double-jump ledge and its end, the far plateau past the crumbling stones, the first pillar
+ *  (firstHour.js SPARK, rebuilt on the jump after the 0.11.0 fit tests). The last one is where it is caught. */
 // (written in Spark's own numbers, like the stage: `sparkX` adds the first ride's lead)
 export const CRITTER_PATH = [
-  { x: 420, y: 664 }, { x: 640, y: 612 }, { x: 870, y: 580 }, { x: 1070, y: 630 }, { x: 1160, y: 720 },
-  { x: 1645, y: 610 }, { x: 1900, y: 720 }, { x: 2330, y: 720 }, { x: 3080, y: 520 }, { x: 3440, y: 520 },
-  { x: 3896, y: 580 }, { x: 4660, y: 600 }, { x: 4980, y: 600 }
+  { x: 360, y: 664 }, { x: 790, y: 580 }, { x: 1100, y: 650 }, { x: 1300, y: 720 },
+  { x: 1920, y: 720 }, { x: 2330, y: 720 }, { x: 2560, y: 660 }, { x: 3080, y: 520 }, { x: 3440, y: 520 },
+  { x: 4600, y: 600 }, { x: 4980, y: 550 }
 ].map((q) => ({ x: sparkX(q.x), y: q.y }));
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -332,8 +333,8 @@ const stepShip = (g, dt, seen) => {
     seen.add('ship');
     const speed = (v.w + 520) / HOOK.shipCross;
     // the drone settles a little ahead of the ball, well inside the view (clear of a phone's action buttons at its right edge),
-    // on the run-in (never past the floor the second cable lets go over, SO + 400)
-    const dropX = Math.min(SO + 70, Math.max(v.camX + v.w * 0.56, p.cx + 160));
+    // on the run-in past the lookout and its dip (never over the steps: the drone hovers at floor height)
+    const dropX = Math.max(SO + 20, Math.min(SO + 70, Math.max(v.camX + v.w * 0.56, p.cx + 160)));
     h.ship = { x: v.camX - 260, y: v.camY + v.h * 0.14, vx: speed, t: 0 };
     h.dropX = dropX; h.state = 'cross';
     g.an?.hook('seen');

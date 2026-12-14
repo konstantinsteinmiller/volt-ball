@@ -192,7 +192,7 @@ describe("a ledge is not a wall to kick off (Spark's double-jump ledge, on touch
     const g = makeGame(SPARK_AT), p = g.player, top = 720 - SPARK.ledgeV
     g.introT = 0; g.tut.retire(); g.tips.retire(); g.world.enemies = []
     g.touchPlay = touch
-    p.reset(SPARK.ledge - 320, 678, 1)
+    p.reset(SPARK.ledge - 195, 678, 1) // (the floor before it: past the stepping stone's pit)
     let t1 = null, second = false, up = false
     for (let t = 0; t < 4 && !up; t += DT) {
       g.uiMove = 1

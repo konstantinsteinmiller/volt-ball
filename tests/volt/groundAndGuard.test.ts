@@ -7,7 +7,7 @@
 //  - walls felt like they would not hold: a jump just after leaving a wall is still the wall jump (the 0.12 s grace).
 import { describe, expect, it } from 'vitest'
 import { makeGame, DT } from './bossBot'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, sparkX } from '@/game/volt/levels.js'
 import { TUNING } from '@/game/volt/tuning.js'
 import { guardBlinkColour, GUARD_BLINK, slickBand } from '@/game/volt/render.js'
 
@@ -16,12 +16,12 @@ const setup = (spec, dx = 260, lift = 0) => {
   const g = makeGame(0)
   g.introT = 0; g.tut.retire?.()
   const w = g.world, p = g.player
-  const x = w.spawn.x + 900 + dx
+  const x0 = sparkX(1200), x = x0 + dx // (Spark's open run-in floor: firstHour.js, rebuilt on the jump)
   // the real floor under the foe (stage 1's ground top)
   const floor = Math.min(...LEVELS[0].platforms.filter((q) => !q.wall && q.x <= x && q.x + q.w >= x + 40 && q.y > w.spawn.y).map((q) => q.y))
   const h = spec.h ?? 40
   w.load({ ...LEVELS[0], enemies: [{ x, y: floor - h - lift, w: 40, h, ...spec }], traps: [], strikes: [], chase: null, mechs: [] })
-  p.reset(w.spawn.x + 900, floor - p.h, 1); p.volt = 100; p.onGround = true
+  p.reset(x0, floor - p.h, 1); p.volt = 100; p.onGround = true
   const e = w.enemies[0]
   // every shot the foes fire, counted as it is fired (one that hits the ball leaves the list)
   const fired = []; const push = w.projectiles.push.bind(w.projectiles)

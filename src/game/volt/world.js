@@ -78,7 +78,7 @@ export class World {
     }));
     this.doors = level.doors.map((d) => ({ ...d, open: !!d.shutter })); // (a summit's shutter stands open until the ball is up: game.js _summits)
     this.switches = level.switches.map((s) => ({ ...s, on: false }));
-    this.traps = level.traps.map((t) => ({ ...t, armed: true }));
+    this.traps = level.traps.map((t) => ({ ...t, armed: !t.power })); // (a powered strip sleeps until its beat)
     // charged fields (the dash lesson): floor and ceiling arc into each other; only a dash crosses (game.js _hazards)
     this.zaps = (level.zaps || []).map((z) => ({ ...z, flash: 0 }));
     this.capsules = level.capsules.map((c) => ({ ...c, w: c.big ? 30 : 22, h: c.big ? 30 : 22, taken: false, bob: Math.random() * 6 }));
@@ -171,6 +171,12 @@ export class World {
     for (const s of this.switches) if (s.bside === id) { s.on = false; s.onAt = undefined; }
     for (const p of this.platforms) if (p.bside === id && p.crumble) { p.off = false; p.shakeT = 0; p.backT = 0; }
     this.projectiles = [];
+  }
+
+  /** A life comes back: every crumbled stone is whole again (outside the B-side rooms, which make their own puzzle again). A ball
+   *  set down before a row of crumbling stones over a drop would otherwise walk onto the gap the last fall left (Spark's twist). */
+  wholeAgain() {
+    for (const p of this.platforms) if (p.crumble && !p.bside) { p.off = false; p.shakeT = 0; p.backT = 0; }
   }
 
   solids() {
@@ -283,6 +289,10 @@ export class World {
 
   update(dt) {
     this.time += dt;
+    // A BOSS ARENA CHANGES WITH ITS BARS (level-design-philosophy.md: a fight walks the four beats too): a lift or a trap whose
+    // `power` is `armorN` wakes once the boss has N bars or fewer left, and stays awake
+    if (this.boss) for (let n = Math.max(0, this.boss.armor | 0); n <= 9; n++) this.powered['armor' + n] = true;
+    for (const p of this.platforms) if (p.crumbleOn && !p.crumble && this.powered[p.crumbleOn]) p.crumble = true; // (a perch that turns to a crumbling slab)
     // moving platforms (roadmap #11): oscillate between base and (move.x2,move.y2)
     for (const p of this.platforms) {
       if (!p.move) continue;
@@ -299,9 +309,10 @@ export class World {
     }
     // traps: timed ones toggle armed
     for (const t of this.traps) {
+      if (t.power && !this.powered[t.power]) { t.armed = false; continue; } // (a dormant strip: its arena beat has not come yet)
       if (t.period > 0) {
         const ph = ((this.time + t.phase) % t.period) / t.period;
-        t.armed = ph < 0.6;
+        t.armed = ph < (t.duty ?? 0.6);
       }
     }
     // a door that waits for a foe to fall (the stage 7 foreman)

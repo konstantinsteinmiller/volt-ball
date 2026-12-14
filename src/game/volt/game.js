@@ -1611,7 +1611,7 @@ export class Game {
     for (const n of w.nets) {
       if (n.done || !(w.level?.gentle || n.always)) continue; // (`always`: a net on a stage that is not gentle — Threshold's cliff)
       const by = p.cx > n.x - 140 && p.cx < n.x + n.w + 160;
-      if (by && feet < n.top + 6) { n.done = true; continue; } // they topped it: no net here this attempt
+      if (by && feet < n.top + 6 && p.onGround) { n.done = true; continue; } // they topped it: no net here this attempt (standing up there: a jump off a stone nearby that only arcs as high is not a climb)
       if (p.alive && !p.ride && by && feet > n.top + 40 && feet <= n.y + 4) n.t += dt;
       if (n.t >= (n.after ?? NET_AFTER)) this._raiseNet(n); // (a climb's chimney: ROOM_HELP)
     }
@@ -1923,7 +1923,7 @@ export class Game {
   _toBeacon(tap) {
     const p = this.player, x = tap.x - p.w / 2, y = tap.y - p.h;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(x, y, this.world.facing); resetChase(this.world, x); resetMechs(this.world, x); resetFoes(this.world);
+    p.reset(x, y, this.world.facing); resetChase(this.world, x); resetMechs(this.world, x); resetFoes(this.world); this.world.wholeAgain?.();
     p.volt = GT.gridMin; p.invuln = 1.5;
     this.cp = { x, y }; this.cpUsed = false;
     this.phase = 'playing'; this.host.onPhase?.('playing');
@@ -2019,7 +2019,7 @@ export class Game {
     this.cpUsed = true;
     const cp = this.cp || this.world.spawn;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world); this.world.wholeAgain?.();
     // (a stage with a Volt floor, Threshold: back above its line, or the gold the ball fell from is not there to stand on)
     p.volt = Math.max(this.world.level?.gentle ? GT.gentleVolt : GT.checkpointVolt, this.world.thresholdLine ? this.world.thresholdLine + 10 : 0);
     p.invuln = 1.0; // brief mercy invuln on respawn
@@ -2040,7 +2040,7 @@ export class Game {
     const p = this.player, cp = this.cp || this.world.spawn;
     this.continued = true;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player');
-    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
+    p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world); this.world.wholeAgain?.();
     p.volt = GT.voltMax; p.invuln = 1.5;
     this.phase = 'playing'; this.host.onPhase?.('playing');
     this._arrive();

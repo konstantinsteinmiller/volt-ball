@@ -1,7 +1,7 @@
 // @ts-nocheck — the bot drives engine internals the JS modules do not type
 // THE THREE STAGES BEFORE THE GUNNER (firstHour.js), walked by a bot on the real engine (stageBot.ts).
 import { describe, it, expect } from 'vitest'
-import { LEVELS } from '@/game/volt/levels.js'
+import { LEVELS, SPARK_OPEN } from '@/game/volt/levels.js'
 import { GAP, SPARK, SPARK_RIDE, YARD, sparkX } from '@/game/volt/firstHour.js'
 import { stageArt } from '@/game/volt/assetPlan.js'
 import { ESCORT_ART, escortJetFrame, SNOOZE, snoozeMark } from '@/game/volt/render.js'
@@ -214,12 +214,13 @@ describe("Spark's first ride: the ball arrives on a cliff, and the only way off 
 
 describe('Spark: the jump and the shot', () => {
   const SPARK_AT = at(1)
-  it('four beats: an opening with nothing that hurts, the first foe after the first 1000 units, the cables over the valley, the gate', () => {
+  it('four beats: an opening with nothing that hurts, the first foe after the first 1000 units, the crumbling stones over the abyss, the gate', () => {
     // (the walker on the first cable is no threat: the ball knocks it off — "Spark's first ride" above)
     const l = LEVELS[SPARK_AT], foes = l.enemies.filter((e) => !e.onRail).map((e) => e.x).sort((a, b) => a - b)
     expect(foes[0]).toBeGreaterThan(sparkX(1000)) // (the stage's own first 1000 units, behind its first ride)
     expect(l.marks.map((m) => m.id)).toEqual(['y1', 'y2', 'y3'])
-    expect(l.rails).toHaveLength(4) // (the first ride off the cliff, the cable over the slabs, the two over the valley)
+    expect(l.rails).toHaveLength(1) // (the first ride off the cliff: the stage after it is jumped, 14 Dec 2026)
+    expect(l.platforms.filter((q) => q.crumble)).toHaveLength(SPARK.stones.length)
     expect(l.signs.map((s) => s.kind)).toEqual(['double'])
     expect(l.zaps || []).toEqual([]); expect(l.switches || []).toEqual([])
   })
@@ -239,21 +240,49 @@ describe('Spark: the jump and the shot', () => {
     run(h, 0.05, () => ({ beam: true })); run(h, 0.6)
     expect(h.world.breakables.find((b) => b.x === SPARK.plug).alive).toBe(false)
   })
-  it('the valley: a ball that rolls off the ledge is caught by the first cable and set down on the second, which carries it up onto the far plateau — holding right, nothing else', () => {
+  // owner, 14 Dec 2026: "there are no gaps in the ground or anything that is remotely dangerous or worth playing around"
+  it('the ground has holes: real pits (no floor under them) in every beat after the opening, each one running jump wide', () => {
+    const l = LEVELS[SPARK_AT], ground = l.platforms.filter((q) => !q.wall && !q.crumble && q.y + q.h >= l.h - 1).sort((a, b) => a.x - b.x)
+    const holes = []
+    for (let i = 1; i < ground.length; i++) { const a = ground[i - 1].x + ground[i - 1].w, b = ground[i].x; if (b - a > 20) holes.push([a, b]) }
+    const lip = (u) => holes.some(([a]) => Math.abs(a - u) < 2)
+    expect(lip(SPARK.pit1[0]) && lip(SPARK.stone[0]) && lip(SPARK.stone[2]) && lip(SPARK.ledgeEnd)).toBe(true)
+    expect(holes.filter(([a]) => a > SPARK.far).length).toBeGreaterThanOrEqual(3) // (the conclusion's three: plateau, pillars, gate)
+    for (const [a, b] of holes) if (a < SPARK.abyss[0] || a > SPARK.abyss[1]) expect(b - a, 'hole at ' + a).toBeLessThanOrEqual(180)
+    expect(holes.filter(([a]) => a < SPARK_OPEN)).toEqual([]) // (the opening's dip has a floor: a miss there is one hop out)
+  })
+  it("the abyss: plain jumps at each stone's lip carry the ball over the crumbling stones to the plateau; a stone it stood on drops away and comes back", () => {
     const g = makeGame(SPARK_AT); quiet(g); g.world.enemies = []
-    const p = g.player
+    const p = g.player, stones = g.world.platforms.filter((q) => q.crumble)
     p.reset(SPARK.ledgeEnd - 200, 720 - SPARK.ledgeV - p.h, 1)
-    const rode = new Set()
-    let up = false
+    let up = false, dropped = 0
     run(g, 8, () => {
       p.volt = 100
-      if (p.grind) rode.add(g.world.rails.indexOf(p.grind.rail))
-      if (p.onGround && !p.grind && p.x > SPARK.far && Math.abs(p.y + p.h - (720 - SPARK.farV)) < 2) up = true
-      return up ? {} : { move: 1 }
+      dropped = Math.max(dropped, stones.filter((q) => q.off).length)
+      if (p.onGround && p.x > SPARK.far && Math.abs(p.y + p.h - (720 - SPARK.farV)) < 2) up = true
+      const ahead = g.world.platforms.some((q) => !q.off && !q.wall && p.x + p.w + 14 >= q.x && p.x + p.w + 14 <= q.x + q.w && Math.abs(q.y - (p.y + p.h)) < 4)
+      return up ? {} : { move: 1, jump: p.onGround && !ahead }
     })
-    expect([...rode].sort()).toEqual([1, 2])
     expect(up).toBe(true)
     expect(p.alive).toBe(true)
+    expect(dropped).toBeGreaterThanOrEqual(1)
+    run(g, TUNING.crumbleBack + 1)
+    expect(stones.every((q) => !q.off)).toBe(true)
+  })
+  it('a fall into the abyss costs two seconds: the ball is back on the ledge it jumped from, with every stone whole again', () => {
+    const g = makeGame(SPARK_AT); quiet(g); g.world.enemies = []
+    const p = g.player, stones = g.world.platforms.filter((q) => q.crumble)
+    p.reset(SPARK.ledgeEnd - 120, 720 - SPARK.ledgeV - p.h, 1)
+    run(g, 0.2, () => { p.volt = 100; return { move: 1 } })
+    stones[0].off = true; stones[0].backT = 5 // (the stone the jump would land on is down)
+    let died = false
+    const die = g._die.bind(g); g._die = () => { died = true; die() }
+    run(g, 3, () => { p.volt = 100; return died ? {} : { move: 1, jump: p.onGround && p.x + p.w > SPARK.ledgeEnd - 4 } })
+    expect(died).toBe(true)
+    expect(g.phase).toBe('playing')
+    expect(p.alive).toBe(true)
+    expect(p.x).toBeGreaterThan(SPARK.ledge); expect(p.x).toBeLessThan(SPARK.ledgeEnd)
+    expect(stones.every((q) => !q.off)).toBe(true)
   })
   it('the guardian tank: two taps open the gate; a ball that stands before it 25 s without a hit has the storm fell it', () => {
     const g = makeGame(SPARK_AT); quiet(g)

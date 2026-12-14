@@ -27,7 +27,7 @@ import { threshold } from './secondAct.js';
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 29;
+export const LEVELS_REV = 30;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -79,7 +79,7 @@ export const LEVELS = [
   mk(gapRun()),         // ── 2 ── GAP RUN — the dash
   mk(generatorYard()),  // ── 3 ── GENERATOR YARD — the burst, and the robot
 
-  // ── 3 ── BOSS I: GUNNER — height is safety, height is damage ──────────────
+  // ── 3 ── BOSS I: GUNNER — height is safety, height is damage (the arena changes with every bar: below) ──
   // The gunner sways across the ceiling; a Max Power band only reaches it from
   // the high perches. Two wall-top perches (wall-jump the arena walls) join the
   // mid ones, so the fight is: climb, charge, jump the volley, release.
@@ -90,6 +90,19 @@ export const LEVELS = [
     // stone. The floating ones keep their centres, the wall-top ones stay against their walls.
     for (const p of l.platforms) if (!p.wall && !p.bound && p.w < l.w * 0.8) { p.x += p.w * 0.15; p.w *= 0.7; }
     l.platforms.push({ x: 24, y: 200, w: 77, h: 20 }, { x: 1299, y: 200, w: 77, h: 20 });
+    // THE ARENA WALKS THE FOUR BEATS WITH THE BARS (owner, 14 Dec 2026: platforming in every stage of the first five minutes;
+    // level-design-philosophy.md). world.js powers `armorN` once the Gunner has N bars or fewer left.
+    //   introduce (4 bars)  the side perches are LIFTS: they ride from a hop off the floor up beside the high perches, so
+    //                       height, which is damage here, is a ride away
+    //   develop (3)         the centre perch starts to sway: its landing moves
+    //   twist (2)           the high perches turn to CRUMBLING slabs: a climber charges on a lift and has to keep hopping up
+    //                       there (they come back). The floor is left as it was: spike strips there cost a floor player who only
+    //                       taps more lives than the fight can spare (bossFight.test, 14 Dec 2026)
+    //   conclude (1)        all of it at once, under its tightest volley
+    const mid = (p) => !p.wall && !p.bound && p.y === 500, centre = l.platforms.find((p) => !p.wall && !p.bound && p.y === 380);
+    for (const p of l.platforms.filter(mid)) { p.y = 560; p.move = { x2: p.x, y2: 330, period: 5.2, phase: p.x < 700 ? 0 : 2.6 }; }
+    centre.move = { x2: centre.x + 230, y2: centre.y, period: 4.6 }; centre.power = 'armor3';
+    for (const p of l.platforms.filter((q) => !q.wall && !q.bound && q.y === 280)) p.crumbleOn = 'armor2';
     l.bossName = 'GUNNER'; l.bossTitle = 'artillery core · unit 01';
     // 4 health bars (0.10.3 report, action A: with 6, 22 % of phone players won): every shot wears them down in proportion
     // to its charge (chips count); each bar torn off still tightens its volley.

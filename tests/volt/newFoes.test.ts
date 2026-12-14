@@ -11,8 +11,9 @@ const setup = (type, dx = 220, extra = {}) => {
   const g = makeGame(0)
   g.introT = 0; g.tut.retire?.()
   const w = g.world, p = g.player
-  // (the open floor past Spark's slabs — 1010 in the stage's own numbers, where this always stood — and 8 above it, as a spawn is)
-  const floor = 712, x0 = sparkX(1010)
+  // (the open run-in floor past Spark's lookout — 1200 in the stage's own numbers since the stage was rebuilt on the jump — and 8
+  // above it, as a spawn is)
+  const floor = 712, x0 = sparkX(1200)
   const spec = { type, x: x0 + dx, y: floor - 50, ...extra }
   w.load({ ...LEVELS[0], enemies: [spec], traps: [], strikes: [], chase: null, mechs: [] })
   p.reset(x0, floor - p.h, 1); p.volt = 100; p.onGround = true

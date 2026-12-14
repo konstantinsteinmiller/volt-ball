@@ -184,24 +184,8 @@ describe("B. Gap Run: a storm fan at the end of the canyon's low road", () => {
 // (owner, 12 Dec 2026: most players walked below the cable that ran in from a pylon by the spawn. The spawn stands on a cliff
 // now and the first cable leaves its lip — firstHour.test.ts walks it; the cable over the run-in begins at a pylon before the
 // first slab. The numbers here are Spark's own; `X` adds the first ride's lead)
-describe('C. Spark: a cable at the spawn, and the power line over the slabs', () => {
-  it('a cable starts within a walk of the spawn; the one over the slabs is out of a plain jump from the floor, the slabs reach it', () => {
-    const l = LEVELS[SPARK], first = l.rails.find((q) => q.walkOn), r = l.rails[0]
-    expect(first.x0).toBeLessThan(l.spawn.x + 250) // (a short walk: under a second)
-    expect(r.x0).toBe(X(480)); expect(r.walkOn).toBeFalsy()
-    for (let x = r.x0; x < X(560); x += 20) expect(720 - 149 - railY(r, x), `x ${x}`).toBeGreaterThan(20) // (feet at a jump's top, under it)
-    expect(612 - 149).toBeLessThan(railY(r, X(640))) // (a jump off the first slab goes up through it, and is caught coming down)
-  })
-  it('a jump off the first slab is caught by it on the way down, and it carries the ball on past the walker', () => {
-    const g = makeGame(SPARK); quiet(g); g.world.enemies = []
-    g.player.reset(X(600), 612 - 42, 1)
-    let rode = false
-    run(g, 0.6, (gg, t) => ({ move: 1, jump: t < 0.05 }))
-    run(g, 2.4, (gg) => { if (gg.player.grind) rode = true; return { move: 1 } })
-    expect(rode).toBe(true)
-    expect(g.player.cx).toBeGreaterThan(X(1400))
-  })
-})
+// (C. Spark's power line over the slabs went when Spark was rebuilt on the jump, 14 Dec 2026; the cable at the spawn is the first
+// ride now: firstHour.test.ts)
 
 describe('analytics gaps (0.9.2 report)', () => {
   it("the stages' beats: room / S02 / y1–y3 once each, each with its seconds (and on Spark and Generator Yard too)", () => {

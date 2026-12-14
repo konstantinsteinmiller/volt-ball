@@ -52,19 +52,19 @@ describe('energy tanks', () => {
     step(g, 60)
     expect(g.player.alive).toBe(true)
   })
-  it("stage 1: the secret one lies in the valley under the storm cables, where a ball that drops off the first cable lands; the path's one is rolled over", () => {
+  it("stage 1: the secret one hangs over the third crumbling stone, where a jump straight up from the stone takes it; the path's one is rolled over", () => {
     const g = makeGame(0); g.introT = 0; g.tut.retire(); g.world.enemies = []
     const p = g.player, path = g.world.tanks.find((t) => t.id === 'p1'), secret = g.world.tanks.find((t) => t.id === 's1')
     // the path's: on the floor, in the way of a ball that only rolls right
     p.reset(path.x - 50, 720 - p.h, 1); g.uiMove = 1 // (just past the crystal plug)
     for (let t = 0; t < 1.5 && !path.taken; t += DT) g._step(DT)
     expect(path.taken).toBe(true)
-    // the secret: on the valley's floor, a step in from the ledge's end — stepping off the ledge (no cable caught) falls onto it
-    expect(secret.x).toBeGreaterThan(SPARK.valley[0]); expect(secret.x).toBeLessThan(SPARK.valley[0] + 120)
-    p.reset(SPARK.ledgeEnd - 30, 720 - SPARK.ledgeV - p.h, 1); g.uiMove = 1
-    for (let t = 0; t < 0.25; t += DT) g._step(DT)
-    g.uiMove = 0
-    for (let t = 0; t < 2.5 && !secret.taken; t += DT) { if (p.onGround) g.uiMove = Math.sign(secret.x - (p.x + p.w / 2)); g._step(DT) }
+    // the secret: in the air over the third stone (firstHour.js: the crumbling stones over the abyss), out of a running jump's way
+    const [u3, v3] = SPARK.stones[2]
+    expect(secret.x).toBeGreaterThan(u3); expect(secret.x).toBeLessThan(u3 + SPARK.stoneW)
+    p.reset(secret.x - p.w / 2, 720 - v3 - p.h, 1); p.onGround = true; g.uiMove = 0
+    g._jumpInput()
+    for (let t = 0; t < 1.2 && !secret.taken; t += DT) g._step(DT)
     expect(secret.taken).toBe(true)
     expect(g.prism_state.tanks).toBe(2)
     expect(p.alive).toBe(true)

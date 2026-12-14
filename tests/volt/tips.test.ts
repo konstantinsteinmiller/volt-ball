@@ -349,7 +349,7 @@ describe('the wall jump is taught to anyone the first-play lesson missed', () =>
     atBlock(g, 0)
     expect(g.tips.cur?.id).not.toBe('walljump')
   })
-  it('no stage before the Gunner shows it: not at a lone tall wall (the valley\'s near side on Spark), not at a low gate, not under the shaft\'s hanging walls', () => {
+  it('no stage before the Gunner shows it: not at a lone tall wall (Spark\'s double-jump ledge), not at a low block, not under the shaft\'s hanging walls', () => {
     const push = (lv, x, feet, move) => {
       const { g } = tipGame(lv, TIP_IDS.filter((id) => id !== 'walljump'))
       g.tut.retire?.()
@@ -357,8 +357,8 @@ describe('the wall jump is taught to anyone the first-play lesson missed', () =>
       for (let i = 0; i < 60; i++) step(g)
       return g.tips.cur?.id
     }
-    expect(push(0, SPARK.valley[0] + 1, 820, -1)).not.toBe('walljump') // 300 tall, and nothing to kick back to
-    expect(push(0, 1600 - 34 - 1, 720, 1)).not.toBe('walljump')          // Spark's low gate: one jump clears it, and it is slick
+    expect(push(0, SPARK.ledge - 34 - 1, 720, 1)).not.toBe('walljump')   // 200 tall, and nothing to kick back to
+    expect(push(0, SPARK.block - 34 - 1, 720, 1)).not.toBe('walljump')   // Spark's knee-high block: one jump clears it
     expect(push(YARD_AT, YARD.chimney[0] - 24 - 34 - 1, 720, 1)).not.toBe('walljump') // the shaft's wall hangs: a lintel to walk under
   })
 })

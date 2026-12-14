@@ -38,7 +38,8 @@ describe('the wall-jump safety net', () => {
     g.player.reset(x, y - g.player.h, 1); g.player.onGround = true
     return g
   }
-  // (Spark's nets stand at its two double-jump walls since the first-hour redesign: the ledge's foot and the valley's far wall)
+  // (Spark's net stands at its double-jump wall: the ledge's foot. The valley's far wall and its net went with the valley when
+  // the stage was rebuilt on the jump, 14 Dec 2026: the crumbling stones over the abyss end on the plateau, one plain jump up)
   it("Spark: 5 s at the foot of the double-jump ledge without topping it (8 s until the 0.10.3 report), and a spring rises that carries the ball onto it", () => {
     const n0 = LEVELS[0].nets[0]
     expect(n0.after).toBe(5)
@@ -57,20 +58,7 @@ describe('the wall-jump safety net', () => {
     }
     expect(top).toBe(true)
   })
-  it("Spark: the valley's far wall has one too, for a ball that fell off the cables and only ever jumps once", () => {
-    const n1 = LEVELS[0].nets[1], floor = n1.y
-    const g = atFoot(0, SPARK.far - 80, floor), p = g.player
-    for (let t = 0; t < n1.after + 1.5; t += DT) { p.volt = 100; g._step(DT) }
-    const pad = g.world.nets[1].pad
-    expect(pad).toBeTruthy()
-    let top = false
-    for (let t = 0; t < 4 && !top; t += DT) {
-      g.uiMove = p.y + p.h < n1.top + 4 ? 1 : (pad.x + pad.w / 2 - p.cx > 4 ? 1 : pad.x + pad.w / 2 - p.cx < -4 ? -1 : 0)
-      p.volt = 100; g._step(DT)
-      top = p.onGround && p.y + p.h <= n1.top + 2 && p.x > SPARK.far
-    }
-    expect(top).toBe(true)
-  })
+  it('Spark has that one net only', () => { expect(LEVELS[0].nets).toHaveLength(1) })
   it('a player who tops the ledge never gets one', () => {
     const g = atFoot(0, SPARK.ledge - 90, 720), n = g.world.nets[0]
     g.player.reset(SPARK.ledge + 60, 720 - SPARK.ledgeV - g.player.h, 1)
@@ -157,10 +145,10 @@ describe('Spark\'s attention hooks (hooks.js)', () => {
     expect(drone.y + drone.h).toBeGreaterThan(600) // down at the ball's height: a plain shot reaches it (below)
     expect(drone.y + drone.h + 34).toBeLessThanOrEqual(720) // ...and the capsule it carries never dips into the floor
     const before = g.world.capsules.length
-    // one real tap of the shot from the floor, facing it
-    p.reset(drone.x - 220, 678, 1); p.onGround = true; p.facing = 1; p.volt = 100
+    // one real tap of the shot from the floor, facing it (from the run-in ahead of it: behind it stand the lookout's dip and its far side)
+    p.reset(drone.x + 220, 678, -1); p.onGround = true; p.facing = -1; p.volt = 100
     g.setTouchHold('beam', true); for (let t = 0; t < 0.05; t += DT) g._step(DT); g.setTouchHold('beam', false)
-    for (let t = 0; t < 0.6; t += DT) { p.x = drone.x - 220; g._step(DT) }
+    for (let t = 0; t < 0.6; t += DT) { p.x = drone.x + 220; g._step(DT) }
     expect(drone.alive).toBe(false)
     expect(g.world.capsules.length - before).toBeGreaterThanOrEqual(HOOK.shower + 1)
     expect(ev).toContain('hook/S01/shot')

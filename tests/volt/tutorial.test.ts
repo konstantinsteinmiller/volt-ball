@@ -250,8 +250,8 @@ describe('first-play coach', () => {
     expect(g.tut.timeScale).toBe(1)
     expect(g.tut.render.dim).toBeLessThan(0.01)
     g.tut._end(); g.tut.done.add('move')
-    // pushed against the low gate (110 high: one jump clears it), never having jumped (the hop step before it is gone: 0.10.3 report, C)
-    g.player.x = SO + 600 - g.player.w - 1; g.player.y = 678; g.player.onGround = true; g.player.volt = 100
+    // pushed against the knee-high block (56 high: one jump clears it), never having jumped
+    g.player.x = SPARK.block - g.player.w - 1; g.player.y = 678; g.player.onGround = true; g.player.volt = 100
     for (let i = 0; i < 60 * (JUMP_WAIT - 0.3); i++) frame(g, { move: 1 })
     expect(g.tut.cur).toBe(null) // a moment to try the jump alone
     for (let i = 0; i < 60; i++) frame(g, { move: 1 })

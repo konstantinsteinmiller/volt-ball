@@ -121,7 +121,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.updrafts?.length, 'prop/vent');
   add(level.crystals?.length, 'prop/dashcrystal', 'prop/dashcrystal-spent');
   add(plats.some((p) => p.spring) || (level.nets || []).some((n) => level.gentle || n.always), 'prop/spring', 'prop/spring-squash'); // (a wall-jump net rises a spring)
-  add(plats.some((p) => p.crumble), 'prop/slab');
+  add(plats.some((p) => p.crumble || p.crumbleOn), 'prop/slab'); // (crumbleOn: a boss perch that turns to one mid-fight)
   add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');
   // art-todo 4b (2026-12-02): the hero's attacks are in every stage (beam body, muzzle, wall splash, the wave rings, the dial, the
   // burn marks and the burst's lock-on), and what each stage shows of the rest

@@ -8,30 +8,31 @@
 // shallow and has a way out on its far side, a ledge grows a spring pad, a charged field shorts out, a door's switch is thrown by the
 // storm, a wrecked robot comes back). The stage's own lesson is drawn on a post sign standing before it.
 //
-//   1 SPARK            the JUMP and the SHOT
-//        intro        THE FIRST RIDE: the ball arrives on a cliff, and the only way off it is the storm cable at its lip (walked
-//                     onto, never explained); it sets the ball down on a flat run of capsules, a knee-high block and three slabs
-//                     over one unbroken floor. A second cable carries a ball that climbs the slabs over the first walker
-//        development  the first foe, a step, the low gate, a shallow pit; a CRYSTAL plugs the way (the first shot: nothing fires
-//                     back); a ledge only a DOUBLE JUMP tops (a sign, a trail of capsules along its arc, a spring pad after 8 s)
-//        twist        the floor ends: two storm cables carry the ball over a valley at speed, the second one uphill; a fall into the
-//                     valley is safe and its way out is the second cable's low end
-//        conclusion   two pillars over a shallow pit, two walkers, and the guardian tank tied to the gate (the charged shot)
+//   1 SPARK            the JUMP and the SHOT (rebuilt on the jump after the 0.11.0 fit tests: level-design-philosophy.md)
+//        intro        THE FIRST RIDE: the ball arrives on the storm cable off a cliff and rides it down (walked onto, never
+//                     explained); a knee-high block under an arc of capsules, two steps up to a lookout (the airship crosses), and a
+//                     dip with a floor: the first gap, where a miss is one hop out
+//        development  the first foe on flat ground, the first REAL pit (a fall puts the ball back on the last ground it touched),
+//                     a CRYSTAL that plugs the way (the first shot: nothing fires back), a pit with a stepping stone under the
+//                     airship's drone, and a ledge only a DOUBLE JUMP tops (a sign, a capsule trail, a spring pad after 5 s)
+//        twist        the ledge ends over an abyss and the only stones across it crumble under the ball: keep jumping
+//        conclusion   a plateau, two pillars over pits at different heights, a walker, and the guardian tank tied to the gate
+//                     (the charged shot)
 //
 //   2 GAP RUN          the DASH
-//        intro        a charged field that only pushes the ball back, the dash on a sign before it, a big capsule behind it
+//        intro        a charged field that only pushes the ball back, the dash on a sign before it, a big capsule
 //        development  a pit under a low roof (no jump fits: the dash crosses; a fall is a hop out of its far side), a field that
-//                     bites, a charger, a gap wider than the jumps carry
+//                     bites, a REAL pit under the airship's drone, a charger, a gap wider than the jumps carry
 //        twist        the dash becomes flight: a chain of spark crystals over a canyon, each one giving the jump and the dash back,
-//                     to a high ledge and a cable down. The canyon floor is the low road
-//        conclusion   two fields in a row, then the Storm Flutter's yard
+//                     to a high ledge and a cable down. The canyon floor is the low road, with a chasm of its own to jump
+//        conclusion   two fields in a row and a real pit right after them (dash, then jump), then the Storm Flutter's yard
 //
 //   3 GENERATOR YARD   the BURST, and the ROBOT
 //        intro        a nest of sleeping red bugs round a capsule: one burst pops them all, nothing bites
-//        development  the airship drops three bugs that follow; a bunker whose switch only a burst reaches (loot, off the way on);
+//        development  the airship drops three bugs that follow, over a real pit; a bunker whose switch only a burst reaches (loot, off the way on);
 //                     the yard's door, whose switch stands behind it
 //        twist        the ride-in robot: a steel door, a generator, a lift, a deck
-//        conclusion   on foot again: bugs, a field, a crystal, and the armored turret at the gate (the full charge)
+//        conclusion   on foot again: bugs, the wall-jump shaft, a real pit, a field, a crystal, and the armored turret at the gate
 //
 // The stages are written whole, in their own numbers (no tower, passage or B-side is cut into them: levels.js).
 // tests/volt/firstHour.test.ts walks every beat with the real engine.
@@ -93,23 +94,35 @@ export const SPARK_RIDE = { lead: 980, deck: 330, top: 220, x1: 960, end: 80, wa
 export const sparkX = (u) => u + SPARK_RIDE.lead;
 
 /** Spark's opening ends here; the stage's first foe walks past it (tutorial.js and hooks.js read it too). */
-const OPEN0 = 1000;
+const OPEN0 = 1160;
 export const SPARK_OPEN = sparkX(OPEN0);
 
 // ── 1 ── SPARK — the jump and the shot ─────────────────────────────────────────────────────────────────────────────────────────
+// (0.11.0 fit tests, 14 Dec 2026: 44 % of all sessions never left Spark, they left evenly along it, and nobody died in it. Owner:
+// "the first 2 levels have like almost just a flat ground and some enemies placed along that, nothing incentivises the player to
+// jump on platforms or bridge a gap with a jump". The stage is rebuilt on the jump: level-design-philosophy.md)
 /** Where Spark's set pieces stand, in the stage's own numbers (the body below is written in them). */
 const SPARK0 = {
+  block: 300,            // the knee-high block: the first jump (the jump coach waits at it)
+  stairs: [[560, 70], [700, 140]], stairsEnd: 880, // two steps up to a lookout
+  dip: [880, 1040], dipFar: 70, // the safe gap: a fall into it is one jump out
+  pit1: [1700, 1850],    // the first real pit: one running jump, a capsule arc over it
   plug: 2140,            // the crystal across the way: the first shot
-  ledge: 2960, ledgeV: 200, ledgeEnd: 3480, // the double-jump ledge, and where it drops into the valley
-  valley: [3480, 4470],
-  far: 4470, farV: 120,  // the plateau the second cable sets the ball down on
-  pillars: [4920, 5200], // the two hop stones of the conclusion (each 120 wide)
-  gateFloor: 5320
+  stone: [2360, 2480, 2640, 2760], stoneV: 60, // a pit, a stepping stone, a pit (the drone hovers over it)
+  ledge: 2960, ledgeV: 200, ledgeEnd: 3480, // the double-jump ledge, and where it ends over the abyss
+  abyss: [3480, 4470],   // the twist: crumbling stones over a drop
+  stones: [[3600, 170], [3890, 200], [4180, 160]], stoneW: 170, // (a held-right running jump carries ~244: each stone catches it)
+  far: 4470, farV: 120,  // the plateau past the abyss
+  pillars: [[4900, 170], [5180, 110]], pillarW: 160, // the two hop stones of the conclusion, over pits
+  gateFloor: 5460
 };
 /** ...and in the world's (the coach, the critter and the tests read these). */
 export const SPARK = {
-  ...SPARK0, plug: sparkX(SPARK0.plug), ledge: sparkX(SPARK0.ledge), ledgeEnd: sparkX(SPARK0.ledgeEnd), valley: SPARK0.valley.map(sparkX),
-  far: sparkX(SPARK0.far), pillars: SPARK0.pillars.map(sparkX), gateFloor: sparkX(SPARK0.gateFloor)
+  ...SPARK0, block: sparkX(SPARK0.block), stairs: SPARK0.stairs.map(([u, v]) => [sparkX(u), v]), stairsEnd: sparkX(SPARK0.stairsEnd),
+  dip: SPARK0.dip.map(sparkX), pit1: SPARK0.pit1.map(sparkX), plug: sparkX(SPARK0.plug), stone: SPARK0.stone.map(sparkX),
+  ledge: sparkX(SPARK0.ledge), ledgeEnd: sparkX(SPARK0.ledgeEnd), abyss: SPARK0.abyss.map(sparkX),
+  stones: SPARK0.stones.map(([u, v]) => [sparkX(u), v]), far: sparkX(SPARK0.far),
+  pillars: SPARK0.pillars.map(([u, v]) => [sparkX(u), v]), gateFloor: sparkX(SPARK0.gateFloor)
 };
 
 /** Every key of a stage's things that is a place along it. */
@@ -123,70 +136,64 @@ const leadIn = (l, d) => {
 };
 
 export const spark = () => {
-  const S = SPARK0, R = SPARK_RIDE, { l, k, add, plat, caps, plug, beacon } = stage(1, 'Spark', 5920, { legend: ['move', 'jump', 'beam'] });
-  // INTRODUCTION: one unbroken floor (it runs back under the first ride to the cliff's foot: one piece, no seam). A running jump
-  // carries ~220 units, so each piece sits a whole jump past the last
-  k.ground(R.deck - R.lead, 1700 + R.lead - R.deck);
-  plat({ x: 300, y: 664, w: 120, h: 56 });               // a low block, one small hop
-  k.ledge(560, 108, 150);                                // a slab the ball walks under
-  k.ledge(790, 140, 150);                                // a higher one, a short hop from the first
-  k.ledge(1010, 90, 110);                                // and one on the way down
-  // one capsule on each piece (the row that paid the first press stands on the cliff now, and runs on along the first ride: below)
-  k.capsule(345, 86); k.capsule(635, 138); k.capsule(865, 170);
-  // THE SECOND CABLE (the ride, developed: the first one is walked onto, this one is earned by a jump): from a pylon before the
-  // first slab down over the first walker, to the floor before the low gate. Roll off the high slab and it catches the ball, a jump off the block or
-  // the first slab goes up through it and is caught coming down; from the floor a plain jump never reaches it
-  add('rails', { x0: 480, y0: 532, x1: OPEN0 + 400, y1: 632 });
-  // DEVELOPMENT: the first foe, alone on flat ground (one tap pops it); a step; the low gate (one plain jump clears its 110); a
-  // shallow pit with a capsule in it
-  // (0.10.3 report, action C: Spark's middle lost 17 % of all sessions, twice 0.9.3. The step that stood between this walker and
-  // the low gate is gone, the plug's storm bolt comes after 6 s, and past the plug the airship's drone is the one foe to try the
-  // shot on: the walker that stood under it is gone)
-  k.foe('patrol', 1240, 40, { x1: 1160, x2: 1370 });
-  plat({ x: 1600, y: 610, w: 90, h: 110, slick: true }); k.capsule(1645, 154);
-  k.pit(1700, 160, 100); k.capsule(1780, -70);
-  k.ground(1860, 1100);
+  const S = SPARK0, R = SPARK_RIDE, { l, k, add, plat, caps, plug, beacon } = stage(1, 'Spark', 6060, { legend: ['move', 'jump', 'beam'] });
+  // A capsule arc over a gap from u0 to u1, `v` the height it starts from: it draws the jump's shape and pays for it
+  const arc = (u0, u1, v = 0, rise = 110) => { const m = (u0 + u1) / 2; k.capsule(m - (u1 - u0) * 0.3, v + rise * 0.7); k.capsule(m, v + rise); k.capsule(m + (u1 - u0) * 0.3, v + rise * 0.7); };
+
+  // INTRODUCTION — the jump, where a miss costs nothing. The ride sets the ball down on flat ground (it runs back under the first
+  // ride to the cliff's foot: one piece, no seam); a knee-high block with an arc of capsules over it; two steps up to a lookout
+  // (the airship crosses as the ball climbs them: hooks.js shipAt); and the first gap, a dip with a floor: a ball that falls in
+  // hops out of its far side
+  k.ground(R.deck - R.lead, S.stairs[0][0] - (R.deck - R.lead));
+  plat({ x: S.block, y: F - 56, w: 120, h: 56 });
+  arc(S.block - 30, S.block + 150, 56, 70);
+  for (const [u, v] of S.stairs) k.ground(u, (S.stairs.find(([q]) => q > u)?.[0] ?? S.stairsEnd) - u, v);
+  k.capsule(S.stairs[0][0] + 70, S.stairs[0][1] + 40); k.capsule(S.stairs[1][0] + 90, S.stairs[1][1] + 40, true);
+  k.ground(S.dip[0], S.dip[1] - S.dip[0]);               // (the dip's floor is the stage's: 140 under the lookout)
+  arc(S.dip[0], S.dip[1], S.stairs[1][1], 60);
+  k.ground(S.dip[1], OPEN0 - S.dip[1], S.dipFar);
+  // DEVELOPMENT — the jump over real drops, and the shot. The run-in (the airship's drone settles over it), the first foe alone on
+  // flat ground (one tap pops it), then the first REAL pit: one running jump, a capsule arc over it. A fall costs two seconds: the
+  // ball comes back on the last ground it touched (game.js _die, a gentle stage)
+  k.ground(OPEN0, S.pit1[0] - OPEN0);
+  k.foe('patrol', 1480, 40, { x1: 1440, x2: 1620 });
+  arc(S.pit1[0], S.pit1[1]);
+  k.ground(S.pit1[1], S.stone[0] - S.pit1[1]);
   // THE CRYSTAL: it plugs the way, nothing fires back, and the shot's own button hangs in the air before it. One tap shatters it;
   // the energy tank behind it is the first one every player carries (the low-Volt helper shows what it does)
   k.hint(2010, 150, 'beam', { tap: true }); // (one tap shatters it: the hint shows the button pressed, not held — no ring, no word)
   plug(S.plug, 180, 25, 60, 6);
   add('tanks', { id: 'p1', x: 2262, y: 686 });
   k.capsule(2350, 40);
-  // the airship's drone to try the shot on (the mid-stage drop), a screen past the plug
-  add('drops', { x: 2600, y: F, x1: 2450, x2: 2750, kind: 'float' });
+  // a pit, a stepping stone, a pit — and the airship's drone hovering over it (the shot, or a jump past it)
+  arc(S.stone[0], S.stone[1]);
+  k.ground(S.stone[1], S.stone[2] - S.stone[1], S.stoneV);
+  arc(S.stone[2], S.stone[3], S.stoneV);
+  add('drops', { x: 2560, y: F, x1: 2420, x2: 2700, kind: 'float' });
+  k.ground(S.stone[3], S.ledge - S.stone[3]);
   // THE DOUBLE JUMP: a ledge 200 up (one jump rises 149). The sign shows two hops, three capsules trace the second one's arc, and a
   // spring pad rises at its foot for a ball that has stood there 5 s
-  k.sign(2770, 'double');
+  k.sign(2830, 'double');
   k.capsule(2850, 120); k.capsule(2895, 200); k.capsule(2935, 262);
   k.ground(S.ledge, S.ledgeEnd - S.ledge, S.ledgeV);
   add('nets', { x: S.ledge - 100, y: F, w: 100, top: F - S.ledgeV, after: 5 });
   k.capsule(3040, 240); k.capsule(3110, 240, true);
   k.foe('patrol', 3220, S.ledgeV + 40, { x1: 3180, x2: 3360 });
-  // TWIST: the floor ends. Two storm cables over a valley: the first catches a ball that rolls off the ledge and carries it down,
-  // the second takes it from the air and carries it UP the far side. Capsules on both, a few above them for a jump.
-  k.pit(S.valley[0], S.valley[1] - S.valley[0], 100);
-  const c1 = { x0: 3470, y0: 526, x1: 3900, y1: 580 }, c2 = { x0: 3990, y0: 710, x1: 4480, y1: 590 };
-  add('rails', c1); add('rails', c2);
-  const on = (c, x) => c.y0 + ((c.y1 - c.y0) * (x - c.x0)) / (c.x1 - c.x0) - 26;
-  for (const x of [3580, 3680, 3780]) add('capsules', { x, y: on(c1, x) });
-  add('capsules', { x: 3730, y: on(c1, 3730) - 150, big: true });
-  for (const x of [4110, 4210, 4310]) add('capsules', { x, y: on(c2, x) });
-  add('capsules', { x: 4260, y: on(c2, 4260) - 150 });
-  // the valley floor: a fall is safe. The second cable's low end is a plain jump up from it, the far wall a double jump (a spring
-  // pad rises at its foot after 8 s), and the stage's secret waits at its near end (the tank a player finds by falling)
-  add('tanks', { id: 's1', x: 3520, y: F + 100 - 34 });
-  caps(-70, 3700, 3840);
-  add('nets', { x: S.far - 100, y: F + 100, w: 100, top: F - S.farV, after: 8 });
-  // CONCLUSION: the far plateau (a beacon), two pillars, the gate floor. Each pillar is 120 wide and stands where one running
-  // jump off the edge before it comes down (a jump carries ~244, ~262 onto the lower one). Between them the floor is never
-  // deeper than one plain jump (100 and 70): a ball that drops off hops back up, it never needs the second jump down there
+  // TWIST — the ground gives way. The ledge ends over an abyss, and the only stones across it CRUMBLE a moment after the ball lands
+  // (they come back): keep jumping. Each gap is one plain jump. A big capsule hangs over the second stone and the stage's secret
+  // tank over the third, for a ball that dares to jump straight up from a stone that is about to fall
+  for (const [u, v] of S.stones) plat({ x: u, y: F - v, w: S.stoneW, h: 22, crumble: true });
+  let prev = [S.ledgeEnd, S.ledgeV];
+  for (const [u, v] of S.stones) { k.capsule((prev[0] + u) / 2, Math.max(prev[1], v) + 70); prev = [u + S.stoneW, v]; }
+  k.capsule((prev[0] + S.far) / 2, Math.max(prev[1], S.farV) + 70);
+  k.capsule(S.stones[1][0] + S.stoneW / 2, S.stones[1][1] + 170, true);
+  add('tanks', { id: 's1', x: S.stones[2][0] + 38, y: F - S.stones[2][1] - 190 });
+  // CONCLUSION — everything at once: the far plateau (a beacon), two pillars over pits at different heights (one running jump
+  // each, a big capsule on each), the gate floor, a walker, and the guardian tank tied to the gate (the charged shot)
   k.ground(S.far, 300, S.farV);
   beacon(4530, S.farV);
-  k.ground(4770, 150, 20);
-  k.ground(S.pillars[0], 120, S.farV); k.capsule(S.pillars[0] + 60, S.farV + 40, true);
-  k.ground(S.pillars[0] + 120, 160); k.capsule(S.pillars[0] + 200, 40);
-  k.ground(S.pillars[1], 120, 70); k.capsule(S.pillars[1] + 60, 110, true);
-  k.ground(S.gateFloor, 600);
+  for (const [u, v] of S.pillars) { k.ground(u, S.pillarW, v); k.capsule(u + S.pillarW / 2, v + 40, true); }
+  k.ground(S.gateFloor, l.w - S.gateFloor);
   beacon(S.gateFloor + 50);
   k.foe('patrol', S.gateFloor + 130, 40, { x1: S.gateFloor + 110, x2: S.gateFloor + 230 });
   k.capsule(S.gateFloor + 200, 30);
@@ -197,7 +204,7 @@ export const spark = () => {
   l.chargeHints = [{ x: S.gateFloor + 376, y: 520, bounce: true }];
   l.exit = { x: S.gateFloor + 490, y: 600, w: 56, h: 120 };
   // the stage's beats for the fit test's funnel (analytics.js mark: room / S01 / y1…y3 and the seconds there)
-  l.marks = [{ id: 'y1', x: 1100 }, { id: 'y2', x: S.valley[0] }, { id: 'y3', x: S.far }];
+  l.marks = [{ id: 'y1', x: OPEN0 }, { id: 'y2', x: S.abyss[0] }, { id: 'y3', x: S.far }];
   // ── THE FIRST RIDE, in front of all of the above (from here on the numbers are the world's) ──
   leadIn(l, R.lead);
   // the cliff the ball arrives on, flush with the stage's left wall (the floor under the cable is the opening's own: above)
@@ -228,9 +235,12 @@ export const spark = () => {
 export const GAP = {
   field: 1040,           // the first field: it only pushes back
   tunnel: [1560, 2260], pit: [1750, 1960],
+  drop: [2760, 2960],    // a REAL pit after the biting field: one running jump, or a dash off a jump (0.11.0 rebuild)
   gap: [3560, 4080],     // the gap the jumps do not carry (520: a double jump carries 483 at best)
-  canyon: [4300, 5300], crystals: [[4470, 150], [4700, 170], [4930, 190], [5160, 210]],
+  canyon: [4300, 5300], chasm: [4620, 4760], // (the low road has a drop of its own: a plain jump)
+  crystals: [[4470, 150], [4700, 170], [4930, 190], [5160, 210]],
   bluff: 220, bluffV: 250, // the bluff at the canyon's far end: the crystals' last hop lands on it, the fan lifts onto it
+  last: [6340, 6490],    // a real pit right after the second field: dash, then jump
   yard: 6520
 };
 export const gapRun = () => {
@@ -250,10 +260,12 @@ export const gapRun = () => {
   plat({ x: G.tunnel[0], y: F - 420, w: G.tunnel[1] - G.tunnel[0], h: 330, slick: true });
   k.pit(G.pit[0], G.pit[1] - G.pit[0], 90); k.capsule(1855, -60);
   k.ground(G.pit[1], 2340 - G.pit[1], -40); k.capsule(2060, -10);
-  k.ground(2340, G.gap[0] - 2340);
-  // DEVELOPMENT 2: a field that bites (lightly, on this stage), a drone from the airship, a charger on open ground
+  k.ground(2340, G.drop[0] - 2340); k.ground(G.drop[1], G.gap[0] - G.drop[1]);
+  // DEVELOPMENT 2: a field that bites (lightly, on this stage), then the stage's first REAL pit with the airship's drone over it (a
+  // fall puts the ball back on the last ground it touched: game.js _die), and a charger on the open ground past it
   field(2560, { drain: 10, fuse: 10 }); k.capsule(2700, 40);
-  add('drops', { x: 2950, y: F, x1: 2800, x2: 3100, kind: 'float' });
+  k.capsule(G.drop[0] + 50, 100); k.capsule((G.drop[0] + G.drop[1]) / 2, 140); k.capsule(G.drop[1] - 50, 100);
+  add('drops', { x: 2950, y: F, x1: 2800, x2: 3100, kind: 'float' }); // (over the pit's far lip: the taunt has cleared the sky by then)
   k.foe('charger', 3260, 40, { x1: 3140, x2: 3420, hp: 25 });
   k.capsule(3480, 40, true);
   // DEVELOPMENT 3: the gap. Two jumps fall short of its 520 whatever their timing, and so do a jump and a dash; a jump, a second
@@ -266,24 +278,27 @@ export const gapRun = () => {
   // are back. The chain ends on a high bluff (the stage's energy tank) with a storm cable down its far side. The canyon's floor
   // is the low road: capsules, two walkers, and at its end a STORM FAN against the bluff's wall that lifts the ball up onto the
   // same bluff. A fall costs nothing: both roads end at the tank and the ride
-  k.pit(G.canyon[0], G.canyon[1] - G.canyon[0], 130);
+  k.pit(G.canyon[0], G.chasm[0] - G.canyon[0], 130); k.pit(G.chasm[1], G.canyon[1] - G.chasm[1], 130); // (the chasm between: no floor)
+  k.capsule(G.chasm[0] + 40, -40); k.capsule((G.chasm[0] + G.chasm[1]) / 2, -10); k.capsule(G.chasm[1] - 40, -40);
   for (const [x, v] of G.crystals) add('crystals', { x, y: F - v });
   k.ground(G.canyon[1], G.bluff, G.bluffV);
-  k.ground(G.canyon[1] + G.bluff, l.w - G.canyon[1] - G.bluff);
+  k.ground(G.canyon[1] + G.bluff, G.last[0] - G.canyon[1] - G.bluff); k.ground(G.last[1], l.w - G.last[1]);
   // (a gentle one: it carries the ball up the wall at 380 a second and ends 10 over the bluff's lip, so the ball hops onto the
   // bluff's near end instead of sailing over the tank)
   add('updrafts', { x: G.canyon[1] - 110, y: F - G.bluffV - 10, w: 110, h: G.bluffV + 10 + 130, max: 380 });
   for (const v of [-70, 30, 130, 230]) k.capsule(G.canyon[1] - 55, v);
   add('tanks', { id: 's14', x: G.canyon[1] + 130, y: F - G.bluffV - 34 }); k.capsule(G.canyon[1] + 180, G.bluffV + 40, true);
   add('rails', { x0: G.canyon[1] + G.bluff - 8, y0: F - G.bluffV + 6, x1: 5790, y1: F - 80 }); // (it sets the ball down well before the next field)
-  caps(-100, 4500, 4750, 5000);
-  k.foe('patrol', 4640, -90, { x1: 4580, x2: 4840 });
+  caps(-100, 4500, 4850, 5000);
+  k.foe('patrol', 4460, -90, { x1: 4400, x2: 4580 });
   k.foe('patrol', 4990, -90, { x1: 4930, x2: 5110 });
-  // CONCLUSION: two fields in a row (the low road's check), a beacon, and the Storm Flutter's yard: the bird that taunts the hero
+  // CONCLUSION: two fields in a row (the low road's check), a real pit right after the second (dash, then jump), a beacon, and the
+  // Storm Flutter's yard: the bird that taunts the hero
   // comes down and fights for the gate. Three points; it rests on the floor at the yard's ends, long enough for a full charge.
   // Two low ledges to step out of a dive's lane on
   field(5960, { drain: 10, fuse: 10 }); k.capsule(6100, 40, true); field(6220, { drain: 10, fuse: 10 });
-  beacon(6400);
+  k.capsule((G.last[0] + G.last[1]) / 2, 130);
+  beacon(G.yard + 30);
   k.ledge(G.yard + 340, 110, 150); k.capsule(G.yard + 415, 140);
   k.ledge(G.yard + 760, 110, 150); k.capsule(G.yard + 835, 140);
   add('enemies', { x: G.yard + 1060, y: 380, type: 'flutter', guardian: true, id: 'gap-flutter', arena: { from: -1060, to: 200, rests: [-960, 140] } });
@@ -304,11 +319,12 @@ export const YARD = {
   nest: 1500,            // the sleeping bugs' pedestal
   bunker: 2700, door: 3600,
   suit: 4080, dock: 5660, deck: 5230, deckV: 170,
-  chimney: [6264, 6360], chimneyTop: 340
+  chimney: [6264, 6360], chimneyTop: 340,
+  pits: [[2420, 2560], [6430, 6550]] // two REAL pits (0.11.0 rebuild): one while the dropped bugs follow, one under the shaft's ledge
 };
 export const generatorYard = () => {
   const Y = YARD, { l, k, add, plat, caps, plug, field, beacon, bug } = stage(15, 'Generator Yard', 7840, { legend: ['radial', 'beam'], skillAt: { radial: 1180 } });
-  k.ground(0, l.w);
+  { let u = 0; for (const [a, b] of Y.pits) { k.ground(u, a - u); u = b; } k.ground(u, l.w - u); }
   // INTRODUCTION: two ledges with capsules, the burst on a sign, and the NEST: five red bugs asleep in an arc round a big capsule
   // on a pedestal. They never wake and never bite; a burst from the pedestal pops all five
   k.capsule(300, 30);
@@ -321,6 +337,8 @@ export const generatorYard = () => {
   // DEVELOPMENT 1: the airship crosses and drops three bugs round the ball: these follow, and nibble
   k.ledge(1880, 120, 140); k.capsule(1950, 150);
   add('drops', { x: 2200, y: F, x1: 2000, x2: 2400, kind: 'swarm' });
+  // ...and right after, a real pit to jump with them on the ball's tail (a capsule arc over it)
+  for (const [a, b] of Y.pits) { k.capsule(a + 30, 90); k.capsule((a + b) / 2, 125); k.capsule(b - 30, 90); }
   // DEVELOPMENT 2: the bunker, a low shed with a door at each end and its switch inside. The burst passes the door, both doors
   // open, and the way THROUGH holds the stage's energy tank. A plain jump goes over its roof instead (124 up): never a wall
   k.sign(2580, 'burst');

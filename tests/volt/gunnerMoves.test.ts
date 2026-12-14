@@ -63,7 +63,7 @@ describe('the outer fireballs fly past the perches', () => {
   it('the stage\'s perches are 30 % shorter, same centres (the wall tops against their walls)', () => {
     const l = LEVELS[GUNNER]
     const perches = l.platforms.filter((p) => !p.wall && p.w < l.w * 0.8).map((p) => [p.x + p.w / 2, p.y, p.w])
-    expect(perches).toEqual([[220, 500, 140], [1180, 500, 140], [700, 380, 140], [420, 280, 112], [980, 280, 112], [62.5, 200, 77], [1337.5, 200, 77]])
+    expect(perches).toEqual([[220, 560, 140], [1180, 560, 140], [700, 380, 140], [420, 280, 112], [980, 280, 112], [62.5, 200, 77], [1337.5, 200, 77]])
   })
   it('whenever a clear path exists on its side, the outer fireball takes it; most of them now reach the floor', () => {
     const w = arena()

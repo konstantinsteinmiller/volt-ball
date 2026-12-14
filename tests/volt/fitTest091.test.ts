@@ -47,33 +47,8 @@ describe('A. Generator Yard: short, and nothing Spark or Gap Run has shown', () 
 })
 
 // (the numbers are Spark's own; `X` adds the lead of the first ride that stands before the stage now: firstHour.js SPARK_RIDE)
-describe('C. Spark: the power line over the run-in', () => {
-  it('rolling off the high slab, the cable catches the ball, carries it over the first walker and sets it down before the low gate', () => {
-    const g = makeGame(SPARK); quiet(g)
-    const r = g.world.rails[0], walker = g.world.enemies.find((e) => e.x > X(1100) && e.x < X(1400))
-    expect(r).toBeTruthy(); expect(walker).toBeTruthy()
-    g.player.reset(X(800), 580 - 42, 1)
-    const v0 = g.player.volt
-    let rode = false, landed = null
-    run(g, 3, (gg) => {
-      const p = gg.player
-      if (p.grind) rode = true
-      if (rode && !p.grind && p.onGround && landed == null) landed = p.cx
-      return { move: 1 }
-    })
-    expect(rode).toBe(true)
-    expect(landed).toBeGreaterThan(SO + 420); expect(landed).toBeLessThan(SO + 560)
-    expect(g.player.alive).toBe(true)
-    expect(g.player.volt).toBeGreaterThanOrEqual(v0 - 2) // (the walker never touched it: a bump costs far more than the roll's own drain)
-  })
-  it('the cable hangs clear of the walker and over the third slab', () => {
-    const l = LEVELS[SPARK], r = l.rails[0]
-    const y = (x) => r.y0 + ((x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0)
-    const w = l.enemies.find((e) => e.x > X(1100) && e.x < X(1400))
-    for (const x of [w.x1 ?? w.x, w.x2 ?? w.x]) expect(y(x)).toBeLessThan(w.y - 20) // (the ball rides on top of it)
-    expect(y(X(1010))).toBeLessThan(630 - 20)
-  })
-})
+// (C. Spark's power line over the run-in went when Spark was rebuilt on the jump, 14 Dec 2026: level-design-philosophy.md. Its
+// opening is a block, two steps up to a lookout and a dip now; the stage's cable is the first ride, firstHour.test.ts)
 
 describe('D. the Storm Flutter feeds the fight', () => {
   const atYard = () => {

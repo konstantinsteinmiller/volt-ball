@@ -21,7 +21,7 @@ describe('the split of stage 1', () => {
   })
   it('stage 1 has a handful of foes and nothing tougher than a tap or two', () => {
     const g = makeGame(0)
-    expect(g.world.w).toBeLessThan(7000) // (5920 of stage behind the 900 of its first ride: firstHour.js SPARK_RIDE)
+    expect(g.world.w).toBeLessThan(7100) // (6060 of stage behind the 980 of its first ride: firstHour.js SPARK_RIDE; rebuilt on the jump, 14 Dec 2026)
     expect(g.world.enemies.length).toBeLessThanOrEqual(6)
     expect(Math.max(...g.world.enemies.map((e) => e.hp))).toBeLessThanOrEqual(TUNING.beamTapDmg * 2)
     expect(g.world.enemies.every((e) => ['patrol', 'tank'].includes(e.type))).toBe(true) // walkers and one tank at the gate: nothing that flies or shields

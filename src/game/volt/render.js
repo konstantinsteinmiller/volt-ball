@@ -826,7 +826,7 @@ const drawSpringCoil = (ctx, p, time) => {
 export const OPT = { tiles: true };
 PERF.opt = OPT;
 const TILE_PX = 1024, CELL_PX = 32;
-const staticSlab = (p) => p._x0 !== undefined && !p.move && !p.crumble && !p.minVolt && !p.spring && !p.net && !p.off;
+const staticSlab = (p) => p._x0 !== undefined && !p.move && !p.crumble && !p.crumbleOn && !p.minVolt && !p.spring && !p.net && !p.off;
 const groundSlab = (p, world) => p.h > 26 && p.y + p.h >= world.h - 4; // runs on below the screen (drawInkSlab)
 let _tc = null; // { key, k, T, statics, map: Map<'i,j', {c, rects}>, stable }
 onCanvasReset(() => { _tc = null; });
@@ -1464,7 +1464,7 @@ const drawTraps = (ctx, world, time, view) => {
     const idleArt = sprite('prop/trap'), armedArt = sprite('prop/trap-armed');
     if (idleArt && armedArt) { // painted: tiles of the idle strip; armed it shows the flaring spikes, and it flickers before it arms
       let warn = false;
-      if (t.period > 0) { const ph = ((world.time + t.phase) % t.period) / t.period; warn = !t.armed && ph > 0.82; }
+      if (t.period > 0 && !(t.power && !world.powered?.[t.power])) { const ph = ((world.time + t.phase) % t.period) / t.period; warn = !t.armed && ph > 0.82; }
       const tileH = Math.max(t.h * 1.5, 26), bottom = t.y + t.h + 3;
       const lay = (art, a) => {
         const ah = tileH * (art.img.height / idleArt.img.height), aw = tileH * (art.img.width / idleArt.img.height);
