@@ -1,6 +1,7 @@
 // @ts-nocheck
 // A pilot for the airship stage, over the real Game step: walk to the skimmer, then fly it. It lines up with the most
-// pressing foe, shoots when level with it, and moves out of a laser's line and away from rockets and shells.
+// pressing foe (or the gap of a storm gate coming), shoots when level with it, and moves out of a laser's line and away from
+// rockets and shells.
 import { DT, makeGame } from './bossBot'
 import { LEVELS } from '@/game/volt/levels.js'
 import { flying } from '@/game/volt/flight.js'
@@ -26,6 +27,9 @@ export const fly = (seed = 1, skill = 1, maxT = 150, hook = null) => {
       const target = foes.sort((a, b) => (a.type === 'fortress') - (b.type === 'fortress') || a.x - b.x)[0]
       let wantY = target ? Math.max(f.cfg.top, Math.min(f.cfg.bottom - p.h, target.y + target.h / 2 - p.h / 2)) : 420
       const wantX = f.camX + 200
+      // a storm gate coming: line up with its gap (the capsules in it) before anything else
+      const gate = skill && (f.gates || []).find((q) => q.x + q.w > p.x - 10 && q.x - (p.x + p.w) < 420)
+      if (gate) wantY = (gate.y0 + gate.y1) / 2 - p.h / 2
       if (skill) {
         // out of any laser line that is warning or burning
         const bad = f.lasers.filter((l) => Math.abs(l.y - (wantY + p.h / 2)) < p.h / 2 + 24 || Math.abs(l.y - p.cy) < p.h / 2 + 18)

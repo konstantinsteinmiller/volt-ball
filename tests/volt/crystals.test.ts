@@ -84,7 +84,7 @@ describe('the crystal rooms', () => {
     const X = (u, w = 0) => left + (mirrored ? ROOM_W - u - w : u)
     const floorY = t.floorY - base, h = ROOMS[key].h
     // start beside the hatch the room is entered by, on solid floor; the goal is the exit ledge, 100 under the ceiling
-    return climbable(index, { x: X(430, 34), floorY, goalY: floorY - (h - 100), x0: Math.min(X(0), X(140)), x1: Math.max(X(0), X(140)), crystals, max: crystals ? 120000 : 60000 })
+    return climbable(index, { x: X(430, 34), floorY, goalY: floorY - (h - 100), x0: Math.min(X(0), X(140)), x1: Math.max(X(0), X(140)), crystals, max: crystals ? 200000 : 60000 }) // (a best-first search: Cascade's sparkTeach needed more than 120k nodes once the summit slab moved, Dec 2026)
   }
   for (const [id, key, i, base] of placed) {
     it(`stage id ${id}, room ${i + 1} (${key}): climbable with the crystals, not without`, () => {

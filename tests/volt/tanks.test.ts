@@ -11,7 +11,8 @@ const grab = (g) => { const t = g.world.tanks[0]; g.player.x = t.x - g.player.w 
 
 describe('energy tanks', () => {
   it('stages 1, 4 and 5 each hide one', () => {
-    for (const lvl of [4, 6]) expect(makeGame(lvl).world.tanks.filter((t) => !t.bolt).length, `stage ${lvl + 1}`).toBe(2) // the stage's own and the one at the top of its climb
+    expect(makeGame(4).world.tanks.filter((t) => !t.bolt).map((t) => t.id)).toEqual(['s4']) // Threshold: on the loft over its gold stairs
+    for (const lvl of [6]) expect(makeGame(lvl).world.tanks.filter((t) => !t.bolt).length, `stage ${lvl + 1}`).toBe(2) // the stage's own and the one at the top of its climb
     // Spark: one on the path nobody can miss and its secret one in the valley; Gap Run and Generator Yard: one each
     expect(makeGame(0).world.tanks.map((t) => t.id).sort()).toEqual(['p1', 's1'])
     expect(makeGame(1).world.tanks.filter((t) => !t.bolt).map((t) => t.id)).toEqual(['s14'])

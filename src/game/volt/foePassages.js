@@ -4,18 +4,6 @@
 // Frame: u = 0 at the cut, v = height above the floor. `foe(type, u, top)`: left edge and the height of its TOP.
 
 export const FOE_PASSAGES = {
-  // stage 4 — meet the mimic among real capsules, then a fuse runner next to two walkers: aim the bomb
-  4: { floorY: 760, w: 1700, kind: 'foes', build: (k) => {
-    k.capsule(240, 40);
-    k.foe('mimic', 400, 55, { w: 30, h: 30 });
-    k.capsule(580, 40);
-    k.ledge(660, 170, 130);
-    k.foe('mimic', 710, 232, { w: 30, h: 30 });
-    k.foe('patrol', 1040, 40, { x1: 980, x2: 1080 });
-    k.foe('patrol', 1130, 40, { x1: 1100, x2: 1200 });
-    k.foe('runner', 1360, 44, { x1: 1320, x2: 1460, w: 40, h: 44 });
-    k.capsule(1580, 60, true);
-  } },
   // stage 5 — the shutter snail holds a corridor; past it the mirror drone, with a girder to get over and behind it
   5: { floorY: 1040, w: 1800, kind: 'foes', build: (k) => {
     k.capsule(200, 60);

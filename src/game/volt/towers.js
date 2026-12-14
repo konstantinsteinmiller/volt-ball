@@ -228,7 +228,7 @@ export const ROOMS = {
   summit: { h: 360, summit: true, build: (k) => {
     k.beacon(150);
     k.slab(220, 0, 70, 6, { spring: 1250 }); // (a pad flush with the floor: its 6-high lip stopped a rolling ball dead, on the way out)
-    k.slab(430, 270, 140);
+    k.slab(430, 270, 120); // (ends 50 short of the far wall: the spring throws the ball up here, and rolling on it drops clear to the doorway — at 140 it stood wedged against the wall)
     k.slab(40, 440, 100);
     k.tank(90, 480); // the climb's secret: off the spring, a double jump up and back
     k.capsule(500, 320);

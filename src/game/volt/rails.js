@@ -26,7 +26,7 @@ const leave = (g, how) => {
   const p = g.player, gr = p.grind, r = gr.rail, slope = (r.y1 - r.y0) / (r.x1 - r.x0);
   p.grind = null; p.grindCd = RAIL.reattach; p.onGround = false;
   p.vx = gr.spd; p.vy = how === 'end' ? slope * gr.spd : 0;
-  if (how === 'jump') { p.vy = -TUNING.jumpVel; p.justJumped = true; p.jumpBuffer = 0; p.airJumps = TUNING.maxAirJumps; p.coyote = 0; }
+  if (how === 'jump') { p.vy = -TUNING.jumpVel; p.justJumped = true; p.railJumped = true; p.jumpBuffer = 0; p.airJumps = TUNING.maxAirJumps; p.coyote = 0; }
   if (how === 'end') p.airJumps = TUNING.maxAirJumps;
 };
 

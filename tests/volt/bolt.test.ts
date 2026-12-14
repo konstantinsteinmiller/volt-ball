@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { LEVELS } from '@/game/volt/levels.js'
 import { BOLT } from '@/game/volt/bolt.js'
 import { TUNING as T } from '@/game/volt/tuning.js'
+import { TH } from '@/game/volt/secondAct.js'
 import { DT, makeGame } from './bossBot'
 
 const idx = (id) => LEVELS.findIndex((l) => l.id === id)
@@ -14,13 +15,17 @@ const game = (id, opts = {}) => {
   g.introT = 0; g.tut.retire(); g.world.enemies = []
   return { g, saved }
 }
+// where his stash stands: Threshold is written whole (secondAct.js), its kennel by the second beacon; later stages cut in a nook
+const kennelOf = (id, kind = 'nook') => id === 4
+  ? { x: TH.boltLedge[0] - 400, w: 800, floorY: 720 }
+  : LEVELS[idx(id)].passages.find((p) => p.kind === kind)
 const onFloor = (g, x, floorY) => { const p = g.player; p.reset(x, floorY - p.h, 1); p.onGround = true; p.volt = 100; for (let t = 0; t < 0.3; t += DT) g._step(DT) }
 
 describe('Bolt', () => {
   it('is caged in stage 4 only, and breaking the cage frees him for good', () => {
     for (const l of LEVELS) expect((l.breakables || []).some((b) => b.cage), `stage ${l.id}`).toBe(l.id === 4)
     const { g, saved } = game(4)
-    const cage = g.world.breakables.find((b) => b.cage), pas = LEVELS[idx(4)].passages.find((p) => p.kind === 'kennel')
+    const cage = g.world.breakables.find((b) => b.cage), pas = kennelOf(4)
     expect(cage && cage.alive).toBe(true)
     expect(g.bolt.unlocked).toBe(false)
     g.world.damageBreakable(cage, 500, 'beam')
@@ -37,7 +42,7 @@ describe('Bolt', () => {
   })
   it('B drops him under the hero as a spring pad: Volt is spent, a second call waits out the cooldown', () => {
     const { g } = game(4, { unlocked: true })
-    const pas = LEVELS[idx(4)].passages.find((p) => p.kind === 'kennel')
+    const pas = kennelOf(4)
     onFloor(g, pas.x + 200, pas.floorY)
     const v = g.player.volt
     expect(g.callBolt()).toBe(true)
@@ -52,7 +57,7 @@ describe('Bolt', () => {
   })
   it('standing on his pad throws the hero far above any double jump, and the pad is spent', () => {
     const { g } = game(4, { unlocked: true })
-    const pas = LEVELS[idx(4)].passages.find((p) => p.kind === 'kennel')
+    const pas = kennelOf(4)
     onFloor(g, pas.x + 200, pas.floorY)
     const p = g.player, y0 = p.y + p.h
     g.callBolt()
@@ -63,7 +68,7 @@ describe('Bolt', () => {
   })
   it('the ledges with his secrets are out of every jump, and his pad (and a double jump after it) reaches them', () => {
     for (const [id, kind] of [[4, 'kennel'], [5, 'nook'], [7, 'nook'], [8, 'nook'], [10, 'nook'], [11, 'nook']]) {
-      const lv = LEVELS[idx(id)], pas = lv.passages.find((p) => p.kind === kind)
+      const lv = LEVELS[idx(id)], pas = kennelOf(id, kind)
       expect(pas, `stage ${id}`).toBeTruthy()
       const stash = lv.capsules.filter((c) => c.bolt && c.x > pas.x && c.x < pas.x + pas.w)
       expect(stash.length, `stage ${id} stash`).toBeGreaterThanOrEqual(3)
@@ -73,8 +78,8 @@ describe('Bolt', () => {
     }
   })
   it('the hero reaches the stash of stage 4 with the pad (pad, double jump, drift), and Bolt barks near it', () => {
-    const lv = LEVELS[idx(4)], pas = lv.passages.find((p) => p.kind === 'kennel')
-    const ledge = lv.platforms.find((q) => !q.wall && q.h === 18 && q.x > pas.x + 1000 && q.x < pas.x + 1300 && q.y < pas.floorY - 400)
+    const lv = LEVELS[idx(4)], pas = kennelOf(4)
+    const ledge = lv.platforms.find((q) => !q.wall && q.x === TH.boltLedge[0] && q.y < pas.floorY - 400)
     // the bark
     const b = game(4, { unlocked: true }).g
     onFloor(b, ledge.x - 100, pas.floorY)

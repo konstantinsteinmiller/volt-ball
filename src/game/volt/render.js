@@ -7,7 +7,7 @@
 // chain-lightning kills, conductor wires, trap emitters and the extraction gate.
 // A storm-city parallax backdrop sits behind it all; bloom adds the glow.
 
-import { CRITTER_PATH, HOOK } from './hooks.js';
+import { CRITTER_PATH, HOOK, SNATCH, snatchAt } from './hooks.js';
 import { onCanvasReset } from './canvasReset.js';
 import { TUNING } from './tuning.js';
 import { clamp, lerp, TAU, rng, rayRect } from './core.js';
@@ -235,6 +235,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawScorches');
   drawEnemies(ctx, world, time, player, view);
   if (world.hook?.drone || world.critter || world.drops?.length) drawHooks(ctx, world, time, view);
+  if (world.snatch) drawSnatch(ctx, world.snatch, time);
   drawGuardianTethers(ctx, world, time);
   drawCurtains(ctx, world, time, view);
   mk('drawEnemies');
@@ -299,6 +300,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   applyBloom(ctx); // roadmap #8
   mk('applyBloom');
   if (st.flyby && !CLEAN_FEED) drawTaunt(ctx, cssW, cssH, st.flyby, (k) => (juice.tr ? juice.tr(k) : k)); // its words: over the world
+  if (world.snatch && !CLEAN_FEED) drawSnatchTaunt(ctx, cssW, cssH, world.snatch, view, off, (k) => (juice.tr ? juice.tr(k) : k));
 
   // flash overlay (screen space)
   if (juice.flash > 0) {
@@ -1028,7 +1030,7 @@ const drawThreshold = (ctx, p, world, time) => {
     for (let x = p.x + 6; x < p.x + p.w - 8; x += step) ctx.fillRect(x, p.y + Math.min(p.h - 4, 6), 10, 3);
   }
   // the line it needs, printed on it
-  if (p.w >= 60 || p.h >= 60) {
+  if ((p.w >= 60 || p.h >= 60) && !p.blown) { // (blown: its fuse gave way, game.js _voltFuses — a dead ghost, no line left)
     ctx.globalAlpha = p.off ? 0.55 : a;
     ctx.fillStyle = p.off ? RC.voltHi : '#2a1d00';
     ctx.font = `14px ${CANVAS_FONT.stack}`; ctx.textAlign = 'center';
@@ -1848,9 +1850,33 @@ const drawSigns = (ctx, world, time) => {
     if (sg.kind === 'dash') drawDashSignFace(ctx, x, by + bob, bw, bh, time);
     if (sg.kind === 'burst') drawBurstSignFace(ctx, x, by + bob, bw, bh, time);
     if (sg.kind === 'charge') drawChargeSignFace(ctx, x, by + bob, bw, bh, time);
+    if (sg.kind === 'volt') drawVoltSignFace(ctx, x, by + bob, bw, bh, time);
     if (!HINT_MODE.touch && SIGN_KEY[sg.kind] && sg.kind !== 'dash') drawSignKey(ctx, x + bw / 2 - 5, by + bob + bh - 3, time, SIGN_KEY[sg.kind]); // (the dash's face draws its own)
     ctx.restore();
   }
+};
+
+/** THE VOLT FLOOR'S SIGN (secondAct.js, Threshold): the hero's bar with its half-way line, filled past it, over a gold slab with
+ *  the ball standing on it — "charged, the gold floor holds you". The fill sinks under the line now and then and the slab goes to a
+ *  dashed ghost with the ball dropping through it. Wordless. */
+const drawVoltSignFace = (ctx, x, by, bw, bh, time) => {
+  const u = (time % 4) / 4, low = u > 0.62 && u < 0.92, fill = low ? 0.32 : 0.82;
+  const bx0 = x - bw / 2 + 12, bw0 = bw - 24, barY = by + 12;
+  ctx.fillStyle = INK_LINE; roundRect(ctx, bx0 - 3, barY - 3, bw0 + 6, 16, 6); ctx.fill();
+  ctx.fillStyle = '#1a1830'; roundRect(ctx, bx0, barY, bw0, 10, 4); ctx.fill();
+  ctx.fillStyle = low ? '#ff7a4c' : '#ffd23a'; roundRect(ctx, bx0, barY, Math.max(6, bw0 * fill), 10, 4); ctx.fill();
+  ctx.fillStyle = '#fffdf2'; ctx.fillRect(x - 1.5, barY - 6, 3, 22); // the half-way line
+  const sy = by + bh - 20, sw = bw - 34;
+  if (!low) {
+    ctx.fillStyle = INK_LINE; ctx.fillRect(x - sw / 2 - 2, sy - 2, sw + 4, 10);
+    ctx.fillStyle = '#ffd23a'; ctx.fillRect(x - sw / 2, sy, sw, 6);
+    ctx.fillStyle = 'rgba(255,240,170,0.8)'; for (let i = 0; i < 4; i++) ctx.fillRect(x - sw / 2 + 4 + i * (sw / 4), sy + 2, sw / 8, 2);
+  } else {
+    ctx.strokeStyle = '#ffd23a'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeRect(x - sw / 2, sy, sw, 6); ctx.setLineDash([]);
+  }
+  const ballY = low ? sy - 8 + Math.min(1, (u - 0.62) / 0.3) * 22 : sy - 9;
+  ctx.fillStyle = INK_LINE; ctx.beginPath(); ctx.arc(x, ballY, 9, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(x, ballY, 6.5, 0, TAU); ctx.fill();
 };
 
 /** The painted charge sign says WHAT (a charged ball, the thick beam, armor breaking); this tag on its corner says HOW: the shot
@@ -1939,7 +1965,7 @@ const drawChargeHints = (ctx, world, time) => {
   const ic = sprite('ui/ctl-beam'), per = CHARGE_HINT.fill + CHARGE_HINT.hold;
   for (const h of world.chargeHints) {
     // a hint tied to a gate (Spark's guardian) is gone once the gate is open; the Storm Flutter's shows only while it rests
-    if (h.hidden || (h.bounce && !world.exitLocked)) continue;
+    if (h.hidden || (h.bounce && !h.always && !world.exitLocked)) continue; // (always: the venting Gunner's, in an arena with no gate)
     const t = (time + h.x * 0.001) % per, k = Math.min(1, t / CHARGE_HINT.fill), full = t >= CHARGE_HINT.fill;
     // THE ATTENTION BOUNCE (owner, 5 Dec 2026, Spark's guardian): a hop every beat, squashed as it lands — the eye catches a jump
     const hop = h.bounce ? chargeHop(time + h.x * 0.001) : null;
@@ -2862,6 +2888,42 @@ const drawHooks = (ctx, world, time, view) => {
   const d = world.hook?.drone;
   if (d && d.alive) drawCarried(ctx, d);
   drawCritter(ctx, world, time, view);
+};
+// THE SNATCH (hooks.js SNATCH): the Storm Flutter in its own rig at the size of its Gap Run fight, diving along the first cable onto
+// the big capsule, then making off with it in its claws
+const SNATCHER = { archetype: 'diver', flyby: true, x: 0, w: SNATCH.w, h: SNATCH.h, armor: 3, maxArmor: 3, hitFlash: 0, telegraph: 0, state: 'hover', diveDir: 1 };
+const drawSnatch = (ctx, s, time) => {
+  const { x, y, dive } = snatchAt(s, s.t), b = SNATCHER;
+  b.state = dive ? 'dive' : 'hover'; b.x = x;
+  if (s.got) { // the stolen capsule, hanging from its claws
+    const cs = sprite('pickup/capsule-big'), cy = y + SNATCH.h * 0.5 + 8;
+    if (cs) drawSprite(ctx, cs, x, cy, 34 / cs.meta.h, 1, 'center');
+    else { ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(x, cy, 12, 0, TAU); ctx.fill(); }
+  }
+  ctx.save();
+  if (!drawBossRig(ctx, b, time, null, x, y, 0, 1e6)) {
+    const sp = sprite('boss/diver');
+    if (sp) drawSprite(ctx, sp, x, y, (SNATCH.h * 1.45) / sp.meta.h, 1);
+  }
+  ctx.restore();
+};
+// ...and its taunt (the fly-by's bubble), in screen space over the world, above the bird while it makes off
+const drawSnatchTaunt = (ctx, W, H, s, view, off, tr) => {
+  const t = s.t - SNATCH.grab, span = SNATCH.talk - SNATCH.grab;
+  if (t <= 0 || t >= span || !view) return;
+  const q = snatchAt(s, s.t), sc = view.scale || 1;
+  const x = off.x + (q.x - view.camX) * sc, y = off.y + (q.y - view.camY) * sc;
+  s.tauntImg ||= bakeCallout(TAUNT, tr('volt.say.taunt'));
+  const { canvas, w, h } = s.tauntImg;
+  const pop = t < 0.12 ? 0.3 + (t / 0.12) * 0.95 : t < 0.2 ? 1.25 - ((t - 0.12) / 0.08) * 0.25 : 1;
+  const out = Math.min(1, (span - t) / 0.25);
+  const k = Math.min(1, (W * 0.46) / w) * pop * (0.6 + 0.4 * out);
+  const hw = (w * k) / 2, hh = (h * k) / 2;
+  const bx = clamp(x + w * k * 0.2, hw + 8, W - hw - 8);
+  const by = clamp(y - SNATCH.h * sc * 0.8 - hh, hh + Math.min(110, H * 0.16), H - hh - 8); // (below the HUD's top band)
+  ctx.save(); ctx.globalAlpha = out; ctx.translate(bx, by); ctx.rotate(-0.06); ctx.scale(k, k);
+  ctx.drawImage(canvas, -w / 2, -h / 2, w, h);
+  ctx.restore();
 };
 const drawCarried = (ctx, d) => {
   { // the big capsule it carries, hanging under it on a short line

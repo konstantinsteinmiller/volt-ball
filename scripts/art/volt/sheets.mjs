@@ -74,6 +74,8 @@ export const ART_SHEETS = [
   { id: 'sign-burst', source: 'art-sheets/painted/sign-burst', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['sign-burst']] },
   { id: 'sign-charge', source: 'art-sheets/painted/sign-charge', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['sign-charge']] },
   // the hero's airship in the sky (hooks.js ESCORT): its engine jet in three flicker frames and its cannon bolt (the hull is air/ship-fly)
+  { id: 'sign-volt', source: 'art-sheets/painted/sign-volt', kind: 'ui', mode: 'grid', faces: 'front', captions: false, maxH: 260, rows: [['sign-volt']] },
+  { id: 'air-gate', source: 'art-sheets/painted/air-gate', kind: 'air', mode: 'grid', faces: 'front', captions: false, maxH: 64, rows: [['gate-a', 'gate-b'], ['gate-off', 'gate-flash']] },
   { id: 'air-escort', source: 'art-sheets/painted/air-escort', kind: 'air', mode: 'grid', faces: 'right', captions: false, maxH: 96, rows: [['jet-a', 'jet-b'], ['jet-c', 'bolt']] },
   // the sleep mark over a sleeping foe (render.js drawSnooze)
   { id: 'fx-snooze', source: 'art-sheets/painted/fx-snooze', kind: 'fx', mode: 'grid', faces: 'front', captions: false, maxH: 96, rows: [['snooze-z']] },

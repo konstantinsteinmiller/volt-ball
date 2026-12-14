@@ -3,7 +3,8 @@
 // stand-in until its painting is in.
 
 import { sprite, drawBand } from './art.js';
-import { flying, SHIP } from './flight.js';
+import { flying, SHIP, GATE } from './flight.js';
+import { strokeBolt, frameSeed } from './render.js';
 
 const TAU = Math.PI * 2;
 const INK = '#120e1a';
@@ -118,9 +119,40 @@ export const drawAirFoe = (ctx, e, time) => {
   ctx.restore();
 };
 
+/**
+ * The storm gates (flight.js): a lightning column down from above the band and one up from below it, each ending in an inked
+ * emitter head, the gap between the heads clear. A gate that has bitten the ship goes dim (it bites once). Inked stand-in: the
+ * heads go to the Art Desk with the next sheet.
+ */
+const drawGates = (ctx, f, time) => {
+  const c = f.cfg;
+  for (const g of f.gates || []) {
+    const cx = g.x + g.w / 2, a = g.hit ? 0.35 : 1, top = c.top - 260, bot = c.bottom + 260;
+    // the painted emitter cap (air-gate sheet: lit in two flicker frames, overloaded for a moment after a hit, spent after it);
+    // its glowing face strip is its bottom edge, so the top cap hangs from the gap's edge and the bottom one is the same cap mirrored
+    const cap = sprite(g.flash > 0 ? 'air/gate-flash' : g.hit ? 'air/gate-off' : (time * 9 + g.x) % 2 < 1 ? 'air/gate-a' : 'air/gate-b');
+    const capW = g.w + 38, capH = cap ? capW * cap.meta.h / cap.meta.w : GATE.head, reach = cap ? capH * 0.8 : GATE.head;
+    strokeBolt(ctx, cx, top, cx, g.y0 - reach, frameSeed(time, (g.x | 0) + 7), { amp: g.w * 0.45, w: 10, col: '#7fe9ff', core: '#ffffff', alpha: a, branches: 3, seg: 26 });
+    strokeBolt(ctx, cx, g.y1 + reach, cx, bot, frameSeed(time, (g.x | 0) + 13), { amp: g.w * 0.45, w: 10, col: '#7fe9ff', core: '#ffffff', alpha: a, branches: 3, seg: 26 });
+    if (cap) {
+      ctx.globalAlpha = 1; // (strokeBolt leaves its own alpha set: a spent gate's faint columns must not fade its caps)
+      ctx.drawImage(cap.img, cx - capW / 2, g.y0 - capH, capW, capH);
+      ctx.save(); ctx.translate(0, g.y1); ctx.scale(1, -1); ctx.drawImage(cap.img, cx - capW / 2, -capH, capW, capH); ctx.restore();
+      continue;
+    }
+    for (const [y, dir] of [[g.y0, -1], [g.y1, 1]]) { // (unpainted) the emitter heads, their glowing faces to the gap
+      const hy = dir < 0 ? y - GATE.head : y;
+      ctx.globalAlpha = a; ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(g.x - 8, hy, g.w + 16, GATE.head, 6); ctx.fill();
+      ctx.fillStyle = g.hit ? '#3b6a78' : '#ffd23a'; ctx.fillRect(g.x - 2, dir < 0 ? y - 6 : y + 2, g.w + 4, 4);
+      ctx.globalAlpha = 1;
+    }
+  }
+};
+
 /** Lasers (a thin flickering line as the warning, then a thick inked beam) and the falling fortress. */
 export const drawFlightFx = (ctx, f, time) => {
   if (!f) return;
+  drawGates(ctx, f, time);
   ctx.save(); ctx.lineCap = 'round';
   for (const l of f.lasers) {
     const x0 = f.camX - 40, x1 = l.x1 ?? l.from.x;

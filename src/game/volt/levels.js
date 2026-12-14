@@ -22,11 +22,12 @@ import { TUNING } from './tuning.js';
 import { addBSides } from './bsides.js';
 import { clearWalls } from './clearance.js';
 import { spark, gapRun, generatorYard, SPARK_OPEN, SPARK_RIDE, sparkX } from './firstHour.js';
+import { threshold } from './secondAct.js';
 
 // Bump when the built-in level data changes shape so stale editor overrides in
 // localStorage (`prism_lvl_<index>`) auto-invalidate instead of shadowing the new
 // built-ins. (Editor saves stamp this rev; loadLevelOverride drops mismatches.)
-export const LEVELS_REV = 28;
+export const LEVELS_REV = 29;
 
 const mk = (l) => {
   l.platforms = (l.platforms || []).map((p) => ({ wall: false, ...p }));
@@ -90,107 +91,17 @@ export const LEVELS = [
     for (const p of l.platforms) if (!p.wall && !p.bound && p.w < l.w * 0.8) { p.x += p.w * 0.15; p.w *= 0.7; }
     l.platforms.push({ x: 24, y: 200, w: 77, h: 20 }, { x: 1299, y: 200, w: 77, h: 20 });
     l.bossName = 'GUNNER'; l.bossTitle = 'artillery core · unit 01';
-    // 6 health bars: every shot wears them down in proportion to its charge (chips count), so a first boss is longer
-    // but never a grind; each bar torn off still tightens its volley.
-    l.boss.armor = 6;
+    // 4 health bars (0.10.3 report, action A: with 6, 22 % of phone players won): every shot wears them down in proportion
+    // to its charge (chips count); each bar torn off still tightens its volley.
+    l.boss.armor = 4;
     // full-charge icons in the air either side (roadmap #13: players did not take the hint that a charged shot beats it)
     l.chargeHints = [{ x: 210, y: 470 }, { x: 1190, y: 470 }];
     return l;
   })(),
 
-  // ── 4 ── THRESHOLD — platforms that exist only at or above 50 % Volt ───────
-  //  The gimmick turns Volt into the floor itself: every shot you take can take
-  //  the ground away. The HUD meter marks the 50 % line on this stage.
-  //  TEACH   a Threshold bridge holds you at full Volt. Then two crystal plugs
-  //          seal a low corridor: each needs a Max Power shot (35 %), so you come
-  //          out near 30 % — and the next bridge is GONE. You drop into a SAFE
-  //          pit stocked with capsules; refuel past 50 % and the bridge returns.
-  //  DEVELOP a walker and a floater on solid ground; an optional climb up two
-  //          Threshold steps to a big capsule (the detour rewards staying high).
-  //  TWIST   a SURGE WALL: solid while you are at or above 50 %. The rule is the
-  //          same, the want is reversed — you spend on purpose to get through.
-  //  TEST    Threshold stepping stones over a lethal pit, under turret fire;
-  //          a refuel cache waits right after the wall. Then an OVERCHARGE
-  //          cache tips you past 110 % into OVERPOWERED for the rush through
-  //          the gate turret to the extraction gate (stage 5 builds on it).
-  mk({
-    id: 4, name: 'Threshold', w: 7600, h: 1000, spawn: { x: 120, y: 700 }, facing: 1,
-    platforms: [
-      { x: 0, y: 0, w: 24, h: 1000, wall: true, bound: true },
-      { x: 7576, y: 0, w: 24, h: 1000, wall: true, bound: true },
-      { x: 0, y: 760, w: 560, h: 240 },                                  // A spawn (T760)
-      { x: 560, y: 880, w: 400, h: 120 },                                // pit 1 floor (safe)
-      { x: 560, y: 760, w: 400, h: 16, minVolt: 50 },                    // TEACH bridge 1
-      { x: 960, y: 760, w: 500, h: 240 },                                // B (T760)
-      { x: 1080, y: 0, w: 360, h: 600 },                                 // low ceiling over the plug corridor
-      { x: 1460, y: 880, w: 440, h: 120 },                               // pit 2 floor (safe, capsules)
-      { x: 1460, y: 760, w: 350, h: 16, minVolt: 50 },                   // TEACH bridge 2 (gap 1810–1900 to climb out)
-      { x: 1900, y: 760, w: 1100, h: 240 },                              // C (T760) develop + twist
-      { x: 2150, y: 630, w: 130, h: 16, minVolt: 50 },                   // detour step 1
-      { x: 2330, y: 500, w: 130, h: 16, minVolt: 50 },                   // detour step 2 (big capsule)
-      { x: 2760, y: 440, w: 28, h: 320, minVolt: 50 },                   // TWIST surge wall (T440 — above a double jump)
-      { x: 3055, y: 760, w: 140, h: 16, minVolt: 50 },                   // TEST stone 1 (lethal pit 3000–3640, 55 gaps:
-      { x: 3250, y: 760, w: 140, h: 16, minVolt: 50 },                   //   a natural run-jump lands on the next stone,
-      { x: 3445, y: 760, w: 140, h: 16, minVolt: 50 },                   //   the tension is the Volt line and the turret)
-      { x: 3640, y: 760, w: 960, h: 240 },                               // D (T760): the OVERPOWERED rush floor
-      // ── ACT II "the spring tower" (new concepts: UPDRAFT, SKY STRIKE; springs + crumbles develop) ──
-      //  The OP window ends on the rush floor; then a lethal pit with ONE way up:
-      //  spring → crumbling ledge → an updraft column (falling into it is forgiven: it lifts you)
-      //  → a ledge under a sky strike (cross between bolts) → crumble → floating spring → the top.
-      { x: 4600, y: 760, w: 100, h: 240, spring: 1300 },                 // S1 (flush, at the brink)
-      { x: 4760, y: 540, w: 140, h: 20, crumble: true },                 // A (beside the spring's arc top)
-      { x: 5060, y: 260, w: 170, h: 20 },                                // B (sky strike)
-      { x: 5290, y: 330, w: 130, h: 20, crumble: true },                 // C
-      { x: 5480, y: 560, w: 100, h: 20, spring: 1360 },                  // D floating spring
-      { x: 5680, y: 240, w: 300, h: 20 },                                // E the top (reward)
-      // ── ACT III "blackout" (new concept: the CHASE): the storm wall wakes at 6000 ──
-      { x: 5700, y: 760, w: 650, h: 240 },                               // F1
-      { x: 6380, y: 760, w: 120, h: 20, crumble: true },                 // crumble bridge over a lethal gap
-      { x: 6550, y: 760, w: 120, h: 20, crumble: true },
-      { x: 6700, y: 760, w: 370, h: 240 },                               // F2
-      { x: 6860, y: 600, w: 180, h: 20 },                                // shelter girder: duck under it as the strike falls
-      { x: 7070, y: 760, w: 80, h: 240, spring: 1150 },                  // spring onto the last block (flush)
-      { x: 7150, y: 760, w: 426, h: 240 },                               // F3
-      { x: 7150, y: 560, w: 200, h: 200 }                                // the last block (T560)
-    ],
-    tanks: [{ id: 's4', x: 2395, y: 466 }],
-    grids: [{ x: 1960, y: 760 }, { x: 3665, y: 760 }, { x: 5780, y: 760 }],                  // grid taps: after the plugs, after the tower (before the chase)                              // top of the detour
-    breakables: [
-      { x: 1180, y: 600, w: 30, h: 160, hp: 600 },                       // plug 1 — Max Power only
-      { x: 1330, y: 600, w: 30, h: 160, hp: 600 }                        // plug 2
-    ],
-    capsules: [
-      { x: 1540, y: 850 }, { x: 1620, y: 850 }, { x: 1700, y: 850 },     // pit 2: the refuel
-      { x: 1780, y: 850, big: true },
-      // (the detour's reward is the energy tank below — a big capsule would tip you OVERPOWERED, whose dash phases the surge wall)
-      { x: 2860, y: 720, big: true }, { x: 2930, y: 720, big: true },    // after the wall: fuel for the stones
-      { x: 3700, y: 720, big: true }, { x: 3750, y: 690, big: true },    // OVERCHARGE cache → OVERPOWERED
-      { x: 3800, y: 720, big: true },                                    //   (+90: past 110 % from anywhere above 20 %)
-      { x: 5830, y: 200, big: true },                                    // the tower top
-      { x: 6100, y: 720 }, { x: 6780, y: 720 }                           // the chase: fuel on the run
-    ],
-    enemies: [
-      { x: 2100, y: 720, type: 'patrol', x1: 2000, x2: 2300 },          // develop walker
-      { x: 2520, y: 600, type: 'float', x1: 2470, x2: 2650 },           // develop floater
-      { x: 3880, y: 696, type: 'shooter', hp: 900, w: 50, h: 64 },       // gate turret (fires across the stones)
-      { x: 4150, y: 720, type: 'patrol', x1: 4000, x2: 4350 },           // the OP rush: break them on contact
-      { x: 4500, y: 720, type: 'charger', x1: 4380, x2: 4690 },
-      { x: 4300, y: 600, type: 'float', x1: 4200, x2: 4500 },
-      { x: 5820, y: 150, type: 'float', x1: 5720, x2: 5940 },            // the tower top's drone
-      { x: 7330, y: 664, type: 'tank', hp: 600, w: 96, h: 96, guardian: true } // the GUARDIAN before the gate
-    ],
-    updrafts: [{ x: 4900, y: 120, w: 110, h: 880 }],                     // the tower's wind column (it also saves a fall)
-    strikes: [
-      { x: 5060, w: 170, period: 2.4 },                                  // over ledge B
-      { x: 6860, w: 180, period: 1.9 }                                   // over the chase: shelter under the girder
-    ],
-    chase: { x0: 5300, trigger: 6000, speed: 230, end: 7470 },
-    // a BURST passage: a shutter seals the long floor and its switch sits just behind it: the wave passes the wall (stage 2's lesson, again)
-    doors: [{ id: 'r4', x: 3980, y: 60, w: 28, h: 700 }],
-    switches: [{ x: 4070, y: 710, door: 'r4', burst: true }],
-    exit: { x: 7480, y: 640, w: 56, h: 120 },
-    tutorial: []
-  }),
+  // ── 4 ── THRESHOLD — the Volt floor: gold bars solid only at 50 % or more (secondAct.js: the four beats, written whole;
+  // 0.10.3 report, action B: the stage of cut-in parts it was is gone)
+  mk(threshold()),
 
   // ── 5 ── SEALED VAULT — the OVERPOWERED dash phases the vault seals ─────────
   //  Overcharge past 110 % → OVERPOWERED: triple speed, enemies break on contact,
@@ -669,8 +580,7 @@ LEVELS.splice(LEVELS.findIndex((l) => l.id === 4) + 1, 0, mk(SKY_LEVEL));
 // Stages 10 and 11 end on a tall spire of spark crystals.
 // Cut at a spot where no patrol, door or moving platform straddles the line.
 const TOWERS = [
-  // (the three stages before the Gunner have no climb: firstHour.js. The first tower is Threshold's.)
-  [4, { id: 't4', atX: 2000, floorY: 760, rooms: ['chimney', 'crumble', 'summit'] }],
+  // (the three stages before the Gunner and Threshold after it have no climb: firstHour.js, secondAct.js. The first tower is Sealed Vault's.)
   [5, { id: 't5', atX: 2880, floorY: 1040, rooms: ['chimney', 'gauntlet', 'lift', 'hatch', 'locks', 'crumble', 'summit'] }],
   [7, { id: 't7', atX: 3560, floorY: 760, rooms: ['chimney', 'gauntlet', 'sparkTeach', 'summit'] }],
   [8, { id: 't8', atX: 5600, floorY: 760, rooms: ['chimney', 'gauntlet', 'lift', 'thin', 'hatch', 'wind', 'locks', 'crumble', 'summit'] }],

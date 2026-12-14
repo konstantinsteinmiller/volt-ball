@@ -122,3 +122,81 @@ describe('a pilot can finish it', () => {
     expect(r.won && r.deaths === 0, JSON.stringify(r)).toBe(false)
   }, 100_000)
 })
+
+// Dec 2026 rework: the flight on the four beats (skyLevel.js), its twist the STORM GATES (flight.js). The walk, the boarding and
+// the fortress stay as they were.
+describe('the four beats', () => {
+  const cfg = LEVELS[SKY].flight
+  const shooters = (t0, t1) => cfg.waves.filter(([t, type]) => t >= t0 && t < t1 && type !== 'skydrone')
+  it('introduction: drones only; development: one shooter at a time before the pair; twist: the gates, with few foes; conclusion: a push, then the fortress', () => {
+    expect(shooters(0, 11)).toHaveLength(0)
+    const dev = shooters(11, 22)
+    expect(dev.map(([, type]) => type)).toEqual(['gunship', 'rocketeer', 'bombard'])
+    for (let i = 1; i < dev.length; i++) expect(dev[i][0] - dev[i - 1][0]).toBeGreaterThanOrEqual(3)
+    expect(shooters(22, 23)).toHaveLength(2)
+    expect(cfg.gates.length).toBeGreaterThanOrEqual(4)
+    for (const [t] of cfg.gates) { expect(t).toBeGreaterThanOrEqual(24); expect(t).toBeLessThan(37) }
+    expect(cfg.waves.filter(([t]) => t >= 24 && t < 37).length).toBeLessThanOrEqual(3)
+    expect(shooters(37, cfg.cruise).length).toBeGreaterThanOrEqual(2)
+    expect(cfg.gates.every(([t]) => t < cfg.cruise)).toBe(true)
+    expect(LEVELS[SKY].marks.map((m) => m.id)).toEqual(['y1', 'y2', 'y3'])
+  })
+
+  /** Aboard, alone, with the first gate just come in. */
+  const atGate = () => {
+    const g = aboard(), f = g.world.flight
+    g.world.enemies = []; f.wave = 999
+    f.t = cfg.gates[0][0] - 0.01; f.gate = 0
+    run(g, 0.05)
+    return { g, f, gate: f.gates[0] }
+  }
+  it('a gate scrolls in from the right, with capsules standing in its gap', () => {
+    const { f, g, gate } = atGate()
+    expect(gate).toBeTruthy()
+    expect(gate.x).toBeGreaterThan(f.camX + f.viewW)
+    const caps = g.world.capsules.filter((c) => c.fixed && !c.taken)
+    expect(caps.length).toBeGreaterThanOrEqual(2)
+    for (const c of caps) { expect(c.y).toBeGreaterThan(gate.y0); expect(c.y).toBeLessThan(gate.y1) }
+    const x = caps[0].x; run(g, 1)
+    expect(caps[0].x).toBe(x) // (it stands with the gate: the screen moves past it)
+  })
+  it('steered through the gap: untouched, and the capsules taken', () => {
+    const { g, f, gate } = atGate(), p = g.player
+    const v0 = p.volt, hits = g.stats.hits
+    for (let t = 0; t < 8 && gate.x > p.x - 80; t += DT) {
+      const want = (gate.y0 + gate.y1) / 2 - p.h / 2
+      g.dbgHold.up = p.y > want + 8; g.dbgHold.down = p.y < want - 8
+      g._step(DT)
+    }
+    expect(gate.hit).toBe(false)
+    expect(g.stats.hits).toBe(hits)
+    expect(g.world.capsules.filter((c) => c.fixed && c.taken).length).toBeGreaterThanOrEqual(1)
+    expect(p.volt).toBeGreaterThan(v0 - 15)
+  })
+  it('flown into a column: one drain, the ship thrown back, never a death', () => {
+    const { g, gate } = atGate(), p = g.player
+    const hits = g.stats.hits
+    for (let t = 0; t < 8 && gate.x > p.x - 80; t += DT) { // hold the ship far from the gap
+      const want = gate.y0 > 400 ? g.world.flight.cfg.top : g.world.flight.cfg.bottom - p.h
+      g.dbgHold.up = p.y > want + 8; g.dbgHold.down = p.y < want - 8
+      g._step(DT)
+    }
+    expect(gate.hit).toBe(true)
+    expect(g.stats.hits).toBe(hits + 1)
+    expect(p.alive).toBe(true)
+  })
+  it('a careful pilot threads most of the gates', () => {
+    let bitten = 0, total = 0
+    fly(2, 1, 60, (g) => { const f = g.world.flight; for (const q of f.gates || []) if (!q._n) { q._n = true; total++ } if (f.gates) bitten = Math.max(bitten, (g._gb = new Set([...(g._gb || []), ...f.gates.filter((q) => q.hit)])).size) })
+    expect(total).toBe(cfg.gates.length)
+    expect(bitten).toBeLessThanOrEqual(1)
+  }, 100_000)
+})
+
+describe('analytics', () => {
+  it('the end of each beat is reported in flight (y1 development, y2 twist, y3 conclusion)', () => {
+    const ids = new Set()
+    fly(1, 1, 70, (g) => { if (!g._spied) { g._spied = true; g.an = new Proxy({}, { get: (_, k) => (k === 'mark' ? (id) => ids.add(id) : () => {}) }) } })
+    expect([...ids].sort()).toEqual(['y1', 'y2', 'y3'])
+  }, 100_000)
+})

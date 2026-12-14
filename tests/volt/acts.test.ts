@@ -34,31 +34,7 @@ const landedOn = (x0, x1, top) => (p) => p.onGround && p.x + p.w > x0 && p.x < x
 
 // (stage 2, Conductor, left the run with the three-stage first hour: firstHour.js. Its act III went with it.)
 
-describe('stage 4 act II/III: the spring tower and the blackout', () => {
-  it('the spring launches you onto the crumbling ledge A', () => {
-    const r = drive(4, 4560, 718, () => ({ move: 1 }), landedOn(4760, 4900, 540))
-    expect(r.ok, at(r)).toBe(true)
-  })
-  it('a fall into the updraft column is forgiven: it lifts you to ledge B', () => {
-    const r = drive(4, 4930, 800, (p) => ({ move: p.y < 200 ? 1 : 0 }), landedOn(5060, 5230, 260), 6)
-    expect(r.ok, at(r)).toBe(true)
-  })
-  it('B → crumble C → the floating spring → the tower top', () => {
-    const r = drive(4, 5070, 218, (p) => {
-      const g = p._ground
-      return { move: 1, jump: !!(g && g.crumble && g.shakeT > 0.12) || (p.onGround && p.x > 5180 && p.x < 5240) }
-    }, landedOn(5680, 5980, 240), 8)
-    expect(r.ok, at(r)).toBe(true)
-  })
-  it('the chase is outrun by a player who keeps moving (crumble bridge, girder, spring, gate)', () => {
-    const r = drive(4, 5720, 718, (p) => {
-      const g = p._ground
-      return { move: 1, jump: !!(g && g.crumble && g.shakeT > 0.1) || (p.onGround && p.x > 6300 && p.x < 6330) || (p.onGround && p.x > 6640 && p.x < 6680) }
-    }, (p, g) => g.phase === 'won' || p.x + p.w > 7480, 12, (g) => { g.world.chase.on = false })
-    expect(r.ok, at(r)).toBe(true)
-  })
-})
-
+// (stage 4, Threshold, was rebuilt on the four beats in Dec 2026 and lost its spring tower and blackout: tests/volt/threshold.test.ts)
 describe('stage 5 acts II–IV: shaft, storm roof, alarm', () => {
   it('the updraft shaft lifts you onto the storm roof', () => {
     const r = drive(6, 3540, 998, (p) => ({ move: p.y < 300 ? 1 : (p.x < 3640 ? 1 : 0) }), landedOn(3810, 4150, 300), 6)

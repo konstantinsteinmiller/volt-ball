@@ -28,7 +28,7 @@ describe('where they live', () => {
       expect(where(type).length, type).toBeGreaterThan(0)
       expect(Math.min(...where(type)), type).toBeGreaterThanOrEqual(4)
     }
-    expect(Object.keys(FOE_PASSAGES).map(Number)).toEqual([4, 5, 7, 8, 10, 11])
+    expect(Object.keys(FOE_PASSAGES).map(Number)).toEqual([5, 7, 8, 10, 11]) // (Threshold is written whole: secondAct.js)
   })
 })
 

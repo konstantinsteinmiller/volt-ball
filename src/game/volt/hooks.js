@@ -16,8 +16,13 @@
 // nears a stretch of open floor, and drops one of five: the prize carrier, a drone, a capacitor jelly, a walker or a shutter
 // snail. The foe falls out of the sky harmless and becomes itself where it lands. The places are worked out from the stage
 // (dropSpots: a wide floor with open sky above it, clear of the stage's own foes, hazards and doors), so a new stage has them too.
+//
+// THE SNATCH (0.10.3 report, hook ideas: "introduce the villain in the first 5 seconds"): as the lightning sets the ball on Spark's
+// first cable, the Storm Flutter dives in from the upper left, overtakes the riding ball and takes the big capsule that hangs where
+// the cable lets go, right under its nose; it cackles (its taunt bubble) and makes off to the right, the way on — the bird whose
+// fight guards Gap Run's gate. A drawing with a clock like the critter: it touches nothing. Once a session. (hook / S01 / snatch)
 
-import { SPARK_OPEN as SO, sparkX } from './levels.js';
+import { SPARK_OPEN as SO, SPARK_RIDE, sparkX } from './levels.js';
 
 export const HOOK = {
   /** The ship is set off when the ball gets this far (the end of the opening's slabs: ~15–25 s in). */
@@ -50,6 +55,25 @@ export const CRITTER_PATH = [
 ].map((q) => ({ x: sparkX(q.x), y: q.y }));
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const bez = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+
+/**
+ * The snatch's clock (seconds from the arrival): the bird has the capsule at `grab` (the riding ball is then still ~100–150 short of
+ * it), cackles at `laugh`, its bubble is up from `grab` to `talk`, and it is gone at `dur`. `from` / `to`: where it comes from and
+ * goes, against the capsule; it is drawn `w` × `h`, the size of its Gap Run fight (flutter.js FLUTTER).
+ */
+export const SNATCH = { grab: 0.65, laugh: 0.8, talk: 2.3, dur: 2.6, from: [-500, -400], to: [1100, -560], w: 96, h: 76 };
+/** Where the bird is (its centre) at time t of the snatch `s`, and whether it is diving: a dive along the cable onto the capsule,
+ *  then a skim low over the run-in and up and away. */
+export const snatchAt = (s, t) => {
+  const S = SNATCH, cx = s.cx, cy = s.cy - S.h * 0.45;
+  if (t <= S.grab) {
+    const k = Math.max(0, t) / S.grab;
+    return { x: bez(cx + S.from[0], cx - 200, cx, k), y: bez(cy + S.from[1], cy + 10, cy, k), dive: true };
+  }
+  const k = Math.min(1, (t - S.grab) / (S.dur - S.grab));
+  return { x: bez(cx, cx + 520, cx + S.to[0], k), y: bez(cy, cy + 30, cy + S.to[1], k), dive: false };
+};
 
 /** What the ship can drop: the foe type, and how high over the floor it settles (0: it stands on it). */
 export const DROP_KINDS = {
@@ -167,8 +191,12 @@ export const loadHooks = (g, levelId, seen) => {
   w.escorts = (lv?.escorts || []).filter((s) => !seen.has(`escort${levelId}:${s.x}`)).map((s) => ({ ...s, state: 'wait', ship: null }));
   const open = !seen.has(`open${levelId}`) && openingDrop(lv);
   if (open) { seen.add(`open${levelId}`); w.drops.unshift({ ...open, state: 'wait', ship: null, foe: null, t: 0 }); }
+  w.snatch = null;
   if (levelId !== 1) return;
   if (!seen.has('ship')) w.hook = { state: 'wait', ship: null, drone: null };
+  // the snatch: the big capsule where the first cable lets go is the bird's (the ball cannot take it, nor pull it in, until then)
+  const cap = !seen.has('snatch') && w.capsules.find((c) => c.big && !c.taken && c.x < SPARK_RIDE.x1 && c.x > SPARK_RIDE.deck);
+  if (cap) { cap.snatch = true; w.snatch = { t: 0, cap, cx: cap.x, cy: cap.y, got: false, laughed: false }; }
   if (!seen.has('critter')) {
     const p0 = CRITTER_PATH[0];
     w.critter = { i: 0, x: p0.x, y: p0.y, from: null, t: 0, caught: false, face: -1, gone: 0 };
@@ -177,10 +205,23 @@ export const loadHooks = (g, levelId, seen) => {
 
 /** One fixed step of both hooks. */
 export const stepHooks = (g, dt, seen) => {
+  if (g.world.snatch) stepSnatch(g, dt, seen);
   stepShip(g, dt, seen);
   stepCritter(g, dt, seen);
   if (g.world.drops?.length) stepDrops(g, dt);
   if (g.world.escorts?.length) stepEscorts(g, dt, seen);
+};
+
+const stepSnatch = (g, dt, seen) => {
+  const s = g.world.snatch, S = SNATCH;
+  if (s.t === 0) { seen.add('snatch'); g.an?.hook('snatch'); g.audio.dash?.(); } // (the first step is the arrival: beginSpawn)
+  s.t += dt;
+  if (!s.got && s.t >= S.grab) {
+    s.got = true; s.cap.snatch = false; s.cap.taken = true; s.cap.stolen = true;
+    g.juice.wallSpark?.(s.cx, s.cy, 12); g.audio.capsule?.(true, 2);
+  }
+  if (!s.laughed && s.t >= S.laugh) { s.laughed = true; g.audio.laugh?.(); }
+  if (s.t >= S.dur) g.world.snatch = null;
 };
 
 /** The hero's airship crosses (ESCORT): placed against the VIEW, so it crosses whatever the ball does meanwhile. */
@@ -291,7 +332,7 @@ const stepShip = (g, dt, seen) => {
     seen.add('ship');
     const speed = (v.w + 520) / HOOK.shipCross;
     // the drone settles a little ahead of the ball, well inside the view (clear of a phone's action buttons at its right edge),
-    // on the run-in (never past the hop step at SO + 420)
+    // on the run-in (never past the floor the second cable lets go over, SO + 400)
     const dropX = Math.min(SO + 70, Math.max(v.camX + v.w * 0.56, p.cx + 160));
     h.ship = { x: v.camX - 260, y: v.camY + v.h * 0.14, vx: speed, t: 0 };
     h.dropX = dropX; h.state = 'cross';

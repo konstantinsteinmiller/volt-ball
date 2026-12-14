@@ -28,7 +28,7 @@ const BOARD_RISE = 1.4;
 export const createFlight = (level) => {
   const c = level.flight;
   if (!c) return null;
-  return { cfg: c, stage: 'parked', t: 0, camX: c.startCam, wave: 0, viewW: 1150, fort: null, lasers: [], ship: { x: c.dock, y: c.ground - SHIP.h }, wreck: null, fall: null, escortT: 5, dropAt: 0, from: null };
+  return { cfg: c, stage: 'parked', t: 0, camX: c.startCam, wave: 0, gate: 0, gates: [], viewW: 1150, fort: null, lasers: [], ship: { x: c.dock, y: c.ground - SHIP.h }, wreck: null, fall: null, escortT: 5, dropAt: 0, from: null };
 };
 
 /** Is the ball in the ship right now? */
@@ -49,7 +49,8 @@ export const resumeFlight = (world, player, f, at) => {
   f.camX = at === 'boss' ? c.startCam + c.speed * c.cruise : c.startCam;
   f.stage = at === 'boss' ? 'boss' : 'cruise'; f.t = 0;
   player.x = f.camX + 160; player.y = (c.top + c.bottom) / 2;
-  if (at === 'boss') { f.wave = c.waves.length; spawnFortress(world, f); }
+  f.gates.length = 0;
+  if (at === 'boss') { f.wave = c.waves.length; f.gate = (c.gates || []).length; spawnFortress(world, f); }
 };
 
 const airFoe = (world, type, x, y, air) => {
@@ -71,6 +72,35 @@ const spawnFortress = (world, f) => {
   f.dropAt = f.fort.hp - FORT_DROP;
   f.escortT = 6;
   world.fortressArrived = true;
+};
+
+/**
+ * A STORM GATE (Sky Raid's twist, four-beat rework Dec 2026): two lightning columns, one from the top of the sky band and one from
+ * the bottom, with a gap between their emitter heads. It stands in the world, so the scroll brings it in from the right; touching a
+ * column drains like a laser (once per gate). Capsules hang in the gap: the way through drawn in them, no words.
+ */
+export const GATE = { w: 34, head: 18, capsules: 2 };
+const spawnGate = (world, f, fy, gap) => {
+  const c = f.cfg, x = f.camX + f.viewW + 60;
+  const y = c.top + gap / 2 + (c.bottom - c.top - gap) * fy;
+  const g = { x, w: GATE.w, y0: y - gap / 2, y1: y + gap / 2, hit: false };
+  f.gates.push(g);
+  for (let i = 0; i < GATE.capsules; i++) world.capsules.push({ x: x + GATE.w / 2 + (i - (GATE.capsules - 1) / 2) * 70, y, w: 22, h: 22, big: false, taken: false, bob: i, fixed: true });
+  return g;
+};
+/** The two columns of a gate as boxes (they reach well past the band, so nothing slips round them). */
+export const gateBoxes = (f, g) => [{ x: g.x, y: f.cfg.top - 400, w: g.w, h: g.y0 - (f.cfg.top - 400) }, { x: g.x, y: g.y1, w: g.w, h: f.cfg.bottom + 400 - g.y1 }];
+const stepGates = (world, f, player, dt) => {
+  for (let i = f.gates.length - 1; i >= 0; i--) {
+    const g = f.gates[i];
+    if (g.x + g.w < f.camX - 120) { f.gates.splice(i, 1); continue; }
+    if (g.flash > 0) g.flash -= dt; // the overloaded cap after a hit, a few frames (drawn only)
+    if (g.hit || !player.alive || player.invuln > 0) continue;
+    if (gateBoxes(f, g).some((b) => aabbOverlap(player.box, b))) {
+      g.hit = true; g.flash = 0.3; world.laserHit = { dmg: T.laserDrain, gate: g };
+      player.vy = player.cy < (g.y0 + g.y1) / 2 ? -260 : 260; // thrown back towards the gap's side it came from
+    }
+  }
 };
 
 const rocket = (world, x, y, speed = 210) => world.projectiles.push({ x, y, vx: -speed, vy: 0, r: 11, dmg: T.rocketDrain, from: 'enemy', skin: 'rocket', homing: true, life: 6, alive: true });
@@ -248,14 +278,17 @@ export const updateFlight = (world, player, f, dt, viewW) => {
   if (f.stage === 'cruise') {
     f.camX = Math.min(c.startCam + c.speed * c.cruise, f.camX + c.speed * dt);
     while (f.wave < c.waves.length && f.t >= c.waves[f.wave][0]) { const [, type, fy] = c.waves[f.wave++]; spawnAir(world, f, type, fy); }
+    const gates = c.gates || [];
+    while (f.gate < gates.length && f.t >= gates[f.gate][0]) { const [, fy, gap] = gates[f.gate++]; spawnGate(world, f, fy, gap); }
     if (f.t >= c.cruise) { f.stage = 'boss'; f.t = 0; spawnFortress(world, f); }
   }
   if (flying(f)) {
     for (const e of world.enemies) if (e.alive && e.air) { if (e.type === 'fortress') stepFortress(world, f, e, dt, player); else stepFoe(world, f, e, dt, player); }
     stepLasers(world, f, dt, player);
     stepRockets(world, f, dt, player);
-    // loose capsules drift along with the screen, so a dropped one is never simply left behind
-    if (f.stage === 'cruise') for (const k of world.capsules) if (!k.taken && k.homeT == null && k.x > f.camX - 40) k.x += c.speed * dt;
+    stepGates(world, f, player, dt);
+    // loose capsules drift along with the screen, so a dropped one is never simply left behind (a gate's stand in its gap)
+    if (f.stage === 'cruise') for (const k of world.capsules) if (!k.taken && !k.fixed && k.homeT == null && k.x > f.camX - 40) k.x += c.speed * dt;
     if (f.stage === 'boss' && f.fort && !f.fort.alive) bail(world, f, player);
     return;
   }

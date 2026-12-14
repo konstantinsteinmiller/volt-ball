@@ -1660,5 +1660,35 @@
   "h": 96,
   "faces": "front",
   "from": "fx-snooze"
+ },
+ "ui/sign-volt": {
+  "w": 230,
+  "h": 260,
+  "faces": "front",
+  "from": "sign-volt"
+ },
+ "air/gate-a": {
+  "w": 127,
+  "h": 64,
+  "faces": "front",
+  "from": "air-gate"
+ },
+ "air/gate-b": {
+  "w": 127,
+  "h": 64,
+  "faces": "front",
+  "from": "air-gate"
+ },
+ "air/gate-off": {
+  "w": 126,
+  "h": 64,
+  "faces": "front",
+  "from": "air-gate"
+ },
+ "air/gate-flash": {
+  "w": 126,
+  "h": 64,
+  "faces": "front",
+  "from": "air-gate"
  }
 }

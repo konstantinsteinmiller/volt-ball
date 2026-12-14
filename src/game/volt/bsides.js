@@ -17,7 +17,10 @@
 const PIT = 120;          // a pit's depth: a miss is a climb back, and with the no-hit rule only the time is lost
 
 /** Which room, by the stage id its tower stands in. */
-export const BSIDE_OF = { 4: ['garden', 1], 5: ['locksmith', 1], 7: ['wind', 1], 8: ['cathedral', 1], 10: ['vaults', 1], 11: ['exam', 1] };
+// (Dec 2026, Threshold rebuilt without its climb: the garden, written as the gentle first room, moved with the first summit door to
+// Sealed Vault; the locksmith went to Substation, whose climb teaches its locks and its thin wall. Five climbs, five rooms: the
+// cathedral has no summit for now, and its crumbles come back in the locksmith's stair and the exam.)
+export const BSIDE_OF = { 5: ['garden', 1], 7: ['wind', 1], 8: ['locksmith', 1], 10: ['vaults', 1], 11: ['exam', 1] };
 
 /** The kit a room is written with, in its own frame: u from the room's left, v above its floor. */
 const kitOf = (level, x0, floorY, id) => {
@@ -42,7 +45,7 @@ const kitOf = (level, x0, floorY, id) => {
     mover: (u, v, w, du, dv, period, phase = 0) => plat({ x: X(u), y: Y(v), w, h: 18, move: { x2: X(u + du), y2: Y(v + dv), period, phase } }),
     /** A slab that shakes when stood on, drops away, and comes back. */
     crumble: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18, crumble: true }),
-    spring: (u, v, w, vy = 1250) => plat({ x: X(u), y: Y(v + 6), w, h: 6, spring: vy }),
+    spring: (u, v, w, vy = 1250) => plat({ x: X(u), y: Y(v), w, h: 6, spring: vy }), // flush: a lip stops a rolling ball (hazards.js)
     /** A full-height door (shut until every switch that names it is on) and a switch that names it: any shot, or `burst` for a discharge. */
     door: (name, u, v0, h) => add('doors', { id: `${id}-${name}`, x: X(u), y: Y(v0 + h), w: 40, h, open: false }),
     sw: (name, u, v, extra = {}) => add('switches', { on: false, x: X(u), y: Y(v), door: `${id}-${name}`, ...extra }),
@@ -62,7 +65,7 @@ const kitOf = (level, x0, floorY, id) => {
 };
 
 // (The first two rooms, SWITCHYARD and CONDUCTOR'S RUN, went with their climbs: the three stages before the Gunner have no tower
-// and no B-side — firstHour.js. The first room is Threshold's garden.)
+// and no B-side — firstHour.js — and nor has Threshold after it, secondAct.js. The first room is the garden, at Sealed Vault.)
 
 /** SPARK GARDEN: no ground for 1700 units; every crystal gives the jump and the dash back, and regrows too slowly to use twice. */
 const garden = (k) => {

@@ -17,7 +17,8 @@ import { DT, makeGame } from './bossBot'
 const SPARK = LEVELS.findIndex((l) => l.id === 1)
 const GAP = LEVELS.findIndex((l) => l.id === 14)
 const YARD = LEVELS.findIndex((l) => l.id === 15)
-const TH = LEVELS.findIndex((l) => l.id === 4) // Threshold: the first stage with a climb (none before the Gunner)
+const TH = LEVELS.findIndex((l) => l.id === 5) // Sealed Vault: the first stage with a climb (none before the Gunner; Threshold is written whole)
+const S_TH = `S${String(TH + 1).padStart(2, '0')}` // (its label in the play order)
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers)
 const run = (g, secs, ctl = () => ({})) => {
   let prev = false
@@ -78,8 +79,8 @@ describe("A. the summit's way out: a lit doorway, a shutter behind the ball", ()
     run(g, 8, (gg) => { gg.player.volt = 100; if (gg.player.x > farX(t) + 40) out = true; return out ? {} : { move: 1 } })
     run(g, 0.2)
     expect(out).toBe(true)
-    expect(log).toContain('room/S05/out')
-    expect(log).not.toContain('room/S05/fallback')
+    expect(log).toContain(`room/${S_TH}/out`)
+    expect(log).not.toContain(`room/${S_TH}/fallback`)
   })
   it('room / fallback: a ball that stood in the summit and drops back down the hatch is reported (once)', () => {
     const l = LEVELS[TH], t = l.towers[0], g = makeGame(TH); quiet(g); g.world.enemies = []
@@ -92,7 +93,7 @@ describe("A. the summit's way out: a lit doorway, a shutter behind the ball", ()
     g.player.reset(t.x + IN_ROOMS_X + 200, t.summitY - 60, 1); run(g, 0.2)
     g.player.reset(d.x + 40, d.y + 60, 1)
     run(g, 0.1)
-    expect(log.filter((e) => e === 'room/S05/fallback')).toHaveLength(1)
+    expect(log.filter((e) => e === `room/${S_TH}/fallback`)).toHaveLength(1)
   })
   it("the B-side door is dark until the ball comes near it", () => {
     const t = LEVELS[TH].towers[0], g = makeGame(TH); quiet(g); g.world.enemies = []
@@ -107,7 +108,7 @@ describe("A. the summit's way out: a lit doorway, a shutter behind the ball", ()
   })
   it('the ride down: where the stage leaves room, a cable from the sill; walking out of the doorway rides it and lands on plain floor', () => {
     const rides = towered.filter(([, l]) => l.towers[0].ride)
-    expect(rides.map(([i]) => LEVELS[i].id).length).toBeGreaterThanOrEqual(3)
+    expect(rides.map(([i]) => LEVELS[i].id).length).toBeGreaterThanOrEqual(2) // (Threshold's tower had the third)
     for (const [i, l] of rides) {
       const t = l.towers[0], g = makeGame(i); quiet(g); g.world.enemies = []
       const r = g.world.rails.find((q) => q.summit === t.id)

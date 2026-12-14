@@ -50,7 +50,7 @@ export const obedient = (g, st) => {
   const tap = (k) => { if (!st[k]) { st[k] = true; out[k] = true } }
   // Spark's opening (roadmap #12): plain hops over the block and the slabs, a jump every half second
   if (g.tut.level === 0 && p.x < SO - 40 && p.onGround && Math.abs(p.vx) < 30) out.jump = (st.hop = (st.hop || 0) + 1) % 8 === 0 // blocked: hop
-  if (g.tut.level === 0 && p.onGround && p.x + p.w > SO + 395 && p.x + p.w <= SO + 420) out.jump = true // the hop step (a live coach: nothing taps it for them)
+  if (g.tut.level === 0 && p.onGround && p.x + p.w > SO + 575 && p.x + p.w <= SO + 600) out.jump = true // the low gate (a live coach: nothing taps it for them)
   if (!(c && c.phase === 'freeze' && R.coach === 'jump')) st.jump = false
   if (c && R.coach === 'beam') { out.move = 0; st.charging = true }
   if (st.charging) {
@@ -250,8 +250,8 @@ describe('first-play coach', () => {
     expect(g.tut.timeScale).toBe(1)
     expect(g.tut.render.dim).toBeLessThan(0.01)
     g.tut._end(); g.tut.done.add('move')
-    // pushed against the hop step (52 high: one jump clears it), never having jumped
-    g.player.x = SO + 420 - g.player.w - 1; g.player.y = 678; g.player.onGround = true; g.player.volt = 100
+    // pushed against the low gate (110 high: one jump clears it), never having jumped (the hop step before it is gone: 0.10.3 report, C)
+    g.player.x = SO + 600 - g.player.w - 1; g.player.y = 678; g.player.onGround = true; g.player.volt = 100
     for (let i = 0; i < 60 * (JUMP_WAIT - 0.3); i++) frame(g, { move: 1 })
     expect(g.tut.cur).toBe(null) // a moment to try the jump alone
     for (let i = 0; i < 60; i++) frame(g, { move: 1 })
@@ -268,7 +268,7 @@ describe('first-play coach', () => {
     expect(JUMP_STEP).toBeLessThan(TUNING.jumpHeight ?? 149)
     const { g } = tutGame(0)
     g.tut.done.add('move')
-    g.player.x = SO + 420 - g.player.w - 1; g.player.y = 678; g.player.onGround = true
+    g.player.x = SO + 600 - g.player.w - 1; g.player.y = 678; g.player.onGround = true
     frame(g, { move: 1, jump: true }) // a jump first...
     for (let i = 0; i < 60 * 2; i++) frame(g, { move: 1 })
     expect(g.tut.done.has('jump')).toBe(true)

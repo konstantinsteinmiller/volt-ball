@@ -91,6 +91,7 @@ describe('the energy tank', () => {
   const drain = (g) => { g.player.volt = -5; g.player.debtTimer = 0.01; step(g, 0.05) }
   it('saves a life by itself when the bar would flatline', () => {
     const g = makeGame(0); g.introT = 0; g.tut.retire?.(); g.world.enemies = []
+    g.player.reset(1100, 678, 1) // (on the floor: the arrival rides the first cable, which charges the bar)
     g.prism_state.tanks = 1
     drain(g)
     expect(g.player.alive).toBe(true)
@@ -121,20 +122,22 @@ describe('the energy tank', () => {
 })
 
 describe('the sky hook', () => {
-  it('crosses the sky once a session, 2 s after the arrival on stage 1, and is gone', () => {
-    const g = makeGame(0)
+  it('waits its delay, throws its bolt at the bottom of the swoop and is gone, once a session; stage 1 has none (its Storm Flutter comes down into the stage: hooks.js SNATCH)', () => {
+    expect(makeGame(0).flyby).toBeNull()
+    expect(makeGame(1).flyby).toBeNull()
+    const at = LEVELS.findIndex((l) => l.boss) + 1
+    const g = makeGame(at)
     expect(g.flyby).toBeTruthy()
-    g._stepFlyby(1.9); expect(g.flyby.t).toBeLessThan(0) // still waiting
-    g._stepFlyby(0.2); expect(g.flyby.t).toBeGreaterThan(0) // (owner, 5 Dec 2026: 2 s after the lightning arrival, not 5)
+    g._stepFlyby(4.9); expect(g.flyby.t).toBeLessThan(0) // still waiting
+    g._stepFlyby(0.2); expect(g.flyby.t).toBeGreaterThan(0)
     g._stepFlyby(3); expect(g.flyby.struck).toBe(true) // the bolt at the bottom of its swoop
     g._stepFlyby(5); expect(g.flyby).toBeNull()
-    g.loadLevel(0); expect(g.flyby).toBeNull() // once a session
-    expect(makeGame(1).flyby).toBeNull() // and only on stage 1 ...
+    g.loadLevel(at); expect(g.flyby).toBeNull() // once a session
   })
   it('...and on the stage after each boss, the NEXT boss crosses the sky (roadmap #11)', () => {
     const after = LEVELS.map((l, i) => (i > 0 && LEVELS[i - 1].boss ? i : -1)).filter((i) => i >= 0)
     expect(after.map(flybyFor)).toEqual(['diver', 'warden', 'overlord']) // (the finale is the last stage: nothing after it)
-    expect(LEVELS.filter((l, i) => flybyFor(i)).length).toBe(4) // stage 1 and three after-boss stages, nothing else
+    expect(LEVELS.filter((l, i) => flybyFor(i)).length).toBe(3) // the three after-boss stages, nothing else
     const g = makeGame(after[1])
     expect(g.flyby.archetype).toBe('warden')
     g._stepFlyby(20); expect(g.flyby).toBeNull()
@@ -142,7 +145,6 @@ describe('the sky hook', () => {
   it('after the FIRST boss the Storm Flutter crosses again and mocks the hero: a bubble and one cackle (roadmap #11)', () => {
     const at = LEVELS.findIndex((l) => l.boss) + 1
     expect(LEVELS.map((l, i) => i).filter(tauntsAt)).toEqual([at]) // only there
-    expect(makeGame(0).flyby.taunt).toBe(false) // the opening crossing stays a silent hook
     const g = makeGame(at)
     expect(g.flyby).toMatchObject({ archetype: 'diver', taunt: true })
     let laughs = 0; g.audio.laugh = () => { laughs++ }
@@ -157,6 +159,7 @@ describe('a big shot pays two thirds up front and the last third only when it hi
     const g = makeGame(3); g.introT = 0; g.tut.retire?.()
     g.player.costMul = 1 // (the listed price: stage 4's −15 % relief is fitTest061.test's)
     g.world.enemies = []; g.world.breakables = []; g.world.traps = []
+    const b = g.world.boss; b.state = 'sway'; b.cool = 1e9 // (the Gunner stays up on the ceiling: it settles to vent after a fan, into the shot)
     const p = g.player
     p.facing = 1
     if (withFoe) g.world.enemies.push(g.world._foe({ x: p.x + 160, y: p.y - 10, type: 'patrol', hp: 5000 }))

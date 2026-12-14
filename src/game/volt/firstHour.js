@@ -38,10 +38,10 @@
 
 import { kit } from './mechPassages.js';
 
-const F = 720, H = 900;
+export const F = 720, H = 900;
 
 /** The frame every first-hour stage shares: gentle (every life comes back at the last checkpoint), no OVERPOWERED. */
-const stage = (id, name, w, extra = {}) => {
+export const stage = (id, name, w, extra = {}) => {
   const l = {
     id, name, w, h: H, spawn: { x: 110, y: 670 }, facing: 1, noOvercharge: true, gentle: true, liveTips: true,
     platforms: [
@@ -83,10 +83,12 @@ const stage = (id, name, w, extra = {}) => {
  * `top` high and `deck` wide; a storm cable leaves its lip (`walkOn`: the ground runs onto it, there is nothing to point at) and
  * the only way off the cliff is along it. It lets go `end` over the floor at `x1`, and the ball lands where the stage used to
  * begin. These `lead` units stand in FRONT of the stage: everything else in Spark is `lead` further right than its own numbers.
- * (`deck`: wide enough for a row of capsules between the ball's magnet — tuning.js capsuleMagnetR, 120 round the spawn — and the
- * lip, so it is the first PRESS that pays, not the arrival.)
+ * THE ARRIVAL ON THE CABLE (0.10.3 report, hook ideas: "land the lightning arrival on the cable, already rolling"; owner, 13 Dec
+ * 2026): the lightning sets the ball down on the cable `land` past where it leaves the cliff, so the first second is motion, not a
+ * choice. It rides down by itself (rails.js: a cable carries the ball), knocks the walker off the wire and lands where the stage used
+ * to begin; the first press is asked for there. (The cliff stays: the cable's anchor, behind the ball.)
  */
-export const SPARK_RIDE = { lead: 980, deck: 330, top: 220, x1: 960, end: 80, walker: [320, 460] };
+export const SPARK_RIDE = { lead: 980, deck: 330, top: 220, x1: 960, end: 80, walker: [320, 460], land: 24 };
 /** Spark in the world's numbers: its own (the body of `spark()` below, and the comments in it) plus the ride's lead. */
 export const sparkX = (u) => u + SPARK_RIDE.lead;
 
@@ -132,31 +134,32 @@ export const spark = () => {
   // one capsule on each piece (the row that paid the first press stands on the cliff now, and runs on along the first ride: below)
   k.capsule(345, 86); k.capsule(635, 138); k.capsule(865, 170);
   // THE SECOND CABLE (the ride, developed: the first one is walked onto, this one is earned by a jump): from a pylon before the
-  // first slab down over the first walker to the hop step. Roll off the high slab and it catches the ball, a jump off the block or
+  // first slab down over the first walker, to the floor before the low gate. Roll off the high slab and it catches the ball, a jump off the block or
   // the first slab goes up through it and is caught coming down; from the floor a plain jump never reaches it
   add('rails', { x0: 480, y0: 532, x1: OPEN0 + 400, y1: 632 });
   // DEVELOPMENT: the first foe, alone on flat ground (one tap pops it); a step; the low gate (one plain jump clears its 110); a
   // shallow pit with a capsule in it
+  // (0.10.3 report, action C: Spark's middle lost 17 % of all sessions, twice 0.9.3. The step that stood between this walker and
+  // the low gate is gone, the plug's storm bolt comes after 6 s, and past the plug the airship's drone is the one foe to try the
+  // shot on: the walker that stood under it is gone)
   k.foe('patrol', 1240, 40, { x1: 1160, x2: 1370 });
-  plat({ x: 1420, y: 668, w: 120, h: 52 });
   plat({ x: 1600, y: 610, w: 90, h: 110, slick: true }); k.capsule(1645, 154);
   k.pit(1700, 160, 100); k.capsule(1780, -70);
   k.ground(1860, 1100);
   // THE CRYSTAL: it plugs the way, nothing fires back, and the shot's own button hangs in the air before it. One tap shatters it;
   // the energy tank behind it is the first one every player carries (the low-Volt helper shows what it does)
   k.hint(2010, 150, 'beam', { tap: true }); // (one tap shatters it: the hint shows the button pressed, not held — no ring, no word)
-  plug(S.plug, 180);
+  plug(S.plug, 180, 25, 60, 6);
   add('tanks', { id: 'p1', x: 2262, y: 686 });
   k.capsule(2350, 40);
-  // a walker to try the shot on, and the airship's drone over it (the mid-stage drop)
-  k.foe('patrol', 2480, 40, { x1: 2440, x2: 2640 });
+  // the airship's drone to try the shot on (the mid-stage drop), a screen past the plug
   add('drops', { x: 2600, y: F, x1: 2450, x2: 2750, kind: 'float' });
   // THE DOUBLE JUMP: a ledge 200 up (one jump rises 149). The sign shows two hops, three capsules trace the second one's arc, and a
-  // spring pad rises at its foot for a ball that has stood there 8 s
+  // spring pad rises at its foot for a ball that has stood there 5 s
   k.sign(2770, 'double');
   k.capsule(2850, 120); k.capsule(2895, 200); k.capsule(2935, 262);
   k.ground(S.ledge, S.ledgeEnd - S.ledge, S.ledgeV);
-  add('nets', { x: S.ledge - 100, y: F, w: 100, top: F - S.ledgeV, after: 8 });
+  add('nets', { x: S.ledge - 100, y: F, w: 100, top: F - S.ledgeV, after: 5 });
   k.capsule(3040, 240); k.capsule(3110, 240, true);
   k.foe('patrol', 3220, S.ledgeV + 40, { x1: 3180, x2: 3360 });
   // TWIST: the floor ends. Two storm cables over a valley: the first catches a ball that rolls off the ledge and carries it down,
@@ -199,15 +202,15 @@ export const spark = () => {
   leadIn(l, R.lead);
   // the cliff the ball arrives on, flush with the stage's left wall (the floor under the cable is the opening's own: above)
   k.ground(0, R.deck, R.top);
-  l.spawn = { x: 110, y: F - R.top - 50 };
   // the cable: anchored on the cliff's top just inside its lip, so the walk runs onto it without a drop (rails.js catches feet
   // within 2 of it: the last 19 units of the cliff), and a ball that jumps or dashes off the cliff comes down on it
   const c0 = { x0: R.deck - 10, y0: F - R.top - 2, x1: R.x1, y1: F - R.end, walkOn: true };
   add('rails', c0);
-  // THE FIRST PRESS PAYS AT ONCE: a row on the cliff up to its lip (out of the standing ball's magnet: the walk collects it), then
-  // a string along the ride (the way on, drawn in capsules) and a big one where it lets go
-  caps(R.top + 30, R.deck - 75, R.deck - 45, R.deck - 15);
   const along = (x) => c0.y0 + ((c0.y1 - c0.y0) * (x - c0.x0)) / (c0.x1 - c0.x0) - 26;
+  // the arrival: the ball's feet on the cable (the first step of the sim catches it: rails.js catchRail)
+  l.spawn = { x: c0.x0 + R.land, y: along(c0.x0 + R.land + 17) + 26 - 42 };
+  // THE RIDE PAYS AT ONCE: a string along it (the way on, drawn in capsules) and a big one where it lets go (the Storm Flutter takes
+  // that one from under the ball's nose on the first run of a session: hooks.js SNATCH)
   for (let i = 0; i < 3; i++) add('capsules', { x: c0.x0 + 35 + i * 100, y: along(c0.x0 + 35 + i * 100) });
   add('capsules', { x: c0.x0 + 535, y: along(c0.x0 + 535), big: true });
   // A WALKER ON THE WIRE (owner, 13 Dec 2026: "an enemy on the first slide line in the first entering screen as an interest peak
@@ -233,11 +236,12 @@ export const GAP = {
 export const gapRun = () => {
   const G = GAP, { l, k, add, plat, caps, field, beacon } = stage(14, 'Gap Run', 7920, { legend: ['dash', 'beam'], skillAt: { dash: 880 } });
   // INTRODUCTION: a step with a capsule on it, the dash on a sign, and a field that does no harm: it pushes the ball back until a
-  // dash carries it through (and shorts out for a ball that has stood before it 10 s). A big capsule behind it, in plain sight
+  // dash carries it through (and shorts out for a ball that has stood before it 4 s: 0.10.3 report, action D — 32 % of Gap Run's
+  // players waited out its old 8 s). A big capsule behind it, in plain sight
   k.ground(0, 1750);
   caps(30, 260, 420);
   k.crag(620, 70, 110); k.capsule(675, 110);
-  field(G.field, { soft: true, fuse: 8 });
+  field(G.field, { soft: true, fuse: 4 });
   k.capsule(1180, 40, true); caps(30, 1260, 1310, 1360);
   beacon(1440);
   // DEVELOPMENT 1: a pit under a roof too low for any jump. The dash crosses it (its far side sits 40 lower, so the dash lands); a

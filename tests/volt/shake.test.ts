@@ -15,6 +15,7 @@ const range = () => {
   const w = g.world
   w.enemies = []; w.breakables = []; w.projectiles = []; w.boss = null
   w.solids = () => []
+  g.player.reset(1100, 678, 1) // (on the floor: Spark's arrival rides a cable)
   g.player.facing = 1; g.player.volt = TUNING.voltMax
   return g
 }

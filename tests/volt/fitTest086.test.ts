@@ -89,8 +89,8 @@ describe("Gap Run's charged fields (owner, 5 Dec 2026; the first-hour redesign)"
     for (let t = 0; t < 0.6; t += DT) g._step(DT)
     expect(p.x).toBeGreaterThan(z.x + z.w)
   })
-  it('each has a fuse: it shorts out for a ball that stands before it that long (8 s the soft one, 10 s the others: 18 s was the longest wait of the bot playtest), and never while the ball is elsewhere', () => {
-    expect(LEVELS[GAP].zaps.map((z) => z.fuse)).toEqual([8, 10, 10, 10])
+  it('each has a fuse: it shorts out for a ball that stands before it that long (4 s the soft one since the 0.10.3 report, 10 s the others: 18 s was the longest wait of the bot playtest), and never while the ball is elsewhere', () => {
+    expect(LEVELS[GAP].zaps.map((z) => z.fuse)).toEqual([4, 10, 10, 10])
     const g = fresh(), z = g.world.zaps[0]
     const n = g.world.zaps.length
     for (let t = 0; t < 30; t += DT) { g.player.x = 200; g.player.volt = 100; g._step(DT) } // back at the spawn: no fuse burns
@@ -261,11 +261,13 @@ describe('the first click and the new analytics (report actions 3 and 4)', () =>
 describe('owner, 5 Dec 2026 (second round)', () => {
   // (the key legend held on Spark until the ball was half way along: replaced on 13 Dec 2026 by the owner's "hide the helpers
   // after the player pressed all buttons twice" — tests/volt/keyLegend.test.ts)
-  it("the first B-side door (Threshold's, the stage after the Gunner) is open on a first visit; no stage before the Gunner has one", async () => {
+  it("the first B-side door (Sealed Vault's: Threshold, the stage after the Gunner, is written whole and has none) is open on a first visit; no stage before the Gunner has one", async () => {
     const { BSIDE_OPEN_AT } = await import('@/game/volt/game.js')
     expect(LEVELS[BSIDE_OPEN_AT].id).toBe(4)
-    const c = makeGame(BSIDE_OPEN_AT)
-    expect(c.prism_state.unlockedCount).toBeLessThanOrEqual(BSIDE_OPEN_AT + 1)
+    const first = LEVELS.findIndex((l, i) => i >= BSIDE_OPEN_AT && l.warps?.length)
+    expect(LEVELS[first].id).toBe(5)
+    const c = makeGame(first)
+    expect(c.prism_state.unlockedCount).toBeLessThanOrEqual(first + 1)
     expect(c.world.warps.length).toBeGreaterThan(0)
     for (const d of c.world.warps) expect(d.locked).toBe(false)
     for (const i of [SPARK, GAP, YARD]) expect(makeGame(i).world.warps.length, LEVELS[i].name).toBe(0)
@@ -297,13 +299,6 @@ describe('owner, 5 Dec 2026 (third round)', () => {
     expect(d.foe.alive).toBe(true)
     expect(d.foe.type).toBe('float')
     expect(d.foe.carrier).toBeFalsy()
-  })
-  it("the Storm Flutter crosses Spark 2 s after the hero's arrival", async () => {
-    const { SPARK_FLYBY_DELAY } = await import('@/game/volt/game.js')
-    expect(SPARK_FLYBY_DELAY).toBe(2)
-    const g = makeGame(SPARK)
-    expect(g.flyby.t).toBeCloseTo(-2, 5)
-    expect(makeGame(LEVELS.findIndex((l, i) => i > 0 && l.id !== 1 && !!LEVELS[i - 1]?.boss && !l.boss))?.flyby?.t ?? -5).toBeLessThan(-2) // (the others keep their 5 s)
   })
   it('every helper that teaches the charged shot fills like the hero ring: a loop that fills, then holds full', async () => {
     const { chargeLoop, CHARGE_HINT } = await import('@/game/volt/render.js')

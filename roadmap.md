@@ -25,11 +25,27 @@
 - [x] #12 picking up an energy tank should have the number in the badge flash yellow and grow cartoonishly to 2x for 0.75seconds, so the player notices what he just picked up. the poki recordings still renders the action buttons over the thumb stick ![img_6.png](img_6.png) on touch devices. I feel like most player are overwhelmed by too many tutorial interuptions, maybe remove the 2 first lightbox tutorials and freezes, to let the player find out the base controls on his own first, before giving him lectures. real player got stuck here as he wasnt able to jump left and right with his touch device![img_7.png](img_7.png). The B-side rooms should clearly state that its a no-hit challenge, show a label for 5 seconds after entering the room, every entry shows that label e.g. "No-hit Challenge!" move the double jump lesson a bit later in the stage 1, as it's too complex for the first-time player, better start with some very simple platform jumps that are easy to pull off and a simple enemy that is easy to kill and where falling down from a platform does not kill you but you can keep moving forward, put capsules on the simple platforms. To solve the big problem with the dash tutorial hurdle, show a ghost(dashing trough it on a loop, remove the big arrow that is weird and covers too much of the screen) of the player character dashing through the full lighting wall. 
 - [x] #13 Some players don't seem to understand that the charged shot is the best way to kill the first boss, so lets place some fully charge shot icons there in the air, so the player takes the hint. Put a sign here ![img_8.png](img_8.png) with a dash icon like we did it for the double jump tutorial, so that the player is reminded to use E/dash button to get through the lighning spark area without getting damaged. The background shadow of the background walker walks unnaturally and not like a robot walker ![img_9.png](img_9.png), turn that shadow into a Starwars like walker instead and mimic his walk cycle to not make it look weird.  
 - [x] #14 I like the idea of the airship flying by and dropping enemies (which happens on level 1, but maybe add more dropped enemy variations), try to incoporate that into every level 1-2 times per normal level (bosses and airship level excluded).
-- [ ] #1
-- [ ] #1
-- [ ] #1
-- [ ] #1
-- [ ] #1
+- [ ] #15 SKY RUN — a short, light airship flight between stage 2 (Gap Run) and stage 3 (Generator Yard). The Sky Raid flight is fun,
+  but only ~2 % of the fit-test players ever reach it (it comes after Threshold). Put a small version of it into the first hour
+  as an interlude, not a fourth platforming stage (the Gunner stays "three stages" in: the flight is a ~75 s break between them).
+  - Gap Run's gate opens onto the airfield: a short walk, the parked skimmer, board it (the lightning-arrival / cable rule: the only
+    path is into the ship, no lightbox). The landing sets the ball down at Generator Yard's start.
+  - ~40 s of flight on the four beats: drones alone (they only cross, nothing shoots), then gunships one at a time (the laser with
+    its warning line), a short twist (a storm front: lightning gates to steer through, or the hero's own airship flying with you),
+    then a LIGHT boss: the Overlord's drop-ship (the airship that drops enemies on every stage — the hook pays off) with 3 bars,
+    one slow attack (twin lasers with a long warning), plenty of capsules; about 20–30 s for a casual player.
+  - Only the shot and the dash (the burst is Generator Yard's lesson: its button stays hidden), no rockets or bombard shells, no
+    OVERPOWERED. Gentle: a death restarts at take-off or at the boss with full Volt, never the continue screen.
+  - Touch: hold JUMP to climb is the one new control — the fly tip shows it wordlessly, and the flash on the jump button helps.
+  - The full Sky Raid stays after Threshold as the developed version (rockets, shells, more gunships, the fortress): introduce
+    early, develop later, as the formula asks for across stages.
+  - Analytics: the play-order labels shift (Generator Yard S03 → S04, the Gunner S04 → S05 …): the next event analysis maps
+    labels to stage ids before comparing builds. Measure in the next fit test: share that finishes the flight, Generator Yard
+    reach (today 60 % of Gap Run's players go on), the Gunner reach, and the average playtime against 0.10.x.
+- [ ] #16
+- [ ] #17
+- [ ] #18
+- [ ] #19
 - [ ] #1
 - [ ] #2
 - [ ] #2
@@ -83,7 +99,7 @@ give me a report and open a structured report in
   optimize levels and gameplay behaviour. I want to use this data collection with the next and following Poki builds
 
 - [ ] #Event-Analysis I ran a Player Fit Test was an average playtime
- of 4 minutes 41 seconds with version "0.9.2". In order for this game to be successful it 
+ of 4 minutes 11 seconds with version "0.10.1" and "0.10.3". In order for this game to be successful it 
  needs to reach a minimum of 8 minutes' average playtime (which is the new goal). 
  Analyze the game events page https://app.poki.dev/hyperg8/games/b5145cb0-d20d-4fd3-ac90-7e2c5748f92f/game-events/progress-events as we had added the analytics events. 
  Find out why the players are quitting at certain moments and how we can avoid that. 

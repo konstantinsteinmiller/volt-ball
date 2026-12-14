@@ -8,7 +8,7 @@ import { TUNING } from '@/game/volt/tuning.js'
 import { YARD } from '@/game/volt/firstHour.js'
 import { DT, makeGame } from './bossBot'
 
-const STAGES = [LEVELS.findIndex((l) => l.id === 4), LEVELS.findIndex((l) => l.id === 7)] // Threshold and Capacitor Run (Generator Yard's robot has its own tests below)
+const STAGES = [LEVELS.findIndex((l) => l.id === 7)] // Capacitor Run (Generator Yard's robot has its own tests below; Threshold, rebuilt whole in Dec 2026, has none)
 const YARD_AT = LEVELS.findIndex((l) => l.id === 15)
 
 const enter = (i) => {
@@ -50,8 +50,8 @@ const ride = (i) => {
 }
 
 describe('the passages', () => {
-  it('the generator yard, stages 4 and 7 each have one', () => {
-    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([15, 4, 7].includes(l.id))
+  it('the generator yard and stage 7 each have one', () => {
+    for (const l of LEVELS) expect(!!l.mechs?.length, `stage ${l.id}`).toBe([15, 7].includes(l.id))
   })
   for (const i of STAGES) {
     it(`stage ${i + 1}: walking in boards it, and it can be ridden to the dock`, () => {
@@ -259,7 +259,7 @@ describe('riding', () => {
 
 describe('a lost suit never strands the ball at a steel barricade', () => {
   const steelStages = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.mechs?.length && l.breakables?.some((b) => b.steel))
-  it('there are steel stages to guard (the generator yard, id 15, and 4, 7)', () => { expect(steelStages.map(([, l]) => l.id)).toEqual([15, 4, 7]) })
+  it('there are steel stages to guard (the generator yard, id 15, and 7)', () => { expect(steelStages.map(([, l]) => l.id)).toEqual([15, 7]) })
   for (const [i, l] of steelStages) {
     it(`stage ${l.id}: a suit wrecked beyond a barricade is back beside the next one, not at its start`, () => {
       const g = makeGame(i), w = g.world, p = g.player

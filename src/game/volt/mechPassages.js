@@ -83,7 +83,7 @@ export const kit = (level, atX, floorY) => {
     lift: (u, v, w, v2, power, period = 6) => plat({ x: X(u), y: Y(v), w, h: 18, move: { x2: X(u), y2: Y(v2), period }, power }),
     tank: (u, v) => add('tanks', { id: `t${u}`, x: X(u), y: Y(v) }),
     crag: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: v, wall: true, slick: true }),
-    spring: (u, w, vy) => plat({ x: X(u), y: Y(6), w, h: 6, spring: vy }),
+    spring: (u, w, vy) => plat({ x: X(u), y: Y(0), w, h: 6, spring: vy }), // flush with the floor: a 6-high lip stopped a rolling ball dead (hazards.js fires a flush pad)
     ledge: (u, v, w) => plat({ x: X(u), y: Y(v), w, h: 18 }),
     // a storm fan's column of wind, from v0 up to v0 + h (hazards.js): it carries the ball up while it is inside
     updraft: (u, v0, w, h) => add('updrafts', { x: X(u), y: Y(v0 + h), w, h }),
@@ -233,29 +233,6 @@ const airRaid = (atX, floorY, bombers, swarms) => ({
 
 const PASSAGES = {
   // (the three stages before the Gunner are written whole, with this kit: firstHour.js)
-  // stage 4: charger and walker, a barricade, a turret on the crag, a shielded guard, a run of crystal walls
-  4: [{ atX: 5560, floorY: 760, w: 2700, build: (k) => {
-    k.sign(80);
-    k.suit(230, 2520);
-    k.capsule(480, 40);
-    k.foe('charger', 700, 40, { x1: 560, x2: 800 });
-    k.foe('patrol', 780, 40, { x1: 740, x2: 840 });
-    k.gate(900);
-    k.crag(1170, 320, 220);
-    k.ledge(1390, 170, 110);
-    k.foe('shooter', 1300, 384, { hp: 900, w: 50, h: 64 });
-    k.capsule(1230, 380, true);
-    k.foe('shielded', 1660, 40, { x1: 1580, x2: 1760 });
-    k.foe('float', 1720, 150, { x1: 1620, x2: 1840 });
-    k.gate(1900, false);
-    k.gate(2060, false);
-    k.capsule(2200, 40);
-    k.gate(2330);
-  } },
-
-  staticYard(5560, 760, 'fuses'),
-  zipLine(5560, 760),
-  kennel(5560, 760)],
   // stage 7: stomp through a spike bed, fell a tank, climb two crags, clear the chargers, break out
   5: [airRaid(5560, 1040, 1, 1), boltNook(5560, 1040, 1)],
   8: [airRaid(2108, 760, 2, 1), zipLine(2108, 760), boltNook(2108, 760, 2)],

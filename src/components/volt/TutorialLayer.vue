@@ -496,8 +496,10 @@ onBeforeUnmount(() => {
 <template lang="pug">
   .tutorial-layer
     canvas.tut-canvas(ref="cv" data-rec-layer="tutorial")
-    canvas.tut-finger(ref="f0")
-    canvas.tut-finger(ref="f1")
+    //- (the finger canvases are recording layers too: Poki's video leaves every canvas out of its DOM snapshot, and the phone probe
+    //- found the coach's hand missing from the playtest frames)
+    canvas.tut-finger(ref="f0" data-rec-layer="finger")
+    canvas.tut-finger(ref="f1" data-rec-layer="finger")
     .tut-badge(v-if="tutor.badge" ref="badgeBox" :key="tutor.badge" :class="`is-${tutor.badge}`")
       span.side.is-life
         svg(viewBox="0 0 24 24" aria-hidden="true")

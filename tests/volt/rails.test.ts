@@ -10,8 +10,8 @@ import { DT, makeGame } from './bossBot'
 const stageWith = (kind) => LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.passages?.some((p) => p.kind === kind))
 
 describe('the cables', () => {
-  it('zip lines on stages 4, 8 and 11 and rail yards on 7 and 10, all extra passages', () => {
-    expect(stageWith('zip').map(([, l]) => l.id)).toEqual([4, 8, 11])
+  it('zip lines on stages 8 and 11 and rail yards on 7 and 10, all extra passages', () => {
+    expect(stageWith('zip').map(([, l]) => l.id)).toEqual([8, 11])
     expect(stageWith('rails').map(([, l]) => l.id)).toEqual([7, 10])
   })
   const [zi, zl] = stageWith('zip')[0]

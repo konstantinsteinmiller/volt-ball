@@ -11,11 +11,10 @@ const DT = 1 / 120
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers)
 
 describe('the climbs', () => {
-  it('stages 4, 5, 7, 8, 10 and 11 have one (none before the first boss: firstHour.js); 5 climbs higher than 4, 8 than 5', () => {
-    expect(towered.map(([, l]) => l.id)).toEqual([4, 5, 7, 8, 10, 11])
+  it('stages 5, 7, 8, 10 and 11 have one (none before the first boss: firstHour.js; Threshold is written whole: secondAct.js); 8 climbs higher than 5', () => {
+    expect(towered.map(([, l]) => l.id)).toEqual([5, 7, 8, 10, 11])
     const h = (id) => LEVELS.find((l) => l.id === id).towers[0].lip
-    expect(h(4)).toBeGreaterThan(1100)
-    expect(h(5)).toBeGreaterThan(h(4) + 500)
+    expect(h(5)).toBeGreaterThan(1600)
     expect(h(8)).toBeGreaterThan(h(5) + 500)
   })
   it('each cut keeps the stage whole: only the width grows, by the tower (and a robot passage)', () => {
@@ -63,7 +62,7 @@ describe('the climbs', () => {
     }
   })
   it('the camera follows up into a tower', () => {
-    const TH = LEVELS.findIndex((l) => l.id === 4), g = makeGame(TH), t = LEVELS[TH].towers[0]
+    const TH = LEVELS.findIndex((l) => l.id === 5), g = makeGame(TH), t = LEVELS[TH].towers[0]
     delete g.computeView
     g.cssW = 1280; g.cssH = 720; g.introT = 0; g._cam = null
     g.player.reset(t.x + 400, t.floorY - t.lip, 1)

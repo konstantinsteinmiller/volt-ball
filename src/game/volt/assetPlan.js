@@ -47,7 +47,8 @@ const PUMP_ART = ['aura-1a', 'aura-1b', 'aura-2a', 'aura-2b', 'aura-3a', 'aura-3
 
 /** The airship stage: the skimmer, the fortress, the flying foes and what they throw. */
 const AIR_ART = ['air/ship-park', 'air/ship-fly', 'air/ship-hurt', 'air/ship-wreck', 'air/fort', 'air/fort-hurt', 'air/fort-wreck', 'air/rocket',
-  'anim/gunship', 'anim/bombard', 'anim/rocketeer', 'rig/drone-body', 'rig/drone-rotor', 'rig/booster-flame', 'rig/tank-shell', 'rig/bomb-blast', 'fx/strike-cloud', 'ui/plaque'];
+  'anim/gunship', 'anim/bombard', 'anim/rocketeer', 'rig/drone-body', 'rig/drone-rotor', 'rig/booster-flame', 'rig/tank-shell', 'rig/bomb-blast', 'fx/strike-cloud', 'ui/plaque',
+  'air/gate-a', 'air/gate-b', 'air/gate-off', 'air/gate-flash']; // (the storm gates' emitter caps, flight.js GATE)
 
 /** Every stage can show these: the hero, the shot, the bursts, the pickups, the HUD plates. */
 const CORE = [
@@ -78,6 +79,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.signs?.some((s) => s.kind === 'burst'), 'ui/ctl-burst', 'ui/sign-burst');
   add(level.chargeHints?.length, 'ui/ctl-beam');
   add(level.signs?.some((s) => s.kind === 'charge'), 'ui/ctl-beam', 'ui/sign-charge');
+  add(level.signs?.some((s) => s.kind === 'volt'), 'ui/sign-volt'); // the volt floor's board at Threshold's start (secondAct.js)
   add(level.escorts?.length, 'air/ship-fly', 'air/jet-a', 'air/jet-b', 'air/jet-c', 'air/bolt'); // the hero's own airship crosses the sky (hooks.js ESCORT)
   add(level.enemies?.some((e) => e.dozy), 'fx/snooze-z'); // the sleep mark over a sleeper (render.js drawSnooze)
   add(level.flight, ...AIR_ART);
@@ -118,7 +120,7 @@ export const stageArt = (level, ctx = {}) => {
   add(level.grids?.length, 'prop/grid-off', 'prop/grid-on', 'prop/grid-charge');
   add(level.updrafts?.length, 'prop/vent');
   add(level.crystals?.length, 'prop/dashcrystal', 'prop/dashcrystal-spent');
-  add(plats.some((p) => p.spring) || (level.gentle && level.nets?.length), 'prop/spring', 'prop/spring-squash'); // (a wall-jump net rises a spring)
+  add(plats.some((p) => p.spring) || (level.nets || []).some((n) => level.gentle || n.always), 'prop/spring', 'prop/spring-squash'); // (a wall-jump net rises a spring)
   add(plats.some((p) => p.crumble), 'prop/slab');
   add(level.tanks?.length || ctx.tanks > 0, 'pickup/tank');
   // art-todo 4b (2026-12-02): the hero's attacks are in every stage (beam body, muzzle, wall splash, the wave rings, the dial, the

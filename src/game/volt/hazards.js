@@ -76,8 +76,14 @@ export const updateHazards = (g, dt) => {
 
   // spring coils: landing on one launches you
   for (const s of w.platforms) if (s.bounceT > 0) s.bounceT = Math.max(0, s.bounceT - dt * 4);
-  if (p.alive && p.onGround && p._ground && p._ground.spring && !p._ground.off) {
-    const s = p._ground;
+  // (a pad laid FLUSH with the floor — every summit's: towers.js — shares its top with it, and the collision settles the ball on
+  // whichever solid comes first, the floor: the pad never became the ground and never fired. Owner, 14 Dec 2026: "that spring on
+  // threshold tower does not work". So a flush pad the ball stands WHOLLY on counts too — not one it only overhangs: the boss
+  // arenas' corner pads are inlaid in a split floor the same way, and firing those from their edge changed the fights)
+  const pad = p.alive && p.onGround ? (p._ground?.spring && !p._ground.off ? p._ground
+    : p._ground && w.platforms.find((q) => q.spring && !q.off && Math.abs(q.y - p._ground.y) < 1 && Math.abs(q.y - (p.y + p.h)) < 3 && p.x >= q.x - 1 && p.x + p.w <= q.x + q.w + 1)) : null;
+  if (pad) {
+    const s = pad;
     p.vy = -s.spring; p.onGround = false; p.squash = 1; p.airJumps = HT.maxAirJumps;
     s.bounceT = 1;
     if (s.boltPad) s.fired = true; // Bolt's pad is used up by the jump (bolt.js)

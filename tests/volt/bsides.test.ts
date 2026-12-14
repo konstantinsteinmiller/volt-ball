@@ -8,8 +8,9 @@ import { DT, makeGame } from './bossBot'
 import { climbable } from './crystalBot'
 
 const towered = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.towers?.length)
-/** The first stage with a climb and a room behind it: Threshold (the three stages before the Gunner have none: firstHour.js). */
-const TH = LEVELS.findIndex((l) => l.id === 4)
+/** The first stage with a climb and a room behind it: Sealed Vault (the stages before the Gunner have none: firstHour.js; nor has
+ *  Threshold, written whole on the four beats: secondAct.js). */
+const TH = LEVELS.findIndex((l) => l.id === 5)
 
 describe('the B-side rooms', () => {
   it('every climb has a door at its summit and a room behind it, to the right of the stage', () => {
@@ -69,8 +70,8 @@ describe('the B-side rooms', () => {
     expect(g.bside).toBeTruthy()
     p.x = c.x - p.w / 2; p.y = c.y - p.h / 2; p.vx = p.vy = 0
     for (let t = 0; t < 0.3; t += DT) g._step(DT)
-    expect(saved).toEqual([4])
-    expect(g.cores.has(4)).toBe(true)
+    expect(saved).toEqual([LEVELS[TH].id])
+    expect(g.cores.has(LEVELS[TH].id)).toBe(true)
     expect(g.bside).toBeNull()
     expect(Math.abs(p.x - d.x)).toBeLessThan(120)
     // cleared: the door is shut for good — walking back into it does nothing, now or on a later visit (owner, 3 Dec 2026)
@@ -79,12 +80,12 @@ describe('the B-side rooms', () => {
     p.reset(d.x - 10, d.y - p.h, 1); p.onGround = true
     for (let t = 0; t < 0.4; t += DT) g._step(DT)
     expect(g.bside).toBeNull()
-    const again = makeGame(TH, 1, undefined, { ...CLEARED, cores: { load: () => [4], save: () => {} } })
+    const again = makeGame(TH, 1, undefined, { ...CLEARED, cores: { load: () => [LEVELS[TH].id], save: () => {} } })
     expect(again.world.warps[0].sealed).toBe(true)
   })
   // 0.7.5 mobile fit test (report action 3): first-time players walked into the first stages' no-hit room past the exit. Those
   // stages have no climb and no door now; from the stage after the first boss on, a door is open on the first visit
-  it('no stage before the first boss has a B-side door; Threshold\'s is open on a first visit', () => {
+  it('no stage before the first boss has a B-side door; the first one after it (Sealed Vault\'s) is open on a first visit', () => {
     const boss = LEVELS.findIndex((l) => l.boss)
     for (const l of LEVELS.slice(0, boss)) { expect(l.warps || [], l.name).toEqual([]); expect(l.towers || [], l.name).toEqual([]) }
     const g = makeGame(TH)

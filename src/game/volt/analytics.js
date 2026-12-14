@@ -376,7 +376,7 @@ export class Analytics {
     this.att = null; this.inBside = false;
     if (a.first == null) this.send('first_input', lv(a.id), 'never');
     this.send('time', lv(a.id), timeBucket(a.t));
-    if (a.capsules.length) this.send('capsules', lv(a.id), `c${tens(a.capsules.filter((c) => c.taken).length / a.capsules.length)}`);
+    if (a.capsules.length) this.send('capsules', lv(a.id), `c${tens(a.capsules.filter((c) => c.taken && !c.stolen).length / a.capsules.length)}`);
     this.send('level', lv(a.id), kind);
   }
 

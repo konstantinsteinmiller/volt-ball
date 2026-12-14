@@ -194,6 +194,28 @@ export const JOBS = [
     consistency: 'One drawing only, centred. Same style as the other signposts: thick black ink outline, a little halftone shading.',
     scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
   }) },
+  // the volt floor's reminder at Threshold's start (secondAct.js: k.sign(560, 'volt')), matching sign-dash, sign-burst and sign-charge
+  { id: 'sign-volt', prompt: sheet({
+    intro: 'ONE in-world hint drawing for a platformer: an instruction signpost', cols: 1, rows: 1,
+    cells: [
+      'A SIGNPOST: a short riveted slate-steel post carrying a squared board with a thick cream rim and a dark navy face. The face is split into a LEFT half and a RIGHT half by a thin cream line. LEFT HALF: at the top a short horizontal energy bar with a cream notch mark in its middle, filled bright sulfur-yellow from the left to well PAST the notch; below it a small cream ball standing safely on a solid glowing gold floor slab. RIGHT HALF: at the top the same bar, but filled only a little, in rust-orange, stopping SHORT of the notch; below it the same gold floor slab drawn only as a faint dashed outline, and the small cream ball falling down through it, with a bold downward arrow under the ball. It means: with the bar past the mark the gold floor holds you, below the mark you fall through. No letters or numbers. The post stands upright, its foot at the very bottom of the drawing.'
+    ],
+    consistency: 'ONE single signpost only, centred, never two copies. NO lightning bolts, NO sparks and NO effects anywhere around or across the signpost: the magenta around it stays empty. Same style as the other signposts: thick black ink outline, a little halftone shading.',
+    scale: 'The signpost is a little taller than it is wide and fills most of the image height.'
+  }) },
+  // the storm gate's emitter heads (flight.js GATE, Sky Raid's twist): the caps the two lightning columns leave from, which the code drew as an ink bar
+  { id: 'air-gate', prompt: sheet({
+    // (2 x 2: long flat shapes come back two by two whatever the prompt says, so the sheet asks for four)
+    intro: 'a sheet of four small drawings of ONE machine part for a platformer: the emitter cap a lightning column shoots out of, in four states', cols: 2, rows: 2,
+    cells: [
+      'EMITTER CAP, lit, frame A: a squat horizontal cap of dark riveted gunmetal steel, about three times as wide as it is tall, with rounded ends, two rows of rivets, and a teal-cyan copper coil ring wrapped round its middle. Its whole BOTTOM edge is one flat glowing face strip of bright sulfur-yellow with a white-hot centre line, facing straight DOWN. A short thick stub sticks up from the middle of its top edge. Seen exactly from the side. No lightning, no glow halo around it.',
+      'THE SAME EMITTER CAP, lit, frame B: identical shape, size, position and colours as drawing 1, only the face strip flickers: brighter and whiter, with two tiny sulfur sparks sitting ON the strip itself.',
+      'THE SAME EMITTER CAP, spent: identical shape, size and position, but powered down: the face strip is dull dark slate-teal with no light at all, the coil ring dark, a small grey scorch mark on its side.',
+      'THE SAME EMITTER CAP, overloaded: identical shape, size and position, the face strip blazing pure white, the coil ring glowing hot orange, the steel lit pale from below.'
+    ],
+    consistency: 'All four drawings are the SAME part with the SAME silhouette, proportions and camera: only the light changes. Thick black ink outline, solid opaque painted colour, a little halftone shading, nothing see-through, no glow beyond the outline.',
+    scale: 'Every drawing lies horizontal, about three times as wide as it is tall, and fills about three quarters of the width of its cell.'
+  }) },
   // the hero's own airship crossing the sky (hooks.js ESCORT): its two engine jets and its cannon bolts, which the code drew as gradients and lines
   { id: 'air-escort', prompt: sheet({
     // (2 x 2: asked for three in one row, the painter laid these long shapes out two by two anyway — the sheet now asks for what a 16:9 canvas gives)

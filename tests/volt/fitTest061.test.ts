@@ -163,9 +163,9 @@ describe('the turrets before the Gunner wake slowly, and the one at the gate fir
 })
 
 describe('the stages around the death peaks', () => {
-  it('Spark pays the first press at once: four capsules within 250 units of the spawn', () => {
+  it('Spark pays at once: three capsules within 250 units of the spawn (since the 0.10.3 report on the cable the arrival rides: no press needed)', () => {
     const g = makeGame(0)
-    expect(g.world.capsules.filter((c) => !c.bside && c.x > g.world.spawn.x && c.x < g.world.spawn.x + 250).length).toBeGreaterThanOrEqual(4)
+    expect(g.world.capsules.filter((c) => !c.bside && c.x > g.world.spawn.x && c.x < g.world.spawn.x + 250).length).toBeGreaterThanOrEqual(3)
   })
   it('Generator Yard has a beacon after its nest and one behind the yard door; no shield stands anywhere before the Gunner', () => {
     const g = makeGame(2)

@@ -376,9 +376,10 @@ const updatePlunge = (world, b, dt, player, opts) => {
   const floorY = floorOf(world);
   if (b.state === 'rise') {
     b.y += (opts.top - b.y) * Math.min(1, dt * 6);
-    if (b.stateT > 0.32) b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); // tracks until the last beat, then locks
+    const lock = b.lock ?? 0.3; // (the first boss locks, and marks the column, earlier: GUNNER_SLAM)
+    if (b.stateT > lock + 0.02) b.slamX = clamp(player.cx - b.w / 2, 40, world.w - 40 - b.w); // tracks until the last beat, then locks
     b.x += (b.slamX - b.x) * Math.min(1, dt * 7);
-    if (b.stateT > 0.3 && b.stateT - dt <= 0.3) markStrike(world, b.slamX + b.w / 2, b.w * 0.8); // the marked column appears at the lock
+    if (b.stateT > lock && b.stateT - dt <= lock) markStrike(world, b.slamX + b.w / 2, b.w * 0.8); // the marked column appears at the lock
     if (b.stateT <= 0) { b.state = 'plunge'; b.vertical = true; b.vy = 0; }
     return true;
   }
@@ -466,6 +467,26 @@ const walkBarrage = (world, b, dt) => {
 // turned off the perches; RAIN once: the horizontal flight edge to edge, bombing; SLAM once, a single one (no forced slam
 // for a floor fighter, no double). Below half it still rages: rings pulse for 8 s whatever the move.
 export const GUNNER_BAG = ['fan', 'fan', 'rain', 'slam'];
+/**
+ * THE FIRST BOSS A PHONE PLAYER BEATS (reports/p4d-events-0.10.3, action A: 22 % of the phone players who reached it won, and the
+ * slam's falling body ended more lives than anything else). Its slam rises longer and marks its column 0.75 s before it falls
+ * (every other boss: 0.3 s), so a late thumb still steps out. Four plates, not six (levels.js). After every fan it SETTLES on the floor to vent (GUNNER_VENT),
+ * away from the ball and harmless to touch: the floor fighter's window, every round, with a charge icon over it (game.js).
+ * Raging only shortens its rests: no rings.
+ */
+export const GUNNER_SLAM = { extra: 0.45, lock: 0.75 };
+export const GUNNER_VENT = { sink: 0.55, vent: 1.9, clear: 150 };
+/** Where the Gunner settles to vent: under where it is, pushed clear of the ball (never on it). */
+export const ventX = (world, b, player) => {
+  const lo = 40, hi = world.w - 40 - b.w, c = GUNNER_VENT.clear;
+  let x = clamp(b.x, lo, hi);
+  const pcx = player.cx;
+  if (pcx > x - c && pcx < x + b.w + c) {
+    const left = pcx - c - b.w, right = pcx + c, okL = left >= lo, okR = right <= hi;
+    x = okL && (!okR || Math.abs(left - x) <= Math.abs(right - x)) ? left : okR ? right : x;
+  }
+  return clamp(x, lo, hi);
+};
 const nextGunnerMove = (b) => {
   if (!b.bag?.length) {
     const bag = [...GUNNER_BAG];
@@ -500,12 +521,15 @@ const fireGunnerFan = (world, b, player) => {
   for (const a of [outerFireballAngle(world, cx, cy, ang, -1), ang, outerFireballAngle(world, cx, cy, ang, 1)]) shoot(world, cx, cy, a, ET.bossBulletSpeed, ET.bossBulletDmg);
 };
 const bossGunner = (world, b, dt, player) => {
-  const lost = worn(b);
   b.sway += dt;
   if (!b.state) { b.state = 'sway'; b.cool = 1.2; }
   const home = b.baseX + Math.sin(b.sway * 0.7) * 180;
-  // raging: it keeps pulsing rings whatever else it is doing
-  if (b.rampage > 0) { b.rageT -= dt; if (b.rageT <= 0 && player.alive) { b.rageT = 2.2; fireRing(world, b, 12); } }
+  if (b.state === 'sink') { // settling on the floor to vent: the window a floor fighter waits for
+    b.stateT -= dt; const floorY = floorOf(world), k = Math.min(1, dt * 7);
+    b.x += (b.ventX - b.x) * k; b.y += (floorY - b.h - b.y) * k;
+    if (b.stateT <= 0) { b.x = b.ventX; b.y = floorY - b.h; b.state = 'grounded'; b.stateT = GUNNER_VENT.vent * ET.bossWindow; b.again = 0; b.after = 0.7; }
+    return;
+  }
   if (b.state === 'rise' || b.state === 'plunge' || b.state === 'grounded') { b.stateT -= dt; updatePlunge(world, b, dt, player, { top: b.baseY, recover: 0.7 }); return; }
   if (b.state === 'recover') { b.stateT -= dt; b.y += (b.baseY - b.y) * Math.min(1, dt * 3); if (b.stateT <= 0) { b.state = 'sway'; b.cool = rest(b, 1.1); } return; }
   if (b.state === 'sway') {
@@ -513,7 +537,7 @@ const bossGunner = (world, b, dt, player) => {
     b.cool -= dt;
     if (b.cool <= 0 && player.alive) {
       const mv = nextGunnerMove(b);
-      if (mv === 'slam') { slamAt(b, player, world, 0); return; }
+      if (mv === 'slam') { slamAt(b, player, world, 0); b.stateT += GUNNER_SLAM.extra; b.lock = GUNNER_SLAM.lock; return; }
       if (mv === 'fan') { b.state = 'fan'; b.telegraph = ET.bossTelegraph; }
       else { b.state = 'rain'; b.stateT = 3.4; b.rainDir = b.x > world.w / 2 ? -1 : 1; b.bombT = 0.3; }
     }
@@ -521,7 +545,7 @@ const bossGunner = (world, b, dt, player) => {
   }
   if (b.state === 'fan') {
     b.telegraph -= dt;
-    if (b.telegraph <= 0) { fireGunnerFan(world, b, player); b.state = 'sway'; b.cool = rest(b, 1.5 - lost * 0.5); }
+    if (b.telegraph <= 0) { fireGunnerFan(world, b, player); b.state = 'sink'; b.stateT = GUNNER_VENT.sink; b.ventX = ventX(world, b, player); }
   } else if (b.state === 'rain') {
     b.stateT -= dt;
     const wallL = 40, wallR = world.w - 40 - b.w;
@@ -760,7 +784,8 @@ export const bossTakeHit = (world, juice, audio, player, frac = 1, refund = ET.b
   b.bar = (b.bar ?? 1) - f;
   b.hitFlash = 0.35 + 0.65 * f;
   // from the floor a shot wins back less (the finale pays more: its swarm and rings already drain a low player)
-  dropRefund(world, b, f, player && onFloor(world, player) ? refund * (b.archetype === 'overlord' ? ET.floorRefundFinale : ET.floorRefund) : refund);
+  const window = b.archetype === 'gunner' && b.state === 'grounded'; // (the first boss on the floor: the floor's own window pays in full)
+  dropRefund(world, b, f, player && onFloor(world, player) && !window ? refund * (b.archetype === 'overlord' ? ET.floorRefundFinale : ET.floorRefund) : refund);
   if (b.bar > 0) { // a chip: the boss flinches, the hit is felt but not a crack
     juice?.bossChip?.(b.x + b.w / 2, b.y + b.h / 2, f);
     audio?.bossHit();

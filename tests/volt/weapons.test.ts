@@ -52,6 +52,7 @@ describe('arsenal', () => {
     const g = base(makeGame(0)); g.introT = 0
     g.prism_state.unlockedCount = 6; g.cycleWeapon()
     g.world.enemies = []
+    g.player.reset(1100, 678, 1) // (on the floor: Spark's arrival rides a cable, which charges the bar)
     g.player.volt = 100
     step(g, 1, { beam: true })
     const shell = g.world.projectiles.find((p) => p.kind === 'mortar')

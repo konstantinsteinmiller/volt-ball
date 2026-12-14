@@ -22,6 +22,8 @@ import { railY } from './rails.js';
 // (no 'mech' / 'punch' tips: the painted sign at every suit and the steel it faces already say both — owner, 3 Dec 2026)
 export const TIP_IDS = ['walljump', 'airship', 'fly', 'hop', 'swarm', 'bomber', 'mole', 'mirror', 'jelly', 'runner', 'snail', 'spider', 'mimic', 'wheel', 'beacon', 'spring', 'crumble', 'zap', 'shield', 'switch', 'weapon', 'threshold', 'surge', 'over', 'crystal', 'dash', 'charge', 'rail', 'bolt', 'updraft', 'strike', 'chase', 'tank', 'wall', 'phase', 'burst', 'burst2', 'guardian'];
 /** Tips whose answer is a HUD chip or a button: they stay as a live pointer until used. */
+/** The control a tip points at (a touch button flashes while it is up: TouchControls). */
+export const tipCoach = (id) => (id ? COACH[id] || null : null);
 const COACH = { walljump: 'jump', swarm: 'radial', zap: 'dash', charge: 'beam', dash: 'dash', weapon: 'weapon', tank: 'tank', switch: 'beam', phase: 'dash', burst: 'radial', burst2: 'radial', shield: 'radial', hop: 'radial', guardian: 'beam' };
 /**
  * Tips that never stop the world (playtest-flaws, 3 Dec 2026: four freezes stacked at Spark's first fight). A tank is a chip to

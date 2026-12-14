@@ -7,8 +7,8 @@ import { DT, makeGame } from './bossBot'
 const yards = LEVELS.map((l, i) => [i, l]).filter(([, l]) => l.passages?.some((p) => p.kind === 'discharge'))
 
 describe('the static yards', () => {
-  it('on stages 4, 7 and 10 (the stages before the Gunner teach the burst with a nest of bugs and a shed: firstHour.js)', () => {
-    expect(yards.map(([, l]) => l.id)).toEqual([4, 7, 10])
+  it('on stages 7 and 10 (the stages before the Gunner teach the burst with a nest of bugs and a shed: firstHour.js)', () => {
+    expect(yards.map(([, l]) => l.id)).toEqual([7, 10])
   })
   for (const [i, l] of yards) {
     const pas = l.passages.find((p) => p.kind === 'discharge')

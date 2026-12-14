@@ -11,7 +11,8 @@
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch, type Directive } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { flyingShip, riding, skillsUi, tutor, voltGame } from '@/game/volt/host'
+import { flyingShip, riding, skillsUi, tipState, tutor, voltGame } from '@/game/volt/host'
+import { tipCoach } from '@/game/volt/tips.js'
 import { artUrl } from '@/game/volt/art.js'
 import { TUNING } from '@/game/volt/tuning.js'
 
@@ -80,6 +81,8 @@ const checkNear = (): void => {
 // ...and so do the action buttons (playtest-flaws: at a stage's end the camera stops at the edge and the hero stood inside the
 // discharge button; tip targets hid under them on a phone). Each one fades on its own while the hero is under it.
 const actsEl = ref<HTMLElement | null>(null)
+/** A tip pointing at the dash (Gap Run's charged field) flashes its button, as the jump coach does (0.10.3 report, action D). */
+const tipDash = computed(() => tipCoach(tipState.id) === 'dash')
 const nearAct = reactive({ jump: false, beam: false, radial: false, dash: false } as Record<string, boolean>)
 // ...and a foe behind a button (owner, 3 Dec 2026): the buttons stand at 80 % and drop to 60 % while a live foe (or the boss) is
 // under one, so the player sees what is coming; back to 80 % once the area is clear
@@ -208,7 +211,7 @@ const fit = (el: HTMLElement): void => {
     .actions(ref="actsEl")
       //- the quarter-circle arc the two skill buttons sit on, drawn faintly around the main one
       .act-arc(aria-hidden="true")
-      button.act.is-jump(:class="{ 'is-near': nearAct.jump, 'is-foe': foeAct.jump }" v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'on' : undefined" :aria-label="t(`volt.touch.${jumpAct}`)" @pointerdown="jumpDown" @pointerup="jumpUp" @pointercancel="jumpUp")
+      button.act.is-jump(:class="{ 'is-near': nearAct.jump, 'is-foe': foeAct.jump }" v-fit data-coach="jump" :data-coaching="tutor.coach === 'jump' ? 'flash' : undefined" :aria-label="t(`volt.touch.${jumpAct}`)" @pointerdown="jumpDown" @pointerup="jumpUp" @pointercancel="jumpUp")
         span.act-face(v-if="ICON[jumpAct]")
           img.act-icon(:class="`i-${jumpAct}`" :src="ICON[jumpAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${jumpAct}`) }}
@@ -222,7 +225,7 @@ const fit = (el: HTMLElement): void => {
           img.act-icon(:class="`i-${burstAct}`" :src="ICON[burstAct]" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t(`volt.touch.${burstAct}`) }}
         span.act-tap(v-if="locked.radial" aria-hidden="true") {{ t('volt.tut.tap') }}
-      button.act.is-dash(v-show="skillsUi.dash || riding" :class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash, 'is-arrived': arrived.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' || arrived.dash ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
+      button.act.is-dash(v-show="skillsUi.dash || riding" :class="{ 'is-near': nearAct.dash, 'is-foe': foeAct.dash, 'is-arrived': arrived.dash }" v-fit data-coach="dash" :data-coaching="tutor.coach === 'dash' || tipDash ? 'flash' : arrived.dash ? 'on' : undefined" :aria-label="t('volt.touch.dash')" @pointerdown="tap('dash', $event)")
         span.act-face(v-if="ICON.dash")
           img.act-icon.i-dash(:src="ICON.dash" alt="" aria-hidden="true" draggable="false")
         template(v-else) {{ t('volt.touch.dash') }}
@@ -397,6 +400,17 @@ const fit = (el: HTMLElement): void => {
   50%
     transform: scale(1.1)
     filter: brightness(1.35)
+// ...and the JUMP, the first button a phone player has to find (0.10.3 report: one in ten pushed against Spark's first block
+// without it): it flashes white, bigger, twice a beat, not a breath
+[data-coaching="flash"]
+  animation: coach-flash 0.55s ease-out infinite
+@keyframes coach-flash
+  0%
+    transform: scale(1.18)
+    filter: brightness(2.3) drop-shadow(0 0 14px rgba(255, 255, 255, 0.95))
+  60%, 100%
+    transform: scale(1)
+    filter: brightness(1.1) drop-shadow(0 0 2px rgba(255, 255, 255, 0.3))
 @media (prefers-reduced-motion: reduce)
   [data-coaching]
     animation: none

@@ -39,9 +39,10 @@ const CAM_ZOOM = 0.8;
 const PORTRAIT_ZOOM = 0.7;
 const CAM_LANE_R = 0.25, CAM_LANE_L = 0.75;
 /** The FIRST boss keeps its wounds from this death in its arena on, and never comes back with fewer plates than the floor. */
-export const FIRST_BOSS_KEEPS = 2, FIRST_BOSS_FLOOR = 2;
+// (0.10.3 report, action A: from the FIRST death, and down to one plate: the first boss has three)
+export const FIRST_BOSS_KEEPS = 1, FIRST_BOSS_FLOOR = 1;
 /** Energy tanks a retry of the FIRST boss starts with at the least, by the deaths in its arena so far. */
-export const firstBossTanks = (deaths) => (deaths >= 4 ? 2 : deaths >= 2 ? 1 : 0);
+export const firstBossTanks = (deaths) => (deaths >= 3 ? 2 : deaths >= 1 ? 1 : 0);
 /** A touch screen held sideways: the hero's lanes there. Right of the stick heading right; left of the shot button heading left. */
 export const CAM_LANE_TOUCH_R = 0.3, CAM_LANE_TOUCH_L = 0.62;
 const CAM_TURN_HOLD = 0.18;   // s a new heading must hold before the frame starts to swing
@@ -84,8 +85,6 @@ const COARSE = () =>!!window.matchMedia?.('(pointer: coarse)').matches; // a tou
 
 /** The sky hook: seconds of play before it comes, how long it crosses, and where in the crossing it throws its bolt. */
 const FLYBY = { delay: 5, dur: 4.4, strikeAt: 0.45 };
-/** Spark's Storm Flutter crosses this soon after the hero's lightning arrival (owner, 5 Dec 2026: 5 s came too late). */
-export const SPARK_FLYBY_DELAY = 2;
 /**
  * THE DESKTOP ATTRACT LOOP (0.9.0 report, action 7: 44 players never moved from Spark's spawn): on Spark, with no touch pad, `after`
  * seconds of play since the arrival without a single press and a ghost of the ball rolls `reach` units ahead and back, every
@@ -108,11 +107,12 @@ const MIN_TIER_FRAME_MS = 28;
 export const PACE = { weak: true };
 PERF.pace = PACE;
 /**
- * Which boss crosses the sky of stage `i` (play order), or null. Stage 1: the Storm Flutter, the opening hook. The stage right
+ * Which boss crosses the sky of stage `i` (play order), or null. (Stage 1: none; its Storm Flutter snatches a capsule in the world
+ * instead, hooks.js SNATCH: it used to cross the sky 2 s after the arrival, owner 5 Dec 2026.) The stage right
  * after a boss arena: the NEXT boss, a short look at what the run is heading for (roadmap #11). After the last boss: none.
  */
 export const flybyFor = (i) => {
-  if (LEVELS[i]?.id === 1) return 'diver';
+  if (LEVELS[i]?.id === 1) return null; // (Spark's Storm Flutter comes down into the stage at the arrival instead: hooks.js SNATCH)
   if (i < 1 || !LEVELS[i - 1]?.boss || LEVELS[i]?.boss) return null;
   for (let j = i + 1; j < LEVELS.length; j++) if (LEVELS[j].boss) return LEVELS[j].boss.archetype;
   return null;
@@ -606,7 +606,7 @@ export class Game {
     if (sky) {
       this._flybys.add(i);
       // (its clock runs from the arrival: it stands still while beginSpawn holds the stage)
-      this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -(LEVELS[i].id === 1 ? SPARK_FLYBY_DELAY : FLYBY.delay), dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
+      this.flyby = { archetype: sky, taunt: tauntsAt(i), laughed: false, t: -FLYBY.delay, dur: FLYBY.dur, bolt: 0, struck: false, seed: 7 + i, boltX0: 0, boltY0: 0, boltX: 0 };
       void loadArt(flybyArt(sky)).catch(() => {}); // its rig pieces: fetched now, small, never blocking
     }
     // (off in the boss rush and while the F2 editor is open — not in every dev build, which hid them from the owner's own playtests)
@@ -618,6 +618,9 @@ export class Game {
     this._flutter = this.world.enemies.find((e) => e.type === 'flutter') || null;
     this._flutterHint = null;
     if (this._flutter) this.world.chargeHints.push(this._flutterHint = { x: 0, y: 0, bounce: true, hidden: true });
+    // the first boss venting on the floor: a full-charge icon bobs over it (enemies.js GUNNER_VENT)
+    this._ventHint = null;
+    if (this.world.boss?.archetype === 'gunner') this.world.chargeHints.push(this._ventHint = { x: 0, y: 0, bounce: true, always: true, hidden: true });
     this._idleT = 0;
     this._room = null; this._helped = new Set(); this._sumSt = {}; this._hitFoe = null; this._lastCurtain = -9; this._curtainBumps = 0; this._lastBump = -9; this._roll = null;
     this.stepT = 0; this.prevMove = 0; this.heartT = 0; this.chargeLocked = false; this.burstLocked = false;
@@ -655,7 +658,7 @@ export class Game {
     this.tut.onLevel(i); this.tips.onLevel(i);
     // ...and from the second death on, the painted arrow shows the high perch a full charge reaches the boss from (after
     // tut.onLevel, which clears the guide: run 2 found it set two lines earlier, and never shown)
-    if (retry && this.deathsHere >= 2) this.tut.pointAt?.('perch', 6);
+    if (retry && this.deathsHere >= (i === FIRST_BOSS_AT ? 1 : 2)) this.tut.pointAt?.('perch', 6);
     this.onStage?.(i); // the shell fetches this stage's art (roadmap #hot-1)
     this.audio.music(this.world.boss ? 'boss' : 'run'); this.audio.musicDuck(1);
     if (this.flightResume && this.world.flight) {
@@ -864,9 +867,10 @@ export class Game {
     const t = (this._idleT || 0) - ATTRACT.after;
     if (t < 0) return null;
     const u = (t / ATTRACT.period) % 1, k0 = u < 0.5 ? u * 2 : (1 - u) * 2, k = k0 * k0 * (3 - 2 * k0);
-    const x = this.world.spawn.x + this.player.w / 2 + ATTRACT.reach * k;
+    // (from where the ball rests: Spark's arrival rides the first cable down, 0.10.3 report, so the ball is not at the spawn)
+    const pl = this.player, x = pl.x + pl.w / 2 + ATTRACT.reach * k;
     let y = Infinity; // the top of the ground under it (a step up is a hop)
-    for (const p of this.world.platforms) if (!p.wall && p.x <= x && p.x + p.w >= x && p.y >= this.world.spawn.y - 80 && p.y < y) y = p.y;
+    for (const p of this.world.platforms) if (!p.wall && p.x <= x && p.x + p.w >= x && p.y >= pl.y - 80 && p.y < y) y = p.y;
     // (past the lip of Spark's cliff the ghost is on the cable the ground runs onto, not on the floor under it)
     for (const r of this.world.rails || []) if (r.walkOn && x >= r.x0 && x <= r.x1) y = Math.min(y, railY(r, x));
     // (`keys`: its keycaps stay away while the coach's "move" keys are over the ball — the two rows used to lie on top of each other)
@@ -1103,6 +1107,9 @@ export class Game {
       this.arsenal.current = 'buster'; // the ship fires the buster's shot, nothing else
       if (fl.stage !== 'takeoff') stepShip(this.world, this.player, fl, this.input, dt, fl.stage === 'cruise' ? fl.cfg.speed : 0);
     } else if (!stepGrind(this, dt)) { this.player.update(dt, this.input, this.world); catchRail(this); this._curtainBounce(); }
+    // (a jump off a cable is a jump: its sound, its puff, the coach's lesson — the player's own update had wiped the flag. Spark's
+    // arrival rides the first cable, 0.10.3 report, so the first jump of a run is often this one)
+    if (this.player.railJumped) { this.player.railJumped = false; this.player.justJumped = true; }
     updateBolt(this, dt);
     updateHazards(this, dt); // springs, crumbling slabs, updrafts, sky strikes, the blackout chase
     updateMechs(this, dt);   // the ride-in robot: boarding, fists, hopping out
@@ -1179,7 +1186,7 @@ export class Game {
       if (this.introT <= 0) updateBoss(this.world, dt, this.player);
       updateMines(this.world, dt);
       if (this.world.flight) { updateFlight(this.world, this.player, this.world.flight, dt, view.w); this._flightEvents(); }
-      this._foeEvents(); this._bossDoors(); this._flutterEvents();
+      this._foeEvents(); this._bossDoors(); this._flutterEvents(); this._ventIcon();
       this._foePhysics(dt);
       // the Diver's gust shoves a ball that is not dashing
       if (this.world.wind && !this.player.dashing && this.player.alive) this.player.x = clamp(this.player.x + this.world.wind.vx * dt, 24, this.world.w - 24 - this.player.w);
@@ -1264,7 +1271,7 @@ export class Game {
 
     this._bsides();
     this._wallNets(FIXED);
-    if (this.world.hook || this.world.critter || this.world.drops?.length) stepHooks(this, FIXED, this._hooksSeen);
+    if (this.world.hook || this.world.critter || this.world.snatch || this.world.drops?.length) stepHooks(this, FIXED, this._hooksSeen);
     if (!this.player.alive) { this._die(); return; }
     if (this.world.boss && this.world.boss.dead) { this.bossDeathT = GT.bossDeathTime; this.player.invuln = 99; this.ui.hideBoss(); return; }
     // the way out: once the guardian is down, coming near the dynamo (or into it) starts the extraction
@@ -1284,6 +1291,7 @@ export class Game {
     if (this.world.level?.marks) this._marks();
     this._switchHelp(dt);
     this._fieldFuses(dt);
+    this._voltFuses(dt);
     this._plugHelp(dt);
     this._gateRoll(dt);
     this._hud();
@@ -1382,6 +1390,25 @@ export class Game {
     if (w.zaps.some((z) => z.dead)) w.zaps = w.zaps.filter((z) => !z.dead);
   }
 
+  /** A VOLT BAR WITH A FUSE GIVES WAY (secondAct.js, Threshold's twist: the surge wall that stops a charged ball, the gold floor
+   *  whose way on is down): while the ball waits near it with the bar still lit, its `fuse` burns; at the end it blows for good, as
+   *  Gap Run's fields do. Past it (to its right, or dropped under it) the fuse is off. */
+  _voltFuses(dt) {
+    const w = this.world, p = this.player;
+    if (!p.alive || !w.level?.voltFuses) return;
+    for (const q of w.platforms) {
+      if (!q.fuse || !q.minVolt || q.blown) continue;
+      // past it (beyond it, or dropped under it — under the bar itself, not in some pit on the way to it): it stays as it is
+      if (p.cx > q.x + q.w + 20 || (p.y > q.y + q.h + 10 && p.cx > q.x - 20)) { q.fuse = 0; continue; }
+      const gap = Math.max(q.x - (p.x + p.w), p.x - (q.x + q.w), 0);
+      if (!q.off && gap < 420 && p.y + p.h > q.y - 300 && p.y + p.h < q.y + q.h + 60) q.waitT = (q.waitT || 0) + dt;
+      if ((q.waitT || 0) < q.fuse) continue;
+      q.blown = true; q.minVolt = 999; q.off = true;
+      this.juice.switchSpark(q.x + q.w / 2, q.y + Math.min(q.h, 60) / 2); this.juice.kick(3); this.audio.fizz?.();
+      this.an?.stuckWall?.(this._anWhere().progress);
+    }
+  }
+
   /** A CRYSTAL ACROSS THE WAY GIVES (the same rule: firstHour.js, Spark's first shot): a plug with `auto` counts the seconds the
    *  ball stands before it; at `auto` a bolt out of the sky shatters it. A shot at any time is the way everyone else takes. */
   _plugHelp(dt) {
@@ -1410,6 +1437,14 @@ export class Game {
   }
 
   /** The Storm Flutter's news this step (flutter.js queues it on world.flutterEv): the fight's beats, its hits, its strikes. */
+  /** The Gunner on the floor (its vent, or stuck after its slam): the full-charge icon over it says this is the moment. */
+  _ventIcon() {
+    const h = this._ventHint, b = this.world.boss;
+    if (!h) return;
+    h.hidden = !(b && b.alive && b.state === 'grounded');
+    if (!h.hidden) { h.x = b.x + b.w / 2; h.y = b.y - 70; }
+  }
+
   _flutterEvents() {
     const w = this.world, f = this._flutter;
     if (!f) return;
@@ -1571,10 +1606,10 @@ export class Game {
    */
   _wallNets(dt) {
     const w = this.world, p = this.player;
-    if (!w.nets || !w.nets.length || !w.level?.gentle) return;
+    if (!w.nets || !w.nets.length) return;
     const feet = p.y + p.h;
     for (const n of w.nets) {
-      if (n.done) continue;
+      if (n.done || !(w.level?.gentle || n.always)) continue; // (`always`: a net on a stage that is not gentle — Threshold's cliff)
       const by = p.cx > n.x - 140 && p.cx < n.x + n.w + 160;
       if (by && feet < n.top + 6) { n.done = true; continue; } // they topped it: no net here this attempt
       if (p.alive && !p.ride && by && feet > n.top + 40 && feet <= n.y + 4) n.t += dt;
@@ -1749,7 +1784,7 @@ export class Game {
     // capsule magnetism (plan B5): nearby capsules accelerate into the player
     const mR = GT.capsuleMagnetR, dt = 1 / 120;
     for (const c of w.capsules) {
-      if (c.taken) continue;
+      if (c.taken || c.snatch) continue; // (snatch: the Storm Flutter's, hooks.js)
       const dx = p.cx - c.x, dy = p.cy - c.y, d = Math.hypot(dx, dy);
       let homing = false;
       if (c.homeT != null) { c.homeT -= dt; homing = c.homeT <= 0; }
@@ -1758,11 +1793,12 @@ export class Game {
     }
     // capsules
     for (const c of w.capsules) {
-      if (!c.taken && aabbOverlap(p.box, { x: c.x - c.w / 2, y: c.y - c.h / 2, w: c.w, h: c.h })) {
+      if (!c.taken && !c.snatch && aabbOverlap(p.box, { x: c.x - c.w / 2, y: c.y - c.h / 2, w: c.w, h: c.h })) {
         c.taken = true;
         const gain = (c.big ? GT.capsuleBig : GT.capsuleSmall) * (c.mult || 1);
         // stages before OVERPOWERED is taught refuel to 100 % and no further (an overcharge already held is kept)
-        if (w.level && w.level.noOvercharge) p.volt = Math.min(p.volt + gain, Math.max(p.volt, GT.voltMax));
+        // (`over` on a capsule: Threshold's cache before its guardian, where OVERPOWERED is first met — secondAct.js)
+        if (w.level && w.level.noOvercharge && !c.over) p.volt = Math.min(p.volt + gain, Math.max(p.volt, GT.voltMax));
         else p.addVolt(gain);
         this.juice.capsule(c.x, c.y, c.big);
         if (c.big) this.juice.say('yum');
@@ -1832,8 +1868,9 @@ export class Game {
     // (a boss stuck on the floor after its slam is not a hazard: that is the moment to get close)
     const bs = w.boss && w.boss.alive ? w.boss.state : null;
     const hard = bs === 'dive' || bs === 'dash' || bs === 'plunge' || bs === 'rush';
+    const calm = bs === 'grounded' || bs === 'sink'; // (stuck after a slam, or the Gunner settling to vent: get close)
     const drain = hard ? (w.boss.archetype === 'overlord' ? GT.overlordDashDrain : GT.bossDiveDrain) * (bs === 'plunge' ? GT.slamMult : 1) : GT.enemyContactDrain;
-    if (w.boss && w.boss.alive && bs !== 'grounded' && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit(drain, 'boss')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
+    if (w.boss && w.boss.alive && !calm && !p.over && aabbOverlap(p.box, w.boss)) { if (p.hit(drain, 'boss')) { this.juice.hit(p.cx, p.cy); this.audio.hit(); p.vy = -260; this.stats.hits++; this.ui.hurt(); } }
     // dead enemies → chain-lightning from the player to the corpse + burst (once)
     // every damaging hit: a knockback nudge away from the player, and a number for big hits (plan B5)
     for (const e of w.enemies) if ((e.hitTick | 0) !== (e._seenHit | 0)) {
@@ -1971,7 +2008,7 @@ export class Game {
       this._bossLeft = this.world.boss ? this.world.boss.armor : null; // (what the boss had left: the first boss keeps its wounds, loadLevel)
       this.loadLevel(this.prism_state.currentLevel, !!this.rush);
       // coaching after the second death in the same boss arena: what actually works
-      if (this.world.boss && this.deathsHere >= GT.bossHintDeaths) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
+      if (this.world.boss && this.deathsHere >= (this.prism_state.currentLevel === FIRST_BOSS_AT && !this.rush ? 1 : GT.bossHintDeaths)) { this.ui.showHint?.(bossHintKey(this.world.boss)); this.hintT = GT.bossHintTime; }
       this.juice.death(dx, dy);
       this.player.invuln = 1.0; // brief mercy invuln on the fresh start
       this.juice.say('oof');
@@ -1983,7 +2020,8 @@ export class Game {
     const cp = this.cp || this.world.spawn;
     this.world.projectiles = this.world.projectiles.filter((pr) => pr.from === 'player'); // clear incoming fire
     p.reset(cp.x, cp.y, this.world.facing); resetChase(this.world, cp.x); resetMechs(this.world, cp.x); resetFoes(this.world);
-    p.volt = this.world.level?.gentle ? GT.gentleVolt : GT.checkpointVolt;
+    // (a stage with a Volt floor, Threshold: back above its line, or the gold the ball fell from is not there to stand on)
+    p.volt = Math.max(this.world.level?.gentle ? GT.gentleVolt : GT.checkpointVolt, this.world.thresholdLine ? this.world.thresholdLine + 10 : 0);
     p.invuln = 1.0; // brief mercy invuln on respawn
     this._arrive();
     this.juice.say('oof');

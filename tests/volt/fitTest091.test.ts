@@ -48,7 +48,7 @@ describe('A. Generator Yard: short, and nothing Spark or Gap Run has shown', () 
 
 // (the numbers are Spark's own; `X` adds the lead of the first ride that stands before the stage now: firstHour.js SPARK_RIDE)
 describe('C. Spark: the power line over the run-in', () => {
-  it('rolling off the high slab, the cable catches the ball, carries it over the first walker and drops it on the hop step', () => {
+  it('rolling off the high slab, the cable catches the ball, carries it over the first walker and sets it down before the low gate', () => {
     const g = makeGame(SPARK); quiet(g)
     const r = g.world.rails[0], walker = g.world.enemies.find((e) => e.x > X(1100) && e.x < X(1400))
     expect(r).toBeTruthy(); expect(walker).toBeTruthy()
@@ -64,7 +64,7 @@ describe('C. Spark: the power line over the run-in', () => {
     expect(rode).toBe(true)
     expect(landed).toBeGreaterThan(SO + 420); expect(landed).toBeLessThan(SO + 560)
     expect(g.player.alive).toBe(true)
-    expect(g.player.volt).toBeGreaterThanOrEqual(v0 - 1) // (the walker never touched it)
+    expect(g.player.volt).toBeGreaterThanOrEqual(v0 - 2) // (the walker never touched it: a bump costs far more than the roll's own drain)
   })
   it('the cable hangs clear of the walker and over the third slab', () => {
     const l = LEVELS[SPARK], r = l.rails[0]

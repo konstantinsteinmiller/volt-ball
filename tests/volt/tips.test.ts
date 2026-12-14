@@ -27,7 +27,8 @@ const tipGame = (level, seen = []) => {
 }
 /** Play positions by stage id (the three stages before the Gunner have ids 1, 14, 15: firstHour.js). */
 const at = (id) => LEVELS.findIndex((l) => l.id === id)
-const GAP_AT = at(14), YARD_AT = at(15), TH = at(4)
+// (Threshold, rebuilt on four beats in Dec 2026, keeps only its gold bars: the spring, the crumble and the first climb are Sealed Vault's)
+const GAP_AT = at(14), YARD_AT = at(15), TH = at(4), SV = at(5)
 /** The first stage with a shielded walker that is not a gate's guardian (none stands before the Gunner). */
 const SHIELD_AT = LEVELS.findIndex((l) => (l.enemies || []).some((e) => e.type === 'shielded' && !e.guardian && !e.bside))
 const shieldGame = () => {
@@ -35,6 +36,7 @@ const shieldGame = () => {
   r.g.world.enemies = makeGame(SHIELD_AT).world.enemies.filter((e) => e.type === 'shielded' && !e.guardian && !e.bside).slice(0, 1)
   const e = r.g.world.enemies[0]
   put(r.g, e.x - 250, e.y + e.h - 42)
+  for (let i = 0; i < 90 && r.g.tips.render?.id !== 'shield'; i++) step(r.g, 1) // (Sealed Vault's walker is set down over its floor: ball and walker land first)
   return { ...r, e }
 }
 const step = (g, n = 1) => { for (let i = 0; i < n; i++) { g.tips.frame(1 / 60); if (g.tips.timeScale > 0) g._step(1 / 120) } }
@@ -66,8 +68,8 @@ describe('mechanic tips', () => {
     expect(g.tips.render).toBe(null)
   })
   // a tip that does stop the world: the first spring, on Threshold (no tip stops it before the Gunner but the gate guardian's)
-  const SPRING = LEVELS[TH].platforms.find((q) => q.spring && !q.bside)
-  const springTip = () => { const r = tipGame(TH, TIP_IDS.filter((t) => t !== 'spring')); put(r.g, SPRING.x - 120, SPRING.y - 42); step(r.g, 2); return r }
+  const SPRING = LEVELS[SV].platforms.find((q) => q.spring && !q.bside)
+  const springTip = () => { const r = tipGame(SV, TIP_IDS.filter((t) => t !== 'spring')); put(r.g, SPRING.x - 120, SPRING.y - 42); step(r.g, 2); return r }
   it('the world slows into a tip over RAMP (its words up from the first frame), then holds', () => {
     const { g } = springTip()
     expect(g.tips.render?.id).toBe('spring')
@@ -101,7 +103,7 @@ describe('mechanic tips', () => {
     expect(g.tips.timeScale).toBe(1)
   })
   it('a tip that would stop the world within FREEZE_GAP of another shows without stopping it', () => {
-    const { g } = tipGame(TH, TIP_IDS.filter((t) => t !== 'spring'))
+    const { g } = tipGame(SV, TIP_IDS.filter((t) => t !== 'spring'))
     g._freezeAt = g.tut.clock // a lesson just held the world
     put(g, SPRING.x - 120, SPRING.y - 42); step(g, 2)
     expect(g.tips.render?.id).toBe('spring')
@@ -110,10 +112,11 @@ describe('mechanic tips', () => {
     expect(g.tips.timeScale).toBe(1)
   })
   // (x, y in the stage's authored numbers, moved past its cuts — or `abs`: a place read off the built stage)
-  const CRUMBLE = LEVELS[TH].platforms.find((q) => q.crumble && !q.bside), BSWITCH = LEVELS[YARD_AT].switches.find((q) => q.burst)
+  const UPD = LEVELS[GAP_AT].updrafts.find((u) => !u.bside)
+  const CRUMBLE = LEVELS[SV].platforms.find((q) => q.crumble && !q.bside), BSWITCH = LEVELS[YARD_AT].switches.find((q) => q.burst)
   const MET = [
-    ['threshold', TH, 380, 718], ['surge', TH, 2560, 718], ['updraft', TH, 4800, 700], ['spring', TH, SPRING.x - 120, SPRING.y - 42, true],
-    ['crumble', TH, CRUMBLE.x - 60, CRUMBLE.y - 42, true], ['switch', at(8), 600, 318], ['phase', at(5), 480, 998], ['burst', YARD_AT, BSWITCH.x - 200, 678, true]
+    ['threshold', TH, 500, 678], ['surge', TH, 5250, 678], ['updraft', GAP_AT, UPD.x + 20, UPD.y + UPD.h - 120, true], ['spring', SV, SPRING.x - 120, SPRING.y - 42, true],
+    ['crumble', SV, CRUMBLE.x - 60, CRUMBLE.y - 42, true], ['switch', at(8), 600, 318], ['phase', at(5), 480, 998], ['burst', YARD_AT, BSWITCH.x - 200, 678, true]
   ]
   for (const [id, lv, x, y, abs] of MET) {
     it(`${id}: arms where it is first met`, () => {
@@ -182,7 +185,7 @@ describe('mechanic tips', () => {
   it('the weapon tip stays as a pointer until the weapon is switched', () => {
     const { g } = tipGame(TH, TIP_IDS.filter((t) => t !== 'weapon'))
     g.prism_state.unlockedCount = 5
-    g.time = 1; put(g, 120, 718); step(g, 2)
+    g.time = 1; put(g, 120, 678); step(g, 2)
     expect(g.tips.render?.id).toBe('weapon')
     step(g, 60 * 13)
     expect(g.tips.render?.frozen).toBe(false)
@@ -202,7 +205,7 @@ describe('mechanic tips', () => {
     expect(g.world.exitLocked).toBe(false)
   })
   it('skip retires every tip', () => {
-    const { g, box } = tipGame(TH)
+    const { g, box } = tipGame(SV)
     put(g, SPRING.x - 120, SPRING.y - 42); step(g, 2)
     g.tips.retire()
     expect(g.tips.timeScale).toBe(1)
@@ -314,8 +317,8 @@ describe('run 2: tips that teach before they bite, and never point at nothing', 
 
 // owner, 3 Dec 2026: "nothing is teaching the player that wall jumps are possible by jumping and sticking to the wall"
 describe('the wall jump is taught to anyone the first-play lesson missed', () => {
-  // (Threshold's climb, the first wall the run needs a wall jump for: its chimney room, pushed against the wall)
-  const T = LEVELS[TH].towers[0]
+  // (Sealed Vault's climb, the first wall the run needs a wall jump for: its chimney room, pushed against the wall)
+  const T = LEVELS[SV].towers[0]
   const atBlock = (g, move = 1) => {
     g.tut.retire?.()
     put(g, T.x + 680, T.floorY - g.player.h)
@@ -323,26 +326,26 @@ describe('the wall jump is taught to anyone the first-play lesson missed', () =>
     for (let i = 0; i < 160 && g.tips.cur?.id !== 'walljump'; i++) step(g)
   }
   it('pushing into a wall taller than a double jump shows: jump › toward the wall › jump', () => {
-    const { g } = tipGame(TH, TIP_IDS.filter((id) => id !== 'walljump'))
+    const { g } = tipGame(SV, TIP_IDS.filter((id) => id !== 'walljump'))
     atBlock(g)
     expect(g.tips.cur?.id).toBe('walljump')
     expect(g.tips.cur.seq[0]).toBe('jump'); expect(['right', 'left']).toContain(g.tips.cur.seq[1]); expect(g.tips.cur.seq[2]).toBe('jump')
     expect(g.tips.cur.coach).toBe('jump') // it stays as a live pointer after its freeze
   })
   it('the first wall jump ends it and marks it learned for good; a player who already wall-jumped never sees it', () => {
-    const { g, box } = tipGame(TH, TIP_IDS.filter((id) => id !== 'walljump'))
+    const { g, box } = tipGame(SV, TIP_IDS.filter((id) => id !== 'walljump'))
     atBlock(g)
     expect(g.tips.cur?.id).toBe('walljump')
     g.player.justWallJumped = true; g.tips.postStep()
     expect(g.tips.cur).toBeNull()
     expect(box.seen).toContain('walljump')
-    const { g: g2 } = tipGame(TH, TIP_IDS.filter((id) => id !== 'walljump'))
+    const { g: g2 } = tipGame(SV, TIP_IDS.filter((id) => id !== 'walljump'))
     g2.tips.wallJumped = true
     atBlock(g2)
     expect(g2.tips.cur?.id).not.toBe('walljump')
   })
   it('standing still at the wall: no tip', () => {
-    const { g } = tipGame(TH, TIP_IDS.filter((id) => id !== 'walljump'))
+    const { g } = tipGame(SV, TIP_IDS.filter((id) => id !== 'walljump'))
     atBlock(g, 0)
     expect(g.tips.cur?.id).not.toBe('walljump')
   })

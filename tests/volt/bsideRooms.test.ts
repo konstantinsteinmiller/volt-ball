@@ -20,15 +20,9 @@ const leg = (id, a, b, extra = {}) => {
 const door = (id, name) => `${frame(id).r.id}-${name}`
 
 const LEGS = {
-  4: [
+  5: [
     ['over the pit on crystals', { u: 90 }, { u0: 1900, u1: 2120 }],
     ['the last climb', { u: 2000 }, { v: 330, u0: 2340, u1: 2600 }]
-  ],
-  5: [
-    ['switch one: the crumbling stair', { u: 90 }, { v: 300, u0: 530, u1: 680 }],
-    ['switch two: over the crystals and the spikes', { u: 90 }, { u0: 1330, u1: 1400 }],
-    ['switch three: the pocket', { u: 1440 }, { v: 100, u0: 1560, u1: 1690 }],
-    ['through the door to the core', { u: 90 }, { u0: 2000, u1: 2300 }, { open: [door(5, 'f')] }]
   ],
   7: [
     ['up the first column', { u: 90 }, { v: 400, u0: 520, u1: 680 }],
@@ -36,9 +30,10 @@ const LEGS = {
     ['the spring and the last ledge', { u: 1100, v: 380 }, { v: 560, u0: 1750, u1: 1990 }]
   ],
   8: [
-    ['the stair', { u: 90 }, { v: 450, u0: 600, u1: 730 }],
-    ['the bridge', { u: 640, v: 450 }, { v: 450, u0: 1780, u1: 1900 }],
-    ['the last crystals', { u: 1830, v: 450 }, { v: 760, u0: 2160, u1: 2440 }]
+    ['switch one: the crumbling stair', { u: 90 }, { v: 300, u0: 530, u1: 680 }],
+    ['switch two: over the crystals and the spikes', { u: 90 }, { u0: 1330, u1: 1400 }],
+    ['switch three: the pocket', { u: 1440 }, { v: 100, u0: 1560, u1: 1690 }],
+    ['through the door to the core', { u: 90 }, { u0: 2000, u1: 2300 }, { open: [door(8, 'f')] }]
   ],
   10: [
     ['past the first door', { u: 90 }, { u0: 880, u1: 1030 }, { open: [door(10, 'a')] }],
@@ -66,9 +61,9 @@ describe('every B-side room can be finished', () => {
 // (a dash refunds the air jump, so a skilled player can chain dashes over a pit without its crystals: only the locks are tested shut)
 describe('and not without what each room is built around', () => {
   const NO = [
-    ['stage 4: the pit needs its crystals', 4, 0, { crystals: false }],
-    ['stage 5: the pocket needs a dash through its phase wall', 5, 2, { dash: false }],
-    ['stage 5: the locked door shuts the way to the core', 5, 3, { open: [] }],
+    ['stage 5: the pit needs its crystals', 5, 0, { crystals: false }],
+    ['stage 8: the pocket needs a dash through its phase wall', 8, 2, { dash: false }],
+    ['stage 8: the locked door shuts the way to the core', 8, 3, { open: [] }],
     ['stage 10: the first door shuts the way', 10, 0, { open: [] }],
     ['stage 10: the second door shuts the way to the core', 10, 2, { open: [] }],
     ['stage 11: the first door shuts the way', 11, 1, { open: [] }]

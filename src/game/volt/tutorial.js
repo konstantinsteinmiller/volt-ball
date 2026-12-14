@@ -51,6 +51,9 @@ export const MOVE_WAIT = 4;
 export const MOVE_WAIT_KEYS = 1.5;
 /** Seconds pushed against a wall one jump clears, never having jumped, before the jump coach shows. */
 export const JUMP_WAIT = 1.2;
+/** ...on a touch screen, where the jump is a button the thumb has to find: the button flashes after this much (0.10.3 report:
+ *  10.5 % of phone sessions pushed against Spark's first block for 1.2 s; `blocked` is still sent at JUMP_WAIT, to compare). */
+export const JUMP_WAIT_TOUCH = 0.5;
 /** The tallest step the jump coach answers (a jump rises 149; taller is the double jump's or the wall's business). */
 export const JUMP_STEP = 140;
 /** The solid the ball (on the ground) is pushed against in direction `dir`, if it is a step one jump clears; else null. */
@@ -155,7 +158,7 @@ export const ARM = {
   // more — only a player who has not moved after MOVE_WAIT seconds gets the live ▶ coach (no lightbox, the world runs)
   move: (p, s) => s.time > (s.touch ? MOVE_WAIT : MOVE_WAIT_KEYS),
   // pushed against a step one jump clears for a moment, never having jumped (s.pushT: tutorial.postStep)
-  jump: (p, s) => s.pushT >= JUMP_WAIT,
+  jump: (p, s) => s.pushT >= (s.touch ? JUMP_WAIT_TOUCH : JUMP_WAIT),
   // (past Spark's pit, a short roll before the crystal that plugs the way: the bar is born where the first shot is asked for)
   energy: (p, s) => (p.onGround && p.x > SO + 880) || s.beam || s.hit || p.volt < 70,
   // standing in the stage's wall-jump shaft, low in it (s.chimney: the level's own)
@@ -384,7 +387,7 @@ export class Tutorial {
     this._blast = w.beamBlast;
     if (p.hitFlash > (this._hf || 0) + 0.5) E.hit = true; // a fresh hit (hitFlash jumps to 1)
     this._hf = p.hitFlash;
-    let caps = 0; for (const c of w.capsules) if (c.taken) caps++;
+    let caps = 0; for (const c of w.capsules) if (c.taken && !c.stolen) caps++; // (stolen: the Storm Flutter's, hooks.js SNATCH)
     if (caps > E.caps && this.payback > 0) this.fx.push({ kind: 'gain', amount: caps - E.caps });
     E.caps = caps;
     if (g.skills.beamActive) { const c = g.skills.previewCost(p); this._chargeCost = c ? c.amount : 0; } else this._chargeCost = 0;
@@ -393,7 +396,9 @@ export class Tutorial {
     // completions (doing it before the lesson showed counts too)
     const lv = this.level, has = (id) => this.done.has(id);
     if (lv === 0) {
-      if (!has('move') && Math.abs(p.x - w.spawn.x) > 40) this._finish('move', !this.cur || this.cur.id !== 'move');
+      // (a press that moves the ball: the arrival rides the first cable down by itself, 0.10.3 report, so the distance from the
+      // spawn says nothing any more)
+      if (!has('move') && (g._moveDir?.() || 0) !== 0 && !p.grind && Math.abs(p.vx) > 40) this._finish('move', !this.cur || this.cur.id !== 'move');
       if (!has('jump') && E.jumped) this._finish('jump', !this.cur || this.cur.id !== 'jump');
       // the jump coach's clock: pushed against a step one jump clears (never counts once a jump was made)
       const st = !has('jump') && stepAhead(p, w, Math.sign(g._moveDir?.() || 0));

@@ -39,9 +39,9 @@ describe('the wall-jump safety net', () => {
     return g
   }
   // (Spark's nets stand at its two double-jump walls since the first-hour redesign: the ledge's foot and the valley's far wall)
-  it("Spark: 8 s at the foot of the double-jump ledge without topping it, and a spring rises that carries the ball onto it", () => {
+  it("Spark: 5 s at the foot of the double-jump ledge without topping it (8 s until the 0.10.3 report), and a spring rises that carries the ball onto it", () => {
     const n0 = LEVELS[0].nets[0]
-    expect(n0.after).toBe(8)
+    expect(n0.after).toBe(5)
     const g = atFoot(0, SPARK.ledge - 90, 720), p = g.player
     for (let t = 0; t < n0.after - 1; t += DT) { p.volt = 100; g._step(DT) }
     expect(g.world.nets[0].pad).toBeNull()
@@ -82,11 +82,12 @@ describe('the wall-jump safety net', () => {
     // (Generator Yard's climb opens with a fan shaft since 0.9.1 — no wall to kick, so no net; every chimney still has its net)
     for (const l of LEVELS.filter((q) => q.towers?.some((t) => t.rooms.some((r) => r.key === 'chimney'))))
       expect(l.nets?.length, l.name).toBeGreaterThan(0)
-    const hard = LEVELS.findIndex((l) => !l.gentle && l.nets?.length)
+    // (a net marked `always` rises on any stage: Threshold's cliff, secondAct.js — tests/volt/threshold.test.ts)
+    const hard = LEVELS.findIndex((l) => !l.gentle && l.nets?.some((n) => !n.always))
     if (hard >= 0) {
-      const n0 = LEVELS[hard].nets[0], g = atFoot(hard, n0.x + 20, n0.y)
+      const k = LEVELS[hard].nets.findIndex((n) => !n.always), n0 = LEVELS[hard].nets[k], g = atFoot(hard, n0.x + 20, n0.y)
       for (let t = 0; t < NET_AFTER + 2; t += DT) { g.player.volt = 100; g._step(DT) }
-      expect(g.world.nets[0].pad).toBeNull()
+      expect(g.world.nets[k].pad).toBeNull()
     }
   })
 })

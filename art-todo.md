@@ -121,6 +121,15 @@ hero does), the robot's glue pieces (`drawMechBlock` is only the fallback before
 - The airship drops (roadmap #14) reuse painted foes and the painted ship; the far walker (#13) is a silhouette drawn in code on purpose
   (an inked IK rig whose feet stay planted; a painting could not walk).
 
+### 4b+++. Painted on 2026-12-14 (Art Desk)
+
+- **Volt sign** (`ui/sign-volt`, sheet `sign-volt`, 1 x 1), the board at Threshold's start (secondAct.js): split in two, a bar past
+  its mark over a gold slab the ball stands on, and a bar short of it over a dashed slab the ball falls through. `drawVoltSignFace`
+  stays as the fallback. (The first roll came back as two signs with lightning across them: the prompt now forbids both.)
+- **Storm gate caps** (`air/gate-a`, `-b`, `-off`, `-flash`, sheet `air-gate`, 2 x 2): the emitter caps of Sky Raid's storm gates
+  (flight.js GATE), lit in two flicker frames, overloaded for 0.3 s after a hit, spent after it. The face strip is the bottom edge:
+  the top cap hangs from the gap's edge, the bottom one is the same painting mirrored. The ink bars stay as the fallback.
+
 ### 4b++. Painted on 2026-12-12 (Art Desk)
 
 - **Charge sign** (`ui/sign-charge`, sheet `sign-charge`), the board before Generator Yard's armored turret: a charged ball, the thick

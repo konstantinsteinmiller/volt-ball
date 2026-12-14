@@ -63,9 +63,14 @@ describe('OVERPOWERED is taught on stage 4, not before', () => {
       expect(g.player.over).toBe(false)
     }
   })
-  it('stage 4 still lets the overcharge cache tip you OVERPOWERED', async () => {
+  it('Threshold\'s overcharge cache, before its guardian, tips the ball OVERPOWERED (the rest of the stage stops at 100 %)', async () => {
     const { makeGame } = await import('./bossBot')
-    const g = makeGame(4)
-    expect(g.world.level.noOvercharge).toBeFalsy()
+    const g = makeGame(4); g.introT = 0; g.world.enemies = []; g.tut?.retire?.()
+    const cache = g.world.capsules.filter((c) => c.over)
+    expect(cache.length).toBeGreaterThanOrEqual(3)
+    g.player.reset(cache[0].x - 80, cache[0].y + 40 - 42, 1); g.player.volt = 75
+    let over = false
+    for (let t = 0; t < 2; t += 1 / 120) { g.uiMove = 1; g._step(1 / 120); over ||= g.player.over }
+    expect(over).toBe(true)
   })
 })

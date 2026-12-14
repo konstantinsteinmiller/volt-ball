@@ -24,9 +24,10 @@ export const CALLOUTS = {
   yum: { pri: 1, cool: 8, style: 'bubble', fill: '#fff4e0', ink: '#a86a00', size: 28 },
   whee: { pri: 1, cool: 9, style: 'bubble', fill: '#fff4e0', ink: '#6a3fd0', size: 28 },
   // (no voice clips for these three yet: `silent`)
-  bside: { pri: 5, cool: 1, style: 'burst', fill: '#ffd23a', ink: '#3b2a00', size: 40, silent: true },
+  bside: { pri: 5, cool: 1, style: 'burst', fill: '#ffd23a', ink: '#fffdf2', size: 40, silent: true },
   core: { pri: 6, cool: 1, style: 'burst', fill: '#ffc21a', ink: '#fffdf2', size: 46, silent: true },
-  woof: { pri: 4, cool: 2, style: 'burst', fill: '#7fe9ff', ink: '#06303a', size: 38, silent: true },
+  // (white words in the ink outline, as every burst: the dark ink it had sank into its own outline — owner, 14 Dec 2026)
+  woof: { pri: 4, cool: 2, style: 'burst', fill: '#1fb4dc', ink: '#fffdf2', size: 38, silent: true },
   nohit: { pri: 5, cool: 1, style: 'bubble', fill: '#fff4e0', ink: '#c2361f', size: 30, silent: true }
 };
 const LIFE = 1.15, SMALL_GAP = 1.6;
