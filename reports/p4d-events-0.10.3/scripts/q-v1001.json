@@ -1,0 +1,230 @@
+{
+ "labels-v1001": {
+  "from": "dbt_p4d_game_events_v2",
+  "select": [
+   {
+    "field": "category"
+   },
+   {
+    "field": "action"
+   },
+   {
+    "field": "label"
+   },
+   {
+    "field": "gameplays",
+    "aggregate": "sum"
+   },
+   {
+    "field": "starts",
+    "aggregate": "sum"
+   },
+   {
+    "field": "completes",
+    "aggregate": "sum"
+   },
+   {
+    "field": "fails",
+    "aggregate": "sum"
+   },
+   {
+    "field": "lefts",
+    "aggregate": "sum"
+   }
+  ],
+  "where": {
+   "expressions": [
+    [
+     "team_id",
+     "==",
+     "84d59def-1f3c-491a-97f3-5e96369b5b23"
+    ],
+    [
+     "p4d_game_id",
+     "==",
+     "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f"
+    ],
+    [
+     "date",
+     "in",
+     [
+      "2026-12-13"
+     ]
+    ],
+    [
+     "p4d_version_id",
+     "==",
+     "48825264-ac21-4bee-8c25-633975612e3c"
+    ]
+   ]
+  },
+  "group": [
+   "category",
+   "action",
+   "label"
+  ],
+  "order": [
+   {
+    "field": "gameplays",
+    "direction": "desc"
+   }
+  ],
+  "limit": 20000
+ },
+ "labelsDev-v1001": {
+  "from": "dbt_p4d_game_events_v2",
+  "select": [
+   {
+    "field": "device_category"
+   },
+   {
+    "field": "category"
+   },
+   {
+    "field": "action"
+   },
+   {
+    "field": "label"
+   },
+   {
+    "field": "gameplays",
+    "aggregate": "sum"
+   }
+  ],
+  "where": {
+   "expressions": [
+    [
+     "team_id",
+     "==",
+     "84d59def-1f3c-491a-97f3-5e96369b5b23"
+    ],
+    [
+     "p4d_game_id",
+     "==",
+     "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f"
+    ],
+    [
+     "date",
+     "in",
+     [
+      "2026-12-13"
+     ]
+    ],
+    [
+     "p4d_version_id",
+     "==",
+     "48825264-ac21-4bee-8c25-633975612e3c"
+    ]
+   ]
+  },
+  "group": [
+   "device_category",
+   "category",
+   "action",
+   "label"
+  ],
+  "order": [
+   {
+    "field": "gameplays",
+    "direction": "desc"
+   }
+  ],
+  "limit": 20000
+ },
+ "devices-v1001": {
+  "from": "dbt_p4d_game_events_v2",
+  "select": [
+   {
+    "field": "device_category"
+   },
+   {
+    "field": "gameplays",
+    "aggregate": "sum"
+   }
+  ],
+  "where": {
+   "expressions": [
+    [
+     "team_id",
+     "==",
+     "84d59def-1f3c-491a-97f3-5e96369b5b23"
+    ],
+    [
+     "p4d_game_id",
+     "==",
+     "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f"
+    ],
+    [
+     "date",
+     "in",
+     [
+      "2026-12-13"
+     ]
+    ],
+    [
+     "p4d_version_id",
+     "==",
+     "48825264-ac21-4bee-8c25-633975612e3c"
+    ]
+   ]
+  },
+  "group": [
+   "device_category"
+  ],
+  "order": [
+   {
+    "field": "gameplays",
+    "direction": "desc"
+   }
+  ],
+  "limit": 20000
+ },
+ "dates-v1001": {
+  "from": "dbt_p4d_game_events_v2",
+  "select": [
+   {
+    "field": "date"
+   },
+   {
+    "field": "gameplays",
+    "aggregate": "sum"
+   }
+  ],
+  "where": {
+   "expressions": [
+    [
+     "team_id",
+     "==",
+     "84d59def-1f3c-491a-97f3-5e96369b5b23"
+    ],
+    [
+     "p4d_game_id",
+     "==",
+     "b5145cb0-d20d-4fd3-ac90-7e2c5748f92f"
+    ],
+    [
+     "date",
+     "in",
+     [
+      "2026-12-13"
+     ]
+    ],
+    [
+     "p4d_version_id",
+     "==",
+     "48825264-ac21-4bee-8c25-633975612e3c"
+    ]
+   ]
+  },
+  "group": [
+   "date"
+  ],
+  "order": [
+   {
+    "field": "gameplays",
+    "direction": "desc"
+   }
+  ],
+  "limit": 20000
+ }
+}

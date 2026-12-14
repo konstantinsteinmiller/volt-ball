@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volt Ball 0.10.3 Event Analysis</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#152033; --mute:#5b6678; --line:#e2e6ef;
+  --accent:#2f6fec; --good:#1f9d63; --warn:#c77a06; --bad:#d23c3c; --bar:#2f6fec; --bar2:#9db8f5;
+  --chip:#eef2fb; --fixed:#e3f5ec; --fixedInk:#17714a; --open:#fdf0dc; --openInk:#8a5200; --watch:#eceff5; --watchInk:#4a5568;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --card:#171e29; --ink:#e7ecf4; --mute:#9aa6b8; --line:#2a3442;
+    --accent:#6c9cff; --good:#4cc38a; --warn:#f0a83a; --bad:#ff6b6b; --bar:#6c9cff; --bar2:#34507f;
+    --chip:#202a39; --fixed:#173527; --fixedInk:#7fdcae; --open:#3a2a12; --openInk:#f5c27a; --watch:#232c3a; --watchInk:#b8c2d2;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 12px;padding-top:8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.sub{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav a{background:var(--chip);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi.bad b{color:var(--bad)} .kpi.warn b{color:var(--warn)} .kpi.good b{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bars{display:grid;grid-template-columns:minmax(120px,210px) 1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
+.bars .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{background:var(--chip);border-radius:6px;height:20px;position:relative;overflow:hidden}
+.fill{background:var(--bar);height:100%;border-radius:6px}
+.fill.b2{background:var(--bar2)}
+.fill.bad{background:var(--bad)} .fill.warn{background:var(--warn)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.drop{color:var(--bad);font-size:12px;grid-column:2 / 4;margin:-2px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-right:6px;white-space:nowrap}
+.tag.fixed{background:var(--fixed);color:var(--fixedInk)}
+.tag.open{background:var(--open);color:var(--openInk)}
+.tag.watch{background:var(--watch);color:var(--watchInk)}
+.act{border-left:4px solid var(--accent)}
+.act.p1{border-left-color:var(--bad)} .act.p2{border-left-color:var(--warn)} .act.p3{border-left-color:var(--line)}
+.act .head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.act h3{font-size:17px}
+.ev{color:var(--mute);font-size:14px}
+ul,ol{margin:6px 0 6px 20px;padding:0} li{margin:3px 0}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.note{font-size:13px;color:var(--mute)}
+.callout{background:var(--open);border-radius:10px;padding:10px 14px;margin:10px 0}
+.callout b{color:var(--openInk)}
+</style>
+<style>.big{font-size:17px}.hl{background:var(--open);padding:0 4px;border-radius:4px}</style>
+</head><body><main>
+
+<h1>Volt Ball 0.10.x: 4:11, and the Gunner is the 5-minute wall</h1>
+<p class="sub">Three P4D Player Fit Tests of the redesigned first hour, 500 players each, any device, landscape:
+<b>0.10.3</b> (13 Dec, 4:11), <b>0.10.1</b> (13 Dec, 4:15), <b>0.10.0</b> (12 Dec, 4:06), compared with
+<b>0.9.3</b> (10 Dec, 4:30), the last build with the old first hour. Game events of each test's own day and version:
+2099 sessions started Spark across the three new builds (0.10.3: 719; 0.9.3: 514). The three new builds share the same four stages and
+differ only in the opening (0.10.1 added the cliff start, 0.10.2/0.10.3 the keyboard keys and the walker on the first cable). Their events
+are pooled wherever a stage is looked at: 2099 sessions give a much tighter read than 500. Read on 13 Dec 2026 from P4D's query API.
+Raw results are in <code>data/</code>, and <code>scripts/build.mjs</code> builds this page from them.</p>
+
+<nav><a href="#answer">The answer</a><a href="#playtime">Playtime</a><a href="#cohort">The 5-minute cohort</a><a href="#funnel">Stage funnel</a>
+<a href="#gunner">The Gunner</a><a href="#spark">Spark</a><a href="#gaprun">Gap Run</a><a href="#genyard">Generator Yard</a><a href="#hook">The opening hook</a>
+<a href="#model">What 8 minutes takes</a><a href="#actions">Actions, ranked</a><a href="#errors">Errors</a><a href="#gaps">Analytics gaps</a></nav>
+
+<div class="kpis">
+<div class="kpi bad"><b>4:11</b><span>average playtime 0.10.3 (0.10.1 4:15, 0.10.0 4:06; 0.9.3 4:30). Goal 8:00</span></div>
+<div class="kpi warn"><b>42 / 29 / 15 %</b><span>played 3 / 5 / 8 min or more (0.9.3: 42 / 31 / 21 %)</span></div>
+<div class="kpi bad"><b>28 %</b><span>of the players who reach the Gunner (stage 4) beat it. On phones 22 %, on desktop 42 %</span></div>
+<div class="kpi bad"><b>49 %</b><span>of all sessions still playing at 8 minutes are fighting the Gunner (119 of 243). At 5 minutes: 26 %</span></div>
+<div class="kpi good"><b>74 %</b><span>of Generator Yard's players reach the Gunner (0.9.3's Generator Yard kept 64 %)</span></div>
+<div class="kpi warn"><b>16.9 %</b><span>of all sessions are lost in Spark's middle, from the landing run to the foot of the double-jump ledge (0.9.3: 9.3 %)</span></div>
+</div>
+
+<h2 id="answer">The answer in eight lines</h2>
+<div class="card big"><ol>
+<li><b>The redesign moved the wall forward; it did not remove it.</b> The first three stages now keep more players (Gap Run 60 %, Generator Yard 74 %) and take 1–2 minutes each instead of 2–4. So the persistent players reach the first boss after about 4–5 minutes instead of about 10, and there 72 % of them stop.</li>
+<li><b>The "big cohort at exactly 5 minutes" is the Gunner cohort.</b> The raw durations have no spike at 5:00 (10-second bins are flat), but 92 of 500 players (18 %) stop between 5 and 10 minutes. At the 5-minute mark 26 % of the sessions still playing are on the Gunner, and at 8 minutes 49 %.</li>
+<li><b>The early part of the curve did not move; the long tail shrank.</b> 73 % still play at 1 minute and 42 % at 3 minutes, as in 0.9.x. The share still playing at 10 minutes fell from 15 % (0.9.3) to 10 %. The players who used to spend 8–15 minutes in long stages now meet the boss early, and most of them stop there.</li>
+<li><b>The Gunner is a phone wall.</b> 22 % of phone players beat it, against 42 % on desktop. 205 sessions died to the boss's body (above all its slam, which locks onto the ball's column and falls on it), 117 to its shots, and 65 ran dry. 69 % of its players were already saved by an automatic tank. The first boss asks for wall jumps, perches, full charges and dodging slams. The first hour taught the full charge and the double jump, not the wall jump: only 16 % of sessions ever see the wall-jump lesson (0.9.3: 60 %).</li>
+<li><b>Spark still loses 42 %</b>, the same as 0.9.3 (43 %), but in a new place. The redesigned middle, from the landing run to the foot of the double-jump ledge (first walker, low gate, pit, crystal plug, airship drop), loses 16.9 % of all sessions, twice 0.9.3's 9.3 %. 10.5 % of phone sessions push against the first knee-high block without ever pressing jump.</li>
+<li><b>Desktop players bounce off the first screen.</b> 25 % of desktop sessions never get 5 % into Spark (phones 11 %). It is not the focus prompt: only 9 sessions left with it unanswered.</li>
+<li><b>Gap Run makes a third of its players wait.</b> 32 % stood in front of the first charged field until it shorted out (8–10 s of nothing), and 21 % did the same at the second. They go on, but it is dead time on minute 2, and the dash lesson did not land for them.</li>
+<li><b>8:00 needs two things:</b> a first boss that about 70 % of phone players beat (worth about +55 s, to about 5:07), and more content between minute 5 and minute 15 for the players who get through. The rest (Spark's middle, Gap Run's waits, an opening hook) adds up to another 30–60 s. See <a href="#model">the model</a>.</li>
+</ol></div>
+
+<h2 id="playtime">Playtime: six fit tests</h2>
+<div class="card scroll"><table>
+<tr><th>Build</th><th class="n">Test</th><th class="n">Average</th><th class="n">Capped 30 min</th><th class="n">Median</th><th class="n">≥ 1 min</th><th class="n">≥ 3 min</th><th class="n">≥ 5 min</th><th class="n">≥ 8 min</th><th class="n">≥ 10 min</th><th class="n">≥ 15 min</th></tr>
+<tr><td>0.10.3</td><td class="n">13 Dec</td><td class="n"><b>4:11</b></td><td class="n">4:04</td><td class="n">2:10</td><td class="n">73 %</td><td class="n">42 %</td><td class="n">29 %</td><td class="n">15 %</td><td class="n">10 %</td><td class="n">4 %</td></tr><tr><td>0.10.1</td><td class="n">13 Dec</td><td class="n"><b>4:15</b></td><td class="n">4:13</td><td class="n">2:23</td><td class="n">75 %</td><td class="n">46 %</td><td class="n">31 %</td><td class="n">16 %</td><td class="n">8 %</td><td class="n">3 %</td></tr><tr><td>0.10.0</td><td class="n">12 Dec</td><td class="n"><b>4:06</b></td><td class="n">4:03</td><td class="n">2:11</td><td class="n">73 %</td><td class="n">42 %</td><td class="n">30 %</td><td class="n">16 %</td><td class="n">11 %</td><td class="n">3 %</td></tr><tr><td>0.9.3 <span class="note">old first hour</span></td><td class="n">10 Dec</td><td class="n"><b>4:30</b></td><td class="n">4:30</td><td class="n">2:10</td><td class="n">73 %</td><td class="n">42 %</td><td class="n">31 %</td><td class="n">21 %</td><td class="n">15 %</td><td class="n">6 %</td></tr><tr><td>0.9.2 <span class="note">old first hour</span></td><td class="n">9 Dec</td><td class="n"><b>4:41</b></td><td class="n">4:22</td><td class="n">2:00</td><td class="n">71 %</td><td class="n">41 %</td><td class="n">27 %</td><td class="n">17 %</td><td class="n">13 %</td><td class="n">7 %</td></tr><tr><td>0.9.1 <span class="note">old first hour</span></td><td class="n">8 Dec</td><td class="n"><b>4:37</b></td><td class="n">4:31</td><td class="n">2:11</td><td class="n">75 %</td><td class="n">44 %</td><td class="n">31 %</td><td class="n">19 %</td><td class="n">13 %</td><td class="n">7 %</td></tr>
+</table>
+<p class="note">500 players each, any device, landscape (0.9.3 also had a desktop-only test on 12 Dec: 3:46, not compared here). With 500 players, a share differs by chance by up to about ±4 points.
+Up to 3 minutes every build is the same. The 0.10 builds hold slightly more at 5 minutes and clearly fewer at 10 and 15.</p></div>
+
+<h2 id="cohort">The "5-minute cohort"</h2>
+<div class="card">
+<p>Players who stopped in each 10-second window between 4:00 and 7:00:</p>
+<div class="scroll"><table><tr><th>Build</th><th class="n">4:00</th><th class="n">4:10</th><th class="n">4:20</th><th class="n">4:30</th><th class="n">4:40</th><th class="n">4:50</th><th class="n">5:00</th><th class="n">5:10</th><th class="n">5:20</th><th class="n">5:30</th><th class="n">5:40</th><th class="n">5:50</th><th class="n">6:00</th><th class="n">6:10</th><th class="n">6:20</th><th class="n">6:30</th><th class="n">6:40</th><th class="n">6:50</th></tr><tr><td>0.10.3</td><td class="n">3</td><td class="n">5</td><td class="n">7</td><td class="n">2</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n">7</td><td class="n">5</td><td class="n">3</td><td class="n">3</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">2</td><td class="n">2</td><td class="n">1</td></tr><tr><td>0.10.1</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">7</td><td class="n">5</td><td class="n">9</td><td class="n">2</td><td class="n">2</td><td class="n">6</td><td class="n">2</td><td class="n">7</td><td class="n">1</td><td class="n">5</td><td class="n">1</td><td class="n">6</td><td class="n">6</td><td class="n">1</td></tr><tr><td>0.10.0</td><td class="n">5</td><td class="n">8</td><td class="n">5</td><td class="n">3</td><td class="n">6</td><td class="n">2</td><td class="n">5</td><td class="n">4</td><td class="n">7</td><td class="n">3</td><td class="n">2</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td class="n">4</td><td class="n">6</td><td class="n">3</td></tr></table></div>
+<p>There is no pile-up at 5:00: the counts per window are flat (3–9). P4D's histogram groups durations into wide bands, which makes 5–10 minutes look like one big block.
+That block is real: <b>92 players (18 %) in 0.10.3, 117 in 0.10.1, 96 in 0.10.0</b>. They average 7:01.</p>
+<p>Where the sessions are at each mark of the game's own active-play clock (0.10.x pooled, 2099 sessions):</p>
+<div class="scroll"><table>
+<tr><th>Mark</th><th class="n">Still playing</th><th class="n">of all</th><th class="n">Spark</th><th class="n">Gap Run</th><th class="n">Gen. Yard</th><th class="n">Gunner</th><th class="n">Threshold</th><th class="n">later</th></tr>
+<tr><td>30 s</td><td class="n">1642</td><td class="n">78 %</td><td class="n" style="font-weight:700;color:var(--bad)">1499</td><td class="n">74</td><td class="n">30</td><td class="n">32</td><td class="n">2</td><td class="n">5</td></tr><tr><td>1 min</td><td class="n">1305</td><td class="n">62 %</td><td class="n" style="font-weight:700;color:var(--bad)">774</td><td class="n">469</td><td class="n">29</td><td class="n">27</td><td class="n">1</td><td class="n">5</td></tr><tr><td>2 min</td><td class="n">980</td><td class="n">47 %</td><td class="n">137</td><td class="n" style="font-weight:700;color:var(--bad)">712</td><td class="n">104</td><td class="n">21</td><td class="n">4</td><td class="n">2</td></tr><tr><td>3 min</td><td class="n">783</td><td class="n">37 %</td><td class="n">28</td><td class="n" style="font-weight:700;color:var(--bad)">436</td><td class="n">266</td><td class="n">43</td><td class="n">8</td><td class="n">2</td></tr><tr><td>5 min</td><td class="n">504</td><td class="n">24 %</td><td class="n">14</td><td class="n">88</td><td class="n" style="font-weight:700;color:var(--bad)">246</td><td class="n">129</td><td class="n">26</td><td class="n">1</td></tr><tr><td>8 min</td><td class="n">243</td><td class="n">12 %</td><td class="n">5</td><td class="n">14</td><td class="n">49</td><td class="n" style="font-weight:700;color:var(--bad)">119</td><td class="n">54</td><td class="n">2</td></tr><tr><td>10 min</td><td class="n">143</td><td class="n">7 %</td><td class="n">5</td><td class="n">4</td><td class="n">19</td><td class="n">46</td><td class="n" style="font-weight:700;color:var(--bad)">63</td><td class="n">6</td></tr><tr><td>15 min</td><td class="n">60</td><td class="n">3 %</td><td class="n">5</td><td class="n">0</td><td class="n">5</td><td class="n">5</td><td class="n" style="font-weight:700;color:var(--bad)">28</td><td class="n">17</td></tr></table></div>
+<p class="note">The largest stage at each mark is in red. Active-play time runs a little behind the fit test's wall-clock time (menus, the clear banner and pauses do not count).</p>
+<div class="callout"><b>Reading:</b> the players who are still there at minute 3 are almost all in Generator Yard. By minute 5 a third of them are on the Gunner, and by minute 8 half. Of the 537 sessions that reached the Gunner, 153 reached Threshold. The rest are the 5–10-minute cohort.</div>
+</div>
+
+<h2 id="funnel">Stage funnel</h2>
+<div class="card scroll"><table>
+<tr><th>Stage (0.10.x)</th><th class="n">Started</th><th class="n">of all</th><th class="n">Ended here</th><th class="n">Went on</th><th>0.9.3 stage in that slot</th><th class="n">went on</th></tr>
+<tr><td>1 · Spark</td><td class="n">2099</td><td class="n">100 %</td><td class="n">890</td><td class="n"><b>58 %</b></td><td class="note">Spark</td><td class="n">57 %</td></tr><tr><td>2 · Gap Run</td><td class="n">1209</td><td class="n">58 %</td><td class="n">485</td><td class="n"><b>60 %</b></td><td class="note">Gap Run</td><td class="n">51 %</td></tr><tr><td>3 · Generator Yard</td><td class="n">724</td><td class="n">34 %</td><td class="n">187</td><td class="n"><b>74 %</b></td><td class="note">Generator Yard</td><td class="n">64 %</td></tr><tr><td>4 · Gunner (boss)</td><td class="n">537</td><td class="n">26 %</td><td class="n">384</td><td class="n"><b>28 %</b></td><td class="note">Conductor</td><td class="n">41 %</td></tr><tr><td>5 · Threshold</td><td class="n">153</td><td class="n">7 %</td><td class="n">113</td><td class="n"><b>26 %</b></td><td class="note">Gunner (boss)</td><td class="n">18 %</td></tr></table>
+<p class="note">0.10.x pooled. 0.9.3 had Conductor as stage 4 and the Gunner as stage 5 (0.9.3's Gunner: 39 reached it, 7 beat it, 18 %).</p>
+<h3 style="margin-top:14px">By device: share that goes on from each stage</h3>
+<table><tr><th>Device</th><th class="n">Started Spark</th><th class="n">Spark</th><th class="n">Gap Run</th><th class="n">Gen. Yard</th><th class="n">Gunner</th><th class="n">Reach Threshold</th></tr>
+<tr><td>Desktop</td><td class="n">569</td><td class="n">53 %</td><td class="n">64 %</td><td class="n">76 %</td><td class="n" style="font-weight:700;color:var(--bad)">42 %</td><td class="n">11 %</td></tr><tr><td>Phone</td><td class="n">1247</td><td class="n">59 %</td><td class="n">58 %</td><td class="n">72 %</td><td class="n" style="font-weight:700;color:var(--bad)">22 %</td><td class="n">5 %</td></tr><tr><td>Tablet</td><td class="n">283</td><td class="n">63 %</td><td class="n">62 %</td><td class="n">80 %</td><td class="n" style="font-weight:700;color:var(--bad)">26 %</td><td class="n">8 %</td></tr></table>
+<h3 style="margin-top:14px">How long one attempt takes</h3>
+<table><tr><th>Stage</th><th class="n">30–60 s</th><th class="n">1–2 min</th><th class="n">2–4 min</th><th class="n">4–8 min</th><th></th><th class="n note">0.9.3: 30–60 s</th><th class="n note">1–2 min</th><th class="n note">2–4 min</th><th class="n note">4–8 min</th></tr>
+<tr><td>Spark</td><td class="n">44 %</td><td class="n">46 %</td><td class="n">9 %</td><td class="n">1 %</td><td class="note"></td><td class="n note">58 %</td><td class="n note">35 %</td><td class="n note">6 %</td><td class="n note">1 %</td></tr><tr><td>Gap Run</td><td class="n">7 %</td><td class="n">56 %</td><td class="n">34 %</td><td class="n">3 %</td><td class="note"></td><td class="n note">0 %</td><td class="n note">20 %</td><td class="n note">61 %</td><td class="n note">19 %</td></tr><tr><td>Generator Yard</td><td class="n">3 %</td><td class="n">49 %</td><td class="n">44 %</td><td class="n">4 %</td><td class="note"></td><td class="n note">0 %</td><td class="n note">31 %</td><td class="n note">52 %</td><td class="n note">17 %</td></tr></table>
+<p class="note">Share of the attempts that lasted 30 s or more (time / Sxx). Gap Run and Generator Yard went from mostly 2–4 minutes to mostly 1–2 minutes. That is good for keeping players and bad for playtime once a wall comes up: the first three stages hold about 4 minutes of play.</p>
+</div>
+
+<h2 id="gunner">The Gunner: the wall at minute 5</h2>
+<div class="two">
+<div class="card"><h3>Who beats it</h3>
+<div class="bars"><div class="lbl">Desktop (147)</div><div class="track"><div class="fill " style="width:42%"></div></div><div class="v">42 %</div><div class="lbl">Phone (303)</div><div class="track"><div class="fill bad" style="width:22%"></div></div><div class="v">22 %</div><div class="lbl">Tablet (87)</div><div class="track"><div class="fill " style="width:26%"></div></div><div class="v">26 %</div></div>
+<p class="note">Share of the sessions that reached the Gunner and then reached Threshold, 0.10.x pooled. More than half of the Gunner's players (303 of 537) are on a phone.</p>
+<h3 style="margin-top:12px">What ended a life there (sessions with at least one)</h3>
+<div class="bars">
+<div class="lbl">its body: the slam, or touching it</div><div class="track"><div class="fill bad" style="width:38.17504655493482%"></div></div><div class="v">205</div><div class="lbl">its shots: fan, bombs, shockwaves</div><div class="track"><div class="fill bad" style="width:21.787709497206706%"></div></div><div class="v">117</div><div class="lbl">empty bar</div><div class="track"><div class="fill bad" style="width:12.104283054003725%"></div></div><div class="v">65</div><div class="lbl">hazard</div><div class="track"><div class="fill bad" style="width:5.21415270018622%"></div></div><div class="v">28</div>
+</div>
+<p class="note">Out of 537 sessions that reached it. 370 sessions (69 %) were saved at least once by an automatic tank and 90 drank one themselves.</p>
+</div>
+<div class="card"><h3>How long a life lasts</h3>
+<div class="bars"><div class="lbl">under 15 s</div><div class="track"><div class="fill" style="width:8.597285067873303%"></div></div><div class="v">19</div><div class="lbl">15–30 s</div><div class="track"><div class="fill" style="width:48.41628959276018%"></div></div><div class="v">107</div><div class="lbl">30–60 s</div><div class="track"><div class="fill" style="width:85.06787330316742%"></div></div><div class="v">188</div><div class="lbl">1–2 min</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="v">221</div><div class="lbl">2–4 min</div><div class="track"><div class="fill" style="width:21.71945701357466%"></div></div><div class="v">48</div></div>
+<p class="note">Sessions with an attempt in each band (time / S04). Most attempts end inside 2 minutes: the fight is short and keeps killing.</p>
+<h3 style="margin-top:12px">What the fight asks for (levels.js, enemies.js)</h3>
+<ul>
+<li>6 health bars. A full charge only reaches it from the high perches. Two of the perches are wall-tops you reach by wall-jumping the arena walls.</li>
+<li>A player on the floor draws the slam (one slam, with a shockwave both ways along the floor). The slam hits harder than anything else of its size.</li>
+<li>Between slams it fires an aimed fan and rains bombs along the arena. At half health it rages: rings of shots and shorter rests.</li>
+<li>The assist (the boss keeps its wounds, a tank at the restart) starts from the <i>second</i> death.</li>
+</ul>
+<p>Of this, the three stages before it practise the full charge (Spark's guardian, Generator Yard's turret) and the double jump (Spark's ledge), but no wall jump, no perch fighting and no dodging. Only 16 % of sessions ever see the wall-jump lesson (0.9.3: 60 %), and only 46 % of the Gunner's players wall-jumped there.
+In landscape the arena is drawn whole, floor to ceiling, so on a phone the ball and the shots are small.</p>
+</div></div>
+<div class="callout"><b>Why it matters most:</b> the Gunner is the only spot where a player who is clearly engaged (4–5 minutes in, three stages cleared) is lost in bulk: 384 of 537 sessions, against 890 in Spark who mostly played under a minute. Each player kept here goes on into Threshold, where attempts last 4–8 minutes.</div>
+
+<h2 id="spark">Spark: same loss, new place</h2>
+<div class="card scroll"><table>
+<tr><th>Tenth</th><th>What stands there (stage map, data/stage-map.txt)</th><th class="n">Reached</th><th class="n">Lost before it</th><th class="n note">0.9.3 lost</th></tr>
+<tr><td>start</td><td>the lightning arrival on the cliff</td><td class="n">2099</td><td></td><td></td></tr>
+<tr><td>p10</td><td>off the cliff, on the first cable (the walker on it)</td><td class="n">1796</td><td class="n" style="color:var(--bad);font-weight:700">−303 (14.4 %)</td><td class="n note">−11.9 %</td></tr><tr><td>p20</td><td>the landing run: knee-high block, three slabs, second cable</td><td class="n">1778</td><td class="n">−18 (0.9 %)</td><td class="n note">−2.3 %</td></tr><tr><td>p30</td><td>the first walker on the ground, the step, the low gate</td><td class="n">1692</td><td class="n" style="color:var(--bad);font-weight:700">−86 (4.1 %)</td><td class="n note">−0.8 %</td></tr><tr><td>p40</td><td>the shallow pit, up to the crystal plug (the first shot)</td><td class="n">1605</td><td class="n" style="color:var(--bad);font-weight:700">−87 (4.1 %)</td><td class="n note">−0.8 %</td></tr><tr><td>p50</td><td>past the plug: tank, walker, airship drop, double-jump sign</td><td class="n">1487</td><td class="n" style="color:var(--bad);font-weight:700">−118 (5.6 %)</td><td class="n note">−5.3 %</td></tr><tr><td>p60</td><td>the double-jump ledge, a walker on it</td><td class="n">1423</td><td class="n">−64 (3.0 %)</td><td class="n note">−2.5 %</td></tr><tr><td>p70</td><td>the two valley cables</td><td class="n">1372</td><td class="n">−51 (2.4 %)</td><td class="n note">−1.6 %</td></tr><tr><td>p80</td><td>the far plateau</td><td class="n">1357</td><td class="n">−15 (0.7 %)</td><td class="n note">−6.2 %</td></tr><tr><td>p90</td><td>two pillars, two walkers</td><td class="n">1326</td><td class="n">−31 (1.5 %)</td><td class="n note">−1.4 %</td></tr><tr><td>p100</td><td>the guardian tank, the gate</td><td class="n">1278</td><td class="n">−48 (2.3 %)</td><td class="n note">−9.3 %</td></tr>
+<tr><td>→ 2</td><td>reached Gap Run</td><td class="n">1209</td><td class="n">−69 (3.3 %)</td><td class="n note">−1.2 %</td></tr>
+</table>
+<p class="note">0.10.x pooled, shares of all sessions. A tenth is ±5 % of the way from the spawn to the gate (pNN rounds). 0.9.3's Spark had a different layout. Its column only shows how much each tenth lost then.</p></div>
+<div class="two">
+<div class="card"><h3>The middle: five things in 2 000 units</h3>
+<p>From the landing run (p20) to the foot of the double-jump ledge (p60), Spark loses <b>355 sessions (16.9 %)</b>. 0.9.3 lost 9.3 % over the same tenths. The heaviest tenth is p40→p50, the walk up to the crystal plug and through it: −5.6 %.
+Then come the tank, a walker, the airship's drop and the double-jump sign, all inside one screen (p50), and then the ledge (p60).
+Each is gentle on its own (nothing fires back, and the plug and the ledge help after 8–14 s), but together they are a minute of stop-and-start in the first two minutes of the game.</p>
+<p class="note">A help (a spring pad or the fuse of a field) rose for 173 sessions in the p40 and p60 tenths, and 112 stood 30 s in them.</p></div>
+<div class="card"><h3>The jump nobody pressed</h3>
+<p>162 sessions (7.7 %) stood pushed against a step one jump clears, never having jumped, which is the knee-high block right after the first cable (p20). On phones that is <b>131 of 1247 (10.5 %)</b>, on tablets 7.8 %, on desktop 1.6 %.
+The cliff start teaches the ride, but on touch the first thing a player has to press is the jump button, and one in ten does not find it.</p>
+<h3 style="margin-top:12px">The first screen</h3>
+<p>303 sessions (14.4 %) never get 5 % in (0.9.3: 11.9 %). By device: desktop <b>25 %</b>, phone 11 %, tablet 10 %.
+9 % of desktop sessions went 10 s without a press at the spawn.</p></div>
+</div>
+
+<h2 id="gaprun">Gap Run: kept, but a third of its players wait</h2>
+<div class="card">
+<p>1209 started it, 1094 got 5 % in (<b>−115, 10 %</b>, before the first field: see <a href="#hook">the stage-start bounce</a>), 907 reached the Storm Flutter's yard,
+907 met the Storm Flutter and 721 beat it (79 %; phone 77 %, desktop 84 %, tablet 83 %). 724 reached Generator Yard: <b>60 %</b> of its starters (0.9.3: 51 %).</p>
+<p><b>The fields' fuses:</b> 392 sessions (32 % of Gap Run's players) stood in front of the first, soft field until it shorted out, and 254 (21 %) in front of the second.
+The fuse is 8–10 seconds of standing still. Nobody is lost there, but those players never dashed. They waited, and that wait comes on minute 2, right where Spark's middle already lost people.
+469 sessions stood 30 s in the Storm Flutter's yard, which is the fight, not a hurdle.</p>
+</div>
+
+<h2 id="genyard">Generator Yard: the stage that works</h2>
+<div class="card">
+<p>724 started it, 647 got 5 % in (−77), 539 reached its gate and 537 reached the Gunner: <b>74 %</b>, the best stage-to-stage rate this game has had.
+After its first screen no tenth loses more than about 3 % of its starters. Deaths are rare (19 sessions with one). The nest you burst, the swarm drop, the robot and the armored turret are a good model for the stages after the Gunner.</p>
+</div>
+
+<h2 id="hook">The opening hook, and the bounce at every stage start</h2>
+<div class="two">
+<div class="card"><h3>What the data says about the first seconds</h3>
+<ul>
+<li>82 % of sessions play 15 s, 71 % play 30 s, 55 % play 45 s.</li>
+<li>The airship's drone is seen by 81 % and shot by 13 %. The critter is seen by 57 %, the airship drop by 63 %. The hooks are seen. What is missing is a reason to <i>do</i> something in the first 5 seconds.</li>
+<li>The share never getting 5 % in has been 12–15 % in every build since 0.9.2, whatever the opening. Expect a hook to win a few points, which is worth about 10–20 s on the average. It will not get the game to 8 minutes.</li>
+</ul></div>
+<div class="card"><h3>Hook ideas, from the data</h3>
+<ol>
+<li><b>Introduce the villain in the first 5 seconds.</b> The Storm Flutter already mocks the hero in Gap Run. Let it dive past in Spark's first screen, snatch the ball's glow (or a capsule string), cackle and flee right along the cable. That gives a reason to go right and someone to chase, and it pays off at Gap Run's gate.</li>
+<li><b>Land the lightning arrival on the cable, already rolling</b>, so the first second is motion, not a choice. The walker on the cable is the first pop at about 2 s.</li>
+<li><b>A sky that does something</b>: the hero's airship (now only over the wide gap and Generator Yard) chasing the drop ship across Spark's first screen, guns flashing, with lightning hitting a far tower in time with the music.</li>
+<li><b>On phones, flash the jump button</b> the moment the ball pushes against the first block (10.5 % of phone sessions are stuck there).</li>
+</ol></div>
+</div>
+<div class="card"><h3>The bounce at every stage start</h3>
+<p>Every stage loses about a tenth of its starters before they get 5 % in: Gap Run −10 %, Generator Yard −11 %.
+A clear is a natural place to stop. The hand-over should sell the next stage (its one idea, in a picture: the robot, the dash, the flight) and roll straight into it, rather than leaving a beat to decide in.</p></div>
+
+<h2 id="model">What 8 minutes takes</h2>
+<div class="card">
+<p>A rough model on 0.10.3's numbers. Players who stop at the Gunner average <b>7:01</b> (the 5–10-minute band) and players who beat it average <b>15:41</b> (10 minutes or more, each capped at 30).
+So each 1 % of all players moved from "stopped at the Gunner" to "beat it" adds about <b>5.2 s</b> to the average. Today 26 % reach the Gunner and 28 % of them beat it.</p>
+<div class="scroll"><table>
+<tr><th>Change</th><th class="n">Adds to the average</th><th class="n">Average</th></tr>
+<tr><td>The Gunner beaten by 50 % of its players</td><td class="n">+29 s</td><td class="n">4:40</td></tr>
+<tr><td>The Gunner beaten by 70 % (desktop today: 42 %)</td><td class="n">+55 s</td><td class="n">5:07</td></tr>
+<tr><td>…plus Spark's middle back to 0.9.3's loss (+8 points reach Gap Run)</td><td class="n">+23 s</td><td class="n">5:30</td></tr>
+<tr><td>…plus the stage starts and an opening hook (−5 points of early leavers)</td><td class="n">+15 s</td><td class="n">5:45</td></tr>
+<tr><td><b>8:00</b> needs, on top of that, the players past the boss to stay about twice as long</td><td class="n"></td><td class="n">8:00</td></tr>
+</table></div>
+<p class="note">Model only: it assumes that a player who gets past a fixed hurdle then behaves like today's players who already get past it.
+The early part of the curve is fine (73 % at 1 minute). An 8-minute average needs about half the players still playing at 5 minutes (today 29 %) and a third at 8 minutes (today 15 %).
+So the work is in minutes 3–15: the first boss, and what comes after it.</p>
+</div>
+
+<h2 id="actions">Actions, ranked</h2>
+<div class="card act p1"><div class="head"><h3>A · Make the Gunner a first boss that a phone player beats</h3><span class="tag open">biggest single step: about +55 s</span></div>
+<p class="ev">22 % of phone players beat it. Half of all 8-minute sessions are on it.</p>
+<ul>
+<li><b>3 bars, not 6</b>, for unit 01 (each torn bar still tightens the volley). Target: a casual player wins in about 60–90 s, on the second or third life.</li>
+<li><b>A slam you can read</b>: the slam's body hit is the top killer (205 sessions). On unit 01, give the marked column a longer warning, make the slam lock earlier, and let a ball under a perch be safe from it.</li>
+<li><b>Hittable from the floor and the low perches</b>: let the boss dip into the floor shot's band after every volley (it already sits exposed after a slam). The wall-top perches become a bonus for players who know the wall jump, not the only way to hurt it.</li>
+<li><b>A long grounded beat to hit it in</b> after the slam, and no rampage rings on unit 01 (its slam is already a single one).</li>
+<li><b>The assist from the first death</b>, not the second: keep the wounds, start with a tank.</li>
+<li>Test it with the existing boss bots (tests/volt/bossBot) on the casual and first-timer profiles: the first-timer should win on its second life, not its fourth or fifth.</li>
+</ul></div>
+<div class="card act p1"><div class="head"><h3>B · Give the players past minute 5 more of what works</h3><span class="tag open">needed for 8:00</span></div>
+<p class="ev">Generator Yard keeps 74 %. Threshold, the first stage after the boss, is a 20 000-unit stage built before the four-beat formula, and its attempts run 4–8 minutes.</p>
+<ul>
+<li>Rebuild stages 5 and 6 on the same four beats as Generator Yard, each with one new idea (Threshold's Volt-floor bridges are a strong one), with no wall, a signpost and its own set piece.</li>
+<li>Sample is small today (153 sessions reached Threshold). After action A it will be more than twice as big, so measure it in the next test before doing a deep rework.</li>
+</ul></div>
+<div class="card act p2"><div class="head"><h3>C · Spark's middle: fewer stops between the walker and the ledge</h3><span class="tag open">about +23 s</span></div>
+<p class="ev">p20→p60 loses 16.9 % of all sessions (0.9.3: 9.3 %). The walk to the plug is the heaviest tenth.</p>
+<ul>
+<li>Spread the plug, the tank, the walker, the airship drop and the double-jump sign so that each gets its own screen, or drop one of them (the tank and the drop teach nothing new in Spark).</li>
+<li>Bring the plug's storm bolt in earlier (from 14 s to about 6 s): the first shot is the lesson, the wait is not.</li>
+<li>On touch, pulse the jump button while the ball pushes against a step it can jump (10.5 % of phone sessions).</li>
+</ul></div>
+<div class="card act p2"><div class="head"><h3>D · Gap Run: no standing in front of a field</h3><span class="tag open">dead time on minute 2</span></div>
+<p class="ev">32 % and 21 % of Gap Run's players waited out the two fields' fuses.</p>
+<ul>
+<li>After 3 s in front of a field, flash the dash button or key over the ball (as the coach prompt does for the shot), and only then let the fuse run.</li>
+<li>Halve the soft field's fuse (it only pushes back: it is the lesson's safe spot, not a test).</li>
+</ul></div>
+<div class="card act p3"><div class="head"><h3>E · The opening hook and the hand-overs</h3><span class="tag watch">a few points early, +10–20 s</span></div>
+<ul>
+<li>The Storm Flutter's dive-and-snatch in Spark's first screen, a sky set piece, and the arrival already rolling (see <a href="#hook">ideas</a>).</li>
+<li>The clear banner sells the next stage's idea in one picture and rolls into it: about 10 % of every stage's starters leave before 5 % in.</li>
+</ul></div>
+
+<h2 id="errors">Errors</h2>
+<div class="card">
+<p>Nothing from the game itself matters. 0.10.1 logged 670 "Failed to fetch" errors (mostly phones), but all of them come from Poki's own SDK script (<code>poki-sdk-hoist…js</code>), and 639 of them fall in one hour (06:00 UTC, the end of that test): a Poki-side outage, not the build. 0.10.3: 12.
+Six frame failures in 0.10.0 (createLinearGradient / createRadialGradient fed a non-finite value), none in 0.10.1 or 0.10.3, and the usual handful of contextlost rows from Poki's SDK.</p>
+</div>
+
+<h2 id="gaps">Analytics gaps to close before the next test</h2>
+<div class="card"><ul>
+<li><b>The boss stages send no fight events.</b> Add <code>boss / S04 / b6…b0</code> (the bars left when a life ends), <code>boss / S04 / try1…try5+</code> (the attempt it was won on), and split <code>death / S04</code> into slam, shock, fan and bomb. Today every projectile death, the boss's included, is sent as "enemy", and "boss" only means the ball touched its body.</li>
+<li><b>Progress on a boss stage is x along the arena</b> (no exit), so prog / stuck / death_at on S04 mean "where in the room", not "how far". Send armor share instead (p100 = bars all gone).</li>
+<li><code>ymark / y1 / s30</code> carries no stage. Add it as a letter, e.g. <code>ymark_b / y1 / s30</code> for stage 2: a third run of digits (<code>S02</code>) is refused by the SDK.</li>
+<li><code>stuckwall</code> mixes the spring net, the field fuse and other helps. Split it: <code>help / S02 / fuse|net|plug</code>.</li>
+</ul></div>
+
+<p class="note" style="margin-top:30px">Data: P4D devs-api <code>dbt_p4d_game_events_v2</code> per version and test day, <code>player_fit_tests</code> raw durations, <code>dbt_p4d_game_errors_per_gameplay</code> since 12 Dec. Stage geometry: <code>data/stage-map.txt</code> (each stage built with makeGame and its tenths listed).</p>
+</main></body></html>

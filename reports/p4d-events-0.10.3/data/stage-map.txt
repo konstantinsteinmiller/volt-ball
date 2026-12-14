@@ -1,0 +1,84 @@
+
+== 1 Spark id=1 w=6900 spawn=110 exitC=6818 boss=- marks=[{"id":"y1","x":2080},{"id":"y2","x":4460},{"id":"y3","x":5450}]
+p0 [110-445] rail:320-960@320
+p10 [445-1116] foe:patrol@640
+p20 [1116-1787] rail:1460-2380@1460
+p30 [1787-2458] foe:patrol@2220
+p40 [2458-3129] crystal:25@3120 wall:60x1600@3120
+p50 [3129-3799] tank@3242 foe:patrol@3460 drop:float@3580 sign:double@3750
+p60 [3799-4470] foe:patrol@4200 rail:4450-4880@4450
+p70 [4470-5141] tank@4500 rail:4970-5460@4970
+p80 [5141-5812] beacon@5510
+p90 [5812-6483] beacon@6350 foe:patrol@6430
+p100 [6483-6818] foe:tank@6640
+worldkeys: platforms:21 breakables:1 capsules:32 enemies:6 tanks:2 signs:1 tutorial:1 chargeHints:1 rails:4 nets:2 grids:2 drops:1
+
+== 2 Gap Run id=14 w=7920 spawn=110 exitC=7818 boss=- marks=[{"id":"y1","x":1560},{"id":"y2","x":4300},{"id":"y3","x":5520}]
+p0 [110-495] 
+p10 [495-1266] drop:carrier@530 sign:dash@870 field:soft@1040
+p20 [1266-2037] beacon@1440 sign:dash@1500
+p30 [2037-2808] sign:dash@2390 field@2560
+p40 [2808-3579] drop:float@2950 foe:charger@3260
+p50 [3579-4349] beacon@4170
+p60 [4349-5120] spark@4470 foe:patrol@4640 spark@4700 spark@4930 foe:patrol@4990
+p70 [5120-5891] spark@5160 tank@5430 rail:5512-5790@5512 sign:dash@5790
+p80 [5891-6662] field@5960 sign:dash@6050 field@6220 beacon@6400
+p90 [6662-7433] 
+p100 [7433-7818] 
+worldkeys: platforms:19 capsules:26 enemies:4 tanks:1 signs:5 zaps:4 chargeHints:1 dashGaps:1 rails:1 updrafts:1 crystals:4 grids:3 drops:2 escorts:1
+
+== 3 Generator Yard id=15 w=7840 spawn=110 exitC=7728 boss=- marks=[{"id":"y1","x":1900},{"id":"y2","x":4080},{"id":"y3","x":5880}]
+p0 [110-491] 
+p10 [491-1253] drop:carrier@530 sign:burst@1180
+p20 [1253-2015] foe:swarm@1367 foe:swarm@1398 foe:swarm@1472 foe:swarm@1546 foe:swarm@1577 beacon@1760
+p30 [2015-2776] drop:swarm@2200 sign:burst@2580 door:loot@2700
+p40 [2776-3538] switch@2786 tank@2850 door:loot@2972 foe:patrol@3160 sign:burst@3400
+p50 [3538-4300] door:yard@3600 switch@3700 beacon@3900 sign:mech@3990
+p60 [4300-5062] foe:patrol@4380 foe:patrol@4540 crystal:1200@4685 foe:charger@4830 crystal:900@5040
+p70 [5062-5824] foe:float@5380 foe:shooter@5570
+p80 [5824-6585] beacon@5880 foe:swarm@6012 foe:swarm@6092 sign:dash@6530
+p90 [6585-7347] field@6700 crystal:40@6960 wall:60x1600@6960 sign:charge@7220
+p100 [7347-7728] foe:shooter@7460
+worldkeys: platforms:16 breakables:3 doors:3 switches:2 capsules:25 enemies:14 tanks:1 mechs:1 signs:6 tutorial:1 zaps:1 chargeHints:1 nets:1 grids:3 drops:2 escorts:1
+
+== 4 Gunner id=3 w=1400 spawn=200 exitC=NaN boss=undefined@540 marks=null
+p0 [NaN-NaN] 
+p10 [NaN-NaN] 
+p20 [NaN-NaN] 
+p30 [NaN-NaN] 
+p40 [NaN-NaN] 
+p50 [NaN-NaN] 
+p60 [NaN-NaN] 
+p70 [NaN-NaN] 
+p80 [NaN-NaN] 
+p90 [NaN-NaN] 
+p100 [NaN-NaN] 
+worldkeys: platforms:10 capsules:8 chargeHints:2
+
+== 5 Threshold id=4 w=23640 spawn=120 exitC=20768 boss=- marks=null
+p0 [120-1152] 
+p10 [1152-3217] crystal:372@1180 crystal:372@1330 beacon@1960 sign:climb@2062 wall:40x1590@2120 door:t4-shutter@2160 foe:float@2460 beacon@2610 tank@2670 wall:18x380@2742 wall:40x820@2760 rail:2800-3680@2800 foe:patrol@3060
+p20 [3217-5282] tank@3355 foe:float@3480 beacon@4625 foe:shooter@4840 door:r4@4940 switch@5030 foe:patrol@5110 foe:charger@5200 foe:float@5200
+p30 [5282-7347] beacon@5620 sign:mech@5720 foe:patrol@5940 crystal:120@6320 foe:charger@6560 tank@6990 beacon@7320
+p40 [7347-9412] sign:mech@7380 rail:7920-11360@7920 drop:snail@8280 foe:float@8760 foe:float@9040 foe:float@9320
+p50 [9412-11476] foe:float@9600 foe:float@9880 foe:float@10160 foe:float@10440 foe:float@10720 foe:float@11000
+p60 [11476-13541] foe:charger@12080 switch@12470 switch@12760 door:yard-door@13040 sign:mech@13540
+p70 [13541-15606] foe:charger@14160 foe:patrol@14240 crystal:1200@14365 wall:220x320@14630 foe:shooter@14760 foe:shielded@15120 foe:float@15180 wall:90x550@15360 crystal:372@15388 wall:90x550@15520 crystal:372@15548
+p80 [15606-17671] crystal:1200@15795 foe:mimic@16560 foe:mimic@16870 foe:patrol@17200 foe:patrol@17290 foe:runner@17520
+p90 [17671-19736] beacon@19040 foe:float@19080 drop:carrier@19380
+p100 [19736-20768] foe:tank@20590
+worldkeys: platforms:78 breakables:7 doors:3 switches:3 traps:2 capsules:51 enemies:31 tanks:3 mechs:1 signs:4 tutorial:1 rails:2 warps:1 cores:1 bsides:1 nets:1 updrafts:1 strikes:2 crystals:9 grids:6 drops:2
+
+== 6 Sky Raid id=13 w=10300 spawn=120 exitC=9668 boss=- marks=null
+p0 [120-597] 
+p10 [597-1552] 
+p20 [1552-2507] 
+p30 [2507-3462] 
+p40 [3462-4417] 
+p50 [4417-5371] 
+p60 [5371-6326] 
+p70 [6326-7281] 
+p80 [7281-8236] 
+p90 [8236-9191] 
+p100 [9191-9668] 
+worldkeys: platforms:5 capsules:3 tanks:1
