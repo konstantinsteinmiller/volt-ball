@@ -145,7 +145,7 @@ const chargeFrame = (): void => {
   const tc = g?.touchCharge, sk = g?.skills
   let any = false
   for (const [k, el, f] of [['beam', beamEl.value, sk ? sk.beamCharge / TUNING.beamMaxHold : 0], ['radial', burstEl.value, sk ? sk.radialCharge / TUNING.radialMaxHold : 0]] as const) {
-    const on = !!tc?.charging(k), lock = !!tc?.locked(k)
+    const on = !riding.value && !!tc?.charging(k), lock = !riding.value && !!tc?.locked(k) // (aboard the robot nothing charges)
     if (locked[k] !== lock) locked[k] = lock
     el?.style.setProperty('--charge', on ? String(Math.min(1, Math.max(0, f))) : '0')
     el?.classList.toggle('is-charging', on)

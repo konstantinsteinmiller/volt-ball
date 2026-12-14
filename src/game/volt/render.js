@@ -259,6 +259,7 @@ export const drawScene = (ctx, cssW, cssH, st) => {
   mk('drawBurstAim');
   drawBeam(ctx, world, time);
   mk('drawBeam');
+  HERO.riding = !!player?.ride; // (read by drawChargeGauge: no charge ring anywhere while the robot is driven)
   if (!CLEAN_FEED) { drawTutorial(ctx, world, time, view); drawChargeHints(ctx, world, time); }
   mk('drawTutorial');
   if (!st.heroHidden) drawAura(ctx, player, st.extraction, time);
@@ -3619,7 +3620,7 @@ const refreshArcs = (p, world, time) => {
 //  - its lightning GRIPS the surface it touches (floor, wall) with short live bolts,
 //  - the face stays upright and looks where it is going; it blinks, squints when
 //    hit, frowns while charging and droops when the Volt runs low.
-const HERO = { roll: 0, x: NaN, t: -1, gold: false, px: 1 }; // px: canvas pixels per world unit (the baked ball is drawn at that resolution)
+const HERO = { roll: 0, x: NaN, t: -1, gold: false, px: 1, riding: false }; // px: canvas pixels per world unit (the baked ball is drawn at that resolution)
 const HERO_R = 0.64;         // ball radius in box-heights (the box is 34×42)
 const BALL_SEEDS = [11, 37, 73]; // the inner lightning keeps its shape so the roll reads
 
@@ -3668,10 +3669,17 @@ const CHARGE_CELLS = 6;
  * demo that teaches the charged shot draws this — never a plain arc.
  */
 export const drawChargeGauge = (ctx, x, y, r, prog, time) => {
+  // ABOARD THE ROBOT NOTHING CHARGES (owner, 14 Dec 2026): its plain punch already hits hard, so the ring — drawn round the
+  // robot's fist icon by the coach and the tips — taught a hold that does nothing there. Every helper ring goes while it is driven.
+  if (HERO.riding) return;
   ctx.save(); ctx.translate(x, y);
   drawChargeRing(ctx, r / 1.7, clamp(prog, 0, 1), prog >= 1, time, null, true);
   ctx.restore();
 };
+/** Whether the helper rings are hidden (the robot is being driven). */
+export const chargeRingsHidden = () => HERO.riding;
+/** For tests and for a renderer that has not drawn a frame yet: say whether the robot is being driven. */
+export const setRidingForRings = (on) => { HERO.riding = !!on; };
 /** A helper that is not tied to a held input loops the charge: it fills over CHARGE_HINT.fill, then holds full. 0..1. */
 export const chargeLoop = (t) => { const u = ((t % (CHARGE_HINT.fill + CHARGE_HINT.hold)) + CHARGE_HINT.fill + CHARGE_HINT.hold) % (CHARGE_HINT.fill + CHARGE_HINT.hold); return u >= CHARGE_HINT.fill ? 1 : u / CHARGE_HINT.fill; };
 const drawChargeRing = (ctx, R, cf, full, time, skills, always = false) => {
